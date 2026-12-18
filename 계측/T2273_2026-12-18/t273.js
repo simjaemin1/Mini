@@ -30,7 +30,7 @@ P('| 줄 | Ⓐ | Ⓑ |'); P('|---|---|---|');
 for (const [k, v] of RA) { if (!k.startsWith('나-2. 심는 철')) continue; const w = RB.get(k) || []; P(`| ${k.split('|')[1]} | ${v[1]} | ${w[1] || '-'} |`); }
 
 // ── stock-hook 읽기
-function stock(d) { const D = {}; for (const f of fs.readdirSync(d).filter((f) => /^stock\.\d+\.json$/.test(f))) { const j = JSON.parse(fs.readFileSync(path.join(d, f), 'utf8')); for (const k in j.days) if (k !== '_err') D[k] = j.days[k]; } return D; }
+function stock(d) { const D = {}; for (const f of fs.readdirSync(d).filter((f) => /^stock\.\d+\.json$/.test(f)).sort((x, y) => fs.statSync(path.join(d, x)).mtimeMs - fs.statSync(path.join(d, y)).mtimeMs)) {   /* 늦게 쓴 판(이어 돈 판)이 같은 날을 덮음 */ const j = JSON.parse(fs.readFileSync(path.join(d, f), 'utf8')); for (const k in j.days) if (k !== '_err') D[k] = j.days[k]; } return D; }
 const SA = stock(dA), SB = stock(dB);
 const daysOf = (S) => Object.keys(S).map(Number).sort((a, b) => a - b);
 function granary(S, lo, hi) {   // 곳간 사람당 날치(먹을 것 합 ÷ 사람 ÷ 하루 먹는 양) 가운데(마을-날) · 마을마다 그 철 가장 낮은 값
@@ -51,12 +51,12 @@ function under5(S, lo, hi) { let n = 0, all = 0; for (const d of daysOf(S)) { if
 for (const [lab, lo, hi] of [['둘째 해(366 ~ 730)', 366, 730], ['둘째 봄 심는 철(396 ~ 517)', 396, 517]]) { const a = under5(SA, lo, hi), b = under5(SB, lo, hi); P(`| 곳간 5날치 밑 마을-날 — ${lab} | ${fmt(a[0])} / ${fmt(a[1])}(${fmt(a[0] / Math.max(1, a[1]) * 100, 1)} %) | ${fmt(b[0])} / ${fmt(b[1])}(${fmt(b[0] / Math.max(1, b[1]) * 100, 1)} %) |`); }
 { const a = granary(SA, 366, 730), b = granary(SB, 366, 730); P(`\n- 둘째 해 곳간 날치 가장 낮은 다섯 마을(그 해 최저 · 날) — Ⓐ ${a.low.map(([n, [x, d]]) => `${n} ${fmt(x, 1)}(날 ${d})`).join(' · ')}`); P(`- Ⓑ ${b.low.map(([n, [x, d]]) => `${n} ${fmt(x, 1)}(날 ${d})`).join(' · ')}`); }
 { // Ⓑ 마을별 씨로 꺼낸 kg(판 전체) 가장 큰 다섯 · 그 마을 곳간 날치(첫 꺼낸 날 앞날 ↔ 마지막 꺼낸 날 다음날) · 같은 날 Ⓐ 곳간 날치
-  const ds = daysOf(SB), first = {}, lastD = {}, tot = {}, prev = {};
-  for (const d of ds) for (const [nm, r] of Object.entries(SB[d])) { const c = r[5] || 0, p = prev[nm] || 0; if (c > p + 1e-9) { if (first[nm] == null) first[nm] = d; lastD[nm] = d; } tot[nm] = c; prev[nm] = c; }
+  const ds = daysOf(SB), first = {}, lastD = {}, tot = {}, prev = {}, big = {};
+  for (const d of ds) for (const [nm, r] of Object.entries(SB[d])) { const c = r[5] || 0, p = prev[nm]; const dlt = (p == null) ? c : (c >= p ? c - p : c); if (dlt > 1e-9) { if (first[nm] == null) first[nm] = d; lastD[nm] = d; if (!big[nm] || dlt > big[nm][1]) big[nm] = [d, dlt]; } tot[nm] = (tot[nm] || 0) + dlt; prev[nm] = c; }   /* 누계는 존(마디)마다 0 에서 → 날 차로 더함 */
   const gd = (S, d, nm) => { for (let e = d; e >= d - 3; e--) { const r = S[e] && S[e][nm]; if (r && r[0] > 0) return r[1] / r[0] / (r[7] || 1); } return NaN; };
   const top = Object.entries(tot).filter(([, k]) => k > 0).sort((a, b) => b[1] - a[1]).slice(0, 5);
   P('\n- Ⓑ 씨로 꺼낸 kg 가장 큰 다섯 마을(판 전체 · 첫 날 ~ 끝 날) · 곳간 사람당 날치 첫 꺼낸 날 앞날 → 끝 꺼낸 날 다음날(괄호 = 같은 날 Ⓐ)');
-  for (const [nm, k] of top) P(`  - ${nm} ${fmt(k, 2)} kg(날 ${first[nm]} ~ ${lastD[nm]}) · 날치 ${fmt(gd(SB, first[nm] - 1, nm), 1)}(${fmt(gd(SA, first[nm] - 1, nm), 1)}) → ${fmt(gd(SB, lastD[nm] + 1, nm), 1)}(${fmt(gd(SA, lastD[nm] + 1, nm), 1)})`);
+  for (const [nm, k] of top) P(`  - ${nm} ${fmt(k, 2)} kg(날 ${first[nm]} ~ ${lastD[nm]}) · 날치 ${fmt(gd(SB, first[nm] - 1, nm), 1)}(${fmt(gd(SA, first[nm] - 1, nm), 1)}) → ${fmt(gd(SB, lastD[nm] + 1, nm), 1)}(${fmt(gd(SA, lastD[nm] + 1, nm), 1)}) · 하루 가장 큰 꺼냄 날 ${big[nm][0]} ${fmt(big[nm][1], 2)} kg · 날치 ${fmt(gd(SB, big[nm][0] - 1, nm), 1)} → ${fmt(gd(SB, big[nm][0] + 1, nm), 1)}(Ⓐ ${fmt(gd(SA, big[nm][0] - 1, nm), 1)} → ${fmt(gd(SA, big[nm][0] + 1, nm), 1)})`);
   P(`- Ⓑ 판 전체 씨로 꺼낸 kg ${fmt(Object.values(tot).reduce((a, b) => a + b, 0), 1)} · 꺼낸 마을 ${top.length ? Object.values(tot).filter((k) => k > 0).length : 0} / 51`);
 }
 
@@ -90,15 +90,16 @@ function addOn(dir, S) {
   const s0 = S[600] || S[601], s1 = S[699] || S[698];
   for (const [nm, dN] of drop.slice(0, 5)) { let n = 0, kp = 0, kpN = 0, K = 0, N = 0;
     for (let d = 600; d <= 699; d++) { const c = VH.days[d] && VH.days[d][nm]; if (!c) continue; const Kv = c[ci('K')], Nv = c[ci('N')]; if (Kv == null || !(Nv > Kv)) continue; const ks = ['kSlot', 'kProd', 'kFuel'].map((k) => [k, c[ci(k)]]).filter((x) => x[1] != null).sort((x, y) => x[1] - y[1]); if (!ks.length || ks[0][0] !== 'kProd') continue; n++; kp += c[ci('kProd')]; K += Kv; N += Nv; }
-    const h = (s1 && s0 && s1[nm] && s0[nm]) ? (s1[nm][4] - s0[nm][4]) : NaN; const days = (S[699] ? 699 : 698) - (S[600] ? 600 : 601);
-    const flowPpl = h / days / 1;   // 하루 거둔 fe ÷ 하루 먹는 양(1) = 실제 거둠이 먹이는 사람
+    // 거둔 식량 누계 _t368FoodTot 는 존(마디)마다 0 에서 다시 센다 → 날 차로 더함. 거둠은 한 해 몇 달에 몰리니 100날 창과 한 해 창(날 335 ~ 699) 둘 다.
+    const hv = (lo, hi) => { let prev = null, t = 0; for (const d of daysOf(S)) { if (d > hi) break; const r = S[d][nm]; if (!r) continue; const c = r[4] || 0; const dl = prev == null ? 0 : (c >= prev ? c - prev : c); prev = c; if (d >= lo) t += dl; } return t; };
+    const flow100 = hv(600, 699) / 100, flowPpl = hv(335, 699) / 365;   // 하루 거둔 fe ÷ 하루 먹는 양(1) = 실제 거둠이 먹이는 사람
     const g = s1 && s1[nm] ? s1[nm][1] / Math.max(1, s1[nm][0]) : NaN;
-    out.push({ nm, dN, n, kp: n ? kp / n : NaN, N: n ? N / n : NaN, flowPpl, g }); }
+    out.push({ nm, dN, n, kp: n ? kp / n : NaN, N: n ? N / n : NaN, flow100, flowPpl, g }); }
   return out;
 }
 const AO = addOn(dA, SA);
 P('\n## 마. 덧 — Ⓐ 날 600 ~ 699 · 가장 많이 준 다섯 마을 · N > K 이고 묶는 K 가 kProd 인 날의 평균');
 P('- 이 판틀은 `T1276_FARM_K` 끔(env 에 없음) — kProd 는 밭 흐름(`t1276FieldFlow`)을 안 읽는다. 하루 먹는 양 = 1 fe/사람.');
-P('| 마을 | 599 → 699 준 사람 | 그 날 수 | 사람 N | 식의 kProd(사람) | 실제 거둠 ÷ 하루 먹는 양(사람 · 100날 평균) | kProd ÷ 실제 거둠 | 날 699 곳간 사람당 날치 |'); P('|---|---|---|---|---|---|---|---|');
-if (AO) for (const o of AO) P(`| ${o.nm} | ${fmt(o.dN)} | ${o.n} | ${fmt(o.N)} | ${fmt(o.kp)} | ${fmt(o.flowPpl)} | ${fmt(o.kp / o.flowPpl, 2)} | ${fmt(o.g)} |`);
+P('| 마을 | 599 → 699 준 사람 | 그 날 수 | 사람 N | 식의 kProd(사람) | 실제 거둠 ÷ 하루 먹는 양(사람) — 날 600 ~ 699 평균 · 한 해(335 ~ 699) 평균 | kProd ÷ 한 해 실제 거둠 | 날 699 곳간 사람당 날치 |'); P('|---|---|---|---|---|---|---|---|');
+if (AO) for (const o of AO) P(`| ${o.nm} | ${fmt(o.dN)} | ${o.n} | ${fmt(o.N)} | ${fmt(o.kp)} | ${fmt(o.flow100)} · ${fmt(o.flowPpl)} | ${fmt(o.kp / o.flowPpl, 2)} | ${fmt(o.g)} |`);
 P('\n---\n\n# Ⓑ 판 표 전문(t248.js)\n'); P(sB);
