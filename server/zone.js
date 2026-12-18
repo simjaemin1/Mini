@@ -22313,7 +22313,7 @@ function _t29V(k) {   // ★[T2290 'v'] 건넌 슬롯이 옛 길로도 건넜을
   let bad = _t29Order();
   if (!bad) for (let i = 0; i < R.length; i++) if (B[i] && !(k === 1 ? _t29P(R[i]) : R[i].simCaravan)) { bad = 'b' + k + ' ' + (R[i] && R[i].pid) + '@' + i; break; }
   if (k === 1) { st.vt1++; if (bad) { st.vbad1++; _t29Vex(bad); } } else { st.vt2++; if (bad) { st.vbad2++; _t29Vex(bad); } }
-  if ((bad && st.vbad1 + st.vbad2 <= 8) || ((st.vt1 + st.vt2) & 0x3ffff) === 0) console.error(`[${ZONE_ID}] ⏭️ T2290 견줌 ${JSON.stringify(st)}`);   // 견줌 판만 — 틱 수로 찍는다(가상 시계 판에 타이머 0 · SIGKILL 로 끝나는 판도 남게)
+  if ((bad && st.vbad1 + st.vbad2 <= 8) || ((st.vt1 + st.vt2) & 0xfff) === 0) console.error(`[${ZONE_ID}] ⏭️ T2290 견줌 ${JSON.stringify(st)}`);   // 견줌 판만 — 틱 수로 찍는다(가상 시계 판에 타이머 0 · SIGKILL 로 끝나는 판도 남게)
 }
 if (T29.ON) {
   console.error(`[${ZONE_ID}] ⏭️ T2290 건넘 켬 — 한 바퀴 ${T29.SWEEP} · 캐러밴 ${T29.CARAVAN}`);
