@@ -124,14 +124,21 @@ const sameS = (a, b) => { const bad = []; for (const k of new Set([...Object.key
 const addD = (a, ds) => { const o = Object.assign({}, a); for (const d of ds) for (const [k, x] of Object.entries(d || {})) o[k] = (o[k] || 0) + x; return o; };
 
 (async () => {
-  const chain = async (tag, steps) => { const db = path.join(TMP, tag + '.db'); const R = {}; for (const [k, extra] of steps) { R[k] = await run(tag + '-' + k, db, extra); R[k + 'Db'] = dbRead(db); } return R; };
+  //   ★[T2266 하네스] 새 세계 부팅(마을 지음)이 한 번에 CPU 60초 남짓이다(혼자 4코어 · 다섯을 나란히 95초 · 두 번째 부팅은 4.7초) — 종전엔 사슬 다섯이 저마다 새 세계를 지어
+  //   2코어 CI 에서 180초 상한에 닿았다(RC 124 · 런 49212004629 · 49213220414 · 49213692925 서버 2/3 셋 다). ⇒ 일지 켬 · 끔 두 가지 씨앗 세계를 **한 번씩만** 짓고(둘이 나란히)
+  //   사슬은 그 DB 를 복사해 시작한다. 단언 · 판 순서(한 끼 → SIGKILL → 다시 뜸)는 그대로.
+  const seed = async (tag, extra) => { const db = path.join(TMP, 'seed-' + tag + '.db'); await run('seed-' + tag, db, Object.assign({ T2186_MODE: 'boot' }, extra));
+    try { const d = new DatabaseSync(db); try { d.exec('PRAGMA wal_checkpoint(TRUNCATE)'); } finally { d.close(); } } catch (e) {} return db; };
+  const [SEED_ON, SEED_OFF] = await Promise.all([seed('on', {}), seed('off', { T1984_DOOR_JOURNAL: '0' })]);
+  const chain = async (tag, steps, seedDb) => { const db = path.join(TMP, tag + '.db'); fs.copyFileSync(seedDb, db); for (const x of ['-wal', '-shm']) { try { fs.copyFileSync(seedDb + x, db + x); } catch (e) {} }
+    const R = {}; for (const [k, extra] of steps) { R[k] = await run(tag + '-' + k, db, extra); R[k + 'Db'] = dbRead(db); } return R; };
   const MEAL = { T2186_MODE: 'meal' }, BOOT = { T2186_MODE: 'boot' };
   const [A, F, C, K1, K2] = await Promise.all([
-    chain('a', [['m', MEAL], ['b', BOOT]]),
-    chain('f', [['m', Object.assign({ T1984_DOOR_JOURNAL: '0' }, MEAL)], ['b', Object.assign({ T1984_DOOR_JOURNAL: '0' }, BOOT)]]),
-    chain('c', [['m', Object.assign({ T2186_CALM: '1' }, MEAL)]]),
-    chain('k1', [['m', Object.assign({ T2186_BAIT: J(BAITS.k1[1]) }, MEAL)]]),
-    chain('k2', [['m', Object.assign({ T2186_BAIT: J(BAITS.k2[1]) }, MEAL)], ['b', Object.assign({ T2186_BAIT: J(BAITS.k2[1]) }, BOOT)]]),
+    chain('a', [['m', MEAL], ['b', BOOT]], SEED_ON),
+    chain('f', [['m', Object.assign({ T1984_DOOR_JOURNAL: '0' }, MEAL)], ['b', Object.assign({ T1984_DOOR_JOURNAL: '0' }, BOOT)]], SEED_OFF),
+    chain('c', [['m', Object.assign({ T2186_CALM: '1' }, MEAL)]], SEED_ON),
+    chain('k1', [['m', Object.assign({ T2186_BAIT: J(BAITS.k1[1]) }, MEAL)]], SEED_ON),
+    chain('k2', [['m', Object.assign({ T2186_BAIT: J(BAITS.k2[1]) }, MEAL)], ['b', Object.assign({ T2186_BAIT: J(BAITS.k2[1]) }, BOOT)]], SEED_ON),
   ]);
   const brief = (m) => (m.meals || []).map((x) => [x.i, x.atomic, x.journal, x.fed, x.granD]);
   console.log('\n② 켬 · 원자 모드 — 한 끼 둘');
