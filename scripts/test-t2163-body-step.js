@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @regress   ← 통합 러너가 이 표를 보고 자기 목록을 만든다(scripts/run-regress.sh · 표 없으면 안 돈다)
-// @bait 15   ← [T2163] 미끼 셋(바다도 마실 물로 · 깎임 단계에서만 · 남의 땅 덤불을 앞으로) + [T2167] 하나(바로 앞이면 쪽 뺌) + [T2173] 넷(추위 뺌 · 꺼진 불 · 가방 있어도 덤불 줄 · 도구 칸 어디서 걷음) — 미끼 판정 줄 8개 · 바꾼 자리 다 1
+// @bait 16   ← [T2257] 하나(본 칸 쉼터 뺌) + [T2163] 미끼 셋(바다도 마실 물로 · 깎임 단계에서만 · 남의 땅 덤불을 앞으로) + [T2167] 하나(바로 앞이면 쪽 뺌) + [T2173] 넷(추위 뺌 · 꺼진 불 · 가방 있어도 덤불 줄 · 도구 칸 어디서 걷음) — 미끼 판정 줄 8개 · 바꾼 자리 다 1
 // === scripts/test-t2163-body-step.js — T2163 「지금 할 일」 칸이 몸이 급하면(목마름 · 배고픔 2단계) 맨 위에 물 · 먹을 것 걸음을 올린다 ===
 //
 // ★재는 것 — 제품 파일 원문(`public/client/70-lobby.js` 통째)과 방위말 정본(`public/dir-word.js`)을 vm 에 올리고 제품 함수를 그대로 부른다.
@@ -10,7 +10,7 @@
 //   ④ 배고픔 2단계 → 가방의 먹을 것(서버 표 `foodEffects` 허기 — 하나 먹어 +1 이상) 이름 · 가방이 비면 본 덤불(남의 땅 밖 것 먼저) · 게시판 줄은 갚을 것이 먹을 것일 때만
 //   ⑤ 몸이 멀쩡하면(단계 0 · 1) 칸 차례 · 글자가 종전과 한 글자도 안 다름(여러 단계 칸) · 무들에서 밀린 축도 깎는 중이면 선다
 //   ⑥ 덧 — 칸 없는 손님의 남의 땅 알림: 마을마다 게임 하루 한 번
-//   ⑦ [T2173] 추위 2단계 → 타는 모닥불 · 쉼터 안 · 불 걸음 · 겹침 차례   ⑧ "쉬어 가기" 아래 덤불 줄(가방 빔일 때만 · 있으면 바이트 같음)   ⑨ 도구 칸 재료 "어디서"
+//   ⑦ [T2173] 추위 2단계 → 타는 모닥불 · 쉼터 안 · 불 걸음 · 겹침 차례 · ⑦′ [T2257] 깬 꼴 셋(곁 불 · 불 모름 + 쉼터 앞 · 둘 다 없음)   ⑧ "쉬어 가기" 아래 덤불 줄(가방 빔일 때만 · 있으면 바이트 같음)   ⑨ 도구 칸 재료 "어디서"
 // 실행: node scripts/test-t2163-body-step.js
 'use strict';
 if (require.main === module) require('./lib-port').noCentral();
@@ -171,6 +171,25 @@ function run(src) {
   r.coldFireStepTxt = flat(pc4);
   const pc5 = plan(base({ bodyNeed: { cold: 2 }, litFire: () => null }));
   r.coldNone = pc5.stage === 'warm' && flat(pc5) === '몸이 춥습니다. 불 곁이나 지붕 아래로 가십시오.';
+  // ⑦′ [T2257] 추위로 쓰러졌다 깬 꼴(추위 3 · 체력 20) — ⓐ 곁에 타는 모닥불 → 불 ⓑ 불 모름(쉼터 실내 화덕 = 건물 campfire 아님) + 쉼터 앞 · 상태 쉼터 칸 빔(접속이 백필 앞) → 본 칸 쉼터 집채 가운데 ⓒ 둘 다 없음 → 불 걸음
+  const shB = []; for (let dx = -2; dx <= 3; dx++) for (let dy = -5; dy <= -2; dy++) { const q = px(dx, dy); shB.push({ type: (dx === -2 || dx === 3 || dy === -5) ? 'wall' : 'floor', x: q.x, y: q.y, floor: 0, data: { hut: [0, 0, 0, 0], shelter: 1 } }); }
+  const hutB = []; for (let dx = 20; dx <= 25; dx++) for (let dy = -5; dy <= -2; dy++) { const q = px(dx, dy); hutB.push({ type: 'floor', x: q.x, y: q.y, floor: 0, data: { hut: [0, 0, 0, 0] } }); }
+  const cS = conn([], shB.concat(hutB)); C.__cS = cS; const ss = () => vm.runInContext('onbSeenShelter(__cS)', C);
+  const shMid = { x: (px(-2, 0).x + px(3, 0).x) / 2, y: (px(0, -5).y + px(0, -2).y) / 2 };
+  const wake = (x) => plan(base(Object.assign({ state: { vid: 1, shelter: null }, bodyNeed: { cold: 3, hunger: 1, thirst: 1 }, bag: {}, bldRecipes: BR }, x)));
+  const kA = wake({ litFire: lf, seenShelter: ss });
+  r.wakeFire = kA.item === "불 곁으로 가기" && kA.target && kA.target.x === fireAt.x && kA.target.y === fireAt.y;
+  const kB = wake({ litFire: () => null, seenShelter: ss });
+  r.wakeShelter = kB.item === '쉼터 안으로 들어가기' && kB.target && kB.target.x === shMid.x && kB.target.y === shMid.y && flat(kB).indexOf('몸이 춥습니다. 쉼터') === 0 && flat(kB).indexOf('쉼터 안으로 들어가 몸을 녹이십시오.') >= 0;
+  r.wakeShelterTxt = flat(kB);
+  const kC = wake({ litFire: () => null, seenShelter: () => null });
+  r.wakeChain = kC.stage === 'fire' && flat(kC).indexOf('몸이 춥습니다. 모닥불에 잔가지 3개가 듭니다.') === 0;
+  r.wakeChainTxt = flat(kC);
+  //   상태 쉼터(시작 마을)가 더 멀면 본 칸 쉼터 · 더 가까우면 상태 쉼터(종전)
+  const farSH = { vid: 1, x: px(0, 40).x, y: px(0, 40).y };
+  const kD = wake({ state: { vid: 1, shelter: farSH }, litFire: () => null, seenShelter: ss });
+  const kE = wake({ state: { vid: 1, shelter: SH }, litFire: () => null, seenShelter: () => ({ x: px(0, -60).x, y: px(0, -60).y, d: 60 * CELL }) });
+  r.wakeNear = kD.target && kD.target.x === shMid.x && kD.target.y === shMid.y && kE.target && kE.target.x === SH.x && kE.target.y === SH.y - 3 * CELL;
   // 겹침 — 단계 높은 것 · 같으면 목마름 → 추위 → 배고픔
   const st = (bn) => plan(base({ bodyNeed: bn, water: () => w1, bag: { berry: 1 }, litFire: lf })).stage;
   r.coldOrder = st({ thirst: 2, cold: 2 }) === 'drink' && st({ hunger: 2, cold: 2 }) === 'warm' && st({ hunger: 3, cold: 2 }) === 'eat' && st({ thirst: 2, cold: 3 }) === 'warm' && st({ thirst: 3, hunger: 3, cold: 3 }) === 'drink';
@@ -391,6 +410,10 @@ ok(R.coldShelter, '★⑦ 타는 불이 없으면 쉼터 안(문 앞에서 집�
 ok(R.coldStay, '⑦ 이미 쉼터 지붕 아래면 머무르라(목표 없음)');
 ok(R.coldFireStep, '★⑦ 불도 쉼터도 없으면 불 걸음(T2138) 머리에 "몸이 춥습니다."', R.coldFireStepTxt);
 ok(R.coldNone, '⑦ 불 걸음도 없으면 "불 곁이나 지붕 아래로" 한 줄');
+ok(R.wakeFire, '★⑦′ [T2257] 깬 꼴(추위 3) + 곁에 타는 모닥불 → 불 곁으로');
+ok(R.wakeShelter, '★⑦′ [T2257] 깬 꼴 + 불 모름 + 상태 쉼터 칸 빔 → 본 칸 쉼터 집채 가운데(쉼터 선언 없는 움집은 안 침)', R.wakeShelterTxt);
+ok(R.wakeChain, '⑦′ [T2257] 깬 꼴 + 불 · 쉼터 둘 다 없음 → 불 걸음(종전)', R.wakeChainTxt);
+ok(R.wakeNear, '⑦′ [T2257] 상태 쉼터 · 본 칸 쉼터 가운데 가까운 것');
 ok(R.coldOrder, '★⑦ 겹침 — 단계 높은 것 · 같으면 목마름 → 추위 → 배고픔');
 ok(R.coldMoodle, '⑦ 추위 무들 단계 그대로 · 무들 칸에서 밀려도 깎는 중이면 3');
 ok(R.restFood, '★⑧ 몸 멀쩡 · 가방에 먹을 것 없음 → "쉬어 가기" 아래 덤불 쪽 + 걸음(목표 = 덤불 · 게시판 글 없음)', R.restFoodTxt);
@@ -473,6 +496,11 @@ ok(LW.mine, '⑪′ 미리보기 — 내 개인 땅이 서면 안 뜸(종전)');
   const a = '    if (f && f.lit === false) continue;\n', b = '';
   const n = LOB.split(a).length - 1, R6 = run(LOB.split(a).join(b));
   ok(n === 1 && !(R6.coldDead && R6.coldFire), '★미끼 ⑥ 꺼진 불도 타는 불로 치면(바꾼 자리 1) 꺼진 불을 가리켜 빨강(T2173)', `바꾼 자리 ${n}`);
+}
+{
+  const a = '  if (SS) cands.push({ x: SS.x, y: SS.y });\n', b = '';
+  const n = LOB.split(a).length - 1, R16 = run(LOB.split(a).join(b));
+  ok(n === 1 && !R16.wakeShelter, '★미끼 ⑯ 본 칸 쉼터를 후보에서 빼면(바꾼 자리 1) 깬 손님이 곁 쉼터를 두고 도끼부터라 빨강(T2257)', `바꾼 자리 ${n}`);
 }
 if (OLD) {
   const a = '  if (Object.keys(bag).some((k) => (bag[k] || 0) >= 1 && eat(k))) return null;\n', b = '';
