@@ -204,13 +204,12 @@ ok(R.offN > 0 && offDiff(R).length >= 1, '② ★철 밖 군락이 있는 세계
 const fishSame = (o) => rows(o).length >= 40 && rows(o).every((r) => (r.refFish == null ? !!(r.fish && r.fish.ok === false) : !!(r.fish && r.fish.ok && r.fish.steps === r.refFish)));
 ok(fishSame(R), '③ 낚을 물 — 서버 걸음 = 하네스 길(네 이웃 낚을 물 칸)', `닿음 ${rows(R).filter((r) => r.refFish != null).length}/${rows(R).length} · 어긋남 ${JSON.stringify(rows(R).filter((r) => !(r.refFish == null ? (r.fish && r.fish.ok === false) : (r.fish && r.fish.ok && r.fish.steps === r.refFish))).map((r) => [r.name, r.refFish, r.fish && r.fish.steps]).slice(0, 4))}`);
 console.log('\n미끼');
-const bait = (k, n, cond, m, x) => ok(n === 1 && cond, `미끼 ${m} — 바꾼 자리 1곳`, `${n} · ${x}`);
-if (O.b1) bait('b1', LB.count(SRC, BAITS.b1[0][0]), !O.b1.err && !foodSame(O.b1), '㉠ 철 밖 군락도 셈 → ① 빨강', JSON.stringify(foodBad(O.b1)));
-if (O.b2) bait('b2', LB.count(SRC, BAITS.b2[0][0]), !O.b2.err && !foodSame(O.b2), '㉡ 답에 종류(res)를 안 실음 → ① 빨강', JSON.stringify(foodBad(O.b2)));
+if (O.b1) ok(LB.count(SRC, BAITS.b1[0][0]) === 1 && !O.b1.err && !foodSame(O.b1), '미끼 ㉠ 철 밖 군락도 셈 → ① 빨강 — 바꾼 자리 1곳', `${LB.count(SRC, BAITS.b1[0][0])} · ${JSON.stringify(foodBad(O.b1))}`);
+if (O.b2) ok(LB.count(SRC, BAITS.b2[0][0]) === 1 && !O.b2.err && !foodSame(O.b2), '미끼 ㉡ 답에 종류(res)를 안 실음 → ① 빨강 — 바꾼 자리 1곳', `${LB.count(SRC, BAITS.b2[0][0])} · ${JSON.stringify(foodBad(O.b2))}`);
 for (const [k, [a, b]] of Object.entries(CBAITS)) {
   const n = LB.count(LSRC, a), cr = n === 1 ? clientRun(LSRC.split(a).join(b)) : {};
-  if (k === 'c1') bait(k, n, !cr.foodOk && !cr.groveOk, '㉢ 클라 먹을 것 답 갈래를 뺌 → ④ 빨강', cr.food);
-  if (k === 'c2') bait(k, n, !cr.waitOk, '㉣ 낚을 물을 먹을 것 답 전에 물음 → ⑥ 빨강', JSON.stringify(cr.asked));
+  if (k === 'c1') ok((n) === 1 && (!cr.foodOk && !cr.groveOk), '미끼 ㉢ 클라 먹을 것 답 갈래를 뺌 → ④ 빨강 — 바꾼 자리 1곳', `${n} · ${cr.food}`);
+  if (k === 'c2') ok((n) === 1 && (!cr.waitOk), '미끼 ㉣ 낚을 물을 먹을 것 답 전에 물음 → ⑥ 빨강 — 바꾼 자리 1곳', `${n} · ${JSON.stringify(cr.asked)}`);
 }
 console.log(`\n${fail ? '✗' : '✓'} ${pass} 통과 · ${fail} 실패`);
 process.exit(fail ? 1 : 0);
