@@ -120,6 +120,9 @@ process.on('exit', kill); process.on('SIGTERM', () => { kill(); process.exit(0);
       if (war > 0 && !g.got.march) { g.got.march = 1; await shot(g, '02-소집행군'); }
       if (ph === 'battle' && !g.got.battle) { g.got.battle = 1; await shot(g, '03-싸움'); }
       if (ph === 'battle' && PRESS.includes(g.vn) && !g.pressed) await pressFor(g, _W[_W.length - 1]);
+      if (process.env.T2287_REPRESS === '1' && ph === 'battle' && g.pressed && Date.now() - (g.rpAt || 0) > 8000) {   // ★[T2287 덧] 안 들었으면(거절 · 빠짐) 8초마다 다시 누름 — 쓰러지면 그만
+        const r = (botRow() || { g: {} }).g[g.vn]; if (r && !r.joined && !r.down) { g.rpAt = Date.now(); g.rp = (g.rp | 0) + 1; await g.page.evaluate((id) => window.__sendPrimary({ type: 'war_command_join', warId: id }), _W[_W.length - 1].id).catch(() => {}); await sleep(1500);
+          BL.write(JSON.stringify({ t: Date.now(), vn: g.vn, k: 'repress', n: g.rp, ack: (g.frames.acks || []).slice(-1)[0] || null, bot: r }) + '\n'); if (g.rp === 1 || (g.frames.acks || []).slice(-1)[0]?.joined) await shot(g, '08b-다시누름-' + g.rp); } }
       if (g.pressAt && !g.got.end && Date.now() - g.pressAt > 15000 && !g._p15) { g._p15 = 1; await shot(g, '09-누르고-15초'); }
       if (ph === 'resolved' && !g.got.end) { g.got.end = 1; g.endAt = Date.now(); await shot(g, '04-끝'); }
       if (g.got.battle && !g.got.end && Date.now() - g.lastP > 30000) { g.lastP = Date.now(); await shot(g, '03-싸움-' + ((Date.now() - T1) / 1000 | 0)); }
