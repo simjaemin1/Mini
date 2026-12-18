@@ -26950,6 +26950,7 @@ function villageDeliver(vid, px, py, inventory, item, want, unitsOf) {
     ledger: state.ledger, vil: g.vil, vid: vid | 0, inventory,
     item: String(item), want, deposit: playerVillageDeposit,
     unitsOf,                       // ★[무게] 개체 무게 → 재화 단위(거래소와 같은 환산)
+    ...(_T2276H ? { t2276: _T2276H } : {}),   // ★[T2276] 켬 = 사냥 고기 삯은 그 열량만큼(끔 = 칸 없음)
   });
   if (!r.ok) return { err: r.err };
   // 진척 영속 — 남았으면 갱신, 다 찼으면 다음 하루 경계에 철회되지만 그때까지의 진척도 남긴다.
@@ -26970,6 +26971,9 @@ function villageDeliver(vid, px, py, inventory, item, want, unitsOf) {
 // ★가격·상한은 `server/trade.js` → `server/events.js` 정본으로 흐른다. 여기서 계산하는 건 없다.
 // ★[2026-08-27] 게임일을 안 넘긴다 — 거래소 시세는 **지금 재고의 함수**다(하루 캐시 금지 · trade.js 머리 주석).
 const Trade = require('./trade');
+// ★[T2276] 판정 125 규칙(사냥 고기 = 그 열량만큼의 곡식)에 호스트가 넘기는 것 — 칸 단위 배수(`t2081Per` · T2081 끔 = 1). 끔 = null = 거래소 세 문 종전 바이트.
+const _T2276H = Trade.T2276_ON ? { per: (it) => t2081Per(it) } : null;
+if (_T2276H) Trade.t2276BoardHost(_T2276H);   // 시세표는 인수를 안 늘리고 호스트를 한 번 건다(시세표 세 문 글자 무접촉 · test-moment-lot ⑪)
 
 function villageTradeBoard(vid, px, py, inventory, numeraire) {   // ★[T69] 기준 품목 = 내가 낼 물건(전달만)
   if (!state.ledger) return { err: '아직 장부가 없습니다.' };
@@ -26996,7 +27000,8 @@ function villageTradeQuote(vid, px, py, giveRes, takeRes, qty, unitsOf, opts) { 
   const q = _t789View(() => Trade.quote(state.ledger, state.econV2, g.vil, vid | 0, String(giveRes || ''), String(takeRes || ''), u,
     Object.assign(_T732_ON ? { want: (opts && opts.want) || 0, perItem: per, takeKcal: t2081Kcal(_kcal()) } : { want: (opts && opts.want) || 0, perItem: per },
       (opts && opts.inventory) ? { inventory: opts.inventory, unitsOf: (typeof unitsOf === 'function') ? unitsOf : undefined, giveCount: _n } : null,
-      (opts && Number(opts.feeRate) > 0) ? { feeRate: Number(opts.feeRate), feeOwe: Number(opts.feeOwe) || 0 } : null)));   // ★[T1151] 끝수 장부(전달만)   // ★[T1137] 수수료율(전달만 — 0 이면 칸 없음 = 종전)   // ★[T748] 켬 = 받는 쪽 열량 짝 · ★[T789] 사람의 눈(견적 = 실행 · 끄면 그대로) · ★[T835] 낼 사람 인벤(전달만 — `trade.js` 손잡이가 켜졌을 때만 읽는다)
+      (opts && Number(opts.feeRate) > 0) ? { feeRate: Number(opts.feeRate), feeOwe: Number(opts.feeOwe) || 0 } : null,
+      _T2276H ? { t2276: _T2276H } : null)));   // ★[T2276] 켬 = 사냥 고기 열량 규칙(끔 = 칸 없음)   // ★[T1151] 끝수 장부(전달만)   // ★[T1137] 수수료율(전달만 — 0 이면 칸 없음 = 종전)   // ★[T748] 켬 = 받는 쪽 열량 짝 · ★[T789] 사람의 눈(견적 = 실행 · 끄면 그대로) · ★[T835] 낼 사람 인벤(전달만 — `trade.js` 손잡이가 켜졌을 때만 읽는다)
   if (q && !q.err) { q.giveItems = Math.max(0, Math.floor(Number(qty) || 0)); q.giveUnits = (q.giveUnitsPicked != null) ? q.giveUnitsPicked : +u.toFixed(3); }   // ★[T835] 켬 = 고른 그 개체들의 단위
   // ★★[T2185 · PM 결정] 낼 양 축에서 한 개도 못 받으면 "받을 것 1 개를 받으려면 낼 것 약 n 개" — 같은 함수를 받을 양 1 로 한 번 더 묻는다(읽기만 · 새 수 0).
   //   `need1` = 그 낱개 수(지금 값) · `need1Capped` = 곳간 몫 상한에 걸려 아무리 내도 못 받음.
@@ -27019,6 +27024,7 @@ function villageTradeExec(vid, px, py, inventory, giveRes, takeRes, qty, unitsOf
     unitsOf,                          // ★[무게] 개체 무게 → 재화 단위(게시판 납품과 같은 환산)
     deposit: playerVillageDeposit,   // ★실물 이동은 정본 하나(게시판 납품과 같은 함수)
     ...(_T732_ON ? { takeKcal: t2081Kcal(_kcal()) } : {}),   // ★[T748] 켬 = 받는 쪽 열량 짝(꺼내기 · 게시판 보상과 같은 `itemsOf` · 끔 = 칸이 안 선다)
+    ...(_T2276H ? { t2276: _T2276H } : {}),   // ★[T2276] 켬 = 사냥 고기 열량 규칙(끔 = 칸 없음)
     ...(Number(feeRate) > 0 ? { feeRate: Number(feeRate), feeOwe: Number(feeOwe) || 0 } : {}),   // ★[T1151] 끝수 장부   // ★[T1137] 수수료율(0 = 칸 없음 = 종전)
   });
   if (!r.ok) return { err: r.err };

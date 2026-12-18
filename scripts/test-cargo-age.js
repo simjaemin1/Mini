@@ -156,7 +156,8 @@ ok(src.includes('_legProfitPerUnit(pFrom, T784_CARGO_AGE ? pTo * _t784F(c2.res, 
 ok(src.includes('_legProfitPerUnit(pFrom, T784_CARGO_AGE ? _pTo31 * _t784F(cand.res, travelDaysForDistance(dist), day, _elevKmOf(b.v)) : _pTo31, transportCostPerUnit, expectedLossRatio)')
   && src.includes("const _pTo31 = (T1831_OUT_IMPACT && T1794_RETURN_VALUE) ? pTo * _t1831OutF(b.v, cand.res, N_units * (1 - expectedLossRatio)) : pTo;"),   // ★[T1858] T1831 계측 값(끔 기본)이 받는 값을 `_pTo31` 로 한 번 거른다 — 끔 = `pTo` 그대로(글자 핀만 따라감)
   '④ 첫째 기대 값 — 도착 쪽 값 × 다리 날 수 신선도 · 끔 = `pTo`');
-ok(src.includes("T784_CARGO_AGE ? ((b.prices && b.prices[c2.res]) || 0) * _t784F(c2.res, travelDaysForDistance(best.dist), day, _elevKmOf(best.b.v)) : ((b.prices && b.prices[c2.res]) || 0)"),
+ok(src.includes("T784_CARGO_AGE ? ((_bPrices && _bPrices[c2.res]) || 0) * _t784F(c2.res, travelDaysForDistance(best.dist), day, _elevKmOf(best.b.v)) : ((_bPrices && _bPrices[c2.res]) || 0)")
+  && src.includes("const _bPrices = _t1625Pb ? _t1625Pb(b) : b.prices,"),   // ★[T2269] T2095(a60dc4202)가 값표를 `_bPrices` 로 한 번 거른다 — 끔(T1625 끔) = `b.prices` 그대로(글자 닻만 따라감)
   '④ 둘째 기대 값 — 같은 수레(첫째의 거리) · 끔 = 종전 값');
 const iG = src.indexOf('const grossCredit = T784_CARGO_AGE ? _impactSellV2(c.to, c.giveRes, deliveredGive) * _t784Arrive(c, c.giveRes, day) : _impactSellV2(c.to, c.giveRes, deliveredGive);');
 const iU = src.indexOf("if (_LOTH) _LOTH.unload(c, 'give', c.to, c.giveRes, deliveredGive);");

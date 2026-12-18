@@ -10714,7 +10714,7 @@ function handlePlayerInput(player, raw) {
   }
   else if (msg.type === 'set_hotkey') doSetHotkey(player, msg.toolItemId || null);
   else if (msg.type === 'toggle_hotkey') doToggleHotkey(player);
-  else if (msg.type === 'eat') doEat(player, msg.item, msg.amount);   // ★[무게] amount 생략 = 1개(종전 그대로)
+  else if (msg.type === 'eat') doEat(player, msg.item, msg.amount, undefined, Number.isFinite(msg.lotDay) ? { lotDay: msg.lotDay, lotK: msg.lotK } : undefined);   // ★[무게] amount 생략 = 1개(종전 그대로) · ★[T2264] `lotDay`(+ `lotK`)가 오면 그 묶음에서(내려놓기와 같은 `consumeFrom` 길) · 안 오면 종전 그대로 오래된 것부터
   else if (msg.type === 'cook') doCook(player, msg.recipe);
   else if (msg.type === 'eat_dish') doEatDish(player, msg.id);
   // ★[보존 배치 2026-08-31] 말리기·훈제·절임 — 새 패널 0. 제작창(시설의 창)에 항목만 늘어난다.
@@ -11232,7 +11232,7 @@ function tryHarvest(player, confirm) {
 //     · 허기·갈증·HP·사기·약초       →  **`who`**(받는 사람)의 몸에 붙는다
 //   ⇒ 남에게 먹이는 두 번째 경로를 만들지 않았다. 두 벌이 되면 로트 FIFO 와 부패 판정이
 //     갈리고, 그날 "먹여 줬는데 왜 상한 게 안 셌지" 가 난다(거래소 배치의 그 함정).
-function doEat(player, item, amount, who) {
+function doEat(player, item, amount, who, pick) {
   const target = who || player;
   const eff = FOOD_EFFECTS[item];
   if (!eff) {
@@ -11253,7 +11253,13 @@ function doEat(player, item, amount, who) {
   //   회복은 신선한 몫에서만 나오고, 탈은 상한 몫에서 난다. 평균 하나로 뭉개면 둘 다 거짓말이다.
   let fresh = 1, spoiledQty = 0;
   if (isLot) {
-    const r = Lots.consume(player, item, ate, player.inventory, today);
+    // ★[T2264 · PM 12-14] 플레이어가 묶음을 고르면 **그 묶음에서** 먹는다 — 내려놓기(`tryDropItem` ②)와 같은 `consumeFrom` 길.
+    //   안 고르면 종전 그대로 오래된 것부터(`consume` · 마을 사람 · 곳간 길은 이 함수를 `pick` 없이 부른다 = 값 무변).
+    const _pick = (pick && Number.isFinite(+pick.lotDay)) ? pick : null;
+    const r = _pick
+      ? Lots.consumeFrom(player, item, (+_pick.lotDay) | 0, ate, player.inventory, (T732_MOMENT && Number.isFinite(+_pick.lotK)) ? +_pick.lotK : undefined)
+      : Lots.consume(player, item, ate, player.inventory, today);
+    if (_pick && !(r.taken > 0)) { send(player.ws, { type: 'notice', text: '그 묶음은 비었습니다.' }); return; }
     ate = r.taken;
     const fr = Spoil.ofAges(item, r.ages, today);
     fresh = fr.fresh; spoiledQty = fr.spoiled;
@@ -11574,7 +11580,9 @@ function preserveMenuPayload() {
     const r = Spoil.resolveFrom(r0, null);   // ★[T59] 어종 집합은 대표 하나로(클라가 배열을 못 그린다)
     out.push({ key, label: r.label, kind: r.kind, facilityKo: r.facilityKo,
                from: r.from, out: r.out, outKo: Spoil.PRESERVED_ITEMS[r.out].ko,
-               days: r.days, needs: r.needs, shelfDays: Spoil.shelfOf(r.out) });
+               days: r.days, needs: r.needs, shelfDays: Spoil.shelfOf(r.out),
+               // ★[T2264 · PM 12-14] 종 집합 조리법(`dry_fish` 등)은 **전체 목록**을 덧붙인다 — 클라가 "이 날것을 말릴 수 있나"를 안다(종전 칸 그대로 · 값 무변)
+               ...(Array.isArray(r0.from) ? { fromAny: r0.from.slice() } : {}) });
   }
   return out;
 }
@@ -14177,6 +14185,7 @@ function _facilityRecipes(player, kind, b) {   // ★[T1118] `b` = 그 시설(�
              cost: Object.assign({ [r.from]: 1 }, r.needs),
              from: r.from, out: r.out, outKo: Spoil.PRESERVED_ITEMS[r.out].ko,
              days: r.days, shelfDays: Spoil.shelfOf(r.out),
+             ...(Array.isArray(r0.from) ? { fromAny: r0.from.slice() } : {}),   // ★[T2264] 말릴 수 있는 날것 전체(위 `preserveMenuPayload` 와 같은 칸)
              fresh: have > 0 ? off.fresh : null,
              stage: have > 0 ? Spoil.stageOf(off.fresh) : null,
              stageKo: have > 0 ? Spoil.STAGE_KO[Spoil.stageOf(off.fresh)] : null,

@@ -1,0 +1,201 @@
+diff --git a/public/client/30-n-net.js b/public/client/30-n-net.js
+index 8c1ae17ab..c343f47fa 100644
+--- a/public/client/30-n-net.js
++++ b/public/client/30-n-net.js
+@@ -1294,10 +1294,13 @@
+         const spB = document.getElementById('spBody');
+         if (spB && craftCat === 'trade' && typeof renderCraftPanel2 === 'function') renderCraftPanel2(spB);
+       }
++    } else if (msg.type === 'preserve_menu') {
++      if (typeof onbSmokeNote === 'function') onbSmokeNote(msg.recipes);   // ★[T2251] 서버 보존 표(모닥불 갈래 = 훈제) → 「지금 할 일」 훈제 표
+     } else if (msg.type === 'facility') {
+       // ★★[시설 제작창 §8.5] 시설의 창 — **들어서면 열리고**(§8.2 의 유일한 예외: 맥락 창), 나가면 닫힌다.
+       const was = myFacility && myFacility.near ? myFacility.near.bid : null;
+       myFacility = msg;
++      if (msg.near && msg.near.mine && typeof onbSmokeNote === 'function') onbSmokeNote(msg.recipes, msg.near.kind);   // ★[T2251] 내 모닥불 창의 훈제 줄 → 「지금 할 일」 훈제 표
+       const now = msg.near ? msg.near.bid : null;
+       if (now && now !== was && now !== _facAutoOpened && msg.near.mine && !msg.near.hearth) {   // ★[T1066] 움집 화덕은 저절로 안 연다(마을을 지날 때마다 창이 뜨지 않게 · 창은 K 로 연다)
+         _facAutoOpened = now;
+diff --git a/public/client/70-lobby.js b/public/client/70-lobby.js
+index 4b2c6394e..a0f471394 100644
+--- a/public/client/70-lobby.js
++++ b/public/client/70-lobby.js
+@@ -1295,6 +1295,18 @@ function onbSelfFoodPlan(I, K) {
+     const sf = lowFood ? onbSelfForage(I, K) : null;
+     if (sf) return sf;
+   }
++  //   ★[T2251 · PM] ② 남는 날것 갈무리 — 가방의 날것 가운데 서버 훈제 표(`onbSmokeKnown` — 서버 `preserve_menu` · 내 모닥불 창 보존 줄에서만 · 구운 것은 표에 없다)에 있는 것이 오늘 먹을 몫(하루치)을 넘으면 제 모닥불에서 훈제
++  const sm = onbSmokePick(I, has, dayH, bagH);
++  if (sm) {
++    const raw = ko(sm.from), lab = sm.label || '훈제', outK = sm.outKo || '';
++    const mf2 = (I.myFire && I.myFire.lit !== false) ? I.myFire : null, me2 = I.me || null;
++    const d2 = (mf2 && me2) ? Math.hypot(mf2.x - me2.x, mf2.y - me2.y) : Infinity;
++    const head = `가방의 ${raw}${jo(raw, '은', '는')} 오늘 먹을 몫을 넘습니다. 훈제하면${outK ? ` ${outK}${jo(outK, '이', '가')} 되어` : ''} 오래 둘 수 있습니다. `;
++    if (mf2 && d2 <= ONB_COOK_NEAR) return { stage: 'self', item: `${lab}`, target: null, selfFood: 'smoke',
++      guide: [head + '모닥불 창은 불 곁에 서면 열립니다. 닫혔으면 ', K('Shift K'), ` 키로 엽니다. 모닥불 창에서 ${lab}${jo(lab, '의', '의')} 만들기를 누르십시오.`] };
++    if (mf2) return { stage: 'self', item: `${lab}`, noun: '내 모닥불', target: { x: mf2.x, y: mf2.y }, selfFood: 'smoke',
++      guide: [head + '내 모닥불 곁으로 가십시오. 불 곁에 서면 모닥불 창이 열립니다.'] };
++  }
+   //   ② 씨 뿌리기 — ★뺐다(뒤 판 어촌2: 칸이 "제 집터에서 심기"를 걸자 서버가 씨앗을 21번 돌려줌 — 제 집터 아홉 칸을 움집이 다 차지해 밭을 놓을 자리가 없다 · 심을 자리 규칙은 PM 판정)
+   //   ③ 마을이 짓는 것에 보태기 — 받은 마을 창 자료의 모자란 재료 가운데 가방에 있는 것
+   const nd = I.vvNeed || null;
+@@ -1304,6 +1316,47 @@ function onbSelfFoodPlan(I, K) {
+     guide: [`마을이 ${nd.name}${jo(nd.name, '을', '를')} 짓고 있습니다. ${nd.item} ${nd.have}/${nd.need}. 가방의 ${nd.item}${jo(nd.item, '을', '를')} 보탤 수 있습니다. 마을 창을 `, K('Shift G'), ' 키로 열고 재료 가져오기를 누르십시오. 보태도 갚는 것은 없습니다.'] };
+   return null;
+ }
++// ★[T2251 · PM] "쉬어 가기" 바로 앞 — 집이 선 사람이 이 판에서 제 마을 창을 아직 안 열었으면(받은 마을 창 자료 `vvData` 가 제 마을 것이 아님) 열기 한 걸음
++//   열면 `onbSelfFoodPlan` ③ 보태기 사다리(마을 창 모자란 재료)가 받는다 · 연 뒤 보탤 것이 없으면 쉬어 가기(종전). 마을 창 손잡이 끔 = null(종전).
++function onbVvOpenPlan(I, K) {
++  if (!I || !I.homeOwn || I.vvOpenFor === undefined) return null;
++  const gv = (I.state && I.state.vid != null) ? I.state.vid : null;
++  if (gv == null || I.vvOpenFor === gv) return null;
++  const gat = (I.nearVid !== gv && I.anchor) ? I.anchor(gv) : null;
++  return { stage: 'self', item: '마을 창 열기', target: gat ? { x: gat.x, y: gat.y } : null, gate: gv, selfFood: 'vvOpen',
++    guide: ['마을 창을 열어 마을이 짓는 것을 보십시오. 가방의 것을 보탤 수 있는 일이 거기 적힙니다. 마을 창은 마을 한복판에서 ', K('Shift G'), ' 키로 엽니다.'] };
++}
++// ★[T2251 · PM] 서버 훈제 표 — 날것 id → { label, outKo, needs }(서버가 실어 보낸 것만 · 클라가 표를 안 든다)
++//   ⓐ `preserve_menu`(서버 `preserveMenuPayload` — 모닥불 시설(`kind` 'cook')의 보존 줄 · 어종 · 고기 집합은 대표 하나) ⓑ 내 모닥불 창(`facility` 쪽지 · 보존 줄의 `from` = 가방에 가장 많은 그 집합의 것)
++const onbSmokeKnown = new Map();
++let onbSmokeAsked = false;
++function onbSmokeNote(rows, kind) {
++  for (const r of (rows || [])) {
++    if (!r || !r.from || r.boil) continue;
++    const k = r.kind === 'preserve' ? kind : r.kind;   // 시설 창 줄은 그 시설 갈래(쪽지의 `near.kind`) · 메뉴 줄은 제 갈래
++    if (k !== 'cook') continue;
++    const needs = r.needs || Object.fromEntries(Object.entries(r.cost || {}).filter(([x]) => x !== r.from));
++    onbSmokeKnown.set(r.from, { label: r.label || '', outKo: r.outKo || '', needs });
++  }
++}
++function onbSmokeAsk(c) {
++  if (onbSmokeAsked || !(c && c.ws && c.ws.readyState === 1) || typeof window === 'undefined' || typeof window.__sendPrimary !== 'function') return;   // 열린 연결에서만(닫혔으면 다음에 다시)
++  onbSmokeAsked = true;
++  try { window.__sendPrimary({ type: 'preserve_menu_ask' }); } catch (e) { onbSmokeAsked = false; }
++}
++// 남는 날것 하나 → { from, n, label, outKo } | null — 넘는 몫 = (가방 허기 − 하루치) ÷ 그 날것 한 개 허기(허기 없는 날것은 다) · 곁재료(땔감)가 가방에 있어야
++function onbSmokePick(I, has, dayH, bagH) {
++  const T = I.smokeKnown || null, FX = I.foodFx || {};
++  if (!T || !(dayH > 0)) return null;
++  for (const [id, r] of (T instanceof Map ? T : new Map(Object.entries(T)))) {
++    const n = has(id); if (n < 1) continue;
++    if (!Object.entries(r.needs || {}).every(([k, v]) => has(k) >= v)) continue;
++    const h = (FX[id] && +FX[id].hunger > 0) ? +FX[id].hunger : 0;
++    const over = h > 0 ? Math.min(n, Math.floor((bagH - dayH) / h)) : n;
++    if (over >= 1) return Object.assign({ from: id, n: over }, r);
++  }
++  return null;
++}
+ // ★[T2227] 채집 칸 — 맨손 E 로 얻는 먹을 것(welcome `nextTool.bare` · 먹을 것 표의 허기 > 0)을 주는 본 자연물 가운데 가까운 것(남의 땅 밖 · 곧게 닿는 것 · `onbNearRes`)
+ //   야생 군락(버섯밭 · 나물밭 · 벌통)이면 칸 이름 = 서버 동사 이름표(`resourceVerbs` — 「버섯 따기」 · 「나물 뜯기」 · 「꿀 따기」) · 그 밖(덤불)은 종전 "얻어 두십시오" 글.
+ const ONB_GROVE = { mushroom_patch: 1, greens_patch: 1, beehive: 1 };
+@@ -1397,6 +1450,8 @@ function onbSelfFoodInputs(c) {
+     vvNeed,
+     selfLadder: onbSelfLadder,   // ★[T2227]
+     vvReq: onbVvReq(),   // ★[T2227]
++    smokeKnown: (onbSmokeAsk(c), onbSmokeKnown),   // ★[T2251] 서버 훈제 표(처음 한 번 `preserve_menu_ask`)
++    vvOpenFor: (typeof vvKnobOn === 'function' && vvKnobOn()) ? ((typeof vvData !== 'undefined' && vvData && typeof vvVid !== 'undefined') ? vvVid : null) : undefined,   // ★[T2251] 이 판에서 받은 마을 창 자료의 마을(안 열었으면 null · 마을 창 손잡이 끔 = 칸 없음)
+   };
+ }
+ // ★[T2209] 내 모닥불에 걸어 둔 굽기 하나(서버 `facility` 쪽지의 `queue` · 요리 표 `cookRecipes` 에 있는 것만) → { label, done, near, at } | null
+@@ -1470,6 +1525,8 @@ function onbHomeMore(I, K, s) {
+     if (ask) return ask;
+     const sf = (I.greet && I.greet.quest) ? onbSelfFoodPlan(I, K) : null;
+     if (sf) return sf;
++    const vo = onbVvOpenPlan(I, K);   // ★[T2251]
++    if (vo) return vo;
+     return { stage: 'rest', item: '쉬어 가기', guide: [`지금 채울 수 있는 마을 부탁이 없습니다. ${BK[2]}${BK[0]}`, K('Shift G'), BK[1]], target: null, noAsk: true };
+   }
+   return p || { stage: 'more', item: I.homeOwn ? '마을 부탁 들어주기' : '게시판 의뢰 하기',   // ★ⓑ 집 선 사람 칸 이름도 창 이름과 맞춤(집 없는 사람 = 종전 이름)
+@@ -1544,6 +1601,7 @@ function onbNextPlan(I) {
+       if (p) p.fireStep = true;
+       if (sf) p = sf;
+       p = p || onbSelfFoodPlan(I, K);   // ★[T2209] 집이 선 마을 사람 — 부탁이 없으면 "쉬어 가기" 대신 제 먹을 것 마련(집 없음 · 할 것 없음 = null → 종전)
++      p = p || onbVvOpenPlan(I, K);   // ★[T2251] 쉬어 가기 앞 — 제 마을 창을 아직 안 열었으면 열기
+       const BK = onbBoardKeyTxt();   // ★[T2209 ⓑ]
+       p = p || { stage: 'rest', item: '쉬어 가기',   // ★[T2138] 급한 일이 없으면 불 하나를 피우는 걸음이 먼저(다 피우고 불 창이 없으면 "불 곁에서 밤 나기")
+         guide: [said ? `촌장이 “${said}” 하고 일렀습니다. ` : '지금은 마을에 급한 일이 없다고 합니다. ', `${BK[2]}${BK[0]}`, K('Shift G'), BK[1]],
+diff --git a/scripts/test-t2209-self-food.js b/scripts/test-t2209-self-food.js
+index fa705fa0d..fdf653d5f 100644
+--- a/scripts/test-t2209-self-food.js
++++ b/scripts/test-t2209-self-food.js
+@@ -1,6 +1,6 @@
+ #!/usr/bin/env node
+ // @regress   ← 통합 러너가 이 표를 보고 자기 목록을 만든다(scripts/run-regress.sh · 표 없으면 안 돈다)
+-// @bait 9   ← [T2209] 미끼 둘(집 없음 문을 걷음 · 가방에 먹을 것이 있어도 낚시 사다리) + [T2227] 셋(시작한 사다리 기억을 걷음 · 못 채울 부탁도 부탁 칸 · [R] 요리 창 없는 produces) + [T2240] 넷(개울 · 거절 기억 · 집 기억 · 불 사다리) — 미끼 판정 줄 9개 · 바꾼 자리 다 1
++// @bait 13   ← [T2209] 미끼 둘(집 없음 문을 걷음 · 가방에 먹을 것이 있어도 낚시 사다리) + [T2227] 셋(시작한 사다리 기억을 걷음 · 못 채울 부탁도 부탁 칸 · [R] 요리 창 없는 produces) + [T2240] 넷(개울 · 거절 기억 · 집 기억 · 불 사다리) + [T2251] 넷(건조대 줄도 훈제 표 · 넘는 몫 셈을 걷음 · 마을 창 열기 칸을 걷음 · 연 뒤에도 열기) — 미끼 판정 줄 13개 · 바꾼 자리 다 1
+ // === scripts/test-t2209-self-food.js — T2209 집이 선 마을 사람의 「지금 할 일」이 부탁이 없을 때 "쉬어 가기" 대신 제 먹을 것 마련을 건다 ===
+ //
+ // ★재는 것 — 제품 파일 원문(`public/client/70-lobby.js` 통째)을 vm 에 올리고 제품 함수(`onbSelfFoodPlan` · `onbNextPlan` · `onbFishWater` · `onbBoardKeyTxt`)를 그대로 부른다.
+@@ -32,7 +32,7 @@ function fakeDom() {
+   return doc;
+ }
+ const CELL = 32, CX = 100, CY = 100;
+-const FX = { food: { hunger: 50, thirst: 0 }, mushroom: { hunger: 0.77, thirst: 1 }, vegetable: { hunger: 3, thirst: 1 }, berry: { hunger: 6, thirst: 4 }, fish_mackerel: { hunger: 4, thirst: 0 }, grilled_mackerel: { hunger: 9, thirst: 0 }, herb: { hunger: 0.3, thirst: 1 }, seed_millet: { hunger: 0, thirst: 0 } };
++const FX = { food: { hunger: 50, thirst: 0 }, mushroom: { hunger: 0.77, thirst: 1 }, vegetable: { hunger: 3, thirst: 1 }, berry: { hunger: 6, thirst: 4 }, fish_mackerel: { hunger: 4, thirst: 0 }, grilled_mackerel: { hunger: 9, thirst: 0 }, herb: { hunger: 0.3, thirst: 1 }, seed_millet: { hunger: 0, thirst: 0 }, meat_raw: { hunger: 20, thirst: 0 }, fish_carp: { hunger: 4, thirst: 0 } };
+ const BARE = { mushroom: ['mushroom_patch'], vegetable: ['greens_patch'], berry: ['berry_bush'], twig: ['berry_bush'], fiber: ['grass'], pebble: ['rock'] };
+ const KO = { food: '곡식', mushroom: '버섯', mushroom_patch: '버섯밭', vegetable: '나물', greens_patch: '나물밭', ore_copper: '구리 광석', berry: '열매', berry_bush: '덤불', twig: '잔가지', fiber: '풀줄기', grass: '풀', crude_rod: '막대 낚싯대', fish_mackerel: '고등어', grilled_mackerel: '구운 고등어', seed_millet: '조 씨앗', rock: '바위', pebble: '자갈', log: '통나무' };
+ const ROD = { crude_rod: { label: '막대 낚싯대', cost: { twig: 2, fiber: 2 } } };
+@@ -221,6 +221,38 @@ function rows(src) {
+     r.rawFire = !!g && g.selfFood === 'fire' && g.item === '조잡한 돌도끼 만들기' && txt(g).indexOf('구울 불이 없습니다') >= 0;
+     r.rawFireTxt = g ? `${g.selfFood}/${g.item}` : 'null';
+   }
++  // ★[T2251] 하루치가 찬 집 선 사람 — 남는 날것 훈제(서버 훈제 표만 · 구운 것 · 건조대 줄은 아님) · 마을 창 열기 · 연 뒤 쉬어 가기
++  {
++    const Cs = load(src, { vv: true });
++    Cs.__m = [{ key: 'smoke_meat', label: '고기 훈제', kind: 'cook', from: 'meat_raw', outKo: '훈제육', needs: { wood: 1 } }, { key: 'dry_fish', label: '생선 말리기', kind: 'dry', from: 'fish_carp', outKo: '말린 잉어', needs: {} }];
++    vm.runInContext('onbSmokeNote(__m)', Cs);
++    Cs.__f = [{ id: 'smoke_meat', label: '고기 훈제', kind: 'preserve', preserve: true, cost: { meat_game: 1, wood: 1 }, from: 'meat_game', outKo: '훈제 들짐승고기' }];
++    vm.runInContext("onbSmokeNote(__f, 'cook')", Cs);
++    const SK = vm.runInContext('onbSmokeKnown', Cs);
++    const fireNear = { x: px(1, 0).x, y: px(1, 0).y, lit: true }, fireFar = { x: px(10, 0).x, y: px(10, 0).y, lit: true };
++    const s1 = self(Cs, baseI({ bag: { food: 1, meat_raw: 3, wood: 1 }, myFire: fireNear, smokeKnown: SK }));
++    const s2 = self(Cs, baseI({ bag: { food: 1, meat_raw: 3, wood: 1 }, myFire: fireFar, smokeKnown: SK }));
++    const s3 = self(Cs, baseI({ bag: { meat_raw: 3, wood: 1 }, myFire: fireNear, smokeKnown: SK }));   // 60 ≥ 50 · 넘는 몫 = (60 − 50) ÷ 20 → 0 개
++    r.smoke = !!s1 && s1.selfFood === 'smoke' && s1.item === '고기 훈제' && !s1.target && txt(s1).indexOf('[Shift K]') >= 0 && txt(s1).indexOf('훈제육') >= 0
++      && !!s2 && s2.selfFood === 'smoke' && s2.target && s2.target.x === fireFar.x && s3 === null && SK.has('meat_game');
++    r.smokeTxt = `${txt(s1)} | ${s2 && s2.selfFood} | ${JSON.stringify(s3)} | ${[...SK.keys()]}`;
++    //   구운 것 · 건조대 줄(물고기)만 남으면 안 권함 · 땔감이 없으면 안 권함
++    const c1 = self(Cs, baseI({ bag: { food: 1, grilled_mackerel: 9, wood: 1 }, myFire: fireNear, smokeKnown: SK }));
++    const c2 = self(Cs, baseI({ bag: { food: 1, fish_carp: 9, wood: 1 }, myFire: fireNear, smokeKnown: SK }));
++    const c3 = self(Cs, baseI({ bag: { food: 1, meat_raw: 3 }, myFire: fireNear, smokeKnown: SK }));
++    r.noSmoke = c1 === null && c2 === null && c3 === null;
++    r.noSmokeTxt = JSON.stringify([c1, c2, c3].map((x) => x && x.selfFood));
++    //   마을 창 — 안 열었으면 열기 칸(쉬어 가기 앞) · 열었고 보탤 것이 없으면 쉬어 가기 · 마을 창 끔이면 칸 없음
++    const st = { vid: 1, firstDone: true, need: 3, contrib: 1 };
++    const o1 = next(Cs, baseI({ state: st, bag: { food: 1 }, vvOpenFor: null }));
++    const o1b = next(Cs, baseI({ state: st, bag: { food: 1 }, vvOpenFor: null, nearVid: null }));
++    r.vvOpen = o1.selfFood === 'vvOpen' && o1.item === '마을 창 열기' && txt(o1).indexOf('[Shift G]') >= 0 && !o1.target && !!o1b.target && o1b.target.x === px(0, -5).x;
++    r.vvOpenTxt = `${o1.stage}/${o1.item} · ${txt(o1)}`;
++    const o2 = next(Cs, baseI({ state: st, bag: { food: 1 }, vvOpenFor: 1 }));
++    const o3 = next(Cs, baseI({ state: st, bag: { food: 1 } }));
++    r.vvRest = o2.stage === 'rest' && o3.stage === 'rest';
++    r.vvRestTxt = `${o2.stage}/${o2.item} · ${o3.stage}`;
++  }
+   return r;
+ }
+ 
+@@ -267,6 +299,10 @@ ok(R.fwStream, '★[T2240] 낚을 물 — 개울 · 도랑(지형 밖 물 칸)
+ ok(R.fwBad, '★[T2240] 서버가 "물에 닿지 않습니다"로 거절한 선 자리 → 그 둘레 물을 빼고 다음 물로', R.fwBadTxt);
+ ok(R.homeMem, '★[T2240] 제 집 기억 — 안 보여도 집 선 사람 · 헐림을 받으면 내림');
+ ok(R.rawFire, '★[T2240] 날 물고기 · 제 불 없음 → 불 사다리(도구 칸)가 낚싯대보다 먼저', R.rawFireTxt);
++ok(R.smoke, '★[T2251] 하루치 넘는 날고기 · 땔감 · 제 불 → 모닥불 창 훈제(곁이면 화살 없음 · 멀면 불 쪽) · 넘는 몫 0 이면 안 권함 · 내 모닥불 창 줄의 사냥 고기도 표에', R.smokeTxt);
++ok(R.noSmoke, '★[T2251] 구운 것 · 건조대 줄(날 물고기) · 땔감 없음 → 훈제 안 권함', R.noSmokeTxt);
++ok(R.vvOpen, '★[T2251] 마을 창을 이 판에서 안 열었음 → 쉬어 가기 앞에 「마을 창 열기」 [Shift G](마을 밖이면 마을 쪽)', R.vvOpenTxt);
++ok(R.vvRest, '★[T2251] 마을 창을 열었고 보탤 것 없음 · 마을 창 자료 없음(끔) → 쉬어 가기(종전)', R.vvRestTxt);
+ 
+ console.log('── 미끼(제품 글자를 한 자리 바꿔 빨강이 나야 함) ──');
+ {
+@@ -322,6 +358,14 @@ function cookRows(src) {
+   ok(b8.n === 1 && b8.red, '★미끼 ⑧ ★[T2240] 제 집 기억을 걷으면(바꾼 자리 1) 빨강', `바꾼 자리 ${b8.n}`);
+   const b9 = bb('    if (fp) { fp.guide = [', "    if (fp && fp.stage === 'fire') { fp.guide = [", 'rawFire');
+   ok(b9.n === 1 && b9.red, '★미끼 ⑨ ★[T2240] 불 사다리를 fire 단계만 받으면(바꾼 자리 1) 빨강', `바꾼 자리 ${b9.n}`);
++  const b10 = bb("    if (k !== 'cook') continue;\n", '', 'noSmoke');
++  ok(b10.n === 1 && b10.red, '★미끼 ⑩ ★[T2251] 건조대 줄도 훈제 표에 넣으면(바꾼 자리 1) 빨강', `바꾼 자리 ${b10.n}`);
++  const b11 = bb('    const over = h > 0 ? Math.min(n, Math.floor((bagH - dayH) / h)) : n;\n', '    const over = n;\n', 'smoke');
++  ok(b11.n === 1 && b11.red, '★미끼 ⑪ ★[T2251] 하루치 안 몫까지 훈제로 권하면(바꾼 자리 1) 빨강', `바꾼 자리 ${b11.n}`);
++  const b12 = bb('    if (vo) return vo;\n', '', 'vvOpen');
++  ok(b12.n === 1 && b12.red, '★미끼 ⑫ ★[T2251] 마을 창 열기 칸을 걷으면(바꾼 자리 1) 빨강', `바꾼 자리 ${b12.n}`);
++  const b13 = bb('  if (gv == null || I.vvOpenFor === gv) return null;\n', '  if (gv == null) return null;\n', 'vvRest');
++  ok(b13.n === 1 && b13.red, '★미끼 ⑬ ★[T2251] 연 뒤에도 열기 칸을 내면(바꾼 자리 1) 빨강', `바꾼 자리 ${b13.n}`);
+ }
+ console.log(`\n결과: ${pass} 통과 · ${fail} 실패`);
+ process.exit(fail ? 1 : 0);

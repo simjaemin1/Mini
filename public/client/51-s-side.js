@@ -303,7 +303,7 @@
           label: `${_ulN(l.n)}개 <span class="ul-age">${l.ageDays}일 전</span>`
             + (l.stage ? ` <span class="ul-age" style="color:${PRESERVE_STAGE_COLOR[l.stage] || 'var(--dim-2)'}">${PRESERVE_STAGE_KO[l.stage] || ''}${l.stage === 'spoiled' ? '' : ` ${Math.round((l.fresh || 0) * 100)}%`}</span>` : '')
             + (l.coalesced ? ' <span class="ul-age">(묶임)</span>' : ''),
-          drag: { kind: 'mine', item, lotDay: l.day, n: Math.max(1, Math.floor(l.n)) },
+          drag: Object.assign({ kind: 'mine', item, lotDay: l.day, n: Math.max(1, Math.floor(l.n)) }, Number.isFinite(l.k) ? { lotK: l.k } : {}),   // ★[T2264] 순간 `k`(먹기 · 버리기가 그 묶음을 고른다)
         }));
       }
       out.push({ item, count: n, kg: ulKg(item, n), kids, drag: { kind: 'mine', item, n } });
@@ -523,6 +523,8 @@
         const item = d.item, sub = tr.classList.contains('ul-sub');
         const opts = [];
         if (foodEffects && foodEffects[item] && !sub) opts.push({ label: '먹기', onClick: () => sendPrimary({ type: 'eat', item }) });
+        //   ★[T2264 · PM 12-14] 묶음 줄 = 그 묶음을 먹는다(서버 `eat` + `lotDay` · `lotK` — 내려놓기와 같은 `consumeFrom` 길)
+        if (foodEffects && foodEffects[item] && sub && Number.isFinite(d.lotDay)) opts.push({ label: '이 묶음 먹기', onClick: () => sendPrimary(Object.assign({ type: 'eat', item, lotDay: d.lotDay }, Number.isFinite(d.lotK) ? { lotK: d.lotK } : {})) });
         // ★★[작물 층 2026-08-31] **씨앗 우클릭 = 심기.** 작물 고르는 창을 따로 만들지 않는다 —
         //   씨앗이 곧 작물이고, 인벤이 이미 내가 가진 씨앗을 보여 주고 있다(새 패널 0).
         //   ★심을 수 있는 철인지는 **서버가 판정**한다. 여기선 언제 심는지 이름표로만 알려 준다.
