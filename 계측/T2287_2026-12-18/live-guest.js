@@ -90,7 +90,7 @@ process.on('exit', kill); process.on('SIGTERM', () => { kill(); process.exit(0);
     BL.write(JSON.stringify({ t: Date.now(), vn: g.vn, k: 'press-home', ack: (g.frames.acks || []).slice(-1)[0] || null, bot: (botRow() || { g: {} }).g[g.vn] || null }) + '\n');
     await shot(g, '07-집에서-누름');
     const r = (botRow() || { g: {} }).g[g.vn];
-    if (r && r.ne) { const dx = r.x - r.ne.x, dy = r.y - r.ne.y, d = Math.hypot(dx, dy) || 1; const x = Math.round(r.ne.x + dx / d * 100), y = Math.round(r.ne.y + dy / d * 100);
+    if (r && r.ne && process.env.T2287_NEAR !== 'none') { const dx = r.x - r.ne.x, dy = r.y - r.ne.y, d = Math.hypot(dx, dy) || 1; const x = Math.round(r.ne.x + dx / d * 100), y = Math.round(r.ne.y + dy / d * 100);
       await g.page.evaluate(([x, y]) => window.__sendPrimary({ type: 'teleport_debug', x, y }), [x, y]).catch(() => {}); say(`[${g.vn}] 적 곁으로 (${x},${y}) · 적까지 ${r.ne.d}px 였음`); await sleep(2000); }
     await g.page.evaluate((id) => window.__sendPrimary({ type: 'war_command_join', warId: id }), bt.id).catch(() => {}); await sleep(2500);
     BL.write(JSON.stringify({ t: Date.now(), vn: g.vn, k: 'press-near', ack: (g.frames.acks || []).slice(-1)[0] || null, bot: (botRow() || { g: {} }).g[g.vn] || null }) + '\n');
