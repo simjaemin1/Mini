@@ -59,14 +59,17 @@ try {
   const first = cp.spawnSync('git', ['log', '--format=%H', '-S', 'T1842_CRAFT_WEAR', '--reverse', '--', 'sim/economy-sim.js'], { cwd: ROOT, encoding: 'utf8' }).stdout.trim().split('\n')[0];
   const ref = first ? first + '~1' : 'HEAD';
   const old = path.join(tmpDir, 'v1-old.js'); fs.writeFileSync(old, cp.execSync(`git show ${ref}:sim/economy-sim.js`, { cwd: ROOT, maxBuffer: 1 << 28 }));
-  const o = run(CHILD(old, null, true), {});
+  // ★[T2269] 앞 글자(이 손잡이 첫 커밋 앞)와 견주는 판은 그 뒤 켬 기본으로 뒤집힌 손잡이를 끔 팔 '0' 으로 못 박는다 — 지금 v1(과 그것을 읽는 v2)이
+  //   그 손잡이를 켠 채로 돌면 앞 글자 세계와 갈린다(T1725 자급 나무 · T2093 · T2094 · T2114 · T1929 · T1936 · T1422 곁일 · T2154 현장). 단언 무변.
+  const PIN0 = { T2093_SUBSIST_NO_FOOD: '0', T1929_FAMINE_MF: '0', T1936_HUNT_SEEN: '0', T2154_SIDE_SITES: '0', T1422_SIDE_WORK: '0', T1725_WOOD_NEED: '0', T2114_DOOR_CAN_MAKE: '0', T2094_MASON_REAL_OUT: '0' };
+  const o = run(CHILD(old, null, true), PIN0);
   ok(o.grid.length === 360 && o.world.snap.length === 72, `앞 글자 판: 격자 ${o.grid.length}점 · 작은 세계(시드 11 · 6마을) 120날 표본 ${o.world.snap.length}줄`);
   const oldG = JSON.stringify([o.grid, o.arm]), oldW = JSON.stringify(o.world.snap);
   let offW = null;
-  for (const [lab, env, w] of [["'0'", { T1842_CRAFT_WEAR: '0' }, true]]) {   // ★[T1868] 켬 기본 — 끔은 '0' 만
+  for (const [lab, env, w] of [["'0'", Object.assign({ T1842_CRAFT_WEAR: '0' }, PIN0), true]]) {   // ★[T1868] 켬 기본 — 끔은 '0' 만
     const n = run(CHILD(null, null, w), env);
     ok(!n.on && JSON.stringify([n.grid, n.arm]) === oldG && (!w || JSON.stringify(n.world.snap) === oldW), `${lab} = 앞 글자와 같음(재봉사 · 갑옷장이 목표 격자${w ? ' · 세계 120날 옷 곳간 · 직업 셈' : ''})`);
-    if (w) offW = n.world;
+    if (w) offW = run(CHILD(null, null, true), { T1842_CRAFT_WEAR: '0' }).world;   // ★[T2269] ⑤ 의 끔 세계 = 켬 판과 이 손잡이만 다른 판(위 못 박음 없이 — 지금 기본 세계)
   }
   console.log('\n② 곳간 = 목표의 10 배 이상');
   const c2off = check2(o);

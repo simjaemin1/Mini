@@ -35,6 +35,8 @@ if (process.argv.includes('--worker')) {
     };
   }
   const TMP = require('./lib-tmp').dir('t2128') + '/w.db';
+  // ★[T2303 뒤] 평년값 켬 기본이면 이 자리 · 시각이 따뜻해 맨몸 플레이어도 안 깎임(ⓐ 의 "플레이어 < 100" 이 무너짐) — 이 하네스는 '마을 몸 = 플레이어' 규칙을 보므로 날씨는 종전(평년값 끔)에 못 박는다(env 로 주면 그 값)
+  if (process.env.T2147_HANBANDO_NORMALS === undefined) process.env.T2147_HANBANDO_NORMALS = '0';
   Object.assign(process.env, { ZONE_ID: 'hanbando', PORT: String(require('./lib-port').port(38770)), DB_PATH: TMP, ENABLE_VILLAGES: '0', ENABLE_WILDLIFE: '0', ENABLE_BANDITS: '0', ENABLE_ROADS: '0' });
   console.log = () => {}; console.warn = () => {}; console.error = () => {};
   const done = (o) => { process.stdout.write('@@' + JSON.stringify(o) + '\n'); process.exit(0); };

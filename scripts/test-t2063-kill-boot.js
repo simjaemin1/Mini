@@ -9,7 +9,7 @@
 // 지키는 것(존 하나 · 마을 6 · 몸 1 · 하루 6시간 · 짐승 끔):
 //   ① 글자 — 표 되살림(`_t1372SSApply`)이 마을 몸에 걸기 전에 그 몸이 저장 순간 몸 칸 전부로 되살았는지(`t2063Exact`) 본다 · villages 가 `$all` 되살림에서 몸을 적는다
 //   ② 판 — a 부팅 90초 → SIGTERM(종료 저장 · 표 행 있음) / b 다시 부팅 → 마을 행 여섯을 하루 중 길(`t983Save`)로 다시 씀 → SIGKILL /
-//      c 다시 부팅 150초 → uncaughtException 0 · "앞 종료 표(T2063)" 1 줄 이상 · 몸 수(T747 줄) b 와 같음
+//      c 다시 부팅 150초(표가 걸린 몸은 첫 틱에 깨움 — T2294) → uncaughtException 0 · "앞 종료 표(T2063)" 1 줄 이상 · 몸 수(T747 줄) b 와 같음
 //   ③ 미끼(훅이 글자 한 자리만 바꿔 싣는다): 고친 줄을 빼면 ② c 가 uncaughtException 으로 죽음 ⇒ 빨강(바꾼 자리 zone.js `_t1372SSApply` 한 곳)
 // 실행: node scripts/test-t2063-kill-boot.js   (존 여섯 판 · 둘 나란히 · 약 6 ~ 8분)
 'use strict';
@@ -37,6 +37,20 @@ const HOOK = path.join(TMP, 'hook.js');
 fs.writeFileSync(HOOK, `'use strict';
 const M = require('module'), oc = M.prototype._compile, ZF = ${JSON.stringify(path.join(ROOT, 'server', 'zone.js'))};
 if (process.env.T2063_BAIT === '1') M.prototype._compile = function (s, f) { if (f === ZF) { const n = s.split(${JSON.stringify(FIX)}).length - 1; if (n !== 1) { console.log('T2063H bait n=' + n); process.exit(3); } s = s.replace(${JSON.stringify(FIX)}, ''); console.log('T2063H bait on'); } return oc.call(this, s, f); };
+//   ★[T2294] c 판 — 표를 되살린 바로 그 순간(되살림 줄을 찍을 때) 표가 걸린 몸 칸마다 틱 번호(VT)를 비워 다음 틱에 깨움(\`gap\` → \`_t1322Wake\`)이 반드시 오게 한다.
+//     종전엔 깨움이 저장 틱의 틱 차(VTd)에 기댔다 — 차 0 인 몸만 걸리면 표가 다 걸리고도(6/6) 150초 안에 깨울 까닭(결정 시각 · 해 질 녘)이 안 와 미끼가 안 물었다(CI 13판에 1 · 런 50251843290).
+//     깨움은 제품 길 그대로(그 몸이 언젠가 겪는 일을 앞당김) · 고친 판은 앞 종료 표가 안 걸려(TK 0) 비울 칸이 없다.
+if (process.env.T2063_MODE === 'cboot') {
+  const SSF = ${JSON.stringify(path.join(ROOT, 'server', 'stand-skip.js'))}, cl = console.log;
+  let hit = false;
+  console.log = function (...a) {
+    const r = cl.apply(this, a);
+    if (!hit && typeof a[0] === 'string' && a[0].includes('[T1372] 첫 거름 표 되살림')) { hit = true; let n = 0;
+      try { const A = require(SSF).A; for (let s = 0; s < A.TK.length; s++) if (A.TK[s]) { A.VT[s] = -7; n++; } } catch (e) { cl('T2063H gap err ' + e.message); }
+      cl('T2063H gap ' + n); }
+    return r;
+  };
+}
 if (process.env.T2063_MODE === 'rowkill') {
   const t0 = Date.now(); let done = 0;
   const iv = setInterval(() => {
@@ -48,8 +62,11 @@ if (process.env.T2063_MODE === 'rowkill') {
   }, 2000);
 }
 `);
+//   ★[T2291] 하루 6시간 + `worldEpoch` 0 ⇒ 현지 자정 창이 벽시계 고정 띠(UTC 04:20 · 10:30 · 16:48 · 22:30 께)에 열려 그 띠에 뜬 판은 훅의 `_t731` 빔을 상한까지 기다렸다(T2286 과 같은 뿌리).
+//     ⇒ `lib-day-phase` — 지금이 세계 하루의 0.35 자리에 오는 6시간 곁 하루(env `T2063_PHASE` 로 창 안 재현 · 0.8 꼴).
+const DAY = require('./lib-day-phase').dayAt('T2063', 0.35);
 const env = (DB, port, extra) => { const e = Object.assign({}, process.env, { ZONE_ID: 'hanbando', PORT: String(port), DB_PATH: DB, ENABLE_VILLAGES: '1', VILLAGE_MAX: '6', CENTRAL_URL: 'http://127.0.0.1:1', CENTRAL_SECRET: 't2063',
-  T315_MAPBEDS: '0', VILLAGE_NPC_CAP: '1', T640_BOOT_SLICE: '0', ENABLE_WILDLIFE: '0', VILLAGE_DAY_MS: String(6 * 3600000), NODE_OPTIONS: ((process.env.NODE_OPTIONS || '') + ' --require ' + HOOK).trim() }, extra || {}); return e; };
+  T315_MAPBEDS: '0', VILLAGE_NPC_CAP: '1', T640_BOOT_SLICE: '0', ENABLE_WILDLIFE: '0', VILLAGE_DAY_MS: String(DAY), NODE_OPTIONS: ((process.env.NODE_OPTIONS || '') + ' --require ' + HOOK).trim() }, extra || {}); return e; };
 const zone = (DB, port, tag, extra, ms) => new Promise((res) => {
   const LOG = path.join(TMP, tag + '.log'), lf = fs.openSync(LOG, 'w');
   const c = spawn(process.execPath, [path.join(ROOT, 'server', 'zone.js')], { cwd: ROOT, env: env(DB, port, extra), stdio: ['ignore', lf, lf] }); fs.closeSync(lf);
@@ -61,20 +78,20 @@ const arm = async (name, port, bait) => {
   const DB = path.join(TMP, name + '.db');
   const a = await zone(DB, port, name + '-a', {}, 90000);
   const b = await zone(DB, port, name + '-b', { T2063_MODE: 'rowkill' });
-  const c = await zone(DB, port, name + '-c', bait ? { T2063_BAIT: '1' } : {}, 150000);
+  const c = await zone(DB, port, name + '-c', Object.assign({ T2063_MODE: 'cboot' }, bait ? { T2063_BAIT: '1' } : {}), 150000);
   const st = /첫 거름 표 되살림 — (\d+)\/(\d+)[^\n]*?(?:앞 종료 표\(T2063\) (\d+))?\n/.exec(c.log);
-  return { a, b, c, unc: (c.log.match(/uncaughtException/g) || []).length, rows: (/T2063H rows (\d+)/.exec(b.log) || [])[1], applied: st ? +st[1] : null, of: st ? +st[2] : null, stale: st && st[3] ? +st[3] : 0, bodA: bodies(b.log), bodC: bodies(c.log), bait: /T2063H bait on/.test(c.log) };
+  return { a, b, c, unc: (c.log.match(/uncaughtException/g) || []).length, rows: (/T2063H rows (\d+)/.exec(b.log) || [])[1], applied: st ? +st[1] : null, of: st ? +st[2] : null, stale: st && st[3] ? +st[3] : 0, bodA: bodies(b.log), bodC: bodies(c.log), bait: /T2063H bait on/.test(c.log), gap: +((/T2063H gap (\d+)/.exec(c.log) || [])[1] ?? NaN) };
 };
 (async () => {
   console.log('\n② 판(a SIGTERM → b 마을 행 다시 씀 · SIGKILL → c 다시 부팅 150초) · ③ 미끼 나란히');
   const [F, B] = await Promise.all([arm('fix', PB, false), arm('bait', PB + 1, true)]);
-  const brief = (X) => `(a rc ${X.a.rc} · b 행 ${X.rows} rc ${X.b.rc} · c rc ${X.c.rc} · uncaught ${X.unc} · 표 ${X.applied}/${X.of} · 앞 종료 표 ${X.stale} · 몸 b ${X.bodA} → c ${X.bodC})`;
+  const brief = (X) => `(a rc ${X.a.rc} · b 행 ${X.rows} rc ${X.b.rc} · c rc ${X.c.rc} · uncaught ${X.unc} · 표 ${X.applied}/${X.of} · 앞 종료 표 ${X.stale} · 깨울 칸 ${X.gap} · 몸 b ${X.bodA} → c ${X.bodC})`;
   ok(F.a.rc === 0 && /첫 거름 표|T1372/.test(F.a.log + F.b.log) && +F.rows === 6 && F.b.rc === 'SIGKILL', 'a 종료 저장 · b 마을 행 여섯을 하루 중 길로 쓰고 SIGKILL', brief(F));
   ok(F.unc === 0 && F.c.rc === 0, 'c 다시 부팅 150초 — uncaughtException 0 · 깨끗이 끝남', brief(F));
   ok(F.stale >= 1 && F.of >= 1, 'c 앞 종료 표 행이 하루 중 마을 행 몸에 안 걸림(1 줄 이상)', brief(F));
   ok(F.bodA != null && F.bodA === F.bodC, 'c 몸 수 = b 몸 수(a 종료 저장에서 선 몸)', brief(F));
   console.log('\n③ 미끼');
-  ok(B.bait && +B.rows === 6 && B.unc >= 1, '미끼 고친 줄을 뺌 ⇒ ② c 가 uncaughtException 으로 죽음(바꾼 자리 zone.js _t1372SSApply 한 곳)', brief(B));
+  ok(B.bait && +B.rows === 6 && B.gap >= 1 && B.unc >= 1, '미끼 고친 줄을 뺌 ⇒ ② c 가 uncaughtException 으로 죽음(바꾼 자리 zone.js _t1372SSApply 한 곳)', brief(B));
   console.log(`\n=== T2063: 통과 ${pass} · 실패 ${fail} ===`);
   process.exit(fail ? 1 : 0);
 })();

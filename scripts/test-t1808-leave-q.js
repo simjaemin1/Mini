@@ -15,6 +15,7 @@
 // ★날짜 · 벽시계 0(econ 날은 수로 준다).
 // 실행: node scripts/test-t1808-leave-q.js
 'use strict';
+require('./lib-pin-pre1212').apply();   // ★[T2269] 앞 글자 세계 지문 — 그 뒤 켬 기본 손잡이를 되돌림 '0' 으로(단언 무변 · lib 머리 참고)
 if (process.env.T1815_FORGE_FIRE_ONCE == null) process.env.T1815_FORGE_FIRE_ONCE = '0';   // ★[T1875] T1815 야금공 불 한 번 켬 기본 — 이 하네스의 끔 = origin/main 대조(끈 세계 전제)가 켬 기본이면 갈린다(다루는 것은 야금공 불이 아님 · 끈 판 초록)
 if (process.env.T1419_FOOD_NEED == null) process.env.T1419_FOOD_NEED = '0';   // ★[T2102 덧] T1926(12-08) 켬 기본 `seen` — ㉣ 은 94c18ef43(끈 세계)과 160날 바이트를 견주므로 종전 갈래에 묶는다(T1815 줄과 같은 까닭)
 const fs = require('fs');
