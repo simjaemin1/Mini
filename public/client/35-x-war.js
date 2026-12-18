@@ -59,9 +59,9 @@
   }
   // 지휘 참가/해제 — war_command_join 송신(서버 진영·근접 검증). 기존 input 채널(WASD) 그대로 재사용. id=null=해제.
   function setCommand(id) {
-    _warCmdId = id; _warCmdMsg = id ? '지휘 요청 중…' : '';
+    _warCmdId = id; _warCmdMsg = id ? ((warBattles.get(id) || {}).pj ? '싸움에 드는 중…' : '지휘 요청 중…') : '';   // ★[T2287]
     sendPrimary({ type: 'war_command_join', warId: id });
-    if (id) { const b = warBattles.get(id); if (b) focusCameraOnBattle(b); }
+    if (id) { const b = warBattles.get(id); if (b && !b.pj) focusCameraOnBattle(b); }   // ★[T2287] 켬 = 내 몸으로 싸우니 화면을 안 옮긴다
     updateWarHud();
   }
   function toggleCommand(id) { setCommand(_warCmdId === id ? null : id); }
@@ -106,7 +106,7 @@
         bSpec.style.cssText = _warBtnCss((_warSpec.id === b.id) ? 'var(--stam)' : 'var(--inset)');
         bSpec.addEventListener('click', () => spectateBattle(b.id)); btns.appendChild(bSpec);
         const bCmd = document.createElement('button');
-        bCmd.textContent = (_warCmdId === b.id) ? '지휘 해제' : '지휘';
+        bCmd.textContent = b.pj ? ((_warCmdId === b.id) ? '그만 싸우기' : '함께 싸우기') : ((_warCmdId === b.id) ? '지휘 해제' : '지휘');   // ★[T2287] 켬 = 나서 싸우기 단추(끔 = 종전 글)
         bCmd.style.cssText = _warBtnCss((_warCmdId === b.id) ? 'var(--accent)' : 'var(--inset)');
         bCmd.addEventListener('click', () => toggleCommand(b.id)); btns.appendChild(bCmd);
         row.appendChild(btns);
@@ -118,7 +118,7 @@
       foot.style.cssText = 'margin-top:6px;border-top:1px solid rgba(var(--fg-rgb), 0.12);padding-top:5px;';
       if (_warCmdMsg) { const mm = document.createElement('div'); mm.style.cssText = 'color:var(--accent-hi);font-size:11px;margin-bottom:4px;'; mm.textContent = _warCmdMsg; foot.appendChild(mm); }
       const bStop = document.createElement('button');
-      bStop.textContent = '지휘 그만두고 내 몸으로';
+      bStop.textContent = (_warCmdId && (warBattles.get(_warCmdId) || {}).pj) ? '싸움에서 빠지기' : '지휘 그만두고 내 몸으로';   // ★[T2287]
       bStop.style.cssText = _warBtnCss('var(--line)');
       bStop.addEventListener('click', () => { if (_warCmdId) setCommand(null); stopSpectate(); }); foot.appendChild(bStop);
       el.appendChild(foot);

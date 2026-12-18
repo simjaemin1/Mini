@@ -420,10 +420,11 @@ function createWarLive(opts) {
     bindGroupUnit = function (gu, p) { const was = !gu || !p || gu._bound; _b0(gu, p);
       if (!was && gu._bound && Object.getOwnPropertyDescriptor(gu, 'x').set !== _T874.D.gx.set) _t1145Bind(gu, p, PX_PER_M, M_PER_CELL); };   // 빠른 꼴(T874)은 이미 쓰기 길
   }
-  function setSideCtl(f, side, on) { for (const u of f.ctx.units) if (u.side === side && u.hp > 0) { u.ctl = !!on; if (on) { u.st = 'form'; u.tgt = null; } } }
-  function aliveOf(f, side) { let a = 0, fr = 0; for (const u of f.ctx.units) { if (u.side !== side || u.hp <= 0) continue; a++; if (!u.routing) fr++; } return { alive: a, fighting: fr }; }
+  function setSideCtl(f, side, on) { for (const u of f.ctx.units) if (u.side === side && u.hp > 0 && !u.pc) {   // ★[T2287] 나선 플레이어는 대형이 안 몬다
+ u.ctl = !!on; if (on) { u.st = 'form'; u.tgt = null; } } }
+  function aliveOf(f, side) { let a = 0, fr = 0; for (const u of f.ctx.units) { if (u.side !== side || u.hp <= 0 || u.pc) continue; a++; if (!u.routing) fr++; } return { alive: a, fighting: fr }; }
   function aliveCounts(f) { if (!f) return { aliveA: 0, aliveB: 0 }; return { aliveA: aliveOf(f, 'A').alive, aliveB: aliveOf(f, 'B').alive }; }
-  function centroid(f, side) { let x = 0, y = 0, n = 0; for (const u of f.ctx.units) { if (u.side !== side || u.hp <= 0) continue; x += u.x; y += u.y; n++; } return n ? { x: x / n, y: y / n, n } : null; }
+  function centroid(f, side) { let x = 0, y = 0, n = 0; for (const u of f.ctx.units) { if (u.side !== side || u.hp <= 0 || u.pc) continue; x += u.x; y += u.y; n++; } return n ? { x: x / n, y: y / n, n } : null; }
 
   // 전진 명령 — side 가 전투 스텝에 들어간다(적이 사거리 밖이면 world.advance 가 적 본대/목표로 끈다).
   function orderAdvance(f, side) { setSideCtl(f, side, false); if (f.state === 'form') { f.state = 'advance'; f.gapT = f.t; f.bestGap = Infinity; } }
@@ -513,7 +514,7 @@ function createWarLive(opts) {
     const S = f.ctx.sides;
     const survivorsByType = { A: {}, B: {} };
     let _rA = 0, _rB = 0, _mA = 0, _mB = 0;
-    for (const u of f.ctx.units) { if (u.hp > 0) { const s = survivorsByType[u.side]; s[u.type] = (s[u.type] || 0) + 1;
+    for (const u of f.ctx.units) { if (u.hp > 0 && !u.pc) { const s = survivorsByType[u.side]; s[u.type] = (s[u.type] || 0) + 1;
       if (u.routing) { if (u.side === 'A') { _rA++; _mA += (u.mrl || 0); } else { _rB++; _mB += (u.mrl || 0); } } } }
     return { winner, atkStart: S.A.start, atkDead: S.A.dead, defStart: S.B.start, defDead: S.B.dead,
       atkSurv: S.A.start - S.A.dead, defSurv: S.B.start - S.B.dead, survivorsByType, ticks: Math.round(f.t * TICK_HZ), tick: +f.t.toFixed(2),

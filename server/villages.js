@@ -14370,16 +14370,113 @@ function _warStepFormations(body) {
 function _warBroadcastBattle(body, now, phase) {
   const f = body.fight, w = body.w; if (!f) return;
   const ac = state.warLive.aliveCounts(f);
-  let x = 0, y = 0, n = 0; for (const u of f.ctx.units) { if (u.hp <= 0) continue; x += u.x; y += u.y; n++; }
+  let x = 0, y = 0, n = 0; for (const u of f.ctx.units) { if (u.hp <= 0 || u.pc) continue; x += u.x; y += u.y; n++; }   // ★[T2287] 나선 플레이어는 싸움 자리 셈 밖(끔 = `pc` 가 안 선다)
   const PXM = state.warLive.PX_PER_M;
   const o = n ? { x: x / n * PXM, y: y / n * PXM } : warCenterPx(w.def);
-  state.deps.broadcast({ type: 'war_battle', id: 'W' + w.id, origin: o,
-    atk: w.atk.name, def: w.def.name, casus: w.casus, aliveA: ac.aliveA, aliveB: ac.aliveB, phase: phase || 'battle' });
+  const m = { type: 'war_battle', id: 'W' + w.id, origin: o,
+    atk: w.atk.name, def: w.def.name, casus: w.casus, aliveA: ac.aliveA, aliveB: ac.aliveB, phase: phase || 'battle' };
+  if (T2287_PLAYER_JOIN) { m.pj = 1; m.atkVid = w.atk.dbId | 0; m.defVid = w.def.dbId | 0; }   // ★[T2287] 켬 — 단추 글("함께 싸우기") · 내 마을 싸움인지(끔 = 종전 칸 그대로)
+  state.deps.broadcast(m);
   body._bcAt = now; body._bcPhase = phase || 'battle';
 }
+// ═══════════ ★[T2287 2026-12-18 · 재민 판정 127 "나서고 싶으면 나섬"] 「지휘」를 누른 플레이어가 제 마을 편으로 싸움에 든다 — 손잡이 `T2287_PLAYER_JOIN`(끔 기본 · '1' 만 켬) ═══════════
+//   끔(미설정) = 이 묶음이 하나도 안 불린다(존이 `t2287Join` 을 안 부른다 · `f._t2287` 칸이 안 선다 · 아래 고리 무동작).
+//   켬: 가입한 마을(치는 쪽 A · 막는 쪽 B)의 교전에 그 플레이어의 몸을 battle-core 병사 하나로 넣는다 — 민병(militia · 있는 병종 · 새 수 0).
+//     ㉠ 적 몸은 그 병사를 다른 병사와 똑같이 찾고 친다(격자 · 가까운 적 · 판정 103 휘두름 · 막기). 맞은 세기는 병사 hp 비 → 플레이어 maxHp 로 옮겨(NPC 몸 `_warSyncMeta` 와 같은 환산)
+//       존 정본 피해 문(`damagePlayer` — 쓰러짐 · 부상 사슬 그대로)으로 낸다. 병사 hp 는 걸음마다 플레이어 hp 비를 따른다(battle-core 는 그 몸을 "죽이지" 않는다 — 결판 셈 밖).
+//     ㉡ 내 공격 = battle-core 손 몸 길(`u.pc` · `u.pin`) — 서버 기본(T1549 `k=0.45` · 방향 없음)은 NPC 근접 줄 그대로(`_t2287Hand` — 손 닿는 거리 안 가장 가까운 적 · 쉼 · 사기 몫) ·
+//       `T1549_FIGHT_LEN` 에 `dir` 을 켠 판은 T1549 ㉡ 손 몸 식(예비 동작 · 잠근 얼굴 부채꼴 · 지구력 — 판정 103). 막기는 손 입력이 아직 없다(`blk` 늘 거짓). 걸음은 battle-core 가 안 옮긴다(플레이어 몸은 제 입력으로만).
+//     ㉢ 빠짐 = 다시 누름 · 쓰러짐(체력 0) · 접속 끊김 · 싸움터 벗어남(가장 가까운 싸우는 몸까지 320 px 넘음 — 들어올 때의 근접 검증과 같은 반경) · 교전 끝.
+//   결판 셈 밖: 편의 처음 수(`start`) · 죽은 수(`dead`) · 싸우는 수(궤주 계기) · 본대 무게중심 · 접촉 · 결판 살아남은 수에 안 든다(war-live 가 `u.pc` 를 건넌다) — 포로 · 노획 · 마을 사람 죽음 수에 플레이어가 안 섞인다.
+const T2287_PLAYER_JOIN = process.env.T2287_PLAYER_JOIN === '1';
+const T2287_R = 320;   // 존 `war_command_join` 근접 검증 반경(px) 그대로 — 들어올 때와 나갈 때가 같은 선
+const _t2287Z = { join: 0, refuse: 0, leave: {}, hit: 0, dmg: 0, swing: 0 };
+function _t2287Body(warId) { const id = +String(warId || '').replace(/^W/, ''); return (state.warBodies && Number.isFinite(id)) ? state.warBodies.get(id) || null : null; }
+//   들어감 — hooks = { vid: 플레이어 가입 마을 dbId, hurt(dmgPlayerHp), left(why) } · 반환 { ok, reason?, side? }
+function t2287Join(p, warId, hooks) {
+  if (!T2287_PLAYER_JOIN || !p) return { ok: false, reason: '꺼져 있음' };
+  const body = _t2287Body(warId), f = body && body.fight, w = body && body.w;
+  if (!f || f.settled || !w) { _t2287Z.refuse++; return { ok: false, reason: '그 싸움이 지금 없습니다' }; }
+  const vid = hooks && hooks.vid != null ? (hooks.vid | 0) : null;
+  const side = vid == null ? null : (w.atk && (w.atk.dbId | 0) === vid) ? 'A' : (w.def && (w.def.dbId | 0) === vid) ? 'B' : null;
+  if (!side) { _t2287Z.refuse++; return { ok: false, reason: '내 마을의 싸움이 아닙니다' }; }
+  const J = f._t2287 || (f._t2287 = new Map());
+  if (J.has(p.pid)) return { ok: true, side };
+  for (const b of state.warBodies.values()) if (b.fight && b.fight !== f && b.fight._t2287 && b.fight._t2287.has(p.pid)) _t2287Drop(b.fight, p.pid, 'other');   // 한 사람은 한 싸움에만
+  const WL = state.warLive, PXM = WL.PX_PER_M, ctx = f.ctx;
+  if (!ctx.sides[side].form) ctx.sides[side].form = 'line';
+  const n = f.handle.addUnits(side, [{ type: 'militia', x: p.x / PXM, y: p.y / PXM }], f.quality[side] || null);
+  if (!n) { _t2287Z.refuse++; return { ok: false, reason: '그 싸움이 지금 없습니다' }; }
+  ctx.sides[side].start--;   // 결판 셈 밖(addUnits 가 더한 처음 수를 되돌린다 — 민병은 화살 · 돌 보급이 없다)
+  const u = ctx.units[ctx.units.length - 1];
+  Object.defineProperty(u, 'x', { get() { return p.x / PXM; }, set(v) { }, enumerable: true, configurable: true });   // 자리는 플레이어 몸 하나 — battle-core 는 안 옮긴다(걸음 · 밀림 0)
+  Object.defineProperty(u, 'y', { get() { return p.y / PXM; }, set(v) { }, enumerable: true, configurable: true });
+  u.pc = true; u.pin = { mx: 0, my: 0, aim: null, blk: false, atk: false }; u.ctl = false; u._kills = 0;
+  Object.defineProperty(u, 'st', { get() { return 'pc'; }, set(v) { }, enumerable: true, configurable: true });   // 접촉 셈 밖 — 내 휘두름이 대치 중인 두 편을 맞붙이지 않는다(war-live `stepFight` 접촉 = 'melee' · 'shoot' 만)
+  u.face = Math.atan2((p.aimY || 0), (p.aimX || 1));
+  const ent = { u, p, side, hooks, hits: 0, dmg: 0, t0: Date.now() };
+  u._onHurt = (dmg) => {   // battle-core `hurt` 가 hp 를 깎는 대신 부른다(막기 · 등 뒤 · 방패는 이미 곱했다)
+    const hp = (p.maxHp || 100) * dmg / Math.max(1, u.maxHp);
+    ent.hits++; ent.dmg += hp; _t2287Z.hit++; _t2287Z.dmg += hp;
+    if (hooks && hooks.hurt) hooks.hurt(hp, w.atk && side === 'B' ? w.atk.name : w.def && w.def.name);
+    _t2287Hp(ent);
+  };
+  _t2287Hp(ent);
+  J.set(p.pid, ent); p._t2287 = { warId: 'W' + w.id, side };
+  _t2287Z.join++;
+  return { ok: true, side };
+}
+function _t2287Hp(e) { const p = e.p, r = (p.hp > 0 && !p.isDown) ? p.hp / Math.max(1, p.maxHp || 100) : 0; e.u.hp = r * e.u.maxHp; }
+function _t2287Drop(f, pid, why) {
+  const J = f && f._t2287, e = J && J.get(pid); if (!e) return null;
+  J.delete(pid);
+  const u = e.u, i = f.ctx.units.indexOf(u); if (i >= 0) f.ctx.units.splice(i, 1);
+  u._onHurt = null; u.pin = null; Object.defineProperty(u, 'x', { value: u.x, writable: true, enumerable: true, configurable: true }); Object.defineProperty(u, 'y', { value: u.y, writable: true, enumerable: true, configurable: true }); u.hp = 0;   // 아직 겨누던 몸이 놓는다(hp 0 = 과녁 밖 · `dead` 셈 0)
+  if (e.p._t2287 && f.w && e.p._t2287.warId === 'W' + f.w.id) e.p._t2287 = null;
+  _t2287Z.leave[why] = (_t2287Z.leave[why] || 0) + 1;
+  const out = { why, hits: e.hits, dmg: +e.dmg.toFixed(1), kills: u._kills | 0, ms: Date.now() - e.t0 };
+  if (e.hooks && e.hooks.left) e.hooks.left(why, out, f.w ? 'W' + f.w.id : null);
+  return out;
+}
+function t2287Leave(p, why) { if (!T2287_PLAYER_JOIN || !p || !state.warBodies) return null; let r = null; for (const b of state.warBodies.values()) if (b.fight && b.fight._t2287) r = _t2287Drop(b.fight, p.pid, why || 'self') || r; return r; }
+//   내 공격 — 존 `attack` 문이 부른다(조준 단위 벡터) · 들어가 있지 않으면 false(존 = 종전 tryAttack)
+function t2287Swing(p, aimX, aimY) {
+  if (!T2287_PLAYER_JOIN || !p || !p._t2287) return false;
+  const body = _t2287Body(p._t2287.warId), e = body && body.fight && body.fight._t2287 && body.fight._t2287.get(p.pid);
+  if (!e) { p._t2287 = null; return false; }
+  if (Number.isFinite(aimX) && Number.isFinite(aimY) && (aimX || aimY)) e.u.pin.aim = Math.atan2(aimY, aimX);
+  e.u.pin.atk = true; _t2287Z.swing++;
+  return true;
+}
+//   걸음 앞 — 빠짐 검사 · hp 비 맞춤(교전 스텝을 부르는 두 자리 앞에서)
+function _t2287Pre(body) {
+  const f = body.fight, J = f && f._t2287; if (!J || !J.size) return;
+  const players = state.deps.players, PXM = state.warLive.PX_PER_M, R2 = T2287_R * T2287_R;
+  for (const [pid, e] of [...J]) {
+    const p = e.p;
+    if (!players.has(pid) || players.get(pid) !== p) { _t2287Drop(f, pid, 'gone'); continue; }
+    if (p.isDown || !(p.hp > 0)) { _t2287Drop(f, pid, 'down'); continue; }
+    let near = false;
+    for (const o of f.ctx.units) { if (o.pc || !(o.hp > 0)) continue; const dx = o.x * PXM - p.x, dy = o.y * PXM - p.y; if (dx * dx + dy * dy <= R2) { near = true; break; } }
+    if (!near) { _t2287Drop(f, pid, 'far'); continue; }
+    _t2287Hp(e);
+  }
+}
+function _t2287End(f) { if (f && f._t2287) for (const pid of [...f._t2287.keys()]) _t2287Drop(f, pid, 'end'); }
+//   저장 — 플레이어 병사는 스냅에 안 싣는다(몸은 마을 몸이 아니다 · 되살릴 때 묶을 몸이 없다): 싸고 나서 같은 자리에 되돌린다
+function _t2287Strip() {
+  if (!T2287_PLAYER_JOIN || !state.warBodies) return null; const back = [];
+  for (const b of state.warBodies.values()) { const f = b.fight; if (!f || !f._t2287 || !f._t2287.size) continue;
+    for (const e of f._t2287.values()) { const i = f.ctx.units.indexOf(e.u); if (i >= 0) { back.push([f, i, e.u]); } }
+  }
+  for (let k = back.length - 1; k >= 0; k--) back[k][0].ctx.units.splice(back[k][1], 1);
+  return back;
+}
+function _t2287Unstrip(back) { if (back) for (const [f, i, u] of back) f.ctx.units.splice(i, 0, u); }
 // 정산 뒤 — 사상 despawn(포로 전환 먼저) · 방어 생존 해제 · 공격 생존 귀환(패=궤주). 옛 결판 훅의 몸 처리 그대로.
 function _warEndFight(body, why, winner) {
   const w = body.w, f = body.fight, players = state.deps.players;
+  if (T2287_PLAYER_JOIN && f && f._t2287) _t2287End(f);   // ★[T2287] 나선 플레이어부터 뺀다(결판 몸 처리 · 포로 · 노획에 안 섞인다)
   const atkSurv = [], defSurv = [], deadA = [], deadB = [];
   if (f) for (const u of f.ctx.units) { const pid = u.agent; if (pid == null || !players.has(pid)) continue;
     if (u.hp <= 0) (u.side === 'A' ? deadA : deadB).push(pid); else (u.side === 'A' ? atkSurv : defSurv).push(pid); }
@@ -15381,6 +15478,7 @@ function _warTickOne(w, body, now, dtMs, C) {
     if (!T681_ON) _warPaceCommander(body, now, dtMs);   // ★[T681 ①] 켬이면 지휘관 진척은 하루 경계 장부(`_t681Day`)
     _warInstantiateAttackers(body); _warEnsureDefense(body);
     _warStepFormations(body);
+    if (T2287_PLAYER_JOIN && body.fight) _t2287Pre(body);   // ★[T2287]
     if (body.fight && (body.fight.ctx.arrows.length)) WL.stepFight(body.fight);   // 대치 직후 날아가던 화살만 마저
     if (body.defGroup && body.defGroup._scram) _warEvacVillage(w.def, now);
     _warOverwatch(body);
@@ -15389,6 +15487,7 @@ function _warTickOne(w, body, now, dtMs, C) {
     const f = body.fight; if (!f) return 0;
     _warEnsureDefense(body);                     // hold 태세: 돌격이 마을권에 들면 긴급 소집
     if (f.state === 'advance') { _warAdvanceMarch(body); _warHoldCtlSides(body); }   // 전진 쪽은 행군로 위 대형 · 지키는 쪽은 포진·주둔 유지
+    if (T2287_PLAYER_JOIN) _t2287Pre(body);   // ★[T2287] 빠짐 검사 · hp 비 맞춤(끔 = 무동작)
     const ev = WL.stepFight(f);
     C.fighting++;
     if (body.atkGroup) _warSyncMeta(body.atkGroup, 0, false);
@@ -16608,6 +16707,7 @@ function __p3Bind(mock) {
     _t1078Walkers, _t1078Die, _t1078Out, _t1078Life,   // ★[T1078] 단원 = 몸 문 넷(하네스 `test-bandit-all` 이 운영과 같은 문을 부른다)
     T1080_ROAD_LIFE, _t1080Pick, _t1080Pack, _t1080RoadDay, _t1080Reroute, _t1080Arrive, _t1080Stat, _t1079Len,   // ★[T1080] 하네스(`test-t1080-road-life`)가 운영과 같은 문을 부른다(내보내기만)
     _t681Day, _t681Flush, T681_ON, T703_MARCH,   // ★[T703] T681 켬(기본) 판의 하루 경계 두 자리 — 하네스가 운영 하루 마감과 같은 차례(econ 앞 `_t681Flush` · 캐러밴 앞 `_t681Day`)로 부른다(값 무변 · 내보내기만)
+    T2287_PLAYER_JOIN, _t2287Pre, _t2287Drop, _t2287End, _t2287Strip, _t2287Unstrip, _warBroadcastBattle,   // ★[T2287] 하네스(`test-t2287-player-join`)가 운영과 같은 문을 부른다(내보내기만)
     _warOverwatch, _warGroupReady, _warAdvanceMarch, _warEngage, _warAfterDaily, _warEndFight, _warBuildRectIndex, _warBlockedCell, _warWorld, warPerf, _warOrderFallback, _warToStandoff,
     T1019_UNTRAP, T1019_ASSAULT_HP, _t1019HpRef, _t1019NoHurt,   // ★[T1019] 하네스(`test-t1019-untrap`)가 운영과 같은 문을 부른다(내보내기만)
     T1044_SCRAM_WALK,   // ★[T1044] 하네스(`test-t1044-scram-walk`)가 손잡이 값을 읽는다(내보내기만 · 걸음은 운영 문 `tickWarBodies` 그대로)
@@ -27409,7 +27509,7 @@ function _warSnapBindings() {
   };
 }
 function _warSnapNeedsAtomic() { return T1517_WAR_SNAP && (_warSnapSavePending || _warSnapStored || !!(state.war && state.war.WARS.length) || !!(state.warBodies && state.warBodies.size) || require('./bandits').t1544NeedsCheckpoint()); }
-function _warSnapPack(checkpoint) { return T1517_WAR_SNAP ? require('./war-snapshot-host').pack(state, _warSnapBindings(), Date.now(), checkpoint) : null; }
+function _warSnapPack(checkpoint) { if (!T1517_WAR_SNAP) return null; const _b2287 = _t2287Strip(); try { return require('./war-snapshot-host').pack(state, _warSnapBindings(), Date.now(), checkpoint); } finally { _t2287Unstrip(_b2287); } }   // ★[T2287] 나선 플레이어 병사는 스냅 밖(끔 = null · 종전 그대로)
 function _warSnapRestore(snapshot) {
   if (!PathCore) PathCore = require('../sim/path-core');
   try { return require('./war-snapshot-host').restore(snapshot, state, _warSnapBindings(), Date.now()); }
@@ -28041,6 +28141,7 @@ module.exports = { parseNpcCap, NPC_CAP_PER_VILLAGE, t2204Stat, __t2204: { who: 
   banditHost,
   // P3 — zone.js Wildlife.init 소비: 실체 전쟁 병사 pid 위치(px)를 야생 agrid 위협원으로 주입
   warThreats, warPerf, warPerfReset,
+  t2287Join, t2287Leave, t2287Swing, t2287Stat: () => _t2287Z,   // ★[T2287] 나선 플레이어(끔 = 존이 안 부른다)
   // P3 — 헤드리스 검증 훅(테스트 전용)
   cropTaskOf, cropDoTask, cropDayTick, cropAfterHarvest, CROP_WEED_STAGES: L_WEEDS.length,   // ★[T58b] 작물 상태기 정본 — zone 의 플레이어 돌보기가 그대로 부른다 · ★[T91] 수확 뒤 처리도 여기
   __p3Bind, __farmBind,

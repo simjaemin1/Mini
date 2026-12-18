@@ -392,6 +392,7 @@ function hurt(ctx,target,dmg,fromX,fromY,kind,shBrk,blk){
     } else { dmg*=(1-D.shield)*(wall?0.88:1); target.shp-=(shBrk||8); }
     if(target.shp<0)target.shp=0;
   }
+  if(target._onHurt){ target._onHurt(dmg,kind); return; }   // ★[T2287] 서버 나선 플레이어 — 세기는 호스트가 플레이어 몸에 낸다(이 몸은 결판 셈 밖 · 없으면 이 줄 무변)
   target.hp-=dmg;
   if(target.hp<=0 && !target._dead){target._dead=1; ctx.corpses.push({x:target.x,y:target.y,side:target.side,rot:1}); ctx.sides[target.side].dead++;
     const bx=Math.floor(target.x/BK),by=Math.floor(target.y/BK);
@@ -449,6 +450,7 @@ function _t1549Strike(ctx,A,u,sw){ A.n.sw++; if(u.routing)return;
   if(best._blk&&!best._sw&&Math.abs(_t1549Ang(Math.atan2(u.y-best.y,u.x-best.x),best.face))<=_t1549BlockArc(best)) blk=_t1549Beta(best)*_t1549Eff(best._st==null?1:best._st);
   if(blk>0){ A.n.blk++; best._st=Math.max(0,(best._st==null?1:best._st)-T1549_ST_BLOCK*sw.atk*blk); } else A.n.hit++;
   hurt(ctx,best,sw.atk,u.x,u.y,'melee',sw.shBrk,blk>0?blk:undefined);
+  if(u.pc&&best.hp<=0&&best._dead===1&&!best._pcK){ best._pcK=1; u._kills=(u._kills|0)+1; }   // ★[T2287] 손 몸이 쓰러뜨린 수(셈만 · pc 없으면 무동작)
   if(!u.broken&&ctx.rng()<(BREAK_P[u.type]||0))u.broken=true; }
 //   걸음마다 몸 하나: 지구력 · 휘두름 끝 · 본 것(NPC · 봇 — 손 몸은 막기를 손이 고른다)
 function _t1549Pre(ctx,A,u,dt){
@@ -466,7 +468,8 @@ function _t1549Pre(ctx,A,u,dt){
       if(e._sw.t1<tEnd){tEnd=e._sw.t1; thr=e;} } }
   u._thr=thr; u._blk=!!thr&&!u._sw; }
 //   손으로 모는 몸(ctx.pin = {mx,my,aim,blk,atk}) — 같은 몸 식 · 걸음은 막는 중 반
-function _t1549Player(ctx,A,u,D,dt,uAtk,uMAtk){ const P=ctx.pin||{};
+function _t1549Player(ctx,A,u,D,dt,uAtk,uMAtk){ const P=u.pin||ctx.pin||{};   // ★[T2287] 몸마다 손(`u.pin` — 서버 나선 플레이어 · 없으면 종전 ctx.pin)
+ 
   const m=Math.hypot(P.mx||0,P.my||0); if(m>0){ const s=D.spd*(u._blk?0.5:1)*dt/m; u.x+=P.mx*s; u.y+=P.my*s; }
   if(P.aim!=null)_t1549Face(A,u,P.aim,dt);
   u._blk=!!P.blk&&!u._sw;
