@@ -22,6 +22,9 @@
 // 사용: node scripts/e2e-rooms.js
 // =============================================================================
 'use strict';
+// ★[T2269 2026-12-18] 방 기억(T2023_ROOM_STAY · land1139 4889ffc87 켬 기본)이 켜지면 사람이 없어도 DB 플레이어 바닥이 방으로 남아 아래 "검사 전제 — 아무도 없을 땐 방 0"이 서지 않는다(실측 1).
+//   이 하네스는 방 판정(T355 배치 18 ①)을 재므로 방 기억은 끔 팔로 못 박는다(미설정일 때만 '0' · 단언 무변 · 방 기억 켬은 T2023 하네스가 잰다).
+if (process.env.T2023_ROOM_STAY == null) process.env.T2023_ROOM_STAY = '0';
 if (require.main === module) require('./lib-port').hold(3010, 3020);   // [T1288] 제품 고정 포트(존 설정 · central 기본) — 띄우는 동안 이 기계에서 혼자 쥔다(나란히 돌면 줄 선다 · `lib-port.hold`)
 const path = require('path');
 const fs = require('fs');

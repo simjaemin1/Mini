@@ -58,15 +58,18 @@ const early = setInterval(() => {
   if (wrapped) clearInterval(early);
 }, 2);
 let Vv = null, Bd = null, forced = false, done = false;
+// ★[T2266] 무엇을 기다리나 증인 — CI 에서 같은 글자가 31초에 끝난 판과 180초에 잘린 판(RC 124 · 런 50224779207 서버 2/3)이 갈렸다.
+//   기다리는 까닭이 바뀔 때마다 한 줄(존 로그) — 부모가 상한에 끊을 때 마지막 줄을 화면에 싣는다. 조건 · 단언은 그대로.
+let why = '', whyN = 0; const W8 = (r) => { whyN++; if (r !== why) { why = r; console.log('T2186W wait ' + r + ' @' + whyN); } return false; };
 const t = setInterval(() => {
   if (done) return;
   if (!Vv) Vv = find(/[\\\\/]server[\\\\/]villages\\.js$/); if (!Bd) Bd = find(/[\\\\/]server[\\\\/]bandits\\.js$/);
   if (Bd && !forced && !CALM) { Bd.t1544NeedsCheckpoint = () => true; forced = true; }
-  if (!Vv || !Vv.__t1551) return; const st = Vv.__t1551.st();
-  if (!st.ready || !st.world || !st.db || !st.db.saveVillagesAndMeta || st.tickJobs || st._t731) return;
-  const Zm = find(/[\\\\/]server[\\\\/]zone\\.js$/); if (!Zm || !Zm.__testBind) return;
+  if (!Vv || !Vv.__t1551) return W8('villages-module'); const st = Vv.__t1551.st();
+  if (!st.ready || !st.world || !st.db || !st.db.saveVillagesAndMeta || st.tickJobs || st._t731) return W8(['ready', 'world', 'db', 'tickJobs', '_t731'].filter((k) => k === 'tickJobs' || k === '_t731' ? !!st[k] : !st[k]).join('+') || 'saveVillagesAndMeta');
+  const Zm = find(/[\\\\/]server[\\\\/]zone\\.js$/); if (!Zm || !Zm.__testBind) return W8('zone-testBind');
   const H = Zm.__testBind();
-  if (H.GL && !st.villages.every((v) => !v.econ || (() => { const r = H.GL.journalBegin(v.econ); if (r) H.GL.journalEnd(); return r; })())) return;
+  if (H.GL && !st.villages.every((v) => !v.econ || (() => { const r = H.GL.journalBegin(v.econ); if (r) H.GL.journalEnd(); return r; })())) return W8('journalBegin');
   done = true; clearInterval(t);
   try { go(st, H); } catch (e) { w({ err: String(e && e.stack || e).slice(0, 800) }); }
   setTimeout(() => process.kill(process.pid, 'SIGKILL'), 50);
@@ -99,7 +102,13 @@ function go(st, H) {
   w(out);
 }
 `);
-const DAY = 6 * 3600000;   // 하루 6시간 — 사슬이 날 경계를 건너면 원자 모드 부팅이 `WAR_SNAP_INVALID` 로 멈춘다(T2001 와 같음)
+const DAY0 = 6 * 3600000;   // 하루 6시간 — 사슬이 날 경계를 건너면 원자 모드 부팅이 `WAR_SNAP_INVALID` 로 멈춘다(T2001 와 같음)
+//   ★[T2286] 하루 6시간만으로는 날 경계를 못 피한다 — 세계 시계 원점(`worldEpoch`)이 0 이라 경계가 벽시계 고정 시각(UTC 0 · 6 · 12 · 18시)에 서고,
+//     동쪽 마을의 현지 자정 창(T731 · 하루의 17 ~ 28 % 먼저)이 UTC 04:18 ~ 05:00 · 10:18 ~ 11:00 · 16:18 ~ 17:00 · 22:18 ~ 23:00 에 열린다(6시간 하루면 창이 한 시간 남짓).
+//     그 사이에 뜬 판은 훅이 창이 닫히기(`_t731` 빔)를 기다리다 판 상한에 닿았다(CI 빨강 시각이 다 이 띠 — 보고/T2286).
+//     ⇒ 하루 길이를 6시간 곁에서 잡아 "지금"이 세계 하루의 T2186_PHASE(기본 0.35) 자리에 오게 한다(현지 몫 0.35 ~ 0.63 · 판 20분 = 하루 0.06 — 자정 창에서 멀다).
+//     오늘을 박지 않고 판 머리의 시각에서 셈한다(하네스 규약 ② — 주입). `T2186_PHASE=0.8` 처럼 주면 창 안에서 뜬다(옛 꼴 재현).
+const DAY = require('./lib-day-phase').dayAt('T2186', 0.35, DAY0);   // ★[T2291] 같은 산수를 공용 자 한 자리로
 const zoneEnv = (db, port, extra) => Object.assign({}, process.env, { ZONE_ID: 'hanbando', PORT: String(port), DB_PATH: db, ENABLE_VILLAGES: '1', VILLAGE_MAX: '6',
   CENTRAL_URL: 'http://localhost:1', CENTRAL_SECRET: 't2186', T315_MAPBEDS: '0', VILLAGE_NPC_CAP: '1', T640_BOOT_SLICE: '0', ENABLE_WILDLIFE: '0', VILLAGE_DAY_MS: String(DAY), T1984_DOOR_JOURNAL: '1' }, extra || {});
 const exitOf = (c, ms) => new Promise((res) => { const k = setTimeout(() => { try { c.kill('SIGKILL'); } catch (e) {} }, ms); c.on('exit', (code, sig) => { clearTimeout(k); res(code == null ? sig : code); }); });
@@ -111,7 +120,11 @@ const run = async (tag, db, extra) => {
   const log = path.join(TMP, tag + '.log'), lf = fs.openSync(log, 'a');
   const c = spawn(process.execPath, [path.join(ROOT, 'server', 'zone.js')], { cwd: ROOT, env, stdio: ['ignore', lf, lf] }); fs.closeSync(lf);
   //   ★[하네스 린트 ⑬a] 준비 증인 = 훅이 쓴 결과 파일 · 또는 존 종료 코드 · 상한 600초
-  const code = await exitOf(c, 600000); const r = readJ(out) || {}; r.code = code; return r;
+  //   ★[T2266] 상한 150초(러너 180초 안) — 끊기면 그 판 이름과 훅이 기다리던 마지막 까닭을 화면에(RC 124 로 말없이 잘리지 않게 · 그 판은 결과 파일이 없어 단언이 빨강)
+  const code = await exitOf(c, 150000); const r = readJ(out) || {}; r.code = code;
+  if (code === 'SIGKILL' && !r.meals && !r.err) { let L = ''; try { L = fs.readFileSync(log, 'utf8'); } catch (e) {} const ws = L.match(/T2186W wait [^\n]*/g) || [];
+    console.log(`  [T2266 증인] ${tag} — 150초 안에 안 끝남 · 훅이 기다리던 까닭(바뀐 차례): ${ws.slice(-4).join(' → ') || '줄 0(훅이 안 실림 · 부팅 전)'} · 로그 끝: ${L.slice(-200).replace(/\s+/g, ' ')}`); }
+  return r;
 };
 const { DatabaseSync } = require('node:sqlite');
 const dbRead = (db) => { const d = new DatabaseSync(db); try {
@@ -124,14 +137,21 @@ const sameS = (a, b) => { const bad = []; for (const k of new Set([...Object.key
 const addD = (a, ds) => { const o = Object.assign({}, a); for (const d of ds) for (const [k, x] of Object.entries(d || {})) o[k] = (o[k] || 0) + x; return o; };
 
 (async () => {
-  const chain = async (tag, steps) => { const db = path.join(TMP, tag + '.db'); const R = {}; for (const [k, extra] of steps) { R[k] = await run(tag + '-' + k, db, extra); R[k + 'Db'] = dbRead(db); } return R; };
+  //   ★[T2266 하네스] 새 세계 부팅(마을 지음)이 한 번에 CPU 60초 남짓이다(혼자 4코어 · 다섯을 나란히 95초 · 두 번째 부팅은 4.7초) — 종전엔 사슬 다섯이 저마다 새 세계를 지어
+  //   2코어 CI 에서 180초 상한에 닿았다(RC 124 · 런 49212004629 · 49213220414 · 49213692925 서버 2/3 셋 다). ⇒ 일지 켬 · 끔 두 가지 씨앗 세계를 **한 번씩만** 짓고(둘이 나란히)
+  //   사슬은 그 DB 를 복사해 시작한다. 단언 · 판 순서(한 끼 → SIGKILL → 다시 뜸)는 그대로.
+  const seed = async (tag, extra) => { const db = path.join(TMP, 'seed-' + tag + '.db'); await run('seed-' + tag, db, Object.assign({ T2186_MODE: 'boot' }, extra));
+    try { const d = new DatabaseSync(db); try { d.exec('PRAGMA wal_checkpoint(TRUNCATE)'); } finally { d.close(); } } catch (e) {} return db; };
+  const [SEED_ON, SEED_OFF] = await Promise.all([seed('on', {}), seed('off', { T1984_DOOR_JOURNAL: '0' })]);
+  const chain = async (tag, steps, seedDb) => { const db = path.join(TMP, tag + '.db'); fs.copyFileSync(seedDb, db); for (const x of ['-wal', '-shm']) { try { fs.copyFileSync(seedDb + x, db + x); } catch (e) {} }
+    const R = {}; for (const [k, extra] of steps) { R[k] = await run(tag + '-' + k, db, extra); R[k + 'Db'] = dbRead(db); } return R; };
   const MEAL = { T2186_MODE: 'meal' }, BOOT = { T2186_MODE: 'boot' };
   const [A, F, C, K1, K2] = await Promise.all([
-    chain('a', [['m', MEAL], ['b', BOOT]]),
-    chain('f', [['m', Object.assign({ T1984_DOOR_JOURNAL: '0' }, MEAL)], ['b', Object.assign({ T1984_DOOR_JOURNAL: '0' }, BOOT)]]),
-    chain('c', [['m', Object.assign({ T2186_CALM: '1' }, MEAL)]]),
-    chain('k1', [['m', Object.assign({ T2186_BAIT: J(BAITS.k1[1]) }, MEAL)]]),
-    chain('k2', [['m', Object.assign({ T2186_BAIT: J(BAITS.k2[1]) }, MEAL)], ['b', Object.assign({ T2186_BAIT: J(BAITS.k2[1]) }, BOOT)]]),
+    chain('a', [['m', MEAL], ['b', BOOT]], SEED_ON),
+    chain('f', [['m', Object.assign({ T1984_DOOR_JOURNAL: '0' }, MEAL)], ['b', Object.assign({ T1984_DOOR_JOURNAL: '0' }, BOOT)]], SEED_OFF),
+    chain('c', [['m', Object.assign({ T2186_CALM: '1' }, MEAL)]], SEED_ON),
+    chain('k1', [['m', Object.assign({ T2186_BAIT: J(BAITS.k1[1]) }, MEAL)]], SEED_ON),
+    chain('k2', [['m', Object.assign({ T2186_BAIT: J(BAITS.k2[1]) }, MEAL)], ['b', Object.assign({ T2186_BAIT: J(BAITS.k2[1]) }, BOOT)]], SEED_ON),
   ]);
   const brief = (m) => (m.meals || []).map((x) => [x.i, x.atomic, x.journal, x.fed, x.granD]);
   console.log('\n② 켬 · 원자 모드 — 한 끼 둘');

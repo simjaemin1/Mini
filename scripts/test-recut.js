@@ -280,7 +280,7 @@ if (process.argv[2] === '--grow') { growChild().then(() => process.exit(0), (e) 
     //     처음부터 상한에 걸려 **영토가 안 자란다**(이 상자 241일 · 자란 마을-날 0 · 야간 10-01~ 600초 시간 초과의 주인).
     //     이 절이 재는 것은 "영토가 자라는 날 옛 영토의 다시 선 그루를 그날 다 벤다"는 **훑기의 짝**이다 — 상한은 그 짝과 무관한 다른 문이다.
     //     ⇒ T566 처럼 **되돌림 문**을 박아 T440 의 세계(영토가 자라는 세계)를 다시 세운다(새 수 0 · 제품 무변 · 유저 마을은 원래 상한 밖).
-    spawnSync(process.execPath, [__filename, '--grow', OUTG], { cwd: ROOT, stdio: 'ignore', timeout: 600000, env: Object.assign({}, process.env, { T566_REGROW_BLOCK: '0', T538_TERR_CAP: '0' }) });
+    spawnSync(process.execPath, [__filename, '--grow', OUTG], { cwd: ROOT, stdio: 'ignore', timeout: 600000, env: Object.assign({}, process.env, { T566_REGROW_BLOCK: '0', T538_TERR_CAP: '0', T2154_SIDE_SITES: '0' }) });   // ★[T2269] 곁일 현장(T2154 · land1160 켬 기본)은 몸이 영토 둘레 그루를 벤다 — T440 갈래만 재려고 끔 팔 '0'(⑧ 미끼 5096 → 5091 = 벤 그루)
     let G = null; try { G = JSON.parse(fs.readFileSync(OUTG, 'utf8')); } catch (e) { G = { err: 'no json' }; }
     try { fs.unlinkSync(OUTG); } catch (e) {}
     //   자식은 하루마다 중간 결과를 적는다 — 끝을 못 봤으면(시간 초과) 그 줄까지를 말한다
