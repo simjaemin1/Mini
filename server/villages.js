@@ -13679,7 +13679,20 @@ function _t804Local(mem, x, y, tx, ty, st) {   // 걸음 프리셋 길 — 반�
       _t1349Stat.own++;
     }
     if (!PathCore) PathCore = require('../sim/path-core.js');
-    const blk = (cx, cy) => _warBlockedCell(cx, cy);
+    //   ★[T2301 ③] 첫 몫(아래 동기 고리) 동안만 칸 답 조각을 곧장 읽는다(값 무변) — 고리 앞에서 `_t2253Blk()` 로 한 번 검증한 조각 메모 `_fb.E` 에서 읽고,
+    //     모르는 칸(0)만 `_warBlockedCell` 로(그 안에서 메모가 처음 세워지면 조각 메모가 갈린다 — 부른 뒤 `state._t2253B` 로 갈아 쥔다).
+    //     동기 고리 안에서는 세 메모 · 존 술어를 바꾸는 길(`_warBuildRectIndex` · 되살림 · 하네스)이 안 돈다 → 검증은 고리 앞 한 번이면 같은 답.
+    //     고리 밖(뒤 틱의 `_t821Push` 이어 밀기 · 시작 · 끝 칸 물음)은 `_fb.E = null` 이라 종전 `_warBlockedCell` 그대로(부를 때마다 검증).
+    //     까닭: 고친 뒤 깨끗한 판(T2301 a2)의 닿는 틱 길 찾기 표본 730 가운데 칸 술어 겹(`blk` 41 · `_warBlockedCell` 161 · 검증 `_t2253Blk` 95)이 4할.
+    const _fb = { E: null };
+    const blk = (cx, cy) => {
+      const E = _fb.E;
+      if (E !== null) {
+        const v = _t2253Read(E, cx, cy); if (v) return v !== 1;   // 1 열림 · 2 막힘
+        const b = _warBlockedCell(cx, cy); _fb.E = state._t2253B || null; return b;
+      }
+      return _warBlockedCell(cx, cy);
+    };
     const _G = (T1381_WALK_HEAP && _T1381_GHOST) ? _t1381G() : null, _gk = _G ? sx + ',' + sy + '>' + gx + ',' + gy : '', _gr = _G ? _G.m.get(_gk) : undefined;
     if (_gr) {   // ★[T1381 ㉡] 유령 물음 — 같은 세대 같은 끝점의 먼 탐색이 이미 끝났다: 첫 몫(꺼냄 0)은 "아직" · 그 민 횟수만큼 서고 같은 답
       _t804Stat.ask++; _t1381Stat.ghost++;
@@ -13703,7 +13716,9 @@ function _t804Local(mem, x, y, tx, ty, st) {   // 걸음 프리셋 길 — 반�
     //     예산 b = 상한 + 1 − 지금 꺼냄 안에서는 꺼냄이 상한 + 1 을 넘지 못하고, 그 수에 닿는 것은 예산의 마지막 돎뿐이다 ⇒ 종전(예산 1 · 돎마다 견줌)과
     //     같은 돎에서 멈춘다(같은 힙 · 같은 꺼냄 · 같은 `S.it`). 묵은 칸(꺼냄 0 돎)이 섞여 상한 앞에서 예산이 끝나면 다시 민다. 닿는 순간 새 물음 149개 ·
     //     꺼냄 47만이 한 틱에 몰릴 때 부름 47만 번 → 수백 번(실측 T2253 p1 · 0.72초 막힘의 길 찾기 몫).
+    if (T2301_WAR_STALL && !state._warNoCollide) _fb.E = _t2253Blk();   // ★[T2301 ③] 첫 몫 동안만
     let r; try { do { r = PathCore.pathStep(S, T2301_WAR_STALL ? PathCore.LOCAL_MAX_NODES + 1 - S.pops : 1); } while (!r.done && S.pops <= PathCore.LOCAL_MAX_NODES); } catch (_) { r = { done: true, path: null }; }
+    _fb.E = null;
     if (_G && !r.done && S.it >= 0) { mem._t821s.gen = _G.gen; mem._t821s.c1 = S.it; mem._t821s.gk = _gk; }   // ★[T1381 ㉡] 먼 탐색 — 이 세대 안에서 끝나면 기억한다(c1 = 첫 몫 꺼냄 수 · path-core 알뜰 고리가 센다)
     if (!r.done && T1338_WALK_BUDGET) {   // ★[T1338 ③] 켬 — 이어 미는 먼 탐색은 존에 하나만(다른 기억이 쥐고 있으면 이 물음은 종전 T804 처럼 "길 없음" → 행군로)
       const L = state._t1338WalkLive;
@@ -13888,6 +13903,11 @@ function _t2253Blk() {
   const E = state._t2253B, d = state.deps, tf = d ? d.treeCellBlocked : null, tb = d ? d.isTerrainBlockedLocal : null;
   if (E && E.rc === state._warRectCells && E.tm === state._warTerrMemo && E.trm === state._warTreeMemo && E.tf === tf && E.tb === tb) return E;
   return (state._t2253B = { rc: state._warRectCells, tm: state._warTerrMemo, trm: state._warTreeMemo, tf, tb, m: new Map(), k: NaN, t: null });
+}
+function _t2253Read(E, cx, cy) {   // ★[T2301 ③] 검증된 조각 메모 E 에서 칸 답만 읽는다(0 모름 · 1 열림 · 2 막힘) — `_warBlockedCell` 의 조각 읽기와 같은 열쇠 · 같은 마지막 조각 캐시
+  const ix = Math.floor(cx), iy = Math.floor(cy), tk = ((ix >> 6) + 1048576) * 2097152 + ((iy >> 6) + 1048576);
+  let T; if (tk === E.k) T = E.t; else { T = E.m.get(tk) || null; E.k = tk; E.t = T; }
+  return T ? T[((iy & 63) << 6) | (ix & 63)] : 0;
 }
 function _warBlockedCell(cx, cy) {
   if (state._warNoCollide) return false;   // ★하네스 대조 팔 전용(T284 ⓐ 자명 통과 금지) — 운영 경로엔 이 값을 세우는 코드가 없다
