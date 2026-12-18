@@ -18,7 +18,7 @@ const CPORT = +arg('--port', '3010'), ZPORT = CPORT + 10, PFPORT = CPORT + 50;
 const DAY = C.WORLD.dayLengthMs, HZ = C.ZONES.hanbando, XC = HZ.worldOffsetX + HZ.zoneWidth / 2;
 const procs = []; process.on('exit', () => { for (const p of procs) { try { p.kill('SIGKILL'); } catch (e) {} } });
 function boot(file, env) { const p = spawn(process.execPath, [path.join(ROOT, 'server', file)], { cwd: ROOT, env: Object.assign({}, process.env, env), stdio: ['ignore', 'pipe', 'pipe'] }); const lg = fs.createWriteStream(path.join(OUT, file + '.log')); p.stdout.pipe(lg); p.stderr.pipe(lg); procs.push(p); return p; }
-const SPARE = +(process.env.T2283_SPARE || 3);   // 막대 낚싯대 여분 몫(부러지면 다시 만듦 — 답을 아는 봇은 재료를 더 들고 감)
+const SPARE = +(process.env.T2283_SPARE || 6);   // 막대 낚싯대 여분 몫(부러지면 다시 만듦 — 답을 아는 봇은 재료를 더 들고 감)
 const recs = {}; const save = () => fs.writeFileSync(path.join(OUT, 'rec.json'), JSON.stringify(recs, null, 1));
 
 function connect(vid, name) {
@@ -195,6 +195,8 @@ async function guest(gname, V, T, gi) {
       await goTo(S, SP.sx, SP.sy, 14, 300000, R);
     };
     while (left() > 5000) {
+      { const L = liveOf(S); if (L && L.thirst != null && L.thirst < 60) {   // 목 — 물가에 서 있으니 E 로 마신다(답을 아는 사람은 갈증을 안 넘김)
+        for (let k = 0; k < 8; k++) { const L2 = liveOf(S); if (L2 && L2.thirst >= 90) break; send(S, { type: 'gather' }); await sleep(1300); } R.drinks = (R.drinks | 0) + 1; } }
       const n0 = S.notices.length; S.fish = null; const tcst = Date.now(); send(S, { type: 'fish_cast' }); await sleep(700);
       if (!S.fish || S.fish.state !== 'wait') {
         const sd = S.notices.slice(n0).map((x) => x[1]).join(' ');
