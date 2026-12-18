@@ -27405,6 +27405,19 @@ t742Bind('villages.wfBox', () => { const o = {}; for (const v of state.villages 
 const T2292_SIDE_MS_KEEP = process.env.T2292_SIDE_MS_KEEP !== '0';
 if (T2292_SIDE_MS_KEEP) t742Bind('villages.sideMs', () => { const o = {}; for (const v of state.villages || []) { if (!v || v.dbId == null) continue; const a = v._t1422Ms, b = v._t1444Ms; if (a === undefined && b === undefined) continue; o[v.dbId] = [a === undefined ? 0 : 1, a === undefined ? null : a, b === undefined ? 0 : 1, b === undefined ? null : b]; } return o; },
   (o) => { if (!o || typeof o !== 'object') return; for (const id of Object.keys(o)) { const v = state.byDbId && state.byDbId.get(+id), r = o[id]; if (!v || !Array.isArray(r) || r.length !== 4) continue; if (r[0]) v._t1422Ms = r[1] && typeof r[1] === 'object' ? Object.assign({}, r[1]) : null; if (r[2]) v._t1444Ms = r[3] && typeof r[3] === 'object' ? Object.assign({}, r[3]) : null; } });
+// ★★[T2292 · 같은 손잡이 `T2292_SIDE_MS_KEEP`] **곁일 현장 · 나무 모자람의 그날 캐시(`_t2154M` — 마을 WeakMap · T2154 · T2183)도 다시 뜸을 건넌다.**
+//   캐시는 "그날 처음 물을 때 한 번 재어" 둔다 — 나무 모자람 `wb`(need · def · 그날 벤 단 got) · 직업마다 현장 목록(그날 서 있던 나무 · 군락 칸)과 칸 임자(own).
+//   하루 한가운데 다시 뜨면 비어 다시 쟀다: got 0 · def 를 이미 벤 단이 든 곳간으로 다시 재고 · 현장 목록을 이미 벤 칸이 빠진 숲에서 다시 만든다 →
+//   그날 남은 나무 곁일이 갈려 곳간 나무만 갈렸다(test-t1970-resume-full ② 날 72 한가운데 끊음 · 36마을 나무 · 농촌11 4.01).
+//   값 = 캐시 그대로(목록 · 임자는 넣은 차례 그대로 배열) · 그날 것만 되살린다(날이 다르면 어차피 다시 잰다 — 캐시 문이 day 를 본다).
+if (T2292_SIDE_MS_KEEP) t742Bind('villages.t2154', () => { const o = {}; for (const v of state.villages || []) { if (!v || v.dbId == null) continue; const C = _t2154M.get(v); if (!C) continue;
+    const r = {}; if (C.wb) r.wb = Object.assign({}, C.wb);
+    for (const j of ['lumberjack', 'forager']) { const c = C[j]; if (c) r[j] = { day: c.day, list: c.list.map((x) => Object.assign({}, x)), own: [...c.own] }; }
+    o[v.dbId] = r; } return o; },
+  (o) => { if (!o || typeof o !== 'object') return; for (const id of Object.keys(o)) { const v = state.byDbId && state.byDbId.get(+id), r = o[id]; if (!v || !r || typeof r !== 'object') continue;
+    const C = {}; if (r.wb && typeof r.wb === 'object') C.wb = Object.assign({}, r.wb);
+    for (const j of ['lumberjack', 'forager']) { const c = r[j]; if (c && Array.isArray(c.list)) C[j] = { day: c.day, list: c.list.map((x) => Object.assign({}, x)), own: new Map(Array.isArray(c.own) ? c.own : []) }; }
+    _t2154M.set(v, C); } });
 // ★★[T1167 2026-11-05 · K15 · T1133 회부 1 · T742 회부 1] **진행 중 전쟁 영속 — 재기동을 건너도 전쟁 · 징발 표가 산다** — 손잡이 `T1167_WAR_PERSIST`(★켬 기본 후보 · `=0` = 종전 글자).
 //   종전: 진행 중 전쟁(`_warWars`)은 재기동에 안 실렸다 — 다시 뜨면 전쟁이 사라지고 징발된 econ 주민의 표(`_warDraft` — econ 행)만 남아 **영영 생산하지 않았다**(T742 ③ W380 · 소멸).
 //     짐은 이미 날짜 · 표식째 몸에 남는다(T1133) — 그 짐을 내릴 전쟁만 없었다(일관된 물리 엔티티 캐논).
