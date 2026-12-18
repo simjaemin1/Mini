@@ -15,6 +15,7 @@
 //   ㉥ 미끼 — 사분나무 사각(꽂힌 자리) 거름을 빼면(바꾼 자리 1) ㉠ 이 빨강
 // 실제 판 견줌: 로컬 꼴 실제 시계 판 `T2285_SITES_FAST=verify` = 보고/T2285 §3.
 'use strict';
+if (require.main === module) require('./lib-port').noCentral();   // 존 글자를 읽기만 한다(띄우지 않음) — 린트 ⑯d 머리 줄(닿지 않는 central 주소)
 const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
 const ROOT = path.resolve(__dirname, '..');
 const { Quadtree } = (() => { const m = require(path.join(ROOT, 'server', 'quadtree.js')); return m.Quadtree ? m : { Quadtree: m }; })();
