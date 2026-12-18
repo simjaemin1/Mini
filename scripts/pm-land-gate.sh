@@ -12,7 +12,7 @@
 #   종료 코드: 모두 ✓ = 0 · ✗ 있음 = 1 · 인자 오류 = 2 · 단계 시간 상한(95분)에 닿아 멈춤 = 3(같은 명령을 다시 띄우면 이어 간다).
 # ★단계(한 단계 100분 안 · 기본은 A → B → C 차례로):
 #   A  1 손잡이 찾기 · 2 고른 하네스(분류표 core·srv·long 밖 + 만진 것 · 혼자 돌 것은 C 로) 하나씩 · 3 정본(--vclock --plan --par 2). 정본과 하네스가 나란히(무거운 것 둘).
-#   B  4 번들 `--check` · 랩 fp200(main 나무 ↔ 착지 나무 · --revert 면 착지 쪽에 되돌림 env) · [--lab: 랩 800날 여덟 수] · 5 e2e 여섯 + 덧 · test-ci-list.
+#   B  4-0 하네스 규약 lint(`test-harness-lint` · ✗ 면 규약 · 파일을 요약에) · 4 번들 `--check` · 랩 fp200(main 나무 ↔ 착지 나무 · --revert 면 착지 쪽에 되돌림 env) · [--lab: 랩 800날 여덟 수] · 5 e2e 여섯 + 덧 · test-ci-list.
 #      --revert + --old-canon 이면 되돌림 env 로 옛 정본을 같은 판으로 견준다(정본과 같이 나란히 · 무거운 것 둘).
 #   C  혼자 돌 실제 시계 하네스(t1827 · route-persist · t1970-resume-full · t2097-resume-at-stop 가운데 고른 것 · 또는 --solo 로 준 것) — 아무것도 같이 안 띄운다.
 #   ci  6 `gh api` REST check-runs → 빨강 잡 → 로그에서 RC≠0 하네스 이름 · 긴 판 잡이 잘렸으면 못 돈 하네스.   (GraphQL 은 이 상자에서 안 된다)
@@ -106,6 +106,11 @@ cf_regress() { local p f; p="$(grep -E '^  통과 [0-9]+' "$1" | tail -1 | sed -
 cf_sbc() { grep -E '^=== ' "$1" | tail -1 | sed -E 's/^=== (.*) ===$/\1/' | cut -c1-120; }
 cf_bundle() { tail -n 1 "$1" | cut -c1-100; }
 cf_cmp() { tail -n 1 "$1" | cut -c1-160; }
+# lint: 통과 · 실패 수 + ✗ 줄마다 규약 번호와 걸린 파일(덧말) — 셋까지 · 줄마다 110자
+cf_lint() { local h x; h="$(grep -E '^=== [0-9]+건 중' "$1" | tail -1 | sed -E 's/^=== (.*) ===$/\1/')"
+  [ -z "$h" ] && { echo "결과 줄 없음(크래시) · 끝: $(grep -v '^\s*$' "$1" | tail -n 1 | cut -c1-80)"; return; }
+  x="$(grep -E '^  ✗ ' "$1" | head -3 | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{console.log(s.split("\n").filter(Boolean).map(l=>{l=l.replace(/^  ✗ /,"");const i=l.indexOf("  ");const rule=(l.match(/[①-⑳][a-z]?|^[^ ]+/)||[""])[0];const files=i>0?l.slice(i+2):"";return [...(rule+" "+(files||l))].slice(0,110).join("")}).join(" ¦ "))})')"
+  echo "$h${x:+ · ✗ $x}"; }
 
 # ── dmesg OOM ─────────────────────────────────────────────────────────────────────
 oom_count() { dmesg 2>/dev/null | grep -c -i -E 'out of memory|oom-kill|killed process'; }
@@ -204,6 +209,8 @@ make_basetree() {
 step_in() { local tree="$1"; shift; local save="$TREE"; TREE="$tree"; step "$@"; TREE="$save"; }
 lab_job() {
   local sim_touched=0; git -C "$TREE" diff --quiet "$BASE" HEAD -- sim server || sim_touched=1
+  # 4-0 ★[T2286] 하네스 규약 lint 맨 앞(CI "하네스 규약" 잡과 같은 것 — land1163 · land1164 에서 PM 이 게이트 밖에서 손으로 잡던 빨강) · ✗ 면 어느 규약 · 어느 파일
+  step B001 harness-lint "하네스 규약 lint(test-harness-lint)" 600 cf_lint node scripts/test-harness-lint.js
   # 4 번들
   step B010 bundle "econ 번들 --check" 900 cf_bundle node sim/build-econ-bundle.js --check
   # 랩 fp200 — 서버 · sim 을 만졌거나 --lab 일 때(만지지 않았으면 바이트 같음이 자명)
