@@ -1203,7 +1203,10 @@ function onbFishLadder(I, K, at) {
       return out({ item: `${it} 모으기`, reach: pick.kd, selfFood: 'rodMat',
         guide: [`${head}${onbReachTxt(I, pick.kd, `${it} 자리`)} 거기서 `, K('E'), ` 키로 ${it}${jo(it, '을', '를')} 주우십시오.`] });
     }
-    //   서버 답 전(첫 물음)이거나 보이는 출처가 건너편 · 마을 땅이면 그 말(종전 글) · 아무것도 없으면 null
+    //   서버 답 전(첫 물음 · 다음 틱에 옴)이면 "찾고 있습니다" — 그 사이 게시판 · 걷기 말로 갈렸다 돌아오지 않게
+    if (!(bw && (bw.cut || bw.land)) && lack.some((m) => KIND[m] && I.reach && ans[m] == null))
+      return out({ item: `${ko(lack[0])} 모으기`, selfFood: 'rodMat', guide: [`${head}재료 자리를 찾고 있습니다.`] });
+    //   보이는 출처가 건너편 · 마을 땅이면 그 말(종전 글) · 아무것도 없으면 null
     if (!(bw && (bw.cut || bw.land))) return null;
     const it = ko(bw.item), noun = bw ? (bw.reed ? ONB_REED_NOUN : onbResKo(I, bw.res)) : it;
     return out({ item: `${it} 모으기`, selfFood: 'rodMat', guide: [head + onbLookTxt(I, noun, bw.cut, bw.land)] });
