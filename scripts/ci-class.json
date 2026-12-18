@@ -23587,6 +23587,27 @@
    "why": "srv",
    "why0": "존 · central · listen · fixture-boot"
   },
+  "test-t2262-reach-hint.js": {
+   "cls0": "다",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 407,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "다",
+   "child": [
+    "spawnSync node"
+   ],
+   "cls": "다",
+   "maxSec": 407,
+   "same5": null,
+   "core": false,
+   "why": "서버 407초 > 60초 — CI 밖(야간 · 전수)",
+   "long": true
+  },
   "test-t2275-link-fast.js": {
    "cls0": "가",
    "runs": [
@@ -23626,7 +23647,53 @@
    "maxSec": 0.6,
    "same5": true,
    "core": true,
-   "why": "core"
+   "why": "core",
+   "why0": ""
+  },
+  "test-t2285-sites-fast.js": {
+   "cls0": "나",
+   "why0": "child_process",
+   "cls": "나",
+   "maxSec": 0.8,
+   "same5": true,
+   "core": true,
+   "why": "core",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 0.7,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.8,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.7,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.7,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.7,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "나",
+   "child": [
+    "execFileSync node"
+   ]
   },
   "test-t721-apply.js": {
    "cls0": "나",
@@ -26156,27 +26223,6 @@
     "spawnSync node"
    ],
    "srv": true
-  },
-  "test-t2262-reach-hint.js": {
-   "cls0": "다",
-   "runs": [
-    {
-     "rc": 0,
-     "secs": 407,
-     "green": true,
-     "fails": []
-    }
-   ],
-   "dyn": "다",
-   "child": [
-    "spawnSync node"
-   ],
-   "cls": "다",
-   "maxSec": 407,
-   "same5": null,
-   "core": false,
-   "why": "서버 407초 > 60초 — CI 밖(야간 · 전수)",
-   "long": true
   }
  },
  "at": "2026-12-18"
