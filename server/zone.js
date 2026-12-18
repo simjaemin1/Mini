@@ -4417,6 +4417,7 @@ function lootOfResource(r, ctx) {
     //   같은 나무는 몇 번을 물어도 같은 답이고, 재부팅해도 같다.
     if ((_gidHash(`acorn:${Math.round(r.x)}:${Math.round(r.y)}`) % 10000) / 10000 < ACORN_BYPRODUCT) l.acorn = 1;
     if (T1616_FELL_WORK) { l.wood = _t1616Wood(r, 'tree'); return l; }   // ★[T1616] 이어진 무게 m(r) 에서 단 수(숲 무게 배수 F 는 m 안에 · 같은 키 차례)
+    if (FellWork.T2284_TREE_F !== 1) l.wood = Math.round(l.wood * FellWork.T2284_TREE_F);   // ★[T2284 끔 기본 시안] 큰 나무 한 그루 고증 무게(fell-work 한 자리 · 끔 = 이 줄 안 선다)
     return _t1135Sap(l);   // ★[T1135 ②] 단 × 숲 무게 배수(끔 = 그대로 — 위 머리말)
   }
   // ★[T122] 묘목 — **같은 식에 같은 크기를 넣은 것**이다(새 표 0). 묘목은 반경이 0.45배라

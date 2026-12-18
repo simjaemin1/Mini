@@ -507,6 +507,7 @@ jobs:
               test-t2158-land-cells.js
               test-t2177-wood-ahead.js
               test-t2204-war-tell.js
+              test-t2256-fuel-first.js
               test-t2216-ring-far.js
               test-t762-sync.js
               test-t877-dry-fix.js
