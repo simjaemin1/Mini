@@ -16,6 +16,7 @@
 //   U = 0 → 200 끊지 않은 판 · C = 날 100 에서 끊어 이은 0 → 200 판(동시 둘)
 //   B1(미끼 `mem`) = C 와 같되 ⓐ 칸을 안 싣는 사본 · 0 → 112 · B2(미끼 `shelter`) = ⓑ 묶음을 안 거는 사본 · 0 → 104 · B3(미끼 `route`) = ⓒ 를 종전(갈아 끼움)으로 · 0 → 108(동시 셋)
 // 지키는 것: ① U · C 가 다 돌았고 날 지문이 1 ~ 200 다 있다 ② C ↔ U — 날 지문(마을 51 곳간 · 사람 · 집 · 국고) 200/200 같음
+//   (T2294) 모든 판 = 한 마을 첫 쉼터를 날 100 까지 늦춘 세계(`T2077_SH_LATE` · 재시도 시계가 날 300 으로 선다 — 종전 세계는 날 60 에 다 서서 시계가 안 쓰여 B2 가 물 자리가 없었다)
 //   ③ C ↔ U — 마을 칸 `_shelter` 지문 날마다 같음 ④ [미끼] B1 은 ② 가 빨강(날 112 안) ⑤ [미끼] B2 는 ③ 이 빨강(날 104 안 · 바꾼 자리 1)
 //   ⑥ [T2098] C ↔ U — 교역로 캐시 지문(쌍마다 길) 날 101 ~ 112 다 같음 ⑦ [미끼] B3 은 ⑥ 이 빨강(날 108 안 · 바꾼 자리 1)
 // (기록만) C ↔ U 의 다른 마을 칸 갈림(`_bxQ` 빈 값 ∅ ↔ 없음 · `_site` 건물 db id — 다시 뜨면 행이 새 id 로 다시 든다 · 값 무관).
@@ -34,6 +35,27 @@ if (require.main !== module) {
       const R = {}; for (const [k, p] of (s.routeCache || new Map())) R[k] = cr.createHash('md5').update(JSON.stringify(p)).digest('hex').slice(0, 10);
       out[d] = R; try { fs.writeFileSync(process.env.T577_OUT + '.t2098-rd.json', JSON.stringify(out)); } catch (e) {} }, 1);
     if (iv.unref) iv.unref();
+  }
+  //   ★[T2294] 첫 쉼터 늦춤 — 지금 세계는 날 60 첫 백필에서 쉼터가 다 서(`left` 0 → `_t969Sh.next` -1) 백필 시계가 다시 쓰일 날이 없어 미끼 B2 가 물 자리가 없었다(T2272 §6).
+  //     그래서 하네스가 한 마을(첫 백필에서 처음 `ensureShelter` 를 부른 마을)의 쉼터를 날 `T2077_SH_LATE` 까지 "못 세움"(`ok:false` → `left` 1)으로 돌려 재시도 시계(날 60 + 240)가 실제로 쓰이는 세계를 세운다.
+  //     고친 판은 다시 떠도 시계(300)를 되살려 날 101 ~ 200 에 다시 안 돌고, 시계를 안 싣는 사본(B2)은 다시 뜬 날 101 에 백필이 돌아 그 마을에 쉼터를 세운다. 제품 무변(하네스 세계).
+  if (+process.env.T2077_SH_LATE > 0 && process.env.T577_OUT && /server[\\/]zone\.js$/.test(process.argv[1] || '')) {
+    const Module = require('module'), _l = Module._load, LATE = +process.env.T2077_SH_LATE, rec = { late: LATE, vid: null, hid: [], made: [] };
+    const put = () => { try { fs.writeFileSync(process.env.T577_OUT + '.t2077-late.json', JSON.stringify(rec)); } catch (e) {} };
+    let done = false;
+    Module._load = function (req, parent, isMain) {
+      const r = _l.apply(this, arguments);
+      if (!done && r && typeof r.ensureShelter === 'function' && typeof r.__t740 === 'function') {
+        done = true; const orig = r.ensureShelter;
+        r.ensureShelter = function (vid, a) {
+          let d = null; try { d = r.__t740().world.day | 0; } catch (e) {}
+          if (rec.vid == null && d != null && d <= LATE) rec.vid = vid;
+          if (vid === rec.vid && d != null && d <= LATE) { rec.hid.push(d); put(); return { ok: false, t2294: 'late' }; }
+          const o = orig.apply(this, arguments); if (vid === rec.vid && o && o.ok && !o.already) { rec.made.push(d); put(); } return o;
+        };
+      }
+      return r;
+    };
   }
   const B = process.env.T2077_BAIT;
   if (B && process.env.T577_OUT && /server[\\/]zone\.js$/.test(process.argv[1] || '')) {
@@ -62,7 +84,8 @@ const BASE = require('./lib-tmp').dir('t2077');
 const t0 = Date.now(), sec = () => Math.round((Date.now() - t0) / 1000);
 const SBC = path.join(__dirname, 'server-baseline-check.js');
 const ENV = Object.assign({}, process.env, { T400_BUILD_ACT: '0', VILLAGE_CARAVAN_MAX: '0', T745_VCLOCK: '1', SBC_HOOK: '1',
-  T699_ROUTE_CACHE: process.env.T699_ROUTE_CACHE || path.join(os.tmpdir(), 'durango-route-cache'), NODE_OPTIONS: `--require ${SBC}` });
+  T699_ROUTE_CACHE: process.env.T699_ROUTE_CACHE || path.join(os.tmpdir(), 'durango-route-cache'), NODE_OPTIONS: `--require ${SBC} --require ${__filename}`,   // ★[T2294] 이 파일 프리로드(첫 쉼터 늦춤)를 모든 판에 — U0 도 같은 세계
+  T2077_SH_LATE: process.env.T2077_SH_LATE != null ? process.env.T2077_SH_LATE : '100' });   // ★[T2294] 한 마을 첫 쉼터를 날 100 까지 늦춘 세계(위 프리로드) · `=0` 이면 종전 세계(B2 물 자리 없음)
 for (const k of ['T2077_BAIT', 'T2098_RD', 'T1340_RESUME_EXACT', 'T1308_BAIT_RNG', 'T1308_KEEP']) delete ENV[k];
 const SEED = '1020';
 const run = (dir, days, every, extra) => new Promise((res) => {
@@ -109,6 +132,10 @@ const sideOther = (a, b) => { const ks = new Map(); for (const [d, x] of a.m) { 
   const k1 = rd(path.join(D('B1'), 'seg-100.json.t2077-bait.json')), k2 = rd(path.join(D('B2'), 'seg-100.json.t2077-bait.json'));
   const eU0 = econ('U0'), sU0 = side('U0'), R1 = econCmp(eU0, econ('B1')), S2 = sideCmp(sU0, side('B2'), '_shelter');
   ok(B1.code === 0 && k1 && k1.n === 1 && U0.code === 0 && R1.both >= 112 && R1.same < R1.both && R1.first > 100, '[미끼] 바꾼 자리 1 — 길목 통행 기억(`t2077` 칸)을 안 싣는 사본은 ② 가 빨강', `뺀 자리 ${k1 ? k1.n : '?'} · 날 지문 ${R1.same}/${R1.both}${R1.first != null ? ` · 첫 갈림 날 ${R1.first}` : ''}`);
+  //   ★[T2294] 전제 — 늦춘 세계가 섰다: U0 · B2 첫 마디가 같은 마을을 날 60 에 못 세웠고(재시도 시계 > 0) U0 는 날 112 까지 그 마을에 안 세움 · B2 는 다시 뜬 마디에서 세움(시계를 잃어 다시 돎)
+  const L0 = rd(path.join(D('U0'), 'seg-0.json.t2077-late.json')), Lb0 = rd(path.join(D('B2'), 'seg-0.json.t2077-late.json')), Lb1 = rd(path.join(D('B2'), 'seg-100.json.t2077-late.json'));
+  const late = `U0 늦춘 마을 ${L0 ? L0.vid : '?'} 못 세운 날 ${L0 ? L0.hid.join(',') : '?'} · 세운 날 ${L0 && L0.made.length ? L0.made.join(',') : '없음'} · B2 다시 뜬 마디 세운 날 ${Lb1 && Lb1.made.length ? Lb1.made.join(',') : '없음'}`;
+  if (+ENV.T2077_SH_LATE > 0) ok(L0 && Lb0 && L0.vid != null && L0.vid === Lb0.vid && L0.hid.length >= 1 && !L0.made.length, '[전제 · T2294] 한 마을 첫 쉼터를 늦춘 세계 — 재시도 시계가 쓰인다(U0 날 112 까지 그 마을 쉼터 없음)', late);
   ok(B2.code === 0 && k2 && k2.n === 1 && S2.both >= 104 && S2.same < S2.both && S2.first > 100, '[미끼] 바꾼 자리 1 — 쉼터 백필 시계 묶음(`zone.t2077Shelter`)을 안 거는 사본은 ③ 이 빨강', `뺀 자리 ${k2 ? k2.n : '?'} · 쉼터 칸 ${S2.same}/${S2.both}${S2.first != null ? ` · 첫 갈림 날 ${S2.first}` : ''}`);
 
   const k3 = rd(path.join(D('B3'), 'seg-100.json.t2077-bait.json')), R3 = routeCmp(rU, routes('B3'));
