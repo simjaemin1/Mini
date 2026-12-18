@@ -72,7 +72,9 @@ const t = setInterval(() => {
   w(R); setTimeout(() => process.kill(process.pid, 'SIGKILL'), 50);
 }, 50);
 `);
-const DAY = (() => { const n = Date.now(); for (const h of [6, 5, 7, 8, 9, 10, 11, 12, 4, 13, 14, 15, 16]) { const D = h * 3600000, f = (n % D) / D; if (f >= 0.05 && f <= 0.35) return D; } return 6 * 3600000; })();
+//   ★[T2291] 옛 자는 6 · 5 · 7 … 16시간 하루 가운데 지금이 하루 5 ~ 35 % 자리인 것을 골랐고 못 찾으면(판의 1.4 %) 6시간으로 떨어져 창 띠에 설 수 있었다.
+//     ⇒ `lib-day-phase` — 지금이 늘 세계 하루 0.20 자리(옛 창의 가운데 · env `T2237_PHASE`).
+const DAY = require('./lib-day-phase').dayAt('T2237', 0.20);
 const zoneEnv = (db, port, extra) => Object.assign({}, process.env, { ZONE_ID: 'hanbando', PORT: String(port), DB_PATH: db, ENABLE_VILLAGES: '1', VILLAGE_MAX: '6',
   CENTRAL_URL: 'http://localhost:1', CENTRAL_SECRET: 't2237', T315_MAPBEDS: '0', VILLAGE_NPC_CAP: '1', T640_BOOT_SLICE: '0', ENABLE_WILDLIFE: '0', VILLAGE_DAY_MS: String(DAY) }, extra || {});
 const exitOf = (c, ms) => new Promise((res) => { const k = setTimeout(() => { try { c.kill('SIGKILL'); } catch (e) {} }, ms); c.on('exit', (code, sig) => { clearTimeout(k); res(code == null ? sig : code); }); });

@@ -2,6 +2,7 @@
 // @regress
 // @bait 2   ← [T1383] 미끼 표지 — 미끼 판정 줄에 바꾼 자리 수(뜻 그대로)
 'use strict';
+require('./lib-pin-pre1212').apply();   // ★[T2269] 앞 글자 세계 지문 — 그 뒤 켬 기본 손잡이를 되돌림 '0' 으로(단언 무변 · lib 머리 참고)
 // === scripts/test-t1794-return-value.js — T1794: 원정 값에 받아 올 짐의 값 차를 넣는다(손잡이 `T1794_RETURN_VALUE` · 끔 기본 · 켬 후보) ===
 //   식(sim/economy-sim-v2.js `_t1794RetValue` 머리 주석): 원정 값 = 나가는 짐 이익 + 그 판 값으로 되사 올 짐의 값 차(모든 마을 같은 식 · 굶는 마을 갈래 0).
 //   받아 올 짐 = 떠날 때 고르는 함수(`_departRetResV2`) → 정산 때 고르는 함수(`_settleRetResV2`) · 양 = 정산의 매도 · 매수 함수 · 값 차 = `_legProfitPerUnit`.
