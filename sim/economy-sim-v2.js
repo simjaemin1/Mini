@@ -1514,11 +1514,16 @@ const T2112_SUBSIST_NO_DUP = (() => {
   for (const k of (x === '1' ? Object.keys(G) : x.split(','))) for (const r of (G[k.trim()] || [])) S.add(r);
   return S.size ? S : null;
 })();
+// ★★[T2203 2026-12-13 · S16 · PM 결정 "같은 땔감을 두 번 빼는 것은 규칙이 아니라 셈 잘못"(T2191 · 족보 1624)] 손잡이 `T2203_SUBSIST_NO_WOOD`(끔 기본 · `'1'` 만 켬 · 끔 = 종전 바이트) —
+//   켬 = 아래 `tickSubsistence` 가 나무 당김(사람 × 0.05)만 건너뛴다. 사람이 때는 나무는 v1 연료 단계(`fuelFromWood` · `_cons` 에 적힘)가 이미 뺀다 — 둘째 몫은 화덕 · 추위 · 건강에 득 0(T2191 글자 표).
+//   목표 · 값 · 썩음 문턱 · 내보낼 문턱은 그대로 `SUBSISTENCE_PER_NPC.wood` 를 읽는다(가장 작은 고침 · `T1725_WOOD_NEED` 는 그 위에 목표까지 바꾼다 — 둘 다 켜면 T1725 그대로). 새 수 0.
+const T2203_SUBSIST_NO_WOOD = (typeof process !== 'undefined' && process.env && process.env.T2203_SUBSIST_NO_WOOD === '1');
 function tickSubsistence(v, day) {
   const N = v.npcs.length;
   for (const [r, perNpc] of Object.entries(SUBSISTENCE_PER_NPC)) {
     if (r === 'food') continue; // v1 tickVillage가 처리
     if (r === 'wood' && v1.T1725_WOOD_NEED) continue;   // ★[T1725 ⓐ] 켬 = 나무는 안 당긴다(효과 0 당김 · 끔 = 무동작)
+    if (r === 'wood' && T2203_SUBSIST_NO_WOOD) continue;   // ★[T2203] 켬 = 나무 당김만 건너뜀(두 번 빼기 · 목표 · 값은 종전 · 끔 = 무동작)
     if (v1.T2093_SUBSIST_NO_FOOD && v1.t2093DietEats(v, r)) continue;   // ★[T2093] 켬 = 식단이 먹는 칸은 안 당긴다(먹은 만큼만 열량 · 끔 = 무동작)
     if (T2112_SUBSIST_NO_DUP !== null && T2112_SUBSIST_NO_DUP.has(r)) continue;   // ★[T2112] 켬 = 실제 길로 이미 나가는 여섯은 안 당긴다(끔 = 무동작)
     const need = N * perNpc;
@@ -4088,7 +4093,7 @@ if(v1.T1192_FISH_SPECIES)for(const [id,it]of Object.entries(v1.FishGoods.items()
  BASE_VALUE_V2[id]=v1.BASE_VALUE[id];UTILITY_WEIGHT[id]=0;SUBSISTENCE_PER_NPC[id]=0;DECAY_V2[id]=DECAY_V2[parent];
  ELASTICITY[id]=ELASTICITY[parent]||1;DECAY_EXCESS_MULT[id]=DECAY_EXCESS_MULT[parent]||3;
 }
-module.exports = { tickSubsistence,   // ★[T2093] 하네스가 정본 자급 인출을 부른다(읽기 · 부르기만)
+module.exports = { tickSubsistence, T2203_SUBSIST_NO_WOOD,   // ★[T2093] 하네스가 정본 자급 인출을 부른다(읽기 · 부르기만)
   _t1978Probe: { legRisk: (world, a, b, dist) => _legRiskV2(world, a, b, dist), loss: (world, av, bv, base) => _t1978Loss(world, av, bv, base) },   // ★[T1978] 하네스 문(운영 함수 그대로 · 사본 0)
   _t1188Probe:{budgetPart:_orePart,returnGlutted:_returnGluttedV2,exportCandidates:_exportCandidatesV2,quote:_oreQuote},
   createWorldV2, attachWorldFnsV2,

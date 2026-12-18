@@ -9,6 +9,7 @@ require(path.join(ROOT, 'scripts/lib-port')).hold(3010, 3020);
 const FB = require(path.join(ROOT, 'scripts/fixture-boot'));
 const OUT = path.resolve(process.argv[2]); fs.mkdirSync(OUT, { recursive: true });
 const SPOTS = process.argv[3].split(',').map((s) => { const [t, x, y] = s.split(':'); return { t, x: +x, y: +y }; });
+const OFF = (process.env.T2210_OFF || '34,34').split(',').map(Number);   // [T2210] 선 자리 = 대상 + OFF px(64,-64 = 화면 오른쪽 옆 · 몸에 안 가림)
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const RUN = require(path.join(ROOT, 'scripts/lib-tmp')).dir('t2206_shot');
 const CDB = path.join(RUN, 'c.db'), ZDB = path.join(RUN, 'z.db');
@@ -31,16 +32,20 @@ const save = () => fs.writeFileSync(path.join(OUT, 'shot.json'), JSON.stringify(
   for (let i = 0; i < 90 && !(await page.evaluate(() => !!(window.__getMyAbs && window.__getMyAbs()))); i++) await sleep(500);
   await sleep(3000);
   const notices = () => page.evaluate(() => (window.__notices || []).map(String));
+  // [T2210] 그림이 실제로 그려지나 — drawImage 를 감싸 그림 이름별 횟수 · 마지막 크기(화면 px)
+  await page.evaluate(() => { const P = CanvasRenderingContext2D.prototype, d0 = P.drawImage; window.__t2210Draw = {};
+    P.drawImage = function (im, ...a) { try { const m = /nature\/(\w+?)\.(?:png|webp)/.exec((im && im.src) || ''); if (m) { const e = window.__t2210Draw[m[1]] || (window.__t2210Draw[m[1]] = { n: 0 }); e.n++; if (a.length >= 4) { e.w = Math.round(a[2]); e.h = Math.round(a[3]); } } } catch (e) {} return d0.call(this, im, ...a); }; });
   for (const S of SPOTS) {
     const r = { t: S.t, at: [Math.round(S.x), Math.round(S.y)] };
     await page.keyboard.press('Escape').catch(() => {});
-    for (let i = 0; i < 6; i++) { await page.evaluate(([x, y]) => window.__sendPrimary({ type: 'teleport_debug', x, y }), [S.x + 34, S.y + 34]); await sleep(2000);
+    for (let i = 0; i < 6; i++) { await page.evaluate(([x, y]) => window.__sendPrimary({ type: 'teleport_debug', x, y }), [S.x + OFF[0], S.y + OFF[1]]); await sleep(2000);
       const me = await page.evaluate(() => window.__getMyAbs()); r.me = me && [Math.round(me.x), Math.round(me.y)]; if (me && Math.hypot(me.x - S.x, me.y - S.y) < 120) break; }
     await sleep(4000);
     // 화면 안에 실린 그 종 개체 중 가장 가까운 것(conns = 클라 전역)
     r.seen = await page.evaluate(([t, X, Y]) => { let best = null; for (const c of conns.values()) { if (!c.meta || !c.resources) continue; const ox = c.meta.worldOffsetX || 0, oy = c.meta.worldOffsetY || 0;
       for (const o of c.resources.values()) { if (o.type !== t) continue; const d = Math.hypot(o.x - X, o.y - Y); /* 자리 · 개체 둘 다 존 안 px */ if (!best || d < best.d) best = { d: Math.round(d), id: o.id, x: ox + o.x, y: oy + o.y, hp: o.hp, maxHp: o.maxHp }; } } return best; }, [S.t, S.x, S.y]);
     const tag = S.t.replace('_patch', '');
+    r.draw = await page.evaluate(() => JSON.parse(JSON.stringify(window.__t2210Draw || {}))); await page.evaluate(() => { window.__t2210Draw = {}; });
     await page.screenshot({ path: path.join(OUT, `${tag}-1-곁.png`) });
     if (r.seen) {
       const pt = await page.evaluate(([wx, wy]) => { const s = window.__w2s(wx, wy); const cv = document.getElementById('canvas'); const q = cv.getBoundingClientRect(); return { x: q.left + s.px * (q.width / cv.width), y: q.top + s.py * (q.height / cv.height) }; }, [r.seen.x, r.seen.y]);

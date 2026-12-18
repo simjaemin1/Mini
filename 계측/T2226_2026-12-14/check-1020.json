@@ -1,0 +1,39 @@
+{
+ "base": "계측/서버기준선_2026-12-13_wood.json",
+ "plan": {
+  "1020": 400
+ },
+ "seeds": [
+  1020
+ ],
+ "sec": 2322,
+ "per": {
+  "1020": {
+   "seed": 1020,
+   "code": 0,
+   "sec": 2322
+  }
+ },
+ "res": {
+  "1020": {
+   "same": false,
+   "sideDay": 61,
+   "sideFields": [
+    "_t398Box",
+    "_t398C"
+   ],
+   "econDay": null,
+   "cov": {
+    "econ": [
+     400,
+     400
+    ],
+    "side": [
+     400,
+     400
+    ],
+    "short": false
+   }
+  }
+ }
+}

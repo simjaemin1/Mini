@@ -533,24 +533,46 @@ async function waitT1952(tag) {
   //     ⓐ `ioBusy` 가 참이면 손을 뗀다(러너 부하에서 날아가는 central 쓰기가 몰리면 여기서 굶는다)
   //     ⓑ 부팅 유예가 안 지났다   ⓒ 걸음 사이 쉼이 안 지났다
   //   어디서 멈췄는지가 곧 결함의 이름이다(T322 e2e-conn ② 와 같은 꼴 · 상한 600초는 **표에만**).
+  // ★★[T2244 · 족보 1670 PM 결정 = 제품은 그대로] ⑥ 완주는 **제품이 실제로 하는 것**을 셈한다.
+  //   판 도중 선계산 줄이 다시 서면(`_routeWarmBuild` — 길 막혀 캐시 쌍 버림 · 무효화) 부팅 유예(이 판 WIDLE 90초)가 한 번 더 돈다
+  //   (T2230 뿌리 · 고침 초안 둘은 정본 1020 을 날 366 에서 갈라 안 받음). 그래서 기다림의 몫 = (N + 1) × 유예 + 데우는 몫이다.
+  //     ⓐ 유예 문 안(서버가 말하는 `warmIdleLeftMs` > 0)은 멈춤이 아니다 — 제품이 이름 붙인 기다림
+  //     ⓑ 멈춤(STALL 60초) · 상한(데우는 몫 510초 + (N + 1) × 유예)은 그 밖의 시간에만
+  //     ⓒ 다시 섬이 비정상이면(같은 쌍이 R6_REQ_MAX 번 넘게 다시 줄에 듦 · 또는 N > R6_N_MAX) 빨강 그대로 — 되풀이해 버려지는 꼴
+  //   N 은 서버 셈(`warmDbg.t2244.builds` · 폴링 사이 다시 섬도 놓치지 않음).
+  const R6_REQ_MAX = 3, R6_N_MAX = 12, R6_WORK_MS = 600000 - WIDLE;
+  const _b0 = ((W0.warmDbg || {}).t2244 || {}).builds | 0;
+  const r6Judge = (o) => {   // ★[T2244] ⑥ 판정 식 하나(아래 미끼 표본도 같은 식을 지난다)
+    const lim = (o.n + 1) * o.widle + R6_WORK_MS;
+    const bad = o.maxReQ > R6_REQ_MAX || o.n > R6_N_MAX;
+    return { ok: o.left === 0 && !bad && o.ms <= lim, lim, bad };
+  };
+  let r6 = { n: 0, maxReQ: 0, maxReKey: '' };
   {
-    const STALL_MS = 60000;                  // 이만큼 **한 쌍도 안 줄면** 멈춘 것으로 본다
-    const CEIL_MS = 600000;                  // 상한 — 판정문이 아니라 사유를 말하고 죽는 자리
-    let lastLeft = W0.warmLeft, lastMove = Date.now(), busyN = 0, pollN = 0;
-    while (Date.now() - tWarm < CEIL_MS) {
+    const STALL_MS = 60000;                  // 유예 문 밖에서 이만큼 **한 쌍도 안 줄면** 멈춘 것으로 본다
+    let lastLeft = W0.warmLeft, lastMove = Date.now(), busyN = 0, pollN = 0, idleWaitN = 0;
+    for (;;) {
       await sleep(2000);
       W1 = await jget(`http://localhost:${ZPORT}/routedbg`);
       pollN++;
       if (W1.ioBusy) busyN++;
+      const T = (W1.warmDbg || {}).t2244 || {};
+      const n = Math.max(0, (T.builds | 0) - _b0);
+      if (n !== r6.n) { r6.n = n; lastLeft = W1.warmLeft; lastMove = Date.now(); }   // 줄이 다시 섰다 = 새 줄의 남은 수부터
+      r6.maxReQ = T.maxReQ | 0; r6.maxReKey = T.maxReKey || '';
       if (W1.warmLeft < lastLeft) { lastLeft = W1.warmLeft; lastMove = Date.now(); }
+      if ((W1.warmIdleLeftMs | 0) > 0 && W1.warmLeft > 0) { idleWaitN++; lastMove = Date.now(); }   // ⓐ
       if (W1.warmLeft <= 0) break;
+      if (r6.maxReQ > R6_REQ_MAX || r6.n > R6_N_MAX) { console.log(`    ↳ ⚠다시 섬이 비정상 — 줄 다시 섬 ${r6.n}번 · 같은 쌍 최다 ${r6.maxReQ}번(${r6.maxReKey})`); break; }   // ⓒ
+      if (Date.now() - tWarm > (r6.n + 1) * WIDLE + R6_WORK_MS) { console.log(`    ↳ ⚠상한 — ${Math.round((Date.now() - tWarm) / 1000)}초 > (N ${r6.n} + 1) × ${WIDLE / 1000}초 + ${R6_WORK_MS / 1000}초 · 남은 ${W1.warmLeft}`); break; }   // ⓑ
       if (Date.now() - lastMove > STALL_MS) {
-        console.log(`    ↳ ⚠선계산이 ${Math.round((Date.now() - lastMove) / 1000)}초째 **한 쌍도 안 줄었다** — 남은 ${W1.warmLeft}/${W0.warmTotal}`);
-        console.log(`      ↳ 멈춘 자리: ioBusy ${W1.ioBusy} (폴링 ${busyN}/${pollN} 회에서 참) · ioQuietMs ${W1.ioQuietMs} · 유예 ${W1.warmIdleMs}ms · 간격 ${W1.warmGapMs}ms`);
+        console.log(`    ↳ ⚠선계산이 유예 문 밖에서 ${Math.round((Date.now() - lastMove) / 1000)}초째 **한 쌍도 안 줄었다** — 남은 ${W1.warmLeft}/${W1.warmTotal}`);
+        console.log(`      ↳ 멈춘 자리: ioBusy ${W1.ioBusy} (폴링 ${busyN}/${pollN} 회에서 참) · ioQuietMs ${W1.ioQuietMs} · 유예 ${W1.warmIdleMs}ms(남은 ${W1.warmIdleLeftMs}ms) · 간격 ${W1.warmGapMs}ms · 줄 다시 섬 ${r6.n}번`);
         break;
       }
     }
-    console.log(`    ↳ 조건 대기 — 폴링 ${pollN}회 · 그중 ioBusy 참 ${busyN}회(${pollN ? Math.round(100 * busyN / pollN) : 0}%) · 상한 ${CEIL_MS / 1000}초는 표에만`);
+    const L = ((W1.warmDbg || {}).t2244 || {}).log || [];
+    console.log(`    ↳ 조건 대기 — 폴링 ${pollN}회 · 그중 ioBusy 참 ${busyN}회(${pollN ? Math.round(100 * busyN / pollN) : 0}%) · 유예 문 안 ${idleWaitN}회 · 줄 다시 섬 ${r6.n}번(같은 쌍 최다 ${r6.maxReQ}번) · 선 때(초 · 쌍) ${L.slice(_b0 ? _b0 - 1 : 0).map((r) => Math.round(r[0] / 1000) + '·' + r[1]).join(' ')}`);
   }
   const warmMs = Date.now() - tWarm;
   hStop = true; await hPing;
@@ -562,7 +584,13 @@ async function waitT1952(tag) {
   console.log(`    ↳ 데우는 동안 이벤트 루프 최대 막힘 ${WP.loop ? WP.loop.max : '?'}ms (p99 ${WP.loop ? WP.loop.p99 : '?'}) · 한 걸음 최대 ${wRouteMax}ms`);
   console.log(`    ↳ /health 응답 간격 최대 ${hMax}ms (${hN}회 두드림) — **걸음보다 오래 막히면 안 된다**`);
   console.log(`    ↳ 폴링 재시도 ${_netRetry}회 (끊긴 소켓 재접속 — 0이 정상, 러너 부하에서만 는다)`);
-  ok(W1.warmLeft === 0, '⑥ ★★선계산이 **완주한다**(★[T89] 접속 여부와 무관하게)', `남은 ${W1.warmLeft}/${W0.warmTotal}`);
+  { const J = r6Judge({ left: W1.warmLeft, n: r6.n, ms: warmMs, maxReQ: r6.maxReQ, widle: WIDLE });
+    ok(J.ok, '⑥ ★★선계산이 **완주한다**(★[T89] 접속 여부와 무관하게 · ★[T2244] 줄이 다시 선 만큼 유예를 셈)',
+      `남은 ${W1.warmLeft}/${W1.warmTotal} · 줄 다시 섬 N ${r6.n}번(같은 쌍 최다 ${r6.maxReQ}번 ≤ ${R6_REQ_MAX}) · 걸린 ${Math.round(warmMs / 1000)}초 ≤ (N+1) × ${WIDLE / 1000} + ${R6_WORK_MS / 1000} = ${Math.round(J.lim / 1000)}초`);
+    // ★[T2244] 미끼(바꾼 자리 = 판정 식에 넣는 표본 하나씩) — 선계산을 끈 꼴(남은 = 처음 총수 · 다시 섬 0) · 같은 쌍이 되풀이해 버려지는 꼴 → 둘 다 빨강이어야
+    const bOff = r6Judge({ left: W0.warmTotal, n: 0, ms: warmMs, maxReQ: 0, widle: WIDLE });
+    const bRep = r6Judge({ left: 0, n: 5, ms: warmMs, maxReQ: R6_REQ_MAX + 1, widle: WIDLE });
+    ok(!bOff.ok && !bRep.ok, '⑥ ★미끼 off · rep(바꾼 자리 하나씩 — 남은 쌍 그대로 / 같은 쌍 다시 줄에 4번) → 같은 판정 식이 둘 다 빨강', `off ${bOff.ok ? '초록(✗)' : '빨강'} · rep ${bRep.ok ? '초록(✗)' : '빨강'}`); }
   ok(warmMs >= W0.warmTotal * WGAP * 0.7, '⑦ ★간격이 실제로 지켜진다(걸음 사이를 쉬었다)',
     `완주 ${warmMs}ms ≥ ${W0.warmTotal}쌍 × ${WGAP}ms × 0.7 = ${Math.round(W0.warmTotal * WGAP * 0.7)}ms`);
   ok(hN > 100, '⑦ [상황] /health 를 실제로 여러 번 두드렸다(자명 통과 금지)', `${hN}회`);
@@ -586,6 +614,8 @@ async function waitT1952(tag) {
   console.log(`  5판(선계산 뒤 3일)  콜드 증분 **${dCold}** (누계 ${cold0} → ${pr6.routeCold}) · 적중 ${pr6.routeHit}`
     + ` · 조각 최대 ${P6 && P6.econTick.last ? P6.econTick.last.maxChunk + 'ms(' + P6.econTick.last.maxChunkAt + ')' : '?'}`);
   ok(dCold <= 5, '⑥ ★★선계산 뒤 경계에서 **거의 안 판다**', `3일 동안 새로 판 길 ${dCold}쌍`);
+  { const CA = ((await jget(`http://localhost:${ZPORT}/routedbg`)).warmDbg || {}).coldAfter || {};   // ★[T2230] 표(판정 아님) — 선계산이 끝난 뒤 콜드로 판 쌍이 데울 쌍 안(그 뒤 길이 막혀 버려진 쌍 · 족보 1343 ①)인가 밖(마을마다 가까운 N 곳 밖)인가
+    console.log(`    ↳ ⑥ 표(판정 아님) — 선계산 뒤 콜드: 데울 쌍 안 ${CA.warmSet | 0}(그때 다시 데울 줄에 있던 것 ${CA.queued | 0}) · 밖 ${CA.outside | 0}${CA.keys && CA.keys.length ? ' · ' + CA.keys.slice(0, 20).join(' ') : ''}(쌍:w안/o밖:날[:q줄에 있었음]:re다시 줄에 든 수)`); }
   // ★★[T797 2026-10-18] 이 줄은 **콜드 A\* 가 가장 큰 조각이던 시절**(T42 — 캐러밴 조각 242~482ms)의 증인이었다.
   //   지금은 선계산 뒤 조각이 모두 예산 근처(16~67ms)이고 '캐러밴' 꼬리표 아래엔 A* 말고도 일이 있다
   //   (몸 장부 `_t681Day` · 어장 상한 `refreshAllFishSustain` · 캐러밴 동기). 그래서 **꼬리표가 무엇이냐**는 벽시계 경주다 —

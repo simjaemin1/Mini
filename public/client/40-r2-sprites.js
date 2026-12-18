@@ -273,8 +273,11 @@
   (() => {
     const add = (cls, name, n) => { const a = (NATURE_SPRITES[cls] = NATURE_SPRITES[cls] || []); for (let i = 1; i <= n; i++) { const im = new Image(); im.onload = () => _natureLoaded++; _gsrc(im, '/assets/nature/' + name + String(i).padStart(2, '0') + '.png'); a.push(im); } };
     add('rock', 'rock', 6); add('rock', 'mossrock', 6); add('ore', 'ore', 6); add('bush', 'bush', 6); add('herb', 'herb', 6);
+    // ★[T2210] 야생 군락 셋(T372 `nature_render.py` 소품 · 잠금표에 이미 있음) — 종전엔 싣지도 그리지도 않아 화면에서 안 보였다(그리기 갈래 0).
+    add('mushroom', 'mushroom', 1); add('greens', 'greens', 1); add('hive', 'hive', 1);
   })();
-  const NATURE_BASE_W = { rock: 44, mossrock: 44, ore: 42, bush: 40, herb: 30 };   // ★인게임 기준 폭(px) — 대형안[사용자 확정]: 그리기=×1.5(약초 ×1.25) → 바위 66·광맥 63·덤불 60·약초 38px(나무 ~78px과 동급). 자산 해상도 무관 화면 크기 고정
+  const NATURE_BASE_W = { rock: 44, mossrock: 44, ore: 42, bush: 40, herb: 30, mushroom: 26, greens: 28, hive: 20 };   // ★[T2210] 군락 셋 = ×1.5 로 버섯밭 39 × 29 · 나물밭 42 × 34 · 벌통 30 × 40 px(덤불 60 × 42 의 높이 절반 넘게)
+  //   ★인게임 기준 폭(px) — 대형안[사용자 확정]: 그리기=×1.5(약초 ×1.25) → 바위 66·광맥 63·덤불 60·약초 38px(나무 ~78px과 동급). 자산 해상도 무관 화면 크기 고정
   function drawNatureSprite(cls, x, y, seedX, seedY, scale, kf) {   // 위치 해시로 변형 고정(깜빡임 없음) — 바닥 중심 앵커+그림자 · ★[T1126] kf = 남은 몸 배율(바위 — 없으면 1 = 종전 크기)
     const arr = NATURE_SPRITES[cls]; if (!arr || !_natureLoaded) return false;
     const hsh = _treeHash(seedX != null ? seedX : x, seedY != null ? seedY : y);
@@ -883,6 +886,18 @@
     ctx.beginPath(); ctx.arc(x + 2, y - 3, 1.5, 0, Math.PI*2); ctx.fill();
     ctx.beginPath(); ctx.arc(x + 4, y + 1, 1.5, 0, Math.PI*2); ctx.fill();
     ctx.beginPath(); ctx.arc(x - 1, y + 2, 1.5, 0, Math.PI*2); ctx.fill();
+  }
+
+  // ★★[T2210] 야생 군락 셋(버섯밭 · 나물밭 · 벌통) — 덤불과 같은 길(`drawNatureSprite` · 위치 해시 · 바닥 앵커 · 그림자).
+  //   그림이 아직 안 실렸으면 작은 표지 하나(덤불 폴백과 같은 꼴) — 빈 땅으로 보이지 않게.
+  const _T2210_FALL = { mushroom: ['#7a5a3a', '#d8c8a8'], greens: ['#3a6a2a', '#8ac060'], hive: ['#8a6a2a', '#e0b040'] };
+  function drawGroveIso(cls, x, y, seedX, seedY) {
+    if (drawNatureSprite(cls, x, y, seedX, seedY)) return;
+    const c = _T2210_FALL[cls] || ['#555', '#aaa'];
+    ctx.fillStyle = 'rgba(0,0,0,0.25)';
+    ctx.beginPath(); ctx.ellipse(x, y + 3, 9, 3.5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = c[0]; ctx.beginPath(); ctx.ellipse(x, y - 4, 7, 6, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = c[1]; ctx.beginPath(); ctx.ellipse(x, y - 7, 5, 3, 0, 0, Math.PI * 2); ctx.fill();
   }
 
   function drawWaterPoolIso(x, y) {

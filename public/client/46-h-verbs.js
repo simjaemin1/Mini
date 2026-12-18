@@ -28,6 +28,7 @@
   const PICK_PLAYER_HALF = 18;   // 사람 판정 네모의 반변(px). 바닥 물건 14 와 상자 20 사이 — 발밑 그림자~어깨.
   // 자연물 네모는 **그 자연물의 크기를 따라간다**(`r.r` = 나무 4~20 · 렌더가 쓰는 그 값).
   //   작은 덤불이 안 눌리고 큰 나무가 좁게 눌리는 걸 막는다. 바닥 16 · 천장 28(상자 20 언저리).
+  const _PICK_TALL = { beehive: 40 };   // ★[T2217 덧] 그림 높이(화면 px) — 40-r2-sprites `NATURE_BASE_W.hive` 20 × 1.5 × (86 ÷ 65)
   const natureHalf = (r) => Math.max(16, Math.min(28, (r && r.r ? r.r : 12) + 8));
   // ★★[T1059 2026-11-01 · PM 판정 = 제품 결함] 손잡이 `T1059_PICK_TOP`(서버 env → welcome `uiCfg.pickTop` · 켬 기본 후보 · 되돌림 `=0` = 칸 없음 = 종전 그대로).
   //   종전 사람 층은 `others` 차례로 ±18 상자 안 **첫** 사람을 냈다 — 가장 가까운 사람도, 그림에서 위에 그려진 사람도 아니다.
@@ -97,9 +98,17 @@
         if (!c.meta || !c.resources) continue;
         const ox = c.meta.worldOffsetX || 0, oy = c.meta.worldOffsetY || 0;
         for (const r of c.resources.values()) {
+          if (r.wsOff && r.type !== 'beehive') continue;   // ★[T2222] 철 밖이라 안 그린 군락은 안 집힌다(벌통은 서 있다 — 누르면 서버가 철 글을 낸다)
           const absX = ox + r.x, absY = oy + r.y, h = natureHalf(r);
           if (Math.abs(absX - wx) <= h && Math.abs(absY - wy) <= h) {
             return { kind: 'nature', id: r.id, obj: r, absX, absY };
+          }
+          // ★[T2217 덧] 높이 선 그림(벌통 30 × 40 px)은 바닥 네모만으로는 그림 위쪽을 눌러도 안 잡힌다 —
+          //   화면 위 = 세계 (−1, −1) 쪽이라 그 대각을 그림 높이만큼 훑는다(`w2i` 의 y = (x + y) / 2 → 화면 1 px = 세계 1 씩).
+          //   덤불 · 나무 · 그 밖 자연물은 이 표에 없어 종전 네모 그대로.
+          const tall = _PICK_TALL[r.type];
+          if (tall) for (let t = 4; t <= tall; t += 4) {
+            if (Math.abs(absX - (wx + t)) <= h && Math.abs(absY - (wy + t)) <= h) return { kind: 'nature', id: r.id, obj: r, absX, absY };
           }
         }
       }

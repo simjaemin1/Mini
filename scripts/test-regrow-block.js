@@ -482,7 +482,7 @@ if (MODE === '--seoul') {
     const RS = codeOnly(fs.readFileSync(path.join(ROOT, 'server', 'roads.js'), 'utf8'));
     const VS = codeOnly(fs.readFileSync(path.join(ROOT, 'server', 'villages.js'), 'utf8'));
     const body = (src, name) => { const i = src.indexOf(`function ${name}(`); if (i < 0) return ''; const j = src.indexOf('\nfunction ', i + 10); return src.slice(i, j < 0 ? undefined : j); };
-    const gen = body(CS, 'generateChunkResources');
+    const gen = body(CS, '_generateChunkResources') || body(CS, 'generateChunkResources');   // ★[T2249 덧] 본문은 손잡이 쥠 감싸개 뒤 `_generateChunkResources`
     //   [T1175] T1107(`bc823aee` · 마을 둘레 흩어진 나무 `T1107_VILLAGE_TREES`)이 나무 갈래를 하나 보탰고 그 갈래도 같은 술어를 묻는다 — 2 → 3
     ok((gen.match(/_treeStage\(seedKey/g) || []).length === 3 && /harvestedSet\.regrowGate/.test(gen)
        && (gen.match(/_stage\(seedKey, G\.type, null\)|_stage\(seedKey, kind, null\)|_stage\(seedKey, type, null\)/g) || []).length === 4,

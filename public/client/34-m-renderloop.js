@@ -1645,6 +1645,10 @@
         else if (item.r.type === 'sapling') drawSaplingIso(s.x, s.y, item.r.r || 4, item.r.h || 20, item.ax, item.ay, item.r.sp);
         else if (item.r.type === 'rock') drawRockIso(s.x, s.y, item.ax, item.ay, rockShrinkK(item.r));   // ★[T1126] 남은 몸만큼(끔 = 1)
         else if (item.r.type === 'berry_bush') drawBerryBushIso(s.x, s.y, item.ax, item.ay);
+        // ★[T2210] 야생 군락 셋 — 종전엔 이 갈래가 없어 서버가 보낸 개체가 그려지지 않았다(우클릭 · E 만 닿음)
+        else if (item.r.type === 'mushroom_patch') { if (!item.r.wsOff) drawGroveIso('mushroom', s.x, s.y, item.ax, item.ay); }   // ★[T2222] 철 밖(`wsOff` · 서버가 켬에서만 싣는다)이면 안 그린다
+        else if (item.r.type === 'greens_patch') { if (!item.r.wsOff) drawGroveIso('greens', s.x, s.y, item.ax, item.ay); }
+        else if (item.r.type === 'beehive') drawGroveIso('hive', s.x, s.y, item.ax, item.ay);
         else if (item.r.type === 'water_pool') drawWaterPoolIso(s.x, s.y);
         else if (item.r.type === 'herb') drawHerbIso(s.x, s.y, item.ax, item.ay);
         else if (item.r.type === 'ore') drawOreIso(s.x, s.y, item.ax, item.ay);
