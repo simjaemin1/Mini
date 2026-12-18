@@ -1,0 +1,44 @@
+[08:33:38] zone up=true · 35초
+[08:33:52] [농촌19] 입장 {"ok":true,"waited":1017}
+[08:33:56] [농촌19] 마을 {"warN":0,"warDead":0,"warX":null,"warY":null,"pop":135,"stor":11081.2,"food":510.2,"ccx":428,"ccy":3124,"dbId":48}
+[08:34:12] [광산6] 입장 {"ok":true,"waited":564}
+[08:34:16] [광산6] 마을 {"warN":0,"warDead":0,"warX":null,"warY":null,"pop":131,"stor":13606.7,"food":760.2,"ccx":227,"ccy":3078,"dbId":7}
+[08:34:28] 그림 농촌19-00-들어감
+[08:34:29] 그림 광산6-00-들어감
+[08:51:57] 그림 광산6-n1 ← 우리 마을이 농촌19에 싸움을 걸었습니다. 마을 사람 44명이 나서서 1
+[08:51:59] 그림 농촌19-01-선포
+[08:51:59] 그림 광산6-01-선포
+[08:52:10] 그림 농촌19-02-소집행군
+[08:52:10] 그림 광산6-02-소집행군
+[09:15:57] 그림 광산6-n2 ← 우리 마을 사람들이 농촌19 앞에 닿았습니다.
+[09:15:57] 그림 농촌19-n1 ← 광산6 사람 44명이 우리 마을 앞에 와 있습니다.
+[09:15:57] 그림 광산6-n3 ← 우리 마을 사람들이 농촌19로 쳐들어갑니다.
+[09:15:57] 그림 농촌19-n2 ← 광산6 사람들이 마을로 쳐들어옵니다.
+[09:17:36] [광산6] war_battle {"type":"war_battle","id":"W1","origin":{"x":13389.643929044341,"y":99434.83235463314},"atk":"광산6","def":"농촌19","casus":"territory","aliveA":44,"aliveB":134,"phase":"battle","pj":1,"atkVid":7,"defVid":48}
+[09:17:36] [농촌19] war_battle {"type":"war_battle","id":"W1","origin":{"x":13389.643929044341,"y":99434.83235463314},"atk":"광산6","def":"농촌19","casus":"territory","aliveA":44,"aliveB":134,"phase":"battle","pj":1,"atkVid":7,"defVid":48}
+[09:17:37] 그림 농촌19-n3 ← 마을 사람 134명이 광산6 사람들을 막으러 회관 앞에 모였습니다.
+[09:17:42] 그림 농촌19-03-싸움
+[09:17:42] [농촌19] 응답 {"type":"war_command_ack","warId":"W1","ok":true,"joined":true,"side":"B"}
+[09:17:45] 그림 농촌19-07-집에서-누름
+[09:17:45] [농촌19] 응답 {"type":"war_command_ack","warId":"W1","ok":true,"joined":true,"side":"B"}
+[09:17:48] 그림 농촌19-08-함께싸움
+[09:17:48] 그림 농촌19-03-싸움-2598
+[09:17:49] 그림 광산6-03-싸움
+[09:17:49] 그림 광산6-03-싸움-2599
+[09:18:05] 그림 농촌19-09-누르고-15초
+[09:18:09] [농촌19] 응답 {"type":"war_command_ack","warId":"W1","ok":false,"left":"far","reason":"싸움터를 벗어나 싸움에서 빠졌습니다."}
+[09:18:21] 그림 농촌19-03-싸움-2631
+[09:18:21] 그림 광산6-03-싸움-2631
+[09:18:52] 그림 농촌19-03-싸움-2662
+[09:18:53] 그림 광산6-03-싸움-2663
+[09:19:04] [광산6] war_battle {"type":"war_battle","id":"W1","origin":{"x":12944.6941139795,"y":99111.18255411119},"atk":"광산6","def":"농촌19","casus":"territory","aliveA":25,"aliveB":124,"phase":"resolved","pj":1,"atkVid":7,"defVid":48}
+[09:19:04] [농촌19] war_battle {"type":"war_battle","id":"W1","origin":{"x":12944.6941139795,"y":99111.18255411119},"atk":"광산6","def":"농촌19","casus":"territory","aliveA":25,"aliveB":124,"phase":"resolved","pj":1,"atkVid":7,"defVid":48}
+[09:19:05] 그림 광산6-n4 ← 농촌19에서 막혀 졌습니다. 우리 쪽 12명이 죽었습니다. 5명이 붙잡혔
+[09:19:05] 그림 농촌19-n4 ← 광산6 사람들을 막아 냈습니다. 우리 쪽 10명이 죽었습니다. 5명을 사
+[09:19:09] 그림 농촌19-04-끝
+[09:19:09] 그림 광산6-04-끝
+[09:26:12] 그림 농촌19-05-끝뒤
+[09:26:13] 그림 광산6-05-끝뒤
+[09:26:15] 끝 [농촌19] {"decl":1,"march":1,"battle":1,"end":1} · 글 66 · 형 {"conn_hello":1,"grudge_me":1,"deeds_meter":1,"resources_spawn":96,"buildings_spawn":291,"welcome_head":1,"welcome":1,"gauges":3123,"tick":93770,"onboarding_state":4,"pong":3143,"facility":2543,"village_brief":4,"onboarding_quest":1,"road_drop":3,"road_cells":5,"notice":62,"buildings_removed":41,"resources_removed":
+[09:26:15] 끝 [광산6] {"decl":1,"march":1,"battle":1,"end":1} · 글 66 · 형 {"conn_hello":1,"grudge_me":1,"deeds_meter":1,"resources_spawn":51,"buildings_spawn":201,"welcome_head":1,"welcome":1,"gauges":3102,"tick":93190,"onboarding_state":4,"pong":3123,"facility":2552,"village_brief":4,"onboarding_quest":1,"road_drop":1,"road_cells":3,"notice":62,"buildings_removed":22,"resources_removed":3
+rc=0 DONE

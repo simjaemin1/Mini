@@ -113,7 +113,7 @@ function go(st) {
 }
 `);
 const zoneEnv = (db, port, extra) => Object.assign({}, process.env, { ZONE_ID: 'hanbando', PORT: String(port), DB_PATH: db, ENABLE_VILLAGES: '1', VILLAGE_MAX: '6',
-  CENTRAL_URL: 'http://localhost:1', CENTRAL_SECRET: 't1827', T315_MAPBEDS: '0', VILLAGE_NPC_CAP: '1', T640_BOOT_SLICE: '0', ENABLE_WILDLIFE: '0', VILLAGE_DAY_MS: String(DAY) }, extra || {});
+  CENTRAL_URL: 'http://localhost:1', CENTRAL_SECRET: 't1827', T315_MAPBEDS: '0', VILLAGE_NPC_CAP: '1', T640_BOOT_SLICE: '0', ENABLE_WILDLIFE: '0', VILLAGE_DAY_MS: String(DAY), T2097_RESUME_AT_STOP: '0' }, extra || {});   // ★[T2199] 날 뜀 스냅 경계 판 — 켬 기본 뒤엔 끔('0')을 줌(켬은 멈춘 날에서 이어 경계를 안 넘는다)
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const exitOf = (c, ms) => new Promise((res) => { const k = setTimeout(() => { try { c.kill('SIGKILL'); } catch (e) {} }, ms); c.on('exit', (code) => { clearTimeout(k); res(code); }); });
 const until = async (fn, ms, every) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { const v = await fn(); if (v) return v; await sleep(every || 1000); } return null; };

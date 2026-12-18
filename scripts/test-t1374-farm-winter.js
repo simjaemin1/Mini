@@ -26,8 +26,10 @@ const ROOT = path.join(__dirname, '..');
 let pass = 0, fail = 0;
 const ok = (c, m, d) => { c ? pass++ : fail++; console.log((c ? '  ✓ ' : '  ✗ ') + m + (d !== undefined && d !== '' ? `  ${d}` : '')); return !!c; };
 const KNOBS = ['T1374_NO_BYGRAIN', 'T1374_BIRTH_HARV', 'T1374_FAMINE_HARV', 'T1179_CROP_SEASON', 'T1276_FARM_K', 'T1284_FARM_YIELD', 'T1297_BIRTH_FOOD', 'T1351_MINE_CLOCK', 'T1326_HUNT_CLOCK', 'T1316_BODY_CLOCK', 'T1316_SUBSTEP', 'T1243_FARM_ON', 'T1334_BUNDLE', 'T400_BUILD_ACT'];
+// ★[T2269] T1419_FOOD_NEED 켬 기본(T1926 d1fcb7f69)이면 `t1374NeedDays` 가 T1419 필요 날로 갈아타 T1374 갈래(다음 거둠까지)를 안 잰다 — 끔 팔 '0' 으로 못 박음(단언 무변)
+const T1419_OFF = { T1419_FOOD_NEED: '0' };
 const sub = (env, code) => {
-  const e = Object.assign({}, process.env); delete e.NODE_OPTIONS; for (const k of KNOBS) delete e[k]; Object.assign(e, env);
+  const e = Object.assign({}, process.env); delete e.NODE_OPTIONS; for (const k of KNOBS) delete e[k]; Object.assign(e, T1419_OFF, env);
   return JSON.parse(execFileSync(process.execPath, ['-e', code], { cwd: ROOT, env: e, encoding: 'utf8', maxBuffer: 64 << 20 }).trim().split('\n').filter((l) => l.startsWith('{')).pop());
 };
 console.log('\n=== T1374 — 밭 세계 겨울 갈래 둘 ===');
@@ -57,7 +59,7 @@ const Module=require('module'),_c=Module.prototype._compile;
 Module.prototype._compile=function(c,f){if(f===ES){const n=c.split(N).length-1;fs.writeFileSync(process.env.T1374_BAIT_N,String(n));if(n===1)c=c.replace(N,R);}return _c.call(this,c,f);};
 `);
 const BASE = { T1243_FARM_ON: '1', T1316_BODY_CLOCK: '1', T1316_SUBSTEP: '1', T1326_HUNT_CLOCK: '1', T1351_MINE_CLOCK: '1', T1179_CROP_SEASON: '1',
-  T1374_NO_BYGRAIN: '1', T1374_BIRTH_HARV: '1', T400_BUILD_ACT: '0', VILLAGE_NPC_CAP: 'Infinity', VILLAGE_CARAVAN_MAX: '0', T745_VCLOCK: '1', T577_PAR: '1' };
+  T1374_NO_BYGRAIN: '1', T1374_BIRTH_HARV: '1', T400_BUILD_ACT: '0', VILLAGE_NPC_CAP: 'Infinity', VILLAGE_CARAVAN_MAX: '0', T745_VCLOCK: '1', T577_PAR: '1', T1419_FOOD_NEED: '0' };   // ★[T2269] T1419 끔 팔(위 ①)
 const DAYS = 30;
 const run = (tag, bait) => {
   const e = Object.assign({}, process.env); for (const k of KNOBS) delete e[k]; delete e.NODE_OPTIONS;
