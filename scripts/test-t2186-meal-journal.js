@@ -58,15 +58,18 @@ const early = setInterval(() => {
   if (wrapped) clearInterval(early);
 }, 2);
 let Vv = null, Bd = null, forced = false, done = false;
+// ★[T2266] 무엇을 기다리나 증인 — CI 에서 같은 글자가 31초에 끝난 판과 180초에 잘린 판(RC 124 · 런 50224779207 서버 2/3)이 갈렸다.
+//   기다리는 까닭이 바뀔 때마다 한 줄(존 로그) — 부모가 상한에 끊을 때 마지막 줄을 화면에 싣는다. 조건 · 단언은 그대로.
+let why = '', whyN = 0; const W8 = (r) => { whyN++; if (r !== why) { why = r; console.log('T2186W wait ' + r + ' @' + whyN); } return false; };
 const t = setInterval(() => {
   if (done) return;
   if (!Vv) Vv = find(/[\\\\/]server[\\\\/]villages\\.js$/); if (!Bd) Bd = find(/[\\\\/]server[\\\\/]bandits\\.js$/);
   if (Bd && !forced && !CALM) { Bd.t1544NeedsCheckpoint = () => true; forced = true; }
-  if (!Vv || !Vv.__t1551) return; const st = Vv.__t1551.st();
-  if (!st.ready || !st.world || !st.db || !st.db.saveVillagesAndMeta || st.tickJobs || st._t731) return;
-  const Zm = find(/[\\\\/]server[\\\\/]zone\\.js$/); if (!Zm || !Zm.__testBind) return;
+  if (!Vv || !Vv.__t1551) return W8('villages-module'); const st = Vv.__t1551.st();
+  if (!st.ready || !st.world || !st.db || !st.db.saveVillagesAndMeta || st.tickJobs || st._t731) return W8(['ready', 'world', 'db', 'tickJobs', '_t731'].filter((k) => k === 'tickJobs' || k === '_t731' ? !!st[k] : !st[k]).join('+') || 'saveVillagesAndMeta');
+  const Zm = find(/[\\\\/]server[\\\\/]zone\\.js$/); if (!Zm || !Zm.__testBind) return W8('zone-testBind');
   const H = Zm.__testBind();
-  if (H.GL && !st.villages.every((v) => !v.econ || (() => { const r = H.GL.journalBegin(v.econ); if (r) H.GL.journalEnd(); return r; })())) return;
+  if (H.GL && !st.villages.every((v) => !v.econ || (() => { const r = H.GL.journalBegin(v.econ); if (r) H.GL.journalEnd(); return r; })())) return W8('journalBegin');
   done = true; clearInterval(t);
   try { go(st, H); } catch (e) { w({ err: String(e && e.stack || e).slice(0, 800) }); }
   setTimeout(() => process.kill(process.pid, 'SIGKILL'), 50);
@@ -111,7 +114,11 @@ const run = async (tag, db, extra) => {
   const log = path.join(TMP, tag + '.log'), lf = fs.openSync(log, 'a');
   const c = spawn(process.execPath, [path.join(ROOT, 'server', 'zone.js')], { cwd: ROOT, env, stdio: ['ignore', lf, lf] }); fs.closeSync(lf);
   //   ★[하네스 린트 ⑬a] 준비 증인 = 훅이 쓴 결과 파일 · 또는 존 종료 코드 · 상한 600초
-  const code = await exitOf(c, 600000); const r = readJ(out) || {}; r.code = code; return r;
+  //   ★[T2266] 상한 150초(러너 180초 안) — 끊기면 그 판 이름과 훅이 기다리던 마지막 까닭을 화면에(RC 124 로 말없이 잘리지 않게 · 그 판은 결과 파일이 없어 단언이 빨강)
+  const code = await exitOf(c, 150000); const r = readJ(out) || {}; r.code = code;
+  if (code === 'SIGKILL' && !r.meals && !r.err) { let L = ''; try { L = fs.readFileSync(log, 'utf8'); } catch (e) {} const ws = L.match(/T2186W wait [^\n]*/g) || [];
+    console.log(`  [T2266 증인] ${tag} — 150초 안에 안 끝남 · 훅이 기다리던 까닭(바뀐 차례): ${ws.slice(-4).join(' → ') || '줄 0(훅이 안 실림 · 부팅 전)'} · 로그 끝: ${L.slice(-200).replace(/\s+/g, ' ')}`); }
+  return r;
 };
 const { DatabaseSync } = require('node:sqlite');
 const dbRead = (db) => { const d = new DatabaseSync(db); try {
