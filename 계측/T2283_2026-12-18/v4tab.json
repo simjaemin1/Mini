@@ -1,0 +1,560 @@
+{
+ "w-off": {
+  "env": {
+   "base": "/home/user/t2283/w/d319.db",
+   "day": 319,
+   "fishSame": "0",
+   "shift": 205429,
+   "epoch": 1797117149500
+  },
+  "guests": {
+   "임업1": {
+    "fire": "campfire",
+    "spot": {
+     "kind": "river",
+     "d": 8466
+    },
+    "hearthLit": 15,
+    "steps": {
+     "들어옴": 5,
+     "잔가지": 23,
+     "물가 닿음": 165,
+     "풀": 226,
+     "자갈": 234,
+     "낚싯대": 237,
+     "돌도끼": 240,
+     "통나무": 252,
+     "모닥불": 265,
+     "첫 던짐": 266,
+     "첫 물고기": 274,
+     "받음": 295,
+     "먹음": 295,
+     "낚싯대 부러짐": 413
+    },
+    "firstMealMin": 4.9,
+    "kcal": 9979,
+    "eaten": 60,
+    "fish": 199,
+    "fishKinds": [
+     "crucian"
+    ],
+    "endHunger": 31.2,
+    "endHp": 90,
+    "endThirst": 7.7,
+    "startHunger": 55.6,
+    "hungerZeroMin": null,
+    "hpFirstDropMin": 40.4,
+    "ateBeforeHpDrop": true,
+    "blocked": [],
+    "stalls": 49,
+    "noPath": 0,
+    "chops": [
+     [
+      3,
+      6
+     ]
+    ]
+   },
+   "어촌1": {
+    "fire": "hearth",
+    "spot": {
+     "kind": "river",
+     "d": 358
+    },
+    "hearthLit": 15,
+    "steps": {
+     "들어옴": 3,
+     "잔가지": 452,
+     "물가 닿음": 696,
+     "풀": 932,
+     "낚싯대": 935,
+     "첫 던짐": 936,
+     "첫 물고기": 937,
+     "불 앞": 960,
+     "굽기 얹음": 961,
+     "받음": 982,
+     "먹음": 983
+    },
+    "firstMealMin": 16.4,
+    "kcal": 2328,
+    "eaten": 14,
+    "fish": 19,
+    "fishKinds": [
+     "crucian"
+    ],
+    "endHunger": 15.4,
+    "endHp": 100,
+    "endThirst": 72.6,
+    "startHunger": 55.9,
+    "hungerZeroMin": 30.9,
+    "hpFirstDropMin": 24.7,
+    "ateBeforeHpDrop": true,
+    "blocked": [],
+    "stalls": 111,
+    "noPath": 0
+   },
+   "광산4": {
+    "fire": "hearth",
+    "spot": {
+     "kind": "river",
+     "d": 352
+    },
+    "hearthLit": 15,
+    "steps": {
+     "들어옴": 3,
+     "잔가지": 706,
+     "물가 닿음": 949,
+     "풀": 1291,
+     "낚싯대": 1293,
+     "첫 던짐": 1294,
+     "첫 물고기": 1298,
+     "불 앞": 1314,
+     "굽기 얹음": 1316,
+     "받음": 1337,
+     "먹음": 1338,
+     "낚싯대 부러짐": 2111
+    },
+    "firstMealMin": 22.2,
+    "kcal": 9813,
+    "eaten": 59,
+    "fish": 66,
+    "fishKinds": [
+     "crucian"
+    ],
+    "endHunger": 81.4,
+    "endHp": 100,
+    "endThirst": 65.7,
+    "startHunger": 55.6,
+    "hungerZeroMin": null,
+    "hpFirstDropMin": 20.4,
+    "ateBeforeHpDrop": false,
+    "blocked": [],
+    "stalls": 15,
+    "noPath": 0
+   }
+  }
+ },
+ "w-on": {
+  "env": {
+   "base": "/home/user/t2283/w/d319.db",
+   "day": 319,
+   "fishSame": "1",
+   "shift": 180420,
+   "epoch": 1797117149500
+  },
+  "guests": {
+   "임업1": {
+    "fire": "campfire",
+    "spot": {
+     "kind": "river",
+     "d": 8466
+    },
+    "hearthLit": 15,
+    "steps": {
+     "들어옴": 5,
+     "잔가지": 23,
+     "물가 닿음": 165,
+     "풀": 227,
+     "자갈": 234,
+     "낚싯대": 237,
+     "돌도끼": 240,
+     "통나무": 252,
+     "모닥불": 265,
+     "첫 던짐": 266,
+     "첫 물고기": 296,
+     "받음": 317,
+     "먹음": 318,
+     "낚싯대 부러짐": 1480
+    },
+    "firstMealMin": 5.3,
+    "kcal": 10811,
+    "eaten": 65,
+    "fish": 67,
+    "fishKinds": [
+     "crucian"
+    ],
+    "endHunger": 77.2,
+    "endHp": 100,
+    "endThirst": 66,
+    "startHunger": 55.6,
+    "hungerZeroMin": null,
+    "hpFirstDropMin": null,
+    "ateBeforeHpDrop": true,
+    "blocked": [],
+    "stalls": 1,
+    "noPath": 0,
+    "chops": [
+     [
+      3,
+      6
+     ]
+    ]
+   },
+   "어촌1": {
+    "fire": "hearth",
+    "spot": {
+     "kind": "river",
+     "d": 358
+    },
+    "hearthLit": 15,
+    "steps": {
+     "들어옴": 3,
+     "잔가지": 452,
+     "물가 닿음": 696,
+     "풀": 932,
+     "낚싯대": 934,
+     "첫 던짐": 935,
+     "첫 물고기": 959,
+     "불 앞": 982,
+     "굽기 얹음": 984,
+     "받음": 1005,
+     "먹음": 1005
+    },
+    "firstMealMin": 16.8,
+    "kcal": 1830,
+    "eaten": 11,
+    "fish": 13,
+    "fishKinds": [
+     "crucian"
+    ],
+    "endHunger": 11.7,
+    "endHp": 100,
+    "endThirst": 67.9,
+    "startHunger": 55.9,
+    "hungerZeroMin": 30.9,
+    "hpFirstDropMin": 24.7,
+    "ateBeforeHpDrop": true,
+    "blocked": [],
+    "stalls": 99,
+    "noPath": 0
+   },
+   "광산4": {
+    "fire": "hearth",
+    "spot": {
+     "kind": "river",
+     "d": 352
+    },
+    "hearthLit": 15,
+    "steps": {
+     "들어옴": 3,
+     "잔가지": 706,
+     "물가 닿음": 949,
+     "풀": 1289,
+     "낚싯대": 1292,
+     "첫 던짐": 1293,
+     "첫 물고기": 1311,
+     "불 앞": 1327,
+     "굽기 얹음": 1329,
+     "받음": 1350,
+     "먹음": 1350,
+     "낚싯대 부러짐": 3058
+    },
+    "firstMealMin": 22.4,
+    "kcal": 4657,
+    "eaten": 28,
+    "fish": 32,
+    "fishKinds": [
+     "crucian"
+    ],
+    "endHunger": 27.4,
+    "endHp": 100,
+    "endThirst": 72.8,
+    "startHunger": 55.6,
+    "hungerZeroMin": null,
+    "hpFirstDropMin": 20.4,
+    "ateBeforeHpDrop": false,
+    "blocked": [],
+    "stalls": 15,
+    "noPath": 0
+   }
+  }
+ },
+ "sp-off": {
+  "env": {
+   "base": "/home/user/t2283/w/d44.db",
+   "day": 44,
+   "fishSame": "0",
+   "shift": 155422,
+   "epoch": 1797513149500
+  },
+  "guests": {
+   "임업1": {
+    "fire": "campfire",
+    "spot": {
+     "kind": "river",
+     "d": 8466
+    },
+    "hearthLit": 10,
+    "steps": {
+     "들어옴": 4,
+     "잔가지": 23,
+     "물가 닿음": 165,
+     "풀": 226,
+     "자갈": 233,
+     "낚싯대": 236,
+     "돌도끼": 239,
+     "통나무": 243,
+     "모닥불": 248,
+     "첫 던짐": 249,
+     "첫 물고기": 252,
+     "받음": 273,
+     "먹음": 274,
+     "낚싯대 부러짐": 390
+    },
+    "firstMealMin": 4.5,
+    "kcal": 13411,
+    "eaten": 76,
+    "fish": 153,
+    "fishKinds": [
+     "minnow",
+     "mandarin",
+     "crucian",
+     "barbel"
+    ],
+    "endHunger": 47.9,
+    "endHp": 49,
+    "endThirst": 13,
+    "startHunger": 55.6,
+    "hungerZeroMin": null,
+    "hpFirstDropMin": 33.1,
+    "ateBeforeHpDrop": true,
+    "blocked": [],
+    "stalls": 43,
+    "noPath": 0,
+    "chops": [
+     [
+      3,
+      4
+     ]
+    ]
+   },
+   "어촌1": {
+    "fire": "hearth",
+    "spot": {
+     "kind": "river",
+     "d": 358
+    },
+    "hearthLit": 12,
+    "steps": {
+     "들어옴": 4,
+     "잔가지": 451,
+     "물가 닿음": 694,
+     "풀": 912,
+     "낚싯대": 914,
+     "첫 던짐": 915,
+     "첫 물고기": 919,
+     "불 앞": 942,
+     "굽기 얹음": 944,
+     "받음": 965,
+     "먹음": 965
+    },
+    "firstMealMin": 16.1,
+    "kcal": 5382,
+    "eaten": 15,
+    "fish": 17,
+    "fishKinds": [
+     "carp",
+     "minnow",
+     "crucian",
+     "mandarin",
+     "barbel"
+    ],
+    "endHunger": 46.2,
+    "endHp": 100,
+    "endThirst": 71.4,
+    "startHunger": 55.9,
+    "hungerZeroMin": null,
+    "hpFirstDropMin": 35.6,
+    "ateBeforeHpDrop": true,
+    "blocked": [],
+    "stalls": 108,
+    "noPath": 0
+   },
+   "광산4": {
+    "fire": "hearth",
+    "spot": {
+     "kind": "river",
+     "d": 352
+    },
+    "hearthLit": 14,
+    "steps": {
+     "들어옴": 3,
+     "잔가지": 536,
+     "물가 닿음": 779,
+     "풀": 1075,
+     "낚싯대": 1077,
+     "첫 던짐": 1078,
+     "첫 물고기": 1081,
+     "불 앞": 1098,
+     "굽기 얹음": 1099,
+     "받음": 1120,
+     "먹음": 1121,
+     "낚싯대 부러짐": 1680
+    },
+    "firstMealMin": 18.6,
+    "kcal": 11867,
+    "eaten": 41,
+    "fish": 71,
+    "fishKinds": [
+     "crucian",
+     "mandarin",
+     "minnow",
+     "barbel"
+    ],
+    "endHunger": 92.6,
+    "endHp": 100,
+    "endThirst": 56.9,
+    "startHunger": 55.6,
+    "hungerZeroMin": null,
+    "hpFirstDropMin": null,
+    "ateBeforeHpDrop": true,
+    "blocked": [],
+    "stalls": 3,
+    "noPath": 0
+   }
+  }
+ },
+ "au-off": {
+  "env": {
+   "base": "/home/user/t2283/w/d240.db",
+   "day": 240,
+   "fishSame": "0",
+   "shift": 130416,
+   "epoch": 1797230909500
+  },
+  "guests": {
+   "임업1": {
+    "fire": "campfire",
+    "spot": {
+     "kind": "river",
+     "d": 8466
+    },
+    "hearthLit": 15,
+    "steps": {
+     "들어옴": 5,
+     "잔가지": 23,
+     "물가 닿음": 165,
+     "풀": 226,
+     "자갈": 234,
+     "낚싯대": 237,
+     "돌도끼": 239,
+     "통나무": 251,
+     "모닥불": 264,
+     "첫 던짐": 265,
+     "첫 물고기": 268,
+     "받음": 289,
+     "먹음": 290,
+     "낚싯대 부러짐": 408
+    },
+    "firstMealMin": 4.8,
+    "kcal": 15570,
+    "eaten": 39,
+    "fish": 162,
+    "fishKinds": [
+     "barbel",
+     "mandarin",
+     "minnow",
+     "crucian"
+    ],
+    "endHunger": 46.4,
+    "endHp": 49,
+    "endThirst": 18.8,
+    "startHunger": 55.6,
+    "hungerZeroMin": null,
+    "hpFirstDropMin": 29.7,
+    "ateBeforeHpDrop": true,
+    "blocked": [],
+    "stalls": 44,
+    "noPath": 0,
+    "chops": [
+     [
+      3,
+      6
+     ]
+    ]
+   },
+   "어촌1": {
+    "fire": "hearth",
+    "spot": {
+     "kind": "river",
+     "d": 358
+    },
+    "hearthLit": 15,
+    "steps": {
+     "들어옴": 3,
+     "잔가지": 449,
+     "물가 닿음": 692,
+     "풀": 918,
+     "낚싯대": 921,
+     "첫 던짐": 921,
+     "첫 물고기": 925,
+     "불 앞": 947,
+     "굽기 얹음": 949,
+     "받음": 970,
+     "먹음": 971
+    },
+    "firstMealMin": 16.2,
+    "kcal": 4491,
+    "eaten": 15,
+    "fish": 20,
+    "fishKinds": [
+     "crucian",
+     "barbel",
+     "mandarin"
+    ],
+    "endHunger": 31.9,
+    "endHp": 100,
+    "endThirst": 38.7,
+    "startHunger": 55.9,
+    "hungerZeroMin": 31.8,
+    "hpFirstDropMin": 25.7,
+    "ateBeforeHpDrop": true,
+    "blocked": [],
+    "stalls": 111,
+    "noPath": 0
+   },
+   "광산4": {
+    "fire": "hearth",
+    "spot": {
+     "kind": "river",
+     "d": 352
+    },
+    "hearthLit": 15,
+    "steps": {
+     "들어옴": 3,
+     "잔가지": 535,
+     "물가 닿음": 778,
+     "풀": 942,
+     "낚싯대": 945,
+     "첫 던짐": 945,
+     "첫 물고기": 948,
+     "불 앞": 1068,
+     "굽기 얹음": 1070,
+     "받음": 1091,
+     "먹음": 1091,
+     "낚싯대 부러짐": 1722
+    },
+    "firstMealMin": 18.1,
+    "kcal": 12036,
+    "eaten": 46,
+    "fish": 69,
+    "fishKinds": [
+     "barbel",
+     "minnow",
+     "mandarin",
+     "crucian"
+    ],
+    "endHunger": 64.1,
+    "endHp": 97,
+    "endThirst": 33.9,
+    "startHunger": 55.6,
+    "hungerZeroMin": null,
+    "hpFirstDropMin": 61.8,
+    "ateBeforeHpDrop": true,
+    "blocked": [],
+    "stalls": 2,
+    "noPath": 0
+   }
+  }
+ }
+}
