@@ -1473,6 +1473,7 @@
       b.atk = msg.atk; b.def = msg.def; b.casus = msg.casus;
       b.aliveA = msg.aliveA | 0; b.aliveB = msg.aliveB | 0;
       b.phase = msg.phase || 'battle';
+      b.pj = !!msg.pj;   // ★[T2287] 켬 — 「지휘」 대신 「함께 싸우기」(끔 = 칸이 안 와서 false)
       b.seenAt = performance.now();
       if (b.phase === 'resolved') b.resolvedAt = b.seenAt;
       warBattles.set(msg.id, b);
@@ -1481,7 +1482,9 @@
     } else if (msg.type === 'war_command_ack') {
       // §4-4 P4: 지휘 참가 응답(서버 진영·근접 검증). 거절 시 관전만 유지.
       if (!msg.ok && _warCmdId === msg.warId) _warCmdId = null;
-      _warCmdMsg = msg.ok ? '지휘를 맡았습니다. WASD로 부대를 움직이십시오.' : ('지휘를 맡지 못했습니다. ' + (msg.reason || '조건이 맞지 않습니다.'));
+      if (msg.joined) _warCmdMsg = (msg.side === 'A' ? '우리 마을 편으로 함께 싸웁니다' : '마을을 지키러 함께 싸웁니다') + ' — 공격 키로 치십시오. 적도 나를 칩니다.';   // ★[T2287] 켬 — 서버가 joined 를 실을 때만(끔 = 아래 종전 줄)
+      else if (msg.left) _warCmdMsg = msg.reason || '싸움에서 빠졌습니다.';   // ★[T2287] 서버가 뺐다(쓰러짐 · 벗어남 · 끝)
+      else _warCmdMsg = msg.ok ? '지휘를 맡았습니다. WASD로 부대를 움직이십시오.' : ('지휘를 맡지 못했습니다. ' + (msg.reason || '조건이 맞지 않습니다.'));
       updateWarHud();
     } else if (msg.type === 'building_added') {
       c.buildings.set(msg.building.id, msg.building);

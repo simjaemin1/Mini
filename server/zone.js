@@ -10206,13 +10206,14 @@ function handlePlayerInput(player, raw) {
     //     "이 pid=커맨더면 player.vx/vy로 g.cmd 구동"을 소비하도록 확장하면 완결(현재 dormant).
     player.lastSeen = Date.now();
     const warId = (msg.warId == null) ? null : String(msg.warId);
-    if (warId == null) { player._warCmdBind = null; send(ws, { type: 'war_command_ack', warId: null, ok: true }); return; }
+    if (warId == null) { player._warCmdBind = null; if (T2287_PLAYER_JOIN) SimVillages.t2287Leave(player, 'self'); send(ws, { type: 'war_command_ack', warId: null, ok: true }); return; }   // ★[T2287] 켬 — 다시 누르면 싸움에서 빠진다
     let near = false;
     try {
       const th = SimVillages.warThreats();
       if (th) { const R2 = 320 * 320; for (const t of th) { const dx = t.x - player.x, dy = t.y - player.y; if (dx * dx + dy * dy <= R2) { near = true; break; } } }
     } catch (_) {}
     if (!near) { send(ws, { type: 'war_command_ack', warId, ok: false, reason: '전장에서 너무 멉니다' }); return; }
+    if (T2287_PLAYER_JOIN) { _t2287Join(player, ws, warId); return; }   // ★[T2287] 켬 — 제 마을 편으로 싸움에 든다(끔 = 아래 종전 줄)
     player._warCmdBind = warId;
     console.log(`[${ZONE_ID}] 🎖️ war_command_join ${player.name} → ${warId} (근접 채택·바인딩 훅 대기)`);
     send(ws, { type: 'war_command_ack', warId, ok: true });
@@ -10590,6 +10591,7 @@ function handlePlayerInput(player, raw) {
       const _al = Math.hypot(msg.aimX, msg.aimY);
       if (_al > 1e-6 && isFinite(_al)) { player.aimX = msg.aimX / _al; player.aimY = msg.aimY / _al; }
     }
+    if (T2287_PLAYER_JOIN && player._t2287 && !player.isDown && SimVillages.t2287Swing(player, player.aimX, player.aimY)) return;   // ★[T2287] 싸움에 든 몸 — 한 대는 싸움 판(판정 103 손 몸 길)으로
     tryAttack(player);
   }
   else if (msg.type === 'ranged_attack') { metrics.attacks++; tryRangedAttack(player, +msg.aimX, +msg.aimY); }
@@ -20668,6 +20670,26 @@ function setHp(p, v, why) {
   return next;
 }
 
+// ★[T2287 2026-12-18 · 재민 판정 127] 「지휘」(켬 = "함께 싸우기") — 가입한 마을 편으로 싸움에 든다 · 손잡이 `T2287_PLAYER_JOIN`(끔 기본 · '1' 만 켬).
+//   몸 · 짐 규칙은 새로 안 만든다: 맞으면 정본 피해 문(`damagePlayer` — 쓰러짐 · 부상) · 진 뒤 포로 · 노획에 안 든다. 서버 쪽 몸통은 villages `t2287Join`.
+const T2287_PLAYER_JOIN = process.env.T2287_PLAYER_JOIN === '1';
+function _t2287Join(player, ws, warId) {
+  const v = _kinVilOf(player);
+  const r = SimVillages.t2287Join ? SimVillages.t2287Join(player, warId, {
+    vid: v ? (v.dbId | 0) : null,
+    hurt: (hp, by, kind) => damagePlayer(player, hp, `${kind === 'arrow' ? 'arrow' : 'player'}:${by || '적'} 사람`),   // 출처 낱말은 있는 둘(화살 · 사람) — 새 낱말 0
+    left: (why, out, wid) => {
+      if (why === 'self') return;   // 다시 누름 — 존 문이 이미 답했다
+      const txt = why === 'down' ? '쓰러져 싸움에서 빠졌습니다.' : why === 'far' ? '싸움터를 벗어나 싸움에서 빠졌습니다.' : why === 'end' ? '싸움이 끝났습니다.' : why === 'other' ? '다른 싸움으로 옮겼습니다.' : '싸움에서 빠졌습니다.';
+      if (why !== 'other') send(player.ws, { type: 'war_command_ack', warId: wid, ok: false, left: why, reason: txt });
+      console.log(`[${ZONE_ID}] ⚔️ T2287 빠짐 ${player.name} ${why} 맞음 ${out.hits} 깎임 ${out.dmg} 쓰러뜨림 ${out.kills}`);
+    },
+  }) : { ok: false, reason: '꺼져 있음' };
+  if (!r.ok) { send(ws, { type: 'war_command_ack', warId, ok: false, reason: r.reason }); return; }
+  player._warCmdBind = warId;
+  console.log(`[${ZONE_ID}] ⚔️ T2287 함께 싸움 ${player.name} → ${warId} (${r.side === 'A' ? '치는 쪽' : '막는 쪽'})`);
+  send(ws, { type: 'war_command_ack', warId, ok: true, joined: true, side: r.side });
+}
 function damagePlayer(p, dmg, source) {
   if (p.hp <= 0 || p.isDown) return;
   // ★[T109] 종전엔 **음수 hp 를 그대로 방송**하고 그 뒤에 0 으로 눌렀다(화면이 잠깐 음수를 봤다).
