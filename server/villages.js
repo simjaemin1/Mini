@@ -19169,6 +19169,7 @@ function t1348Farm(npc, now) {
   const day = state.dayMs ? (T731_ON ? _ledgerDay(vil, now) : gameDayOf(now)) : 0;
   const bday = T720_LON_DAY ? (state.dayMs ? _bodyDay(npc, now) : 0) : day;
   if (npc._dOff !== undefined && (fv >= dayR || fv < npc._dOff)) return t1337Sleep(npc, now) ? 1 : _z('S');   // ★[T1365] 취침 창 — 잠 깨움 판정(`t1337Sleep` · 귀가 걸음 · 침대) 그대로
+  if (_T1422_K && npc._t1422J && npc._t1422J.day === bday) return _z('F30');   // ★[T2308] 오늘 곁일 직업(식량 · 땔감)을 받은 농부 — 결정 문은 농부 갈래 대신 그 직업 갈래를 타고 결정마다 곁일 몸-ms 도장(`_t1444At` · `_t1422At`)을 쓴다 → 거짓
   if (npc._rest) return _z('F6');
   if (npc.hp != null && npc.hp > 0 && npc.hp < (npc.maxHp || 100) * SCH_REST_IN) return _z('F7');
   const E = _lifeEcon();
@@ -19195,7 +19196,7 @@ function t1348Farm(npc, now) {
   const dFr = fv / dayR;
   if (npc._half && dFr >= SCH_HALF_R) return _t1365Half(vil, npc, bday, E);   // 반일 오후(★[T1365] 집에서 쉬는 몸이 그대로면 무동작)
   if (npc._lifeTask) return _z('F20');   // 진행 작업
-  if (npc._fOutD !== bday) return (dFr > SCH_FARMW_R && _t1365Home(npc, '휴식')) ? 1 : _z('F29');   // 농부 출근 도장(창 안이면 쓰기 · ★[T1365] 창 밖 = 오늘 휴무 — 집에서 쉬는 몸이 그대로면 무동작)
+  if (npc._fOutD !== bday) return (dFr > SCH_FARMW_R && !_T1422_K && _t1365Home(npc, '휴식')) ? 1 : _z('F29');   // ★[T2308] 곁일(T1422) 켬 = 결정 문이 쉬러 가기 전 `_t1422Side` 를 부른다(일을 받거나 오늘 곁일 표지를 지운다) — 판정은 그 문을 모른다 → 거짓(종전 결정 문)   // 농부 출근 도장(창 안이면 쓰기 · ★[T1365] 창 밖 = 오늘 휴무 — 집에서 쉬는 몸이 그대로면 무동작)
   if (vil._clearCrew < LIFE_CREW && (T1606_CLEAR_SMOOTH ? _t1606Need(vil) : T1294_LIFE_MEMO ? _t1294NeedClear(vil, now) : _lifeNeedClear(vil))) { if (!T1560_CLEAR_WHEN || _t1560Clear(vil, now, day)) return _z('F21'); _hzX('t1560'); }   // ★[T1560] 켬 = 몸 문 그대로(밭일이 이기면 아래 밭 갈래 · 부르는 칸은 다른 몸이 바꾸는 값이라 표 없음)
   if (_hzOn && vil._clearCrew < LIFE_CREW && _t1399NeedFarm(vil) !== false) _hzX('clear');   // ★[T1399] 개간 수요 문이 열린 마을 — 밭이 모자란데 곳간 식량 문이 닫아 둔 것이면(식량이 줄면 열린다) 표 없음 · 밭이 넉넉하면 식량과 무관하게 닫힘(밭 · 명부는 도장)   // 개간 크루 문 · ★[T1365 ⓑ] 메모 켬 = 결정 문과 같은 자리에서 같은 메모를 읽고 쓴다(그 틱 마을 답 — 결정 문이 여기서 쓸 그 칸)
   if (E.T400_BUILD_ACT) { if (vil._site && vil._t400Crew && vil._t400Crew.indexOf(npc.pid) >= 0) return _t1365T400(vil, npc, now); }   // `_t400BodyStep` 이 참인 몸(★[T1365] 집 크루의 기다림 · 가는 중)
@@ -19246,7 +19247,7 @@ function _t1365Half(vil, npc, bday, E) {
   if (vil._psite) return _z('H3');
   if (npc._granD !== bday && _granPick(vil, npc, !(_handOf(npc) > 0))) return _z('H4');
   if (_hzOn && npc._granD !== bday) _hzX('gran');   // 퇴근 곳간 용무 — 갈 곳간이 있으면 나선다(쓰기) · 없으면 귀가
-  return _t1365Home(npc, '휴식') ? 1 : _z('H5');
+  return (!_T1422_K && _t1365Home(npc, '휴식')) ? 1 : _z('H5');   // ★[T2308] 곁일(T1422) 켬 = 결정 문이 쉬러 가기 전 `_t1422Side` 를 부른다(일을 받거나 오늘 곁일 표지를 지운다) — 판정은 그 문을 모른다 → 거짓(종전 결정 문)
 }
 function _t1365Same(npc, x, y, lab) { return npc.behavior === 'wander' && Object.is(npc.targetX, x) && Object.is(npc.targetY, y) && npc.gatherTarget === null && (lab === null || npc._lifeAct === lab); }
 function t1365Work(npc, now) {
@@ -19262,6 +19263,7 @@ function t1365Work(npc, now) {
   const day = state.dayMs ? (T731_ON ? _ledgerDay(vil, now) : gameDayOf(now)) : 0;
   const bday = T720_LON_DAY ? (state.dayMs ? _bodyDay(npc, now) : 0) : day;
   if (npc._dOff !== undefined && (fv >= dayR || fv < npc._dOff)) return t1337Sleep(npc, now) ? 1 : _z('S');   // ★[T1365] 취침 창 — 잠 깨움 판정(`t1337Sleep` · 귀가 걸음 · 침대) 그대로
+  if (_T1422_K && npc._t1422J && npc._t1422J.day === bday) return _z('W72');   // ★[T2308] 오늘 곁일 직업(식량 · 땔감)을 받은 몸 — 결정 문은 그 직업 갈래를 타고 결정마다 곁일 몸-ms 도장(`_t1444At` · `_t1422At`)을 쓴다 → 거짓
   if (npc._rest) return _z('W6');
   if (npc.hp != null && npc.hp > 0 && npc.hp < (npc.maxHp || 100) * SCH_REST_IN) return _z('W7');
   const E = _lifeEcon();
@@ -19298,14 +19300,14 @@ function t1365Work(npc, now) {
     let held = 0; for (const pid of vil.npcPids || []) held += state.deps.players?.get(pid)?.inventory?.stone || 0;
     if ((vil.econ.storage.stone || 0) + held < target) return _z('W24');
   }
-  if (_t374Done(vil, jb)) return _t1365Home(npc, '휴식') ? 1 : _z('W52');   // 그날 쓸 만큼 찼다(퇴근 · 집에서 쉬는 몸이 그대로면 무동작)
+  if (_t374Done(vil, jb)) return (!_T1422_K && _t1365Home(npc, '휴식')) ? 1 : _z('W52');   // ★[T2308] 곁일(T1422) 켬 = 결정 문이 쉬러 가기 전 `_t1422Side` 를 부른다(일을 받거나 오늘 곁일 표지를 지운다) — 판정은 그 문을 모른다 → 거짓(종전 결정 문)   // 그날 쓸 만큼 찼다(퇴근 · 집에서 쉬는 몸이 그대로면 무동작)
   if (jb === 'lumberjack' && vil.econ && E.woodActOn(vil.econ)) {   // ★[T325] 벌목 몸
     if (npc._t561Hall) return _z('W25');
     const _JS = _lifeJobSites(vil, day), _tr = (_JS && _JS.t325Trees) || [];
     if (!_tr.length) return _z('W26');
     const ts = npc._t325Site;
     if (!ts || ts.day !== day) return _z('W27');
-    if (ts.none) return _t1365Home(npc, '휴식') ? 1 : _z('W53');   // 그날 목록이 다 비었다(퇴근)
+    if (ts.none) return (!_T1422_K && _t1365Home(npc, '휴식')) ? 1 : _z('W53');   // ★[T2308] 곁일(T1422) 켬 = 결정 문이 쉬러 가기 전 `_t1422Side` 를 부른다(일을 받거나 오늘 곁일 표지를 지운다) — 판정은 그 문을 모른다 → 거짓(종전 결정 문)   // 그날 목록이 다 비었다(퇴근)
     if (Math.hypot(npc.x - ts.x, npc.y - ts.y) > 44) return _t1365Same(npc, ts.x, ts.y, '출근') ? 2 : _z('W54');
     return (npc._jobT && now < npc._jobT) ? 1 : _z('W55');   // 작업 스윙 페이싱
   }
@@ -19317,12 +19319,12 @@ function t1365Work(npc, now) {
       if (T66 && npc._t1266Stop && npc._t1266Stop.day === day) return (npc._t724T === 0 && _t1365Home(npc, '휴식')) ? 1 : _z('W29');   // 그날 멈췄다(쉰다 · 셈 칸은 관측 전용)
       const left = T66 ? Infinity : E.mineDemandLeft(vil.econ, (vil._t724HeldKg || 0) / kgU);
       if (_hzOn && !T66) _hzX('mine');   // ★[T1399] 채광 수요 = 마을 몫(다른 몸이 캔다)
-      if (!(left > 0)) return (npc._t724T === 0 && _t1365Home(npc, '휴식')) ? 1 : _z('W30');   // 그날 캘 만큼 캤다(퇴근 · 셈 칸 `P.done` 은 관측 전용)
+      if (!(left > 0)) return (!_T1422_K && npc._t724T === 0 && _t1365Home(npc, '휴식')) ? 1 : _z('W30');   // ★[T2308] 곁일(T1422) 켬 = 결정 문이 쉬러 가기 전 `_t1422Side` 를 부른다(일을 받거나 오늘 곁일 표지를 지운다) — 판정은 그 문을 모른다 → 거짓(종전 결정 문)   // 그날 캘 만큼 캤다(퇴근 · 셈 칸 `P.done` 은 관측 전용)
       const _cc = _carryCfg(), cap = (_cc && _cc.CFG && _cc.CFG.CAP_KG) || 0;
       if (cap > 0 && (npc.inventory.ore_chunk || 0) >= cap) return _z('W31');
       const st = npc._t724Site;
       if (!st || st.day !== day || st.wait) return _z('W32');
-      if (st.none) return _t1365Home(npc, '휴식') ? 1 : _z('W32b');   // 그날 조의 셀이 다 비었다(퇴근)
+      if (st.none) return (!_T1422_K && _t1365Home(npc, '휴식')) ? 1 : _z('W32b');   // ★[T2308] 곁일(T1422) 켬 = 결정 문이 쉬러 가기 전 `_t1422Side` 를 부른다(일을 받거나 오늘 곁일 표지를 지운다) — 판정은 그 문을 모른다 → 거짓(종전 결정 문)   // 그날 조의 셀이 다 비었다(퇴근)
       if (Math.hypot(npc.x - st.x, npc.y - st.y) > 44) { if (_hzOn) _hzP(st.x, st.y, 44, true); return (npc._t724T === 0 && _t1365Same(npc, st.x, st.y, '출근')) ? 2 : _z('W33'); }   // 가는 중(셈 칸 `P.walk` · `P.vs` 는 관측 전용)
       if (_hzOn) _hzP(st.x, st.y, 44, false);
       if (T66 && state.dayMs && npc._t1266H !== Math.floor((now - state.epoch) * 24 / state.dayMs)) return _z('W34');
@@ -19346,7 +19348,7 @@ function t1365Work(npc, now) {
     const sites = _lifeJobSites(vil, day).fisher;
     if (!sites || !sites.length) return _z('W38');
     if (_hzOn && _warOutMul(vil) !== 1) _hzX('war');
-    if (_t1217On() && npc._t1217Stop && npc._t1217Stop.day === day) return _t1365Home(npc, '휴식') ? 1 : _z('W59');   // 그날 멈췄다(쉰다)
+    if (_t1217On() && npc._t1217Stop && npc._t1217Stop.day === day) return (!_T1422_K && _t1365Home(npc, '휴식')) ? 1 : _z('W59');   // ★[T2308] 곁일(T1422) 켬 = 결정 문이 쉬러 가기 전 `_t1422Side` 를 부른다(일을 받거나 오늘 곁일 표지를 지운다) — 판정은 그 문을 모른다 → 거짓(종전 결정 문)   // 그날 멈췄다(쉰다)
     const ws = npc._workSite;
     if (!ws || ws.day !== day) return _z('W39');
     if (Math.hypot(npc.x - ws.x, npc.y - ws.y) > 130) { if (_hzOn) _hzP(ws.x, ws.y, 130, true); return _t1365Same(npc, ws.x, ws.y, '출근') ? 2 : _z('W60'); }
