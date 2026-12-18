@@ -117,12 +117,12 @@ async function guest(browser, vname, gi, VIL, OUTDIR, CAP, PH) {
     const me = await pg.evaluate(() => window.__me()); const d = Math.hypot(x - me.x, y - me.y); if (d < 8) return 0;
     const a0 = Math.atan2(y - me.y, x - me.x);
     //   한 몫 = 64 px/초 × dt · 아홉 쪽이 다 물이면 한 번만 몫을 288 px(T2135 · T2158 판틀의 4.5초 몫)까지 늘려 좁은 물을 건넌다(`hops` 로 셈 — 사람이 다리 · 여울을 찾아 도는 몫 대신)
-    for (const go of [Math.min(d, 64 * dtSec), Math.min(d, 288)]) {
+    for (const go of [Math.min(d, 64 * dtSec), Math.min(d, 32), Math.min(d, 288)]) {   // [T2304] 32 px 몫 덧 — 다리 위에서 160 px 몫은 여덟 쪽이 다 물이라 "강 · 바다 위로는 텔레포트할 수 없습니다" ×72 로 멎었다(끈 봄 뒤 어촌1 · 사람은 다리를 따라 걷는다)
       for (const da of [0, 30, -30, 60, -60, 90, -90, 120, -120]) {
         const a = a0 + da * Math.PI / 180, nx = me.x + Math.cos(a) * go, ny = me.y + Math.sin(a) * go;
         await say({ type: 'teleport_debug', x: nx - me.off.x, y: ny - me.off.y }); await sleep(350);
         const m2 = await pg.evaluate(() => window.__me());
-        if (Math.hypot(m2.x - me.x, m2.y - me.y) > 4) { if (da) R.detours = (R.detours || 0) + 1; if (go > 64 * dtSec + 1) R.hops = (R.hops || 0) + 1; return Math.hypot(x - m2.x, y - m2.y); }
+        if (Math.hypot(m2.x - me.x, m2.y - me.y) > 4) { if (da) R.detours = (R.detours || 0) + 1; if (go > 64 * dtSec + 1 && go > 32) R.hops = (R.hops || 0) + 1; return Math.hypot(x - m2.x, y - m2.y); }
       }
     }
     R.stuck = (R.stuck || 0) + 1; return d;
@@ -260,7 +260,7 @@ async function guest(browser, vname, gi, VIL, OUTDIR, CAP, PH) {
         const vis = async () => pg.evaluate((sel) => [...document.querySelectorAll(sel)].some((b) => !!b.offsetParent), sel).catch(() => false);
         if (!(await vis())) { await pg.keyboard.down('Shift'); await pg.keyboard.press('k'); await pg.keyboard.up('Shift'); await sleep(1100); }
         const r = await pg.evaluate(({ sel, nm }) => { const b = [...document.querySelectorAll(sel)].find((b) => b.offsetParent && !b.disabled && (!nm || (b.closest('.craft-recipe') || b.parentElement || b).innerText.indexOf(nm) >= 0)); if (!b) return false; b.click(); return true; }, { sel, nm }).catch(() => false);
-        acts.push(`${nm ? '굽기 ' + nm : '받기'} ${r}`); if (r) (nm ? (R.cooks = R.cooks || []) : (R.collects = R.collects || [])).push([sec, nm || '받기']);
+        acts.push(`${nm ? '굽기 ' + nm : '받기'} ${r}`); if (!r && (R.cookDiag = R.cookDiag || []).length < 12) R.cookDiag.push([sec, await pg.evaluate(() => { try { const F = myFacility || {}; const fp = document.querySelector('#panelBody, .panel-body'); return { near: F.near || null, rec: (F.recipes || []).map((x) => [x.id, x.label, x.can]), inv: inventory, txt: [...document.querySelectorAll('[data-fmake]')].map((b) => [b.dataset.fmake, !!b.offsetParent, b.disabled]) }; } catch (e) { return String(e); } }).catch((e) => String(e))]);   // [T2304] 굽기 못 누름 — 창 칸 · 시설 쪽지 적기 if (r) (nm ? (R.cooks = R.cooks || []) : (R.collects = R.collects || [])).push([sec, nm || '받기']);
       }
       else if (/걸어서 닿는 [^.]*?[은는] ([^.]+?)으로 (?:돌아 )?\d+걸음입니다/.test(P.guide) && !P.target) {   // [T2262 guest60 그대로] 서버 길 답 — 그 쪽으로 160 px(답은 걸을 때마다 새로)
         const dw = P.guide.match(/걸어서 닿는 [^.]*?[은는] ([^.]+?)으로 (?:돌아 )?\d+걸음입니다/)[1];

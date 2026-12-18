@@ -1160,8 +1160,8 @@ function onbFishLadder(I, K, at) {
     if (rt) return out({ item: `${dish} 굽기`, reach: ONB_REACH_COOK, selfFood: 'cook',
       guide: [`${H}가방의 ${fish}${jo(fish, '을', '를')} 구워 드십시오. ${rt} ${bk} 곁에 서면 모닥불 창으로 굽습니다.`] });
     if (RC && !RC.ok) {   // 서버가 "닿는 불 없음"이라 답했을 때만 손수 불
-      const fp = onbFirePlan(I, K);
-      if (fp) { fp.guide = [`${H}가방의 ${fish}${jo(fish, '을', '를')} 구울 불이 없습니다. `].concat(fp.guide || []); fp.body = 'hunger'; fp.fishLadder = true; return fp; }
+      const fr2 = onbFirePlan(I, K);
+      if (fr2) { fr2.guide = [`${H}가방의 ${fish}${jo(fish, '을', '를')} 구울 불이 없습니다. `].concat(fr2.guide || []); fr2.body = 'hunger'; fr2.fishLadder = true; return fr2; }
     }
     return out({ item: `${dish} 굽기`, selfFood: 'cook', guide: [`${H}가방의 ${fish}${jo(fish, '을', '를')} 구울 불을 찾고 있습니다.`] });   // 답 전 한 틱 · 불 걸음도 없음
   }
