@@ -234,9 +234,7 @@ async function oneRun(knob, tag) {
     T.villages = Date.now() - t0;
 
     // ⓑ 플레이어 A — 광산 마을(안내 바위 곁 자갈이 나오는 마을 · 없으면 첫 마을)에서 안내대로
-    //   ★[T2294] 재민 11-19(Q19 · 족보 880) 뒤로 남아도는 마을의 판은 비는 게 맞다 — 자갈만 보고 고르면 빈 판 마을(농촌1 · 어촌2)에 서서 Q2 · Q4 를 90초 내내 못 잰다(main 켬 · 끔 판 다 "판 []" → 미끼 Q2 못 잼).
-    //     맨손 · 조잡한 도구로 낼 줄이 판에 있는 마을을 먼저 고른다(그다음 자갈 · 첫 마을 — 종전 차례). 판정 줄은 그대로.
-    const pick = per.find((p, i) => p.peb && newbieRows[i].length) || per.find((p, i) => newbieRows[i].length) || per.find((p) => p.peb) || per[0];
+    const pick = per.find((p) => p.peb) || per[0];
     const VID = pick.v.id, VIL = pick.v;
     const A = await connect(`bb${tag}A`, VID); await sleep(2500);
     send(A, { type: 'onboarding_greet', vid: VID }); await sleep(1500);

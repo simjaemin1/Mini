@@ -51,7 +51,7 @@ if (require.main !== module) {
           let d = null; try { d = r.__t740().world.day | 0; } catch (e) {}
           if (rec.vid == null && d != null && d <= LATE) rec.vid = vid;
           if (vid === rec.vid && d != null && d <= LATE) { rec.hid.push(d); put(); return { ok: false, t2294: 'late' }; }
-          const o = orig.apply(this, arguments); if (vid === rec.vid && o && o.ok && !o.already) { rec.made.push(d); put(); } return o;
+          const o = orig.apply(this, arguments); if (o && o.ok && !o.already) { rec.made.push([vid, d]); put(); } return o;
         };
       }
       return r;
@@ -134,8 +134,9 @@ const sideOther = (a, b) => { const ks = new Map(); for (const [d, x] of a.m) { 
   ok(B1.code === 0 && k1 && k1.n === 1 && U0.code === 0 && R1.both >= 112 && R1.same < R1.both && R1.first > 100, '[미끼] 바꾼 자리 1 — 길목 통행 기억(`t2077` 칸)을 안 싣는 사본은 ② 가 빨강', `뺀 자리 ${k1 ? k1.n : '?'} · 날 지문 ${R1.same}/${R1.both}${R1.first != null ? ` · 첫 갈림 날 ${R1.first}` : ''}`);
   //   ★[T2294] 전제 — 늦춘 세계가 섰다: U0 · B2 첫 마디가 같은 마을을 날 60 에 못 세웠고(재시도 시계 > 0) U0 는 날 112 까지 그 마을에 안 세움 · B2 는 다시 뜬 마디에서 세움(시계를 잃어 다시 돎)
   const L0 = rd(path.join(D('U0'), 'seg-0.json.t2077-late.json')), Lb0 = rd(path.join(D('B2'), 'seg-0.json.t2077-late.json')), Lb1 = rd(path.join(D('B2'), 'seg-100.json.t2077-late.json'));
-  const late = `U0 늦춘 마을 ${L0 ? L0.vid : '?'} 못 세운 날 ${L0 ? L0.hid.join(',') : '?'} · 세운 날 ${L0 && L0.made.length ? L0.made.join(',') : '없음'} · B2 다시 뜬 마디 세운 날 ${Lb1 && Lb1.made.length ? Lb1.made.join(',') : '없음'}`;
-  if (+ENV.T2077_SH_LATE > 0) ok(L0 && Lb0 && L0.vid != null && L0.vid === Lb0.vid && L0.hid.length >= 1 && !L0.made.length, '[전제 · T2294] 한 마을 첫 쉼터를 늦춘 세계 — 재시도 시계가 쓰인다(U0 날 112 까지 그 마을 쉼터 없음)', late);
+  const mine = (L, v) => (L && L.made ? L.made.filter((m) => m[0] === v).map((m) => m[1]) : []), v0 = L0 ? L0.vid : null;
+  const late = `U0 늦춘 마을 ${v0 ?? '?'} 못 세운 날 ${L0 ? L0.hid.join(',') : '?'} · 그 마을 세운 날 ${mine(L0, v0).join(',') || '없음'} · B2 다시 뜬 마디가 그 마을에 세운 날 ${mine(Lb1, v0).join(',') || '없음'}`;
+  if (+ENV.T2077_SH_LATE > 0) ok(L0 && Lb0 && L0.vid != null && L0.vid === Lb0.vid && L0.hid.length >= 1 && !mine(L0, v0).length, '[전제 · T2294] 한 마을 첫 쉼터를 늦춘 세계 — 재시도 시계가 쓰인다(U0 날 112 까지 그 마을 쉼터 없음)', late);
   ok(B2.code === 0 && k2 && k2.n === 1 && S2.both >= 104 && S2.same < S2.both && S2.first > 100, '[미끼] 바꾼 자리 1 — 쉼터 백필 시계 묶음(`zone.t2077Shelter`)을 안 거는 사본은 ③ 이 빨강', `뺀 자리 ${k2 ? k2.n : '?'} · 쉼터 칸 ${S2.same}/${S2.both}${S2.first != null ? ` · 첫 갈림 날 ${S2.first}` : ''}`);
 
   const k3 = rd(path.join(D('B3'), 'seg-100.json.t2077-bait.json')), R3 = routeCmp(rU, routes('B3'));
