@@ -1638,7 +1638,7 @@ function boardLine(req) {
 // ★[T59] 열량 정본 — 늦게 부른다(맞물림 금지).
 let _Kc = null;
 function _kcal() { if (_Kc === null) { try { _Kc = require('./kcal'); } catch (e) { _Kc = false; } } return _Kc || null; }
-// ★★[T2276 2026-12-18 · 재민 판정 125 "먹는 만큼만" · 손잡이 `T2276_MEAT_KCAL_PRICE=1`(trade.js 와 같은 손잡이 하나) · 끔 = 아래 둘 무동작]
+// ★★[T2276 2026-12-18 · 재민 판정 125 "먹는 만큼만" · 손잡이 `T2276_MEAT_KCAL_PRICE`(trade.js 와 같은 손잡이 하나 · 켬 기본) · `=0` = 아래 둘 무동작]
 //   게시판 부탁 삯도 거래소와 같은 규칙 — **넘긴 사냥 고기의 열량 ÷ 곡식 1 단위(하루치 2,450 kcal)**. 장부 안 약속(`rewQty` · 거두기 `revalidate` · 다시 걸기)은 그대로 둔다
 //   (마을 쪽 셈 — 플레이어 없는 세계의 게시 수 · 정본 무접촉). 플레이어가 보는 삯(`board`) · 잡아 두는 양(`trade.reservedRewards`) · 실제로 받는 삯(아래 납품 ③)만 이 값이다.
 //   보이는 삯: 부탁 칸 품목이 다 사냥 고기(`meat_game` 칸)이고 삯이 열량 있는 물건일 때만 = 구하는 낱개 × 대표 품목 한 개의 열량 단위.

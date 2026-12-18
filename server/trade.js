@@ -205,7 +205,7 @@ function board(ledger, econV2, vil, vid, inventory, numeraire, takeKcal, t2276) 
 //   "가격은 재고의 함수"라는 사실을 **정직하게 쓰는** 것이 이 함수의 전부다.
 // ⚠재고를 잠깐 건드렸다가 **반드시 되돌린다**(finally). 이건 계산이지 거래가 아니다.
 // ★[T2000] 받을 것(마을이 내주는 것) 한 단위 값 — 정본 `t1995SellPx`(손잡이 `T1995_TOOL_USE_FLOOR=sell` 만 바꾼다 · 정본에 없으면 그대로)
-// ★★[T2276 2026-12-18 · 클라우드 S12 · 재민 판정 125 "먹는 만큼만 쳐 준다" · 손잡이 `T2276_MEAT_KCAL_PRICE=1` 만 켬 · 끔 기본 = 아래 `_t76` 가 늘 null = 종전 바이트]
+// ★★[T2276 2026-12-18 · 클라우드 S12 · 재민 판정 125 "먹는 만큼만 쳐 준다" · 손잡이 `T2276_MEAT_KCAL_PRICE` · 켬 기본(아래 줄) · `=0` = 아래 `_t76` 가 늘 null = 종전 바이트]
 //   **플레이어가 넘긴 사냥 고기(날것 · 익힌 것 · 훈제 — `game-meat.js` 품목)는 그 열량만큼의 곡식(`food` · 1단위 = 하루치 2,450 kcal)으로 친다.**
 //   종전: 고기 칸 econ 값(`meat_game` — 빈 곳간 꼭대기 값)으로 셈해 6 kg 첫 판이 곡식 91 ~ 930(농부 35 ~ 356일 벌이 · T2057 · T2166 · T2172).
 //   켜면(호스트가 `opts.t2276` 을 넘길 때만 · 랩 · 하네스 픽스처는 안 넘긴다):
@@ -214,7 +214,8 @@ function board(ledger, econV2, vil, vid, inventory, numeraire, takeKcal, t2276) 
 //        곡선 · 상한(`takeCap`) · 낱개 올림 · 절삭은 종전 그대로 — 곳간 몫 상한에서 잘리는 것도 그대로다. 마을 사람 값(econ)은 안 읽고 안 바꾼다.
 //     ⓑ 받을 것 쪽(받을 칸의 대표 품목이 사냥 고기 — `meat_game`) — 비율 = min(시장, 열량 짝)(같은 마을에서 사서 바로 되팔아 곡식이 느는 고리를 닫는다 · 고기가 비싼 마을은 시장 그대로).
 //   ★호출 하나 동안만 서는 값이다(`quote` · `exchange` 가 세우고 `finally` 로 걷는다 — `planSliced` 를 부르는 모든 걸음이 같은 규칙을 본다).
-const T2276_ON = (typeof process !== 'undefined' && process.env && process.env.T2276_MEAT_KCAL_PRICE === '1');
+//   ★[T2276 켬 기본 · 재민 판정 125 가 고른 것 · PM 착지] 되돌림 `T2276_MEAT_KCAL_PRICE=0`(종전 econ 값).
+const T2276_ON = (typeof process !== 'undefined' && process.env && process.env.T2276_MEAT_KCAL_PRICE !== '0');
 let _t76 = null;
 let _t76Set = null;
 function t2276GameItems() {   // 사냥 고기 품목(날것 · 익힌 것 · 훈제) — 표의 주인은 `game-meat.js`(사본 0)
