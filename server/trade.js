@@ -144,9 +144,12 @@ function gluttedAt(econV2, v, res, stock) {
 
 // ── 시세표 — 그 마을 앞에서만 부른다(원격 조회 API 를 만들지 않는다 · §3.2 정보 비대칭) ──
 //   ★표시 세 칸이면 충분하다: 시세(기준 품목 환산) · 마을이 **사줄 여력** · 마을이 **팔 재고**.
-function board(ledger, econV2, vil, vid, inventory, numeraire, takeKcal) {
+function board(ledger, econV2, vil, vid, inventory, numeraire, takeKcal, t2276) {
   const v = vil.econ;
-  const prices = Events.pricesFresh(econV2, v);   // ★지금 재고의 함수 — 하루 캐시가 아니다(머리 주석)
+  let prices = Events.pricesFresh(econV2, v);   // ★지금 재고의 함수 — 하루 캐시가 아니다(머리 주석)
+  //   ★[T2276] 켬 + 호스트가 넘기면 — 낼 물건(기준 품목)이 사냥 고기 칸(품목이 다 사냥 고기)이면 그 칸 값 = 그 열량만큼의 곡식 값(견적 · 실행과 같은 규칙 · 표시일 뿐 · 끔 = 이 줄 무동작)
+  if (T2276_ON && !t2276) t2276 = _t76BoardH;
+  if (T2276_ON && t2276 && numeraire && +prices.food > 0) { const t = _t76Of(ledger.deliverable, String(numeraire), '', null, null, t2276); if (t && t.frac >= 1) prices = Object.assign({}, prices, { [numeraire]: prices.food * t.k }); }
   const D = ledger.deliverable;
   const canIn = tradableIn(ledger), canOut = tradableOut(ledger, vid);
   // ★★[T69 · 캐논 §3① · 재민 확정 2026-09-03] 기준 품목은 **요청마다 온다.**
@@ -203,6 +206,62 @@ function board(ledger, econV2, vil, vid, inventory, numeraire, takeKcal) {
 //   "가격은 재고의 함수"라는 사실을 **정직하게 쓰는** 것이 이 함수의 전부다.
 // ⚠재고를 잠깐 건드렸다가 **반드시 되돌린다**(finally). 이건 계산이지 거래가 아니다.
 // ★[T2000] 받을 것(마을이 내주는 것) 한 단위 값 — 정본 `t1995SellPx`(손잡이 `T1995_TOOL_USE_FLOOR=sell` 만 바꾼다 · 정본에 없으면 그대로)
+// ★★[T2276 2026-12-18 · 클라우드 S12 · 재민 판정 125 "먹는 만큼만 쳐 준다" · 손잡이 `T2276_MEAT_KCAL_PRICE` · 켬 기본(아래 줄) · `=0` = 아래 `_t76` 가 늘 null = 종전 바이트]
+//   **플레이어가 넘긴 사냥 고기(날것 · 익힌 것 · 훈제 — `game-meat.js` 품목)는 그 열량만큼의 곡식(`food` · 1단위 = 하루치 2,450 kcal)으로 친다.**
+//   종전: 고기 칸 econ 값(`meat_game` — 빈 곳간 꼭대기 값)으로 셈해 6 kg 첫 판이 곡식 91 ~ 930(농부 35 ~ 356일 벌이 · T2057 · T2166 · T2172).
+//   켜면(호스트가 `opts.t2276` 을 넘길 때만 · 랩 · 하네스 픽스처는 안 넘긴다):
+//     ⓐ 낼 것 쪽 — 조각마다 비율 = 사냥 고기 몫(frac) × 규칙 비율 + 나머지 몫 × 시장 비율. 규칙 비율 = 받을 것이 곡식이면 k(고기 1단위가 곡식 몇 단위 열량인가 —
+//        단위가 이미 열량 ÷ 하루치라 1 · T2081 켬이면 칸 단위 배수) · 곡식 아닌 것이면 "그 열량만큼 곡식을 낸 것" = k × 곡식 값 × (1 − 스프레드) ÷ (받을 값 × (1 + 스프레드)).
+//        곡선 · 상한(`takeCap`) · 낱개 올림 · 절삭은 종전 그대로 — 곳간 몫 상한에서 잘리는 것도 그대로다. 마을 사람 값(econ)은 안 읽고 안 바꾼다.
+//     ⓑ 받을 것 쪽(받을 칸의 대표 품목이 사냥 고기 — `meat_game`) — 비율 = min(시장, 열량 짝)(같은 마을에서 사서 바로 되팔아 곡식이 느는 고리를 닫는다 · 고기가 비싼 마을은 시장 그대로).
+//   ★호출 하나 동안만 서는 값이다(`quote` · `exchange` 가 세우고 `finally` 로 걷는다 — `planSliced` 를 부르는 모든 걸음이 같은 규칙을 본다).
+//   ★[T2276 켬 기본 · 재민 판정 125 가 고른 것 · PM 착지] 되돌림 `T2276_MEAT_KCAL_PRICE=0`(종전 econ 값).
+const T2276_ON = (typeof process !== 'undefined' && process.env && process.env.T2276_MEAT_KCAL_PRICE !== '0');
+let _t76 = null;
+let _t76BoardH = null;   // 시세표 호스트(존이 한 번 건다 · 랩 · 픽스처는 안 건다)
+function t2276BoardHost(h) { _t76BoardH = h || null; }
+let _t76Set = null;
+function t2276GameItems() {   // 사냥 고기 품목(날것 · 익힌 것 · 훈제) — 표의 주인은 `game-meat.js`(사본 0)
+  if (_t76Set) return _t76Set;
+  const s = new Set();
+  try { const G = require('./game-meat'); if (G.on()) { for (const k of G.lotItems()) s.add(k); for (const k of Object.keys(G.smokeItems())) s.add(k); } } catch (e) {}
+  return (_t76Set = s);
+}
+//   이 호출의 규칙 몫 — picked = 낼 낱개 {품목: 수}(없으면 칸 전체 품목이 사냥 고기일 때만 frac 1) · h = 호스트 { per(item) → 곡식 단위/낼 단위 }
+function _t76Of(D, giveRes, takeRes, picked, unitsOf, h) {
+  if (!T2276_ON || !h) return null;
+  const GI = t2276GameItems(); if (!GI.size) return null;
+  const per = (it) => { const x = (typeof h.per === 'function') ? Number(h.per(it)) : 1; return x > 0 ? x : 1; };
+  let frac = 0, k = 1;
+  const its = D.items.get(giveRes) || [];
+  if (its.some((it) => GI.has(it))) {
+    const ent = picked ? Object.entries(picked).filter(([, n]) => n > 0) : [];
+    if (ent.length) {
+      let uA = 0, uG = 0, fG = 0;
+      for (const [it, n] of ent) { const u = unitsOf ? (Number(unitsOf(it, n)) || n) : n; uA += u; if (GI.has(it)) { uG += u; fG += u * per(it); } }
+      if (uA > 0 && uG > 0) { frac = uG / uA; k = fG / uG; }
+    } else if (its.every((it) => GI.has(it))) { frac = 1; k = per(its[0]); }
+  }
+  const tItem = D.toEcon.get(takeRes);
+  const buy = !!(tItem && GI.has(tItem)) ? per(tItem) : 0;
+  if (!(frac > 0) && !(buy > 0)) return null;
+  return { frac, k, buy };
+}
+function _t76Ratio(econV2, v, giveRes, takeRes, pA, pB, s) {   // 켬 · 이 호출의 규칙 비율(조각 하나) — 못 서면 null(종전 비율)
+  const t = _t76; if (!t) return null;
+  const rM = (pA > 0 && pB > 0) ? (pA * (1 - s)) / (pB * (1 + s)) : 0;
+  const pF = (giveRes === 'food' || takeRes === 'food') ? 0 : (+Events.pricesFreshOf(econV2, v, ['food']).food || 0);
+  let r = rM;
+  if (t.frac > 0) {
+    const rR = takeRes === 'food' ? t.k : ((pF > 0 && pB > 0) ? t.k * pF * (1 - s) / (pB * (1 + s)) : 0);
+    r = t.frac * rR + (1 - t.frac) * rM;
+  }
+  if (t.buy > 0) {
+    const rB = (giveRes === 'food' ? 1 : ((pF > 0 && pA > 0) ? pA * (1 - s) / (pF * (1 + s)) : 0)) / t.buy;
+    if (rB > 0) r = Math.min(r > 0 ? r : rB, rB);
+  }
+  return r > 0 ? r : null;
+}
 function _t2000Take(econV2, v, r, p) { return (econV2 && typeof econV2.t1995SellPx === 'function') ? econV2.t1995SellPx(v, r, p) : p; }
 function planSliced(econV2, v, giveRes, takeRes, giveQty, cap) {
   const s = CFG.SPREAD, n = CFG.SLICES;
@@ -216,8 +275,8 @@ function planSliced(econV2, v, giveRes, takeRes, giveQty, cap) {
     for (let i = 0; i < n; i++) {
       const p = Events.pricesFreshOf(econV2, v, [giveRes, takeRes]);   // ★[T1161 · K13] 두 칸만 — 전 표의 그 두 칸과 같은 값(정본 `shadowPricesOf`)
       const pA = +p[giveRes] || 0, pB = _t2000Take(econV2, v, takeRes, +p[takeRes] || 0);   // ★[T2000] `T1995_TOOL_USE_FLOOR=sell` = 모자란 마을이 내주는 연장 값 ≥ 쓰는 값(끔 · `=1` = 그대로)
-      if (!(pA > 0) || !(pB > 0)) break;
-      const r = (pA * (1 - s)) / (pB * (1 + s));
+      if (!(pB > 0) || !(pA > 0 || (_t76 && _t76.frac >= 1))) break;   // ★[T2276] 켬 · 고기만 낼 때는 고기 econ 값이 없어도 선다(끔 = 종전 문)
+      const r = (_t76 && _t76Ratio(econV2, v, giveRes, takeRes, pA, pB, s)) || (pA * (1 - s)) / (pB * (1 + s));   // ★[T2276] 켬 · 사냥 고기 = 열량만큼의 곡식(끔 = `_t76` null = 종전 식)
       if (i === 0) first = r;
       const t = step * r;
       if (took + t >= cap) {                     // 상한에 닿았다 — 남은 자리만큼만
@@ -401,7 +460,7 @@ function _whyNot(econV2, v, giveRes, takeRes, capShow, capU, u1, more) {   // �
   }
   return more ? '그 양으로는 한 개도 바꿀 수 없습니다. 더 내야 합니다.' : '그 양으로는 한 개도 바꿀 수 없습니다.';
 }
-function quote(ledger, econV2, vil, vid, giveRes, takeRes, giveQty, opts) {
+function _quote(ledger, econV2, vil, vid, giveRes, takeRes, giveQty, opts) {
   const v = vil.econ;
   if (giveRes === takeRes) return { err: '같은 물건끼리는 바꿀 수 없습니다.' };
   const canIn = tradableIn(ledger), canOut = tradableOut(ledger, vid);
@@ -410,7 +469,7 @@ function quote(ledger, econV2, vil, vid, giveRes, takeRes, giveQty, opts) {
   // ★`planSliced` 의 첫 조각과 **같은 표**를 봐야 표시된 한계비율이 실제 첫 조각과 일치한다.
   const prices = Events.pricesFreshOf(econV2, v, [giveRes, takeRes, CFG.NUMERAIRE]);   // ★[T1161] 읽는 세 칸(낼 것 · 받을 것 · 기준 품목 — 아래 `numGive` · `numTake`)만 · 전 표의 그 칸과 같은 값
   const pA = +prices[giveRes] || 0, pB = _t2000Take(econV2, v, takeRes, +prices[takeRes] || 0);   // ★[T2000] 같은 바닥(견적 표시 = 실행)
-  if (!(pA > 0) || !(pB > 0)) return { err: '이 마을에는 그 물건의 시세가 없습니다.' };
+  if (!(pB > 0) || !(pA > 0 || (_t76 && _t76.frac >= 1))) return { err: '이 마을에는 그 물건의 시세가 없습니다.' };   // ★[T2276] 켬 · 고기만 낼 때는 고기 econ 값을 안 쓴다(끔 = 종전 문)
   const s = CFG.SPREAD;
   const stock = +((v.storage || {})[takeRes] || 0);
   const _tc = takeCap(ledger, vid, stock, takeRes);   // ★[T2172] 게시판 삯으로 잡아 둔 양을 뺀 상한(견적 = 실행 = 시세표)
@@ -428,7 +487,7 @@ function quote(ledger, econV2, vil, vid, giveRes, takeRes, giveQty, opts) {
   const _gAt = _G ? _G.at : null;   // c 개의 단위(가진 것 너머는 첫 개체 단위로 잇는다 — 실행은 거기서 "없다") · ★[T965] 식은 `_giver` 의 `at`(값 무변)
   const q = _gN ? _gAt(_gN) : Math.max(0, Number(giveQty) || 0);
   // 한계비율(첫 조각) — 표시용. 실제 수령량은 아래 planSliced 가 곡선을 따라 낸다.
-  const ratio = (pA * (1 - s)) / (pB * (1 + s));
+  const ratio = (_t76 && _t76Ratio(econV2, v, giveRes, takeRes, pA, pB, s)) || (pA * (1 - s)) / (pB * (1 + s));   // ★[T2276] 켬 = 첫 조각의 규칙 비율(끔 = 종전 식)
   const plan = q > 0 ? planSliced(econV2, v, giveRes, takeRes, q, cap) : { gave: 0, took: 0 };
   const conv = (opts && opts.takeKcal) ? _takeConv(opts.takeKcal, ledger.deliverable.toEcon.get(takeRes)) : null;   // ★[T748] 받는 쪽 열량 짝(끔 = null)
   const _tkN = (t) => (conv ? conv.items(t).items : Math.floor(t));   // ★[T999] 받을 단위 → 받을 낱개(아래 `take` 와 같은 식 · 상한 절삭이 받을 양을 견준다)
@@ -556,7 +615,7 @@ function _feeOf(n, rate, owe0) {
 //   ★순서가 곧 안전이다(B-1 과 동형): ① 견적 ② **재고를 먼저 잡는다** ③ 내 물건을 뺀다
 //     ④ 곳간에 넣는다(정본 deposit) ⑤ 못 하면 잡아 둔 재고를 되돌린다.
 //   동시 경쟁은 ②의 즉시 차감이 관문이다 — 두 사람이 같은 마지막 재고를 못 가져간다.
-function exchange(a) {
+function _exchange(a) {
   const { ledger, econV2, vil, vid, inventory, giveRes, takeRes, deposit } = a;
   const v = vil.econ;
   const D = ledger.deliverable;
@@ -679,5 +738,22 @@ function exchange(a) {
            ...(feeRate > 0 ? { fee, feeRate, feeOwe: _F.owe, feeOweBefore: _F.before, feeUnits: +(_units(want) - giveUnits).toFixed(3) } : {}) };   // ★[T1151] 율이 서면 끝수 장부(이 거래 뒤)도 — 존이 몸에 적는다   // ★[T1137] 수수료(낱개 · 율 · 곳간에 든 단위)
 }
 
-module.exports = { CFG, KO_NUM, sig, board, quote, exchange, planSliced,   // ★[T2000] planSliced = 하네스가 연장 받을 값 바닥을 읽는다(값 무변)
+// ★[T2276] 견적 · 실행 문 — 켬 + 호스트가 `t2276` 을 넘기면 이 호출 동안 규칙 몫(`_t76`)을 세운다(안쪽 견적 · 조각 계획이 다 같은 값을 본다 · 끔 = 그대로 부른다).
+function quote(ledger, econV2, vil, vid, giveRes, takeRes, giveQty, opts) {
+  if (!T2276_ON || _t76 || !opts || !opts.t2276) return _quote(ledger, econV2, vil, vid, giveRes, takeRes, giveQty, opts);
+  const D = ledger.deliverable, uo = (typeof opts.unitsOf === 'function') ? opts.unitsOf : null;
+  let picked = null;
+  if (opts.inventory) { const G = _giver(D, opts.inventory, giveRes, uo); const n = Math.floor(Number(opts.giveCount) || 0); picked = G.pick(n >= 1 ? Math.min(n, G.have) : G.have); }
+  _t76 = _t76Of(D, giveRes, takeRes, picked, uo, opts.t2276);
+  try { return _quote(ledger, econV2, vil, vid, giveRes, takeRes, giveQty, opts); } finally { _t76 = null; }
+}
+function exchange(a) {
+  if (!T2276_ON || _t76 || !a || !a.t2276) return _exchange(a);
+  const D = a.ledger.deliverable, uo = (typeof a.unitsOf === 'function') ? a.unitsOf : null;
+  const G = _giver(D, a.inventory || {}, a.giveRes, uo); const n = Math.floor(Number(a.giveQty) || 0);
+  _t76 = _t76Of(D, a.giveRes, a.takeRes, G.pick(n >= 1 && !(Number(a.want) > 0) ? Math.min(n, G.have) : G.have), uo, a.t2276);
+  try { return _exchange(a); } finally { _t76 = null; }
+}
+
+module.exports = { CFG, KO_NUM, sig, board, quote, exchange, planSliced, T2276_ON, t2276GameItems, t2276BoardHost,   // ★[T2000] planSliced = 하네스가 연장 받을 값 바닥을 읽는다(값 무변)
   tradableIn, tradableOut, lockedRewards, reservedRewards, takeCap, T807_ON, T835_ON, T965_ON, T976_ON, T988_ON, T999_ON };
