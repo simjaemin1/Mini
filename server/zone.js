@@ -12701,10 +12701,14 @@ function _t1861Scale(p) { const s = SimVillages.t1295S ? SimVillages.t1295S(p) :
 //   ⌊(now − φ) / 1초⌋ 가 지난번 밟은 때보다 커졌을 때. 박자 1초 · dt = 실제 지난 시간(`_t1518NpcCold` 무변) · 긴 틱 뒤 한 틱은 다 몰려도 다음 1초 안에 제 자리로 다시 펴진다.
 //   판 시계 몸(배율 > 1)과 처음 도장은 종전 그대로.
 const T2213_COLD_SPREAD = process.env.T2213_COLD_SPREAD !== '0';   // ★[T2221] 켬 기본 · `'0'` 만 끔(끔 = 종전 바이트) · 켬 판 깎인 체력은 끔 판끼리 흔들림 안(밖 갈래 차는 사냥꾼 하나 · 캐러밴 한 쌍의 나들이)
+// ★★[T2292 2026-12-18 · S5-2 · 켬 기본 `T2292_PH_PID`(되돌림 `=0` = 종전 바이트)] 마을 · 캐러밴 몸의 박자 자리 φ 는 **pid** 로 정한다 — 종전 열쇠 `playerId` 는
+//   낳을 때 `Math.random` 꼬리(`npc_<존>_<번호>_<4글자>`)가 붙어 판마다 · 다시 뜰 때마다 φ 가 달라졌다(다시 뜬 첫 틱 캐러밴 상인 몸 `_t1518At` · `_shelter` · `_windExp` · `body.cold` 4칸 갈림 = test-t1372-resume ②).
+//   pid 는 난수 0(`p<번호>` · 다시 뜬 캐러밴 몸은 저장한 pid — T1372 ⓐ). 플레이어는 이 문에 안 온다(`isNpc` 만).
+const T2292_PH_PID = process.env.T2292_PH_PID !== '0';
 const _t2213PhC = new WeakMap();
 function _t2213Ph(p) {
   let ph = _t2213PhC.get(p); if (ph !== undefined) return ph;
-  const s = String(p.playerId != null ? p.playerId : p.pid); let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+  const s = String(T2292_PH_PID && p.isNpc && p.pid != null ? p.pid : (p.playerId != null ? p.playerId : p.pid)); let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
   ph = (h >>> 0) % T1861_COLD_MS; _t2213PhC.set(p, ph); return ph;
 }
 function _t1861Cold(p, now) {
