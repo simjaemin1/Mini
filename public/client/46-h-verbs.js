@@ -98,6 +98,7 @@
         if (!c.meta || !c.resources) continue;
         const ox = c.meta.worldOffsetX || 0, oy = c.meta.worldOffsetY || 0;
         for (const r of c.resources.values()) {
+          if (r.wsOff && r.type !== 'beehive') continue;   // ★[T2222] 철 밖이라 안 그린 군락은 안 집힌다(벌통은 서 있다 — 누르면 서버가 철 글을 낸다)
           const absX = ox + r.x, absY = oy + r.y, h = natureHalf(r);
           if (Math.abs(absX - wx) <= h && Math.abs(absY - wy) <= h) {
             return { kind: 'nature', id: r.id, obj: r, absX, absY };
