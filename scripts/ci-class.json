@@ -25124,6 +25124,50 @@
    ],
    "long": true
   },
+  "test-t2292-k1625-bridge.js": {
+   "cls0": "나",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 6.8,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 7.6,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 6.1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 6,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 8,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "나",
+   "child": [
+    "spawnSync node"
+   ],
+   "cls": "나",
+   "maxSec": 8,
+   "same5": true,
+   "core": true,
+   "why": "core"
+  },
   "test-t2285-sites-fast.js": {
    "cls0": "나",
    "why0": "child_process",

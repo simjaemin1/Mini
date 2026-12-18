@@ -340,14 +340,14 @@ function _promoteHarvestOnce() {
 }
 // ★벤 자리를 적는 **문 하나** — 메모리와 DB 를 같이 적는다(사본 0 · 세 호출부가 이것만 부른다).
 //   ★[T440] `x`·`y` = 그 개체 자리(청크 판이 **그 셀만** 새로 낳는다 · 모르면 그 청크 판을 버린다).
-function _markHarvested(seedKey, x, y) {
+function _markHarvested(seedKey, x, y, dayIn) {   // ★[T2292] `dayIn` = 벤 날을 아는 부름(원자 저장 장부 되살림)만 준다 — 안 주면 종전 그대로
   if (!seedKey) return;
   // ★★[T378 2026-09-25] **부팅에도 이 문이 열려야 한다.** 부팅 개간이 이 문을 부르는데, 그때는
   //   `gameDayNow()` 가 TDZ 로 던진다(`_e2eClock` 선언 전 · 아래 `clearTreesInCells` 주석).
   //   종전엔 그 예외가 호출부 `try/catch` 에 먹혀 **한 그루도 장부에 못 적었다**.
   //   ⇒ 날을 모르면 **이미 있는 계약**대로 적는다: `-1`(모름)로 적고 옛 행 승격 문(T122 ·
   //     `_promoteHarvestOnce` · 첫 청크 활성화 때 한 번)을 연다 — 승격일이 벤 날이 된다. 새 수 0.
-  let d; try { d = gameDayNow(); } catch (e) { d = undefined; }
+  let d; if (dayIn !== undefined) d = dayIn; else try { d = gameDayNow(); } catch (e) { d = undefined; }
   if (!harvestedSeeds.has(seedKey)) _t566LedVer++;   // ★[T566] 장부 키 집합이 바뀌었다(새 키) — 장부가 든 청크 표를 다음에 다시 센다
   harvestedSeeds.set(seedKey, Number.isFinite(d) ? Math.floor(d) : -1);
   _t495Forget(seedKey);   // ★[T495] 빈 개체는 벤 장부로 — 남은 단위 줄은 지운다(장부가 비어 있으면 아무 일도 안 한다)
@@ -12792,10 +12792,14 @@ function _t1861Scale(p) { const s = SimVillages.t1295S ? SimVillages.t1295S(p) :
 //   ⌊(now − φ) / 1초⌋ 가 지난번 밟은 때보다 커졌을 때. 박자 1초 · dt = 실제 지난 시간(`_t1518NpcCold` 무변) · 긴 틱 뒤 한 틱은 다 몰려도 다음 1초 안에 제 자리로 다시 펴진다.
 //   판 시계 몸(배율 > 1)과 처음 도장은 종전 그대로.
 const T2213_COLD_SPREAD = process.env.T2213_COLD_SPREAD !== '0';   // ★[T2221] 켬 기본 · `'0'` 만 끔(끔 = 종전 바이트) · 켬 판 깎인 체력은 끔 판끼리 흔들림 안(밖 갈래 차는 사냥꾼 하나 · 캐러밴 한 쌍의 나들이)
+// ★★[T2292 2026-12-18 · S5-2 · 켬 기본 `T2292_PH_PID`(되돌림 `=0` = 종전 바이트)] 마을 · 캐러밴 몸의 박자 자리 φ 는 **pid** 로 정한다 — 종전 열쇠 `playerId` 는
+//   낳을 때 `Math.random` 꼬리(`npc_<존>_<번호>_<4글자>`)가 붙어 판마다 · 다시 뜰 때마다 φ 가 달라졌다(다시 뜬 첫 틱 캐러밴 상인 몸 `_t1518At` · `_shelter` · `_windExp` · `body.cold` 4칸 갈림 = test-t1372-resume ②).
+//   pid 는 난수 0(`p<번호>` · 다시 뜬 캐러밴 몸은 저장한 pid — T1372 ⓐ). 플레이어는 이 문에 안 온다(`isNpc` 만).
+const T2292_PH_PID = process.env.T2292_PH_PID !== '0';
 const _t2213PhC = new WeakMap();
 function _t2213Ph(p) {
   let ph = _t2213PhC.get(p); if (ph !== undefined) return ph;
-  const s = String(p.playerId != null ? p.playerId : p.pid); let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+  const s = String(T2292_PH_PID && p.isNpc && p.pid != null ? p.pid : (p.playerId != null ? p.playerId : p.pid)); let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
   ph = (h >>> 0) % T1861_COLD_MS; _t2213PhC.set(p, ph); return ph;
 }
 function _t1861Cold(p, now) {
@@ -13486,6 +13490,20 @@ if (process.env.T1340_RESUME_EXACT !== '0') SimVillages.t742Bind('zone.t1962Vein
   const keys = new Set(minedCells.keys()); minedCells.clear();
   for (const e of v) if (Array.isArray(e) && typeof e[0] === 'string' && Number.isFinite(e[1]) && Number.isFinite(e[2])) { minedCells.set(e[0], { s: e[1], t: e[2], w: +e[3] || 0, kg: +e[4] || 0 }); keys.add(e[0]); }
   for (const k of keys) { if (_vein) _vein.mark(k); try { const p = k.split('_'), r = minedCells.get(k); if (p.length === 2) Soil.mirrorOre(+p[0], +p[1], r ? r.s : Specialty.ORE_K, Specialty.ORE_K); } catch (e) { } }
+});
+// ★★[T2292 2026-12-18 · S5-2 · 켬 기본 `T2292_HARV_KEEP`(되돌림 `=0` = 종전)] **벤 장부(`harvestedSeeds` · DB `harvested_seeds`)도 원자 저장 순간의 것으로 되살린다** — T1962 광맥 장부와 같은 꼴.
+//   장부는 벨 때마다 DB 에 곧장 적힌다(원자 저장 밖). 날 한가운데 SIGKILL 뒤 원자 저장에서 다시 뜬 판은 저장 순간 **뒤**에 벤 그루(저장 ~ 죽음 사이)까지 벤 것으로 읽어,
+//   그 그루가 아직 서 있던 안 끊은 판과 갈렸다(test-t1970-resume-full ② — 다음 날 마을 39곳 나무 곁일 현장에서 그 칸이 빠짐 → 36마을 곳간 나무만 갈림 · 농촌11 4.01).
+//   켬 = 돌고 있는 원자 저장(`checkpoint`)에 장부 [씨 키, 벤 날] 을 싣고, 다시 뜨면 DB 에서 읽은 장부를 그것으로 맞춘다(뒤에 벤 것 = 되살림 문 · 뒤에 되살아난 것 = 벤 문의 메모리 · DB 두 줄).
+//   종료 저장은 칸 없음(종료 flush 가 이미 DB 와 같다 = 종전). 읽기만 더한다(안 끊은 판 값 무변).
+const T2292_HARV_KEEP = process.env.T2292_HARV_KEEP !== '0';
+const _t2292HarvStat = { saved: 0, back: 0, cut: 0 };
+if (T2292_HARV_KEEP && process.env.T1340_RESUME_EXACT !== '0') SimVillages.t742Bind('zone.t2292Harv', (checkpoint) => (checkpoint && !shuttingDown ? (_t2292HarvStat.saved++, [...harvestedSeeds]) : null), (v) => {
+  if (!Array.isArray(v)) return;
+  const want = new Map(); for (const e of v) if (Array.isArray(e) && typeof e[0] === 'string') want.set(e[0], Number.isFinite(e[1]) ? e[1] : -1);
+  for (const k of [...harvestedSeeds.keys()]) if (!want.has(k)) { _t341UnharvestBody(k); _t2292HarvStat.back++; }
+  for (const [k, d] of want) { if (harvestedSeeds.get(k) === d) continue; _markHarvested(k, undefined, undefined, d); _t2292HarvStat.cut++; }   // 벤 문 그대로(메모리 · DB · 판 · 남은 줄)
+  if (_t2292HarvStat.back || _t2292HarvStat.cut) console.log(`[${ZONE_ID}] ★[T2292] 벤 장부를 원자 저장 순간으로 — 되살림 ${_t2292HarvStat.back} · 다시 적음 ${_t2292HarvStat.cut}`);
 });
 if (process.env.T1340_RESUME_EXACT !== '0') SimVillages.t742Bind('zone.t1382Ord', () => (shuttingDown ? [...players.keys()] : null), (v) => { if (Array.isArray(v)) _t1382OrdPend = v; });
 if (process.env.T1340_RESUME_EXACT !== '0') SimVillages.t742Bind('zone.t1382Gate', () => (shuttingDown ? _t1382GateTake() : null), (v) => { if (v && v.z) _t1382GatePend = v; });
