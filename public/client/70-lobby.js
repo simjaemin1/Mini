@@ -1283,8 +1283,11 @@ function onbSelfFoodPlan(I, K) {
   const cj = I.cookJob || null;
   if (cj) {
     const nm = cj.label || '구운 것';
-    if (cj.done) return { stage: 'self', item: `${nm} 받기`, target: cj.near ? null : (cj.at || null), noun: cj.near ? undefined : '내 모닥불', selfFood: 'collect',
+    if (cj.done && cj.near) return { stage: 'self', item: `${nm} 받기`, target: null, selfFood: 'collect',
       guide: [`${nm}${jo(nm, '이', '가')} 다 구워졌습니다. 모닥불 창에서 받기를 누르십시오. 닫혔으면 `, K('Shift K'), ' 키로 엽니다.'] };
+    //   ★[T2289] 불에서 멀면(창이 그 불이 아님 · 서버가 "앞으로 가야" 거절) — 받기 단추 말 대신 그 불로 걷는 걸음(까닭 한 줄 · 서버 거리 문 그대로)
+    if (cj.done) return { stage: 'self', item: `${nm} 받으러 가기`, target: cj.at || null, noun: '내 모닥불', selfFood: 'collect',
+      guide: [`${nm}${jo(nm, '이', '가')} 다 구워졌습니다. 불에서 멀어 받을 수 없습니다. 구운 것을 걸어 둔 모닥불 곁으로 가십시오. 불 곁에 서면 모닥불 창이 열립니다.`] };
     return { stage: 'self', item: `${nm} 굽는 중`, target: null, selfFood: 'cooking', guide: [`모닥불에 ${nm}${jo(nm, '을', '를')} 걸어 두었습니다. 다 되면 받기를 누르십시오.`] };
   }
   //   ① 굽기 — 요리 표의 어종 줄(`forItem` · T2187)의 날 물고기가 가방에 있으면 먹을 것이 있어도 먼저 굽는다(낚은 것을 그대로 두지 않게)
@@ -1521,7 +1524,7 @@ function onbSelfFoodInputs(c) {
     homeOwn: onbMyHome(c),
     fishWater: () => onbFishWater(c),
     cookRecipes: (typeof cookRecipes !== 'undefined' && cookRecipes) || null,
-    cookJob: onbCookJob(),
+    cookJob: onbCookJob(c),
     vvNeed,
     selfLadder: onbSelfLadder,   // ★[T2227]
     vvReq: onbVvReq(),   // ★[T2227]
@@ -1530,7 +1533,17 @@ function onbSelfFoodInputs(c) {
   };
 }
 // ★[T2209] 내 모닥불에 걸어 둔 굽기 하나(서버 `facility` 쪽지의 `queue` · 요리 표 `cookRecipes` 에 있는 것만) → { label, done, near, at } | null
-function onbCookJob() {
+//   ★★[T2289] `at` = 그 불의 자리(절대 · 받은 건물 칸 `c.buildings` 의 그 bid) — 종전은 늘 null 이라 불에서 멀어진 뒤의 「X 받기」 칸이 목표 없이
+//     "모닥불 창에서 받기를 누르십시오"만 되풀이했다(T2264 · T2289 어촌2 앞 판 — 물 마시기 · 덤불로 떠난 뒤 받기 시도 400 가운데 380 이 창 닫힘 · 불에서 105 ~ 1,000 px).
+//     화덕(움집 · 마을 집 — 건물 칸에 없는 시설)은 자리를 모른다 = null(종전).
+//   ★[T2289] near = 창의 시설이 그 불 + 서버가 "앞으로 가야 받을 수 있습니다"로 거절한 뒤 새 창 쪽지가 아직 안 옴(`onbCollectFar` — 받은 글만 읽음 · 새 수 0)
+//     창 쪽지가 낡았을 때(거절 뒤에도 창은 "곁"이라 말함) 칸이 그 자리에서 받기를 되풀이하지 않고 불로 걷게 한다 · 다음 시설 쪽지(`facility` — 시설 묻기 바퀴)가 오면 그 쪽지를 믿는다.
+let onbCollectFar = false;
+function onbCollectNote(text) {
+  if (/앞으로 가야 받을 수 있습니다/.test(String(text || ''))) onbCollectFar = true;
+}
+function onbCollectFacility() { onbCollectFar = false; }
+function onbCookJob(c) {
   try {
     const F = (typeof myFacility !== 'undefined' && myFacility) || null;
     if (!F || !Array.isArray(F.queue)) return null;
@@ -1538,7 +1551,11 @@ function onbCookJob() {
     for (const q of F.queue) for (const j of (q.jobs || [])) {
       const id = j.recipe || j.id || j.out || null;
       if (!(id && CR[id]) && j.kind !== 'cook') continue;   // done = 쪽지가 늦게 와도 서버 시각(doneAt)으로 셈   // 요리 표에 있는 것 · 요리 갈래만(훈제 · 절임 등 다른 시설 일은 안 봄)
-      return { label: j.label || (CR[id] && CR[id].label) || '', done: !!j.done || (+j.leftMs === 0) || (+j.doneAt > 0 && +j.doneAt <= (typeof srvNow === 'function' ? srvNow() : 0)), near: !!(F.near && F.near.bid === q.bid), at: null };
+      const b = c && c.buildings && c.buildings.get ? c.buildings.get(q.bid) : null;
+      const ox = (c && c.meta && c.meta.worldOffsetX) || 0, oy = (c && c.meta && c.meta.worldOffsetY) || 0;
+      const at = (b && Number.isFinite(+b.x) && Number.isFinite(+b.y)) ? { x: ox + +b.x, y: oy + +b.y } : null;
+      const far = onbCollectFar;
+      return { label: j.label || (CR[id] && CR[id].label) || '', done: !!j.done || (+j.leftMs === 0) || (+j.doneAt > 0 && +j.doneAt <= (typeof srvNow === 'function' ? srvNow() : 0)), near: !far && !!(F.near && F.near.bid === q.bid), at };
     }
   } catch (e) { /* 없음 */ }
   return null;
