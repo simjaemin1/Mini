@@ -16,6 +16,7 @@
 // 실행: node scripts/test-t1457-no-k-death.js   (아이 일곱 · 약 70초)
 'use strict';
 if (process.env.T1842_CRAFT_WEAR == null) process.env.T1842_CRAFT_WEAR = '0';   // ★[T1898] land1116 T1842 재봉사 수 고침 켬 기본 — 켬이면 굶긴 마을 2 의 직업 길이 달라져 ④ 식량 빚 죽음 표본이 0 이 된다(끔 전제 · 다루는 것은 재봉사가 아님 · T1842 켬이면 0 · 끔이면 1)
+for (const k of ['T2093_SUBSIST_NO_FOOD', 'T2112_SUBSIST_NO_DUP']) if (process.env[k] == null) process.env[k] = '0';   // ★[T2269] 5ee7b0920 자급 인출 둘 켬 기본 — 켬이면 굶긴 마을 2 가 식량 빚까지 안 가 ④ 전제가 안 선다(켬 0 · 끔 0) · 위 줄과 같은 꼴 · 단언 무변
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
