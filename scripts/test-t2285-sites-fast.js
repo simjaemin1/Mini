@@ -10,7 +10,8 @@
 //   ㉡ 판 짓기(`_ringTable`) 부름 줄(청크 · 차례 · 횟수)이 종전과 같다 — 사분나무에 그 칸 개체가 있으면 색인을 안 묻는 것까지
 //   ㉢ 마을 훑기 — 새 길(`_t2285Fast`) ↔ 종전 길(`_t2154SitesOld`)의 현장 목록(차례까지) · 고리 칸 수가 같다(영토 · 고리 · 음수 칸 · 영토 빈 마을)
 //   ㉣ `T2285_SITES_FAST=0` 이면 종전 길 · `verify` 면 둘 다 돌려 견줌 · 부르는 자리는 `_t2154Sites` 한 곳
-//   ㉤ 미끼 — 색인 판 고리를 찾은 뒤 끊으면(바꾼 자리 1) ㉡ 이 빨강
+//   ㉤ 미리 짓기(ⓑ · `T2285_RING_PRE`) — 훑기가 지은 판이 목록에 들고 · 다음 날 공용 몫으로 다 짓고 · 그 뒤 훑기는 판 짓기 0 · 답 같음 · `0` 이면 목록 0
+//   ㉥ 미끼 — 색인 판 고리를 찾은 뒤 끊으면(바꾼 자리 1) ㉡ 이 빨강
 // 실제 판 견줌: 로컬 꼴 실제 시계 판 `T2285_SITES_FAST=verify` = 보고/T2285 §3.
 'use strict';
 const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
@@ -51,15 +52,20 @@ function makeWorld() {
   }
   return { qt, tables };
 }
-function makeZone(W, src) {   // 종전 · 새 함수를 같은 가짜 존 위에서
+function makeZone(W, src, opt) {   // 종전 · 새 함수를 같은 가짜 존 위에서
   const log = [], warns = [];
   const ctx = {
     qtResources: W.qt, chunkManager: { chunkSize: CS }, cellChunksOf, _cellNum: (x, y) => x * 65536 + y,
     _T325_TYPES: { tree: 1, sapling: 1 }, _t347Types: () => ({ bush: 1, berry_bush: 1 }),
     gameDayNow: () => 7, _idxWarnOnce: (w, e) => warns.push(String(e && e.message)),
-    _ringTable: (qx, qy, raw, day) => { log.push(qx + '_' + qy + (raw ? 'r' : '') + '@' + day); if (qx === 3 && qy === 4) throw new Error('판 못 지음'); return W.tables.get(qx + '_' + qy) || new Map(); },
+    _ringStat: { miss: 0 }, _ringCache: new Map(), _t2285Pre: { keys: new Set(), add: 0 }, T2285_RING_PRE: true, T2285_VERIFY: false,
+    _ringTable: (qx, qy, raw, day) => { log.push(qx + '_' + qy + (raw ? 'r' : '') + '@' + day); if (qx === 3 && qy === 4) throw new Error('판 못 지음');
+      const k = qx + '_' + qy, h = ctx._ringCache.get(k); if (h && h.day === day) return h.cells;
+      ctx._ringStat.miss++; ctx.built.push(k); const cells = W.tables.get(k) || new Map(); ctx._ringCache.set(k, { day, cells }); return cells; },
+    built: [],
   };
-  const names = Object.keys(ctx);
+  Object.assign(ctx, opt || {});
+  const names = Object.keys(ctx).filter((k) => k !== 'built');
   const fn = new Function(...names, `${OLD_IDX}\n${OLD_ACT}\n${src}\nreturn { act: _actEntitiesAtCell, probe: _t2285SiteProbe };`);
   return Object.assign(fn(...names.map((k) => ctx[k])), { log, warns, ctx });
 }
@@ -126,11 +132,33 @@ for (const [env, want] of [['0', 'off'], ['verify', 'verify'], ['', 'on']]) {
   ok(out === want, `④ T2285_SITES_FAST='${env}' → ${want}`, out);
 }
 
-console.log('\n⑤ 미끼 — 색인 판 고리를 찾은 뒤 끊으면');
+console.log('\n⑤ 미리 짓기(ⓑ) — 훑기가 지은 판을 다음 날 공용 몫으로 · 그 뒤 훑기는 판을 안 짓고 답은 같다');
+const PRE = grab(ZS, /\nfunction _t2285Prebuild\(\) \{[\s\S]*?\n\}\n/);
+ok(PRE.length > 0 && /if \(T2285_RING_PRE\) _t2285Prebuild\(\);/.test(ZS) && /const T2285_RING_PRE = process\.env\.T2285_RING_PRE !== '0';/.test(ZS), '⑤ 미리 짓기 함수 · 틱 부름(손잡이 안) · 손잡이 `0` 만 끔');
+{ let day = 7; const Z = makeZone(W, PROBE, { gameDayNow: () => day });
+  const run = () => { const h = Z.probe('tree', -1, -1, N - 1, N - 1); return cells.map(([x, y]) => (h(x, y) ? 1 : 0)).join(''); };
+  const a1 = run(), b1 = Z.ctx._ringStat.miss, keys = Z.ctx._t2285Pre.keys.size;
+  ok(keys > 10 && keys === new Set(Z.ctx.built).size, '⑤ 첫 날 훑기가 지은 판이 목록에 든다', `판 ${b1} · 목록 ${keys}`);
+  day = 8;   // 날이 바뀜 — 판은 다시 지어야 한다(날 열쇠)
+  const TB = { out: () => false, left: (x) => x }, P = Object.assign(Z.ctx._t2285Pre, { list: null, i: 0, day: null, built: 0, warm: 0, ms: 0, maxMs: 0, ticks: 0, skip: 0, days: 0 });
+  const chunkManager = { chunkSize: CS, keyOf: (x, y) => x + '_' + y };
+  const pre = new Function('_t2285Pre', 'gameDayNow', 'TB', 'TICK_HZ', 'chunkManager', '_ringCache', '_ringTable', `${PRE}\nreturn _t2285Prebuild;`)(P, () => day, TB, 30, chunkManager, Z.ctx._ringCache, Z.ctx._ringTable);
+  let t = 0; while (P.i < (P.list ? P.list.length : 1) && t < 10000) { pre(); t++; }
+  const b2 = Z.ctx._ringStat.miss, nb = Z.ctx.built.length; const a2 = run(), b3 = Z.ctx._ringStat.miss;
+  if (b3 !== b2) console.log('   날 8 새로 지은 판', Z.ctx.built.slice(nb, nb + 8).join(' '), '· 목록에 있나', Z.ctx.built.slice(nb, nb + 8).map((k) => { const [x, y] = k.split('_').map(Number); return Z.ctx._t2285Pre.keys.has(x * 65536 + y); }).join(','));
+  ok(P.built === keys && b2 - b1 === keys, '⑤ 날 8 — 미리 짓기가 목록 판을 다 지었다', `${P.built} · 틱 ${t}`);
+  ok(b3 === b2, '⑤ 날 8 훑기 — 판 짓기 0(다 미리 지은 판)', `${b3 - b2}`);
+  // 날 8 답은 날 8 에 처음부터 지은 판의 답과 같다(가짜 판은 날과 무관한 세계라 같아야 한다 — 미리 짓기가 판을 바꾸지 않았다)
+  const Zc = makeZone(W, PROBE, { gameDayNow: () => 8 }); const hc = Zc.probe('tree', -1, -1, N - 1, N - 1);
+  ok(a2 === cells.map(([x, y]) => (hc(x, y) ? 1 : 0)).join('') && a2 === a1, '⑤ 날 8 답 = 처음부터 지은 판의 답');
+  const Zf = makeZone(W, PROBE, { T2285_RING_PRE: false }); const hf = Zf.probe('tree', -1, -1, N - 1, N - 1); for (const [x, y] of cells) hf(x, y);
+  ok(Zf.ctx._t2285Pre.keys.size === 0 && Zf.ctx._t2285Pre.add > 10, '⑤ `T2285_RING_PRE=0` — 목록에 안 든다(미리 짓기 무동작)', `지은 판 ${Zf.ctx._t2285Pre.add} · 목록 0`); }
+
+console.log('\n⑥ 미끼 — 색인 판 고리를 찾은 뒤 끊으면');
 const BAIT = PROBE.replace(BAIT_LINE, 'if (hit) break; ' + BAIT_LINE);
 { const Zo = makeZone(W, PROBE), Zb = makeZone(W, BAIT); const hb = Zb.probe('tree', -1, -1, N - 1, N - 1);
   for (const [cx, cy] of cells) { try { Zo.act(cx, cy, Zo.ctx._T325_TYPES); } catch (e) {} hb(cx, cy); }
-  ok(PROBE.split(BAIT_LINE).length === 2 && BAIT !== PROBE && Zo.log.join('|') !== Zb.log.join('|'), '⑤ 미끼(바꾼 자리 1) — 판 짓기 줄이 갈린다 = ② 가 빨강이 될 수 있다', `${Zo.log.length} ↔ ${Zb.log.length}`); }
+  ok(PROBE.split(BAIT_LINE).length === 2 && BAIT !== PROBE && Zo.log.join('|') !== Zb.log.join('|'), '⑥ 미끼(바꾼 자리 1) — 판 짓기 줄이 갈린다 = ② 가 빨강이 될 수 있다', `${Zo.log.length} ↔ ${Zb.log.length}`); }
 
 console.log(`\n결과: ${pass}/${fail}`);
 process.exit(fail ? 1 : 0);
