@@ -25099,7 +25099,8 @@
    "maxSec": 0.6,
    "same5": true,
    "core": true,
-   "why": "core"
+   "why": "core",
+   "why0": ""
   },
   "test-t2276-meat-kcal-price.js": {
    "cls0": "다",
@@ -25122,6 +25123,51 @@
     "spawnSync node"
    ],
    "long": true
+  },
+  "test-t2285-sites-fast.js": {
+   "cls0": "나",
+   "why0": "child_process",
+   "cls": "나",
+   "maxSec": 0.8,
+   "same5": true,
+   "core": true,
+   "why": "core",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 0.7,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.8,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.7,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.7,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.7,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "나",
+   "child": [
+    "execFileSync node"
+   ]
   },
   "test-t2289-collect-walk.js": {
    "cls0": "다",
