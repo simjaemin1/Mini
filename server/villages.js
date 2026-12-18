@@ -8198,11 +8198,24 @@ function _t1320Clear(a, b) {
   for (let i = 1; i <= n; i++) { const t = i / n; if (f(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t)) return false; }
   return true;
 }
+// ★[T2275 · 값 무변] 몸 길 마디 잇기의 칸 A* 가 존의 지은 문 표 비트(`chunk-gates.fastView` · T734 의 그 표)를 읽는다 — 표가 모르는 칸은 -1 → 종전 술어.
+//   표 비트 = 짓기 때 존 술어(`isBlockedByWall` · `isTerrainBlockedLocal`) 값 · 도장이 같을 때만 쓴다(T734 와 같은 보증). 길 규칙(T1440 켬)의 칸 걸음 몫
+//   `_t1440StepPx` 는 표에 없다 → 표가 "열림"이라 할 때만 그 술어를 더 묻는다(막힘 = 벽 || 물 || 길 규칙 — 같은 불 값).
+//   왜: 귀로 출발 몫의 68 % 가 막힌 한 칸 마디의 칸 A*(못 찾으면 상한까지 다 넓힘 · 칸마다 벽 술어)였다(보고/T2275).
+const T2275_LINK_FAST = (process.env.T2275_LINK_FAST || '').trim();
+const _t2275V = { on: T2275_LINK_FAST === 'verify', n: 0, diff: 0, ex: [] };
+function _t2275Fast() {
+  if (T2275_LINK_FAST === '0' || !state.deps || !state.deps.t2275Fast) return undefined;
+  const F = state.deps.t2275Fast(); if (!F) return undefined;
+  if (!T1440_ROAD_RULE) return F;
+  const C = SZ / 2;
+  return { pass: F.pass, step: (fx, fy, tx, ty) => { const v = F.step(fx, fy, tx, ty); if (v !== 1) return v; return _t1440StepPx(fx * SZ + C, fy * SZ + C, tx * SZ + C, ty * SZ + C) ? 0 : 1; } };
+}
 function _t1320Link(a, b) {
   if (_t1320Clear(a, b)) { _t1320St.clear++; return [a, b]; }
   const PF = state.pathfind || require('./pathfind');
   const md = Math.ceil((Math.abs(b.x - a.x) + Math.abs(b.y - a.y)) / SZ);   // 마디가 길면(교역로 직선 마디 ~ 2,048px) 탐색 반경도 그만큼(+16칸) — 재경로 상한 900 · 48 은 바닥
-  const rp = PF.findPath(a.x, a.y, b.x, b.y, { floor: 0, isBlockedFn: T1440_ROAD_RULE ? ((fx, fy, tx, ty, fl) => state.deps.isBlockedByWall(fx, fy, tx, ty, fl) || _t1440StepPx(fx, fy, tx, ty)) : state.deps.isBlockedByWall, isWaterFn: state.deps.isTerrainBlockedLocal, maxCells: Math.max(900, (md + 16) * (md + 16)), searchRadiusCells: Math.max(48, md + 16) });   // ★[T1440] 켬 · 잠든 청크의 구조물도(벽 술어는 깨어 있는 청크만 본다 · `findPath` 는 (선 칸 → 이웃 칸) 차례로 묻는다)
+  const rp = PF.findPath(a.x, a.y, b.x, b.y, { floor: 0, isBlockedFn: T1440_ROAD_RULE ? ((fx, fy, tx, ty, fl) => state.deps.isBlockedByWall(fx, fy, tx, ty, fl) || _t1440StepPx(fx, fy, tx, ty)) : state.deps.isBlockedByWall, isWaterFn: state.deps.isTerrainBlockedLocal, maxCells: Math.max(900, (md + 16) * (md + 16)), searchRadiusCells: Math.max(48, md + 16), fast: _t2275Fast(), fastVerify: _t2275V.on ? _t2275V : undefined });   // ★[T2275] 표 비트(값 무변 · `T2275_LINK_FAST=0` 종전 · `=verify` 술어 A* 도 돌려 견줌) · ★[T1440] 켬 · 잠든 청크의 구조물도(벽 술어는 깨어 있는 청크만 본다 · `findPath` 는 (선 칸 → 이웃 칸) 차례로 묻는다)
   _t1320St.link++;
   if (!rp || !rp.length) {
     if (T1327_ROUTE_FIX) { const r2 = _t1327BodyLink(a, b); if (r2) return r2; }   // ★[T1327 ⓓ] 켬 = 재경로 상한에 못 이으면 넓혀 가는 상자 BFS(같은 칸 술어 · 교차 존 합친 길 · 도랑 둘레)
@@ -26883,6 +26896,7 @@ function villageDeliver(vid, px, py, inventory, item, want, unitsOf) {
     ledger: state.ledger, vil: g.vil, vid: vid | 0, inventory,
     item: String(item), want, deposit: playerVillageDeposit,
     unitsOf,                       // ★[무게] 개체 무게 → 재화 단위(거래소와 같은 환산)
+    ...(_T2276H ? { t2276: _T2276H } : {}),   // ★[T2276] 켬 = 사냥 고기 삯은 그 열량만큼(끔 = 칸 없음)
   });
   if (!r.ok) return { err: r.err };
   // 진척 영속 — 남았으면 갱신, 다 찼으면 다음 하루 경계에 철회되지만 그때까지의 진척도 남긴다.
@@ -26903,6 +26917,9 @@ function villageDeliver(vid, px, py, inventory, item, want, unitsOf) {
 // ★가격·상한은 `server/trade.js` → `server/events.js` 정본으로 흐른다. 여기서 계산하는 건 없다.
 // ★[2026-08-27] 게임일을 안 넘긴다 — 거래소 시세는 **지금 재고의 함수**다(하루 캐시 금지 · trade.js 머리 주석).
 const Trade = require('./trade');
+// ★[T2276] 판정 125 규칙(사냥 고기 = 그 열량만큼의 곡식)에 호스트가 넘기는 것 — 칸 단위 배수(`t2081Per` · T2081 끔 = 1). 끔 = null = 거래소 세 문 종전 바이트.
+const _T2276H = Trade.T2276_ON ? { per: (it) => t2081Per(it) } : null;
+if (_T2276H) Trade.t2276BoardHost(_T2276H);   // 시세표는 인수를 안 늘리고 호스트를 한 번 건다(시세표 세 문 글자 무접촉 · test-moment-lot ⑪)
 
 function villageTradeBoard(vid, px, py, inventory, numeraire) {   // ★[T69] 기준 품목 = 내가 낼 물건(전달만)
   if (!state.ledger) return { err: '아직 장부가 없습니다.' };
@@ -26929,7 +26946,8 @@ function villageTradeQuote(vid, px, py, giveRes, takeRes, qty, unitsOf, opts) { 
   const q = _t789View(() => Trade.quote(state.ledger, state.econV2, g.vil, vid | 0, String(giveRes || ''), String(takeRes || ''), u,
     Object.assign(_T732_ON ? { want: (opts && opts.want) || 0, perItem: per, takeKcal: t2081Kcal(_kcal()) } : { want: (opts && opts.want) || 0, perItem: per },
       (opts && opts.inventory) ? { inventory: opts.inventory, unitsOf: (typeof unitsOf === 'function') ? unitsOf : undefined, giveCount: _n } : null,
-      (opts && Number(opts.feeRate) > 0) ? { feeRate: Number(opts.feeRate), feeOwe: Number(opts.feeOwe) || 0 } : null)));   // ★[T1151] 끝수 장부(전달만)   // ★[T1137] 수수료율(전달만 — 0 이면 칸 없음 = 종전)   // ★[T748] 켬 = 받는 쪽 열량 짝 · ★[T789] 사람의 눈(견적 = 실행 · 끄면 그대로) · ★[T835] 낼 사람 인벤(전달만 — `trade.js` 손잡이가 켜졌을 때만 읽는다)
+      (opts && Number(opts.feeRate) > 0) ? { feeRate: Number(opts.feeRate), feeOwe: Number(opts.feeOwe) || 0 } : null,
+      _T2276H ? { t2276: _T2276H } : null)));   // ★[T2276] 켬 = 사냥 고기 열량 규칙(끔 = 칸 없음)   // ★[T1151] 끝수 장부(전달만)   // ★[T1137] 수수료율(전달만 — 0 이면 칸 없음 = 종전)   // ★[T748] 켬 = 받는 쪽 열량 짝 · ★[T789] 사람의 눈(견적 = 실행 · 끄면 그대로) · ★[T835] 낼 사람 인벤(전달만 — `trade.js` 손잡이가 켜졌을 때만 읽는다)
   if (q && !q.err) { q.giveItems = Math.max(0, Math.floor(Number(qty) || 0)); q.giveUnits = (q.giveUnitsPicked != null) ? q.giveUnitsPicked : +u.toFixed(3); }   // ★[T835] 켬 = 고른 그 개체들의 단위
   // ★★[T2185 · PM 결정] 낼 양 축에서 한 개도 못 받으면 "받을 것 1 개를 받으려면 낼 것 약 n 개" — 같은 함수를 받을 양 1 로 한 번 더 묻는다(읽기만 · 새 수 0).
   //   `need1` = 그 낱개 수(지금 값) · `need1Capped` = 곳간 몫 상한에 걸려 아무리 내도 못 받음.
@@ -26952,6 +26970,7 @@ function villageTradeExec(vid, px, py, inventory, giveRes, takeRes, qty, unitsOf
     unitsOf,                          // ★[무게] 개체 무게 → 재화 단위(게시판 납품과 같은 환산)
     deposit: playerVillageDeposit,   // ★실물 이동은 정본 하나(게시판 납품과 같은 함수)
     ...(_T732_ON ? { takeKcal: t2081Kcal(_kcal()) } : {}),   // ★[T748] 켬 = 받는 쪽 열량 짝(꺼내기 · 게시판 보상과 같은 `itemsOf` · 끔 = 칸이 안 선다)
+    ...(_T2276H ? { t2276: _T2276H } : {}),   // ★[T2276] 켬 = 사냥 고기 열량 규칙(끔 = 칸 없음)
     ...(Number(feeRate) > 0 ? { feeRate: Number(feeRate), feeOwe: Number(feeOwe) || 0 } : {}),   // ★[T1151] 끝수 장부   // ★[T1137] 수수료율(0 = 칸 없음 = 종전)
   });
   if (!r.ok) return { err: r.err };
@@ -27895,6 +27914,7 @@ module.exports = { parseNpcCap, NPC_CAP_PER_VILLAGE, t2204Stat, __t2204: { who: 
   T1492_ROAD_SLICE, t1492Stat: () => { const r = RoadRule ? RoadRule._st : {}; return Object.assign({ on: T1492_ROAD_SLICE }, _t1492S, { cmHit: r.cmHit | 0, cmMiss: r.cmMiss | 0, fmHit: r.fmHit | 0, fmMiss: r.fmMiss | 0, rebegin: r.rebegin | 0, rebeginKept: r.rebeginKept | 0, rebeginAll: r.rebeginAll | 0, yo: r.yo | 0 }); },   // ★[T1492] 판정 끊어 돌기
   t1440Touch, t1440Judge, t1440Step, t1440Apply, t1899ApplyStep, t1899Stat: () => Object.assign({ q: _t1899.q.length, pend: _t1899.pend.size, unx: _t1899.unx.length }, _t1899.st), t1440Flush: () => { _t2139Finish(); return _t1440Flush(); }, t2139FlushTick: () => _t2139Tick(), t2139Stat: () => Object.assign({ pending: _t2139R.job ? _t2139R.job.keys.length - _t2139R.job.i : 0 }, _t2139R.st), t2139Finish: () => _t2139Finish(), t1440Stat, t1440WhoOf, t1440Grudge, t1440Budget: () => TICK_SLICE_MS, t1440Day: () => ((state.world && state.world.day) | 0), t1440VilJob, t1440FirstAt,   // ★[T1440] 존 문(짓기 · 사유지 · 미리보기 · 구조물 표 알림) · 하네스
   t1952Stat,
+  __t2275: () => ({ mode: T2275_LINK_FAST || 'on', verify: _t2275V.on ? { n: _t2275V.n, diff: _t2275V.diff, ex: _t2275V.ex.slice() } : null }),   // ★[T2275] 읽기용(견줌 셈)
   __t1440: { boot: (ZONE) => { if (T1440_ROAD_RULE) { if (!state.routeCache) state.routeCache = new Map(); _t1440Boot(ZONE); } },   // ★[T1940] 길 표가 없는 꾸민 세계(T1520 ②e 아이)도 — 없으면 빈 표를 세우고 부팅(묶지 않으면 막힌 이음 고치기 `clearLine` 이 `cellsOf` 없이 던져 곧은 줄로 샌다)   // ★[T1914] 하네스 — 꾸민 세계(`__p3Bind` 로 상태를 직접 단 판)가 길 표 부팅을 거치게(끔 = 아무것도 안 함)
     setup: (o) => { for (const n of ['deps', 'world', 'villages', 'byDbId', 'byEcon', 'caravanBodies', 'pathfind', 'dayMs', 'zoneId', 'db', 'roads']) if (o && n in o) state[n] = o[n]; state._distCtx = { ta: o.ta, ZONE: o.ZONE }; state._route = null; state.routeCache = new Map(); _t1440Boot(o.ZONE); },
   route: (...a) => computeRoutePts(...a), getRoute: (a, b) => getRoute(a, b), cells: _t1327Cells, flush: () => _t1440Flush(), validate: (w) => _t1440Validate(w || 'test'), siteCloses: (...a) => _t1440SiteCloses(...a), reroute: (b, p) => _t1440Reroute(b, p), stepPx: (...a) => _t1440StepPx(...a),

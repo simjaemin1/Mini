@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @regress   ← 통합 러너가 이 표를 보고 자기 목록을 만든다(scripts/run-regress.sh · 표 없으면 안 돈다)
-// @bait 9   ← [T2209] 미끼 둘(집 없음 문을 걷음 · 가방에 먹을 것이 있어도 낚시 사다리) + [T2227] 셋(시작한 사다리 기억을 걷음 · 못 채울 부탁도 부탁 칸 · [R] 요리 창 없는 produces) + [T2240] 넷(개울 · 거절 기억 · 집 기억 · 불 사다리) — 미끼 판정 줄 9개 · 바꾼 자리 다 1
+// @bait 22   ← [T2264] 넷 더(가장 싱싱한 묶음 차례를 걷음 · 체력 넉넉한 배탈도 쉬기 · 주의 한 줄을 걷음 · 말리기 걸음을 걷음) · ⑩ ⑰ 은 T2264 꼴로 바꿈 · [T2209] 미끼 둘(집 없음 문을 걷음 · 가방에 먹을 것이 있어도 낚시 사다리) + [T2227] 셋(시작한 사다리 기억을 걷음 · 못 채울 부탁도 부탁 칸 · [R] 요리 창 없는 produces) + [T2240] 넷(개울 · 거절 기억 · 집 기억 · 불 사다리) + [T2251] 넷(건조대 줄도 훈제 표 · 넘는 몫 셈을 걷음 · 마을 창 열기 칸을 걷음 · 연 뒤에도 열기) + [T2254] 넷(시든 것도 먹기 · 먹을 만큼 굽기 문 · 배탈 쉬기 · 시든 것도 하루치에 셈 · 신선도 차례를 걷음) — 미끼 판정 줄 18개 · 바꾼 자리 다 1
 // === scripts/test-t2209-self-food.js — T2209 집이 선 마을 사람의 「지금 할 일」이 부탁이 없을 때 "쉬어 가기" 대신 제 먹을 것 마련을 건다 ===
 //
 // ★재는 것 — 제품 파일 원문(`public/client/70-lobby.js` 통째)을 vm 에 올리고 제품 함수(`onbSelfFoodPlan` · `onbNextPlan` · `onbFishWater` · `onbBoardKeyTxt`)를 그대로 부른다.
@@ -32,7 +32,7 @@ function fakeDom() {
   return doc;
 }
 const CELL = 32, CX = 100, CY = 100;
-const FX = { food: { hunger: 50, thirst: 0 }, mushroom: { hunger: 0.77, thirst: 1 }, vegetable: { hunger: 3, thirst: 1 }, berry: { hunger: 6, thirst: 4 }, fish_mackerel: { hunger: 4, thirst: 0 }, grilled_mackerel: { hunger: 9, thirst: 0 }, herb: { hunger: 0.3, thirst: 1 }, seed_millet: { hunger: 0, thirst: 0 } };
+const FX = { food: { hunger: 50, thirst: 0 }, mushroom: { hunger: 0.77, thirst: 1 }, vegetable: { hunger: 3, thirst: 1 }, berry: { hunger: 6, thirst: 4 }, fish_mackerel: { hunger: 4, thirst: 0 }, grilled_mackerel: { hunger: 9, thirst: 0 }, herb: { hunger: 0.3, thirst: 1 }, seed_millet: { hunger: 0, thirst: 0 }, meat_raw: { hunger: 20, thirst: 0 }, fish_carp: { hunger: 4, thirst: 0 } };
 const BARE = { mushroom: ['mushroom_patch'], vegetable: ['greens_patch'], berry: ['berry_bush'], twig: ['berry_bush'], fiber: ['grass'], pebble: ['rock'] };
 const KO = { food: '곡식', mushroom: '버섯', mushroom_patch: '버섯밭', vegetable: '나물', greens_patch: '나물밭', ore_copper: '구리 광석', berry: '열매', berry_bush: '덤불', twig: '잔가지', fiber: '풀줄기', grass: '풀', crude_rod: '막대 낚싯대', fish_mackerel: '고등어', grilled_mackerel: '구운 고등어', seed_millet: '조 씨앗', rock: '바위', pebble: '자갈', log: '통나무' };
 const ROD = { crude_rod: { label: '막대 낚싯대', cost: { twig: 2, fiber: 2 } } };
@@ -221,6 +221,106 @@ function rows(src) {
     r.rawFire = !!g && g.selfFood === 'fire' && g.item === '조잡한 돌도끼 만들기' && txt(g).indexOf('구울 불이 없습니다') >= 0;
     r.rawFireTxt = g ? `${g.selfFood}/${g.item}` : 'null';
   }
+  // ★[T2251] 하루치가 찬 집 선 사람 — 남는 날것 훈제(서버 훈제 표만 · 구운 것 · 건조대 줄은 아님) · 마을 창 열기 · 연 뒤 쉬어 가기
+  {
+    const Cs = load(src, { vv: true });
+    Cs.__m = [{ key: 'smoke_meat', label: '고기 훈제', kind: 'cook', from: 'meat_raw', outKo: '훈제육', needs: { wood: 1 } }, { key: 'dry_fish', label: '생선 말리기', kind: 'dry', from: 'fish_carp', outKo: '말린 잉어', needs: {} }];
+    vm.runInContext('onbSmokeNote(__m)', Cs);
+    Cs.__f = [{ id: 'smoke_meat', label: '고기 훈제', kind: 'preserve', preserve: true, cost: { meat_game: 1, wood: 1 }, from: 'meat_game', outKo: '훈제 들짐승고기' }];
+    vm.runInContext("onbSmokeNote(__f, 'cook')", Cs);
+    const SK = vm.runInContext('onbSmokeKnown', Cs);
+    const fireNear = { x: px(1, 0).x, y: px(1, 0).y, lit: true }, fireFar = { x: px(10, 0).x, y: px(10, 0).y, lit: true };
+    const s1 = self(Cs, baseI({ bag: { food: 1, meat_raw: 3, wood: 1 }, myFire: fireNear, smokeKnown: SK }));
+    const s2 = self(Cs, baseI({ bag: { food: 1, meat_raw: 3, wood: 1 }, myFire: fireFar, smokeKnown: SK }));
+    const s3 = self(Cs, baseI({ bag: { meat_raw: 3, wood: 1 }, myFire: fireNear, smokeKnown: SK }));   // 60 ≥ 50 · 넘는 몫 = (60 − 50) ÷ 20 → 0 개
+    r.smoke = !!s1 && s1.selfFood === 'smoke' && s1.item === '고기 훈제' && !s1.target && txt(s1).indexOf('[Shift K]') >= 0 && txt(s1).indexOf('훈제육') >= 0
+      && !!s2 && s2.selfFood === 'smoke' && s2.target && s2.target.x === fireFar.x && s3 === null && SK.has('meat_game');
+    r.smokeTxt = `${txt(s1)} | ${s2 && s2.selfFood} | ${JSON.stringify(s3)} | ${[...SK.keys()]}`;
+    //   구운 것 · 건조대 줄(물고기)만 남으면 안 권함 · 땔감이 없으면 안 권함
+    const c1 = self(Cs, baseI({ bag: { food: 1, grilled_mackerel: 9, wood: 1 }, myFire: fireNear, smokeKnown: SK }));
+    const c2 = self(Cs, baseI({ bag: { food: 1, fish_carp: 9, wood: 1 }, myFire: fireNear, smokeKnown: SK }));
+    const c3 = self(Cs, baseI({ bag: { food: 1, meat_raw: 3 }, myFire: fireNear, smokeKnown: SK }));
+    r.noSmoke = c1 === null && c2 === null && c3 === null;
+    r.noSmokeTxt = JSON.stringify([c1, c2, c3].map((x) => x && x.selfFood));
+    //   마을 창 — 안 열었으면 열기 칸(쉬어 가기 앞) · 열었고 보탤 것이 없으면 쉬어 가기 · 마을 창 끔이면 칸 없음
+    const st = { vid: 1, firstDone: true, need: 3, contrib: 1 };
+    const o1 = next(Cs, baseI({ state: st, bag: { food: 1 }, vvOpenFor: null }));
+    const o1b = next(Cs, baseI({ state: st, bag: { food: 1 }, vvOpenFor: null, nearVid: null }));
+    r.vvOpen = o1.selfFood === 'vvOpen' && o1.item === '마을 창 열기' && txt(o1).indexOf('[Shift G]') >= 0 && !o1.target && !!o1b.target && o1b.target.x === px(0, -5).x;
+    r.vvOpenTxt = `${o1.stage}/${o1.item} · ${txt(o1)}`;
+    const o2 = next(Cs, baseI({ state: st, bag: { food: 1 }, vvOpenFor: 1 }));
+    const o3 = next(Cs, baseI({ state: st, bag: { food: 1 } }));
+    r.vvRest = o2.stage === 'rest' && o3.stage === 'rest';
+    r.vvRestTxt = `${o2.stage}/${o2.item} · ${o3.stage}`;
+  }
+  // ★[T2254] 성한 것만 먹기 · 먹을 만큼만 굽기 · 배탈이면 쉬기
+  {
+    const Cw = load(src, { vv: true });
+    const body = (C2, I) => { C2.__I = I; const p = vm.runInContext('onbBodyPlan(__I, (k) => ({ k }))', C2); return p ? JSON.parse(JSON.stringify(p)) : null; };
+    const W1 = { grilled_mackerel: [{ day: 3, n: 3, stage: 'wilt' }] };
+    const hungry = { thirst: 0, hunger: 2, cold: 0 };
+    const e1 = body(Cw, baseI({ bodyNeed: hungry, bag: { grilled_mackerel: 3 }, lots: W1 }));
+    r.wiltOnly = !!e1 && e1.item === '먹을 것 얻기' && txt(e1).indexOf('가방의 구운 고등어는 시들어 먹으면 배탈이 납니다.') === 0;
+    r.wiltOnlyTxt = e1 ? `${e1.item} · ${txt(e1)}` : 'null';
+    const e2 = body(Cw, baseI({ bodyNeed: hungry, bag: { grilled_mackerel: 3, berry: 2 }, lots: { grilled_mackerel: [{ day: 2, n: 1, stage: 'wilt', fresh: 0.5 }], berry: [{ day: 5, n: 2, stage: 'fresh', fresh: 0.7 }] } }));
+    const e3 = body(Cw, baseI({ bodyNeed: hungry, bag: { grilled_mackerel: 3, berry: 2 }, lots: { grilled_mackerel: [{ day: 5, n: 3, stage: 'fresh', fresh: 0.9 }], berry: [{ day: 5, n: 2, stage: 'fresh', fresh: 0.6 }] } }));
+    const e4 = body(Cw, baseI({ bodyNeed: hungry, bag: { grilled_mackerel: 3, berry: 2 }, lots: { grilled_mackerel: [{ day: 5, n: 3, stage: 'fresh', fresh: 0.65 }], berry: [{ day: 5, n: 2, stage: 'fresh', fresh: 0.95 }] } }));
+    r.wiltMix = !!e2 && e2.food === 'berry' && !!e3 && e3.food === 'grilled_mackerel' && !!e4 && e4.food === 'berry';
+    //   ★[T2264] 성한 묶음 골라 먹기 — 가장 오래된 묶음이 시들어도 성한 묶음이 있으면 그 품목 · 칸 단추가 f 가 가장 큰 성한 묶음(lotDay · lotK) · 글에 시든 묶음 한 줄
+    const LM = { grilled_mackerel: [{ day: 2, k: 2000, n: 1, stage: 'wilt', fresh: 0.4 }, { day: 4, k: 4000, n: 1, stage: 'fresh', fresh: 0.7 }, { day: 5, k: 5000, n: 1, stage: 'fresh', fresh: 0.9 }], berry: [{ day: 5, n: 2, stage: 'fresh', fresh: 0.6 }] };
+    const l1 = body(Cw, baseI({ bodyNeed: hungry, bag: { grilled_mackerel: 3, berry: 2 }, lots: LM }));
+    const l2 = body(Cw, baseI({ bodyNeed: hungry, bag: { grilled_mackerel: 3 }, lots: { grilled_mackerel: [{ day: 5, k: 5000, n: 3, stage: 'fresh', fresh: 0.9 }] } }));
+    const l3 = body(Cw, baseI({ bodyNeed: hungry, bag: { food: 1 } }));
+    r.eatLot = !!l1 && l1.food === 'grilled_mackerel' && l1.btn === 'eat' && !!l1.eatLot && l1.eatLot.lotDay === 5 && l1.eatLot.lotK === 5000 && l1.eatLot.item === 'grilled_mackerel'
+      && txt(l1).indexOf('싱싱한 묶음') >= 0 && txt(l1).indexOf('시든 묶음은 먹으면 배탈이 납니다.') >= 0 && txt(l1).indexOf('버리') < 0
+      && !!l2 && l2.btn === 'eat' && l2.eatLot.lotDay === 5 && txt(l2).indexOf('시든 묶음') < 0 && txt(l2).indexOf('가방의 구운 고등어를 드십시오') >= 0
+      && !!l3 && l3.food === 'food' && !l3.btn && !l3.eatLot;
+    r.eatLotTxt = JSON.stringify([l1 && l1.eatLot, l1 && txt(l1), l2 && l2.eatLot, l3 && l3.btn]);   // 둘 다 신선이면 f 가 큰 것(배탈 몸 1 − f 가 작은 것)   // 가장 오래된 로트가 시들면 그 품목은 뺌(서버 먹기 = 오래된 것부터)
+    r.wiltMixTxt = `${e2 && e2.food} · ${e3 && e3.food} · ${e4 && e4.food}`;
+    const fireNear = { x: px(1, 0).x, y: px(1, 0).y, lit: true };
+    const c1 = self(Cw, baseI({ bag: { food: 1, fish_mackerel: 2 }, myFire: fireNear }));
+    const c2 = self(Cw, baseI({ bag: { fish_mackerel: 2 }, myFire: fireNear }));
+    const c3 = self(Cw, baseI({ bag: { food: 1, fish_mackerel: 2 }, lots: { food: [{ day: 1, n: 1, stage: 'wilt' }] }, myFire: fireNear }));
+    const c4 = self(Cw, baseI({ bag: { food: 1, fish_mackerel: 2 }, myFire: fireNear, fishWater: () => ({ adj: true }), tools: [{ id: 't7', type: 'crude_rod' }], held: 't7', selfLadder: true }));
+    r.cookEnough = (c1 === null || c1.selfFood !== 'cook') && !!c2 && c2.selfFood === 'cook' && !!c3 && c3.selfFood === 'cook' && (c4 === null || (c4.selfFood !== 'fish' && c4.selfFood !== 'cook'));
+    r.cookEnoughTxt = JSON.stringify([c1, c2, c3, c4].map((x) => x && x.selfFood));
+    const LO = { hp: 40, hpMax: 100 }, HI = { hp: 90, hpMax: 100 };   // ★[T2264] 쉬기는 체력 절반 밑일 때만
+    const s1 = body(Cw, baseI(Object.assign({ sick: true }, LO)));
+    const s2 = body(Cw, baseI(Object.assign({ sick: true, bodyNeed: { thirst: 2, hunger: 0, cold: 0 }, water: () => ({ adj: true }) }, LO)));
+    const s3 = body(Cw, baseI(Object.assign({ sick: true, bodyNeed: { thirst: 0, hunger: 3, cold: 0 }, bag: { berry: 2 } }, LO)));
+    const s4 = body(Cw, baseI(Object.assign({ sick: true, bodyNeed: hungry, bag: { berry: 2 } }, LO)));
+    const n5 = next(Cw, baseI(Object.assign({ sick: true, fishWater: () => ({ adj: true }), tools: [{ id: 't7', type: 'crude_rod' }], held: 't7' }, LO)));
+    //   ★[T2264] 배탈 + 체력 넉넉 = 걸음 안 바뀜(낚기 그대로) · 안내 끝에 주의 한 줄 · 배탈 아니면 그 줄 없음
+    const h1 = body(Cw, baseI(Object.assign({ sick: true }, HI)));
+    const h2 = next(Cw, baseI(Object.assign({ sick: true, fishWater: () => ({ adj: true }), tools: [{ id: 't7', type: 'crude_rod' }], held: 't7' }, HI)));
+    const h3 = next(Cw, baseI(Object.assign({ fishWater: () => ({ adj: true }), tools: [{ id: 't7', type: 'crude_rod' }], held: 't7' }, HI)));
+    const h4 = body(Cw, baseI(Object.assign({ sick: true, bodyNeed: hungry, bag: { berry: 2 } }, HI)));
+    r.sickNote = h1 === null && !!h2 && h2.selfFood === 'fish' && txt(h2).indexOf('배탈 기운이 있습니다. 시든 묶음은 먹으면 배탈이 납니다.') >= 0
+      && !!h3 && h3.selfFood === 'fish' && txt(h3).indexOf('배탈') < 0 && !!h4 && h4.stage === 'eat';
+    r.sickNoteTxt = JSON.stringify([h1, h2 && h2.selfFood, h2 && txt(h2), h3 && h3.selfFood, h4 && h4.stage]);
+    r.sickRest = !!s1 && s1.stage === 'sick' && txt(s1).indexOf('배탈이 났고 체력이 절반 아래입니다. 나을 때까지 쉬십시오') === 0 && !!s2 && s2.stage === 'drink' && !!s3 && s3.stage === 'eat' && !!s4 && s4.stage === 'sick' && n5.stage === 'sick'
+      && body(Cw, baseI(LO)) === null;
+    r.sickRestTxt = JSON.stringify([s1, s2, s3, s4, n5].map((x) => x && x.stage));
+  }
+  // ★[T2264] 말릴 종 목록(서버 `preserve_menu` · 건조대 창 줄의 `fromAny`) → 남는 날 물고기 → 내 건조대에서 말리기(건조대가 있을 때만 · 하루치 밑이면 안 함)
+  {
+    const Cd = load(src, { vv: true });
+    Cd.__m = [{ key: 'dry_fish', label: '생선 말리기', kind: 'dry', from: 'fish_carp', fromAny: ['fish_carp', 'fish_mackerel'], outKo: '말린 생선', needs: {} }];
+    vm.runInContext('onbSmokeNote(__m)', Cd);
+    Cd.__f = [{ id: 'dry_fish', label: '생선 말리기', kind: 'preserve', preserve: true, cost: { fish_crucian: 1 }, from: 'fish_crucian', fromAny: ['fish_crucian'], outKo: '말린 붕어' }];
+    vm.runInContext("onbSmokeNote(__f, 'dry')", Cd);
+    const DK = vm.runInContext('onbDryKnown', Cd), SK = vm.runInContext('onbSmokeKnown', Cd);
+    const rkN = { x: px(1, 0).x, y: px(1, 0).y }, rkF = { x: px(10, 0).x, y: px(10, 0).y };
+    const d1 = self(Cd, baseI({ bag: { food: 1, fish_mackerel: 2 }, myRack: rkN, dryKnown: DK }));
+    const d2 = self(Cd, baseI({ bag: { food: 1, fish_mackerel: 2 }, myRack: rkF, dryKnown: DK }));
+    const d3 = self(Cd, baseI({ bag: { food: 1, fish_mackerel: 2 }, dryKnown: DK }));   // 건조대 없음 → 안 권함(짓기도 안 권함)
+    const d4 = self(Cd, baseI({ bag: { fish_mackerel: 2 }, myRack: rkN, dryKnown: DK }));   // 하루치 밑 → 말리기 아님
+    r.dry = !!d1 && d1.selfFood === 'dry' && !d1.target && txt(d1).indexOf('[Shift K]') >= 0 && txt(d1).indexOf('생선 말리기') >= 0
+      && !!d2 && d2.selfFood === 'dry' && !!d2.target && d2.target.x === rkF.x
+      && (d3 === null || d3.selfFood !== 'dry') && (d4 === null || d4.selfFood !== 'dry')
+      && DK.has('fish_carp') && DK.has('fish_mackerel') && DK.has('fish_crucian') && !SK.has('fish_carp') && !SK.has('fish_crucian');
+    r.dryTxt = JSON.stringify([d1 && d1.selfFood, d2 && d2.selfFood, d3 && d3.selfFood, d4 && d4.selfFood, [...DK.keys()]]);
+  }
   return r;
 }
 
@@ -267,6 +367,17 @@ ok(R.fwStream, '★[T2240] 낚을 물 — 개울 · 도랑(지형 밖 물 칸)�
 ok(R.fwBad, '★[T2240] 서버가 "물에 닿지 않습니다"로 거절한 선 자리 → 그 둘레 물을 빼고 다음 물로', R.fwBadTxt);
 ok(R.homeMem, '★[T2240] 제 집 기억 — 안 보여도 집 선 사람 · 헐림을 받으면 내림');
 ok(R.rawFire, '★[T2240] 날 물고기 · 제 불 없음 → 불 사다리(도구 칸)가 낚싯대보다 먼저', R.rawFireTxt);
+ok(R.smoke, '★[T2251] 하루치 넘는 날고기 · 땔감 · 제 불 → 모닥불 창 훈제(곁이면 화살 없음 · 멀면 불 쪽) · 넘는 몫 0 이면 안 권함 · 내 모닥불 창 줄의 사냥 고기도 표에', R.smokeTxt);
+ok(R.noSmoke, '★[T2251] 구운 것 · 건조대 줄(날 물고기) · 땔감 없음 → 훈제 안 권함', R.noSmokeTxt);
+ok(R.vvOpen, '★[T2251] 마을 창을 이 판에서 안 열었음 → 쉬어 가기 앞에 「마을 창 열기」 [Shift G](마을 밖이면 마을 쪽)', R.vvOpenTxt);
+ok(R.wiltOnly, '★[T2254] 시든 것만 있음 → 먹기 칸 안 냄 · 「가방의 ○는 시들어 먹으면 배탈이 납니다」 한 줄 + 구하는 걸음', R.wiltOnlyTxt);
+ok(R.wiltMix, '★[T2254] 성한 것 · 시든 것 섞임 → 성한 것(가장 오래된 로트가 시들면 그 품목은 뺌 · 다 신선하면 그 품목 · 둘 다 신선이면 더 싱싱한 것)', R.wiltMixTxt);
+ok(R.cookEnough, '★[T2254] 굽기는 먹을 만큼만 — 성한 먹을 것이 하루치면 안 굽고(낚기도 안 이음) · 모자라거나 시든 것만이면 굽기', R.cookEnoughTxt);
+ok(R.eatLot, '★[T2264] 성한 묶음 골라 먹기 — 칸 단추가 f 가 가장 큰 성한 묶음(lotDay · lotK) · 시든 묶음 한 줄(버리라고 안 시킴) · 로트 없는 품목은 단추 없음', R.eatLotTxt);
+ok(R.sickNote, '★[T2264] 배탈 + 체력 넉넉 → 걸음 그대로 + 주의 한 줄(배탈 아니면 줄 없음)', R.sickNoteTxt);
+ok(R.dry, '★[T2264] 말릴 종 목록(fromAny) → 남는 날 물고기 내 건조대에서 말리기(건조대 없음 · 하루치 밑 = 안 함 · 훈제 표엔 안 듦)', R.dryTxt);
+ok(R.sickRest, '★[T2254] 배탈 → 쉬기가 먹기 · 낚기 앞(목마름 걸음 · 체력 깎는 배고픔은 그 앞 · 배탈 아니면 종전)', R.sickRestTxt);
+ok(R.vvRest, '★[T2251] 마을 창을 열었고 보탤 것 없음 · 마을 창 자료 없음(끔) → 쉬어 가기(종전)', R.vvRestTxt);
 
 console.log('── 미끼(제품 글자를 한 자리 바꿔 빨강이 나야 함) ──');
 {
@@ -280,7 +391,7 @@ console.log('── 미끼(제품 글자를 한 자리 바꿔 빨강이 나야 �
   ok(n === 1 && !(B2.fed && B2.low), '★미끼 ② ★[T2227] 하루치 문을 종전 "먹을 것 0" 문으로 되돌리면(바꾼 자리 1) 빨강', `바꾼 자리 ${n}`);
 }
 {
-  const a = '  if (lowFood || I.selfLadder) {', b = '  if (lowFood) {';
+  const a = '  if (lowFood || (I.selfLadder && !g)) {', b = '  if (lowFood) {';
   const n = LOB.split(a).length - 1, B3 = rows(LOB.split(a).join(b));
   ok(n === 1 && !B3.sticky, '★미끼 ③ ★[T2227] 시작한 사다리 기억을 걷으면(바꾼 자리 1) 빨강', `바꾼 자리 ${n}`);
 }
@@ -322,6 +433,32 @@ function cookRows(src) {
   ok(b8.n === 1 && b8.red, '★미끼 ⑧ ★[T2240] 제 집 기억을 걷으면(바꾼 자리 1) 빨강', `바꾼 자리 ${b8.n}`);
   const b9 = bb('    if (fp) { fp.guide = [', "    if (fp && fp.stage === 'fire') { fp.guide = [", 'rawFire');
   ok(b9.n === 1 && b9.red, '★미끼 ⑨ ★[T2240] 불 사다리를 fire 단계만 받으면(바꾼 자리 1) 빨강', `바꾼 자리 ${b9.n}`);
+  const b10 = bb("; continue; }\n    if (k !== 'cook') continue;\n", '; }\n', 'noSmoke');
+  ok(b10.n === 1 && b10.red, '★미끼 ⑩ ★[T2251] 건조대 줄도 훈제 표에 넣으면(바꾼 자리 1) 빨강', `바꾼 자리 ${b10.n}`);
+  const b11 = bb('    const over = h > 0 ? Math.min(n, Math.floor((bagH - dayH) / h)) : n;\n', '    const over = n;\n', 'smoke');
+  ok(b11.n === 1 && b11.red, '★미끼 ⑪ ★[T2251] 하루치 안 몫까지 훈제로 권하면(바꾼 자리 1) 빨강', `바꾼 자리 ${b11.n}`);
+  const b12 = bb('    if (vo) return vo;\n', '', 'vvOpen');
+  ok(b12.n === 1 && b12.red, '★미끼 ⑫ ★[T2251] 마을 창 열기 칸을 걷으면(바꾼 자리 1) 빨강', `바꾼 자리 ${b12.n}`);
+  const b13 = bb('  if (gv == null || I.vvOpenFor === gv) return null;\n', '  if (gv == null) return null;\n', 'vvRest');
+  ok(b13.n === 1 && b13.red, '★미끼 ⑬ ★[T2251] 연 뒤에도 열기 칸을 내면(바꾼 자리 1) 빨강', `바꾼 자리 ${b13.n}`);
+  const b14 = bb('eat(k) && onbFresh(I, k));', 'eat(k));', 'wiltOnly');
+  ok(b14.n === 1 && b14.red, '★미끼 ⑭ ★[T2254] 시든 것도 먹기 칸에 넣으면(바꾼 자리 1) 빨강', `바꾼 자리 ${b14.n}`);
+  const b15 = bb('  if (g && (lowFood || !(dayH > 0))) {', '  if (g) {', 'cookEnough');
+  ok(b15.n === 1 && b15.red, '★미끼 ⑮ ★[T2254] 하루치가 차도 굽게 하면(바꾼 자리 1) 빨강', `바꾼 자리 ${b15.n}`);
+  const b16 = bb('  if (sick && hu < ONB_BODY_DRAIN) return {', '  if (false) return {', 'sickRest');
+  ok(b16.n === 1 && b16.red, '★미끼 ⑯ ★[T2254] 배탈 쉬기 칸을 걷으면(바꾼 자리 1) 빨강', `바꾼 자리 ${b16.n}`);
+  const b17 = bb('!raw[k] && onbFresh(I, k)) ? onbFreshN(I, k, +bag[k] || 0)', '!raw[k]) ? (+bag[k] || 0)', 'cookEnough');
+  ok(b17.n === 1 && b17.red, '★미끼 ⑰ ★[T2254] 시든 것도 하루치에 세면(바꾼 자리 1) 빨강', `바꾼 자리 ${b17.n}`);
+  const b18 = bb(' || (onbFreshF(I, q) - onbFreshF(I, p))', '', 'wiltMix');
+  ok(b18.n === 1 && b18.red, '★미끼 ⑱ ★[T2254] 신선도 차례를 걷으면(바꾼 자리 1) 빨강', `바꾼 자리 ${b18.n}`);
+  const b19 = bb('(!b || (+l.fresh || 0) > (+b.fresh || 0))', '(!b || +l.day < +b.day)', 'eatLot');
+  ok(b19.n === 1 && b19.red, '★미끼 ⑲ ★[T2264] 가장 싱싱한 묶음 대신 가장 오래된 성한 묶음을 고르면(바꾼 자리 1) 빨강', `바꾼 자리 ${b19.n}`);
+  const b20 = bb('  const sick = onbSickRest(I);', '  const sick = !!I.sick;', 'sickNote');
+  ok(b20.n === 1 && b20.red, '★미끼 ⑳ ★[T2264] 체력이 넉넉해도 배탈 쉬기로 바꾸면(바꾼 자리 1) 빨강', `바꾼 자리 ${b20.n}`);
+  const b21 = bb("  p.guide = p.guide.concat([' 배탈 기운이 있습니다.", "  p.guide = p.guide.concat([]); void (['", 'sickNote');
+  ok(b21.n === 1 && b21.red, '★미끼 ㉑ ★[T2264] 배탈 주의 한 줄을 걷으면(바꾼 자리 1) 빨강', `바꾼 자리 ${b21.n}`);
+  const b22 = bb('  if (!lowFood && I.myRack && I.dryKnown) {', '  if (false) {', 'dry');
+  ok(b22.n === 1 && b22.red, '★미끼 ㉒ ★[T2264] 말리기 걸음을 걷으면(바꾼 자리 1) 빨강', `바꾼 자리 ${b22.n}`);
 }
 console.log(`\n결과: ${pass} 통과 · ${fail} 실패`);
 process.exit(fail ? 1 : 0);

@@ -1,0 +1,19 @@
+  ✓ ⓪ T1631 전 클라 사본 — modelSpriteOn 줄에서 두 손잡이만 뺀 글(바꾼 자리 1)
+
+① ② ③ 그림판 · 크기 · 목록
+Error: ENOENT: no such file or directory, open '/dev/shm/main/설계/고증_짐승.md'
+    at Object.readFileSync (node:fs:440:20)
+    at rd (/dev/shm/main/scripts/test-t1631-beasts.js:21:22)
+    at artifactChecks (/dev/shm/main/scripts/test-t1631-beasts.js:47:14)
+    at /dev/shm/main/scripts/test-t1631-beasts.js:185:19
+    at Object.<anonymous> (/dev/shm/main/scripts/test-t1631-beasts.js:224:3)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+    at Function._load (node:internal/modules/cjs/loader:1309:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19) {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: '/dev/shm/main/설계/고증_짐승.md'
+}
