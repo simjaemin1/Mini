@@ -1071,7 +1071,7 @@ function onbBodyPlan(I, K) {
   const r = (types.length && I.nearRes) ? I.nearRes(types) : null;
   const food = (t) => { const k = foods.find((f) => (bare[f] || []).indexOf(t) >= 0); return k ? ko(k) : '먹을 것'; };
   if (r && !r.land && !r.cut) {
-    const noun = ko(r.type), f = food(r.type), t = { x: r.x, y: r.y }, a = at(noun, t);
+    const noun = onbResKo(I, r.type), f = food(r.type), t = { x: r.x, y: r.y }, a = at(noun, t);
     return { stage: 'eat', item: '먹을 것 얻기', body: 'hunger', noun, target: t, where: a.where,
       guide: [`배가 고픕니다. ${a.txt}${noun} 곁에서 `, K('E'), ` 키로 ${f}${jo(f, '을', '를')} 얻어 가방에서 드십시오.`] };
   }
@@ -1079,7 +1079,7 @@ function onbBodyPlan(I, K) {
   if (bf) return { stage: 'eat', item: '게시판 부탁 채우기', body: 'hunger', target: null, where: null,
     guide: (() => { const BK = onbBoardKeyTxt(), vv = BK[0].indexOf('마을 창') >= 0;   // ★[T2236 덧] [Shift G] 가 실제로 여는 창 이름(T2209 ⓑ 도우미) — 마을 창 켬 기본에서 "게시판" 이라 해 창 제목과 어긋났다
       return [`배가 고픕니다. ${vv ? '마을 부탁' : '마을 게시판의 부탁'}을 채우면 먹을 것을 받습니다(${ko(bf)}). ${BK[0]}`, K('Shift G'), BK[1]]; })() };
-  const noun = r ? ko(r.type) : '먹을 것';
+  const noun = r ? onbResKo(I, r.type) : '먹을 것';
   const away = (L) => { const d = (L && I.words && I.me) ? I.words(I.me.x - L.x, I.me.y - L.y) : ''; return d ? `${d}으로 ` : ''; };
   const look = r && r.land ? `보이는 ${noun}${jo(noun, '은', '는')} 마을 땅 안에 있습니다. 마을 땅 밖으로 ${away(r.land)}조금 걸어 보십시오.`
     : r && r.cut ? `보이는 ${noun}${jo(noun, '은', '는')} 물이나 바위 건너에 있어 곧게 걸어 닿지 않습니다. 조금 걸어 보십시오.`
@@ -1136,7 +1136,7 @@ function onbRestFood(I, K) {
   if (!r || r.land || r.cut) return null;
   const ko = (k) => (I.itemKo ? I.itemKo(k) : String(k));
   const jo = (w, a, b) => (typeof vvJosa === 'function' ? vvJosa(w, a, b) : a);
-  const noun = ko(r.type), fk = foods.find((f) => (bare[f] || []).indexOf(r.type) >= 0), f = fk ? ko(fk) : '먹을 것';
+  const noun = onbResKo(I, r.type), fk = foods.find((f) => (bare[f] || []).indexOf(r.type) >= 0), f = fk ? ko(fk) : '먹을 것';
   return { noun, target: { x: r.x, y: r.y }, line: ['가방에 먹을 것이 없습니다. ', `${noun} 곁에서 `, K('E'), ` 키로 ${f}${jo(f, '을', '를')} 얻어 두십시오.`] };
 }
 // 단계 고르기 — **순수 함수**(입력 한 벌 → 계획 한 벌 · DOM 0). 하네스(`test-t1064-next-step`)가 제품 글자 그대로 부른다.
@@ -1327,6 +1327,9 @@ function onbSelfFoodPlan(I, K) {
 // ★[T2227] 채집 칸 — 맨손 E 로 얻는 먹을 것(welcome `nextTool.bare` · 먹을 것 표의 허기 > 0)을 주는 본 자연물 가운데 가까운 것(남의 땅 밖 · 곧게 닿는 것 · `onbNearRes`)
 //   야생 군락(버섯밭 · 나물밭 · 벌통)이면 칸 이름 = 서버 동사 이름표(`resourceVerbs` — 「버섯 따기」 · 「나물 뜯기」 · 「꿀 따기」) · 그 밖(덤불)은 종전 "얻어 두십시오" 글.
 const ONB_GROVE = { mushroom_patch: 1, greens_patch: 1, beehive: 1 };
+// ★[T2261 덧] 군락 자리 이름 — 이름표 정본(`welcome.itemLabels`)에 군락 종 이름이 없어 글에 키(`mushroom_patch`)가 그대로 떴다 → 정본에 이름이 없을 때만 이 낱말(클라 글만 · 정본에 생기면 그쪽이 먼저).
+const ONB_RES_KO = { mushroom_patch: '버섯밭', greens_patch: '나물밭', beehive: '벌통', wild_vine: '머루 덩굴' };
+function onbResKo(I, t) { const n = I && I.itemKo ? I.itemKo(t) : String(t); return (n === t && ONB_RES_KO[t]) ? ONB_RES_KO[t] : n; }
 function onbSelfForage(I, K) {
   if (!I.nearRes) return null;
   const FX = I.foodFx || {}, bare = (I.toolCfg && I.toolCfg.bare) || {};
@@ -1336,7 +1339,7 @@ function onbSelfForage(I, K) {
   if (!r || r.land || r.cut) return null;
   const ko = (k) => (I.itemKo ? I.itemKo(k) : String(k));
   const jo = (w, a, b) => (typeof vvJosa === 'function' ? vvJosa(w, a, b) : a);
-  const noun = ko(r.type), fk = foods.find((f) => (bare[f] || []).indexOf(r.type) >= 0), f = fk ? ko(fk) : '먹을 것';
+  const noun = onbResKo(I, r.type), fk = foods.find((f) => (bare[f] || []).indexOf(r.type) >= 0), f = fk ? ko(fk) : '먹을 것';
   const vb = ONB_GROVE[r.type] ? ((I.resVerb && I.resVerb[r.type]) || null) : null;
   const head = '가방의 먹을 것이 하루치가 안 됩니다. ';
   if (vb) return { stage: 'self', item: vb, noun, target: { x: r.x, y: r.y }, selfFood: 'forage', guide: [head, `${noun} 곁에서 `, K('E'), ` 키로 ${vb}${jo(vb, '을', '를')} 하십시오. ${f}${jo(f, '을', '를')} 얻습니다.`] };
@@ -2002,7 +2005,7 @@ function onbLandWarn(c) {
   const ox = c.meta.worldOffsetX || 0, oy = c.meta.worldOffsetY || 0;
   let best = null, bd = ONB_GATHER_PX;
   for (const r of c.resources.values()) {
-    if (!r || !(r.hp > 0) || (r.wsOff && r.type !== 'beehive')) continue;   // ★[T2234] 안 보이는 철 밖 군락은 E 가 안 고른다(서버 `_t2208Pick` 와 같은 가름)
+    if (!r || !(r.hp > 0) || r.bsOff || (r.wsOff && r.type !== 'beehive')) continue;   // ★[T2261] 철 밖 덤불(`bsOff`)은 서버가 땅 문 앞에서 거절한다 · ★[T2234] 안 보이는 철 밖 군락은 E 가 안 고른다(서버 `_t2208Pick` 와 같은 가름)
     const d = Math.hypot(ox + r.x - me.x, oy + r.y - me.y);
     if (d < bd) { bd = d; best = r; }
   }
@@ -2020,7 +2023,7 @@ function onbNearRes(c, types) {
   const ox = c.meta.worldOffsetX || 0, oy = c.meta.worldOffsetY || 0;
   const cand = [];
   for (const r of c.resources.values()) {
-    if (!r || types.indexOf(r.type) < 0 || !(r.hp > 0) || r.wsOff) continue;   // ★[T2234] 철 밖 군락(`wsOff` · 서버 `T2222_WILD_SEASON` 켬에서만 실림 — 안 보이거나 꿀이 안 참)은 권하지 않는다
+    if (!r || types.indexOf(r.type) < 0 || !(r.hp > 0) || r.wsOff || r.bsOff) continue;   // ★[T2261] 철 밖 덤불(`bsOff` · 서버 `T2261_BERRY_SEASON` 켬에서만 실림 — E 가 거절)도 권하지 않는다   // ★[T2234] 철 밖 군락(`wsOff` · 서버 `T2222_WILD_SEASON` 켬에서만 실림 — 안 보이거나 꿀이 안 참)은 권하지 않는다
     const x = ox + r.x, y = oy + r.y;
     cand.push({ x, y, type: r.type, d: Math.hypot(x - me.x, y - me.y), rr: +r.r || 0 });
   }
