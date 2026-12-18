@@ -58,14 +58,15 @@ function rows(src, net) {
   r.near = !!nearJ && nearJ.near === true;
   const otherJ = job(C, { near: { bid: 'b99', mine: true }, queue: queue(FIRE.id) }, conn(true));
   r.other = !!otherJ && otherJ.near === false;
-  vm.runInContext('onbCollectNote("모닥불 앞으로 가야 받을 수 있습니다.")', C);
+  const call = (code) => { try { vm.runInContext(code, C); return true; } catch (e) { return false; } };   // 옛 코드(함수 없음)는 크래시 대신 그 줄 빨강
+  const hasNote = call('onbCollectNote("모닥불 앞으로 가야 받을 수 있습니다.")');
   const rej = job(C, { near: { bid: FIRE.id, mine: true }, queue: queue(FIRE.id) }, conn(true));
-  vm.runInContext('onbCollectNote("물을 마셨습니다(갈증 +30).")', C);
+  call('onbCollectNote("물을 마셨습니다(갈증 +30).")');
   const rej2 = job(C, { near: { bid: FIRE.id, mine: true }, queue: queue(FIRE.id) }, conn(true));
-  r.rej = !!rej && rej.near === false && !!rej2 && rej2.near === false;   // 딴 알림은 기억을 안 건드림
-  vm.runInContext('onbCollectFacility()', C);
+  r.rej = hasNote && !!rej && rej.near === false && !!rej2 && rej2.near === false;   // 딴 알림은 기억을 안 건드림
+  const hasFac = call('onbCollectFacility()');
   const fresh = job(C, { near: { bid: FIRE.id, mine: true }, queue: queue(FIRE.id) }, conn(true));
-  r.fresh = !!fresh && fresh.near === true;
+  r.fresh = hasFac && !!fresh && fresh.near === true;
   // ③ 칸
   const pn = plan(C, baseI({ label: '구운 고등어', done: true, near: true, at: { x: OX + FIRE.x, y: OY + FIRE.y } }));
   r.planNear = !!pn && pn.item === '구운 고등어 받기' && pn.target === null && txt(pn).indexOf('모닥불 창에서 받기를 누르') >= 0 && txt(pn).indexOf('[Shift K]') >= 0;
