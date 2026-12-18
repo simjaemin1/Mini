@@ -208,9 +208,14 @@ async function guest(gname, V, T, gi) {
           if (!n(S, 'crude_rod') && R.rods > 12) { R.blocked.push('낚싯대: ' + sd.slice(0, 80)); break; }
           await goTo(S, SP.sx, SP.sy, 14, 600000, R); continue;
         }
-        noWater++; R.lastNo = sd; if (noWater > 15) { R.blocked.push('던지기: ' + sd.slice(0, 80)); break; } await goTo(S, SP.sx, SP.sy, 10, 10000, R); continue;
+        noWater++; R.lastNo = sd; if (noWater > 40) { R.blocked.push('던지기: ' + sd.slice(0, 80)); break; }
+        if (noWater % 4 === 0) {   // 이 자리 물에 못 닿음 — 가까운 다른 물가 자리로(답을 아는 사람은 옆 물가로 옮김)
+          const alt = ['river', 'lake', 'sea'].flatMap((k) => (T[k] || []).map((q) => Object.assign({ kind: k }, q))).sort((a, b) => Math.hypot(a.sx - S.me.x, a.sy - S.me.y) - Math.hypot(b.sx - S.me.x, b.sy - S.me.y));
+          const nx = alt[(noWater / 4) % Math.max(1, alt.length)]; if (nx) { SP = nx; R.spotMoves = (R.spotMoves | 0) + 1; }
+        }
+        await goTo(S, SP.sx, SP.sy, 10, 30000, R); continue;
       }
-      if (!R.steps.find((s) => s.k === '첫 던짐')) step('첫 던짐');
+      noWater = 0; if (!R.steps.find((s) => s.k === '첫 던짐')) step('첫 던짐');
       const nb = S.bites.length; while (S.bites.length === nb && left() > 3000) await sleep(50);
       if (S.bites.length > nb) { await sleep(250); send(S, { type: 'fish_strike' }); }
       const tf = Date.now(); while (Date.now() - tf < 15000 && S.fish && S.fish.state !== 'idle') await sleep(100);
