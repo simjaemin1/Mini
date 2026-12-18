@@ -7,11 +7,12 @@
 // ★이 하네스가 지키는 계약(`server/zone.js` `_t2285SiteProbe` · `server/villages.js` `_t2285Fast` · `_t2154SitesOld`):
 //   ㉠ 칸마다 `has(cx, cy)` = 종전 `_actEntitiesAtCell(cx, cy, types).length > 0` — 나무 · 군락 두 종 · 사분나무에 꽂힌 자리(e.x)와 개체 자리(r.x)가 어긋난 개체 ·
 //      칸 경계 · 원 24 밖 귀퉁이 · 색인에만 있는 칸 · 둘 다 없는 칸 · 색인이 던지는 칸까지 · 자명 통과 금지(참 · 거짓 · 사분나무 답 · 색인 답이 다 나옴)
-//   ㉡ 판 짓기(`_ringTable`) 부름 줄(청크 · 차례 · 횟수)이 종전과 같다 — 사분나무에 그 칸 개체가 있으면 색인을 안 묻는 것까지
+//   ㉡ 판 짓기(`_ringTable` 캐시 빗나감) 줄(청크 · 차례 · 횟수)이 종전과 같다 — 사분나무에 그 칸 개체가 있으면 색인을 안 묻는 것까지 · 같은 훑기 안 다시 묻기는 기억한 판(청크마다 한 번)
 //   ㉢ 마을 훑기 — 새 길(`_t2285Fast`) ↔ 종전 길(`_t2154SitesOld`)의 현장 목록(차례까지) · 고리 칸 수가 같다(영토 · 고리 · 음수 칸 · 영토 빈 마을)
 //   ㉣ `T2285_SITES_FAST=0` 이면 종전 길 · `verify` 면 둘 다 돌려 견줌 · 부르는 자리는 `_t2154Sites` 한 곳
 //   ㉤ 미리 짓기(ⓑ · `T2285_RING_PRE`) — 훑기가 지은 판이 목록에 들고 · 다음 날 공용 몫으로 다 짓고 · 그 뒤 훑기는 판 짓기 0 · 답 같음 · `0` 이면 목록 0
-//   ㉥ 미끼 — 색인 판 고리를 찾은 뒤 끊으면(바꾼 자리 1) ㉡ 이 빨강
+//   ㉤b 고리 칸 셈 미리(ⓒ · 같은 손잡이) — 영토 크기 합이 바뀐 뒤 한 바퀴 · 셈을 이미 가진 마을만 · 몫 안에서
+//   ㉥ 미끼 — 사분나무 사각(꽂힌 자리) 거름을 빼면(바꾼 자리 1) ㉠ 이 빨강
 // 실제 판 견줌: 로컬 꼴 실제 시계 판 `T2285_SITES_FAST=verify` = 보고/T2285 §3.
 'use strict';
 const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
@@ -26,7 +27,7 @@ const OLD_ACT = grab(ZS, /\nfunction _actEntitiesAtCell\(cellX, cellY, types, ra
 const OLD_IDX = grab(ZS, /\nfunction _idxAtCell\(cellX, cellY, raw, day\) \{[\s\S]*?\n\}\n/);
 const PROBE = grab(ZS, /\nfunction _t2285SiteProbe\(kind, x0, y0, x1, y1\) \{[\s\S]*?\n\}\n/);
 const VFAST = grab(VS, /\nfunction _t2285Fast\(vil, j\) \{[\s\S]*?\n\}\n/), VOLD = grab(VS, /\nfunction _t2154SitesOld\(vil, j, f\) \{[\s\S]*?\n\}\n/);
-const BAIT_LINE = 'const a = _ringTable(q[i], q[i + 1], false, day).get(c);';
+const BAIT_LINE = 'if (!(e.x >= px - 24 && e.x < px + 24 && e.y >= py - 24 && e.y < py + 24)) continue;';
 ok(OLD_ACT && OLD_IDX && PROBE && VFAST && VOLD, '[전제] 다섯 함수 글자를 찾았다', [OLD_ACT, OLD_IDX, PROBE, VFAST, VOLD].map((s) => s.length).join(' · '));
 
 // ── 꾸민 세계 — 160 × 160 칸 · 청크 1,024 px(32칸) · 산 개체(사분나무) + 색인 개체(청크 판) ──
@@ -89,7 +90,9 @@ for (const kind of ['tree', 'grove']) {
   ok(same === cells.length, `① ${kind} 칸 ${cells.length} 같은 답`, `${same}/${cells.length} ${bad.join(' ; ')}`);
   ok(yes > 50 && yes < cells.length - 50 && qtYes > 20 && idxYes > 20, `① ${kind} 자명 통과 아님 — 있음 ${yes} · 사분나무 답 ${qtYes} · 색인 답 ${idxYes}`);
   console.log('\n② 판 짓기 부름 줄 같음 — ' + kind);
-  ok(Zo.log.length > 1000 && Zo.log.join('|') === Zn.log.join('|'), `② ${kind} 판 짓기 ${Zo.log.length} ↔ ${Zn.log.length} 줄 같음(차례까지)`);
+  ok(Zo.ctx.built.length > 10 && Zo.ctx.built.join('|') === Zn.ctx.built.join('|'), `② ${kind} 판 짓기(캐시 빗나감) ${Zo.ctx.built.length} ↔ ${Zn.ctx.built.length} 줄 같음(차례까지)`);
+  { const uniq = new Set(Zn.log.filter((x) => !/^3_4/.test(x))).size, fails = Zn.log.filter((x) => /^3_4/.test(x)).length;
+    ok(Zn.log.length === uniq + fails && Zo.log.length > Zn.log.length, `② ${kind} 새 길은 청크마다 한 번만 판을 묻는다(던지는 청크는 칸마다 다시) — 부름 ${Zo.log.length} → ${Zn.log.length}`); }
   ok(Zo.warns.length > 0 && Zo.warns.length === Zn.warns.length, `② ${kind} 색인이 던진 칸 — 경고 같은 수(종전 ${Zo.warns.length} · 새 ${Zn.warns.length})`);
 }
 // 꽂힌 자리 어긋남이 실제로 답을 가르는지(사각은 e · 원은 r) — 이 세계에 그런 개체가 있어야 ① 이 그 갈래를 본다
@@ -116,7 +119,7 @@ for (const vil of vils) for (const j of ['lumberjack', 'forager']) {
   const Zo = makeZone(W, PROBE), Zn = makeZone(W, PROBE);
   const O = vilRun('old', vil, j, Zo), F = vilRun('fast', vil, j, Zn); ltot++;
   const a = JSON.stringify(O.list), b = JSON.stringify(F.list);
-  if (a === b && O.n === F.n && Zo.log.join('|') === Zn.log.join('|')) lsame++; else lbad.push(`${vil.name} ${j} ${O.list.length}/${F.list.length} 고리 ${O.n}/${F.n}`);
+  if (a === b && O.n === F.n && Zo.ctx.built.join('|') === Zn.ctx.built.join('|')) lsame++; else lbad.push(`${vil.name} ${j} ${O.list.length}/${F.list.length} 고리 ${O.n}/${F.n}`);
   lfound += O.list.length; rfound += O.n;
 }
 ok(lsame === ltot, '③ 마을 6 × 갈래 2 — 목록(차례 · 자리) · 고리 칸 수 · 판 짓기 줄 같음', `${lsame}/${ltot} ${lbad.join(' ; ')}`);
@@ -134,7 +137,7 @@ for (const [env, want] of [['0', 'off'], ['verify', 'verify'], ['', 'on']]) {
 
 console.log('\n⑤ 미리 짓기(ⓑ) — 훑기가 지은 판을 다음 날 공용 몫으로 · 그 뒤 훑기는 판을 안 짓고 답은 같다');
 const PRE = grab(ZS, /\nfunction _t2285Prebuild\(\) \{[\s\S]*?\n\}\n/);
-ok(PRE.length > 0 && /if \(T2285_RING_PRE\) _t2285Prebuild\(\);/.test(ZS) && /const T2285_RING_PRE = process\.env\.T2285_RING_PRE !== '0';/.test(ZS), '⑤ 미리 짓기 함수 · 틱 부름(손잡이 안) · 손잡이 `0` 만 끔');
+ok(PRE.length > 0 && /if \(T2285_RING_PRE\) \{ _t2285Prebuild\(\);/.test(ZS) && /const T2285_RING_PRE = process\.env\.T2285_RING_PRE !== '0';/.test(ZS), '⑤ 미리 짓기 함수 · 틱 부름(손잡이 안) · 손잡이 `0` 만 끔');
 { let day = 7; const Z = makeZone(W, PROBE, { gameDayNow: () => day });
   const run = () => { const h = Z.probe('tree', -1, -1, N - 1, N - 1); return cells.map(([x, y]) => (h(x, y) ? 1 : 0)).join(''); };
   const a1 = run(), b1 = Z.ctx._ringStat.miss, keys = Z.ctx._t2285Pre.keys.size;
@@ -154,11 +157,20 @@ ok(PRE.length > 0 && /if \(T2285_RING_PRE\) _t2285Prebuild\(\);/.test(ZS) && /co
   const Zf = makeZone(W, PROBE, { T2285_RING_PRE: false }); const hf = Zf.probe('tree', -1, -1, N - 1, N - 1); for (const [x, y] of cells) hf(x, y);
   ok(Zf.ctx._t2285Pre.keys.size === 0 && Zf.ctx._t2285Pre.add > 10, '⑤ `T2285_RING_PRE=0` — 목록에 안 든다(미리 짓기 무동작)', `지은 판 ${Zf.ctx._t2285Pre.add} · 목록 0`); }
 
-console.log('\n⑥ 미끼 — 색인 판 고리를 찾은 뒤 끊으면');
-const BAIT = PROBE.replace(BAIT_LINE, 'if (hit) break; ' + BAIT_LINE);
-{ const Zo = makeZone(W, PROBE), Zb = makeZone(W, BAIT); const hb = Zb.probe('tree', -1, -1, N - 1, N - 1);
-  for (const [cx, cy] of cells) { try { Zo.act(cx, cy, Zo.ctx._T325_TYPES); } catch (e) {} hb(cx, cy); }
-  ok(PROBE.split(BAIT_LINE).length === 2 && BAIT !== PROBE && Zo.log.join('|') !== Zb.log.join('|'), '⑥ 미끼(바꾼 자리 1) — 판 짓기 줄이 갈린다 = ② 가 빨강이 될 수 있다', `${Zo.log.length} ↔ ${Zb.log.length}`); }
+console.log('\n⑤b 고리 칸 셈 미리(ⓒ) — 영토 크기가 바뀐 뒤 한 바퀴 · 셈을 가진 마을만');
+{ const WARM = grab(VS, /\nfunction t2285Warm\(ms\) \{[\s\S]*?\n\}\n/);
+  ok(WARM.length > 0 && /if \(T2285_RING_PRE\) \{ _t2285Prebuild\(\); if \(SimVillages\.t2285Warm && !TB\.out\(1000 \/ TICK_HZ \/ 2, 't2285w'\)\)/.test(ZS), '⑤b 함수 · 존 틱 부름(같은 손잡이 · 공용 몫)');
+  const calls = []; const mk = (n, c) => ({ name: 'v' + n, _terrSet: new Set(Array.from({ length: 10 + n }, (_, k) => k + ',0')), _t398C: c });
+  const state = { villages: [mk(0, { key: 'r10' }), mk(1, null), mk(2, { key: 'sq' }), mk(3, { key: 'r13' })] };
+  const f = new Function('state', '_t398Cells', `const _t2285W = { sig: -1, i: 0, pass: 0, n: 0, ms: 0, ticks: 0 };\n${WARM}\nreturn t2285Warm;`)(state, (v) => calls.push(v.name));
+  const a = f(50), b = f(50); state.villages[3]._terrSet.add('99,0'); const c = f(50); const d0 = calls.length; state.villages[0]._terrSet.add('98,0'); const z = f(0);
+  ok(a === 2 && calls.slice(0, 2).join() === 'v0,v3' && b === 0 && c === 2 && z === 0 && calls.length === d0, '⑤b 첫 바퀴 = 셈 있는 마을(빈 마을 · 네모 꼴 뺌) · 그대로면 0 · 영토가 자라면 다시 한 바퀴 · 몫 0 이면 0', `${a} · ${b} · ${c} · ${z} · ${calls.join(',')}`); }
+
+console.log('\n⑥ 미끼 — 사분나무 사각(꽂힌 자리 e.x · e.y) 거름을 빼면');
+const BAIT = PROBE.replace(BAIT_LINE, '');
+{ const Zo = makeZone(W, PROBE), Zb = makeZone(W, BAIT); const hb = Zb.probe('tree', -1, -1, N - 1, N - 1); let diff = 0;
+  for (const [cx, cy] of cells) { let a = null; try { a = Zo.act(cx, cy, Zo.ctx._T325_TYPES); } catch (e) {} if (!!(a && a.length) !== hb(cx, cy)) diff++; }
+  ok(PROBE.split(BAIT_LINE).length === 2 && BAIT !== PROBE && diff > 0, '⑥ 미끼(바꾼 자리 1) — 칸 답이 갈린다 = ① 이 빨강이 될 수 있다', `다른 칸 ${diff}`); }
 
 console.log(`\n결과: ${pass}/${fail}`);
 process.exit(fail ? 1 : 0);

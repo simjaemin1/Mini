@@ -17827,6 +17827,20 @@ function _t2285Fast(vil, j) {   // 같은 목록(차례까지) · 같은 고리 
   for (let i = 0; i < R.length; i += 2) { const cx = R[i], cy = R[i + 1]; let a = false; try { a = has(cx, cy); } catch (e) { a = false; } if (a) { list.push({ cx, cy, x: cx * SZ + SZ / 2, y: cy * SZ + SZ / 2 }); n++; } }
   return { list, n, has };
 }
+// ★[T2285 ⓒ 값 무변 · `T2285_RING_PRE` 안(존이 부른다 · 끔 = 존이 안 부른다)] 고리 칸 셈(`_t398Cells` · 열쇠 = 제 영토 크기 + 겹치는 이웃 영토 크기)을 틱 공용 몫으로 미리 —
+//   영토가 자라 열쇠가 바뀐 마을의 첫 훑기가 그 셈(5 ~ 30 ms)을 지고 있었다(T2285 r1 · r3). 이미 셈을 가진 마을만(새 캐시 0) · 영토 크기 합이 바뀐 뒤 한 바퀴.
+//   셈은 열쇠의 순수 함수라 언제 세든 같은 답(열쇠가 그 뒤 또 바뀌면 훑기가 종전처럼 다시 센다).
+const _t2285W = { sig: -1, i: 0, pass: 0, n: 0, ms: 0, ticks: 0 };
+function t2285Warm(ms) {
+  const V = state.villages; if (!V || !V.length) return 0;
+  let sig = 0; for (const v of V) sig += (v._terrSet ? v._terrSet.size : 0) * 1 + 1;
+  if (sig !== _t2285W.sig) { _t2285W.sig = sig; _t2285W.i = 0; _t2285W.pass++; }
+  if (_t2285W.i >= V.length) return 0;
+  const t0 = Date.now(); let k = 0;
+  while (_t2285W.i < V.length && Date.now() - t0 < ms) { const v = V[_t2285W.i++]; if (v && v._t398C && v._t398C.key !== 'sq') { _t398Cells(v); k++; } }
+  _t2285W.n += k; _t2285W.ms += Date.now() - t0; _t2285W.ticks++;
+  return k;
+}
 function _t2154Sites(vil, j, day) {
   let C = _t2154M.get(vil); if (!C) { C = {}; _t2154M.set(vil, C); }
   const c = C[j]; if (c && c.day === day) return c.list;
@@ -27948,6 +27962,7 @@ module.exports = { parseNpcCap, NPC_CAP_PER_VILLAGE, t2204Stat, __t2204: { who: 
   T1492_ROAD_SLICE, t1492Stat: () => { const r = RoadRule ? RoadRule._st : {}; return Object.assign({ on: T1492_ROAD_SLICE }, _t1492S, { cmHit: r.cmHit | 0, cmMiss: r.cmMiss | 0, fmHit: r.fmHit | 0, fmMiss: r.fmMiss | 0, rebegin: r.rebegin | 0, rebeginKept: r.rebeginKept | 0, rebeginAll: r.rebeginAll | 0, yo: r.yo | 0 }); },   // ★[T1492] 판정 끊어 돌기
   t1440Touch, t1440Judge, t1440Step, t1440Apply, t1899ApplyStep, t1899Stat: () => Object.assign({ q: _t1899.q.length, pend: _t1899.pend.size, unx: _t1899.unx.length }, _t1899.st), t1440Flush: () => { _t2139Finish(); return _t1440Flush(); }, t2139FlushTick: () => _t2139Tick(), t2139Stat: () => Object.assign({ pending: _t2139R.job ? _t2139R.job.keys.length - _t2139R.job.i : 0 }, _t2139R.st), t2139Finish: () => _t2139Finish(), t1440Stat, t1440WhoOf, t1440Grudge, t1440Budget: () => TICK_SLICE_MS, t1440Day: () => ((state.world && state.world.day) | 0), t1440VilJob, t1440FirstAt,   // ★[T1440] 존 문(짓기 · 사유지 · 미리보기 · 구조물 표 알림) · 하네스
   t1952Stat,
+  t2285Warm, __t2285W: () => Object.assign({}, _t2285W),   // ★[T2285 ⓒ] 존 틱이 공용 몫으로 부른다
   __t2285: () => ({ mode: T2285_SITES_FAST === 2 ? 'verify' : (T2285_SITES_FAST ? 'on' : 'off'), fast: _t2285St.fast, old: _t2285St.old, cmp: _t2285St.cmp, diff: _t2285St.diff, ex: _t2285St.ex.slice(), fc: _t2285St.fc, fbad: _t2285St.fbad, fex: _t2285St.fex.slice(), pre: state.deps && state.deps.t2285Pre ? state.deps.t2285Pre() : null }),   // ★[T2285] 읽기용(견줌 셈)
   __t2275: () => ({ mode: T2275_LINK_FAST || 'on', verify: _t2275V.on ? { n: _t2275V.n, diff: _t2275V.diff, ex: _t2275V.ex.slice() } : null }),   // ★[T2275] 읽기용(견줌 셈)
   __t1440: { boot: (ZONE) => { if (T1440_ROAD_RULE) { if (!state.routeCache) state.routeCache = new Map(); _t1440Boot(ZONE); } },   // ★[T1940] 길 표가 없는 꾸민 세계(T1520 ②e 아이)도 — 없으면 빈 표를 세우고 부팅(묶지 않으면 막힌 이음 고치기 `clearLine` 이 `cellsOf` 없이 던져 곧은 줄로 샌다)   // ★[T1914] 하네스 — 꾸민 세계(`__p3Bind` 로 상태를 직접 단 판)가 길 표 부팅을 거치게(끔 = 아무것도 안 함)

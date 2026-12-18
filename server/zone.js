@@ -796,7 +796,10 @@ function _t2285SiteProbe(kind, x0, y0, x1, y1) {
     };
     walk(qtResources);
   }
-  const cs = chunkManager.chunkSize, P = _t2285Pre, V = T2285_VERIFY ? new Map() : null;
+  //   ★같은 훑기 안 판 기억(`memo` — 청크 번호 → { 날, 판 }): 그 청크를 처음 묻는 칸에서만 종전처럼 `_ringTable` 을 부르고(판 짓기 차례 · 횟수 같음),
+  //     뒤 칸은 그 판을 그대로 쓴다 — 훑기는 한 틱 안 동기라 그 사이 `_ringCache` 를 고치는 문(`_ringBump` · `_t566CellChanged` — 장부 · 술어가 바뀔 때)이 안 돈다(답 같음 ·
+  //     다른 것은 `_ringStat.hit` 셈뿐). 날이 다르면(그럴 일 없음) 다시 부른다. 칸마다 청크 열쇠 글자 · 큰 Map 찾기가 빠진다.
+  const cs = chunkManager.chunkSize, P = _t2285Pre, V = T2285_VERIFY ? new Map() : null, memo = new Map();
   function has(cellX, cellY) {
     cellX |= 0; cellY |= 0;
     const c = _cellNum(cellX, cellY);
@@ -805,10 +808,15 @@ function _t2285SiteProbe(kind, x0, y0, x1, y1) {
     try {
       const day = gameDayNow(), q = cellChunksOf(cellX, cellY, cs);
       for (let i = 0; i < q.length; i += 2) {
-        const m0 = _ringStat.miss;
-        const a = _ringTable(q[i], q[i + 1], false, day).get(c);
-        if (_ringStat.miss !== m0) { P.add++; if (T2285_RING_PRE) P.keys.add(q[i] * 65536 + q[i + 1]); }   // ★[T2285 ⓑ] 이 훑기가 지은 판 — 다음 날 미리 짓기 목록(값 무관)
-        if (V) V.set(q[i] * 65536 + q[i + 1], day);
+        const k = q[i] * 65536 + q[i + 1];
+        let M = memo.get(k);
+        if (M === undefined || M.day !== day) {
+          const m0 = _ringStat.miss;
+          M = { day, t: _ringTable(q[i], q[i + 1], false, day) }; memo.set(k, M);
+          if (_ringStat.miss !== m0) { P.add++; if (T2285_RING_PRE) P.keys.add(k); }   // ★[T2285 ⓑ] 이 훑기가 지은 판 — 다음 날 미리 짓기 목록(값 무관)
+          if (V) V.set(k, day);
+        }
+        const a = M.t.get(c);
         if (a && !hit) for (let j = 0; j < a.length; j++) if (types[a[j].type]) { hit = true; break; }
       }
     } catch (e) { hit = false; _idxWarnOnce('자원 셀 질의', e, '이 판은 서 있는 개체만 본다'); }
@@ -22861,7 +22869,7 @@ setInterval(() => {
   // §16 답압 길 — 게임일 경계 dirty 플러시·coarse 재구축·클라 변경분(평시 O(1) 비교)
   Roads.onGameTick(now);
   if (_t566RelPend.length) _t566FlushRel();   // ★[T566] 날을 모른 채 풀린 길(부팅 · 꺼진 사이) — 시계가 선 첫 틱에 둘레를 푼다(평시 길이 0 비교 1회)
-  if (T2285_RING_PRE) _t2285Prebuild();   // ★[T2285 ⓑ] 곁일 현장 훑기 청크 판 미리 짓기(공용 몫 · 끔 = 이 줄 무동작)
+  if (T2285_RING_PRE) { _t2285Prebuild(); if (SimVillages.t2285Warm && !TB.out(1000 / TICK_HZ / 2, 't2285w')) { try { SimVillages.t2285Warm(TB.left(1000 / TICK_HZ / 2)); } catch (e) {} } }   // ★[T2285 ⓒ] 고리 칸 셈 미리(영토가 바뀐 뒤 한 바퀴)   // ★[T2285 ⓑ] 곁일 현장 훑기 청크 판 미리 짓기(공용 몫 · 끔 = 이 줄 무동작)
   if (T696) _t696Prebuild();   // ★[T696 ⓑ] 원시 판 미리 짓기(공용 몫 · 다 지으면 길 하루에 한 바퀴 거른다)
   if (T1500_HEAP_TRIM) _t1500Sweep();   // ★[T1500] 날이 바뀐 첫 틱 — 다시 읽을 일이 없는 판을 버린다(평시 날 비교 1회 · 끔 = 이 줄 무동작)
   if (T1447_PERSON_GRUDGE && _t1535M.size) _t1535Sweep();   // ★[T1535] 흔적 표지 — 그 마을 깬 몸이 보면 마을 소식(표지 0 이면 크기 비교 1회 · 끔 = 이 줄 무동작)
