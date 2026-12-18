@@ -10,6 +10,7 @@
 //   ② 켬이 실제로 건넜다(한 바퀴 건넌 슬롯 > 0 · 캐러밴 건넌 슬롯 > 0 · 빠른 틱 > 0) · 견줌 판 어긋난 틱 0
 //   ③ 술어 칸 쓰기 전수 — server/*.js 에서 술어 칸(floor · onStairId · falling · z · hunger · thirst · handingOff · canadiaVillage · simVillageId · simCaravan)을
 //      쓰는 줄은 표지(`T29.d(`)를 달았거나 아래 까닭 표(문 안 걸음 · 몸 아닌 것)에 든다.
+//   ④ 존 적재 차례 — 표지 모듈 `T29` 는 zone · villages 머리에서 받는다(마을 init 이 모듈 적재 중 쓰기 자리를 부른다 · 늦으면 TDZ — 첫 판이 그랬다)
 //   ★미끼 둘 [T1356 규약]: ⓐ 표지를 받아도 비트를 안 지우는 zone 사본 → ① 빨강 · ⓑ 표지 하나를 뗀 villages 사본 → ③ 빨강.
 //   날짜 · 벽시계를 안 쓴다(씨앗 고정 난수 대본).
 const path = require('path'), fs = require('fs'), vm = require('vm');
@@ -29,7 +30,7 @@ function cut(src, a, b, incl) {
 }
 function pieces(Z) {
   const P = {
-    mod: cut(Z, "const T29 = require('./t2290-mark');", 'let _wwCut = false;'),
+    mod: cut(Z, 'const _t29 = {', 'let _wwCut = false;'),
     pre: cut(Z, '  if (T29.CARAVAN && T1554_Z && T774_ACTIVE_COL) _t29Pre();', 'else for (const p of players.values()) _wwPreOne(p);\n  }', true),
     one: cut(Z, '    const _sweepOne = (p) => {', '\n    };\n', true),
     sw: cut(Z, '    if (T29.SWEEP && T1554_Z && T774_ACTIVE_COL && T1467_STILL', 'else for (const p of players.values()) _sweepOne(p);\n    }', true),
@@ -74,6 +75,7 @@ function arm(Z, MK, env, seed) {
     const HUNGER_MAX = 100, THIRST_MAX = 100, ZONE_ID = 'm'; let _stairNone = true; const _t67st = { sweep: 0 };
     function _needAct(p) { return p.isNpc && !p.canadiaVillage; } function _t774Act() { return true; } function isPositionActive() { return true; }
     ${P.head} LOG.push('w' + _si + ':' + p.pid); }
+    const T29 = require('./t2290-mark');
     ${P.mod}
     function _pre() { _t774I = 0; let cut = true, _wwCut = false;
 ${P.pre}
@@ -164,6 +166,12 @@ const C = census(SRV);
 const nMark = SRV.reduce((n, [, s]) => n + (s.match(/if \(T29\.ON\) T29\.d\(/g) || []).length, 0);
 ok(C.bad.length === 0 && nMark >= 40, '③ 표지 없는 술어 칸 쓰기 0(까닭 표 밖)', C.bad.length ? C.bad.join(' ') : `표지 ${nMark} · 까닭 표 ${Object.values(C.why).reduce((a, b) => a + b, 0)}줄`);
 
+console.log('④ 존 적재 차례 — 표지 모듈은 첫 쓰기 자리보다 먼저 받는다(마을 init 이 모듈 적재 중에 쓰기 자리를 부른다 · 늦으면 TDZ 로 마을 시뮬이 안 선다)');
+{ const iq = ZONE.search(/^const T29 = require\('\.\/t2290-mark'\);/m), iu = ZONE.indexOf('T29.ON'), ii = ZONE.indexOf('SimVillages.init(');
+  ok(iq >= 0 && iq < iu && iq < ii, '④ `const T29 = require` 줄이 첫 `T29.ON` · `SimVillages.init(` 앞', `받음 ${iq} · 첫 쓰기 ${iu} · init ${ii}`); }
+const VIL = rd('server/villages.js');
+{ const iq = VIL.search(/^const T29 = require\('\.\/t2290-mark'\);/m), iu = VIL.indexOf('T29.ON');
+  ok(iq >= 0 && iq < iu, '④ villages.js 도 머리에서 받는다', `받음 ${iq} · 첫 쓰기 ${iu}`); }
 console.log('미끼');
 { const b = bait(ZONE, 'for (let k = 0; k < D.length; k++) { const i = S.IX.get(D[k]); if (i !== undefined) sk[i] = 0; }', 'for (let k = 0; k < D.length; k++) { const i = S.IX.get(D[k]); }');
   const B = b.src ? [arm(b.src, MARK, {}, 7), arm(b.src, MARK, { T2290_SWEEP: '1', T2290_CARAVAN: '1' }, 7)] : null;

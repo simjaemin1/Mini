@@ -39,6 +39,7 @@ const { ZONES, WORLD, isNight, worldPhase, darknessLevel, findZoneAt, worldDista
 const db = require('./zone-local-db'); // 로컬 zone DB — players 없음
 require('./t2097-resume').boot(db, process.env.ZONE_ID || 'hanbando', WORLD);   // ★[T2097] 끔 기본 — 켬('1')이면 꺼져 있던 만큼 세계 시계 기점을 민다(다른 무엇이 epoch 를 읽기 전 · 끔 = 무동작)
 const SimVillages = require('./villages'); // §4-4 NPC 마을 시뮬 — top-level은 상수뿐(실작업은 아래 init 호출, ENABLE_VILLAGES=0이면 완전 no-op)
+const T29 = require('./t2290-mark');   // ★[T2290] 술어 칸 쓰기 표지(끔 기본 = 무동작 · 머리글은 그 파일 · 문은 `_t29Pre` 위)
 // ★[T1565] 플레이어 불의 땔감(손잡이 · 상태는 위에서 아래 본문까지 쓰이므로 맨 위에 둔다 — 본문 주석은 `isNearCampfire` 앞)
 const T1565_FIRE_FUEL = process.env.T1565_FIRE_FUEL === '1';
 const T2055_ROOF_NEAR = process.env.T2055_ROOF_NEAR !== '0';   // ★[T2055] 켬(T1565) 안에서만 — 타는 지붕 아래 불 = 불 곁(되돌림 `=0` · T1565 끔이면 안 읽힘)
@@ -22289,7 +22290,7 @@ if ((_wwOn || _wwVerify) && !ZONE.isOcean) {
 //   ★한 몸 무효: 술어 칸을 문 밖에서 쓰는 자리가 `T29.d(p)` 를 부른다(`server/t2290-mark.js` 머리 · 전수 표 보고 T2290 §1) → 그 슬롯 비트를 지워 이번 틱에 술어를 다시 읽는다.
 //   ★문 안에서 players 가 바뀌면(한 바퀴 걸음이 몸을 넣거나 뺌) 남은 몸은 종전처럼 살아 있는 players 차례로 돈다(`mid` 셈).
 //   안 서는 판: 깬 몸 줄 ③ 끔(`T1554_Z`) · T774 끔 · (①) T1467 끔 · 몸 허기 켬 · 계단 있는 존.
-const T29 = require('./t2290-mark');
+//   ★`T29`(표지 모듈)은 파일 머리에서 받는다 — 마을 init(모듈 적재 중 `spawnNpc`)이 쓰기 자리를 먼저 부른다(여기서 받으면 TDZ).
 const _t29 = { wv: -1, R: [], IX: new Map(), sk: new Uint8Array(1024), cv: new Uint8Array(1024), ok1: false, ok2: false, ov1: 0, ov2: 0,
   st: { sync: 0, full1: 0, fast1: 0, skip1: 0, mid1: 0, full2: 0, fast2: 0, skip2: 0, mid2: 0, vt1: 0, vbad1: 0, vt2: 0, vbad2: 0, vex: [] } };
 function _t29Sync(w) {   // players 차례 그대로 슬롯 표(몸 칸은 안 읽는다)
