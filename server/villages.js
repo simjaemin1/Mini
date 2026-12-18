@@ -16602,7 +16602,7 @@ function __p3Bind(mock) {
     noteBodyExit, tickBodyExits, bodyExitStats, _starvedToday,   // ★[T590] 줄어드는 몸 — 하네스(`test-body-exit`)가 운영과 같은 문을 부른다
     t1197BodyStep, _t1197Person, _t1197BodyMeal, _t1197DieBody, _t1197Stat, _t1197On, econDayToMs, _t1198Sync, _t1198Jobs, _t1198Stat, _t1198On, syncVillageJobs,   // ★[T1197] 몸 게이지 끼니 문(하네스 `test-t1197-meal-body` 가 운영과 같은 문을 부른다)
     _t765Depart, _t765Join,   // ★[T765] 후보 걷기 몸 문 둘(하네스 `test-cand-walk` 가 운영과 같은 문을 부른다)
-    _farmDay, _t1212Off, _t1212Stat, _t1212Rest, T1212_LIFE_CAL, T1212_FARM_REST, _lifeHeadlessDay, _t1221Cost, _t1221ClearS, _t1221DayS, _t1221Fert, _t1221Stat, _t1221On, _t1284Stat, T1224_ECON_FARM, _t1224Stat, _t1243On, _t1243Live, _t1243Stat, _t1243Seed, _t1243HarvH, _T1243_HT, _t1243Pick, _t1243Sown, _t1243Reaped, _t1245SeedTarget, _t1243PStat, _t1243Memo, _t1243SeedCells, _t1243ClearedM2, _t1243CStat, _t1276Stand, T1229_FIELD_GROW, _t1229Stat, _t1229Need, _t1229Short,   // ★[T1212] 밭 날 = econ 날 · 몸이 못 한 몫 — 하네스(`test-t1212-farm-clock`)가 운영과 같은 문을 부른다
+    _farmDay, _t1212Off, _t1212Stat, _t1212Rest, T1212_LIFE_CAL, T1212_FARM_REST, _lifeHeadlessDay, _t1221Cost, _t1221ClearS, _t1221DayS, _t1221Fert, _t1221Stat, _t1221On, _t1284Stat, T1224_ECON_FARM, _t1224Stat, _t1243On, _t1243Live, _t1243Stat, _t1243Seed, _t1243HarvH, _T1243_HT, _t1243Pick, _t1243Sown, _t1243Reaped, _t1245SeedTarget, _t2273Draw, _t2273Stat, T2273_SEED_FROM_STORE, _t1243PStat, _t1243Memo, _t1243SeedCells, _t1243ClearedM2, _t1243CStat, _t1276Stand, T1229_FIELD_GROW, _t1229Stat, _t1229Need, _t1229Short,   // ★[T1212] 밭 날 = econ 날 · 몸이 못 한 몫 — 하네스(`test-t1212-farm-clock`)가 운영과 같은 문을 부른다
     _oreMineDaily, T1095_MINE_DEMAND, _t1095Stat,   // ★[T1095] 채굴 일괄 수요 문 — 하네스(`test-t1095-mine-demand`)가 운영과 같은 문을 부른다(내보내기만)
     _t1039Depart, _t1039Join, _t1039Leave,   // ★[T1039] 도적 전환 몸 문 셋(하네스 `test-bandit-body` 가 운영과 같은 문을 부른다)
     _t1078Walkers, _t1078Die, _t1078Out, _t1078Life,   // ★[T1078] 단원 = 몸 문 넷(하네스 `test-bandit-all` 이 운영과 같은 문을 부른다)
@@ -19386,7 +19386,7 @@ function _t1243Pick(vil, k, day) {
   const C = _Crops(), Cal = require('./calendar');
   const P = vil._t1243Prev && vil._t1243Prev.get(k);
   const st = (vil.econ && vil.econ.storage) || {};
-  const ok = L.filter(([id]) => { if (!((st[C.seedOf(id)] || 0) >= C.seedUnitsPerCell(id))) return false;   // ★[T1243 추신 4 · 14] 씨가 없는 작물은 후보에서 빠진다(플레이어와 같은 규칙 — 칸 하나 씨 하나)
+  const ok = L.filter(([id]) => { if (!((st[C.seedOf(id)] || 0) >= C.seedUnitsPerCell(id)) && !(T2273_SEED_FROM_STORE && _t2273Draw(vil, id, day, false))) return false;   // ★[T1243 추신 4 · 14] · ★[T2273] 켬 = 씨 장부가 모자라면 곳간의 같은 곡식을 씨로 꺼낼 수 있는지도 본다 씨가 없는 작물은 후보에서 빠진다(플레이어와 같은 규칙 — 칸 하나 씨 하나)
     if (!P || P.hd == null) return true;
     //   ★[T1284 ①] 켬 = 1년 1작을 **농사 해**(봄 해 3월 ~ 2월 · 달력 정본 `springYearOf`)로 센다 — 앞 수확과 다른 농사 해면 심는다.
     //     종전 "다음 익는 날 − 앞 수확 ≥ 365날" 은 익는 날이 해마다 며칠 앞서는 작물(돌려짓기 · 늦게 연 씨)을 그해 통째로 막아 칸이 한 해를 쉰다
@@ -19402,9 +19402,37 @@ function _t1243Pick(vil, k, day) {
 function _t1243Sown(vil, k, c, day) {   // 심은 칸을 그날 셈에 더한다(같은 날 다음 칸이 나눠 심기를 본다)
   const M = _t1243Memo(vil, day), fld = vil._drySet.has(k) ? '밭' : '논';
   M.cnt[fld].set(c, (M.cnt[fld].get(c) || 0) + 1);
+  if (T2273_SEED_FROM_STORE) _t2273Draw(vil, c, day, true);   // ★[T2273] 켬 = 씨 장부가 모자라면 곳간의 같은 곡식 낟알을 씨로(아래 한 칸 몫만 · 한도 = 거둘 날까지 먹을 몫 남김)
   { const st = vil.econ && vil.econ.storage, sd = _Crops().seedOf(c); if (st) { const cost = _Crops().seedUnitsPerCell(c); st[sd] = Math.max(0, (st[sd] || 0) - cost); _t1243PStat.seedUse = (_t1243PStat.seedUse || 0) + cost; } }   // ★[T1243 추신 14] 심으면 곳간 씨 하나(플레이어 `doPlant` 와 같은 수 · ⚠몸이 씨를 가지러 곳간에 가는 걸음은 없다 — 회부)
   _t1243PStat.pick++; _t1243PStat.sown[c] = (_t1243PStat.sown[c] || 0) + 1;
 }
+// ★★[T2273 2026-12-18 · S16 · PM 결정 "곡식의 씨는 곡식이다"] 손잡이 `T2273_SEED_FROM_STORE`(끔 기본 · `'1'` 만 · 밭 세계 `T1243_FARM_ON` 길 안에서만 닿음).
+//   종전: 심을 철에 씨 장부(`seed_<작물>`)가 한 칸 몫보다 적으면 그 작물은 고르기 후보에서 빠진다 — 곳간에 같은 작물 낟알이 200날치 있어도 밭이 빈다(T2248 · T2259).
+//   켬: 씨 장부가 모자란 몫만큼 곳간의 같은 작물(`storage[작물]` — 거둔 품목 그대로 · T368 갈래)을 씨로 옮긴다.
+//     양 = 지금 파종량 그대로(모자란 씨 단위 × `SEED_KG` ÷ 작물 낱개 kg — 거둘 때 씨를 떼는 `reserveSeed` 와 같은 kg 환산 · 새 수 0).
+//     한도 = 그 작물을 거둘 날(`readyDay` — 오늘 심으면 익는 날)까지 마을이 먹을 몫(사람 × `DAILY_FOOD_CONSUMPTION` × 남은 날)을 남기고 남는 것만 — 먹을 것이 그만큼 안 되면 안 꺼낸다(씨 때문에 굶는 길 0).
+//   곳간에서 나간 낱개 = 씨로 든 kg ÷ 낱개 kg(장부 맞음). 끔 = 한 글자도 안 닿음.
+const T2273_SEED_FROM_STORE = process.env.T2273_SEED_FROM_STORE === '1';
+const _t2273Stat = { draws: 0, units: 0, kg: 0, seed: 0, noGrain: 0, keep: 0 };
+function _t2273Draw(vil, c, day, take) {   // take = false: 꺼낼 수 있나만 · true: 꺼냄 — 둘 다 씨가 넉넉하면 true
+  const ev = vil && vil.econ, st = ev && ev.storage; if (!st) return false;
+  const C = _Crops(), E = _lifeEcon(); if (!C || !E) return false;
+  const sd = C.seedOf(c), need = C.seedUnitsPerCell(c) - Math.max(0, st[sd] || 0);
+  if (!(need > 0)) return true;
+  const kg = C.kgOf(c); if (!(kg > 0) || !(C.SEED_KG > 0) || C.isPerennial(c)) return false;
+  const units = need * C.SEED_KG / kg;
+  if (!((st[c] || 0) >= units)) { if (take) _t2273Stat.noGrain++; return false; }
+  const r = C.readyDay(c, day); if (r == null) return false;
+  const keep = (ev.npcs || []).length * E.DAILY_FOOD_CONSUMPTION * Math.max(0, r - day);
+  const fe = units * (typeof E.t368FoodPer === 'function' ? E.t368FoodPer(ev, c) : 0);
+  if (E.totalFoodEquivalent(ev) - fe < keep) { if (take) _t2273Stat.keep++; return false; }
+  if (!take) return true;
+  st[c] -= units; st[sd] = (st[sd] || 0) + need;
+  _t2273Stat.draws++; _t2273Stat.units += units; _t2273Stat.kg += need * C.SEED_KG; _t2273Stat.seed += need;
+  vil._t2273Kg = (vil._t2273Kg || 0) + need * C.SEED_KG;   // 계측 전용 누계(마을 칸 · 저장 밖 — 관찰기가 날마다 뺀다)
+  return true;
+}
+function _t1243SeedOk(vil, c, day) { const st = (vil.econ && vil.econ.storage) || {}, C = _Crops(); return (st[C.seedOf(c)] || 0) >= C.seedUnitsPerCell(c) || (T2273_SEED_FROM_STORE && _t2273Draw(vil, c, day, false)); }   // 관찰기(T1690 빈 칸 문) 전용 — 고르기와 같은 씨 문
 // T1245: 씨 목표도 기존 작물 고르기의 배정 상한을 따른다. 호환 밭 전체를 작물마다 따로 비축하지 않는다.
 // ★★[T2259 2026-12-14 · S16 · PM 결정 "농부는 다음에 심을 밭 전부의 씨를 남긴다"] 손잡이 `T2259_SEED_ALL`(끔 기본 · `'1'` 만 · 밭 세계 `T1243_FARM_ON` 길 안에서만 닿음).
 //   종전 목표 = 그 작물을 **지난번 심은 달** 하나의 후보 수로 나눈 몫. 그 작물이 더 넓게 고르는 달(후보가 적은 달 — 4월 밭 후보 5 ↔ 6월 7)의 몫은 안 남겨,
