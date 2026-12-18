@@ -24,7 +24,8 @@ const FX = require(path.join(ROOT, 'scripts', 'fixture-clock'));
 const C = require(path.join(ROOT, 'server', 'zone-config'));
 const argv = process.argv; const arg = (k, d) => { const i = argv.indexOf(k); return i > 0 ? argv[i + 1] : d; };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const CPORT = +arg('--cport', '3010'), ZPORT = +arg('--zport', '3020'), DAY = C.WORLD.dayLengthMs, D = +arg('--day', '100');   // [T2173 덧] 뜬 세계의 날
+const CPORT = +arg('--cport', '3010'), ZPORT = +arg('--zport', '3020'),   // ⚠[T2289] 포트를 바꿔도 손님은 존 3020 에 붙는다(존 주소가 설정에 박힘) — 판 둘 나란히는 안 됨(농촌1 입장 실패 두 번 · 임업1 은 어촌2 판 세계에 들어감)
+  _unused = 0, DAY = C.WORLD.dayLengthMs, D = +arg('--day', '100');   // [T2173 덧] 뜬 세계의 날
 const HZ = C.ZONES.hanbando, XC = HZ.worldOffsetX + HZ.zoneWidth / 2;
 const BASE = arg('--base', '/home/user/t2207w/ck/w.db');   // [T2173 덧] 부탁 있는 뜬 세계는 --base 로
 const procs = [];
