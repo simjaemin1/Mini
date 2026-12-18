@@ -1,4 +1,4 @@
-# === .github/workflows/probe-t2286.yml — [T2286 탐침 · 되돌림 예정] t2001 · t2063 · meal-journal 을 CI 러너에서 혼자 ↔ 조각 꼴로 세 번씩 ===
+# === .github/workflows/probe-t2286.yml — [T2286 탐침 · 되돌림 예정] 고친 t2001 · meal-journal 을 CI 러너에서 세 번씩(둘째 밂) ===
 # 이 파일은 탐침 커밋에만 있고 다음 커밋에서 지운다(제품 0 · 본 CI 무접촉).
 name: probe-t2286
 on:
@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mode: [t2001, shard, t2063, meal]
+        mode: [t2001, meal]
         r: [1, 2, 3]
     env:
       TIDE_FREEZE_MS: '372603'

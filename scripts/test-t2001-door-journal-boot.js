@@ -126,7 +126,14 @@ function go(st, H) {
   w(out);
 }
 `);
-const DAY = 6 * 3600000;   // 하루 6시간 — 사슬(죽음 → 다시 뜸)이 날 경계를 건너면 원자 모드 부팅이 `WAR_SNAP_INVALID`(T1806 회부 1 · 끔도 같음)로 멈춘다(하루 10분이면 여덟 판에 두 번)
+const DAY0 = 6 * 3600000;   // 하루 6시간 — 사슬(죽음 → 다시 뜸)이 날 경계를 건너면 원자 모드 부팅이 `WAR_SNAP_INVALID`(T1806 회부 1 · 끔도 같음)로 멈춘다(하루 10분이면 여덟 판에 두 번)
+//   ★[T2286] 하루 6시간만으로는 날 경계를 못 피한다 — 세계 시계 원점(`worldEpoch`)이 0 이라 경계가 벽시계 고정 시각(UTC 0 · 6 · 12 · 18시)에 서고,
+//     동쪽 마을의 현지 자정 창(T731 · 하루의 17 ~ 28 % 먼저)이 UTC 04:18 ~ 05:00 · 10:18 ~ 11:00 · 16:18 ~ 17:00 · 22:18 ~ 23:00 에 열린다(6시간 하루면 창이 한 시간 남짓).
+//     그 사이에 뜬 판은 훅이 창이 닫히기(`_t731` 빔)를 기다리다 판 상한에 닿았다(CI 빨강 시각이 다 이 띠 — 보고/T2286).
+//     ⇒ 하루 길이를 6시간 곁에서 잡아 "지금"이 세계 하루의 T2001_PHASE(기본 0.35) 자리에 오게 한다(현지 몫 0.35 ~ 0.63 · 판 20분 = 하루 0.06 — 자정 창에서 멀다).
+//     오늘을 박지 않고 판 머리의 시각에서 셈한다(하네스 규약 ② — 주입). `T2001_PHASE=0.8` 처럼 주면 창 안에서 뜬다(옛 꼴 재현).
+const PHASE = Number.isFinite(+process.env.T2001_PHASE) && process.env.T2001_PHASE !== '' && process.env.T2001_PHASE != null ? +process.env.T2001_PHASE : 0.35;
+const DAY = Math.round(Date.now() / (Math.floor(Date.now() / DAY0) + PHASE));
 const zoneEnv = (db, port, extra) => Object.assign({}, process.env, { ZONE_ID: 'hanbando', PORT: String(port), DB_PATH: db, ENABLE_VILLAGES: '1', VILLAGE_MAX: '6',
   CENTRAL_URL: 'http://localhost:1', CENTRAL_SECRET: 't2001', T315_MAPBEDS: '0', VILLAGE_NPC_CAP: '1', T640_BOOT_SLICE: '0', ENABLE_WILDLIFE: '0', VILLAGE_DAY_MS: String(DAY), T1984_DOOR_JOURNAL: '1' }, extra || {});
 const exitOf = (c, ms) => new Promise((res) => { const k = setTimeout(() => { try { c.kill('SIGKILL'); } catch (e) {} }, ms); c.on('exit', (code, sig) => { clearTimeout(k); res(code == null ? sig : code); }); });
@@ -165,7 +172,7 @@ const expectOf = (d1, R1) => { const E = {}; for (const vid of new Set(R1.jr.map
   const chain = async (tag, steps) => { const db = path.join(TMP, tag + '.db'); const R = {}; for (const [k, extra, pre] of steps) { if (pre) pre(db, R); R[k] = await run(tag + '-' + k, db, extra); R[k + 'Db'] = dbRead(db); } return R; };
   const DIE = { T2001_MODE: 'die' }, BOOT = { T2001_MODE: 'boot' }, DOORS = { T2001_MODE: 'doors' };
   //   ㉢ 셋째 마을에 옛 길 표지 줄 · 음수 줄을 넣는다(부팅은 못 고른다 — 멈추지 않는지)
-  const plant = (db, R) => { const xid = R.d1.xid, rows = R.d1Db.rows; const d = new DatabaseSync(db); try {
+  const plant = (db, R) => { const xid = R.d1.xid, rows = R.d1Db.rows; if (xid == null || !R.d1Db.jr.length) { console.log('  [T2286] b 사슬 d1 판이 결과를 못 냄 — 표지 줄 심기를 건너뜀(아래 ③ ④ 가 빨강 · [걸음] 줄의 마지막 까닭을 보라)'); return; } const d = new DatabaseSync(db); try {
     const m = (d.prepare('SELECT MAX(seq) m FROM village_door_journal').get().m | 0);
     const ins = d.prepare('INSERT INTO village_door_journal (zone, vid, seq, day, at, door, data) VALUES (?, ?, ?, ?, ?, ?, ?)');
     const f0 = (rows[xid] && rows[xid].food) || 0;
