@@ -15961,6 +15961,16 @@ function _t731Due(now) {   // ★[T714] 켬 판의 "다음 것이 왔나" — �
   const L = state.villages; let hi = L.length ? -Infinity : gameDayOf(now); for (const v of L) hi = Math.max(hi, _t731LD(v, now));   // ★[T744] 마을 0 = 세계 경계
   return hi > (state.t731Day | 0);
 }
+// ★[T2302 시안 · 끔 기본] `T2302_WINDOW_SEQ=1` = 밀린 판에서도 창을 마을 자정 차례대로 따로 연다(창 사이에 몸 틱 하나).
+//   왜(T2300 ③): 벽시계 판이 밀리면(econ 날 실제 8.5초 ≫ 하루 250 ms) 창을 여는 순간 모든 마을이 이미 자정을 넘어 있어 머리 + 마을 전부 + 꼬리가
+//   한 마감이 된다 → 도적 하루(머리)가 걸음을 내고 econ:caravan(꼬리)이 만남을 셀 때까지 몸 틱(`tickBodyExits` · 마감 중 멈춤)이 안 껴
+//   몸이 길목에 못 닿는다(`bandits.js` `_t1184Here` 거짓 · t969 · t986 ② 날 47). 가상 시계 판은 창이 하루 몫마다 따로 열려 늘 낀다.
+//   규칙: **머리와 꼬리를 한 창에 두지 않는다** — 머리를 연 창이 마을을 다 담으면(= 꼬리까지 한 마감) 첫 마을만 남기고 나머지는 다음 창(다음 틱 · 그 사이 몸 틱).
+//   그래서 도적 하루(머리)와 econ:caravan(꼬리) 사이에 몸 틱이 적어도 하나 낀다. 가상 시계 판도 마을 자정이 다 한 틱에 들면 머리 + 꼬리가 한 창이라 정본이 바뀔 수 있다(보고 T2302).
+//   (버린 시안 둘 — 지난 부름 시각으로 가름 · 첫 마을 자정 + 틱 하나: 하루 250 ms 판은 한 존 51마을 자정이 다 33 ms 안에 들어 벽 판 창을 못 나눴다.)
+//   얼림(`dayFreeze`)은 종전대로 몰아 닫는다. 미설정 = 이 줄들 무동작(바이트 같음).
+const T2302_WINDOW_SEQ = process.env.T2302_WINDOW_SEQ === '1';
+const _t2302Stat = { held: 0, windows: 0 };   // 계측만 — 미룬 마을 수 · 연 창 수(켬)
 function _t731Tick(now) {
   let W = state._t731, head = false;
   const fr = !!state.dayFreeze;   // 얼림(종료 저장 · e2e) = 새 창은 안 열고 열린 창은 남은 마을을 몰아 닫는다(반쯤 돈 날을 적지 않는다)
@@ -15975,6 +15985,8 @@ function _t731Tick(now) {
     head = true;
   }
   let n = 0; while (n < W.list.length && (fr || _t731LD(W.list[n], now) >= W.D)) n++;
+  if (T2302_WINDOW_SEQ && !fr && head && n > 1 && n === W.list.length) { _t2302Stat.held += n - 1; n = 1; }   // ★[T2302] 머리 창이 꼬리까지 담으면 첫 마을만(나머지 + 꼬리는 다음 틱)
+  if (T2302_WINDOW_SEQ && (head || n)) _t2302Stat.windows++;
   if (!head && !n) return;
   if (fr) W.flushN = (W.flushN || 0) + n;   // ★[T744] 얼림이 제 자정 전에 몰아 닫은 마을 수(창 꼴 증인)
   const vils = W.list.splice(0, n);

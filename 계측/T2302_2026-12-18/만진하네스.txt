@@ -1,0 +1,32 @@
+##### test-body-fields.js #####
+=== 12 통과 / 0 실패 ===
+  ✓ ★자명 통과 금지 — 미끼 필드(`npc._t673Bait = 1`)를 심으면 **문다**  villages.js:28339 npc._t673Bait
+  ✓ ★자명 통과 금지 — `??=` 꼴도 문다 · 읽기(`==`)는 안 문다  zone.js:25361 npc._t673Bait2
+  ✓ ⑳ 판정 칸 쓰기 자리를 다 셌다(자명 통과 아님)  전체 505 · 걸음 문 안 277 · 문 밖 228(표 내림 93 · 까닭 135)
+=== 12 통과 / 0 실패 ===
+  ✓ RC=0
+##### test-bundle-blackbox.js #####
+  ✗ RC=1 · 결과줄 21개 → **실패로 센다**
+##### test-cand-walk.js #####
+  ✓ RC=0
+##### test-coll-grid.js #####
+  ✓ ② [전제 · 자명 통과 금지] 걸음이 **실제로 막힌다** · 옛 격자 질의의 셋에 하나 넘게에 **밭·마당이 섞였다**  막힘 10476/40000 · 밭 섞임 4525/10000
+  ✓ RC=0
+##### test-forage-act.js #####
+  ✓ ⓔ [자명 통과 금지] `else` 를 지운 미끼(손이 하루에 두 번 든다)면 갈래 검사가 **문다** · 미끼 바꾼 자리 1  문다
+  ✓ ㉑ [전제 · 자명 통과 금지] 판이 한도에 걸린다 — 1짐 × 짐당 개체 × econ 2 < 군락 40 · 끔은 T561 칸이 안 선다  짐 1 · 짐당 13 · 한도 26 · 딴 26
+  ✓ ㉒ ★미끼 — 벌통 그리기 줄을 지운 렌더 루프면 닻이 문다(자명 통과 아님) · 미끼 바꾼 자리 1  미끼 그림 2
+  ✓ RC=0
+##### test-hp-src.js #####
+=== 54 통과 / 0 실패 ===
+  ✓ [상황] 세 파일을 실제로 읽었다(못 읽으면 아래가 자명 통과다)  zone 1658037 · net 117327 · wildlife 153989
+  ✓ ★⓪ 자명 통과 금지 — 직접 대입 한 줄을 되살리면 잡힌다
+  ✓ [상황] `server/villages.js` 를 실제로 읽었다(못 읽으면 아래가 자명 통과다)  villages 2097441
+=== 54 통과 / 0 실패 ===
+  ✓ RC=0
+##### test-local-midnight.js #####
+  ✓ RC=0
+##### test-lon-day.js #####
+  ✓ RC=0
+  통과 7: test-body-fields.js test-cand-walk.js test-coll-grid.js test-forage-act.js test-hp-src.js test-local-midnight.js test-lon-day.js
+  실패 1: test-bundle-blackbox.js(rc=1)
