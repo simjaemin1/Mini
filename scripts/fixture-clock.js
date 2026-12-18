@@ -23,6 +23,12 @@
 const path = require('path');
 const ROOT = path.join(__dirname, '..');
 const Wx = require(path.join(ROOT, 'server', 'weather.js'));
+// ★[land1170 · T2303 판정 129] 존은 기동 때 `applyZoneClimate(ZONE_ID)` 로 제 평년값을 econ `CLIMATE` 에 얹는다(zone.js).
+//   평년값 켬 기본(`T2147_HANBANDO_NORMALS`) 뒤로는 한반도 존도 얹으니, 기대값을 내는 이 프로세스도 **같은 한 번**을 해야
+//   서버와 같은 곡선을 읽는다(안 하면 여름 낮 29.1 ↔ 31.7 ℃ · 겨울 밤 −6.5 ↔ −7.9 ℃ 로 "시계가 얼었다"가 빨강).
+//   하네스가 머리에서 `T2147_HANBANDO_NORMALS=0` 을 못 박았으면 weather.js 가 그 env 를 읽어 아무것도 안 얹는다(종전과 같음).
+//   다른 존을 띄우는 하네스는 `FIXTURE_ZONE_ID` 로 그 존을 준다(기본 = 이 픽스처를 쓰는 하네스가 띄우는 hanbando).
+try { Wx.applyZoneClimate(process.env.FIXTURE_ZONE_ID || 'hanbando'); } catch (e) {}
 
 /** 여름 골·겨울 봉우리 — **econ 기온 곡선 자신**이 정한다(하네스가 날짜를 고르지 않는다). */
 function anchorDays() {
