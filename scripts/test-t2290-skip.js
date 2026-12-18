@@ -2,13 +2,14 @@
 'use strict';
 // @regress
 // @bait 2
-// === scripts/test-t2290-skip.js — T2290 µs 무변 줄이기 둘: ① 한 바퀴 건넘 술어 슬롯 비트 · ② 커널 준비 캐러밴 슬롯 비트(끔 기본 · 같은 답) ===
-//   존을 띄우지 않는다 — `server/zone.js` 글자에서 T2290 덩이(슬롯 표 · 술어 · ② 문 `_t29Pre`) · 커널 준비 고리 머리 · 한 바퀴 `_sweepOne` · 한 바퀴 문을
+// === scripts/test-t2290-skip.js — T2290 µs 무변 줄이기: 한 바퀴 건넘 술어 슬롯 비트(T2306 켬 기본 · 되돌림 =0 · 같은 답) ===
+//   (② 커널 준비 캐러밴 슬롯 비트는 T2306 에서 걷었다 — 커널 준비 고리는 종전 글자 · 캐러밴 칸 쓰기는 표지 안 단다)
+//   존을 띄우지 않는다 — `server/zone.js` 글자에서 T2290 덩이(슬롯 표 · 술어) · 커널 준비 고리 · 머리 · 한 바퀴 `_sweepOne` · 한 바퀴 문을
 //   **그대로 떠서** vm 에 싣고, 몸 60 · 틱 600 대본(술어 칸 쓰기 + 표지 · 캐러밴 되고 풀림 · players 듦 · 빠짐 · 다시 듦 · 계단 생김 · 한 바퀴 걸음 안에서 몸이 빠지고 듦)을
 //   세 팔로 돈다: 끔(손잡이 없음 = 종전 글자) ↔ 켬('1') ↔ 견줌('v'). 걸음 함수는 (슬롯 번호 · 몸)만 적는 가짜(게이지만 종전처럼 마을 몸 허기 · 갈증을 꽉 채운다).
 //   ① 끔 = 켬 = 견줌 — 틱마다 연 몸 차례 · 슬롯 번호가 다 같다(커널 준비 첫 거름을 지난 몸 · 한 바퀴 다섯 걸음에 든 몸)
-//   ② 켬이 실제로 건넜다(한 바퀴 건넌 슬롯 > 0 · 캐러밴 건넌 슬롯 > 0 · 빠른 틱 > 0) · 견줌 판 어긋난 틱 0
-//   ③ 술어 칸 쓰기 전수 — server/*.js 에서 술어 칸(floor · onStairId · falling · z · hunger · thirst · handingOff · canadiaVillage · simVillageId · simCaravan)을
+//   ② 켬이 실제로 건넜다(한 바퀴 건넌 슬롯 > 0 · 빠른 틱 > 0) · 견줌 판 어긋난 틱 0
+//   ③ 술어 칸 쓰기 전수 — server/*.js 에서 술어 칸(floor · onStairId · falling · z · hunger · thirst · handingOff · canadiaVillage · simVillageId)을
 //      쓰는 줄은 표지(`T29.d(`)를 달았거나 아래 까닭 표(문 안 걸음 · 몸 아닌 것)에 든다.
 //   ④ 존 적재 차례 — 표지 모듈 `T29` 는 zone · villages 머리에서 받는다(마을 init 이 모듈 적재 중 쓰기 자리를 부른다 · 늦으면 TDZ — 첫 판이 그랬다)
 //   ★미끼 둘 [T1356 규약]: ⓐ 표지를 받아도 비트를 안 지우는 zone 사본 → ① 빨강 · ⓑ 표지 하나를 뗀 villages 사본 → ③ 빨강.
@@ -31,7 +32,7 @@ function cut(src, a, b, incl) {
 function pieces(Z) {
   const P = {
     mod: cut(Z, 'const _t29 = {', 'let _wwCut = false;'),
-    pre: cut(Z, '  if (T29.CARAVAN && T1554_Z && T774_ACTIVE_COL) _t29Pre();', 'else for (const p of players.values()) _wwPreOne(p);\n  }', true),
+    pre: cut(Z, '  if (T689_GC) { _wwCut = cut; players.forEach(_wwPreOne); }', 'else for (const p of players.values()) _wwPreOne(p);\n', true),
     one: cut(Z, '    const _sweepOne = (p) => {', '\n    };\n', true),
     sw: cut(Z, '    if (T29.SWEEP && T1554_Z && T774_ACTIVE_COL && T1467_STILL', 'else for (const p of players.values()) _sweepOne(p);\n    }', true),
     head: cut(Z, 'function _wwPreOne(p) {', "if (T1241_DES && p._des) return;"),
@@ -100,7 +101,7 @@ ${P.sw}
       else if (f === 'z') p.z = r < 0.5 ? 3 : 0; else if (f === 'hunger') p.hunger = r < 0.5 ? 60 : 100; else if (f === 'thirst') p.thirst = r < 0.5 ? 70 : 100;
       else if (f === 'handingOff') p.handingOff = r < 0.5; else if (f === 'simVillageId') p.simVillageId = r < 0.5 ? undefined : 2;
       else if (f === 'simCaravan') p.simCaravan = r < 0.5; else p.canadiaVillage = r < 0.3 ? 'c' : undefined;
-      if (T29m.ON) T29m.d(p);
+      if (T29m.ON && f !== 'simCaravan') T29m.d(p);   // ★[T2306] 캐러밴 칸 쓰기는 표지를 안 단다(② 걷음 · 술어는 그 칸을 안 읽는다)
     }
     const r = R();
     if (r < 0.03) { const q = mkBody(R() < 0.5 ? 'v' : 'c'); players.set(q.pid, q); }
@@ -119,8 +120,8 @@ console.log('① 끔 = 켬 = 견줌(연 몸 차례 · 슬롯 번호 — 틱마�
 const SEEDS = [7, 42, 1020];
 const RES = {};
 for (const s of SEEDS) {
-  const off = arm(ZONE, MARK, { T2290_SWEEP: '0' }, s), on = arm(ZONE, MARK, { T2290_CARAVAN: '1' }, s),   // ★[T2306] ① 켬 기본 — 끔 팔 = 되돌림 `=0` · 켬 팔 = 손잡이 없음
-        v = arm(ZONE, MARK, { T2290_SWEEP: 'v', T2290_CARAVAN: 'v' }, s);
+  const off = arm(ZONE, MARK, { T2290_SWEEP: '0' }, s),   // ★[T2306] 켬 기본 — 끔 팔 = 되돌림 `=0` · 켬 팔 = 손잡이 없음
+        on = arm(ZONE, MARK, {}, s), v = arm(ZONE, MARK, { T2290_SWEEP: 'v' }, s);
   RES[s] = { off, on, v };
   const a = same(off, on), b = same(off, v);
   ok(a.ok && b.ok, `① 씨앗 ${s} — 끔 ↔ 켬 · 끔 ↔ 견줌 600틱 같음`, a.ok && b.ok ? `연 몸 ${off.ticks.reduce((n, x) => n + (x ? x.split(' ').length : 0), 0)}` : `갈림 ${a.at || b.at}`);
@@ -128,14 +129,14 @@ for (const s of SEEDS) {
 console.log('② 켬이 실제로 건넜다 · 견줌 어긋남 0');
 for (const s of SEEDS) {
   const st = RES[s].on.st || {}, sv = RES[s].v.st || {};
-  ok(st.skip1 > 0 && st.skip2 > 0 && st.fast1 > 0 && st.fast2 > 0 && st.full1 > 0 && st.mid1 > 0, `② 씨앗 ${s} — 켬 건넌 슬롯 ① ${st.skip1} · ② ${st.skip2} · 빠른 틱 ${st.fast1}/${st.fast2} · 몸 전부 틱 ${st.full1}/${st.full2} · 걸음 중 바뀜 ${st.mid1}`);
-  ok(sv.vt1 > 0 && sv.vt2 > 0 && sv.vbad1 === 0 && sv.vbad2 === 0, `② 씨앗 ${s} — 견줌 틱 ${sv.vt1}/${sv.vt2} · 어긋난 틱 ${sv.vbad1}/${sv.vbad2}`, (sv.vex || []).join(' '));
+  ok(st.skip1 > 0 && st.fast1 > 0 && st.full1 > 0 && st.mid1 > 0, `② 씨앗 ${s} — 켬 건넌 슬롯 ${st.skip1} · 빠른 틱 ${st.fast1} · 몸 전부 틱 ${st.full1} · 걸음 중 바뀜 ${st.mid1}`);
+  ok(sv.vt1 > 0 && sv.vbad1 === 0, `② 씨앗 ${s} — 견줌 틱 ${sv.vt1} · 어긋난 틱 ${sv.vbad1}`, (sv.vex || []).join(' '));
 }
 const OFFST = RES[7].off.st || {};
-ok(OFFST.sync === 0 && OFFST.full1 === 0 && OFFST.full2 === 0, '② 끔 판은 T2290 덩이가 한 번도 안 돈다(슬롯 표 · 비트 0)', JSON.stringify({ sync: OFFST.sync, full1: OFFST.full1, full2: OFFST.full2 }));
+ok(OFFST.sync === 0 && OFFST.full1 === 0, '② 끔(=0) 판은 T2290 덩이가 한 번도 안 돈다(슬롯 표 · 비트 0)', JSON.stringify({ sync: OFFST.sync, full1: OFFST.full1 }));
 
 // ── ③ 술어 칸 쓰기 전수
-const FIELDS = 'floor|onStairId|falling|hunger|thirst|handingOff|canadiaVillage|simVillageId|simCaravan|z';
+const FIELDS = 'floor|onStairId|falling|hunger|thirst|handingOff|canadiaVillage|simVillageId|z';
 const WR = new RegExp(`\\b[A-Za-z_$][\\w$]*\\.(${FIELDS})\\s*(=(?!=)|\\+=|-=|\\*=|\\+\\+|--)`);
 // 까닭 표 — 표지가 필요 없는 쓰기(파일 · 글자 조각 · 까닭)
 const WHY = [
@@ -161,18 +162,18 @@ function census(files) {
   }
   return { bad, why };
 }
-console.log('⑤ [T2306] ① 켬 기본 — 손잡이 없음 = 켬 · `=0` = 종전 글자');
+console.log('⑤ [T2306] 켬 기본 — 손잡이 없음 = 켬 · `=0` = 종전 글자');
 { const ld = (env) => { if (!MARK) return {}; const m = { exports: {} }; vm.runInNewContext(MARK, { module: m, exports: m.exports, process: { env } }); return m.exports; };
   const d0 = ld({}), z0 = ld({ T2290_SWEEP: '0' });
-  ok(d0.SWEEP === 1 && d0.ON === true && !d0.LOUD, '⑤ 손잡이 없음 = ① 켬(표지 켬 · 머리 줄 안 찍음)', JSON.stringify({ SWEEP: d0.SWEEP, ON: d0.ON, LOUD: d0.LOUD }));
-  ok(z0.SWEEP === 0, '⑤ `T2290_SWEEP=0` = 되돌림(① 끔)', JSON.stringify({ SWEEP: z0.SWEEP }));
+  ok(d0.SWEEP === 1 && d0.ON === true && !d0.LOUD, '⑤ 손잡이 없음 = 켬(표지 켬 · 머리 줄 안 찍음)', JSON.stringify({ SWEEP: d0.SWEEP, ON: d0.ON, LOUD: d0.LOUD }));
+  ok(z0.SWEEP === 0, '⑤ `T2290_SWEEP=0` = 되돌림(끔)', JSON.stringify({ SWEEP: z0.SWEEP }));
   const st = RES[42].on.st || {};
   ok(st.skip1 > 0, '⑤ 손잡이 없는 팔이 실제로 건넜다', `건넌 슬롯 ${st.skip1}`); }
 console.log('③ 술어 칸 쓰기 전수(server/*.js)');
 const SRV = fs.readdirSync(path.join(ROOT, 'server')).filter((f) => f.endsWith('.js')).map((f) => ['server/' + f, rd('server/' + f)]);
 const C = census(SRV);
 const nMark = SRV.reduce((n, [, s]) => n + (s.match(/if \(T29\.ON\) T29\.d\(/g) || []).length, 0);
-ok(C.bad.length === 0 && nMark >= 40, '③ 표지 없는 술어 칸 쓰기 0(까닭 표 밖)', C.bad.length ? C.bad.join(' ') : `표지 ${nMark} · 까닭 표 ${Object.values(C.why).reduce((a, b) => a + b, 0)}줄`);
+ok(C.bad.length === 0 && nMark >= 30, '③ 표지 없는 술어 칸 쓰기 0(까닭 표 밖)', C.bad.length ? C.bad.join(' ') : `표지 ${nMark} · 까닭 표 ${Object.values(C.why).reduce((a, b) => a + b, 0)}줄`);
 
 console.log('④ 존 적재 차례 — 표지 모듈은 첫 쓰기 자리보다 먼저 받는다(마을 init 이 모듈 적재 중에 쓰기 자리를 부른다 · 늦으면 TDZ 로 마을 시뮬이 안 선다)');
 { const iq = ZONE.search(/^const T29 = require\('\.\/t2290-mark'\);/m), iu = ZONE.indexOf('T29.ON'), ii = ZONE.indexOf('SimVillages.init(');
@@ -180,9 +181,15 @@ console.log('④ 존 적재 차례 — 표지 모듈은 첫 쓰기 자리보다 
 const VIL = rd('server/villages.js');
 { const iq = VIL.search(/^const T29 = require\('\.\/t2290-mark'\);/m), iu = VIL.indexOf('T29.ON');
   ok(iq >= 0 && iq < iu, '④ villages.js 도 머리에서 받는다', `받음 ${iq} · 첫 쓰기 ${iu}`); }
+console.log('⑥ [T2306] ② 걷음 — 캐러밴 건넘 손잡이 · 문 · 캐러밴 칸 표지가 제품에 없다(커널 준비 고리 = 종전 글자)');
+{ const all = SRV.map(([, x]) => x).join('\n');
+  const left = ['T2290_CARAVAN', '_t29Pre', 'T29.D2', 'T29.CARAVAN'].filter((k) => all.split(k).length - 1 > (k === 'T2290_CARAVAN' ? 2 : 0));   // 머리말 두 줄(걷었다는 적바림)만 허락
+  ok(left.length === 0, '⑥ 걷은 이름이 남지 않음', left.join(' ') || '0');
+  const cm = SRV.reduce((n, [, x]) => n + (x.match(/simCaravan = [^;]*; if \(T29\.ON\) T29\.d\(/g) || []).length, 0);
+  ok(cm === 0, '⑥ 캐러밴 칸 쓰기에 표지 0', String(cm)); }
 console.log('미끼');
 { const b = bait(ZONE, 'for (let k = 0; k < D.length; k++) { const i = S.IX.get(D[k]); if (i !== undefined) sk[i] = 0; }', 'for (let k = 0; k < D.length; k++) { const i = S.IX.get(D[k]); }');
-  const B = b.src ? [arm(b.src, MARK, { T2290_SWEEP: '0' }, 7), arm(b.src, MARK, { T2290_SWEEP: '1', T2290_CARAVAN: '1' }, 7)] : null;
+  const B = b.src ? [arm(b.src, MARK, { T2290_SWEEP: '0' }, 7), arm(b.src, MARK, { T2290_SWEEP: '1' }, 7)] : null;
   ok(b.n === 1 && B && !same(B[0], B[1]).ok, '미끼 ⓐ 표지를 받아도 ① 비트를 안 지우는 zone 사본 → ① 빨강', `바꾼 자리 ${b.n} · 갈림 ${B && same(B[0], B[1]).at}`); }
 { const V = rd('server/villages.js'), b = bait(V, 'p.simVillageId = vil.dbId; if (T29.ON) T29.d(p);', 'p.simVillageId = vil.dbId;');
   const C2 = b.src ? census(SRV.map(([f, s]) => [f, f === 'server/villages.js' ? b.src : s])) : null;

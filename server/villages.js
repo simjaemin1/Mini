@@ -74,7 +74,7 @@
 //   둘 다 invalidate 호출로 행렬 재계산 로그까지 확인).
 // =============================================================================
 'use strict';
-const T29 = require('./t2290-mark');   // ★[T2290] 술어 칸 쓰기 표지(끔 기본 = 무동작 · 머리글은 그 파일)
+const T29 = require('./t2290-mark');   // ★[T2290] 술어 칸 쓰기 표지(T2306 켬 기본 · 되돌림 `T2290_SWEEP=0` = 무동작 · 머리글은 그 파일)
 // ★[T1214 µs 줄기] 손잡이 상수(머리 주석 = `_physicalStoneWork` 앞 ★★[T1214] 절) — 싣는 도중에 부르는 함수가 있어도 서도록 파일 머리에 둔다.
 const T1214_STEP_FAST = process.env.T1214_STEP_FAST !== '0';   // ★[PM land1051] 켬 기본(값 0 · 기준선 11-07b 같음 3/3 — T1214 보고 · `=0` 끔 · `=verify` 두 길 견줌)
 const T1214_VERIFY = process.env.T1214_STEP_FAST === 'verify';
@@ -2986,7 +2986,7 @@ function _bxDie(vil, p, w) {   // ★[T1078] `vil` 이 null 이면 마을 밖 �
   const now = Date.now();
   npcs.delete(p.pid);                    // 결정 문을 닫는다(AI 끔)
   _bxQuiet(p);
-  p.simCaravan = true; if (T29.ON) T29.d(p);                   // 이동 문도 닫는다(단일 작성자 — 누운 몸은 안 움직인다)
+  p.simCaravan = true;                   // 이동 문도 닫는다(단일 작성자 — 누운 몸은 안 움직인다)
   try { if (state.deps.deathDrop) state.deps.deathDrop(p); } catch (e) {}   // 낙하 — 플레이어 죽음 캐논의 그 문(짐 kg 절반 · 입은 것은 몸에)
   _setHp(p, 0, 'died');   // ★[T942] 문으로(낱말 = 이 몸의 나감 갈래 `died`)
   p.isDown = true; p.downedAt = 0;       // 쓰러진 몸 그림 · 구조 창 0
@@ -3004,7 +3004,7 @@ function _bxWalk(vil, p, w) {
   const now = Date.now();
   npcs.delete(p.pid);
   _bxQuiet(p);
-  p.simCaravan = true; if (T29.ON) T29.d(p);                   // 존 이동 루프 제외 — 위치는 아래 걸음이 쓴다(캐러밴 몸 문법)
+  p.simCaravan = true;                   // 존 이동 루프 제외 — 위치는 아래 걸음이 쓴다(캐러밴 몸 문법)
   const dst = _bxDest(vil, p, w);
   let pts = null;
   if (dst.vil) { try { const r = getRoute(vil, dst.vil); if (r && r.length) pts = [{ x: p.x, y: p.y }, ...r]; } catch (e) { pts = null; } }
@@ -3109,7 +3109,7 @@ function _t765Join(pid, to, person) {
   if (to.npcPids.length >= NPC_CAP_PER_VILLAGE) { _bxGone(r, p); _t765Stat.capped = (_t765Stat.capped || 0) + 1; return false; }   // 가시 몸 상한(`VILLAGE_NPC_CAP` — 자의 판 조건)에 찼다 — 그 몸은 종전처럼 거둔다(사람은 econ 에 붙었다)
   state.bodyExits.delete(pid);
   _t1323Touch(p);   // ★[T1323]
-  p.simCaravan = false; if (T29.ON) T29.d(p); p._bxExit = undefined; p.vx = 0; p.vy = 0;
+  p.simCaravan = false; p._bxExit = undefined; p.vx = 0; p.vy = 0;
   const sp = state.deps.spawnNpc;
   state.deps.spawnNpc = (q) => { p.tribeId = q.villageId || null; p.tribeName = q.villageName || null; p.npcHomeX = q.npcHomeX != null ? q.npcHomeX : null; p.npcHomeY = q.npcHomeY != null ? q.npcHomeY : null;
     p.npcWorkX = q.npcWorkX != null ? q.npcWorkX : null; p.npcWorkY = q.npcWorkY != null ? q.npcWorkY : null; npcs.add(p.pid); return p; };   // 존 `spawnNpc` 가 opts 로 세우는 칸만(그 몸이 받는다)
@@ -3169,7 +3169,7 @@ function _t1039Join(pid, keep) {
   if (!keep) { _bxGone(r, p); _bx.arrive++; _t1039Stat.capped++; return null; }   // 단 몸 상한에 찼다 — 종전 닿음 회수 그 줄(사람은 단에 들었다)
   state.bodyExits.delete(pid);
   _t1323Touch(p);   // ★[T1323]
-  p.simCaravan = false; if (T29.ON) T29.d(p); p._bxExit = undefined; p.vx = 0; p.vy = 0;
+  p.simCaravan = false; p._bxExit = undefined; p.vx = 0; p.vy = 0;
   p.simVillageId = undefined; if (T29.ON) T29.d(p); p.simLonOff = undefined; p.npcBedX = undefined; p.npcBedY = undefined;   // 마을 결속을 푼다(존 `spawnNpc` 로 선 단 몸에 없는 칸)
   npcs.add(p.pid);   // AI 다시 켬 — 집 · 일터 칸은 도적 층이 단 몸 규칙으로 준다(`syncBodies` 그 식)
   _t1039Stat.joined++;
@@ -3306,7 +3306,7 @@ function _t1104Join(p) { const q = p ? _t1039Join(p.pid, true) : null; if (p) p.
 function _t1104Release(p) {   // 원정 몸 — 마을 일과로(명부에 그대로 있었다 · 걸음만 접는다)
   if (!p) return false;
   if (state.bodyExits) state.bodyExits.delete(p.pid);
-  p.simCaravan = false; if (T29.ON) T29.d(p); p._bxExit = undefined; p._t1104W = undefined; p.vx = 0; p.vy = 0;
+  p.simCaravan = false; p._bxExit = undefined; p._t1104W = undefined; p.vx = 0; p.vy = 0;
   state.deps.npcs.add(p.pid);
   return true;
 }
@@ -3588,7 +3588,7 @@ function _t1080RoadDay(w, day, ctxVil) {
     const now = Date.now(), { npcs, broadcast } = state.deps;
     if (!p.inventory) p.inventory = {};
     for (const k in bag) p.inventory[k] = (p.inventory[k] || 0) + bag[k];
-    npcs.delete(p.pid); _bxQuiet(p); p.simCaravan = true; if (T29.ON) T29.d(p);
+    npcs.delete(p.pid); _bxQuiet(p); p.simCaravan = true;
     try { if (state.deps.deathDrop) state.deps.deathDrop(p); } catch (e) {}
     _setHp(p, 0, 'died'); p.isDown = true; p.downedAt = 0; p._bxExit = 'died'; p.vx = 0; p.vy = 0;
     try { broadcast({ type: 'player_down_state', pid: p.pid, isDown: true, why: 'down' }); } catch (e) {}
@@ -7225,7 +7225,7 @@ function _caravanNpcs(c, x, y, tribeId, tribeName, simVid) {
   });
   state.deps.npcs.delete(p.pid); // 일반 NPC AI(npcStep 루프)에서 제외 — 이동은 tickCaravanBodies가 전담(빙의)
   p.simJob = 'caravan';          // 클라 이모지 🐂 (npcPids 밖이라 syncVillageJobs가 안 건드림)
-  p.simCaravan = true; if (T29.ON) T29.d(p);           // zone.js 이동 루프(movePlayerStep) 제외 플래그 — 이중 이동 방지
+  p.simCaravan = true;           // zone.js 이동 루프(movePlayerStep) 제외 플래그 — 이중 이동 방지
   p.simVillageId = simVid; if (T29.ON) T29.d(p);
   // ★[convoy 물리 행군 — 랩 dispatchTrades 동형(2026-07-16)] 호위 전사 실체 스폰: econ이 위험인지 pooling으로 산정한
   //   c.escort만큼(시각 상한 5 — 랩 동형) 몸체를 상단 뒤 종대로 동행시킨다. econ 무접촉(전사 counts는 econ 소유 —
@@ -7243,7 +7243,7 @@ function _caravanNpcs(c, x, y, tribeId, tribeName, simVid) {
       });
       state.deps.npcs.delete(ep.pid); // 일반 NPC AI 제외(빙의 — 상인 동형)
       ep.simJob = 'warrior';          // 클라 표기(§4A simJob 메타)
-      ep.simCaravan = true; if (T29.ON) T29.d(ep);           // zone 이동루프 제외 — 이중 이동 방지(상인 동형)
+      ep.simCaravan = true;           // zone 이동루프 제외 — 이중 이동 방지(상인 동형)
       ep.simVillageId = simVid; if (T29.ON) T29.d(ep);
       escorts.push({ pid: ep.pid, segIdx: 0, pinH: ep.hunger, pinT: ep.thirst });
     }
@@ -10427,7 +10427,7 @@ function _t1423Release(p) {   // 마을 일과로(`_t1104Release` 그 줄 · 명
   if (!p) return false;
   _t1323Touch(p);   // 걸음 문 밖 판정 칸 쓰기 — 표를 먼저 내린다(T1323)
   if (state.bodyExits) state.bodyExits.delete(p.pid);
-  p.simCaravan = false; if (T29.ON) T29.d(p); p._bxExit = undefined; p._t1423W = undefined; p.vx = 0; p.vy = 0;
+  p.simCaravan = false; p._bxExit = undefined; p._t1423W = undefined; p.vx = 0; p.vy = 0;
   state.deps.npcs.add(p.pid);
   return true;
 }
@@ -14637,7 +14637,7 @@ function _warCorpsePid(pid) {
   npcs.delete(pid);
   _bxQuiet(p);
   p._muster = false; p._muType = null; p.simWar = false; p._brout = false; p._bcmd = false; p._bt = undefined; p._bside = undefined;
-  p.simCaravan = true; if (T29.ON) T29.d(p);                   // 이동 문 닫음(누운 몸은 안 움직인다 · `_bxDie` 그 줄)
+  p.simCaravan = true;                   // 이동 문 닫음(누운 몸은 안 움직인다 · `_bxDie` 그 줄)
   if (!p._t1315Drop) {
     p._t1315Drop = 1;
     const kg0 = _t1315Kg(p);

@@ -39,7 +39,7 @@ const { ZONES, WORLD, isNight, worldPhase, darknessLevel, findZoneAt, worldDista
 const db = require('./zone-local-db'); // 로컬 zone DB — players 없음
 require('./t2097-resume').boot(db, process.env.ZONE_ID || 'hanbando', WORLD);   // ★[T2097] 끔 기본 — 켬('1')이면 꺼져 있던 만큼 세계 시계 기점을 민다(다른 무엇이 epoch 를 읽기 전 · 끔 = 무동작)
 const SimVillages = require('./villages'); // §4-4 NPC 마을 시뮬 — top-level은 상수뿐(실작업은 아래 init 호출, ENABLE_VILLAGES=0이면 완전 no-op)
-const T29 = require('./t2290-mark');   // ★[T2290] 술어 칸 쓰기 표지(끔 기본 = 무동작 · 머리글은 그 파일 · 문은 `_t29Pre` 위)
+const T29 = require('./t2290-mark');   // ★[T2290] 술어 칸 쓰기 표지(T2306 켬 기본 · 되돌림 `T2290_SWEEP=0` = 무동작 · 머리글은 그 파일 · 문은 `_sweepOne` 아래)
 // ★[T1565] 플레이어 불의 땔감(손잡이 · 상태는 위에서 아래 본문까지 쓰이므로 맨 위에 둔다 — 본문 주석은 `isNearCampfire` 앞)
 const T1565_FIRE_FUEL = process.env.T1565_FIRE_FUEL === '1';
 const T2055_ROOF_NEAR = process.env.T2055_ROOF_NEAR !== '0';   // ★[T2055] 켬(T1565) 안에서만 — 타는 지붕 아래 불 = 불 곁(되돌림 `=0` · T1565 끔이면 안 읽힘)
@@ -5038,7 +5038,7 @@ function _t671Shape(p) {
   //   ★★[T1294 ② · T1277 회부 ②] **몸 모양 하나로** — 끔 판에서도 나중에 붙어 모양을 가르던 칸을 태어날 때 같은 차례로 `undefined`(값 그대로 · 읽는 자리 답 무변 —
   //     `if (npc._granTask)` · `p.simCaravan` 참거짓 · `_bdtGid != null` · `!p.kgLedger` · `!npc._lastFishAt` · 몸 키를 도는 자리 0 — test-body-fields).
   //     어부 `_lastFishAt`(184 몸 · 날 1 부터) · 캐러밴 `simCaravan` · 짐 장부 `kgLedger` · 곳간행 `_granTask`(종전 T1266 켬 줄에서 옮김) · 도적 `_bdtGid` · `_t1078Fed` · 길 세대 `_t1294G`(ⓐ 켬).
-  p._lastFishAt = undefined; p.simCaravan = undefined; if (T29.ON) T29.d(p); p.kgLedger = undefined; p._granTask = undefined; p._bdtGid = undefined; p._t1078Fed = undefined; p._t1294G = undefined;
+  p._lastFishAt = undefined; p.simCaravan = undefined; p.kgLedger = undefined; p._granTask = undefined; p._bdtGid = undefined; p._t1078Fed = undefined; p._t1294G = undefined;
 }
 const T1144_LIFE_EVENT = process.env.T1144_LIFE_EVENT !== '0';   // ★[T1144 · T1154] villages.js 와 같은 손잡이(켬 기본 · `'0'` 만 끔) — 이 파일은 몸 칸 하나만
 function spawnNpc(opts = {}) {
@@ -22401,21 +22401,21 @@ if ((_wwOn || _wwVerify) && !ZONE.isOcean) {
 // 이동 문 **앞** — 이동 문과 같은 거름(순서 그대로)으로 커널 몸을 모으고 한 번에 옮긴다
 //   ★거름은 **한 번만** 한다 — 갈래를 적어 두고 이동 문은 그 적은 것을 읽는다(잠든 몸의 청크 물음을 두 번 안 한다 ·
 //     T461 첫 판이 26존 판에서 걷는 몸이 적을 때 **더 무거워진** 까닭이 그 두 번이었다 — 보고 §3).
-// ★★[T2290 2026-12-18 · S10-3] **안 바뀐 몸을 문 밖에서 건넘 둘** — 손잡이 `T2290_SWEEP`(①) · `T2290_CARAVAN`(②) · ① 은 [T2306 · PM 12-19] 켬 기본(되돌림 `T2290_SWEEP=0` = 아래 글자가 안 돈다 = 종전 바이트) · ② 끔 기본 · 'v' = 켬 + 그림자 견줌.
-//   ① 한 바퀴(`_sweepOne`)의 T1467 건넘 술어가 참인 슬롯을 비트(`sk`)로 기억하고 다음 틱엔 그 슬롯의 몸을 열지 않는다(슬롯 번호는 종전과 같다 — 연 몸은 `_t774I = i`).
-//   ② 커널 준비(`_wwPreOne`)의 첫 거름에서 캐러밴 몸은 슬롯 셈(`_t774I++`) 말고는 아무것도 안 한다 ⇒ 캐러밴 슬롯 비트(`cv`)면 열지 않는다(남은 몸은 `_t774I = i` 로 같은 슬롯 번호).
-//   ★무효(종전 길로 몸 전부를 다시 보며 비트를 다시 적음): players 쓰기 판(`AW.wver`)이 바뀜 · 처음 · 표지 넘침 · 문이 안 선 틱 뒤(① 은 계단 있는 존 · 손잡이 조건).
+// ★★[T2290 2026-12-18 · S10-3] **안 바뀐 몸을 문 밖에서 건넘** — 손잡이 `T2290_SWEEP` · [T2306 · PM 12-19] 켬 기본(되돌림 `T2290_SWEEP=0` = 아래 글자가 안 돈다 = 종전 바이트) · 'v' = 켬 + 그림자 견줌.
+//   한 바퀴(`_sweepOne`)의 T1467 건넘 술어가 참인 슬롯을 비트(`sk`)로 기억하고 다음 틱엔 그 슬롯의 몸을 열지 않는다(슬롯 번호는 종전과 같다 — 연 몸은 `_t774I = i`).
+//   (② 커널 준비 캐러밴 슬롯 건넘 `T2290_CARAVAN` 은 덩이가 안 줄어 T2306 에서 걷었다 — 보고 T2290 §3)
+//   ★무효(종전 길로 몸 전부를 다시 보며 비트를 다시 적음): players 쓰기 판(`AW.wver`)이 바뀜 · 처음 · 표지 넘침 · 문이 안 선 틱 뒤(계단 있는 존 · 손잡이 조건).
 //   ★한 몸 무효: 술어 칸을 문 밖에서 쓰는 자리가 `T29.d(p)` 를 부른다(`server/t2290-mark.js` 머리 · 전수 표 보고 T2290 §1) → 그 슬롯 비트를 지워 이번 틱에 술어를 다시 읽는다.
 //   ★문 안에서 players 가 바뀌면(한 바퀴 걸음이 몸을 넣거나 뺌) 남은 몸은 종전처럼 살아 있는 players 차례로 돈다(`mid` 셈).
-//   안 서는 판: 깬 몸 줄 ③ 끔(`T1554_Z`) · T774 끔 · (①) T1467 끔 · 몸 허기 켬 · 계단 있는 존.
+//   안 서는 판: 깬 몸 줄 ③ 끔(`T1554_Z`) · T774 끔 · T1467 끔 · 몸 허기 켬 · 계단 있는 존.
 //   ★`T29`(표지 모듈)은 파일 머리에서 받는다 — 마을 init(모듈 적재 중 `spawnNpc`)이 쓰기 자리를 먼저 부른다(여기서 받으면 TDZ).
-const _t29 = { wv: -1, R: [], IX: new Map(), sk: new Uint8Array(1024), cv: new Uint8Array(1024), ok1: false, ok2: false, ov1: 0, ov2: 0,
-  st: { sync: 0, full1: 0, fast1: 0, skip1: 0, mid1: 0, full2: 0, fast2: 0, skip2: 0, mid2: 0, vt1: 0, vbad1: 0, vt2: 0, vbad2: 0, vex: [] } };
+const _t29 = { wv: -1, R: [], IX: new Map(), sk: new Uint8Array(1024), ok1: false, ov1: 0,
+  st: { sync: 0, full1: 0, fast1: 0, skip1: 0, mid1: 0, vt1: 0, vbad1: 0, vex: [] } };
 function _t29Sync(w) {   // players 차례 그대로 슬롯 표(몸 칸은 안 읽는다)
   const S = _t29, R = S.R; R.length = 0; S.IX.clear();
   for (const p of players.values()) { S.IX.set(p, R.length); R.push(p); }
-  if (S.sk.length < R.length) { let c = S.sk.length; while (c < R.length) c *= 2; S.sk = new Uint8Array(c); S.cv = new Uint8Array(c); }
-  S.wv = w; S.ok1 = false; S.ok2 = false; S.st.sync++;
+  if (S.sk.length < R.length) { let c = S.sk.length; while (c < R.length) c *= 2; S.sk = new Uint8Array(c); }
+  S.wv = w; S.ok1 = false; S.st.sync++;
 }
 function _t29P(p) {   // 한 바퀴 T1467 건넘 술어(`_sweepOne` 머리 글자 — `_stairNone` · T1467 · T1197 은 문 머리에서)
   return p.isNpc && p.simVillageId != null && !p.canadiaVillage && !p.floor && !p.onStairId && !p.falling && !((p.z || 0) > 0) &&
@@ -22427,39 +22427,16 @@ function _t29Order() {   // 그림자 — 슬롯 표가 지금 players 차례와
   for (const q of players.values()) { if (R[i] !== q) return 'ord@' + i; i++; }
   return i === R.length ? null : 'n' + i + '/' + R.length;
 }
-function _t29V(k) {   // ★[T2290 'v'] 건넌 슬롯이 옛 길로도 건넜을까(① 술어 · ② 캐러밴) — 어긋난 틱을 센다
-  const S = _t29, st = S.st, R = S.R, B = k === 1 ? S.sk : S.cv;
+function _t29V() {   // ★[T2290 'v'] 건넌 슬롯이 옛 길로도 건넜을까(술어) — 어긋난 틱을 센다
+  const S = _t29, st = S.st, R = S.R, B = S.sk;
   let bad = _t29Order();
-  if (!bad) for (let i = 0; i < R.length; i++) if (B[i] && !(k === 1 ? _t29P(R[i]) : R[i].simCaravan)) { bad = 'b' + k + ' ' + (R[i] && R[i].pid) + '@' + i; break; }
-  if (k === 1) { st.vt1++; if (bad) { st.vbad1++; _t29Vex(bad); } } else { st.vt2++; if (bad) { st.vbad2++; _t29Vex(bad); } }
-  if ((bad && st.vbad1 + st.vbad2 <= 8) || ((st.vt1 + st.vt2) & 0xfff) === 0) console.error(`[${ZONE_ID}] ⏭️ T2290 견줌 ${JSON.stringify(st)}`);   // 견줌 판만 — 틱 수로 찍는다(가상 시계 판에 타이머 0 · SIGKILL 로 끝나는 판도 남게)
+  if (!bad) for (let i = 0; i < R.length; i++) if (B[i] && !_t29P(R[i])) { bad = 'b1 ' + (R[i] && R[i].pid) + '@' + i; break; }
+  st.vt1++; if (bad) { st.vbad1++; _t29Vex(bad); }
+  if ((bad && st.vbad1 <= 8) || (st.vt1 & 0xfff) === 0) console.error(`[${ZONE_ID}] ⏭️ T2290 견줌 ${JSON.stringify(st)}`);   // 견줌 판만 — 틱 수로 찍는다(가상 시계 판에 타이머 0 · SIGKILL 로 끝나는 판도 남게)
 }
 if (T29.ON && T29.LOUD) {   // ★[T2306] 켬 기본 뒤로는 손잡이를 적었거나 `T2290_LOG=1` 일 때만 찍는다
-  console.error(`[${ZONE_ID}] ⏭️ T2290 건넘 켬 — 한 바퀴 ${T29.SWEEP} · 캐러밴 ${T29.CARAVAN}`);
-  process.on('exit', () => { try { console.error(`[${ZONE_ID}] ⏭️ T2290 셈 ${JSON.stringify(Object.assign({}, _t29.st, { marks: T29.st.marks, over1: T29.st.over1, over2: T29.st.over2 }))}`); } catch (e) {} });
-}
-function _t29Pre() {   // ② 커널 준비 문 — 캐러밴 슬롯을 안 연다
-  const S = _t29, st = S.st, w0 = AW.wver(), D = T29.D2;
-  if (S.wv !== w0) _t29Sync(w0);
-  const R = S.R, N = R.length, cv = S.cv;
-  if (!S.ok2 || S.ov2 !== T29.st.over2) {   // 종전 길 그대로(같은 차례 · 같은 몸통) + 비트 적기
-    S.ov2 = T29.st.over2; D.length = 0; st.full2++;
-    for (let i = 0; i < N; i++) { const p = R[i]; cv[i] = p.simCaravan ? 1 : 0; _wwPreOne(p); }
-    S.ok2 = true;
-  } else {
-    for (let k = 0; k < D.length; k++) { const i = S.IX.get(D[k]); if (i !== undefined) cv[i] = 0; }
-    D.length = 0;
-    if (T29.CARAVAN === 2) _t29V(2);
-    st.fast2++;
-    for (let i = 0; i < N; i++) {
-      if (cv[i]) { st.skip2++; continue; }
-      const p = R[i];
-      if (p.simCaravan) { cv[i] = 1; continue; }
-      _t774I = i; _wwPreOne(p);
-    }
-    _t774I = N;
-  }
-  if (AW.wver() !== w0) { S.ok2 = false; st.mid2++; }
+  console.error(`[${ZONE_ID}] ⏭️ T2290 건넘 켬 — 한 바퀴 ${T29.SWEEP}`);
+  process.on('exit', () => { try { console.error(`[${ZONE_ID}] ⏭️ T2290 셈 ${JSON.stringify(Object.assign({}, _t29.st, { marks: T29.st.marks, over1: T29.st.over1 }))}`); } catch (e) {} });
 }
 let _wwCut = false;   // ★[T689] `_wwPreOne` 이 읽는 그 틱의 `cut`(forEach 콜백은 인자를 몸 하나만 받는다)
 // ★★[T1467 시범 · µs 열두째 길 ㉮ "서 있는 몸은 틱이 안 만지게" 의 결정 문 밖 몫] 손잡이 `T1467_STILL`(★[T1943 · PM 12-08] 켬 기본 · 되돌림 `=0` · 끔 = 아래 자리 넷이 무동작 = 종전 바이트 · 로컬 꼴 하루 256.8 → 206.4초 · 마을 칸 · 기준선 같음 — 보고 T1933)
@@ -22503,12 +22480,8 @@ function _wwPre(moveDt) {
   _wwCut = cut;
   _wwStill.length = 0; _wwStill0.length = 0;
   if (T1467_STILL) { _t67Q.length = 0; _t67Qi = 0; }   // ★[T1467] 그 틱 건넌 몸 줄
-  if (T29.CARAVAN && T1554_Z && T774_ACTIVE_COL) _t29Pre();   // ★[T2290 ②] 캐러밴 슬롯을 안 연다(같은 차례 · 같은 슬롯 번호 · 같은 몸통)
-  else {
-  if (T29.CARAVAN) _t29.ok2 = false;
   if (T689_GC) { _wwCut = cut; players.forEach(_wwPreOne); }   // ★[T689] 같은 차례 · 같은 몸통(아래) — 반복 결과 객체 0
   else for (const p of players.values()) _wwPreOne(p);
-  }
   const n = _wwList.length, S = cut ? _wwStill.length + (T1467_STILL ? _t67Q.length : 0) : 0;   // ★[T1467] 건넌 서 있는 몸도 종전처럼 센다(끔 = + 0 없음 · 종전 식)
   if (T1467_STILL) { _t67st.ticks++; _t67st.skip += _t67Q.length; }
   _wwStat.ticks++; _wwStat.steps += n + S;
@@ -23837,7 +23810,7 @@ setInterval(() => {
       } else {
         for (let k = 0; k < D.length; k++) { const i = S.IX.get(D[k]); if (i !== undefined) sk[i] = 0; }
         D.length = 0;
-        if (T29.SWEEP === 2) _t29V(1);
+        if (T29.SWEEP === 2) _t29V();
         st.fast1++;
         for (let i = 0; i < N; i++) {
           if (sk[i]) { st.skip1++; _t67st.sweep++; continue; }
