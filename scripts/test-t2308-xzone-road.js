@@ -27,7 +27,8 @@ if (process.argv[2] === '--child') {
   process.stdout.write(JSON.stringify({ d: M[0][1], pts, err, SZ }));
   process.exit(0);
 }
-function check(name, fn) { fn(); console.log('✓ ' + name); }
+let bad = 0;
+function check(name, fn) { try { fn(); console.log('✓ ' + name); } catch (e) { bad++; console.log('✗ ' + name + '  ' + String(e && e.message || e).split('\n')[0]); } }
 function run(road, bait) {
   const env = { ...process.env, __T2308_BAIT: bait ? '1' : '' };
   if (road === undefined) delete env.T1440_ROAD_RULE; else env.T1440_ROAD_RULE = road;
@@ -45,6 +46,7 @@ function routed(a) {
 const on = run(undefined), off = run('0');
 check('ⓐ 켬(미설정) — 일꾼 걸음표 뒤 교역로가 던지지 않고 담을 돌아간다', () => routed(on));
 check('ⓑ 끔 — 같은 격자 같은 점 줄(구조물 0 · 길 규칙이 비킬 것 없음)', () => { routed(off); assert.deepStrictEqual(on.pts, off.pts); assert.strictEqual(on.d, off.d); });
-console.log(`  길 점 ${on.pts.length} · 걸음표 거리 ${on.d}`);
+console.log(`  길 점 ${on.pts ? on.pts.length : '없음'} · 걸음표 거리 ${on.d}`);
 check('미끼 · 바꾼 자리: 일꾼 부팅 줄을 지운 사본 = ⓐ 빨강(cellsOf)', () => { const b = run(undefined, true); assert.strictEqual(b.baitN, 1, '바꾼 자리 1'); assert.throws(() => routed(b), (e) => e instanceof assert.AssertionError && /cellsOf/.test(e.message)); });
+if (bad) { console.log(`T2308 xzone-road: 빨강 ${bad}`); process.exit(1); }
 console.log('T2308 xzone-road: 통과');
