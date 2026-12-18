@@ -45,7 +45,7 @@ const SNIP_V = `
     H.t90cls = function(vil, fd){
       var o = [0, 0, 0, 0, 0, 0, 0, 0]; if (!vil || !vil._farmSet) return o;
       var C = _Crops(), Cal = require('./calendar'), mo = C.monthOf(fd), st = (vil.econ && vil.econ.storage) || {}, on = _t1243On(), y84 = _t1284On();
-      var cand = {}, hand = {};
+      var cand = {}, hand = {}, sok = {};
       ['논', '밭'].forEach(function(f){ cand[f] = C.sowableMonth(f, mo).filter(function(id){ return C.T1201_BRONZE_SET.has(id) && !(T1295_GOURD && id === 'gourd'); }); });
       var pl = state.deps && state.deps.players, pids = vil.npcPids || [];
       function handHas(id){ if (hand[id] !== undefined) return hand[id]; var sd = C.seedOf(id), n = 0; if (pl) for (var i = 0; i < pids.length; i++) { var q = pl.get(pids[i]); if (q && q.inventory) n += q.inventory[sd] || 0; } return (hand[id] = n >= C.seedUnitsPerCell(id)); }
@@ -55,7 +55,7 @@ const SNIP_V = `
         if (!on) { o[6]++; continue; }
         var fld = vil._drySet.has(k) ? '밭' : '논', L = cand[fld];
         if (!L.length) { o[1]++; continue; }
-        var S = L.filter(function(c){ return (st[C.seedOf(c)] || 0) >= C.seedUnitsPerCell(c); });
+        var S = L.filter(function(c){ if (sok[c] === undefined) sok[c] = (typeof _t1243SeedOk === "function") ? _t1243SeedOk(vil, c, fd) : (st[C.seedOf(c)] || 0) >= C.seedUnitsPerCell(c); return sok[c]; });
         if (!S.length) { o[2]++; if (L.some(handHas)) o[3]++; continue; }
         var P = vil._t1243Prev && vil._t1243Prev.get(k);
         var ok = (!P || P.hd == null) ? S : S.filter(function(id){ if (y84) return Cal.springYearOf(fd) > Cal.springYearOf(P.hd); var r = C.readyDay(id, fd); return r != null && r - P.hd >= Cal.yearLen(Cal.dateOf(P.hd).year); });
@@ -69,11 +69,11 @@ const SNIP_V = `
     H.t90cls2 = function(vil, fd){
       var o = new Array(21).fill(0); if (!vil || !vil._farmSet || !_t1243On()) return o;
       var C = _Crops(), Cal = require('./calendar'), mo = C.monthOf(fd), st = (vil.econ && vil.econ.storage) || {}, y84 = _t1284On();
-      var cand = {}, hand = {};
+      var cand = {}, hand = {}, sok = {};
       ['논', '밭'].forEach(function(f){ cand[f] = C.sowableMonth(f, mo).filter(function(id){ return C.T1201_BRONZE_SET.has(id) && !(T1295_GOURD && id === 'gourd'); }); });
       var pl = state.deps && state.deps.players, pids = vil.npcPids || [];
       function handHas(id){ if (hand[id] !== undefined) return hand[id]; var sd = C.seedOf(id), n = 0; if (pl) for (var i = 0; i < pids.length; i++) { var q = pl.get(pids[i]); if (q && q.inventory) n += q.inventory[sd] || 0; } return (hand[id] = n >= C.seedUnitsPerCell(id)); }
-      var seedOk = {}; ['논', '밭'].forEach(function(f){ seedOk[f] = cand[f].map(function(c){ return (st[C.seedOf(c)] || 0) >= C.seedUnitsPerCell(c); }); });
+      var seedOk = {}; ['논', '밭'].forEach(function(f){ seedOk[f] = cand[f].map(function(c){ if (sok[c] === undefined) sok[c] = (typeof _t1243SeedOk === "function") ? _t1243SeedOk(vil, c, fd) : (st[C.seedOf(c)] || 0) >= C.seedUnitsPerCell(c); return sok[c]; }); });
       for (var k of vil._farmSet) {
         if (vil._crop.get(k)) continue;
         var b = 7 * H.t90org(vil.dbId, k); o[b]++;

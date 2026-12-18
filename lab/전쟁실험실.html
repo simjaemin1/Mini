@@ -15760,6 +15760,15 @@ function crewPerLoad(item) {
 //   s2 = 집터 `{ stage, mat }` · crew = 손(`inventory`)을 가진 크루 배열 · labor = 오늘 시공 단계 수(크루 × `LIFE_STAGE_PDAY` — 두 수는 서버 `villages.js` 정본 · 부르는 쪽이 준다) ·
 //   tripsEach = 한 사람 하루 왕복 상한 · perLoad(item) = 한 짐(서버 = `_t400PerLoad` · 랩 = `crewPerLoad` — 앞의 것이 뒤의 것을 부른다 · 같은 수) · roundS = 한 왕복 걸음초(계측) ·
 //   dbg = 그날 계측 칸(trips · took · placed · adv · stall · walkS 를 더한다) · advance() = 단계 하나 올림 → 집터가 아직 서 있으면 true(완공 · 사라짐 = false)
+// ══ ★★[T2256 2026-12-14 · 끔 기본 `T2256_FUEL_FIRST` · `'1'` 만 켬 · 끔 = 아래 두 줄이 무동작 = 종전 바이트] 땔감 먼저 — 집 크루는 그날 땔감 몫을 곳간에 남긴다 ══
+//   까닭(보고/T2256 §2): 곁일 나무(T2154 켬)가 그날 모자란 땔감을 베어 곳간에 넣으면, 다음 날 econ 이 땔감을 태우기 **전에** 집 크루(`houseCrewDay`)가
+//   한 집에 남은 몫까지 꽉 찬 짐으로 그 통나무를 먼저 꺼내 간다 → 땔감 칸은 통나무 0 · 덮음 < 1(광산2 · 광산4 · 어촌1 … 날 102 곳간 나무 쓴 자리 셈).
+//   켬 = 집 크루가 꺼낼 수 있는 통나무 = 곳간 − 어제 땔감 바람(`_t2154Want` = 짚 · 잔가지 뒤 통나무로 태울 몫 · econ 이 이미 적는 값 · 새 수 0).
+//   차례만 바뀐다(땔감 → 집) — 집 크루가 못 꺼낸 날은 종전 "곳간이 비었다 — 기다린다" 갈래 그대로.
+//   ★같은 남김을 제련 연료(`smeltFuelTake` · 노천 탄화 통나무)에도 — 날 102 같은 판에서 econ 틱 머리 제련(대장장이 작업표 · T1196 비켜 둠)이 땔감 단계 앞에 통나무를 다 잡았다(보고 §2 ⓑ).
+const T2256_FUEL_FIRST = (typeof process !== 'undefined' && process.env && process.env.T2256_FUEL_FIRST === '1');
+function _t2256Keep(v, k) { return (T2256_FUEL_FIRST && k === 'wood') ? Math.max(0, +v._t2154Want || 0) : 0; }
+function _t2256Cap(v, k, want) { const kp = _t2256Keep(v, k); return kp > 0 ? Math.min(want, Math.max(0, ((v.storage && v.storage[k]) || 0) - kp)) : want; }
 function houseCrewDay(v, s2, crew, labor, tripsEach, perLoad, roundS, dbg, advance) {
   const left = crew.map(() => tripsEach);
   let rr = 0, alive = true;
@@ -15775,7 +15784,7 @@ function houseCrewDay(v, s2, crew, labor, tripsEach, perLoad, roundS, dbg, advan
         if (ci < 0) { short = true; break; }                         // 오늘 걸음을 다 썼다
         //   ★짐은 **꽉 채워** 든다 — 이 단계 모자란 몫이 아니라 **이 집에 남은 몫**까지(T361 §ⓑ). 남은 몫도 표에서 읽는다(사본 0).
         let rem = 0; for (let i = (s2.stage | 0); i < hutStageCount(); i++) rem += ((hutEconStage(i) || {})[k] || 0);
-        const want = Math.min(perLoad(k), rem - (s2.mat[k] || 0));
+        const want = _t2256Cap(v, k, Math.min(perLoad(k), rem - (s2.mat[k] || 0)));   // ★[T2256] 켬 = 그날 땔감 몫은 곳간에 남김(끔 = 그대로)
         const took = module.exports.actFromGranary(v, k, want);      // ★곳간 → 손(econ 정본 한 함수 · `actToGranary` 의 역)
         if (!(took > 0)) { short = true; dbg.stall = 1; break; }     // 곳간이 비었다 — 기다린다(그게 세계다)
         const c = crew[ci];
@@ -18979,12 +18988,12 @@ function smeltFuelTake(v, want) {
   const S = _smeltUses(); if (!S || !(want > 0)) return 0;
   const per = S.fuelPerOre().charcoal || 0, wpc = S.woodPerCharcoal();
   if (!(per > 0)) return want;
-  const ch = v.storage.charcoal || 0, wd = v.storage.wood || 0;
+  const ch = v.storage.charcoal || 0, wd0 = v.storage.wood || 0, wd = Math.max(0, wd0 - _t2256Keep(v, 'wood'));   // ★[T2256] 켬 = 어제 땔감 바람만큼은 노에 안 씀(끔 = wd0)
   const can = Math.min(want, (ch + (wpc > 0 ? wd / wpc : 0)) / per);
   if (!(can > 0)) { v._smeltNoFuel = (v._smeltNoFuel || 0) + 1; return 0; }
   const needCh = can * per, fromCh = Math.min(ch, needCh), fromWood = (needCh - fromCh) * wpc;
   if (fromCh > 0) { v.storage.charcoal = ch - fromCh; _cons(v, 'charcoal', fromCh); }
-  if (fromWood > 0) { v.storage.wood = Math.max(0, wd - fromWood); _cons(v, 'wood', fromWood); }
+  if (fromWood > 0) { v.storage.wood = Math.max(0, wd0 - fromWood); _cons(v, 'wood', fromWood); }
   v._smeltFuelCh = (v._smeltFuelCh || 0) + fromCh; v._smeltFuelWood = (v._smeltFuelWood || 0) + fromWood;
   if (T1815_FORGE_FIRE_ONCE) v._t1815SmeltWood = (v._t1815SmeltWood || 0) + fromCh * wpc + fromWood;   // ★[T1815] 켬 = 그날 제련이 뺀 연료(통나무로 고친 값) — 연료 단계가 읽고 0 으로
   if (can < want) v._smeltShort = (v._smeltShort || 0) + 1;
@@ -23560,7 +23569,7 @@ module.exports = { t2015Pick, T2015_PICK_NOCAP, T2278_PICK_NOFLOOR, T2015_STAT, 
   T443_SMELT_FUEL, smeltFuelOn, smeltFuelPerOre, smeltFuelTake,   // ★[T443] 제련 연료 — 하네스·계측기가 표를 옮겨 적지 않게
   T419_STONE_REAL, stoneRealPer, stoneRealOn, stoneWorkStock,   // ★[T419] 돌 쓰는 실물 — 하네스·계측기가 표·유도를 옮겨 적지 않게 내준다
   T435_GRANARY_ACT, granaryEconMaterials,   // ★[T435] 곳간 증설 재료 — 생활층·하네스가 표를 옮겨 적지 않게
-  T1050_LAB_HOUSE, crewPerLoad, houseCrewDay, labHouseAttach, labHouseDay, labHouseWorldDay, labSiteNew, labSiteCrewDay, labCrewDbg,   // ★[T1050] 집 크루 하루 정본(서버 생활층 · 랩 몸 없는 마을이 같은 함수) · 손잡이 · ★[T1056] 몸 없는 크루의 집터 하루(t17 · t176 · 랩 HTML 둘이 같은 함수)
+  T1050_LAB_HOUSE, T2256_FUEL_FIRST, crewPerLoad, houseCrewDay, labHouseAttach, labHouseDay, labHouseWorldDay, labSiteNew, labSiteCrewDay, labCrewDbg,   // ★[T1050] 집 크루 하루 정본(서버 생활층 · 랩 몸 없는 마을이 같은 함수) · 손잡이 · ★[T1056] 몸 없는 크루의 집터 하루(t17 · t176 · 랩 HTML 둘이 같은 함수)
   T1213_ON, houseBuildWant, landWoodShare, woodSpareAfterLand, buildInputTarget,   // ★[T1213] 땅의 차례 · 짓는 파생수요(v2 목표 세 자리 · 생활층 다리 크루가 같은 함수를 부른다)
   T400_BUILD_ACT, T1054_DECAY_WOOD, T527_BRIDGE_ACT, T537_SHORTCUT, buildActOn, houseDayBuild, T1874_SLACK_LINE, t1874Line, houseWoodShare, woodSpare, T497_HUT_COST, hutPillarsArm, T517_HUT_STONE, hutStoneUnits, actFromGranary, actMaterialsPlaced, returnActMaterials, hutEconMaterials, hutEconStage, hutStageCount, hutCapPerHut, houseCostPerCap,   // ★[T400] 집 행위 — 하네스·생활층이 표·유도를 옮겨 적지 않게 내준다
   actToGranary, woodToGranary, woodActOn, woodRegrowR, woodRegrowPerDay, T325_WOOD_ACT,
@@ -24432,7 +24441,11 @@ function t1625Export(world) {
   const P = new Map(), key = (s) => s.name + '\u0001' + s.day, put = (s) => { P.set(key(s), s); return key(s); };
   const today = [...L.today.values()].map(put), snap0 = [...L.snap0.values()].map(put);
   const know = [...L.know.entries()].map(([a, r]) => [a, [...r.values()].map(put)]);
-  return JSON.parse(JSON.stringify({ arm: L.arm, day0: L.day0, R: L.R, stat: L.stat, pool: [...P.values()], today, snap0, know }));
+  //   ★[T2292] 길 위 캐러밴이 든 소식(`_t1625S` 떠난 날 스냅 · `_t1625K` 떠날 때 실은 것 · `_t1625B` 닿은 곳에서 실은 것)도 장부의 일부다 —
+  //   종전 내보냄은 이 셋을 안 실어, 들인 세계는 그 캐러밴이 닿는 날부터 갈렸다(랩 8마을 날 20 → 날 18 째 갈림 · 서버 `_t2073Pack` 은 실었다). 꼴은 서버 덩이와 같다([id, S, K, B]).
+  const mk = (M) => (M instanceof Map ? [...M.values()].map(put) : null), car = [];
+  for (const c of (world.caravans || [])) { if (!c || !(c._t1625S || c._t1625K || c._t1625B)) continue; car.push([c.id, c._t1625S ? put(c._t1625S) : null, mk(c._t1625K), mk(c._t1625B)]); }
+  return JSON.parse(JSON.stringify({ arm: L.arm, day0: L.day0, R: L.R, stat: L.stat, pool: [...P.values()], today, snap0, know, car }));
 }
 function t1625Import(world, X) {
   if (!X) return;
@@ -24441,6 +24454,9 @@ function t1625Import(world, X) {
   L.today = new Map(X.today.map((k) => [g(k).name, g(k)])); L.snap0 = new Map(X.snap0.map((k) => [g(k).name, g(k)]));
   for (const [a, arr] of X.know) L.know.set(a, new Map(arr.map((k) => [g(k).name, g(k)])));
   world._t1625Ws = _t1625WsV1; world._t1625C = null;
+  //   ★[T2292] 캐러밴 칸(내보냄에 `car` 가 있을 때만 — 없는 옛 꼴은 종전대로 손대지 않는다) · 같은 열쇠 = 같은 물체
+  if (Array.isArray(X.car)) { const mm = (ks) => (Array.isArray(ks) ? new Map(ks.map(g).filter(Boolean).map((s) => [s.name, s])) : null), byId = new Map((world.caravans || []).map((c) => [c.id, c]));
+    for (const [id, S, K, B] of X.car) { const c = byId.get(id); if (!c) continue; c._t1625S = S != null ? (g(S) || null) : null; c._t1625K = mm(K); c._t1625B = mm(B); } }
 }
 const LUX_TARGET_PC = 0.08;   // 1인당 위신재 목표(각 장식재). 이 근처서 만족(체감), 광산촌은 훨씬 위라 수출.
 // ★호피(§9 3차) 수출 유보점 = v1 위신 포화점(CAP/W = 0.025/인)×1.2 — 위신 상한을 채우는 만큼만 쥐고 잉여는 교역재(외생 수요는 ORNAMENTAL·LUX_TARGET_PC가 부여).

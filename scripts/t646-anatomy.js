@@ -539,6 +539,9 @@ async function run(conf, tag, probe) {
     }
     windows.push({ W: 'boot', slices });
   }
+  //   ★★[T2280 · PM 판정(T2270 회부 1)] 낮 창 = 낮 전체(phase 0.10 부터 30초 × 24 조각 ≈ 0.10 ~ 0.60) · 판의 낮 값 = 조각 µs/사람의 가운데(아침 결정 몰림도 낮의 일 — 빼지 않고 가운데로).
+  //     옛 창(6 조각 · 구간 합 평균 = T1144 ~ T2270 자)은 `T646_DAY_OLD=1`. 밤 창은 그대로(6 조각 · 평균). 옛 띠(T1712 · T2270)와 한 줄에 놓지 않는다.
+  const DAY_OLD = process.env.T646_DAY_OLD === '1', DAY_SLICES = DAY_OLD ? SLICES : parseInt(process.env.T646_DAY_SLICES || '24', 10);
   const WINS = [['day', 0.10, 0.62], ['night', 0.72, 0.97]].filter(([w]) => !process.env.T646_WINS || process.env.T646_WINS.split(',').includes(w));   // ★[T1467] `T646_WINS=day` = 낮 창만(바닥 · 몸 수 기울기 판 — 판 하나 ≈ 9분)
   let days0 = null;   // ★[T945] 밤 창 머리(무효화 순간)의 `econTick.days`
   for (const [W, lo, hi] of WINS) {
@@ -546,14 +549,15 @@ async function run(conf, tag, probe) {
     const edge = INV && W === 'night';   // ★[T945] 하루가 닫힐 때까지 재는 창
     const invHere = INV && W === INV_W;   // ★[T968] 무효화를 부르는 창(기본 밤 · `--inv-day` 낮)
     {
-    for (let i = 0; i < 1000; i++) { ph = await phaseNow(); if (ph != null && ph >= lo && ph <= hi - (SLICES * SLICE_S) / (DAY / 1000)) break; await sleep(5000); }
+    const NS = W === 'day' ? DAY_SLICES : SLICES;   // ★[T2280]
+    for (let i = 0; i < 1000; i++) { ph = await phaseNow(); if (ph != null && ph >= lo && ph <= hi - (NS * SLICE_S) / (DAY / 1000)) break; await sleep(5000); }
     if (edge) { const P0 = await getj('/perf'); days0 = P0 && P0.econTick ? P0.econTick.days | 0 : 0; }
     if (invHere) inv = await getj('/routedbg?invalidate=1');
     say(W, '창 · phase', ph, ...(edge ? ['· econ days', days0] : []), ...(invHere ? ['· 무효화', inv && inv.invalidated] : []));
     }
     const slices = [];
     let closed = 0;   // ★[T945] econ 창 — 그 하루가 닫힌 뒤 잰 조각 수(하나 더 재고 끝)
-    for (let k = 0; edge ? (k < 1000 && closed < 2) : k < SLICES; k++) {
+    for (let k = 0; edge ? (k < 1000 && closed < 2) : k < (W === 'day' ? DAY_SLICES : SLICES); k++) {
       await getj('/perf?reset=1');
       const mt0 = Number(process.hrtime.bigint() / 1000n);   // [T791] 단조 µs(존 표본 토막과 같은 시계)
       const mark = fs.statSync(logp).size;
@@ -572,7 +576,7 @@ async function run(conf, tag, probe) {
         if (edge && L && L.phase != null && (L.phase > hi || L.phase < lo)) closed = 2; }   // 밤 창 밖으로 나가면 끝(하루가 창 앞에서 이미 닫혔던 판 — 표에 적는다)
       say(`${W} 조각 ${k} · p50 ${t ? t.p50 : '?'} · p95 ${t ? t.p95 : '?'} · 줄 ${ana.length}`);
     }
-    windows.push(Object.assign({ W, slices }, invHere ? { inv: !!(inv && inv.invalidated) } : {}));
+    windows.push(Object.assign({ W, slices }, W === 'day' && !DAY_OLD ? { read: 'median' } : {}, invHere ? { inv: !!(inv && inv.invalidated) } : {}));
   }
   if (process.argv.includes('--inv-after')) {   // ★[T977] 하루가 닫힌 뒤 무효화 한 번 더 — 첫 무효화(부팅 행렬 다음)가 아닌 **둘째 다시 세기**를 잰다 · 조각 둘
     const inv = await getj('/routedbg?invalidate=1');
@@ -634,6 +638,8 @@ function table() {
     const r = { conf: j.conf, tag: j.tag, probe: j.probe, ref: j.ref || null, prof: !!(j.lines && j.lines.file), W: w.W, pop: Math.round(pop), ticks: A.n, step: A.step || null, stepBr: A.stepBr || null, tickP50: R.median(p50s), tickP95: R.median(p95s), totUs: us(A.tot),
       tq: tqs.length ? { n: tqs.length, p50: R.median(tqs.map((x) => x.p50)), p95: R.median(tqs.map((x) => x.p95)), p99: R.median(tqs.map((x) => x.p99)), max: Math.max(...tqs.map((x) => x.max)) } : null,
       segUs: Object.fromEntries(Object.entries(A.seg).map(([k, v]) => [k, us(v)])), segSumUs: us(Object.values(A.seg).reduce((s, v) => s + v, 0)),
+      //   ★[T2280] 조각마다 틱 µs/사람(구간 합 ÷ 틱 ÷ 사람) · 낮 전체 창(read=median)이면 첫 줄 낮 = 이 조각들의 가운데(segSumUsMean = 옛 읽기 · 평균)
+      sliceUs: w.slices.map((sl) => { let n = 0, sg = 0, pn = 0; for (const x of sl.ana) { n += x.n; pn += x.popN; for (const v of Object.values(x.seg)) sg += v; } return n ? { phase: sl.phase, us: +(sg / n * 1000 / (pn / n)).toFixed(3) } : null; }).filter(Boolean), read: w.read || 'mean',
       subUs: Object.fromEntries(Object.entries(A.sub).map(([k, v]) => [k, us(v)])), subN: Object.fromEntries(Object.entries(A.subN).map(([k, v]) => [k, +(v / A.n).toFixed(1)])),
       hq: Object.fromEntries(Object.entries(A.hq).map(([k, h]) => [k, { n: h.n, sameRate: +(h.same / Math.max(1, h.n)).toFixed(3), gatedRate: +(h.gated / Math.max(1, h.n)).toFixed(3), sameUs: us(h.msSame), diffUs: us(h.msDiff),
         changes: h.cause, runP50: pct(A.runs[k], 0.5), runP95: pct(A.runs[k], 0.95) }])),
@@ -681,6 +687,7 @@ function table() {
     if (r.sliceLines.some((v) => v !== 1)) r.flags.push('줄맞춤');
     if (r.lines && r.lines.decSamples && r.lines.stepSamples / r.lines.decSamples >= +(process.env.T646_NSDEC_MAX || 0.86)) r.flags.push('결정표본');
     if (r.live) r.flags.push('결정표본 빠짐');   //   ⓒ 조각 셈 — 결정 표본 0 인 조각이 있다(`live` = 그 조각 뺀 셈)
+    if (r.read === 'median' && r.sliceUs.length) { r.segSumUsMean = r.segSumUs; r.segSumUs = R.median(r.sliceUs.map((x) => x.us)); }   // ★[T2280] 낮 전체 창 = 조각 가운데
     out.runs.push(r);
   }
   // 목적지
