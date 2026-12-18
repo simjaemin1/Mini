@@ -1,0 +1,1 @@
+[onone] runner-env VILLAGE_NPC_CAP=Infinity VILLAGE_CARAVAN_MAX=60 --env T1331_BEAST_SCALE=5000
