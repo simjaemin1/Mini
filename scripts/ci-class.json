@@ -22563,8 +22563,8 @@
    "long": true
   },
   "test-t2163-body-step.js": {
-   "cls0": "가",
-   "why0": "",
+   "cls0": "다",
+   "why0": "존 · central · listen · fixture-boot",
    "cls": "가",
    "maxSec": 0.2,
    "same5": true,
@@ -23358,7 +23358,8 @@
    "same5": true,
    "srv": true,
    "core": false,
-   "why": "srv"
+   "why": "srv",
+   "why0": "존 · central · listen · fixture-boot"
   },
   "test-t2228-enc-typed.js": {
    "cls0": "가",
@@ -23491,6 +23492,100 @@
    "core": false,
    "why": "srv",
    "srv": true
+  },
+  "test-t2255-death-keep.js": {
+   "cls0": "다",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 7.4,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 6.9,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 6.6,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 6.5,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 6.6,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "다",
+   "child": [
+    "execFile node",
+    "spawnSync node"
+   ],
+   "cls": "다",
+   "maxSec": 7.4,
+   "same5": true,
+   "srv": true,
+   "core": false,
+   "why": "srv",
+   "why0": "존 · central · listen · fixture-boot"
+  },
+  "test-t2260-chunk-slice.js": {
+   "cls0": "다",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 5.6,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 5.8,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 6.3,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 5.5,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 5.8,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "다",
+   "child": [
+    "execFile node",
+    "spawnSync node"
+   ],
+   "cls": "다",
+   "maxSec": 6.3,
+   "same5": true,
+   "srv": true,
+   "core": false,
+   "why": "srv",
+   "why0": "존 · central · listen · fixture-boot"
   },
   "test-t721-apply.js": {
    "cls0": "나",
@@ -26022,5 +26117,5 @@
    "srv": true
   }
  },
- "at": "2026-12-17"
+ "at": "2026-12-18"
 }
