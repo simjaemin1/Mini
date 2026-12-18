@@ -160,7 +160,7 @@ ok(PRE.length > 0 && /if \(T2285_RING_PRE\) \{ _t2285Prebuild\(\);/.test(ZS) && 
 
 console.log('\n⑤b 고리 칸 셈 미리(ⓒ) — 영토 크기가 바뀐 뒤 한 바퀴 · 셈을 가진 마을만');
 { const WARM = grab(VS, /\nfunction t2285Warm\(ms\) \{[\s\S]*?\n\}\n/);
-  ok(WARM.length > 0 && /if \(T2285_RING_PRE\) \{ _t2285Prebuild\(\); if \(SimVillages\.t2285Warm && !TB\.out\(1000 \/ TICK_HZ \/ 2, 't2285w'\)\)/.test(ZS), '⑤b 함수 · 존 틱 부름(같은 손잡이 · 공용 몫)');
+  ok(WARM.length > 0 && /if \(T2285_RING_PRE\) \{ _t2285Prebuild\(\); if \(T2285_RC_WARM && SimVillages\.t2285Warm && !TB\.out\(1000 \/ TICK_HZ \/ 2, 't2285w'\)\)/.test(ZS) && /const T2285_RC_WARM = process\.env\.T2285_RC_WARM === '1';/.test(ZS), '⑤b 함수 · 존 틱 부름(끔 기본 `T2285_RC_WARM=1` 만 · 공용 몫)');
   const calls = []; const mk = (n, c) => ({ name: 'v' + n, _terrSet: new Set(Array.from({ length: 10 + n }, (_, k) => k + ',0')), _t398C: c });
   const state = { villages: [mk(0, { key: 'r10' }), mk(1, null), mk(2, { key: 'sq' }), mk(3, { key: 'r13' })] };
   const f = new Function('state', '_t398Cells', `const _t2285W = { sig: -1, i: 0, pass: 0, n: 0, ms: 0, ticks: 0 };\n${WARM}\nreturn t2285Warm;`)(state, (v) => calls.push(v.name));

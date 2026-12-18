@@ -837,6 +837,9 @@ function _t2285SiteProbe(kind, x0, y0, x1, y1) {
 //   미리 지은 판은 그 뒤 장부 · 술어가 바뀌면 종전 판과 같은 문(`_ringBump` · `_t566CellChanged`)이 고친다 — 다른 읽는 이(나무꾼 · 개간 · 채집)가 먼저 지은 판과 같은 처지(값 같음).
 //   목록 = 훑기가 그날 지은 판(청크 번호 · 끈적 — 줄지 않는다 · 마을 고리 둘레라 수천 안). T696 미리 짓기와 같은 꼴(공용 몫 반 · 판 하나씩).
 const T2285_RING_PRE = process.env.T2285_RING_PRE !== '0';
+//   ★[T2285 ⓒ 끔 기본 · `T2285_RC_WARM=1` 만 켬] 고리 칸 셈 미리(`t2285Warm`)는 마을 칸 `_t398C` · `_t398Box`(T1340 저장에 실림)를 종전보다 이르게 고쳐
+//     정본 1020:400 마을 칸 지문이 날 62 에서 갈렸다(경제 · 생활층은 400/400 같음). 열쇠(영토 크기)가 같은 채 영토가 바뀌는 창에서는 답도 갈릴 수 있어 끔 기본.
+const T2285_RC_WARM = process.env.T2285_RC_WARM === '1';
 const T2285_VERIFY = process.env.T2285_SITES_FAST === 'verify';
 const _t2285Pre = { keys: new Set(), list: null, i: 0, day: null, add: 0, built: 0, warm: 0, ms: 0, maxMs: 0, ticks: 0, skip: 0, days: 0 };
 function _t2285Prebuild() {
@@ -22869,7 +22872,7 @@ setInterval(() => {
   // §16 답압 길 — 게임일 경계 dirty 플러시·coarse 재구축·클라 변경분(평시 O(1) 비교)
   Roads.onGameTick(now);
   if (_t566RelPend.length) _t566FlushRel();   // ★[T566] 날을 모른 채 풀린 길(부팅 · 꺼진 사이) — 시계가 선 첫 틱에 둘레를 푼다(평시 길이 0 비교 1회)
-  if (T2285_RING_PRE) { _t2285Prebuild(); if (SimVillages.t2285Warm && !TB.out(1000 / TICK_HZ / 2, 't2285w')) { try { SimVillages.t2285Warm(TB.left(1000 / TICK_HZ / 2)); } catch (e) {} } }   // ★[T2285 ⓒ] 고리 칸 셈 미리(영토가 바뀐 뒤 한 바퀴)   // ★[T2285 ⓑ] 곁일 현장 훑기 청크 판 미리 짓기(공용 몫 · 끔 = 이 줄 무동작)
+  if (T2285_RING_PRE) { _t2285Prebuild(); if (T2285_RC_WARM && SimVillages.t2285Warm && !TB.out(1000 / TICK_HZ / 2, 't2285w')) { try { SimVillages.t2285Warm(TB.left(1000 / TICK_HZ / 2)); } catch (e) {} } }   // ★[T2285 ⓒ] 고리 칸 셈 미리(영토가 바뀐 뒤 한 바퀴)   // ★[T2285 ⓑ] 곁일 현장 훑기 청크 판 미리 짓기(공용 몫 · 끔 = 이 줄 무동작)
   if (T696) _t696Prebuild();   // ★[T696 ⓑ] 원시 판 미리 짓기(공용 몫 · 다 지으면 길 하루에 한 바퀴 거른다)
   if (T1500_HEAP_TRIM) _t1500Sweep();   // ★[T1500] 날이 바뀐 첫 틱 — 다시 읽을 일이 없는 판을 버린다(평시 날 비교 1회 · 끔 = 이 줄 무동작)
   if (T1447_PERSON_GRUDGE && _t1535M.size) _t1535Sweep();   // ★[T1535] 흔적 표지 — 그 마을 깬 몸이 보면 마을 소식(표지 0 이면 크기 비교 1회 · 끔 = 이 줄 무동작)
