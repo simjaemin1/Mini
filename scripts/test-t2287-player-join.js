@@ -17,6 +17,7 @@
 'use strict';
 const path = require('path'), fs = require('fs'), Module = require('module');
 const { execFileSync } = require('child_process');
+if (require.main === module) require('./lib-port').noCentral();   // [T1288] central 없이 존 모듈을 싣는다 — 기본 localhost:3010(남의 central)에 안 붙게
 const ROOT = path.join(__dirname, '..');
 const MODE = process.argv[2] || 'main';
 const HURT_LINE = '    if (hooks && hooks.hurt) hooks.hurt(hp, w.atk && side === \'B\' ? w.atk.name : w.def && w.def.name, kind);';
@@ -149,7 +150,7 @@ console.log('\n⑥ 끔 두 팔');
   ok(j0.ok === false && j00.ok === false && j0.reason === '꺼져 있음' && !j0.flag && !j00.flag, '끔(미설정 · `=0`) — 들어감 거절 · 명부 무변', J({ j0, j00 })); }
 console.log('\n⑦ 미끼');
 { const m1 = sub('bait', { T2287_PLAYER_JOIN: '1', T2287_BAIT: 'm1' }), m2 = sub('bait', { T2287_PLAYER_JOIN: '1', T2287_BAIT: 'm2' });
-  ok(!m1.err && m1.R && m1.R.hit === 0 && m1.R.hp === 100 && m1.fail > 0, '미끼 ' + BAITS.m1[0] + ' ⇒ ② 빨강', J({ fail: m1.fail, R: m1.R, err: m1.err }));
-  ok(!m2.err && m2.R && m2.R.far === false && m2.fail > 0, '미끼 ' + BAITS.m2[0] + ' ⇒ ④ 빨강', J({ fail: m2.fail, R: m2.R && { far: m2.R.far }, err: m2.err })); }
+  ok(!m1.err && m1.R && m1.R.hit === 0 && m1.R.hp === 100 && m1.fail > 0, '미끼 ' + BAITS.m1[0] + ' — 바꾼 자리 1곳(server/villages.js · 맞은 세기를 플레이어에 안 냄) ⇒ ② 빨강', J({ fail: m1.fail, R: m1.R, err: m1.err }));
+  ok(!m2.err && m2.R && m2.R.far === false && m2.fail > 0, '미끼 ' + BAITS.m2[0] + ' — 바꾼 자리 1곳(server/villages.js · 빠짐 반경 검사 없앰) ⇒ ④ 빨강', J({ fail: m2.fail, R: m2.R && { far: m2.R.far }, err: m2.err })); }
 console.log(`\nT2287 ${pass}/${fail}`);
 process.exit(fail ? 1 : 0);
