@@ -1,0 +1,29 @@
+[
+ {
+  "t": 30,
+  "sweeps": 0,
+  "rows": 0,
+  "changed": 0,
+  "ms": 0,
+  "maxMs": 0,
+  "last": null
+ },
+ {
+  "t": 35,
+  "sweeps": 1,
+  "rows": 0,
+  "changed": 0,
+  "ms": 0.01,
+  "maxMs": 0.01,
+  "last": "summer"
+ },
+ {
+  "t": 3610,
+  "sweeps": 2,
+  "rows": 15,
+  "changed": 15,
+  "ms": 0.85,
+  "maxMs": 0.85,
+  "last": "autumn"
+ }
+]

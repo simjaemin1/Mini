@@ -823,7 +823,50 @@ function _t325CutTreeAt(cellX, cellY) {
 //   ⚠hp 를 깎지 않는다: 채집꾼의 하루는 **개체 단위**다(반 덤불이 없다 — 나무와 같은 규약).
 //     사람이 헤치는 연출은 종전 채집 갈래가 여전히 hp 로 한다(그 길은 손 안 댔다).
 function _t347PickAt(cellX, cellY) {
-  return _actTakeAtCell(cellX, cellY, (x, y) => _t347GrovesAtCell(x, y), { day: zoneGameDay() });
+  return _actTakeAtCell(cellX, cellY, (x, y) => _t2222Pickable(_t347GrovesAtCell(x, y)), { day: zoneGameDay() });
+}
+// ★★[T2222 끔 기본] 야생 군락 철 — 철 밖 군락은 몸도 못 딴다(따는 두 문만 거른다 · 색인 · 마을 훑기 `_t347Scan` 은 무접촉).
+//   끔이면 목록을 그대로 돌려준다(종전과 한 바이트도 다르지 않다).
+const { WILD: _T2222W, WILD_SEASON_OF: _T2222S } = require('./chunk');
+// ★[T2242] 달 칸(`mo`)이 있는 종(버섯 7 ~ 10월)은 화면 달력과 같은 자(`events.calendarOf` 의 달)로 가린다 · 달이 없는 옛 달력 꼴이면 철 낱말로 떨어진다.
+function _t2222MonthOf(day) { try { const m = require('./events').calendarOf(day).month; return Number.isFinite(m) ? m : null; } catch (e) { return null; } }
+function _t2222Off(r) {
+  const W = r && _T2222S[r.type]; if (!W || !_T2222W.SEASON()) return false;
+  const day = gameDayNow();
+  if (W.mo) { const m = _t2222MonthOf(day); if (m != null) return W.mo.indexOf(m) < 0; }
+  return Trees.seasonOfDay(day) !== W.se;
+}
+function _t2222Pickable(list) { return _T2222W.SEASON() ? list.filter((r) => !_t2222Off(r)) : list; }
+//   개체 행에 철 칸(`wsOff` = 1 · 철 밖)을 찍는다 — `_fruitStamp` 와 같은 꼴(바뀌었으면 true · 끔이면 칸을 지운다).
+function _t2222Stamp(r) {
+  if (!r || !_T2222S[r.type]) return false;
+  const off = _t2222Off(r);
+  if (!!r.wsOff === off) return false;
+  if (off) r.wsOff = 1; else delete r.wsOff;
+  return true;
+}
+//   철이 바뀌는 날 한 번(평시 = 낱말 비교 하나) — `_fruitSeasonSweep` 과 같은 자리 · 같은 방송.
+let _t2222Se = null; const _t2222Z = { sweeps: 0, rows: 0, changed: 0, ms: 0, maxMs: 0, last: null };
+const _T2222_KO = { spring: '봄', summer: '여름', autumn: '가을', winter: '겨울' };
+function _t2222Why(r) {
+  const se = _T2222_KO[(_T2222S[r.type] || {}).se] || '가을';
+  if (r.type === 'beehive') return `벌통에는 아직 꿀이 차지 않았습니다(${se}에 땁니다).`;
+  if (r.type === 'greens_patch') return `아직 나물이 나지 않았습니다(${se}에 납니다).`;
+  const mo = (_T2222S[r.type] || {}).mo;   // ★[T2242] 달로 가리는 종은 달로 말한다
+  if (mo && mo.length) return `아직 버섯이 나지 않았습니다(${mo[0]} ~ ${mo[mo.length - 1]}월에 납니다).`;
+  return `아직 버섯이 나지 않았습니다(${se}에 납니다).`;
+}
+function _t2222SeasonSweep() {
+  if (!_T2222W.SEASON()) { if (_t2222Se === null) return; _t2222Se = null; }
+  const se = _t2222Se === null && !_T2222W.SEASON() ? 'off' : (() => { const d = gameDayNow(); return Trees.seasonOfDay(d) + '|' + _t2222MonthOf(d); })();   // ★[T2242] 철 · 달이 바뀌는 날 한 번(평시 = 낱말 비교 하나)
+  if (se === _t2222Se) return;
+  const t0 = process.hrtime.bigint(), u0 = process.uptime();
+  _t2222Se = _T2222W.SEASON() ? se : null;
+  const changed = []; let n = 0;
+  for (const r of resources.values()) { if (!_T2222S[r.type]) continue; n++; if (_t2222Stamp(r)) changed.push(r); }
+  if (changed.length) { resourcesDirty = true; broadcast({ type: 'resources_spawn', resources: changed }); }
+  let ms = Number(process.hrtime.bigint() - t0) / 1e6; if (!(ms > 0)) ms = (process.uptime() - u0) * 1000;   // 가상 시계 판은 hrtime 이 가짜
+  _t2222Z.sweeps++; _t2222Z.rows = n; _t2222Z.changed = changed.length; _t2222Z.ms = +ms.toFixed(2); if (ms > _t2222Z.maxMs) _t2222Z.maxMs = +ms.toFixed(2); _t2222Z.last = se;
 }
 // ★★★[T495] **단위로 따는 순간** — 그 셀 첫 군락 개체(`_t347PickAt` 과 같은 개체 · 생성 순서)에서 `order`(손 이름 차례 ·
 //   부르는 마을의 걷는 목록)대로 **`want` 단위까지만** 딴다. 남은 걷는 단위(`worth` — 세계 걷는 목록의 손 이름)가
@@ -833,7 +876,7 @@ function _t347PickAt(cellX, cellY) {
 //     (통째로 따던 종전 헤드리스도 걷는 품목만 곳간에 넣었다 · 버려지는 몫 무변).
 //   ⚠씨 키가 없는 개체(심은 것 — 군락 종엔 없다)는 적을 자리가 없으니 **통째로** 딴다(종전 그대로 · 방어).
 function _t495PickAt(cellX, cellY, order, want, worth) {
-  const list = _t347GrovesAtCell(cellX, cellY);
+  const list = _t2222Pickable(_t347GrovesAtCell(cellX, cellY));   // ★[T2222] 철 밖 군락은 못 딴다(끔 = 그대로)
   if (!list.length) return null;
   const r = list[0];
   const k = r.seedKey || null;
@@ -1133,6 +1176,7 @@ function activateChunk(cx, cy) {
   for (const r of seedResources.concat(_overflow)) {
     if (resources.has(r.id)) continue;             // ★[T317] 이미 선 개체(이웃이 먼저 켜졌다) — 두 번 안 놓는다
     if (isTerrainBlockedLocal(r.x, r.y)) continue; // 바다 위 자원 차단
+    _t2222Stamp(r);                 // ★[T2222] 철 칸(끔 = 무동작)
     _fruitStamp(r);                 // ★[T170] 스폰 방송에 `fruitNow` 한 비트가 실린다(볼 때 정산 — 여기가 "볼 때")
     _t978Apply(r);                  // ★[T978] 덜 벤 개체는 남은 hp 로 선다(장부가 비면 아무 일도 안 한다)
     if (T1616_FELL_WORK) _t1616Apply(r);   // ★[T1616] 깎인 나무는 남은 몫으로 선다(끔 = 무동작)
@@ -4029,7 +4073,14 @@ const GROUND_ITEM_LIFETIME_MS = 10 * 60 * 1000; // 10분 자동 소멸
 //      날 마감 원자 저장 길과 무관한 낱개 행 쓰기(상자 `updateBuildingData` 와 같은 결). 끔 = 표를 열지도 않는다(행 0 · 종전 글자 그대로).
 //   ★[T2229 · 켬 기본] 켬 정본(1020:400 wood.json) 같음 · 정본 세계 꼬리표 0(개인 터 0) · 쓸기 최대 0.5 ms · `=0` 만 끈다(PM 승인 대기).
 const T2224_LOT_FLOOR_KEEP = process.env.T2224_LOT_FLOOR_KEEP !== '0';
-const _t2224Stat = { kept: 0, tagged: 0, untag: 0, put: 0, del: 0, bytes: 0, restored: 0, sweeps: 0, ms: 0, maxMs: 0 };
+// ★★[T2255 · PM 결정 · 켬 기본 · `=0` 만 끔] 손잡이 `T2255_DEATH_KEEP` — **죽은 자리의 짐 꾸러미(`gi.keep`)도 껐다 켜도 남는다**.
+//   종전: 꾸러미는 10분 쓸기에선 빠지지만(T43 · "디스폰 금지") 저장이 없어 서버를 껐다 켜면 사라졌다(T2224 ⓒ · `보고/T2224`).
+//   ⇒ 터 바닥 짐과 **같은 표 · 같은 길**(`lot_floor_items` · `_t2224Flush` 쓸기마다 바뀐 것만 · 곱게 내릴 때 한 번 더 · 부팅 때 `_t2224Restore`).
+//   행은 `keep` 칸으로 가른다 · `T2224_LOT_FLOOR_KEEP=0` 이어도 돈다(그때 꼬리표 행은 되살리지도 지우지도 않는다 — 표만 같이 쓴다).
+//   되살린 꾸러미 = 같은 자리 · 품목 · 개수 · kg · 낱개 장부(led) · 묶음 나이(lots) · 도구 · 장비 개체 그대로(줍는 순간 새 id · `_instTake`) · 새 gid.
+//   주운 꾸러미는 다음 쓸기(5초)에서 행이 지워진다 · kill -9 는 마지막 쓸기까지만(그 틈에 주운 것은 다시 뜰 수 있다 — 보고 T2255 ㉦).
+const T2255_DEATH_KEEP = process.env.T2255_DEATH_KEEP !== '0';
+const _t2224Stat = { kept: 0, tagged: 0, untag: 0, put: 0, del: 0, bytes: 0, restored: 0, sweeps: 0, ms: 0, maxMs: 0, deathKept: 0, deathRestored: 0 };
 const _t2224Saved = new Map();   // gid → 쓴 서명(바뀐 것만 다시 쓴다)
 // ★[T2229] welcome `uiCfg.lotFloor.half` — 걸음 배율이 절반(0.5)이 되는 짐 비율(무게 곡선 `Carry.MOVE_CURVE` 에서 거꾸로 셈 · 클라 상수 0) · 켬일 때만 실린다
 function _t2229Half() { const C = Carry.MOVE_CURVE || []; for (let i = 1; i < C.length; i++) { const [x0, y0] = C[i - 1], [x1, y1] = C[i]; if (y0 >= 0.5 && y1 <= 0.5 && y1 !== y0) return +(x0 + (0.5 - y0) * (x1 - x0) / (y1 - y0)).toFixed(4); } return null; }
@@ -4045,6 +4096,10 @@ function _t2224Keep(gi, now) {
   if (now - gi.droppedAt > GROUND_ITEM_LIFETIME_MS && _t2224Tag(gi)) return true;
   return false;
 }
+// 이 짐이 표에 실릴 짐인가 — 터 꼬리표(T2224 켬에서만 붙음) 또는 죽음 꾸러미(T2255 켬).
+function _t2224Saves(gi) { return !!(gi._t2224C || (T2255_DEATH_KEEP && gi.keep)); }
+// 표의 이 행을 이 판이 맡나 — 꾸러미 행은 T2255 · 그 밖 행은 T2224(맡지 않는 행은 되살리지도 지우지도 않는다).
+function _t2224Owns(o) { return (o && o.keep) ? T2255_DEATH_KEEP || T2224_LOT_FLOOR_KEEP : T2224_LOT_FLOOR_KEEP; }
 function _t2224Sig(gi) { return JSON.stringify(Object.assign({}, gi, { id: undefined, droppedAt: undefined, _t2224C: undefined })); }
 let _t2224Db = null;
 function _t2224Table() {
@@ -4061,7 +4116,7 @@ function _t2224Flush() {
   const T = _t2224Table(); if (!T) return 0;
   const live = new Set(), put = [], del = [];
   for (const gi of groundItems.values()) {
-    if (!gi._t2224C) continue;
+    if (!_t2224Saves(gi)) continue;
     live.add(gi.id);
     const sig = _t2224Sig(gi);
     if (_t2224Saved.get(gi.id) !== sig) put.push([gi.id, sig]);
@@ -4080,12 +4135,14 @@ function _t2224Restore() {
   const T = _t2224Table(); if (!T) return 0;
   let n = 0; const now = Date.now();
   for (const row of T.all.all()) {
-    _t2224Saved.set(row.gid, row.j);   // 옛 행 — 새 gid 로 다시 쓰고 이 행은 지운다
     let o = null; try { o = JSON.parse(row.j); } catch (e) {}
+    if (!_t2224Owns(o)) continue;   // ★[T2255] 맡지 않는 행(끈 손잡이 쪽)은 그대로 둔다
+    _t2224Saved.set(row.gid, row.j);   // 옛 행 — 새 gid 로 다시 쓰고 이 행은 지운다
     if (!o || !o.item) continue;
     const gid = `g${nextGiId++}`;
     const gi = Object.assign({}, o, { id: gid, droppedAt: now });
-    _t2224Tag(gi);
+    if (T2224_LOT_FLOOR_KEEP) _t2224Tag(gi);
+    if (gi.keep) _t2224Stat.deathRestored++;
     groundItems.set(gid, gi); n++;
   }
   _t2224Stat.restored += n;
@@ -14477,6 +14534,7 @@ function _t2208Pick(player) {
   for (const r of nearby) {
     const d = Math.hypot(r.x - player.x, r.y - player.y);
     if (d < bestDist) {
+      if (r.wsOff && !(_T2222S[r.type] || {}).stand) continue;   // ★[T2222] 철 밖이라 안 보이는 군락(버섯밭 · 나물밭)은 E 가 안 고른다(끔 = 칸 없음 · 종전)
       if (_t1065ResGate(player, r, true)) { if (!refused || d < refused.d) refused = { r, d }; continue; }
       best = r; bestDist = d;
     }
@@ -14621,6 +14679,8 @@ function gatherResource(player, best) {
     }
   }
 
+  // ★[T2222] 철 밖 야생 군락 — 열매 글과 같은 꼴의 한 줄(끔이면 `wsOff` 칸이 없어 통과)
+  if (best.wsOff && _t2222Off(best)) { send(player.ws, { type: 'notice', text: _t2222Why(best), kind: 'gather', stop: 'gather' }); return; }
   // === water_pool 특수 처리: hp 안 깎고 thirst 즉시 회복 ===
   if (best.type === 'water_pool') {
     if (player.thirst >= THIRST_MAX) {
@@ -16481,7 +16541,7 @@ for (const [k, ko] of Object.entries(ItemLabel.itemLabels(ITEM_LABEL_SERVER, BUI
 }
 
 // === 자동 decay: 10분 이상된 ground item 정리 (5초마다 체크) ===
-if (T2224_LOT_FLOOR_KEEP) { try { const n = _t2224Restore(); if (n) console.log(`[${ZONE_ID}] 📦 [T2224] 터 바닥 짐 되살림 ${n}`); _t2224Flush(); } catch (e) { console.error(`[${ZONE_ID}] [T2224] 되살림 실패:`, e.message); } }
+if (T2224_LOT_FLOOR_KEEP || T2255_DEATH_KEEP) { try { const n = _t2224Restore(); if (n) console.log(`[${ZONE_ID}] 📦 [T2224] 터 바닥 짐 되살림 ${n}(죽음 꾸러미 ${_t2224Stat.deathRestored})`); _t2224Flush(); } catch (e) { console.error(`[${ZONE_ID}] [T2224] 되살림 실패:`, e.message); } }
 const _groundSweep = () => {   // ★[T2224] 이름만 붙임(하네스가 `Date.now` 를 밀어 부른다) — 몸은 종전 쓸기 그대로
   _t2192Pre();   // ★[T2192 덧] 켬 · 깬 첫 틱보다 이 쓸기가 먼저 돌아도 틈을 먼저 밂(끔 = 무동작)
   const now = Date.now();
@@ -16495,12 +16555,12 @@ const _groundSweep = () => {   // ★[T2224] 이름만 붙임(하네스가 `Date
       broadcast({ type: 'ground_item_removed', id: gid });
     }
   }
-  if (T2224_LOT_FLOOR_KEEP) {
+  if (T2224_LOT_FLOOR_KEEP || T2255_DEATH_KEEP) {   // ★[T2255] 꾸러미만 켜도 같은 맞춤
     const t0 = process.hrtime.bigint();
     try { _t2224Flush(); } catch (e) {}
     const ms = Number(process.hrtime.bigint() - t0) / 1e6;
     _t2224Stat.sweeps++; _t2224Stat.ms += ms; if (ms > _t2224Stat.maxMs) _t2224Stat.maxMs = ms;
-    let k = 0; for (const gi of groundItems.values()) if (gi._t2224C) k++; _t2224Stat.kept = k;
+    let k = 0, dk = 0; for (const gi of groundItems.values()) { if (gi._t2224C) k++; if (gi.keep) dk++; } _t2224Stat.kept = k; _t2224Stat.deathKept = dk;
   }
 };
 setInterval(_groundSweep, 5000);
@@ -19733,7 +19793,7 @@ function __testBind() {
     doEquipItem, doUnequipItem, wearEquipment, getEquippedEquipment, CARRIER_WEAR_MS, EQUIPMENT_META,
     // ── 원장 승격(2026-08-30) ── 드롭·줍기·바닥 지도를 **정본 그대로**. 하네스가 바닥템을 손으로 빚으면 사본이다.
     tryDropItem, tryPickupItem, groundItems, sendInventory, consumeItem, handlePlayerInput,
-    _groundSweep, t2224: () => ({ on: T2224_LOT_FLOOR_KEEP, stat: _t2224Stat, flush: _t2224Flush, life: GROUND_ITEM_LIFETIME_MS, half: _t2229Half() }),   // ★[T2224] 쓸기 · 터 바닥 짐 셈
+    _groundSweep, t2224: () => ({ on: T2224_LOT_FLOOR_KEEP, death: T2255_DEATH_KEEP, stat: _t2224Stat, flush: _t2224Flush, life: GROUND_ITEM_LIFETIME_MS, half: _t2229Half() }),   // ★[T2224] 쓸기 · 터 바닥 짐 셈
     // ★[T124] 심기 — 정본을 그대로 내준다(하네스가 규칙을 다시 짜면 사본이다)
     tryPlantTree, foreignClaimAt, _liveResourceRow, _shapeRegrown, _shapePlantedAll, resourcesByDbId,
     plantSeedList, _t124Plant, PLANT_SEEDS, resources, spawnOneResource,
@@ -19785,7 +19845,7 @@ function __testBind() {
     _t1423Idx, _t1423Z, _t1423Owe, _t1423IdxAdd, _t1423IdxDel, _t1423Has, _t1423StepHit, _t1423Info, _t1423Break, _t1423Hostile, _t1423Collect, _t1423Mine, isBlockedByWall, groundItems, isWaterTileLocal, isBridgeTileLocal, claims, players, npcs,
     T1447_PERSON_GRUDGE, Grudge, Membership, SimVillages, handlePlayerInput, _liveBuildRow, _t1447ClaimIdx, _t1447Hostile, _t1447OnClaim, _t1447Steal, _t1447LandTake, _t1447Witness, _t1447Raw, _t1447TradeErr, _t1447JoinErr, _t1447OnSeat, _t1447Offer, _t1447OfferTick, _t1447Collect,
     _t1447Raze, _t1447Unclaim, _t1447Loot, _t1447Survey, _t1447BldHit, _t1447VilOfB, _t1447Chat, _t1447ChiefSay, _t1447Say, _t1447Z, _t1447Owe, _t1447OfferQ,
-    _t1535M, _t1535Z, _t1535Sweep, _t1535Alive, _t1535Tell, _t1535Res, _t1535Bldg, _t1535BldRead, _t1535Abed, regrowStageOf, _t1535Hz: TICK_HZ,   // ★[T1535] 흔적 — 하네스가 진짜 문을 부른다(틱 Hz = 훑기 한 바퀴 몫)
+    _t1535M, _t1535Z, _t1535Sweep, _t1535Alive, _t1535Tell, _t1535Res, _t1535Bldg, _t1535BldRead, _t1535Abed, regrowStageOf, _t1535Hz: TICK_HZ, _t2222Z, _t2222SeasonSweep, _t2222Stamp,   // ★[T1535] 흔적 — 하네스가 진짜 문을 부른다(틱 Hz = 훑기 한 바퀴 몫)
     _t1494Slot, _t1494Learn, _t1494Check, _t1494Tick, _t1494Login, _t1494MeRows, _t1494Send, _t1494Z, _t1447IsChief, _t1447Depart, _t1447Done, serializeBody, parseBody, _bodyInto, _t1238StealCheck, _t1238StealApply, _t1238FenceCost, tryAttack, gatherResource, _t1440Break: (id, by, W) => (T1440_ROAD_RULE ? _t1440Break(id, by, W) : null),   // ★[T1447] 원한 — 하네스가 진짜 문을 부른다
     // ★[T1440] 처음 길 — 구조물 표 · 짓기 문 · 표시 · 캐러밴이 친다 · 미리보기 · 틱(하네스가 정본 함수를 그대로 부른다)
     T1492_ROAD_SLICE, _t1492Z, _t1492Back, _t1492Save, _t1492Load, _t1492Resume, _t1492Ahead,   // ★[T1492] 하네스가 같은 함수를 부른다
@@ -22520,6 +22580,7 @@ setInterval(() => {
   if (T1447_PERSON_GRUDGE && _t1535M.size) _t1535Sweep();   // ★[T1535] 흔적 표지 — 그 마을 깬 몸이 보면 마을 소식(표지 0 이면 크기 비교 1회 · 끔 = 이 줄 무동작)
   if (T696) db.walTick();   // ★[T696 ②] WAL — 옮기지 않은 프레임이 종전 문턱을 넘었으면 일꾼 스레드가 체크포인트(COMMIT 밖)
   Soil.onGameTick(now);   // [배치 20 B] 토양치 게임일 1회 플러시 + tile_state 변경분 방송
+  _t2222SeasonSweep();    // ★[T2222] 야생 군락 철 — 같은 규약(철 바뀌는 날 한 번 · 끔 = 손잡이 읽기 하나)
   _fruitSeasonSweep();    // ★[T170] 철이 바뀌는 날 한 번 — 열매 비트 뒤집힘 방송(평시 낱말 비교 1회)
   // ★[T487] 적설 결산 — 게임일 경계에서 한 걸음(평시 O(1) 날짜 비교 · 무인 존도 돈다 = 관측자 무관).
   //   값은 절대 게임일의 순수 함수라 이 줄이 없어도 답은 같다 — 이 줄은 **하루 한 번**을 제 자리에 세울 뿐이다.
@@ -24229,7 +24290,7 @@ function gracefulShutdown(signal) {
   _shutdownFlush();
 }
 function _shutdownFlush() {
-  if (T2224_LOT_FLOOR_KEEP) { try { _t2224Flush(); } catch (e) {} }   // ★[T2224] 켬 — 터 바닥 짐 마지막 맞춤
+  if (T2224_LOT_FLOOR_KEEP || T2255_DEATH_KEEP) { try { _t2224Flush(); } catch (e) {} }   // ★[T2224] 켬 — 터 바닥 짐 마지막 맞춤 · ★[T2255] 죽음 꾸러미도
   if (_sf) { try { _sf.save(); } catch (e) {} }   // ★[T1686] 눈 발길 장부(켬만)
   if (Deeds.ON || T1438_DECAY) _t1402Save(Date.now());   // ★[T1438] 같은 시계 · ★[T1402] 곱게 내린 판 — 꺼진 시간의 시작을 정확히
   if (_vein) { try { const n = _vein.flush('shutdown'); console.log(`[${ZONE_ID}] ⛏ [T735] 광맥 장부 종료 쓰기 — ${n} 셀 · ${_veinDigest()}`); } catch (e) { console.error(`[${ZONE_ID}] ⛏ [T735] 광맥 장부 종료 쓰기 실패:`, e.message); } }

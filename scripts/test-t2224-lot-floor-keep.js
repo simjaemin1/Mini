@@ -38,6 +38,7 @@ if (ARM) {
   const LT = require('./lib-tmp');
   const on = ARM !== 'off';
   if (on) process.env.T2224_LOT_FLOOR_KEEP = '1'; else process.env.T2224_LOT_FLOOR_KEEP = '0';   // [T2229] 켬 기본 — 끔 팔은 '0'
+  if (!on) process.env.T2255_DEATH_KEEP = '0';   // [T2255] 죽음 꾸러미도 같은 표를 연다(켬 기본) — ⑤ "표를 안 만든다"는 둘 다 끈 종전 꼴(꾸러미 몫은 test-t2255-death-keep)
   process.env.ZONE_ID = 'hanbando';
   process.env.PORT = String(require('./lib-port').port(38470 + ({ on: 0, off: 1, bait: 2, save: 3, load: 4 }[ARM] | 0)));
   process.env.DB_PATH = (ARM === 'save' || ARM === 'load') ? process.env.T2224_DBR : LT.file('t2224_' + ARM, '.db');   // 껐다 켬 두 판은 부모가 지은 한 DB(부모 판 끝에 지움)
@@ -126,7 +127,7 @@ let pass = 0, fail = 0;
 const ok = (c, m, x) => { c ? pass++ : fail++; console.log((c ? '  ✓ ' : '  ✗ ') + m + (x !== undefined && x !== '' ? `  ${x}` : '')); };
 const DBR = path.join(require('./lib-tmp').dir('t2224'), 'restart.db');
 function run(arm) {
-  const env = Object.assign({}, process.env, { T2224_DBR: DBR }); delete env.T2224_LOT_FLOOR_KEEP;
+  const env = Object.assign({}, process.env, { T2224_DBR: DBR }); delete env.T2224_LOT_FLOOR_KEEP; delete env.T2255_DEATH_KEEP;
   const o = execFileSync(process.execPath, [__filename, '--arm', arm], { stdio: 'pipe', maxBuffer: 64 << 20, timeout: 600000, env }).toString();
   const i = o.lastIndexOf('@@T2224@@'); return JSON.parse(o.slice(i + 9).split('\n')[0]);
 }
@@ -147,7 +148,7 @@ ok(LD.restored.n === SV.drop.inN && LD.restored.count === 30 && LD.restored.stat
 ok(LD.load11.left === LD.restored.n && LD.load11.count === 30, '★④ 되살아난 짐 — 11분 쓸기에도 남음', `돌 ${LD.load11.count}`);
 console.log('\n끔(`=0`)');
 ok(!OFF.on && OFF.s11.inLeft === 0 && OFF.s11.outLeft === 0, '★⑤ 끔 — 터 안 짐도 11분 뒤 사라짐(종전 그대로)', `터 안 남은 ${OFF.s11.inLeft} · 밖 ${OFF.s11.outLeft}`);
-ok(OFF.rows5s === -1 && OFF.drop.tagged === 0, '⑤ 끔 — 표 `lot_floor_items` 를 안 만들고 꼬리표 0', `표 ${OFF.rows5s} · 꼬리표 ${OFF.drop.tagged}`);
+ok(OFF.rows5s === -1 && OFF.drop.tagged === 0, '⑤ 끔(+ T2255 끔) — 표 `lot_floor_items` 를 안 만들고 꼬리표 0', `표 ${OFF.rows5s} · 꼬리표 ${OFF.drop.tagged}`);
 console.log('\n미끼');
 ok(BA.swapN === 1 && BA.on && BA.s11.inLeft === 0, '★미끼 — 쓸기의 켬 한 줄을 걷으면(바꾼 자리 1) 터 안 돌이 11분 뒤 사라져 빨강', `바꾼 자리 ${LB.count(SRC, KEEP_LINE)} · 남은 ${BA.s11.inLeft}`);
 console.log(`\n결과: ${pass} 통과 · ${fail} 실패`);
