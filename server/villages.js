@@ -18079,25 +18079,23 @@ function _t1422Side(vil, npc, now, why) {
 // ★★[T2308 2026-12-19 · S14-3] **곁일 문 읽기만** — `_t1422Side` 가 이 몸 · 지금 몸 칸이나 마을 칸을 쓸 판인가(참 = 쓴다 · 거짓 = 쉬는 몸 그대로 · 셈 칸만 센다).
 //   일터 깨움 판정(`t1348Farm` · `t1365Work`)이 결정 문의 "쉬러 가기 전 곁일 문" 자리에서 부른다 — 거짓이어야 그 결정을 건넌다(T2305: 판정이 이 문을 몰라
 //   곁일을 받을 결정을 건너뛰어 `t1322` ⑥ ⑦ 어긋남 · 몸 세계 곳간이 날 10 부터 갈림). 문 · 차례 · 식은 `_t1422Side` 글자 그대로(같은 틱 · 같은 캐시 — 결정 문이 그 자리에서 짓는 캐시를 짓는다).
-function _t1422Would(vil, npc, now) {
-  if (!_T1422_K || !vil || !vil.econ || !npc) return false;
-  const d = npc._hd;
-  if (npc._t1422J && npc._t1422J.day === d) return true;   // 오늘 곁일 표지를 지운다(쓰기)
-  const E = _lifeEcon(), e = vil.econ;
-  if (_t1422Kind('terr') && vil._farmSet && (T1451_CREW_FREE || vil._clearCrew < LIFE_CREW) && (T1294_LIFE_MEMO ? _t1294NeedClear(vil, now) : _lifeNeedClear(vil)) && !_t2130Fallow(vil, now)) {
-    for (const c2 of _lifeFrontier(vil)) { const k = c2.cx + ',' + c2.cy; if (!vil._claim.has(k) && !vil._farmSet.has(k)) return true; }
+function _t1422Would(v, p, t) {   // (이름을 결정 문과 달리 쓴다 — 하네스 미끼 · 고정 글자가 `_t1422Side` 한 곳만 물게)
+  if (!_T1422_K || !v || !v.econ || !p) return false;
+  const hd = p._hd, Ex = _lifeEcon(), ec = v.econ;
+  if (p._t1422J && p._t1422J.day === hd) return true;   // 오늘 곁일 표지를 지운다(쓰기)
+  if (_t1422Kind('terr') && v._farmSet && (T1451_CREW_FREE || v._clearCrew < LIFE_CREW) && (T1294_LIFE_MEMO ? _t1294NeedClear(v, t) : _lifeNeedClear(v)) && !_t2130Fallow(v, t)) {
+    for (const c of _lifeFrontier(v)) { const ck = c.cx + ',' + c.cy; if (!v._claim.has(ck) && !v._farmSet.has(ck)) return true; }
   }
-  if (_t1422Kind('build') && ((vil._site && !E.T400_BUILD_ACT) || vil._psite)) return true;
-  if (_t1422Kind('terr') && vil._t1207Wait && vil._t1207Wait.why === 'body' && state.dayMs > 0) {
-    const dayR = (state.deps && state.deps.dayPhaseRatio) || 0, fv = ((((now - state.epoch) % state.dayMs) + state.dayMs) % state.dayMs) / state.dayMs;
-    const left = Math.max(0, dayR - fv) / (dayR || 1) * _t1207DayMin();
-    if (left > 0 && npc._t1422T !== d) return true;
+  if (_t1422Kind('build') && ((v._site && !Ex.T400_BUILD_ACT) || v._psite)) return true;
+  if (_t1422Kind('terr') && v._t1207Wait && v._t1207Wait.why === 'body' && state.dayMs > 0) {
+    const dR = (state.deps && state.deps.dayPhaseRatio) || 0, f = ((((t - state.epoch) % state.dayMs) + state.dayMs) % state.dayMs) / state.dayMs;
+    if (Math.max(0, dR - f) / (dR || 1) * _t1207DayMin() > 0 && p._t1422T !== hd) return true;
   }
-  const N = (e.npcs && e.npcs.length) || 1;
-  const _sd = state.dayMs ? (T731_ON ? _ledgerDay(vil, now) : gameDayOf(now)) : 0, _ss = (_t1422Kind('food') || _t1422Kind('wood')) ? _lifeJobSites(vil, _sd) : null;
-  const _has = (j) => !!(_ss && _ss[j] && _ss[j].length) || (T1451_SITES && j === 'lumberjack' && E.woodActOn(e)) || (T2154_SIDE_SITES && _t2154Sites(vil, j, _sd).length > 0 && (j !== 'lumberjack' || _t2154WoodOpen(vil, _sd)));
-  if (_t1422Kind('food') && _has('forager') && E.totalFoodEquivalent(e) < N * E.t1374NeedDays(e, (e._world && e._world.day) | 0) && E.t1422SideVal(e, 'forager') > 0) return true;
-  if (_t1422Kind('wood') && _has('lumberjack') && E.woodSpare(e) <= 0 && E.t1422SideVal(e, 'lumberjack') > 0) return true;
+  const nN = (ec.npcs && ec.npcs.length) || 1;
+  const sd = state.dayMs ? (T731_ON ? _ledgerDay(v, t) : gameDayOf(t)) : 0, ss = (_t1422Kind('food') || _t1422Kind('wood')) ? _lifeJobSites(v, sd) : null;
+  const has = (jb) => !!(ss && ss[jb] && ss[jb].length) || (jb === 'lumberjack' && T1451_SITES && Ex.woodActOn(ec)) || (T2154_SIDE_SITES && _t2154Sites(v, jb, sd).length > 0 && (jb !== 'lumberjack' || _t2154WoodOpen(v, sd)));
+  if (_t1422Kind('food') && has('forager') && Ex.totalFoodEquivalent(ec) < nN * Ex.t1374NeedDays(ec, (ec._world && ec._world.day) | 0) && Ex.t1422SideVal(ec, 'forager') > 0) return true;
+  if (_t1422Kind('wood') && has('lumberjack') && Ex.woodSpare(ec) <= 0 && Ex.t1422SideVal(ec, 'lumberjack') > 0) return true;
   return false;
 }
 function _t1422In(vil) {   // econ 틱 앞 — 어제 남는 시간 식량 · 땔감 몸-ms → 사람-날(낮 하나 = 하루)
