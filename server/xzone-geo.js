@@ -24,7 +24,7 @@ function _mods() {
     const T = require('./terrain'); if (T.setZonesMeta) T.setZonesMeta(ZC.ZONES);
     const P = require('./villages').__labProbe;
     const econ = require('../sim/economy-sim');
-    _M = { ZONES: ZC.ZONES, findZoneAt: ZC.findZoneAt, T, P, econ, SZ: P.SZ, chunk: require('./chunk') };
+    _M = { ZONES: ZC.ZONES, findZoneAt: ZC.findZoneAt, T, P, V: require('./villages'), econ, SZ: P.SZ, chunk: require('./chunk') };
   } finally { console.log = _l; console.warn = _w; }
   return _M;
 }
@@ -71,9 +71,11 @@ function unionAdapter(zs, opts) {
 }
 // 정본 교역 BFS(`computeAndInjectDistMatrix`)를 **그대로** 부른다 — 마을 좌표 = 셀 × 2.5(econ 단위).
 function bfsMatrix(ta, ZONE, coords) {
-  const { P, econ } = _mods();
+  const { P, V, econ } = _mods();
   const world = { villages: coords.map((c, i) => ({ name: 'v' + i, coord: { x: c.x, y: c.y } })) };
-  _quiet(() => { P._distProbe.setup(ta, ZONE, world, econ); P._distProbe.compute('xzone'); });
+  //   ★[T2308] 길 규칙(`T1440_ROAD_RULE` 켬 기본 · T1974)이 길 끝 고치기(`RoadRule.fixRoute` → `cellsOf`)를 부른다 — 존 본 스레드는 부팅(`_t1440Boot`)이 묶지만
+  //     이 일꾼(워커 · 하네스 프로세스)은 존 부팅을 안 거쳐 `cellsOf is not a function` 으로 쌍마다 죽었다 → 같은 부팅 문을 합친 격자 위에서 부른다(끔 = 무동작)
+  _quiet(() => { P._distProbe.setup(ta, ZONE, world, econ); V.__t1440.fresh(ZONE); P._distProbe.compute('xzone'); });
   return world._distMatrix;
 }
 
