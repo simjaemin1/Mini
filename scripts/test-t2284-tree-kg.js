@@ -11,6 +11,7 @@
 //   ④ 곁일 몸이 곳간에 넣는 kg(`villages _t2154Kg`) · 판정 111 켬 단 수(`_t1616Wood`)가 같은 `massKg` 를 부른다(사본 0) · 랩(economy-sim)은 어린나무 무게만 읽는다(랩 무동작).
 //   ⑤ 미끼 둘(메모리 안 사본 · 파일 무변) — ⓐ fell-work 의 배수 칸을 1 로 → ② 빨강 ⓑ 존 전리품 줄을 뺀 사본 → ③ 빨강.
 //   실행: node scripts/test-t2284-tree-kg.js   (존 안 띄움 · 몇 초)
+if (require.main === module) require('./lib-port').noCentral();   // [T1288] 존 안 띄움 — 가드만(lint ⑯d)
 const path = require('path');
 const fs = require('fs');
 const { execFileSync } = require('child_process');
