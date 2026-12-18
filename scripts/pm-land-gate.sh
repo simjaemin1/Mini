@@ -24,6 +24,7 @@
 # ★끊는 곳: 하네스 하나는 TIMEOUT_SEC=3000(t1827 만 6600) · 정본 한 판 6000초 · 그 밖 한 단계는 새 일을 95분 뒤엔 안 띄운다.
 # ★dmesg 에 OOM 줄이 새로 보이면 요약에 적는다(못 읽으면 그 말을 적는다).
 set -u
+export LC_ALL=C.UTF-8   # cut -c 가 한글을 반 토막 내지 않게
 
 SELF_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 usage() { sed -n '4,12p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' >&2; exit 2; }
@@ -64,18 +65,18 @@ link_nm "$TREE"
 # ── 표지 · 요약 ───────────────────────────────────────────────────────────────────
 #   표지 한 줄 = 요약 한 줄. 파일 이름 = <순서>_<id> (순서 A10 · B20 … 은 글자순 = 단계 차례)
 rebuild() {
-  local f="$LOG/gate-summary.md"
+  local f="$LOG/gate-summary.md" tmpf="$LOG/.gate-summary.$$"
   { echo "# 착지 게이트 요약 — $(basename "$TREE")"
     echo "- 착지 나무 $TREE · HEAD ${HEAD_SHA:0:9} · base ${BASE:0:9} · 시드 $SEEDS · $DAYS날${CANON:+ · 정본 $CANON}${REVERT:+ · 되돌림 $REVERT}"
     echo "- 갱신 $(date '+%F %T')  (✓ 통과 · ✗ 실패 · ⚠ 유보/멈춤 — 줄 끝은 걸린 초)"
     echo
     for s in "$STAMP"/*_*; do [ -f "$s" ] && cat "$s"; done
-    [ -f "$LOG/notes.md" ] && { echo; cat "$LOG/notes.md"; }
-  } > "$f"
+    if [ -f "$LOG/notes.md" ]; then echo; cat "$LOG/notes.md"; fi
+  } > "$tmpf" && mv -f "$tmpf" "$f"
 }
 note() { echo "- ⚠ $*" >> "$LOG/notes.md"; }
-stamp() { # stamp <순서> <id> <✓|✗|⚠> <이름> <수> <초>
-  printf -- '- %s `%s` · %s · %s · %s초\n' "$3" "$2" "$4" "${5:-—}" "$6" > "$STAMP/$1_$2"; }
+stamp() { # stamp <순서> <id> <✓|✗|⚠> <이름> <수> <초> — 표지를 쓰고 요약을 바로 고쳐 쓴다(도는 중에도 tail -n 3 으로 본다)
+  printf -- '- %s `%s` · %s · %s · %s초\n' "$3" "$2" "$4" "${5:-—}" "$6" > "$STAMP/$1_$2"; rebuild; }
 stamped() { [ -f "$STAMP/$1_$2" ]; }
 
 START_TS=$(date +%s)
