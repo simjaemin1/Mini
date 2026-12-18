@@ -48,8 +48,11 @@ if (process.env.T2063_MODE === 'rowkill') {
   }, 2000);
 }
 `);
+//   ★[T2291] 하루 6시간 + `worldEpoch` 0 ⇒ 현지 자정 창이 벽시계 고정 띠(UTC 04:20 · 10:30 · 16:48 · 22:30 께)에 열려 그 띠에 뜬 판은 훅의 `_t731` 빔을 상한까지 기다렸다(T2286 과 같은 뿌리).
+//     ⇒ `lib-day-phase` — 지금이 세계 하루의 0.35 자리에 오는 6시간 곁 하루(env `T2063_PHASE` 로 창 안 재현 · 0.8 꼴).
+const DAY = require('./lib-day-phase').dayAt('T2063', 0.35);
 const env = (DB, port, extra) => { const e = Object.assign({}, process.env, { ZONE_ID: 'hanbando', PORT: String(port), DB_PATH: DB, ENABLE_VILLAGES: '1', VILLAGE_MAX: '6', CENTRAL_URL: 'http://127.0.0.1:1', CENTRAL_SECRET: 't2063',
-  T315_MAPBEDS: '0', VILLAGE_NPC_CAP: '1', T640_BOOT_SLICE: '0', ENABLE_WILDLIFE: '0', VILLAGE_DAY_MS: String(6 * 3600000), NODE_OPTIONS: ((process.env.NODE_OPTIONS || '') + ' --require ' + HOOK).trim() }, extra || {}); return e; };
+  T315_MAPBEDS: '0', VILLAGE_NPC_CAP: '1', T640_BOOT_SLICE: '0', ENABLE_WILDLIFE: '0', VILLAGE_DAY_MS: String(DAY), NODE_OPTIONS: ((process.env.NODE_OPTIONS || '') + ' --require ' + HOOK).trim() }, extra || {}); return e; };
 const zone = (DB, port, tag, extra, ms) => new Promise((res) => {
   const LOG = path.join(TMP, tag + '.log'), lf = fs.openSync(LOG, 'w');
   const c = spawn(process.execPath, [path.join(ROOT, 'server', 'zone.js')], { cwd: ROOT, env: env(DB, port, extra), stdio: ['ignore', lf, lf] }); fs.closeSync(lf);
