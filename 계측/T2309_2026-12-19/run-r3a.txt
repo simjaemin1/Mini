@@ -1,0 +1,18 @@
+##### e2e-downed.js #####
+=== 35건 중 PASS 35 · FAIL 0 ===
+  [소요] 442초
+  ✓ RC=0
+##### e2e-hp.js #####
+=== 26건 중 PASS 26 · FAIL 0 ===
+  [소요] 70초
+  ✓ RC=0
+##### e2e-mtfuzz.js #####
+  [소요] 254초
+  ✓ RC=0
+##### e2e-pick-top.js #####
+=== 14건 중 PASS 14 · FAIL 0 ===
+  [소요] 133초
+  ✓ RC=0
+##### e2e-respawn-choice.js #####
+  [소요] 460초
+  ✓ RC=0
