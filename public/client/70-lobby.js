@@ -812,7 +812,7 @@ function onbBareWhere(I, items) {
     const src = (T.bare || {})[it] || [];
     if (!src.length) continue;
     if (!first) first = { item: it, res: src[0], at: null };
-    const at = I.nearRes ? I.nearRes(src) : null;
+    const at = I.nearRes ? I.nearRes(src, it === 'twig' ? ONB_TWIG_RES : undefined) : null;   // ★[T2316] 잔가지는 철 밖이어도 잔가지를 주는 덤불(`bsTwig` — 서버 끔 기본 손잡이 켬만 실림)도 출처
     if (at && (!best || worse(best.at, at))) best = { item: it, res: at.type || src[0], at };   // 곧게 닿는 것이 먼저 · ★[T2146] 마을 땅 안 것은 맨 뒤
     //   ★[T2212 · PM 결정] 풀(섬유)은 갈대 물가도 출처 — 서버가 맨손 E 로 갈대를 베는 자리(`onbReedNear` · `WaterE.resFirst` 거짓)를 같은 차례로 견준다(갈대는 한 번에 풀 1 · 덤불은 세 번에 1)
     if (it === ONB_REED_ITEM && I.nearReed) { const rd = I.nearReed(); if (rd && (!best || worse(best.at, rd))) best = { item: it, res: 'reed', at: rd, reed: true }; }
@@ -1957,7 +1957,7 @@ function onbNextInputs() {
     bldRecipes: (typeof buildingRecipes !== 'undefined' && buildingRecipes) || null,
     fireCfg: (typeof uiCfg !== 'undefined' && uiCfg && uiCfg.fire) || null,
     myFire: onbMyFire(c),
-    nearRes: (types) => onbNearRes(c, types),
+    nearRes: (types, o) => onbNearRes(c, types, o),   // ★[T2316] o.twig = 잔가지 출처를 찾을 때(철 밖 잔가지 덤불 `bsTwig` 도 셈)
     nearReed: () => onbReedNear(c),   // ★[T2212] 맨손 E 가 갈대를 베는 물가 자리(본 칸 · 곧게 닿는 것 먼저)
     landWarn: () => onbLandWarn(c),   // ★[T2158] 줍기 앞 한 줄
     // ★[T2163] 몸이 급한 걸음 — 몸 상태 단계(서버가 매긴 무들 · 깎는 축) · 본 칸의 마실 물 · 음식 표(서버 `foodEffects`) · 받은 게시판의 갚을 것(전부 이미 받은 것 · 읽기만)
@@ -2341,13 +2341,16 @@ function onbLandWarn(c) {
   const n = String(L.name || '마을');
   return { vid: L.vid, name: n, type: best.type, text: `${n} 마을 땅입니다 — ${n} 사람이 보면 당신을 미워합니다.` };
 }
-function onbNearRes(c, types) {
+const ONB_TWIG_RES = { twig: true };
+function onbNearRes(c, types, o) {
   if (!c || !c.resources || !c.meta || !Array.isArray(types) || !types.length) return null;
   const me = (typeof myAbsPredicted !== 'undefined' && myAbsPredicted) || null;
   if (!me) return null;
   const ox = c.meta.worldOffsetX || 0, oy = c.meta.worldOffsetY || 0;
   const cand = [];
-  for (const r of c.resources.values()) {
+  const tw = !!(o && o.twig);
+  for (const r0 of c.resources.values()) {
+    const r = (tw && r0 && r0.bsTwig) ? { type: r0.type, hp: r0.hp, x: r0.x, y: r0.y, r: r0.r, bsOff: 0 } : r0;   // ★[T2316] 잔가지를 찾을 때만 — 철 밖이어도 잔가지를 주는 덤불(`bsTwig` · 서버 끔 기본 손잡이 켬만 실림)은 E 가 닿는 출처(끔 = 칸 없음 · 종전)
     if (!r || types.indexOf(r.type) < 0 || !(r.hp > 0) || r.wsOff || r.bsOff) continue;   // ★[T2261] 철 밖 덤불(`bsOff` · 서버 `T2261_BERRY_SEASON` 켬에서만 실림 — E 가 거절)도 권하지 않는다   // ★[T2234] 철 밖 군락(`wsOff` · 서버 `T2222_WILD_SEASON` 켬에서만 실림 — 안 보이거나 꿀이 안 참)은 권하지 않는다
     const x = ox + r.x, y = oy + r.y;
     cand.push({ x, y, type: r.type, d: Math.hypot(x - me.x, y - me.y), rr: +r.r || 0 });

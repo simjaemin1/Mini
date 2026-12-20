@@ -13,6 +13,7 @@
 // 나. 클라 칸(vm · `onbNextPlan` 제품 글자 그대로):
 //   ⑤ 켬 · 철 밖(welcome `uiCfg.berryMo` · 서버 달력 달) · 배고픔 무들 1 · 가방 · 둘레 · 걸어서 닿는 먹을 것 없음 → 부탁 칸 대신 낚시 사다리
 //   ⑥ 끔(berryMo 없음) · 철 안 달 · 배고픔 0 · 가방에 먹을 것 · 걸어서 닿는 먹을 것 → 부탁 칸 그대로(종전 글 · 끔 세계 무변) · 끔이면 먹을 것 칸 물음도 안 묻는다
+//   ⑦ 보이는 덤불: 잔가지를 찾을 때만 `bsTwig` 덤불(서버 손잡이 켬만 실림)이 출처 — 사다리가 그 덤불을 목표로 걸음(서버 칸 답은 덤불 곁 한 칸이라 걸음이 조금만 비껴도 헛손)
 // 미끼: ㉠ E 의 잔가지 갈래를 뺌 → ① 빨강 · ㉡ 칸 물음의 철 밖 덤불 줄을 뺌 → ③ 빨강 · ㉢ 클라 부탁 칸 앞 사다리 부름을 뺌 → ⑤ 빨강 ·
 //   ㉣ 덤불 칸을 "칸 어디서나 줍기 거리 안"으로 좁히는 줄을 뺌 → ③ 귀퉁이 E 빨강
 'use strict';
@@ -28,8 +29,8 @@ const LFILE = path.join(ROOT, 'public', 'client', '70-lobby.js');
 const rd = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
 const BAITS = {
   b1: [['  const _t2316W = !!(best && best.bsOff && _t2261Off(best) && _t2316Twig(best));', '  const _t2316W = false;']],
-  b2: [['    if (pk.best && T.has(pk.best.type) && !pk.best.wsOff && _t2316Twig(pk.best) && pk.bestDist <= _t2316ReachIn()) return [tx, ty];', '']],
-  b3: [[' && _t2316Twig(pk.best) && pk.bestDist <= _t2316ReachIn()) return', ' && _t2316Twig(pk.best)) return']],
+  b2: [['    if (_t2316On()) { const q = _t2208Pick(p, x, y); if (q.best && T.has(q.best.type)', '    if (false) { const q = _t2208Pick(p, x, y); if (q.best && T.has(q.best.type)']],
+  b3: [[' && _t2316Twig(q.best) && q.bestDist <= _t2316ReachIn()) return', ' && _t2316Twig(q.best)) return']],
 };
 const CBAIT = ["  if (p.stage === 'quest' || p.questStep) { const wf = onbWinterFish(I, K); if (wf) { wf.place = place; return onbSickNote(I, wf); } }", ''];
 
@@ -166,6 +167,12 @@ function clientRun(src) {
   P('reachFood', base({ reach: RH({ food: { ok: true, res: 'berry_bush', dir: '북쪽', steps: 20, x: me.x, y: me.y }, twig: tw }) }));
   P('seen', base({ nearRes: () => ({ type: 'berry_bush', x: me.x + 6 * CELL, y: me.y, d: 6 * CELL, cut: true }) }));
   asked.length = 0; P('offAsk', base({ winterOff: false })); r.offAsked = asked.slice();
+  //   ⑦ 보이는 덤불 — 잔가지를 찾을 때만 `bsTwig` 덤불이 출처(먹을 것 · 풀 찾기는 철 밖 덤불을 그대로 뺌)
+  { const res = new Map([[1, { id: 1, type: 'berry_bush', hp: 2, x: 40, y: 0, r: 8, bsOff: 1 }], [2, { id: 2, type: 'berry_bush', hp: 2, x: 120, y: 0, r: 8, bsOff: 1, bsTwig: 1 }]]);
+    Cx.__c = { resources: res, meta: { worldOffsetX: 0, worldOffsetY: 0 } }; Cx.myAbsPredicted = { x: 0, y: 0 }; Cx.CL_BUILDING_SIZE = 0;
+    const q = (src) => { try { return JSON.parse(JSON.stringify(vm.runInContext(src, Cx))); } catch (e) { return 'err'; } };
+    r.nrTwig = q("onbNearRes(__c, ['berry_bush'], ONB_TWIG_RES)"); r.nrFood = q("onbNearRes(__c, ['berry_bush'])");
+    res.delete(2); r.nrNone = q("onbNearRes(__c, ['berry_bush'], ONB_TWIG_RES)"); }
   //   welcome `uiCfg.berryMo` + 서버 달력 달 → winterOff
   const wo = (cfg, cal) => { Cx.uiCfg = cfg; Cx.myCalendar = cal; try { return vm.runInContext('onbWinterOff()', Cx); } catch (e) { return 'err'; } };   // 옛 코드(함수 없음)는 빨강으로 셈
   r.wo = [wo({ berryMo: [6, 7] }, { month: 1 }), wo({ berryMo: [6, 7] }, { month: 6 }), wo({}, { month: 1 }), wo({ berryMo: [6, 7] }, null)];
@@ -180,6 +187,7 @@ ok(isQ(CR.offKnob) && isQ(CR.hunger0) && isQ(CR.bag) && isQ(CR.reachFood) && isQ
   ['offKnob', 'hunger0', 'bag', 'reachFood', 'seen'].filter((k) => !isQ(CR[k])).map((k) => k + ':' + CR[k].t.slice(0, 50)).join(' | '));
 ok(CR.offKnob.t === CR.offAsk.t && CR.offAsked.indexOf('food') < 0, '⑥ 끔이면 먹을 것 칸 물음도 안 묻는다(부탁 칸 글 · 물음 무변)', JSON.stringify(CR.offAsked));
 ok(JSON.stringify(CR.wo) === '[true,false,false,false]', '⑥ winterOff = welcome berryMo 가 있고 달력 달이 그 밖일 때만', JSON.stringify(CR.wo));
+ok(CR.nrTwig && CR.nrTwig.x === 120 && CR.nrFood === null && CR.nrNone === null, '⑦ 보이는 덤불 — 잔가지 찾기만 bsTwig 덤불을 출처로(먹을 것 찾기 · bsTwig 없는 철 밖 덤불은 그대로 뺌 — 판 ⓑ 둘째 판: 서버 칸 답만 따라 덤불 곁 한 칸을 못 맞춰 50분)', JSON.stringify([CR.nrTwig, CR.nrFood, CR.nrNone]));
 const CB = clientRun(LSRC.split(CBAIT[0]).join(CBAIT[1]));
 ok(LB.count(LSRC, CBAIT[0]) === 1 && !CB.win.fish, '미끼 ㉢ 클라 부탁 칸 앞 사다리 부름을 뺌 → ⑤ 빨강 — 바꾼 자리 1곳', `${LB.count(LSRC, CBAIT[0])} · ${CB.win.t.slice(0, 60)}`);
 

@@ -1388,7 +1388,7 @@ console.log('\n⑫ 접점 심볼');
   ok(LB.spots(ZS, bait) === 1 && !/if \(se === _t2222Se\) return;/.test(bait), `㉔ ★미끼 — 철 훑기의 평시 되돌아감을 지운 글자면 닻이 문다 · 미끼 바꾼 자리 ${LB.spots(ZS, bait)}`);
   // ★[T2234] 「지금 할 일」(70-lobby `onbNearRes`)은 철 밖 군락(`wsOff`)을 권하지 않고 · 땅 E(`onbLandWarn`)는 안 보이는 철 밖 버섯 · 나물을 안 고른다(벌통은 서 있어 고름 — 서버 `_t2208Pick` 와 같은 가름)
   const LBY = fs.readFileSync(path.join(ROOT, 'public', 'client', '70-lobby.js'), 'utf8');
-  const RX_NEAR = /types\.indexOf\(r\.type\) < 0 \|\| !\(r\.hp > 0\) \|\| r\.wsOff( \|\| r\.bsOff)?\) continue;/, RX_LAND = /!\(r\.hp > 0\) \|\| (r\.bsOff \|\| )?\(r\.wsOff && r\.type !== 'beehive'\)\) continue;/;   // ★[T2261] 덤불 철 칸(`bsOff`)이 곁에 붙어도 같은 닻
+  const RX_NEAR = /types\.indexOf\(r\.type\) < 0 \|\| !\(r\.hp > 0\) \|\| r\.wsOff( \|\| r\.bsOff)?\) continue;/, RX_LAND = /!\(r\.hp > 0\) \|\| (\(?r\.bsOff( && !r\.bsTwig\))? \|\| )?\(r\.wsOff && r\.type !== 'beehive'\)\) continue;/;   // ★[T2261] 덤불 철 칸(`bsOff`)이 곁에 붙어도 같은 닻 · ★[T2316] 잔가지 덤불(`bsTwig` — 켬만 E 가 닿음)을 빼는 꼴도
   ok(RX_NEAR.test(LBY) && RX_LAND.test(LBY), '㉔ ★[T2234] 「지금 할 일」 닻 — 철 밖 군락은 권하지 않음 · 땅 E 는 안 보이는 철 밖 군락을 안 고름', `${RX_NEAR.test(LBY) ? 1 : 0}${RX_LAND.test(LBY) ? 1 : 0}`);
   const bait2 = LBY.replace('!(r.hp > 0) || r.wsOff || r.bsOff) continue;', '!(r.hp > 0)) continue;');
   ok(LB.spots(LBY, bait2) === 1 && !RX_NEAR.test(bait2), `㉔ ★[T2234] 미끼 — 권하기에서 철 칸 가름을 지운 글자면 닻이 문다 · 미끼 바꾼 자리 ${LB.spots(LBY, bait2)}`);
@@ -1406,10 +1406,10 @@ console.log('\n⑫ 접점 심볼');
   const anc = [
     /function _t2261On\(\) \{ return process\.env\.T2261_BERRY_SEASON === '1'; \}/.test(ZS),   // 끔 기본('1' 만 켬)
     /if \(!\(ctx && ctx\.anySeason\) && _t2261Off\(r\)\) delete l\.berry;/.test(ZS),   // 친 몸은 열매 없이
-    /function gatherResource\(player, best\) \{\n[^\n]*\n\s*if \(best && best\.bsOff && _t2261Off\(best\)\) \{ send\(player\.ws, \{ type: 'notice', text: _T2261_WHY/.test(ZS),   // 땅 문 앞 거절
+    /function gatherResource\(player, best\) \{\n[^\n]*\n(\s*const _t2316W = [^\n]*\n)?\s*if \(best && best\.bsOff && _t2261Off\(best\)( && !_t2316W)?\) \{ send\(player\.ws, \{ type: 'notice', text: _T2261_WHY/.test(ZS),   // 땅 문 앞 거절(★[T2316] 끔 기본 손잡이 켬이면 남은 몫에 잔가지가 있는 덤불만 비켜 감 — `_t2316W` 는 끔이면 늘 거짓)
     /!\(b && _t2261Off\(r\)\)/.test(ZS),   // 몸 따기 거름
     /_t2261Stamp\(r\);\s+\/\/ ★\[T2261\]/.test(ZS), /_t2261Sweep\(\);[^\n]*\n\s*_t2222SeasonSweep\(\);/.test(ZS),   // 설 때 칸 · 달 바뀌는 날 훑기
-    /r\.wsOff \|\| r\.bsOff\) continue;/.test(LBY), /!\(r\.hp > 0\) \|\| r\.bsOff \|\| \(r\.wsOff/.test(LBY)];   // 「지금 할 일」 · 땅 E
+    /r\.wsOff \|\| r\.bsOff\) continue;/.test(LBY), /!\(r\.hp > 0\) \|\| \(?r\.bsOff( && !r\.bsTwig\))? \|\| \(r\.wsOff/.test(LBY)];   // 「지금 할 일」 · 땅 E
   ok(anc.every(Boolean), '㉕ ★[T2261] 닻 — 끔 기본 · 철 밖 열매 0 · E 거절(땅 문 앞) · 몸 따기 거름 · 칸 · 훑기 · 「지금 할 일」 · 땅 E 안 권함', anc.map((x) => x ? 1 : 0).join(''));
   const bait = ZS.replace('    if (!(ctx && ctx.anySeason) && _t2261Off(r)) delete l.berry;', '');
   ok(LB.spots(ZS, bait) === 1 && !/_t2261Off\(r\)\) delete l\.berry;/.test(bait), `㉕ ★[T2261] 미끼 — 철 밖 열매 지우기를 뺀 글자면 닻이 문다 · 미끼 바꾼 자리 ${LB.spots(ZS, bait)}`);

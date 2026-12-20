@@ -21774,8 +21774,8 @@ function _t2304TwigGoal(p) {
   return (tx, ty) => {
     const x = C(tx), y = C(ty);
     if (_t2262Known(x, y) == null || _t2304WetAdj(x, y)) return null;
+    if (_t2316On()) { const q = _t2208Pick(p, x, y); if (q.best && T.has(q.best.type) && !q.best.wsOff && _t2316Twig(q.best) && q.bestDist <= _t2316ReachIn()) return [tx, ty]; }   // ★[T2316 켬] 철 밖이어도 남은 몫에 잔가지가 있는 덤불(끔 = 늘 거짓 · 아래 종전 줄) — 칸 어디에 서도 E 가 닿는 칸만(판 ⓑ 첫 판: 칸 가운데 46 px 덤불 → 칸 귀퉁이에 선 손님 E 헛손 · 어촌1 23분)
     const pk = _t2208Pick(p, x, y);
-    if (pk.best && T.has(pk.best.type) && !pk.best.wsOff && _t2316Twig(pk.best) && pk.bestDist <= _t2316ReachIn()) return [tx, ty];   // ★[T2316 켬] 철 밖이어도 남은 몫에 잔가지가 있는 덤불(끔 = 늘 거짓 · 아래 종전 줄) — 칸 어디에 서도 E 가 닿는 칸만(판 ⓑ 첫 판: 칸 가운데 46 px 덤불 → 칸 귀퉁이에 선 손님 E 헛손 · 어촌1 23분)
     if (pk.best) return (T.has(pk.best.type) && !pk.best.bsOff && !pk.best.wsOff && (+(_t495RestOf(pk.best) || {}).twig || 0) >= 1) ? [tx, ty] : null;   // 남은 몫에 잔가지(T495 부분 수확 장부 — 다 자란 세계의 덤불은 마을 사람이 잔가지를 먼저 거둬 열매 · 풀만 남기도 함)
     const s = Forage.sourceAt(x, y, ctx);
     return (s && s.kind === 'twig' && Forage.left(s.key, now) >= 1) ? [tx, ty] : null;
