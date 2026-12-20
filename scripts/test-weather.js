@@ -15,6 +15,8 @@
 //
 // 실행: node scripts/test-weather.js
 'use strict';
+// ★[T2303] 이 하네스는 표 `apply` 칸의 T484 뜻(한반도 `apply: false` = 비트 동일)을 잰다 — 평년값 켬 기본(T2147 · 판정 129) 뒤에도 그 뜻을 재도록 끔에 못 박는다(켬 쪽은 `test-t2147-hanbando-normals`).
+if (process.env.T2147_HANBANDO_NORMALS == null) process.env.T2147_HANBANDO_NORMALS = '0';
 
 if (require.main === module) require('./lib-port').noCentral();   // [T1288] central 없이 존을 띄운다 — 존이 기본 localhost:3010(나란히 돌면 남의 central)에 붙지 않게 닿지 않는 주소를 준다
 const fs = require('fs');

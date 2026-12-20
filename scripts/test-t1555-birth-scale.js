@@ -11,7 +11,7 @@
 //   ② 출생 항의 꼴 — 실제 `tickVillage` 줄을 부른다: 날 0 의 새 세계 · 한 마을 · 곳간을 400일치에서 0.5일치까지 1 % 걸음으로 내리며
 //      그날 늘림(`_dPAccum`)을 `'1'` 판(÷h 없음)과 `'2'` 판에서 잰다. (a) `'2'` × h(`v._t1555H`) = `'1'` 늘림(식 그대로) (b) 곳간 ↓ → 출생 단조 비증가
 //      (c) 곳간 1 % 에 출생도 1 % 남짓(튀는 자리 0) (d) 곳간이 400일치면 h ≈ 1 (e) h = 2(d = D)인 자리의 출생 몫 = ½.
-//   ③ `'2'` 300날 판 — 사람 > 0 · 새로 난 사람 수 ≤ `'1'` 판(같은 씨 · 같은 세계) · 곳간 90일치 미만 마을-날의 마을-날당 출생률도 `'1'` 보다 낮다.
+//   ③ `'2'` 300날 판 — 사람 > 0 · 새로 난 사람 수 ≤ `'1'` 판(같은 씨 · 같은 세계) · ★[T2293] 그 판 안에서 출생 줄이 돈 마을-날 h > 1 · 곳간 90일치 미만 마을-날 평균 h > 이상(옛 "출생률 '2' < '1'" 은 고르는 치우침이라 뺌)
 //   ④ 미끼(자명 통과 금지 · 바꾼 자리) — 출생이 h 를 안 읽는 사본(② 가 문다) · 끔에서도 도는 사본(① 이 문다).
 //
 // 실행: node scripts/test-t1555-birth-scale.js     env: T1555_MAIN(대조 나무 · 기본 = merge-base 워크트리)
@@ -44,15 +44,18 @@ if (process.env.T1555_CHILD) {
     const seen = new Set(); for (const v of w.villages) for (const p of v.npcs) seen.add(v.name + '|' + p.id);
     const n0 = seen.size;
     let shDays = 0, shBirths = 0;   // 곳간 30일치 미만인 마을-날 수 · 그 날들에 난 사람
+    const hLo = { n: 0, sum: 0, min: Infinity }, hHi = { n: 0, sum: 0, min: Infinity };   // ★[T2293] 출생 줄이 돈 마을-날의 h — 곳간 90일치 미만 · 이상
     for (let d = 0; d < 300; d++) {
       const sh = w.villages.map((v) => v.npcs.length > 0 && (E.totalFoodEquivalent(v) || 0) / v.npcs.length < 90);
+      for (const v of w.villages) v._t1555H = undefined;   // ★[T2293] 그날 출생 줄이 h 로 나눴는지(그날 dP > 0 일 때만 선다 · 값 무변 — 하네스 칸)
       V2.tickWorldV2(w);
       w.villages.forEach((v, i) => {
         let nb = 0; for (const p of v.npcs) { const k = v.name + '|' + p.id; if (!seen.has(k)) { seen.add(k); nb++; } }
         if (sh[i]) { shDays++; shBirths += nb; }
+        const h = v._t1555H; if (typeof h === 'number') { const g = sh[i] ? hLo : hHi; g.n++; g.sum += h; if (h < g.min) g.min = h; }
       });
     }
-    out.shDays = shDays; out.shBirths = shBirths;
+    out.shDays = shDays; out.shBirths = shBirths; out.hLo = [hLo.n, hLo.sum, hLo.min]; out.hHi = [hHi.n, hHi.sum, hHi.min];   // 배열로 — 부모가 마지막 '{"' 부터 읽는다(겹친 객체 금지)
     out.print = w.villages.map((v) => [v.name, v.npcs.length, JSON.stringify(Object.keys(v.counts || {}).sort().map((k) => [k, v.counts[k]])), Math.round((E.totalFoodEquivalent(v) || 0) * 1000)].join(':')).join('|');
     out.pop = w.villages.reduce((s, v) => s + v.npcs.length, 0);
     out.births = seen.size - n0;   // 새로 난 사람 = 날 0 뒤에 처음 보인 사람(이주로 든 사람도 센다 — 두 판 같은 잣대)
@@ -129,8 +132,15 @@ ok(S.atD && Math.abs(S.atD[2] - 2) < 0.02 && Math.abs(S.ratioD - 0.5) < 0.01, '�
 // ③ 300날 켬 판
 const R1 = child('run', { T1545_JOB_SCALE: '1' }), R2 = child('run', { T1545_JOB_SCALE: '2' });
 ok(R2.pop > 0 && R2.births >= 0 && R2.births <= R1.births, "③ '2' 300날 — 사람 > 0 · 새로 난 사람 ≤ '1' 판(같은 씨 · 같은 세계)", `'2' 사람 ${R2.pop} · 출생 ${R2.births} · '1' 사람 ${R1.pop} · 출생 ${R1.births}`);
-{ const r1 = R1.shBirths / Math.max(R1.shDays, 1), r2 = R2.shBirths / Math.max(R2.shDays, 1);
-  ok(R1.shDays > 50 && R2.shDays > 50 && r2 < r1, "③ 곳간 90일치 미만 마을-날의 출생률 — '2' < '1'(마을-날당 난 사람)", `'2' ${r2.toFixed(4)} (${R2.shBirths}/${R2.shDays}) · '1' ${r1.toFixed(4)} (${R1.shBirths}/${R1.shDays})`); }
+//   ★[T2293 · S18] 옛 ③ 둘째 줄("곳간 90일치 미만 마을-날의 출생률 '2' < '1'")은 법칙이 아니었다 — 두 판은 날 1 부터 다른 세계라 "곳간 모자란 마을-날"의
+//     무리가 판마다 다르다(고르는 치우침). 시드 1 ~ 8 · 300날(T1249 끔)에서 '2' < '1' 은 4/8(시드 1 · 2 · 4 · 7 은 '2' 가 높다) · 시드 42 는 T1725 켬 기본(463eb252f)
+//     전 0.2595 < 0.2678 · 뒤 0.2706 ≥ 0.2658 — 표본 600 ~ 770 마을-날의 이항 흔들림(±0.018)보다 작은 차가 뒤집혔을 뿐이다(`보고/T2293_2026-12-18.md` ①).
+//     식 자체("같은 마을-날이면 '2' 출생 = '1' ÷ h")는 ② (a) 가 실제 tickVillage 줄로 문다. 여기서는 같은 '2' 판 안에서 고르는 치우침 없이:
+//     출생 줄이 돈 마을-날마다 h > 1(늘림이 실제로 깎였다) · 곳간 90일치 미만 마을-날의 평균 h > 90일치 이상 마을-날의 평균 h(곳간이 모자랄수록 더 깎인다).
+//     (첫 줄 "새로 난 사람 ≤ '1'" 도 같은 꼴이다 — 시드 1 · 4 · 7 에서 뒤집힌다. 시드 42 에서 초록이라 그대로 둔다 · 보고에 적음.)
+{ const [Ln, Ls, Lm] = R2.hLo || [0, 0, NaN], [Hn, Hs, Hm] = R2.hHi || [0, 0, NaN], L = { n: Ln, sum: Ls, min: Lm }, H = { n: Hn, sum: Hs, min: Hm }, mL = L.sum / Math.max(L.n, 1), mH = H.sum / Math.max(H.n, 1);
+  ok(L.n > 50 && H.n > 50 && Math.min(L.min, H.min) > 1 && mL > mH, "③ '2' 300날 판 안 — 출생 줄이 돈 마을-날마다 h > 1 · 곳간 90일치 미만 마을-날의 평균 h > 그 이상 마을-날(모자랄수록 더 깎임)",
+    `미만 ${L.n}마을-날 평균 h ${mL.toFixed(4)} · 이상 ${H.n}마을-날 평균 h ${mH.toFixed(4)} · 가장 작은 h ${Math.min(L.min, H.min).toFixed(4)} · (참고 출생률 미만 '2' ${(R2.shBirths / Math.max(R2.shDays, 1)).toFixed(4)} · '1' ${(R1.shBirths / Math.max(R1.shDays, 1)).toFixed(4)})`); }
 // ④ 미끼
 let b, bs;
 b = child('shape', { T1545_JOB_SCALE: '2', T1555_MUT: JSON.stringify(['v._t1555H = _h; dP = dP / _h; }', 'v._t1555H = _h; }']) });

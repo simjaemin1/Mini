@@ -210,7 +210,11 @@ const overlap = (a, b) => !!(a && b && Math.min(a.right, b.right) - Math.max(a.l
   page.on('pageerror', (e) => errs.push(String(e && e.message || e).slice(0, 160)));
   const snap = async (n) => { try { await page.screenshot({ path: path.join(SHOTS, n + '.png') }); } catch (e) {} };
   const nx = () => page.evaluate(() => (window.__t1064Next ? window.__t1064Next() : null));
-  const box = () => page.evaluate(() => {
+  //   ★[T2294] 칸 자리는 HUD 틱(100ms)마다 지도 판 · 무들 칩 · 게시판 판 상자로 다시 놓이고, 단계가 바뀐 틱엔 앞 내용의 높이로 놓인다(단추가 붙은 「마을 가입」 칸이 한 틱 동안 화면 720 을 넘음 — land1161 10판에 1).
+  //     재는 쪽이 그 틈을 잡지 않게 — 칸 · 단추 · 지도 판 상자가 250ms 사이 두 번 같을 때(HUD 틱 둘 넘게 굳음)의 상자를 쓴다(3초 상한 · 못 굳으면 마지막 것). 단언은 그대로.
+  const box = async () => { const K = (b) => JSON.stringify([b.next, b.btn, b.minimap, b.notice, b.hud, b.vw, b.vh]); let a = await box0();
+    for (let i = 0; i < 12; i++) { await sleep(250); const b = await box0(); if (K(a) === K(b)) return b; a = b; } return a; };
+  const box0 = () => page.evaluate(() => {
     const R = (id) => { const el = document.getElementById(id); if (!el) return null; const cs = getComputedStyle(el);
       if (cs.display === 'none' || cs.visibility === 'hidden') return null; const r = el.getBoundingClientRect(); return { left: r.left, top: r.top, right: r.right, bottom: r.bottom, w: r.width, h: r.height }; };
     const it = document.getElementById('onbNextItem'), ar = document.getElementById('onbNextArrow');

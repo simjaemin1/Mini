@@ -34,11 +34,18 @@ const A0 = { stone: 8, bronze: 32, iron: 32, bare: 8 * 0.25 / 1.4 };   // cm²/�
 const R_DEFAULT = 8;   // 반경을 모르는 나무(`lootOfResource` 가 쓰던 그 기본값)
 
 const isConifer = (sp) => CONIFER.has(sp);
+// ══ ★★[T2284 2026-12-18 · 끔 기본 시안 손잡이 `T2284_TREE_F` · 재민 판정 전 — 켜지 말 것] 큰 나무 한 그루를 고증 무게로 ══
+//   그루 무게 배수 = 나무의 성질을 적는 물리 파라미터(공통 §1 재민 09-23 — 과정을 대신하는 배수가 아님). 고증: 소나무 가슴 높이 지름 20 cm 지상부 ≈ 117 kg
+//   (Jenkins et al. 2003 소나무 무리 식 · T2183) ÷ 이 세계 큰 나무 평균 ≈ 18 kg ⇒ 6.5(카드 T2284 ㉢ 값 · 판에서 env 로 준다).
+//   미설정 · 0 · 음수 · 숫자 아님 = 1 → 아래 `× 1` 은 부동소수 그대로(종전 바이트). 큰 나무('tree')만 — 어린나무 무게는 그대로.
+//   이 한 자리를 다 같이 읽는다: 곁일 몸이 곳간에 넣는 kg(villages `_t2154Kg`) · 판정 111 켬 타 수(`sectionCm2`) · 판정 111 켬 전리품 단 수(zone `_t1616Wood`).
+//   판정 111 끔 플레이어 전리품(zone `lootOfResource` 의 `3 + floor(r/3)` 단)은 zone 이 같은 값을 읽어 곱한다(반올림 단).
+const T2284_TREE_F = (() => { const v = parseFloat(process.env.T2284_TREE_F); return (Number.isFinite(v) && v > 0) ? v : 1; })();
 /** 그루 무게 m(kg) — 이어진 꼴. kind 'tree' | 'sapling'. F = 숲 무게 배수(없으면 1). */
 function massKg(r, kind, F, U) {
   const rr = (r > 0) ? r : R_DEFAULT;
   const off = (kind === 'sapling') ? OFFSET.sapling : OFFSET.tree;
-  return (U > 0 ? U : U_WOOD) * (off + rr / 3) * (F > 0 ? F : 1);
+  return (U > 0 ? U : U_WOOD) * (off + rr / 3) * (F > 0 ? F : 1) * (kind === 'sapling' ? 1 : T2284_TREE_F);   // ★[T2284] 끔 = × 1
 }
 /** 쓰러질 때 나오는 단 수 — 나눌 때만 정수(기댓값 m/U). d = 그 그루 씨에서 낸 0~1. */
 function units(m, d, U) {
@@ -84,5 +91,5 @@ function shownHp(maxHp, cut, S) { return maxHp * Math.max(1e-6, 1 - cut / S); }
 
 module.exports = {
   U_WOOD, OFFSET, JENKINS, CONIFER, A0, R_DEFAULT,
-  isConifer, massKg, units, diameterCm, sectionOf, sectionCm2, bandOfCost, perHit, skillRatio, strike, hitsToFell, shownHp,
+  T2284_TREE_F, isConifer, massKg, units, diameterCm, sectionOf, sectionCm2, bandOfCost, perHit, skillRatio, strike, hitsToFell, shownHp,
 };

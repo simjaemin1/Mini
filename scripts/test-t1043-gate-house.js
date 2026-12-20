@@ -28,6 +28,10 @@
 //       ③ 의 틈 판이 정의대로(틈 틱 > 0 · 깨짐 0) · ⑤ `gapK1` → 단조 깨짐(틈에서 시계가 하루 거꾸로) · ⑥ `gapG1` → 경계 어긋남(틈의 econ 날 경계가 하루 늦다) — 둘 다 나감 1.
 //   ★[T1300] 옛 저장 가리기(`_t1289In` · `T1300_OLD_AX`) · 관측 칸(`_t1300Obs`) · 전쟁 몸 세 칸(`_warEnsureBody` · `_warSetupReturn` 켬 · T681 켬 갈래)은 이 게이트 지문에 안 닿는다 —
 //     판 자는 다시 뜬 판 · 캐러밴 몸이 없고 · 전쟁 몸 세 칸은 T681 켬 판에선 읽는 이가 없다(판 무변이 증인 · 단언 무변). 그 셋은 `test-t1273-clock-rest` ⑨ ⑪ ⑫ · `test-t1268-econ-clock` ⑥ · `test-t772-leg` ④′ 가 잡는다.
+//   ★[T2300 · T2293 ④ · 2026-12-18] 두 판 모두 `T1422_LEISURE=idle` 을 박는다(`gate()` 가 아이 env 에 싣는다 · 부르는 쪽 값을 덮는다).
+//     몸 층 몸-ms → econ 여가(T1444 · 판정 44 · `T1422_SIDE_WORK` 켬 기본에 딸림)는 벽시계에만 서는 갈래라 이 견줌 밖이다 —
+//     견줌(가상 시계) 판은 econ 하루가 가상 250 ms 라 남는 시간 일 물음이 0(`t1422Stat().ask` 벽 146 ↔ 가상 0 · 시드 42 날 6)이고 벽시계 판만 여가를 뺀다(어촌2 날 4 → 날 6 곳간 갈림).
+//     박으면 남는 시간 일(T1422)은 그대로 켜고 몸-ms 여가 갈래만 끈다 · 미끼(② wall · ④ T1258 · ⑤ ⑥ 틈)는 그대로. T1444 는 `test-t1444-*` 가 따로 문다. 보고 T2293 ④ · T2300.
 'use strict';
 process.env.SBC_TMP_OWN = '1';   // ★[T1400] 판 자(`server-baseline-check` · `gate-house`)가 제 판 폴더(`/tmp/sbc-…`)를 끝에 지운다 — 전수 판마다 남던 몫
 if (require.main !== module) {   // ★프리로드 갈래 — 게이트 · 기준선 자 · 판 자 부모 · 부하 고리에도 실린다: 아무것도 안 한다(본문이 돌면 판이 판을 낳는다)
@@ -58,6 +62,7 @@ function gate(args, env) {
   return new Promise((resolve) => {
     const E = Object.assign({}, process.env);
     delete E.T745_VCLOCK; delete E.T1043_BAIT; Object.assign(E, env);
+    E.T1422_LEISURE = 'idle';   // ★[T2300 · T2293 ④] 굽기(벽시계) · 견줌(가상 시계) 두 판 모두 — 머리 주석 "T1444 는 이 견줌 밖"
     const ch = spawn(process.execPath, [GATE, ...args], { cwd: ROOT, env: E, stdio: ['ignore', 'pipe', 'pipe'] });
     let out = '';
     ch.stdout.on('data', (b) => { out += b; }); ch.stderr.on('data', (b) => { out += b; });

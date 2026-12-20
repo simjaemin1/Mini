@@ -1,0 +1,40 @@
+153	132	63	(anon) zone.js:22438 114 | g villages.js:15871 108 | _drainTickJobs villages.js:16479 108 | _t731Tick villages.js:15839 108 | _dayEdge villages.js:15733 108
+79	132	31	(anon) zone.js:22438 56 | _caravanStepV2 economy-sim-v2.js:3261 54 | tickCaravansV2 economy-sim-v2.js:3251 54 | caravans economy-sim-v2.js:3669 54 | (anon) villages.js:15912 54
+55	132	28	(anon) zone.js:22438 46 | _econDayWar villages.js:16012 42 | (anon) villages.js:15914 42 | mute villages.js:15873 42 | g villages.js:15871 42
+318	132	96	(anon) zone.js:22438 160 | _terrGrowCore villages.js:11655 158 | _terrGrow villages.js:11633 158 | (anon) villages.js:15917 158 | g villages.js:15871 158
+60	132	20	(anon) zone.js:22438 36 | _terrGrowCore villages.js:11655 26 | _terrGrow villages.js:11633 26 | (anon) villages.js:15917 26 | g villages.js:15871 26
+59	132	27	(anon) zone.js:22438 54 | _t681Day villages.js:15285 50 | (anon) villages.js:15942 50 | g villages.js:15871 50 | _drainTickJobs villages.js:16479 50
+85	254	39	(anon) zone.js:22438 72 | g villages.js:15871 68 | _drainTickJobs villages.js:16479 68 | deferLate villages.js:163 68 | _scanEventsSteps villages.js:26656 58
+717	254	310	(anon) zone.js:22438 602 | onGameTick villages.js:15650 598 | _tickWarBodies villages.js:15412 594 | tickWarBodies villages.js:15407 594 | _warTickOne villages.js:15365 578
+88	254	40	(anon) zone.js:22438 70 | onGameTick villages.js:15650 44 | _tickWarBodies villages.js:15412 36 | tickWarBodies villages.js:15407 36 | _warTickOne villages.js:15365 32
+69	254	27	(anon) zone.js:22438 48 | _muStepFollow war-live.js:259 36 | _tickWarBodies villages.js:15412 36 | tickWarBodies villages.js:15407 36 | onGameTick villages.js:15650 36
+74	254	32	(anon) zone.js:22438 64 | onGameTick villages.js:15650 58 | _tickWarBodies villages.js:15412 54 | tickWarBodies villages.js:15407 54 | _muStepFollow war-live.js:259 52
+51	254	20	(anon) zone.js:22438 38 | onGameTick villages.js:15650 32 | _tickWarBodies villages.js:15412 26 | tickWarBodies villages.js:15407 26 | _muStepFollow war-live.js:259 24
+438	254	190	(anon) zone.js:22438 338 | _t728SaveMeta villages.js:27651 328 | onGameTick villages.js:15650 328 | _t728Meta villages.js:27550 292 | _t1340EconPack villages.js:1820 82
+63	254	48	(anon) zone.js:22438 90 | _tickWarBodies villages.js:15412 80 | tickWarBodies villages.js:15407 80 | onGameTick villages.js:15650 80 | _warTickOne villages.js:15365 74
+101	254	38	(anon) zone.js:22438 64 | stepBattle battle-core.js:357 58 | stepFight war-live.js:464 58 | _warTickOne villages.js:15365 58 | _tickWarBodies villages.js:15412 58
+55	388	18	(anon) zone.js:22438 20 | onGameTick villages.js:15650 12 | _tickWarBodies villages.js:15412 6 | tickWarBodies villages.js:15407 6 | tickCaravanBodies villages.js:8311 4
+244	388	85	(anon) zone.js:22438 10 | _warTickOne villages.js:15365 4 | _tickWarBodies villages.js:15412 4 | tickWarBodies villages.js:15407 4 | onGameTick villages.js:15650 4
+115	388	52	(anon) zone.js:22438 60 | onGameTick villages.js:15650 28 | _t1518NpcCold zone.js:12547 22 | _t1861Cold zone.js:12531 22 | _t1861Sweep zone.js:12542 22
+57	388	18	(anon) zone.js:22438 28 | stepBattle battle-core.js:357 18 | stepFight war-live.js:464 18 | _warTickOne villages.js:15365 18 | _tickWarBodies villages.js:15412 18
+63	388	20	(anon) zone.js:22438 34 | _tickWarBodies villages.js:15412 18 | tickWarBodies villages.js:15407 18 | onGameTick villages.js:15650 18 | _warTickOne villages.js:15365 16
+115	239	60	(anon) zone.js:22438 118 | _tickWarBodies villages.js:15412 106 | tickWarBodies villages.js:15407 106 | onGameTick villages.js:15650 106 | _warPaceReturn villages.js:14464 90
+# 합 표본 1262 · 포함 위 열다섯:
+# 84% (anon) server/zone.js:22438
+# 61% onGameTick server/villages.js:15650
+# 42% _tickWarBodies server/villages.js:15412
+# 42% tickWarBodies server/villages.js:15407
+# 36% _warTickOne server/villages.js:15365
+# 34% _muStepFollow server/war-live.js:259
+# 30% _t804Way server/villages.js:13622
+# 30% det.walk server/villages.js:13887
+# 30% _t804Local server/villages.js:13629
+# 27% _searchStep sim/path-core.js:360
+# 25% _warAdvanceMarch server/villages.js:15490
+# 24% pathStep sim/path-core.js:483
+# 21% _searchStepL sim/path-core.js:259
+# 20% g server/villages.js:15871
+# 20% _drainTickJobs server/villages.js:16479
+# 사슬 _searchStepL
+# 258 _searchStepL ← _searchStep ← pathStep ← PC.pathStep ← _t804Local ← _t804Way ← det.walk ← _muStepFollow
+# 1 _searchStepL ← _searchStep ← pathStep ← PC.pathStep ← _t804Local ← _t804Way ← _t1044Way ← advance

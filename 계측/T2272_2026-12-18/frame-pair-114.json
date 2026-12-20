@@ -1,0 +1,101 @@
+{
+ "lS": {
+  "광산6": {
+   "n": 14,
+   "covAvg": 0.55,
+   "lt1": 7,
+   "bodyDays": 0,
+   "cutKg": 0,
+   "woodAvg": 45,
+   "src": {
+    "+_caravanTrade": 142,
+    "+_homeDepositV2": 1
+   },
+   "N": 18,
+   "fd": 0
+  },
+  "광산1": {
+   "n": 14,
+   "covAvg": 0.02,
+   "lt1": 14,
+   "bodyDays": 0,
+   "cutKg": 0,
+   "woodAvg": 0,
+   "src": {},
+   "N": 24,
+   "fd": 0
+  },
+  "광산4": {
+   "n": 14,
+   "covAvg": 0.15,
+   "lt1": 12,
+   "bodyDays": 0,
+   "cutKg": 0,
+   "woodAvg": 17.3,
+   "src": {
+    "+_homeDepositV2": 1,
+    "+_caravanTrade": 129
+   },
+   "N": 24,
+   "fd": 0
+  },
+  "_world": {
+   "lt1": 167,
+   "of": 714,
+   "N": 2123,
+   "empty": 0,
+   "fdTot": 0,
+   "fdDay": 100
+  }
+ },
+ "lN": {
+  "광산6": {
+   "n": 14,
+   "covAvg": 0.29,
+   "lt1": 12,
+   "bodyDays": 63,
+   "cutKg": 314,
+   "woodAvg": 7.5,
+   "src": {
+    "+actToGranary": 102,
+    "+_homeDepositV2": 1
+   },
+   "N": 18,
+   "fd": 0
+  },
+  "광산1": {
+   "n": 14,
+   "covAvg": 0.77,
+   "lt1": 4,
+   "bodyDays": 153,
+   "cutKg": 128,
+   "woodAvg": 1.8,
+   "src": {
+    "+actToGranary": 41
+   },
+   "N": 24,
+   "fd": 0
+  },
+  "광산4": {
+   "n": 14,
+   "covAvg": 0.72,
+   "lt1": 4,
+   "bodyDays": 6,
+   "cutKg": 170,
+   "woodAvg": 8.7,
+   "src": {
+    "+actToGranary": 55
+   },
+   "N": 24,
+   "fd": 0
+  },
+  "_world": {
+   "lt1": 151,
+   "of": 714,
+   "N": 2118,
+   "empty": 0,
+   "fdTot": 0,
+   "fdDay": 100
+  }
+ }
+}

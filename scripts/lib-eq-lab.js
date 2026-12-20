@@ -51,6 +51,12 @@ const FN_SLOTS = {
   'forageTakeFn': (world) => require(path.join(ROOT, 'server', 'trees')).attachToWorld(world),   // 나무 층(T135) — `attachToWorld` 가 `forageRealItems` · `forageTakeFn` 을 단다
   'priceFn': (world) => require(path.join(ROOT, 'sim', 'economy-sim-v2')).attachWorldFnsV2(world, 'price'),          // v2 값표(`createWorldV2` 그 줄)
   'netExportFn': (world) => require(path.join(ROOT, 'sim', 'economy-sim-v2')).attachWorldFnsV2(world, 'netExport'), // v2 순수출가(같은 문 · 되살린 세계를 닫는다)
+  // ★[T2269] 아는 것 장부(T1625 · T2095 켬 기본 a60dc4202) — 값 함수 · 건넴 문은 장부(`world._t1625` · 저장본에 그대로 실림)를 닫는다.
+  //   같은 장부 L 위에 v2 가 다는 그 꼴(`_t1625Ws = _t1625WsV1` · `_t1625C = { carry, hand }` — economy-sim-v2 날 머리 줄)을 다시 단다. 새 수 0.
+  '_t1625Ws': (world) => { const V = require(path.join(ROOT, 'sim', 'economy-sim-v2')); const d = {}; V.t1625Import(d, { pool: [], today: [], snap0: [], know: [], stat: {} }); world._t1625Ws = d._t1625Ws; },
+  '_t1625C.carry': (world) => { const V = require(path.join(ROOT, 'sim', 'economy-sim-v2')), L = world._t1625;
+    world._t1625C = { carry: (E) => (E && E.name != null ? V._t1625Carry(L, E.name) : null), hand: (E, T, kind) => (E && E.name != null ? V._t1625Merge(L, E.name, T, kind) : 0) }; },
+  '_t1625C.hand': (world) => { if (!world._t1625C || typeof world._t1625C.hand !== 'function') FN_SLOTS['_t1625C.carry'](world); },
   't1650PriceFn': (world) => { const f = require(path.join(ROOT, 'sim', 'economy-sim-v2')).attachWorldFnsV2({}).t1650PriceFn; if (f) world.t1650PriceFn = f; },   // ★[T1744] 나무 값 곡선(T1650 켬만) — `attachWorldFnsV2` 인자 없는 문이 다는 그 함수만 옮겨 단다
 };
 function stripFns(root) {   // 세계 그래프의 함수 칸을 떼어 낸다 → [[객체, 열쇠, 함수, 경로]] (되돌리기용)

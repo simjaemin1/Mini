@@ -222,7 +222,9 @@ console.log('\n⑨ 되돌림(T173) — 문을 안 열면 비트 동일 · 열면
 const mkTrade = (inject, starve) => {
   const w = econV2.createWorldV2({ seed: 908, villageCount: 0, picker: 'rational', infoRange: 5000, raidPer100: 0.005 });   // ★[T955] 씨 909 → 908(머리 주석)
   w.villages = []; w.events = []; w.caravans = [];
-  if (inject) w.returnPullFn = (from, to, cur) => (cur === 'stone' ? null : 'stone');
+  //   ★[T2293] 문이 받은 "종전 고름"(cur)을 짝(보낸 마을 > 간 마을)마다 적어 둔다 — 그 짝의 돌 귀환이 문이 바꾼 것인지(종전 ≠ 돌) 판 안에서 가른다(값 무변 · 읽기만)
+  w._t2293Nat = new Map();
+  if (inject) w.returnPullFn = (from, to, cur) => { w._t2293Nat.set(from.name + '>' + to.name, cur); return (cur === 'stone' ? null : 'stone'); };
   const LP = [{ stone: LV.FLOOR.stone, name: '바닥' }, { stone: 2.5, name: '산촌' }];
   for (let i = 0; i < 6; i++) {
     const base = LP[i % 2];
@@ -236,12 +238,16 @@ const mkTrade = (inject, starve) => {
   //   ★[T727] 그리고 **정해지는 자리**에서 센다 — 틱을 `tickWorldV2` 와 같은 차례의 조각으로 돌려(머리 · 마을 · 교역 · 캐러밴 · 꼬리 —
   //     `tickWorldV2` 본문 그대로라 세계는 같다) 머리(떠날 때 정산) 뒤와 틱 끝(도착) 두 번 본다.
   //     `atSettle` = 머리 뒤에 처음 보인 화물(그 캐러밴은 머리 앞에 찍힌 장 `c._t707` 이 있었다) · `atArrive` = 틱 끝에 처음 보인 화물.
-  w._t173 = { stoneReturns: 0, stoneAmt: 0, returns: 0, atSettle: 0, atArrive: 0, settleFromMarket: 0 };
+  w._t173 = { stoneReturns: 0, stoneAmt: 0, returns: 0, atSettle: 0, atArrive: 0, settleFromMarket: 0, bounce: 0, doorAmt: 0 };
   const seen = new Set();
   const look = (where, pend) => {
     for (const c of (w.caravans || [])) {
       if (seen.has(c.id) || !c._returningRes) continue;
+      //   ★[T2293] 못 팔고 짐째 돌아오는 캐러밴(`_abandoned` — 빈손 귀환 · 제 짐을 되가져옴)은 귀환 "화물"이 아니다(산 것 0 · 고름 0) — 따로 센다.
+      //     종전엔 이 픽스처 세계에서 빈손 귀환이 없었는데 세계가 바뀌며 300날에 1 ~ 7건 서고(시드 900 ~ 915), 그것이 도착 때 정해지는 화물로 잡혀 켬 줄을 빨갛게 했다.
+      if (c._abandoned) { seen.add(c.id); w._t173.bounce++; continue; }
       seen.add(c.id); w._t173.returns++; w._t173[where]++;
+      if (c._returningRes === 'stone') { const nat = w._t2293Nat.get((c.from && c.from.name) + '>' + (c.to && c.to.name)); if (nat !== undefined && nat !== 'stone') w._t173.doorAmt += (+c._returningAmt || 0); }
       if (where === 'atSettle' && pend.has(c.id)) w._t173.settleFromMarket++;
       if (c._returningRes === 'stone') { w._t173.stoneReturns++; w._t173.stoneAmt += (+c._returningAmt || 0); }
     }
@@ -282,8 +288,12 @@ const digest = (w) => JSON.stringify(w.villages.map((v) => ({ n: v.npcs.length, 
   ok(sn._t173.stoneReturns > so._t173.stoneReturns,
     '⑨ ★★★ON 에서 **돌 귀환 화물이 실제로 늘었다**(자명 통과 금지)',
     `${so._t173.stoneReturns}건 → ${sn._t173.stoneReturns}건 (${so._t173.stoneAmt.toFixed(0)} → ${sn._t173.stoneAmt.toFixed(0)} 단위)`);
-  ok(sn._t173.stoneAmt > so._t173.stoneAmt * 2,
-    '⑨ 늘어난 폭이 잡음이 아니다(2배 이상)', `×${(so._t173.stoneAmt ? sn._t173.stoneAmt / so._t173.stoneAmt : 0).toFixed(2)}`);
+  //   ★[T2293 · S18] 옛 줄 "늘어난 폭 2배 이상"(sn ÷ so 돌 귀환 양)은 두 다른 세계(문이 날 1 부터 세계를 바꾼다)의 300날 합을 견줘 씨에 따라 흔들렸다 —
+  //     시드 900 ~ 915 에서 ×1.01 ~ ×2.68(2배 넘는 씨 5/16 · 908 은 커밋마다 ×9.37 → ×0.51 · ×1.10 · ×1.64 · `보고/T2293_2026-12-18.md` ②). 그래서 같은 켬 판 안에서 잰다:
+  //     문이 종전 고름(돌 아님)을 돌로 바꾼 귀환이 실어 온 돌이 그 판 돌 귀환 양의 15 % 넘는다(같은 16 씨에서 21 ~ 52 % · 908 31 %).
+  ok(sn._t173.doorAmt > 0 && sn._t173.doorAmt > sn._t173.stoneAmt * 0.15,
+    '⑨ 늘어난 폭이 잡음이 아니다 — 켬 판 안에서 문이 종전 고름(돌 아님)을 돌로 바꾼 귀환이 실은 돌이 돌 귀환 양의 15 % 넘는다',
+    `문이 실은 돌 ${sn._t173.doorAmt.toFixed(0)} / ${sn._t173.stoneAmt.toFixed(0)} 단위(${(sn._t173.stoneAmt ? 100 * sn._t173.doorAmt / sn._t173.stoneAmt : 0).toFixed(0)} %) · (참고 두 판 비 ×${(so._t173.stoneAmt ? sn._t173.stoneAmt / so._t173.stoneAmt : 0).toFixed(2)} · 빈손 귀환 ${so._t173.bounce} · ${sn._t173.bounce}건)`);
   //   ★굶기지 않으면 문은 **안 선다**(글럿 게이트가 막는다) — 문이 규칙을 느슨하게 하지 않는 증거
   //   ★[T1222] 그 세계를 픽스처가 **세운다** — 종전엔 굶기지 않은 판(`a`)이 돌이 남는다고 여겼는데, 자연사(T1206 켬 기본) 세계에선 바닥 마을 돌이
   //     어느 날 글럿 아래로 내려가 문이 게이트를 지난 채 정당하게 섰다(세계가 갈린 까닭 = 문이 아니라 픽스처). 그래서 모든 마을 돌을 날마다 글럿 위로 채운 판 둘을 견준다.

@@ -98,6 +98,7 @@ function zoneChild() {
       out.lone = { tot0: T0, tot1: tot(), exit: pl._bxExit || null, t: timers.length };
       //   ④ 낙하 — 마을 몸 하나를 2층 허공에(받침 없음) · HP 10 → 25 피해
       const pf = P(6) || P(0); pf.canadiaVillage = true; pf.floor = 1; pf.z = 0; pf.hp = 10; pf.falling = false; pf.x = (vil.ccx + 150) * 32 + 16; pf.y = vil.ccy * 32 + 16;
+      { const T29 = require(path.join(path.dirname(ZF), 't2290-mark')); if (T29.ON) T29.d(pf); }   // ★[T2306] 한 바퀴 건넘 술어 칸(floor · canadiaVillage …)을 하네스가 손으로 썼다 — 제품 쓰기 자리처럼 표지를 단다(켬 기본 뒤로는 안 달면 건넌 슬롯이 이 몸을 안 연다)
       out.stat0 = SV.t1461Stat ? SV.t1461Stat() : null;
       st0(() => {
         out.fall = { hp: pf.hp, exit: pf._bxExit || null, down: !!pf.isDown, floor: pf.floor, t: timers.length, inList: vil.npcPids.includes(pf.pid) };
