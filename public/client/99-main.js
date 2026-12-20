@@ -402,7 +402,8 @@
       sendPrimary({ type: 'build', buildType: 'stair', floor: myBuildFloor, dir: bdir });
     }
     else if (k === 'm') { if (window.bigMap) window.bigMap.toggle(); }  // Phase 5-2-mini: M = 지도 (시장은 사이드바 클릭)
-    else if (k === 'k') toggleCraft();
+    // ★[T2312] 여기 있던 `'k' toggleCraft()` 를 뺐다 — K 는 `50-i-panel.js` 단축키 줄(`toggleSide('craft')`)이 이미 받는다. 두 손이 한 키를 받아
+    //   제작 판이 열리자마자 닫혔다(열기 → `togglePanel('craft')` 닫기 · 실클라에서 잼) — 「지금 할 일」의 "제작 창은 [K] 키로 엽니다"가 사람에겐 안 열렸다.
     else if (k === 'r') {
       // Phase 14.41: R = 우선 근처 다운 길드원 구조 시도, 없으면 요리 패널
       const target = findNearestDownedGuildmate();
