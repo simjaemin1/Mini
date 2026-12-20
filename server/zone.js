@@ -20002,7 +20002,7 @@ function __testBind() {
     // ★[T121] 꺼진 청크의 문간 — 판정 함수와 행 수집을 **따로** 내준다(하네스가 둘을 갈라 물을 수 있게)
     _hutDoorFrom, _hutDoorRows, _t121DoorDb,
     // ★[T88] 거리 비례 지연 · 곳간 한 끼 — 하네스가 식과 표를 다시 짜지 않게 정본 그대로
-    _wakeDelayMs, _villageMeal, _t88WakeDist, _t88Meal, _t2161WaterLine, _t2161Search, _t2262Ask, _t2262Tick, _t2262Stat, _t2262Q, _t2262Known, _t2262Open, _t2262Run, _t2262RockGoal, _t2282FoodGoal, _t2282FoodSet, _t2304TwigGoal, _t2304ReedGoal, _t2304FishGoal, _t2304CookGoal, _t2315Hold, _t2315Stat, pickedSeeds, _t2208Pick, _facilities, _t2262Last, isBlockedByWall, _t2182Legs, _t2182Read, _t2161FreshAt, _t2182Wake, _wellCellAt, _streamDrinkAt, treeBlockerAt, _t2201TreesNear, resourcesSize: () => resources.size,
+    _wakeDelayMs, _villageMeal, _t88WakeDist, _t88Meal, _t2161WaterLine, _t2161Search, _t2262Ask, _t2262Tick, _t2262Stat, _t2262Q, _t2262Known, _t2262Open, _t2262Run, _t2262RockGoal, _t2282FoodGoal, _t2282FoodSet, _t2304TwigGoal, _t2304ReedGoal, _t2304FishGoal, _t2304CookGoal, _t2315Hold, _t2315Stat, _t2262Clear, pickedSeeds, _t2208Pick, _facilities, _t2262Last, isBlockedByWall, _t2182Legs, _t2182Read, _t2161FreshAt, _t2182Wake, _wellCellAt, _streamDrinkAt, treeBlockerAt, _t2201TreesNear, resourcesSize: () => resources.size,
     // ★[T102] 바닥템 개체 — 하네스가 개체를 손으로 빚지 않게 **문 그대로** 내준다
     _instParcel, _instTake, _giTool, _isWorn, _gidHash, _spawnGroundItems, genEquipId, genToolId,
     // ── 외침·구조 동사(T56) — 정본 모듈을 그대로 내준다(하네스가 소리를 다시 짜지 않는다) ──
@@ -21841,6 +21841,7 @@ function _t2262Clear(ax, ay, bx, by) {   // 곧게 걸어 지나가나(땅 + 벽
 //     T2312 판 어촌1 굽기 앞 3.2분 동안 화덕 쪽이 남 → 서 → 동 → 서로 바뀌던 것(걸음마다 "가장 가까운" 불이 바뀜).
 //   상한 = 155걸음 안에 잔가지가 없는 마을이 다 잡히는 수 — 켠 겨울 새 세계 18 마을 가운데 가장 먼 어촌1 643걸음 · 날 319 세계 19 마을 가운데 어촌11 520걸음(보고/T2315 표 · 먼 찾기 한 번 1 ~ 3 CPU초를 틱 꼬리 조각으로).
 const T2315_FAR_STEPS = 650;
+const T2315_HOLD_SLACK = 12;   // 붙든 길에서 곧게 보이는 칸까지(칸) — 판 손님이 쪽 낱말로 걸어 길 곁으로 비껴 가는 폭(여덟 쪽 걸음 160 px × 2 ≈ 10칸)보다 조금 넉넉히
 const _t2315Hold = new Map();   // 'pid|twig' → { path, cum, ex, ey } · 'pid|cook' → { bx, by }
 const _t2315Stat = { far: 0, held: 0 };   // 먼 찾기 수 · 붙든 길로 낸 답 수(하네스가 읽음)
 function _t2315Far() { if (!_t2261On()) return false; const m = _t2222MonthOf(gameDayNow()); return m != null && T2261_BERRY_MO.indexOf(m) < 0; }
@@ -21864,7 +21865,8 @@ function _t2315FromHold(q) {
   const cx = Math.floor(q.x / 32), cy = Math.floor(q.y / 32), P = h.path, C = (t) => t * 32 + 16;
   let bi = -1, bd = Infinity;
   for (let i = 0; i < P.length; i++) { const d = Math.max(Math.abs(P[i][0] - cx), Math.abs(P[i][1] - cy)); if (d < bd || (d === bd && i > bi)) { bd = d; bi = i; } }
-  if (bd > 2) { _t2315Hold.delete(q.pid + '|twig'); return null; }
+  //   길에서 2칸 넘게 벗어났어도 그 길 칸이 곧게 보이면(12칸 안 · 땅 + 벽) 붙듦 — 손님은 쪽 낱말(여덟 쪽)로 걸어 길 곁으로 비껴 간다(T2315 둘째 판 광산4: 붙듦을 놓친 들판에서 "둘레 밖" 답 → 4.5분 헤맴)
+  if (bd > 2 && !(bd <= T2315_HOLD_SLACK && _t2262Clear(q.x, q.y, C(P[bi][0]), C(P[bi][1])))) { _t2315Hold.delete(q.pid + '|twig'); return null; }
   const last = P.length - 1, steps = Math.max(1, Math.round(h.cum[last] - h.cum[bi] + bd));
   let j = bi; for (let k = bi + 1; k <= last; k++) { if (_t2262Clear(q.x, q.y, C(P[k][0]), C(P[k][1]))) j = k; else break; }
   if (j === bi && bi < last) j = bi + 1;
