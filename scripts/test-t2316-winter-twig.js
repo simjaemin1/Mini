@@ -163,7 +163,7 @@ function clientRun(src) {
   P('seen', base({ nearRes: () => ({ type: 'berry_bush', x: me.x + 6 * CELL, y: me.y, d: 6 * CELL, cut: true }) }));
   asked.length = 0; P('offAsk', base({ winterOff: false })); r.offAsked = asked.slice();
   //   welcome `uiCfg.berryMo` + 서버 달력 달 → winterOff
-  const wo = (cfg, cal) => { Cx.uiCfg = cfg; Cx.myCalendar = cal; return vm.runInContext('onbWinterOff()', Cx); };
+  const wo = (cfg, cal) => { Cx.uiCfg = cfg; Cx.myCalendar = cal; try { return vm.runInContext('onbWinterOff()', Cx); } catch (e) { return 'err'; } };   // 옛 코드(함수 없음)는 빨강으로 셈
   r.wo = [wo({ berryMo: [6, 7] }, { month: 1 }), wo({ berryMo: [6, 7] }, { month: 6 }), wo({}, { month: 1 }), wo({ berryMo: [6, 7] }, null)];
   return r;
 }
