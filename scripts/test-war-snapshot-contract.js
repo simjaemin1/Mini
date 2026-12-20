@@ -3,6 +3,7 @@
 // @bait 11
 'use strict';
 process.env.T1517_WAR_SNAP='1';
+if(process.env.T2149_DECL_READS_ALL==null)process.env.T2149_DECL_READS_ALL='0';   // [T2288] 판정 126 켬 기본 — 치는 쪽(24)이 실제 방어 소집(146)을 읽으면 픽스처 소집이 안 선다(수비146 줄) · 이 하네스는 저장 계약을 잰다(읽기는 test-t2149-def-muster)
 const assert=require('assert'),fs=require('fs'),path=require('path'),cp=require('child_process'),u=require('util'),{DatabaseSync}=require('node:sqlite'),F=require('./lib-war-snap-fixture');
 try{assert.strictEqual(typeof require('../server/villages').__p3Bind({})._warSnapPack,'function','complete snapshot product API');}catch(e){console.error('✗ complete snapshot product API absent');throw e;}
 const G=require('../server/war-snapshot'),{semantic,defenderAudit}=require('./test-war-snapshot');

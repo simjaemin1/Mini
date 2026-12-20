@@ -1,0 +1,34 @@
+--- a/scripts/e2e-onboarding.js	2026-12-18 17:40:29.018353414 +0000
++++ b/scripts/_diag07.js	2026-12-18 16:17:03.532133047 +0000
+@@ -406,13 +406,14 @@
+         await page.evaluate((v) => window.__sendPrimary({ type: 'village_board', vid: v }), vid);
+         await sleep(400);
+         const b0 = await page.evaluate(() => window.__evLastBoard || null);
+-        if (b0 && b0.rows && b0.rows.length) return b0;
++        if (b0 && b0.rows && b0.rows.length) { console.log('  ‼EB n'+(tries||25)+' i'+i+' t+'+((Date.now()-T0)/1000).toFixed(1)+' 걸림 '+JSON.stringify(b0.rows.map(r=>r.line))); return b0; }
+         const tgS = await NM.mark(page);
+         await page.evaluate(([v, sk]) => window.__sendPrimary({ type: '__e2e_village_short', vid: v, skip: sk }), [vid, skip.slice()]);
+         //   [T1367] 종전 0.9초 뒤 고리의 마지막 "(문턱" 줄 — 앞 판이 남긴 줄을 읽을 수 있었다 · 표지 뒤 픽스처 답이 올 때까지(상한 5초)
+         const nl = (await NM.waitLine(page, tgS, /\(문턱 |소비 품목이 없다|그런 마을/, { capMs: 5000 })).list.filter((t) => /\(문턱 /.test(t)).slice(-1)[0] || '';
+         const m = /\s(\S+) [-\d.]+→[-\d.]+ \(문턱/.exec(nl);
+         const it = m ? m[1] : null;
++        console.log('  ‼EB n'+(tries||25)+' i'+i+' t+'+((Date.now()-T0)/1000).toFixed(1)+' 빈 · 픽스처 '+nl.slice(0,120)+' skip='+JSON.stringify(skip));
+         if (it && it === lastItem) same++; else { lastItem = it; same = 1; }
+         if (it && same >= 2 && !skip.includes(it)) { skip.push(it); lastItem = null; same = 0; }
+       }
+@@ -446,6 +447,7 @@
+       await sleep(500);
+       const b1 = await ensureBoard(2);
+       const row = b1 && b1.rows && b1.rows[0];
++      if (!row || !(row.give||[])[0]) console.log('  ‼R07 '+label+' r'+round+' 빈 판 '+JSON.stringify(b1).slice(0,300));
+       if (!row) { await page.evaluate(() => window.__sendPrimary({ type: '__e2e_day_freeze', on: false })); await sleep(1500); continue; }
+       const giveItem = (row.give || [])[0];
+       if (!giveItem) { await page.evaluate(() => window.__sendPrimary({ type: '__e2e_day_freeze', on: false })); await sleep(1500); continue; }
+@@ -473,6 +475,7 @@
+       if (!shelterSaid) { const m = (st.greet || []).concat(st.notes).find((t) => /쉼터/.test(t)); if (m) shelterSaid = m; }
+       if (row.take && (invA[row.take] || 0) > (invB[row.take] || 0)) mealSeen = mealSeen || /cooked|food|fish|meat|berry|dried|smoked|pickled/.test(String(row.take));
+       contrib = (st.s && st.s.contrib) || contrib;
++      console.log('  ‼R07 '+label+' r'+round+' t+'+((Date.now()-T0)/1000|0)+' row='+JSON.stringify({g:row.give,rem:row.remain,line:row.line})+' want='+want+' st='+JSON.stringify(st.s&&{c:st.s.contrib,n:st.s.need})+' notes='+JSON.stringify(st.notes).slice(0,600));
+       if (round === 0) {
+         ok(st.notes.some((t) => /납품|바쳤습니다/.test(t)), `[${label}] 납품이 화면 알림으로 돌아온다`);
+         ok(fxSeen, `[${label}] ★"곳간에 쌓였다" — 내 행동에 세계가 반응한다(반응 ②)`);

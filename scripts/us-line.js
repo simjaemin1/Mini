@@ -5,6 +5,7 @@
 // ★왜 — 상자(컨테이너 기계)가 바뀌면 지난 카드의 µs 와 한 줄에 못 놓는다(T1294: 같은 main 틱 p50 4.3 → 2.8 ms).
 //   그래서 µs 카드는 **같은 상자에서 기준 판(main)과 고친 판을 번갈아** 돌리고, 판마다 중앙 · 흔들림 띠로 견준다.
 // ★자 — T1144 자 그대로(`t646-anatomy run inf <tag> --seg --lines --ref <커밋>` · 표본 250 µs · 낮 phase 0.10 · 밤 0.72 · 조각 6 × 30초 · 판 하나 ≈ 23분).
+//   ★★[T2280 · PM 판정] 낮 창을 낮 전체로 옮김 — phase 0.10 부터 30초 × 24 조각 · 판의 낮 값 = 조각 µs/사람의 가운데(아침 결정 몰림 포함) · 판 하나 ≈ 32분. 옛 창(6 조각 평균)은 `T646_DAY_OLD=1`. 밤 창은 그대로. 옛 띠(T1712 · T2270)와 한 줄에 놓지 않는다.
 //   결정 표본이 빠진 조각(T1219 자가 표시)이 있으면 그 판은 `live` 로 읽는다.
 //
 // 실행:
@@ -83,7 +84,8 @@ if (cmd === 'run' || cmd === 'line') {
     //   ★★[T1467] 첫 줄 = 틱 µs/사람(틱 본문 구간 합 ÷ 틱 ÷ 사람) · 최악 = 조각 p99 틱 ÷ 사람(낮 · 밤 가운데 큰 쪽) · 몸 수 · 표본기
     const W1 = (R2) => R2.filter((x) => x.tq && x.pop).map((x) => x.tq.p99 * 1000 / x.pop);
     const wD = med(W1(day)), wN = med(W1(night)), worst = Math.max(wD || 0, wN || 0), prof = R.some((x) => x.prof), popM = Math.round(med(R.map((x) => x.pop)));
-    const ln0 = `${nm} 틱 µs/사람 낮 ${band(day.map((x) => x.segSumUs))} · 밤 ${band(night.map((x) => x.segSumUs))} · 최악 ${f3(worst)}(p99 틱 ÷ 사람 · ${(wN || 0) > (wD || 0) ? '밤' : '낮'}) · 몸 ${popM} · 표본기 ${prof ? '켬 ⚠(틈을 만든다 — T1425 ㉢)' : '끔'} · n${day.length}`;
+    const dayRd = day.some((x) => x.read === 'median') ? (day.every((x) => x.read === 'median') ? '(낮 전체 · 조각 가운데)' : '(⚠낮 창 섞임)') : '';   // ★[T2280] 낮 창 = 낮 전체 24 조각 가운데(옛 6 조각 평균 = T646_DAY_OLD=1)
+    const ln0 = `${nm} 틱 µs/사람 낮${dayRd} ${band(day.map((x) => x.segSumUs))} · 밤 ${band(night.map((x) => x.segSumUs))} · 최악 ${f3(worst)}(p99 틱 ÷ 사람 · ${(wN || 0) > (wD || 0) ? '밤' : '낮'}) · 몸 ${popM} · 표본기 ${prof ? '켬 ⚠(틈을 만든다 — T1425 ㉢)' : '끔'} · n${day.length}`;
     out[out.length - 1].first = { day: TD.us, night: TN.us, worst, worstDay: wD, worstNight: wN, pop: popM, prof, segDayUs: Object.fromEntries(segs.map((k) => [k, med(day.map((x) => x.segUs[k] || 0))])), segNightUs: Object.fromEntries(segs.map((k) => [k, med(night.map((x) => x.segUs[k] || 0))])) };
     console.log(ln0);
     console.log('  둘째 줄(옛 걸음 µs — 지난 판과 견줌용) ' + ln);

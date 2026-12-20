@@ -209,9 +209,10 @@ const child804 = (knob) => {
 //   닫힌 상자(510..520 · 490..500 둘레) 안의 몸 — 첫 몫 안에 열린 칸이 바닥난다 = 종전과 같이 곧바로 "길 없음"(서지 않는다).
 console.log('\n[ⓔ] T821 — 먼 진 걷기: 재개형 걸음 탐색(아이 프로세스 켬/끔)');
 {
+  //   ★[T2301] 첫 몫 예산 — 종전 1 · 또는 손잡이 `T2301_WAR_STALL`(기본 켬) 이면 "상한 + 1 − 지금 꺼냄"을 한 번에(같은 돎에서 멈춤 · test-t2301-war-stall ⓐ ⓒ 가 그림자로 견줌)
   const loc = fnBody(CV, '_t804Local'), push = fnBody(CV, '_t821Push'), done = fnBody(CV, '_t821Done');
   const CP = codeOf(fs.readFileSync(path.join(ROOT, 'sim', 'path-core.js'), 'utf8'));
-  ok(/PathCore\.localPathBegin\([^;]*maxNodes: PathCore\.ROUTE_MAX_POPS \}\)/.test(loc) && /do \{ r = PathCore\.pathStep\(S, 1\); \} while \(!r\.done && S\.pops <= PathCore\.LOCAL_MAX_NODES\);/.test(loc)
+  ok(/PathCore\.localPathBegin\([^;]*maxNodes: PathCore\.ROUTE_MAX_POPS \}\)/.test(loc) && /do \{ r = PathCore\.pathStep\(S, (?:1|T2301_WAR_STALL \? PathCore\.LOCAL_MAX_NODES \+ 1 - S\.pops : 1)\); \} while \(!r\.done && S\.pops <= PathCore\.LOCAL_MAX_NODES\);/.test(loc)
     && /if \(!_t821Push\(mem, PATH_STEP_NODES\)\) return \{ x, y \};/.test(loc) && /if \(!r\.done\) \{ _t821Stat\.far\+\+; return \{ x, y \}; \}/.test(loc) && /PathCore\.pathStep\(J\.S, budget\)/.test(push)
     && loc.indexOf('mem._t821s') < loc.indexOf('if (P) {') && /R\._t821s = null;/.test(fnBody(CV, '_t804Road')) && /mem\._t821s = null;/.test(fnBody(CV, '_t804Way')),
     'ⓔ 정적 — 묻기는 걸음 프리셋의 재개형 문(상한 = 재개형 문 정본 이름 `ROUTE_MAX_POPS`) · 첫 몫 = 걸음 프리셋 정본 상한(`LOCAL_MAX_NODES` 를 넘는 꺼냄까지 — 종전 동기 물음 그대로) · 그다음 걸음마다 T85 알갱이(`PATH_STEP_NODES`) · 그동안 제 자리(선다) · 다리를 넘기거나 막힌 칸이면 버린다');

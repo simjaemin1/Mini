@@ -9,9 +9,14 @@
 #        [--canon <정본 json>] [--revert 'K=V K2=V2' --old-canon <옛 정본 json>] [--lab]
 #        [--e2e-extra a.js,b.js] [--harness a.js,b.js] [--solo t1827,resume-full,…]
 #        [--stage A|B|C|ci|after] [--sha <ci 볼 해시>] [--land <착지 해시>] [--log <폴더>] [--redo A|B|C|all]
+#        [--opday <운영 하루 기준선 json>] [--no-opday]
 #   종료 코드: 모두 ✓ = 0 · ✗ 있음 = 1 · 인자 오류 = 2 · 단계 시간 상한(95분)에 닿아 멈춤 = 3(같은 명령을 다시 띄우면 이어 간다).
 # ★단계(한 단계 100분 안 · 기본은 A → B → C 차례로):
 #   A  1 손잡이 찾기 · 2 고른 하네스(분류표 core·srv·long 밖 + 만진 것 · 혼자 돌 것은 C 로) 하나씩 · 3 정본(--vclock --plan --par 2). 정본과 하네스가 나란히(무거운 것 둘).
+#      3b ★[T2302] opday = 운영 하루 짧은 판(`server-baseline-check --op-day --vclock` · 1020 · 42 × 6날 · 약 5분) — 정본 **뒤**에 같은 줄에서(나란히 아님).
+#         정본 판틀(하루 250 ms · 몸 1)은 켬 기본 T1444(남는 시간 일)를 안 겪는다(T2300) — 이 판은 겪는다(`T1422_LEISURE=idle` 이면 ✗ · T2302 미끼).
+#         기준선 = `--opday <json>` 또는 착지 나무의 `계측/서버기준선_2026-12-18_opday.json` · 없으면 ⚠(옛 나무) · `--no-opday` 면 안 돈다(요약에 ⚠ 한 줄).
+#         --revert 가 있으면 되돌림 env 를 같이 싣지 않는다(정본이 바뀌는 착지는 opday 도 갈릴 수 있다 — ✗ 면 PM 이 읽고 기준선을 다시 굽는다).
 #   B  4-0 하네스 규약 lint(`test-harness-lint` · ✗ 면 규약 · 파일을 요약에) · 4 번들 `--check` · 랩 fp200(main 나무 ↔ 착지 나무 · --revert 면 착지 쪽에 되돌림 env) · [--lab: 랩 800날 여덟 수] · 5 e2e 여섯 + 덧 · test-ci-list.
 #      --revert + --old-canon 이면 되돌림 env 로 옛 정본을 같은 판으로 견준다(정본과 같이 나란히 · 무거운 것 둘).
 #   C  혼자 돌 실제 시계 하네스(t1827 · route-persist · t1970-resume-full · t2097-resume-at-stop 가운데 고른 것 · 또는 --solo 로 준 것) — 아무것도 같이 안 띄운다.
@@ -27,10 +32,10 @@ set -u
 export LC_ALL=C.UTF-8   # cut -c 가 한글을 반 토막 내지 않게
 
 SELF_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-usage() { sed -n '4,12p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' >&2; exit 2; }
+usage() { sed -n '4,13p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' >&2; exit 2; }
 
 TREE=""; BASE=""; SEEDS="1020,7,42"; DAYS=400; CANON=""; REVERT=""; OLDCANON=""; LAB=0
-E2E_EXTRA=""; HARN_EXTRA=""; SOLO=""; STAGE=""; SHA=""; LAND=""; LOG=""; REDO=""
+E2E_EXTRA=""; HARN_EXTRA=""; SOLO=""; STAGE=""; SHA=""; LAND=""; LOG=""; REDO=""; OPDAY=""; NO_OPDAY=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --base) BASE="${2:-}"; shift 2;; --seeds) SEEDS="${2:-}"; shift 2;; --days) DAYS="${2:-}"; shift 2;;
@@ -38,6 +43,7 @@ while [ $# -gt 0 ]; do
     --lab) LAB=1; shift;; --e2e-extra) E2E_EXTRA="${2:-}"; shift 2;; --harness) HARN_EXTRA="${2:-}"; shift 2;;
     --solo) SOLO="${2:-}"; shift 2;; --stage) STAGE="${2:-}"; shift 2;; --sha) SHA="${2:-}"; shift 2;;
     --land) LAND="${2:-}"; shift 2;; --log) LOG="${2:-}"; shift 2;; --redo) REDO="${2:-}"; shift 2;;
+    --opday) OPDAY="${2:-}"; shift 2;; --no-opday) NO_OPDAY=1; shift;;
     -h|--help) usage;; --*) echo "모르는 옵션: $1" >&2; usage;;
     *) if [ -z "$TREE" ]; then TREE="$1"; else echo "나무가 둘이다: $1" >&2; usage; fi; shift;;
   esac
@@ -180,6 +186,15 @@ canon_job() { # 3 정본
   [ -f "$TREE/$c" ] || c="$(cd "$(dirname "$c")" && pwd)/$(basename "$c")"
   step A030 canon "정본 $(basename "$c") 시드 $SEEDS" 6000 cf_sbc node scripts/server-baseline-check.js "$c" --vclock --plan "$PLAN" --par 2
 }
+OPDAY_DEFAULT="계측/서버기준선_2026-12-18_opday.json"
+opday_job() { # 3b ★[T2302] 운영 하루 짧은 판(정본 뒤 · 같은 줄) — 기준선의 시드 · 날 그대로(--plan 없이)
+  if [ "$NO_OPDAY" = 1 ]; then stamped A031 opday || stamp A031 opday "⚠" "운영 하루 짧은 판(opday)" "--no-opday — 안 돎(T1444 갈래를 못 봄)" 0; return; fi
+  local o="${OPDAY:-$OPDAY_DEFAULT}"
+  [ -f "$TREE/$o" ] && o="$TREE/$o"
+  if [ ! -f "$o" ]; then stamped A031 opday || stamp A031 opday "⚠" "운영 하루 짧은 판(opday)" "기준선 '$o' 없음(옛 나무?) — --opday 로 주거나 --no-opday" 0; return; fi
+  o="$(cd "$(dirname "$o")" && pwd)/$(basename "$o")"
+  step A031 opday "운영 하루 짧은 판 $(basename "$o")(--op-day · T1444 무는 판)" 1800 cf_sbc node scripts/server-baseline-check.js "$o" --op-day --vclock --par 2
+}
 harness_job() {
   local n i=1000
   while read -r n; do [ -z "$n" ] && continue; i=$((i + 1))
@@ -190,7 +205,7 @@ harness_job() {
 }
 stage_A() {
   select_harnesses
-  canon_job_bg=""; ( canon_job ) & canon_pid=$!       # 무거운 것 ① 정본(--par 2 = 두 코어)
+  canon_job_bg=""; ( canon_job; opday_job ) & canon_pid=$!   # 무거운 것 ① 정본(--par 2 = 두 코어) → 그 뒤 opday(T2302 · 같은 줄 · 나란히 아님)
   ( harness_job ) & hj=$!                              # 무거운 것 ② 고른 하네스(차례로)
   wait "$hj"; local hr=$?; wait "$canon_pid"
   return $hr
