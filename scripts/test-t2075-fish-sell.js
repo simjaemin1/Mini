@@ -46,7 +46,8 @@ function parent() {
   let pass = 0, fail = 0;
   const ok = (c, msg, ex) => { if (c) { pass++; console.log(`  ✓ ${msg}${ex != null ? '  ' + ex : ''}`); } else { fail++; console.log(`  ✗ ${msg}${ex != null ? '  ' + ex : ''}`); } };
   const run = (env) => {
-    const r = spawnSync(process.execPath, [__filename], { cwd: ROOT, env: Object.assign({}, process.env, { T2075_TB_MODE: '1', T2075_FISH_SELL: '' }, env), encoding: 'utf8', maxBuffer: 1 << 26 });
+    // ★[T2311] 켬 기본이면 이 줄(낚은 종 접기)이 같이 선다 — 이 하네스는 T2075 손잡이 하나만 잰다(T2311 끔 · 켬은 test-t2311)
+    const r = spawnSync(process.execPath, [__filename], { cwd: ROOT, env: Object.assign({}, process.env, { T2075_TB_MODE: '1', T2075_FISH_SELL: '', T2311_FOOD_KCAL_PRICE: '0' }, env), encoding: 'utf8', maxBuffer: 1 << 26 });
     const line = String(r.stdout || '').split('\n').find((l) => l.startsWith('@@'));
     if (!line) { console.log(String(r.stderr || '').slice(-1500)); return null; }
     return JSON.parse(line.slice(2));

@@ -131,7 +131,9 @@ if (process.env.T1137_SUB === 'zone') {
       const D0 = mkP('anon_t1151_probe', 3); D0.x = AT[3].x; D0.y = AT[3].y;
       for (const [it, res] of Object.entries(dep)) { for (const take of ['food', 'wood']) { if (res === take || pick) continue; D0.inventory = { [it]: 5 };
         const q = safe('pq', () => V.villageTradeQuote(3, D0.x, D0.y, res, take, 1, H._unitsOfFor(D0), { inventory: D0.inventory }));
-        if (q && !q.err && q.take >= 1) pick = { it, res, take }; } }
+        //   ★[T2311] 21 번을 잇달아 내도 번마다 한 개 이상이어야 한다(21 개 견적 ≥ 42 = 한 개에 두 개 넘게 — 들어간 만큼 값이 내려 19 번째에 0 이 되는 짝을 거른다 · 먹을 것이 열량값이 되자 열매 대신 나무가 골려 그랬다)
+        const q21 = (q && !q.err && q.take >= 1) ? safe('pq21', () => { D0.inventory = { [it]: 30 }; return V.villageTradeQuote(3, D0.x, D0.y, res, take, 21, H._unitsOfFor(D0), { inventory: D0.inventory }); }) : null;
+        if (q21 && !q21.err && q21.take >= 42) pick = { it, res, take }; } }
       out.pick = pick;
       if (pick) {
         const D = mkP('anon_t1151_d', 3); D._memberNearVid = 3; D.x = AT[3].x; D.y = AT[3].y; D.inventory = { [pick.it]: 60 };

@@ -84,7 +84,8 @@ const done = () => { console.log = _l; console.log(JSON.stringify(out)); process
     // 낼 것(거래소) — 곡식이 아니고 값이 선 것 · 부탁 품목 둘 — 마을이 받는 것(곡식 아님)
     const b0 = V.villageTradeBoard(vid, PX, PY, {});
     const giveRow = b0.rows.filter((r) => r.canGive && r.res !== 'food' && r.num > 0 && (D.items.get(r.res) || []).length).sort((a, b) => Math.abs(Math.log(a.num / 0.3)) - Math.abs(Math.log(b.num / 0.3)))[0];   // 낱개 하나가 곡식 0.3 언저리(상한 10 을 넘지 않고 · 수천 개로 상한에 닿게)
-    const reqItems = [...D.fromEcon].filter((r) => r !== 'food' && r !== giveRow.res && (D.items.get(r) || []).length && r.charCodeAt(0) !== 95).slice(0, 3);
+    const _GI = (() => { try { return require(path.join(ROOT, 'server', 'trade.js')).t2276GameItems(); } catch (e) { return new Set(); } })();   // ★[T2311] 열량 규칙 품목 칸(먹을 것)의 삯은 장부 약속이 아니라 넘긴 열량이다(T2276 · T2311) — 이 하네스는 장부 약속 삯을 재므로 그 칸 밖에서 고른다
+    const reqItems = [...D.fromEcon].filter((r) => r !== 'food' && r !== giveRow.res && (D.items.get(r) || []).length && r.charCodeAt(0) !== 95 && !(D.items.get(r) || []).every((it) => _GI.has(it))).slice(0, 3);
     // 열린 부탁을 비우고 우리 것만 건다(남은 삯: 2 부탁 · 하나는 일부 채움 · 셋째는 다 채운 뒤 남김)
     const clear = () => { const rows = led.board(vid); for (const r of rows) { const c = led.claim(vid, r.item, r.remain); void c; } };
     clear();   // 원래 걸린 부탁은 다 채운 것으로(남은 0 → 잡아 둔 양 0)
