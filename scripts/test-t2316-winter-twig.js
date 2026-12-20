@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @regress
-// @bait 3
+// @bait 4
 // === scripts/test-t2316-winter-twig.js — 켠 겨울: 철 밖 덤불이 잔가지만 줌(끔 기본 시안 `T2316_WINTER_TWIG`) · 먹을 것이 없으면 부탁 말보다 낚시 사다리 (T2316) ====
 // ★왜 [지시 T2316] T2315 판3(켠 겨울 `T2261_BERRY_SEASON=1` · 날 319) 첫 먹기 30 ~ 34분 — 남은 큰 조각 둘:
 //   ㉮ 0 ~ 11.6분 마을 부탁 말 — 「지금 할 일」의 몸 걸음은 배고픔 무들 2단계(허기 약 27)에서야 서고, 그 전까지는 촌장 첫 부탁(광석 · 곡괭이 걸음) 칸이 섰다(가방 · 둘레에 먹을 것 0).
@@ -8,12 +8,13 @@
 // 가. 서버(존 아이 · 새 세계 = 철 밖 달 · 쉼터 둘레 덤불 · 쉼터 문 앞 손님):
 //   ① 손잡이 켬: 철 밖 덤불(남은 몫에 잔가지)에 E → 열매 · 풀 · 씨 없이 잔가지만 · 양 = 철 안 줄 그대로(1) · 덤불은 다 거두면 빠짐(종전 길) · `bsTwig` 칸
 //   ② 손잡이 끔(`T2261` 만 켬): 같은 덤불 E → 종전 한 줄 거절(산딸기는 아직 …) · 가방 무변 · `bsTwig` 칸 없음
-//   ③ 칸 물음 twig: 켬이 155걸음 안 답이 끔보다 많고(덤불이 자리) · 그 답의 걸음 끝 칸에서 E 를 이어 잔가지(전부 · 덤불 타 수 = 철 안 그대로)
+//   ③ 칸 물음 twig: 켬이 155걸음 안 답이 끔보다 많고(덤불이 자리) · 그 답의 걸음 끝 칸 귀퉁이(±14 px)에서 E 를 이어 잔가지(전부 · 덤불 타 수 = 철 안 그대로)
 //   ④ 남은 몫에 잔가지가 없는 덤불(T495 장부 — 여름에 마을 사람이 먼저 거둠): 켬이어도 `bsTwig` 없음 · E 거절 · 칸 물음 자리 아님(지어내지 않음)
 // 나. 클라 칸(vm · `onbNextPlan` 제품 글자 그대로):
 //   ⑤ 켬 · 철 밖(welcome `uiCfg.berryMo` · 서버 달력 달) · 배고픔 무들 1 · 가방 · 둘레 · 걸어서 닿는 먹을 것 없음 → 부탁 칸 대신 낚시 사다리
 //   ⑥ 끔(berryMo 없음) · 철 안 달 · 배고픔 0 · 가방에 먹을 것 · 걸어서 닿는 먹을 것 → 부탁 칸 그대로(종전 글 · 끔 세계 무변) · 끔이면 먹을 것 칸 물음도 안 묻는다
-// 미끼: ㉠ E 의 잔가지 갈래를 뺌 → ① 빨강 · ㉡ 칸 물음의 철 밖 덤불 줄을 뺌 → ③ 빨강 · ㉢ 클라 부탁 칸 앞 사다리 부름을 뺌 → ⑤ 빨강
+// 미끼: ㉠ E 의 잔가지 갈래를 뺌 → ① 빨강 · ㉡ 칸 물음의 철 밖 덤불 줄을 뺌 → ③ 빨강 · ㉢ 클라 부탁 칸 앞 사다리 부름을 뺌 → ⑤ 빨강 ·
+//   ㉣ 덤불 칸을 "칸 어디서나 줍기 거리 안"으로 좁히는 줄을 뺌 → ③ 귀퉁이 E 빨강
 'use strict';
 if (require.main === module) require('./lib-port').noCentral();
 const path = require('path');
@@ -27,7 +28,8 @@ const LFILE = path.join(ROOT, 'public', 'client', '70-lobby.js');
 const rd = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
 const BAITS = {
   b1: [['  const _t2316W = !!(best && best.bsOff && _t2261Off(best) && _t2316Twig(best));', '  const _t2316W = false;']],
-  b2: [['    if (pk.best && T.has(pk.best.type) && !pk.best.wsOff && _t2316Twig(pk.best)) return [tx, ty];', '']],
+  b2: [['    if (pk.best && T.has(pk.best.type) && !pk.best.wsOff && _t2316Twig(pk.best) && pk.bestDist <= _t2316ReachIn()) return [tx, ty];', '']],
+  b3: [[' && _t2316Twig(pk.best) && pk.bestDist <= _t2316ReachIn()) return', ' && _t2316Twig(pk.best)) return']],
 };
 const CBAIT = ["  if (p.stage === 'quest' || p.questStep) { const wf = onbWinterFish(I, K); if (wf) { wf.place = place; return onbSickNote(I, wf); } }", ''];
 
@@ -89,7 +91,9 @@ async function child(arm) {
       if (A && A.ok && !A.far && A.ex != null) {
         //   손님은 걷는 동안 선 칸마다 다시 묻는다 — 끝 칸에 서서 다시 물어 같은 칸이 나올 때까지(다섯 번까지) 따른다(T2304 하네스와 같은 걸음)
         for (let k = 0; k < 5; k++) { at(A.ex, A.ey); const N = await ask('twig'); if (!(N && N.ok) || N.far) break; const same = cell(N.ex) === cell(g.x) && cell(N.ey) === cell(g.y); A = N; if (same) break; }
-        at(A.ex, A.ey); g._forageAt = 0; g.thirst = 100;
+        //   손님은 칸 가운데가 아니라 칸 안 아무 데나 선다(판 ⓑ 첫 판 — 칸 가운데 46 px 덤불을 귀퉁이에서 헛손) → 칸 귀퉁이(±14 px)에 세워 E
+        const cn = [[14, 14], [-14, 14], [14, -14], [-14, -14]][out.twig.length % 4];
+        at(A.ex + cn[0], A.ey + cn[1]); g._forageAt = 0; g.thirst = 100;
         const pk = H._t2208Pick(g); row.res = pk.best ? pk.best.type + (pk.best.bsOff ? '/off' : '') : 'floor';
         //   덤불은 hp 만큼 치면 거둔다(철 안 덤불과 같은 타 수) — 잔가지가 들 때까지 E 를 이어(다섯 번까지 · 숲 바닥은 한 번)
         const n0 = +(g.inventory.twig || 0), m0 = got.length; row.hits = 0;
@@ -186,7 +190,7 @@ function run(arm) {
   try { return JSON.parse(line.slice(2)); } catch (e) { return { err: `rc=${r.status} ${String(r.stderr || '').slice(-300)}` }; }
 }
 const SRC = fs.readFileSync(ZFILE, 'utf8');
-const ARMS = process.env.T2316_ARMS ? process.env.T2316_ARMS.split(',') : ['on', 'knob', 'b1', 'b2'];
+const ARMS = process.env.T2316_ARMS ? process.env.T2316_ARMS.split(',') : ['on', 'knob', 'b1', 'b2', 'b3'];
 const O = {}; for (const a of ARMS) O[a] = run(a);
 if (process.env.T2316_DUMP) fs.writeFileSync(process.env.T2316_DUMP, JSON.stringify(O, null, 1));
 const R = O.on || {}, K = O.knob || {};
@@ -205,5 +209,6 @@ ok(s4(R).n >= 5 && s4(R).good === s4(R).n, '④ 남은 몫에 잔가지가 없�
 console.log('\n미끼');
 if (O.b1) ok(LB.count(SRC, BAITS.b1[0][0]) === 1 && !O.b1.err && s1(O.b1).good < s1(O.b1).n, '미끼 ㉠ E 의 잔가지 갈래를 뺌 → ① 빨강 — 바꾼 자리 1곳', `${LB.count(SRC, BAITS.b1[0][0])} · ${JSON.stringify(s1(O.b1)).slice(0, 120)}`);
 if (O.b2) ok(LB.count(SRC, BAITS.b2[0][0]) === 1 && !O.b2.err && !(s3(O.b2).near >= s3(K).near + 5 && s3(O.b2).bush >= 5), '미끼 ㉡ 칸 물음의 철 밖 덤불 줄을 뺌 → ③ 빨강 — 바꾼 자리 1곳', `${LB.count(SRC, BAITS.b2[0][0])} · ${JSON.stringify(s3(O.b2)).slice(0, 120)}`);
+if (O.b3) ok(LB.count(SRC, BAITS.b3[0][0]) === 1 && !O.b3.err && s3(O.b3).got < s3(O.b3).near, '미끼 ㉣ 덤불 칸 좁힘을 뺌 → ③ 귀퉁이 E 빨강 — 바꾼 자리 1곳', `${LB.count(SRC, BAITS.b3[0][0])} · ${JSON.stringify(s3(O.b3)).slice(0, 160)}`);
 console.log(`\n${fail ? '✗' : '✓'} ${pass} 통과 · ${fail} 실패`);
 process.exit(fail ? 1 : 0);

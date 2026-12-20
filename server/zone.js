@@ -949,6 +949,7 @@ function _t2261Stamp(r) {
 //     되돋는 때 = 철 안 덤불을 다 거뒀을 때의 그 길 그대로(개체가 빠지고 종전 되살이 · 새 수 0). 풀(섬유) · 씨는 안 준다(카드 "잔가지만").
 //     남은 몫에 잔가지가 없으면(마을 사람이 여름에 먼저 거둠) 종전처럼 한 줄 거절. 칸 물음(twig)도 이 덤불을 자리로 센다(`_t2304TwigGoal`).
 //   마을 사람(econ) 쪽 무접촉 — 몸 채집은 `_t2222Pickable` 이 철 밖 덤불을 그대로 거른다(이 손잡이를 안 읽는다).
+function _t2316ReachIn() { return GATHER_RANGE - BUILDING_SIZE / Math.SQRT2; }   // 칸 가운데에서 이만큼 안 = 그 칸 어느 점에서도 줍기 거리(48 px) 안(칸 반 대각 22.6 px)
 function _t2316On() { return process.env.T2316_WINTER_TWIG === '1' && _t2261On(); }
 function _t2316Twig(r) { return !!(r && r.type === 'berry_bush' && _t2316On() && (+(_t495RestOf(r) || {}).twig || 0) >= 1); }
 const _T2261_WHY = `산딸기는 아직 열리지 않았습니다(${T2261_BERRY_MO[0]} ~ ${T2261_BERRY_MO[T2261_BERRY_MO.length - 1]}월에 익습니다).`;
@@ -21774,7 +21775,7 @@ function _t2304TwigGoal(p) {
     const x = C(tx), y = C(ty);
     if (_t2262Known(x, y) == null || _t2304WetAdj(x, y)) return null;
     const pk = _t2208Pick(p, x, y);
-    if (pk.best && T.has(pk.best.type) && !pk.best.wsOff && _t2316Twig(pk.best)) return [tx, ty];   // ★[T2316 켬] 철 밖이어도 남은 몫에 잔가지가 있는 덤불(끔 = 늘 거짓 · 아래 종전 줄)
+    if (pk.best && T.has(pk.best.type) && !pk.best.wsOff && _t2316Twig(pk.best) && pk.bestDist <= _t2316ReachIn()) return [tx, ty];   // ★[T2316 켬] 철 밖이어도 남은 몫에 잔가지가 있는 덤불(끔 = 늘 거짓 · 아래 종전 줄) — 칸 어디에 서도 E 가 닿는 칸만(판 ⓑ 첫 판: 칸 가운데 46 px 덤불 → 칸 귀퉁이에 선 손님 E 헛손 · 어촌1 23분)
     if (pk.best) return (T.has(pk.best.type) && !pk.best.bsOff && !pk.best.wsOff && (+(_t495RestOf(pk.best) || {}).twig || 0) >= 1) ? [tx, ty] : null;   // 남은 몫에 잔가지(T495 부분 수확 장부 — 다 자란 세계의 덤불은 마을 사람이 잔가지를 먼저 거둬 열매 · 풀만 남기도 함)
     const s = Forage.sourceAt(x, y, ctx);
     return (s && s.kind === 'twig' && Forage.left(s.key, now) >= 1) ? [tx, ty] : null;
