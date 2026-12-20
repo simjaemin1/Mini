@@ -25173,6 +25173,48 @@
    "core": false,
    "why": "srv"
   },
+  "test-t2282-food-reach.js": {
+   "cls0": "다",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 170,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "다",
+   "child": [
+    "spawnSync node"
+   ],
+   "cls": "다",
+   "maxSec": 170,
+   "same5": null,
+   "core": false,
+   "why": "서버 170초 > 60초 — CI 밖(야간 · 전수)",
+   "long": true
+  },
+  "test-t2304-fish-ladder.js": {
+   "cls0": "다",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 1010,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "다",
+   "child": [
+    "spawnSync node"
+   ],
+   "cls": "다",
+   "maxSec": 1010,
+   "same5": null,
+   "core": false,
+   "why": "서버 1010초 > 60초 — CI 밖(야간 · 전수)",
+   "long": true
+  },
   "test-t2256-fuel-first.js": {
    "cls0": "나",
    "runs": [

@@ -124,12 +124,16 @@ function run(src) {
   const nr5 = (types) => { C.__ty = types; return vm.runInContext('onbNearRes(__c5, __ty)', C); };
   const p6 = plan(base({ bodyNeed: { thirst: 0, hunger: 2 }, bag: {}, nearRes: nr5, boardFood: () => null }));
   r.landOnly = !p6.target && p6.guide.join('').indexOf('마을 땅 안에 있습니다') >= 0 && p6.guide.join('').indexOf('게시판') < 0;
-  const p7 = plan(base({ bodyNeed: { thirst: 0, hunger: 2 }, bag: {}, nearRes: nr5, boardFood: () => 'food_cooked' }));
-  r.board = p7.guide.join('').indexOf('마을 게시판의 부탁' + '을 채우면 먹을 것을 받습니다') >= 0 && p7.guide.join('').indexOf('을 채우면 먹을 것을 받습니다') >= 0;   // [T2236 덧] 글이 창 이름에 따라 갈려 두 조각
-  vm.runInContext("boardPaneData = { rows: [ { item: 'wood', rewItem: 'stone', remain: 3 }, { item: 'twig', rewItem: 'berry', remain: 0 } ] }; foodEffects = " + JSON.stringify(FX), C);
+  //   ★[T2304 ③] 부탁 줄 = 지금 가방의 것으로 채울 수 있고 삯이 먹을 것인 부탁(`onbBoardFood` → { give · n · rew · rewN · vid })
+  const p7 = plan(base({ bodyNeed: { thirst: 0, hunger: 2 }, bag: { stone: 2 }, nearRes: nr5, boardFood: () => ({ item: 'stone', give: 'stone', n: 2, rew: 'food_cooked', rewN: 1, vid: 1 }) }));
+  r.board = p7.guide.join('').indexOf('개로 마을 부탁을 채우면') >= 0 && p7.guide.join('').indexOf('개를 받습니다') >= 0;
+  vm.runInContext("boardPaneData = { rows: [ { item: 'wood', rewItem: 'stone', remain: 3 }, { item: 'twig', rewItem: 'berry', remain: 0 } ] }; foodEffects = " + JSON.stringify(FX) + "; inventory = { stone: 2 }", C);
   r.boardNo = vm.runInContext('onbBoardFood()', C) === null;
-  vm.runInContext("boardPaneData.rows.push({ item: 'stone', rewItem: 'food_cooked', remain: 2 })", C);
-  r.boardYes = vm.runInContext('onbBoardFood()', C) === 'food_cooked';
+  vm.runInContext("boardPaneData.rows.push({ item: 'ore_gold', rewItem: 'food_cooked', remain: 2, qty: 2, rewQty: 6 })", C);
+  r.boardNo2 = vm.runInContext('onbBoardFood()', C) === null;   // 가방에 없는 것(금 광석) — 지금 채울 수 없음
+  vm.runInContext("boardPaneData.rows.push({ item: 'stone', rewItem: 'food_cooked', remain: 2, qty: 2, rewQty: 4 })", C);
+  const by = vm.runInContext('onbBoardFood()', C);
+  r.boardYes = r.boardNo2 && !!by && by.rew === 'food_cooked' && by.give === 'stone' && by.n === 2 && by.rewN === 4;
   // ⑤ 몸이 멀쩡하면 종전 그대로 — 여러 칸(빈 판 쉬어 가기 · 마을로 들어가기 · 촌장 기다리기 · 의뢰)
   const states = [
     base({}), base({ nearVid: null, greet: null }), base({ greet: null }),

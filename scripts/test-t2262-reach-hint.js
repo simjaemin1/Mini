@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @regress
-// @bait 1   ← 미끼 다섯(BAITS)을 판정 줄 하나(bait 도우미)가 센다 — lint ⑲b 는 판정 줄 글자 수를 봄
+// @bait 5   ← 미끼 다섯(BAITS) — 판정 줄도 다섯(T2304 에서 줄마다 풀어 씀 · lint ⑲b 는 판정 줄 글자 수를 봄)
 // === scripts/test-t2262-reach-hint.js — 칸 물음: 걸어서 닿는 물 · 바위의 쪽과 걸음 (T2262 · PM 결정 · 손잡이 없음 · 값 무변) ==========
 // ★왜 [지시 T2262 · T2257] 임업2 날 691 첫 밤 손님 넷 가운데 셋이 불을 못 피웠다 — 칸이 "보이는 바위는 물 건너 · 마을 땅 안 · 둘레에 없음 … 조금 걸어 보십시오"
 //   만 말하고 손님은 들을 헤맸다. 바위는 물을 돌아 걸으면 닿는 자리에 있었다. 클라는 땅 칸을 다 모른다 → 서버가 "걸어서 닿는 쪽 · 걸음"을 답한다.
@@ -166,11 +166,11 @@ ok(!!(R.ms && R.ms.n >= 80 && R.ms.sliceMaxNoGc < 8), '⑥ 길 찾기 한 번 ms
 const earlyOk = (o) => !!(o && o.early && !o.early.before && o.early.n >= 1 && o.early.shelter && o.early.resent >= 1);
 ok(earlyOk(R), '⑦ 덧 — 백필 앞에 접속한 손님에게 백필 뒤 상태 한 통 · 쉼터 칸 null 아님', JSON.stringify(R.early));
 console.log('\n미끼');
-const bait = (k, cond, m, x) => { const n = LB.count(SRC, BAITS[k][0][0]); ok(n === 1 && O[k] && !O[k].err && cond, `미끼 ${m} — 바꾼 자리 1곳`, `${n} · ${x}`); };
-if (O.b1) bait('b1', !rockSame(O.b1) && around(O.b1).length === 0, '㉠ 걸음을 곧은 거리로 → ①② 빨강', JSON.stringify(rockBad(O.b1)));
-if (O.b2) bait('b2', !farOk(O.b2), '㉡ 범위 문 없앰 → ④ 빨강', JSON.stringify(O.b2.far));
-if (O.b3) bait('b3', !gateOk(O.b3), '㉢ 같은 물음 문 없앰 → ⑤ 빨강', JSON.stringify(O.b3.gate));
-if (O.b4) bait('b4', !earlyOk(O.b4), '㉣ 백필 뒤 다시 보냄 없앰 → ⑦ 빨강', JSON.stringify(O.b4.early));
-if (O.b5) bait('b5', !rockSame(O.b5), '㉤ 바위 길에 벽 안 셈 → ① 빨강', JSON.stringify(rockBad(O.b5)));
+const nB = (k) => LB.count(SRC, BAITS[k][0][0]);   // 미끼 바꾼 자리 수
+if (O.b1) ok(nB('b1') === 1 && !O.b1.err && (!rockSame(O.b1) && around(O.b1).length === 0), '미끼 ㉠ 걸음을 곧은 거리로 → ①② 빨강 — 바꾼 자리 1곳', `${nB('b1')} · ${JSON.stringify(rockBad(O.b1))}`);
+if (O.b2) ok(nB('b2') === 1 && !O.b2.err && (!farOk(O.b2)), '미끼 ㉡ 범위 문 없앰 → ④ 빨강 — 바꾼 자리 1곳', `${nB('b2')} · ${JSON.stringify(O.b2.far)}`);
+if (O.b3) ok(nB('b3') === 1 && !O.b3.err && (!gateOk(O.b3)), '미끼 ㉢ 같은 물음 문 없앰 → ⑤ 빨강 — 바꾼 자리 1곳', `${nB('b3')} · ${JSON.stringify(O.b3.gate)}`);
+if (O.b4) ok(nB('b4') === 1 && !O.b4.err && (!earlyOk(O.b4)), '미끼 ㉣ 백필 뒤 다시 보냄 없앰 → ⑦ 빨강 — 바꾼 자리 1곳', `${nB('b4')} · ${JSON.stringify(O.b4.early)}`);
+if (O.b5) ok(nB('b5') === 1 && !O.b5.err && (!rockSame(O.b5)), '미끼 ㉤ 바위 길에 벽 안 셈 → ① 빨강 — 바꾼 자리 1곳', `${nB('b5')} · ${JSON.stringify(rockBad(O.b5))}`);
 console.log(`\n${fail ? '✗' : '✓'} ${pass} 통과 · ${fail} 실패`);
 process.exit(fail ? 1 : 0);
