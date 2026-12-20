@@ -19633,7 +19633,8 @@ function _t1243Sown(vil, k, c, day) {   // 심은 칸을 그날 셈에 더한다
   { const st = vil.econ && vil.econ.storage, sd = _Crops().seedOf(c); if (st) { const cost = _Crops().seedUnitsPerCell(c); st[sd] = Math.max(0, (st[sd] || 0) - cost); _t1243PStat.seedUse = (_t1243PStat.seedUse || 0) + cost; } }   // ★[T1243 추신 14] 심으면 곳간 씨 하나(플레이어 `doPlant` 와 같은 수 · ⚠몸이 씨를 가지러 곳간에 가는 걸음은 없다 — 회부)
   _t1243PStat.pick++; _t1243PStat.sown[c] = (_t1243PStat.sown[c] || 0) + 1;
 }
-// ★★[T2273 2026-12-18 · S16 · PM 결정 "곡식의 씨는 곡식이다"] 손잡이 `T2273_SEED_FROM_STORE`(끔 기본 · `'1'` 만 · 밭 세계 `T1243_FARM_ON` 길 안에서만 닿음).
+// ★★[T2273 2026-12-18 · S16 · PM 결정 "곡식의 씨는 곡식이다"] 손잡이 `T2273_SEED_FROM_STORE`(★[T2313 2026-12-20 · S16-2] **켬 기본** · 되돌림 `=0` · 밭 세계 `T1243_FARM_ON` 길 안에서만 닿음 — 서버 기준선 정본 판틀(밭 끔)은 한 글자도 안 닿음).
+//   T2313 몸 판(400날 · 세 시드): 사람 +4.4 · +0.9 · +1.9 %(1020 날 730 +17 %) · 굶어 죽음 0 · 빈 마을 0 · 첫 봄 빈 칸-날의 씨 없음 몫 34 ~ 35 % → 0.5 ~ 0.6 % · 보고 `보고/T2313_2026-12-20.md`.
 //   종전: 심을 철에 씨 장부(`seed_<작물>`)가 한 칸 몫보다 적으면 그 작물은 고르기 후보에서 빠진다 — 곳간에 같은 작물 낟알이 200날치 있어도 밭이 빈다(T2248 · T2259).
 //   켬: 씨 장부가 모자란 몫만큼 곳간의 같은 작물(`storage[작물]` — 거둔 품목 그대로 · T368 갈래)을 씨로 옮긴다.
 //     양 = 지금 파종량 그대로(모자란 씨 단위 × `SEED_KG` ÷ 작물 낱개 kg — 거둘 때 씨를 떼는 `reserveSeed` 와 같은 kg 환산 · 새 수 0).
@@ -19641,7 +19642,7 @@ function _t1243Sown(vil, k, c, day) {   // 심은 칸을 그날 셈에 더한다
 //       ★[PM 12-18 ㉯] 처음 한도는 "그 작물 거둘 날까지 먹을 몫"이었는데, 둘째 봄 곳간 사람당 가운데 19날치 ↔ 4월 조 익기까지 122날이라 늘 막혀 꺼낸 씨 0 이었다.
 //       씨 몫(빈 칸 하나 0.02 kg)은 곳간의 약 2 % · 거둠은 씨의 수백 배라 하루치로 바꿈(새 수 0).
 //   곳간에서 나간 낱개 = 씨로 든 kg ÷ 낱개 kg(장부 맞음). 끔 = 한 글자도 안 닿음.
-const T2273_SEED_FROM_STORE = process.env.T2273_SEED_FROM_STORE === '1';
+const T2273_SEED_FROM_STORE = process.env.T2273_SEED_FROM_STORE !== '0';   // ★[T2313] 켬 기본(종전 `=== '1'` · 되돌림 `=0`)
 const _T2273_SEED_IS_CROP = new Set(['곡물', '콩류', '유료']);   // 거둔 것이 곧 씨인 작물 분류(곡물 · 콩 · 들깨 낟알) — 박과(박)는 열매라 밖
 const _t2273Stat = { draws: 0, units: 0, kg: 0, seed: 0, noGrain: 0, keep: 0 };
 function _t2273Draw(vil, c, day, take) {   // take = false: 꺼낼 수 있나만 · true: 꺼냄 — 둘 다 씨가 넉넉하면 true
