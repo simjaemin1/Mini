@@ -57,6 +57,11 @@ async function waitHttp(u, n = 900) { for (let i = 0; i < n; i++) { try { const 
 (async () => {
   console.log('\n=== 부패·보존 실클라 E2E (Chromium) ===');
   const Spoil = require(path.join(ROOT, 'server', 'spoil.js'));
+  // ★★[T2314 2026-12-20] **하네스의 역산은 존과 같은 기온을 봐야 한다.** 나이 역산(`stageAtAge` · `berryStageAt`)은 이 프로세스의 `Spoil` 로 센다 —
+  //   존은 기동 때 ㉠ 존 기후(`weather.applyZoneClimate` · T2147 평년값 켬 기본 = land1170)를 얹고 ㉡ 로트 부패 기온을 화면 달력 날로 민다
+  //   (T2133 · `Spoil.setSeasonShift(_t2133Off)`). 하네스는 둘 다 안 해서 같은 7일 베리가 하네스 노출 7.24(상함) · 존 3.02(시듦)로 갈렸다(T2314 탐침) —
+  //   main 0bcf5ceea 의 여덟 줄 빨강 뿌리. ⇒ ㉠ 는 존 기동 줄(zone.js 머리)과 같은 부름을 여기서도 · ㉡ 는 존에게 off 를 물어(`__e2e_t2133` · 테스트 문 · 값 무변) 같은 밂을 꽂는다.
+  try { require(path.join(ROOT, 'server', 'weather')).applyZoneClimate('hanbando'); } catch (e) {}
   const { ZONES } = require(path.join(ROOT, 'server', 'zone-config'));
   const T = require(path.join(ROOT, 'server', 'terrain')); if (T.setZonesMeta) T.setZonesMeta(ZONES);
   const WOX = ZONES.hanbando.worldOffsetX || 0, WOY = ZONES.hanbando.worldOffsetY || 0;
@@ -98,6 +103,8 @@ async function waitHttp(u, n = 900) { for (let i = 0; i < n; i++) { try { const 
   const page = await browser.newPage({ viewport: { width: 1400, height: 900 } });
   const errs = [];
   page.on('pageerror', (e) => errs.push(String(e.message).slice(0, 200)));
+  let _t2133Last = null;   // ★[T2314] 존의 달력 밂 답(`__e2e_t2133`) — 클라에 받는 자리가 없어 소켓 틀에서 줍는다(읽기만)
+  page.on('websocket', (ws) => ws.on('framereceived', (f) => { const x = typeof f.payload === 'string' ? f.payload : ''; if (x.includes('"__e2e_t2133"')) { try { _t2133Last = JSON.parse(x); } catch (e) {} } }));
   page.on('console', (m) => { if (m.type() === 'error') errs.push('console: ' + m.text().slice(0, 200)); });
   const missing = [];
   page.on('response', (r) => { if (r.status() === 404) missing.push(r.url().replace(/^https?:\/\/[^/]+/, '')); });
@@ -134,6 +141,17 @@ async function waitHttp(u, n = 900) { for (let i = 0; i < n; i++) { try { const 
 
   // ── ① 방치한 것이 화면에서 **시들고 상한다** ────────────────────────────
   console.log('\n① 방치 → 시듦 → 상함이 화면에 보인다');
+  // ★[T2314] 존의 달력 밂을 물어 이 프로세스 `Spoil` 에 같은 밂을 꽂는다(끔 판 = off 0 = 안 꽂음 · 답이 없으면 [상황] 빨강 — 역산이 존과 갈린다)
+  const syncShift = async () => {
+    _t2133Last = null;
+    await page.evaluate(() => window.__sendPrimary({ type: '__e2e_t2133' }));
+    for (let i = 0; i < 30 && !_t2133Last; i++) await sleep(100);
+    const off = _t2133Last && _t2133Last.on ? (+_t2133Last.off || 0) : 0;
+    Spoil.setSeasonShift(off ? () => off : null); if (Spoil._cumReset) Spoil._cumReset();
+    return _t2133Last ? off : null;
+  };
+  const off1 = await syncShift();
+  pre(off1 !== null, '[T2314] 존의 부패 달력 밂을 받아 하네스 역산에 꽂았다(존 기후 평년값도 같이)', off1 === null ? '답 없음' : `off ${off1}일`);
   const SH = Spoil.shelfOf('fish_cooked');
   // ★★[부패 2차 2026-09-01] **나이를 노출로 역산한다.**
   //   온도 결합 전에는 "나이 = 노출"이라 `0.8 × 보관일` 이 곧 시듦이었다. 이제 아니다 —
@@ -231,6 +249,7 @@ async function waitHttp(u, n = 900) { for (let i = 0; i < n; i++) { try { const 
   //   옛 줄 `ceil(shelf) + 2`(= 8일)는 **나이 = 노출**을 가정했다. 서버는 로트 단계를 노출(온도 결합 · 부패 2차)로 낸다 —
   //   게임일 24분이라 계절이 벽시계로 몇 시간마다 돈다: 같은 8일 베리가 2026-09-27 14시(UTC)까지는 상함(노출 6.8 ≥ 6)이고
   //   16시부터 시듦(5.98)이었다. 그래서 `8121ccb4`(초록이던 밤의 커밋)도 지금 돌리면 24/6 이다 — 코드 회귀가 아니라 자의 글자.
+  await syncShift();   // ★[T2314] ③ 앞에서 다시(① 뒤로 흐른 시간 동안 밂이 바뀌었을 수 있다)
   const berryStageAt = (a) => { const t = Spoil._day(Date.now() / DAY_MS);
     return Spoil.stageOf(Spoil.freshnessOf('berry', Spoil.exposureOf({ d: t - a, n: 1, e: 0, t: t - a, m: 1, w: 0 }, t))); };
   let AGE_B = null; for (let a = Math.ceil(Spoil.shelfOf('berry')); a <= Math.ceil(Spoil.shelfOf('berry')) * 12 && AGE_B == null; a++) if (berryStageAt(a) === 'spoiled') AGE_B = a;
