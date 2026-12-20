@@ -20002,7 +20002,7 @@ function __testBind() {
     // ★[T121] 꺼진 청크의 문간 — 판정 함수와 행 수집을 **따로** 내준다(하네스가 둘을 갈라 물을 수 있게)
     _hutDoorFrom, _hutDoorRows, _t121DoorDb,
     // ★[T88] 거리 비례 지연 · 곳간 한 끼 — 하네스가 식과 표를 다시 짜지 않게 정본 그대로
-    _wakeDelayMs, _villageMeal, _t88WakeDist, _t88Meal, _t2161WaterLine, _t2161Search, _t2262Ask, _t2262Tick, _t2262Stat, _t2262Q, _t2262Known, _t2262Open, _t2262Run, _t2262RockGoal, _t2282FoodGoal, _t2282FoodSet, _t2304TwigGoal, _t2304ReedGoal, _t2304FishGoal, _t2304CookGoal, pickedSeeds, _t2208Pick, _facilities, _t2262Last, isBlockedByWall, _t2182Legs, _t2182Read, _t2161FreshAt, _t2182Wake, _wellCellAt, _streamDrinkAt, treeBlockerAt, _t2201TreesNear, resourcesSize: () => resources.size,
+    _wakeDelayMs, _villageMeal, _t88WakeDist, _t88Meal, _t2161WaterLine, _t2161Search, _t2262Ask, _t2262Tick, _t2262Stat, _t2262Q, _t2262Known, _t2262Open, _t2262Run, _t2262RockGoal, _t2282FoodGoal, _t2282FoodSet, _t2304TwigGoal, _t2304ReedGoal, _t2304FishGoal, _t2304CookGoal, _t2315Hold, _t2315Stat, _t2262Clear, pickedSeeds, _t2208Pick, _facilities, _t2262Last, isBlockedByWall, _t2182Legs, _t2182Read, _t2161FreshAt, _t2182Wake, _wellCellAt, _streamDrinkAt, treeBlockerAt, _t2201TreesNear, resourcesSize: () => resources.size,
     // ★[T102] 바닥템 개체 — 하네스가 개체를 손으로 빚지 않게 **문 그대로** 내준다
     _instParcel, _instTake, _giTool, _isWorn, _gidHash, _spawnGroundItems, genEquipId, genToolId,
     // ── 외침·구조 동사(T56) — 정본 모듈을 그대로 내준다(하네스가 소리를 다시 짜지 않는다) ──
@@ -21830,13 +21830,68 @@ function _t2262Clear(ax, ay, bx, by) {   // 곧게 걸어 지나가나(땅 + 벽
   for (let i = 1; i <= n; i++) { const nx = ax + (bx - ax) * i / n, ny = ay + (by - ay) * i / n; if (isTerrainBlockedLocal(nx, ny) || isBlockedByWall(nx, ny, px, py, 0)) return false; px = nx; py = ny; }
   return true;
 }
+// ══ ★★[T2315 2026-12-21 · PM 카드 · 켬만(`T2261_BERRY_SEASON` — 끔이면 아래 다 무동작 · 종전 바이트)] 켠 겨울 새 손님의 낚시 사다리 ══════════════════
+//   뿌리(T2312 판 · 보고/T2315): 어촌1 의 「둘레에 보이는 먹을 것이 없습니다. 조금 걸어 보십시오」 19.5분은 먹을 것 답이 늦어서가 아니었다 — 먹을 것 "없음"은 12.4분에 와 사다리가 섰고,
+//     낚싯대 재료 잔가지의 칸 물음(twig)이 155걸음 안에서 "없음"이라(철 밖 덤불은 E 를 거절 · 숲 바닥이 멀다) 사다리가 끊는 규칙(T2304)으로 스스로 빠졌다. 손님이 헤매다 잔가지가
+//     155걸음 안에 든 32.2분에야 다시 섰다. 서버는 그 잔가지가 어디 있는지 처음부터 찾을 수 있다.
+//   ① 먼 잔가지 — 철 밖 달(산딸기 철 `T2261_BERRY_MO` 밖)에 twig 155걸음 찾기가 비면 같은 길 찾기 · 같은 술어(`_t2304TwigGoal`)를 `T2315_FAR_STEPS` 까지 넓혀 한 번 돌고
+//     그 길을 붙든다(손님마다). 다음 물음은 붙든 길 위(2칸 안)면 길 찾기 없이 남은 걸음 · 곧게 보이는 가장 먼 길 칸의 쪽으로 답한다(답에 `far`). 155걸음 안에 잔가지가 서면 종전 답 · 붙듦을 놓음.
+//     길에서 벗어나거나 그 칸이 더는 잔가지를 안 주면 다시 찾는다. 값 무변(읽기만).
+//   ② 화덕 붙들기 — cook 답이 고른 불(화덕 · 모닥불)을 닿을 때까지(답의 걸음 끝 칸에 설 때까지) 붙들고, 다음 물음은 그 불의 칸만 목표로 찾는다(그 불이 꺼지거나 155걸음 밖이면 놓고 다시 고름).
+//     T2312 판 어촌1 굽기 앞 3.2분 동안 화덕 쪽이 남 → 서 → 동 → 서로 바뀌던 것(걸음마다 "가장 가까운" 불이 바뀜).
+//   상한 = 155걸음 안에 잔가지가 없는 마을이 다 잡히는 수 — 켠 겨울 새 세계 18 마을 가운데 가장 먼 어촌1 643걸음 · 날 319 세계 19 마을 가운데 어촌11 520걸음(보고/T2315 표 · 먼 찾기 한 번 1 ~ 3 CPU초를 틱 꼬리 조각으로).
+const T2315_FAR_STEPS = 650;
+const T2315_HOLD_SLACK = 12;   // 붙든 길에서 곧게 보이는 칸까지(칸) — 판 손님이 쪽 낱말로 걸어 길 곁으로 비껴 가는 폭(여덟 쪽 걸음 160 px × 2 ≈ 10칸)보다 조금 넉넉히
+const _t2315Hold = new Map();   // 'pid|twig' → { path, cum, ex, ey } · 'pid|cook' → { bx, by }
+const _t2315Stat = { far: 0, held: 0 };   // 먼 찾기 수 · 붙든 길로 낸 답 수(하네스가 읽음)
+function _t2315Far() { if (!_t2261On()) return false; const m = _t2222MonthOf(gameDayNow()); return m != null && T2261_BERRY_MO.indexOf(m) < 0; }
+function _t2315CookHold(p, key, G) {
+  if (!_t2261On()) return G;
+  const h = _t2315Hold.get(key); if (!h) return G;
+  const keep = new Map(); for (const [k, g] of G) if (g[2] === h.bx && g[3] === h.by) keep.set(k, g);
+  if (keep.size) return keep;
+  _t2315Hold.delete(key); return G;
+}
+function _t2315FarKeep(q) {
+  const r = q.S.res; if (!r || !r.path) return;
+  const cum = [0]; for (let i = 1; i < r.path.length; i++) cum.push(cum[i - 1] + Math.hypot(r.path[i][0] - r.path[i - 1][0], r.path[i][1] - r.path[i - 1][1]));
+  const end = r.path[r.path.length - 1];
+  _t2315Hold.set(q.pid + '|twig', { path: r.path, cum, ex: end[0], ey: end[1] });
+}
+//   붙든 길 위면 답 몸(쪽 · 남은 걸음 · 돌아)을 셈 — 아니면 null(다시 찾음)
+function _t2315FromHold(q) {
+  const h = _t2315Hold.get(q.pid + '|twig'); if (!h) return null;
+  if (!_t2304TwigGoal(q.p)(h.ex, h.ey)) { _t2315Hold.delete(q.pid + '|twig'); return null; }   // 그 칸이 더는 잔가지를 안 줌
+  const cx = Math.floor(q.x / 32), cy = Math.floor(q.y / 32), P = h.path, C = (t) => t * 32 + 16;
+  let bi = -1, bd = Infinity;
+  for (let i = 0; i < P.length; i++) { const d = Math.max(Math.abs(P[i][0] - cx), Math.abs(P[i][1] - cy)); if (d < bd || (d === bd && i > bi)) { bd = d; bi = i; } }
+  //   길에서 2칸 넘게 벗어났어도 그 길 칸이 곧게 보이면(12칸 안 · 땅 + 벽) 붙듦 — 손님은 쪽 낱말(여덟 쪽)로 걸어 길 곁으로 비껴 간다(T2315 둘째 판 광산4: 붙듦을 놓친 들판에서 "둘레 밖" 답 → 4.5분 헤맴)
+  if (bd > 2 && !(bd <= T2315_HOLD_SLACK && _t2262Clear(q.x, q.y, C(P[bi][0]), C(P[bi][1])))) { _t2315Hold.delete(q.pid + '|twig'); return null; }
+  const last = P.length - 1, steps = Math.max(1, Math.round(h.cum[last] - h.cum[bi] + bd));
+  let j = bi; for (let k = bi + 1; k <= last; k++) { if (_t2262Clear(q.x, q.y, C(P[k][0]), C(P[k][1]))) j = k; else break; }
+  if (j === bi && bi < last) j = bi + 1;
+  const vx = C(P[j][0]) - q.x, vy = C(P[j][1]) - q.y;
+  return { ok: true, far: true, dir: (vx || vy) ? Onboarding.dirWord(vx, vy) : null, steps, around: j < last, gx: C(h.ex), gy: C(h.ey), ex: C(h.ex), ey: C(h.ey), here: cx === h.ex && cy === h.ey };
+}
+//   큐 머리 물음의 155걸음 찾기가 비었을 때 — true 면 같은 물음을 이어 돎(먼 찾기) 또는 붙든 길 답을 실음
+function _t2315FarNext(q) {
+  if (q.kind !== 'twig' || q.far || q.held || !_t2315Far() || !q.p) return false;
+  const held = _t2315FromHold(q);
+  if (held) { q.held = held; q.S.done = true; _t2315Stat.held++; return false; }
+  q.far = true; _t2315Stat.far++; q.S = _t2262Open(q.x, q.y, true, T2315_FAR_STEPS, null); q.S.goal = _t2304TwigGoal(q.p);
+  return true;
+}
 function _t2262Answer(q) {
   const p = q.p, S = q.S;   // 몸 그 자체(`players` 열쇠는 접속 pid · 물음 열쇠는 playerId)
   _t2262Stat.ms.push(+q.ms.toFixed(3)); if (_t2262Stat.ms.length > 2000) _t2262Stat.ms.shift();
   if (q.slices > _t2262Stat.slicesMax) _t2262Stat.slicesMax = q.slices;
   if (!p || !p.ws) return;
   const base = { type: 'reach_hint', kind: q.kind, x: Math.round(q.x), y: Math.round(q.y), gap: T2262_GAP_MS };
+  if (q.kind === 'cook' && _t2261On()) _t2315Hold.delete(q.pid + '|cook');   // ★[T2315 켬] 답마다 붙듦을 다시 적음(없음이면 놓음)
+  if (q.held) { _t2262Stat.answered++; send(p.ws, Object.assign(base, q.held)); return; }   // ★[T2315 켬] 붙든 먼 잔가지 길로 낸 답
   if (!S.res) { _t2262Stat.none++; send(p.ws, Object.assign(base, { ok: false })); return; }
+  if (q.kind === 'twig' && q.far) _t2315FarKeep(q);   // ★[T2315 켬] 먼 잔가지 길을 붙듦(답 글은 클라 종전 꼴 그대로 — 걸음 수가 멂을 말함)
+  if (q.kind === 'twig' && !q.far) _t2315Hold.delete(q.pid + '|twig');   // 155걸음 안에 섰음 — 먼 길을 놓음
   const r = S.res, C = (t) => t * 32 + 16, steps = Math.max(1, Math.round(r.d));
   const gx = r.goal ? r.goal[2] : C(r.w[0]), gy = r.goal ? r.goal[3] : C(r.w[1]);
   const end = r.path[r.path.length - 1];
@@ -21848,7 +21903,8 @@ function _t2262Answer(q) {
   }
   const dir = (vx || vy) ? Onboarding.dirWord(vx, vy) : null;
   _t2262Stat.answered++;
-  send(p.ws, Object.assign(base, { ok: true, dir, steps, around, gx: Math.round(gx), gy: Math.round(gy), gap: T2262_GAP_MS }, r.goal && q.kind === 'food' ? { res: r.goal[4] } : {}, r.goal && q.kind === 'cook' ? { bk: r.goal[4] } : {}, _T2304_KINDS.has(q.kind) ? { ex: C(end[0]), ey: C(end[1]), here: Math.floor(q.x / 32) === end[0] && Math.floor(q.y / 32) === end[1] } : {}));   // ★[T2304] 굽는 불 = 그 불의 화면 이름 · 낚시 사다리 넷은 걸음 끝 칸(선 자리 — 칸이 "여기서"를 가름)   // ★[T2282] 먹을 것 = 그 자연물 종류(칸이 이름 · 얻는 것을 말함)
+  if (q.kind === 'cook' && _t2261On() && r.goal && !(Math.floor(q.x / 32) === end[0] && Math.floor(q.y / 32) === end[1])) _t2315Hold.set(q.pid + '|cook', { bx: r.goal[2], by: r.goal[3] });   // ★[T2315 켬] 고른 화덕을 닿을 때까지 붙듦(걸음 끝 칸이면 놓음)
+  send(p.ws, Object.assign(base, q.far ? { far: true } : {}, { ok: true, dir, steps, around, gx: Math.round(gx), gy: Math.round(gy), gap: T2262_GAP_MS }, r.goal && q.kind === 'food' ? { res: r.goal[4] } : {}, r.goal && q.kind === 'cook' ? { bk: r.goal[4] } : {}, _T2304_KINDS.has(q.kind) ? { ex: C(end[0]), ey: C(end[1]), here: Math.floor(q.x / 32) === end[0] && Math.floor(q.y / 32) === end[1] } : {}));   // ★[T2304] 굽는 불 = 그 불의 화면 이름 · 낚시 사다리 넷은 걸음 끝 칸(선 자리 — 칸이 "여기서"를 가름)   // ★[T2282] 먹을 것 = 그 자연물 종류(칸이 이름 · 얻는 것을 말함)
 }
 function _t2262Ask(p, msg) {
   const kind = msg && msg.kind;
@@ -21857,9 +21913,13 @@ function _t2262Ask(p, msg) {
   const key = p.playerId + '|' + kind, now = Date.now();
   if (now - (_t2262Last.get(key) || 0) < T2262_GAP_MS || _t2262Q.some((q) => q.pid === p.playerId && q.kind === kind)) { _t2262Stat.gated++; return; }   // 1초에 한 번 · 앞 물음이 아직 돌면 그것부터(갈아 끼우면 긴 길 찾기가 끝나지 않음)
   _t2262Last.set(key, now);
+  if (kind === 'twig' && _t2315Far() && _t2262Known(p.x, p.y) == null) {   // ★[T2315 켬] 붙든 먼 잔가지 길 위(마을 둘레 밖 들판)면 그 길로 답
+    const hq = _t2315FromHold({ p, pid: p.playerId, x: p.x, y: p.y });
+    if (hq) { _t2315Stat.held++; send(p.ws, Object.assign({ type: 'reach_hint', kind, x: Math.round(p.x), y: Math.round(p.y), gap: T2262_GAP_MS }, hq)); return; }
+  }
   if (_t2262Known(p.x, p.y) == null) { _t2262Stat.out++; send(p.ws, { type: 'reach_hint', kind, ok: false, out: true, x: Math.round(p.x), y: Math.round(p.y), gap: T2262_GAP_MS }); return; }
   const S = _t2262Open(p.x, p.y, true, T2190_FAR_STEPS, null);
-  if (kind === 'rock' || kind === 'food' || kind === 'cook') { const G = kind === 'rock' ? _t2262RockGoal(p) : kind === 'food' ? _t2282FoodGoal(p) : _t2304CookGoal(p); S.goal = (tx, ty) => { const g = G.get(tx * 131072 + ty); return g ? (S.hit = g, [g[0], g[1]]) : null; }; }
+  if (kind === 'rock' || kind === 'food' || kind === 'cook') { const G = kind === 'rock' ? _t2262RockGoal(p) : kind === 'food' ? _t2282FoodGoal(p) : _t2315CookHold(p, key, _t2304CookGoal(p)); S.goal = (tx, ty) => { const g = G.get(tx * 131072 + ty); return g ? (S.hit = g, [g[0], g[1]]) : null; }; }
   else if (kind === 'twig') S.goal = _t2304TwigGoal(p);   // ★[T2304] 그 칸에 서면 맨손 E 가 잔가지를 줌
   else if (kind === 'reed') S.goal = _t2304ReedGoal(p);   // ★[T2304] 그 칸에서 E 가 갈대를 벰
   else if (kind === 'fish') S.goal = _t2304FishGoal();     // ★[T2304] 낚을 물 바로 옆 칸
@@ -21873,6 +21933,7 @@ function _t2262Tick(budgetMs) {
     q.ms += el; q.slices++; if (el > _t2262Stat.sliceMax) _t2262Stat.sliceMax = el; budgetMs -= el;
     if (!q.S.done) return;
     if (q.S.res && q.S.hit) q.S.res.goal = q.S.hit;
+    if (!q.S.res && _t2315FarNext(q)) continue;   // ★[T2315 켬] 155걸음 안에 잔가지 없음 — 붙든 먼 길로 답하거나 먼 찾기를 이어 돎(같은 물음 · 큐 머리 그대로)
     _t2262Q.shift(); _t2262Answer(q);
   }
 }
