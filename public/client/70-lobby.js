@@ -1123,6 +1123,21 @@ function onbBodyPlan(I, K) {
     : `둘레에 보이는 먹을 것이 없습니다. 조금 걸어 보십시오.`;
   return wn({ stage: 'eat', item: '먹을 것 찾기', body: 'hunger', target: null, where: null, guide: [`배가 고픕니다. ${look}`] });
 }
+// ══ ★★[T2316 ② 2026-12-21 · PM 카드] 켠 겨울(`T2261_BERRY_SEASON` · 산딸기 철 밖 달) — 먹을 것이 없으면 마을 부탁 말보다 낚시 사다리가 먼저 ══════════════════
+//   뿌리(T2315 판3 · 세 마을 다): 새 손님은 0.3분에 촌장 첫 부탁(금 · 은 · 구리 광석 — 곡괭이 걸음)을 받고, 「지금 할 일」은 몸 걸음(`onbBodyPlan`)이 서기 전까지 그 부탁 칸이다.
+//     몸 걸음은 배고픔 무들 2단계(`ONB_BODY_STEP` · 허기 약 27)에서야 서므로 부탁 말이 11.1 ~ 11.2분 섰다 — 넘어가게 한 것은 허기 2단계 하나(물 0.1분 끼어듦).
+//     그동안 가방은 비었고 둘레 덤불은 철 밖이라 E 가 열매를 안 준다(그 겨울엔 한 끼가 낚시 · 굽기까지 18분 남짓 — 2단계에서 시작하면 허기 0 뒤).
+//   고침: 부탁 칸(stage 'quest')이 설 자리에서, 켬 · 철 밖 달이고 배고픔이 화면에 섰으면(무들 1단계 이상 — 글 "배가 고픕니다"가 거짓이 아닌 자리) 몸 걸음을 2단계로 보고 한 번 불러
+//     그 답이 낚시 사다리(`fishLadder`)일 때만 그것을 낸다 — 가방에 먹을 것 · 보이는 먹을 것 · 걸어서 닿는 먹을 것이 있으면(사다리가 아닌 답) 부탁 칸 그대로. 새 문턱 0(무들 단계 · 사다리 그대로).
+//   끔(welcome `uiCfg.berryMo` 없음) · 철 안 달 = null(종전 차례 · 칸 물음도 안 묻는다).
+function onbWinterFish(I, K) {
+  if (!I || !I.winterOff) return null;
+  const B = I.bodyNeed || {};
+  if (!((B.hunger | 0) >= 1)) return null;
+  const I2 = Object.assign({}, I, { bodyNeed: Object.assign({}, B, { hunger: Math.max(B.hunger | 0, ONB_BODY_STEP) }) });
+  const p = onbBodyPlan(I2, K);
+  return (p && p.fishLadder) ? p : null;
+}
 // ══ ★★[T2304 2026-12-18 · PM 카드 · 판정 130 "겨울 새 손님의 첫 끼는 낚시를 안내"] 배고픔 칸 ② — 낚아 구워 먹는 걸음 하나 ══════════════════
 //   차례(먼저 맞는 것 하나 · 새 문턱 0 · 걸음 말은 T2209 집 칸 글 그대로):
 //     ⓐ 걸어 둔 굽기 — 다 됐으면 받기 · 굽는 중이면 기다림(`I.cookJob`)
@@ -1831,6 +1846,7 @@ function onbNextPlan(I) {
       guide: [`${homeName} 마을이 화살표 쪽에 있습니다. `, K('WASD'), ' 키로 걸어 들어가면 촌장이 맞아 줍니다.'],
       target: home, gate: s.vid };
   }
+  if (p.stage === 'quest' || p.questStep) { const wf = onbWinterFish(I, K); if (wf) { wf.place = place; return onbSickNote(I, wf); } }   // ★[T2316 ②] 켠 철 밖 겨울 — 먹을 것이 없고 배고픔이 섰으면 부탁 말보다 낚시 사다리(끔 · 철 안 = null → 종전)
   if (p.gate != null && near === p.gate) p.target = null;   // 그 마을 게이트 안이면 화살 없음(닿았다)
   if (I.needSoft && tp0 && !p.fireStep && !p.questStep && !p.claimStep && !p.homeStep) p = tp0;   // ★[T2188] 부탁 걸음이 섰으면 그 걸음이 먼저(바위 곁 맨손 줍기의 돌괭이 말에 끌려 자갈을 돌괭이에 써 버림 · T2188 판)   // ★[T2138] 불 걸음이 안 섰으면 줍기 갈래 막힘도 종전처럼 맨 먼저
   p.place = place;
@@ -1946,6 +1962,7 @@ function onbNextInputs() {
     landWarn: () => onbLandWarn(c),   // ★[T2158] 줍기 앞 한 줄
     // ★[T2163] 몸이 급한 걸음 — 몸 상태 단계(서버가 매긴 무들 · 깎는 축) · 본 칸의 마실 물 · 음식 표(서버 `foodEffects`) · 받은 게시판의 갚을 것(전부 이미 받은 것 · 읽기만)
     bodyNeed: onbBodyNeed(),
+    winterOff: onbWinterOff(),   // ★[T2316 ②] 켬(welcome `uiCfg.berryMo`)이고 오늘 달(서버 달력 `myCalendar`)이 산딸기 철 밖 — 끔 = false
     lots: (typeof myLots !== 'undefined' && myLots) || null,   // ★[T2254] 식품 로트(서버 `Lots.viewAll` — 로트마다 신선도 단계)
     sick: onbSick(),   // ★[T2254] 배탈로 체력이 깎이는 중(서버 몸 `sick.hpPerH` > 0)
     hp: (typeof myHp === 'number') ? myHp : null, hpMax: (typeof myMaxHp === 'number') ? myMaxHp : null,   // ★[T2264] 배탈 쉬기 문턱(체력 절반)
@@ -2004,6 +2021,11 @@ function onbSick() {
 // ★[T2264 · PM] 배탈 쉬기 걸음은 체력이 위험 문턱 밑일 때만 — 문턱 = T2118 깎임 알림의 "체력이 절반 아래"(`50-i-panel.js` `t2118OnHp` 의 `myMaxHp * 0.5` · 새 수 0)
 const ONB_HP_HALF = 0.5;
 function onbSickRest(I) { return !!(I && I.sick && +I.hpMax > 0 && +I.hp < +I.hpMax * ONB_HP_HALF); }
+function onbWinterOff() {
+  const mo = (typeof uiCfg !== 'undefined' && uiCfg && Array.isArray(uiCfg.berryMo)) ? uiCfg.berryMo : null;
+  const m = (typeof myCalendar !== 'undefined' && myCalendar) ? (myCalendar.month | 0) : 0;
+  return !!(mo && m >= 1 && mo.indexOf(m) < 0);
+}
 function onbBodyNeed() {
   const out = { thirst: 0, hunger: 0, cold: 0 };   // ★[T2173] 추위 축
   const ms = (typeof myBody !== 'undefined' && myBody && Array.isArray(myBody.moodles)) ? myBody.moodles : [];
@@ -2308,7 +2330,7 @@ function onbLandWarn(c) {
   const ox = c.meta.worldOffsetX || 0, oy = c.meta.worldOffsetY || 0;
   let best = null, bd = ONB_GATHER_PX;
   for (const r of c.resources.values()) {
-    if (!r || !(r.hp > 0) || r.bsOff || (r.wsOff && r.type !== 'beehive')) continue;   // ★[T2261] 철 밖 덤불(`bsOff`)은 서버가 땅 문 앞에서 거절한다 · ★[T2234] 안 보이는 철 밖 군락은 E 가 안 고른다(서버 `_t2208Pick` 와 같은 가름)
+    if (!r || !(r.hp > 0) || (r.bsOff && !r.bsTwig) || (r.wsOff && r.type !== 'beehive')) continue;   // ★[T2316] 철 밖이어도 잔가지를 주는 덤불(`bsTwig` · 서버 `T2316_WINTER_TWIG` 켬만)은 E 가 닿는다   // ★[T2261] 철 밖 덤불(`bsOff`)은 서버가 땅 문 앞에서 거절한다 · ★[T2234] 안 보이는 철 밖 군락은 E 가 안 고른다(서버 `_t2208Pick` 와 같은 가름)
     const d = Math.hypot(ox + r.x - me.x, oy + r.y - me.y);
     if (d < bd) { bd = d; best = r; }
   }
