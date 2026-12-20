@@ -16,6 +16,7 @@
 //      (보이는 삯은 칸 대표 품목 한 개의 열량으로 셈한다 — T2276 의 꼴 그대로 · 종마다 다른 열량은 낼 때 정해진다)
 //   ⑤ 켬 — 규칙 표: 열량 0 품목(밤 · 포도 · 오디 · 도토리)과 곡식 칸은 표 밖 · 가축 고기 · 훈제육 · 말린 열매 · 약초 · 붕어는 표 안
 //   ⑥ 연속 — 켬에서 붕어 1 ~ 40 마리 받는 곡식 단위 = 마리 × 148.5 ÷ 2,450(튀는 자리 0)
+//   ⑦ 켬 — 먹을 것 ↔ 먹을 것(곡식 아님): 붕어 100 → 가축 날고기(고기 넘치는 마을) — 받는 날고기 = 낸 열량만큼(열량 짝 · 낼 것의 곡식 값을 시장 물고기 값으로 잡아 0 이 되던 자리 · e2e-trade)
 //   미끼(아이가 trade.js 사본을 싣는다): B1 넓힌 품목을 비움(`_t2311Foods` 가 늘 빈 목록) ⇒ ① 빨강 · B2 받을 것 쪽 min 을 걷음 ⇒ ② 빨강
 // 실행: node scripts/test-t2311-food-kcal-price.js
 'use strict';
@@ -44,6 +45,7 @@ if (!CHILD) {
     four: !!R.ready && R.req && R.req.ok && R.req2 && R.req2.ok && Math.abs(R.req.view - 20 * R.fishKcal / DAY) < 1e-4 && R.req.got === Math.floor(R.req.view + 1e-9) && R.req.internal === 500
       && R.req2.got === want(20, CRU_KCAL) && R.req2.got > 0 && R.req2.internal === 500,
     five: !!R.ready && R.rule && ['chestnut', 'grape', 'mulberry_fruit', 'acorn', 'food'].every((k) => R.rule[k] === false) && ['meat_raw', 'smoked_meat', 'dried_fruit', 'herb', 'crucian', 'berry', 'meat_game'].every((k) => R.rule[k] === true),
+    seven: !!R.ready && R.f2m && R.f2m.ok && R.f2m.take > 0 && R.f2m.take === R.f2m.qtake && R.f2m.take === Math.floor(100 * CRU_KCAL / R.f2m.kMeat + 1e-9),
     six: !!R.ready && Array.isArray(R.mono) && R.mono.length === 40 && R.mono.every((u, i) => u != null && Math.abs(u - (i + 1) * CRU_KCAL / DAY) < 1e-3),
   });
   const g = good(ON);
@@ -56,6 +58,7 @@ if (!CHILD) {
   ok(g.four, '★④ 켬 — 게시판 물고기 부탁 20: 대표 품목(잡어)으로 내면 보이는 삯 = 받은 삯 = 열량 단위 · 붕어 20 으로 내면 붕어 열량대로(⌊20 × 148.5 ÷ 2,450⌋) · 장부 안 약속 그대로', JSON.stringify({ req: ON.req, req2: ON.req2 }));
   ok(g.five, '⑤ 켬 — 규칙 표: 열량 0(밤 · 포도 · 오디 · 도토리) · 곡식 칸은 밖 · 가축 고기 · 훈제육 · 말린 열매 · 약초 · 붕어 · 열매 · 사냥 고기는 안', JSON.stringify(ON.rule));
   ok(g.six, '⑥ 연속 — 붕어 1 ~ 40 받는 곡식 단위 = 마리 × 148.5 ÷ 2,450(튀는 자리 0)', JSON.stringify((ON.mono || []).slice(0, 6)));
+  ok(g.seven, '★⑦ 켬 — 붕어 100 → 가축 날고기(고기 넘치는 마을): 받는 날고기 = ⌊낸 열량 ÷ 날고기 열량⌋ = 9 · 견적 = 실행', JSON.stringify(ON.f2m));
   const b1 = good(B1), b2 = good(B2);
   ok(!!B1.ready && !b1.one, '미끼 B1 넓힌 품목 비움(바꾼 자리 trade.js `_t2311Foods` 한 줄) ⇒ ① 빨강', JSON.stringify({ rows: (B1.sell || []).map((x) => x.take), err: B1.err }));
   ok(!!B2.ready && !b2.two && B2.loop && B2.loop.smokedBack > B2.loop.food0, '미끼 B2 받을 것 쪽 min 걷음(바꾼 자리 trade.js `_t76Ratio` 한 줄) ⇒ ② 빨강(되팔아 곡식이 는다)', JSON.stringify({ loop: B2.loop, err: B2.err }));
@@ -126,6 +129,11 @@ const uo = (it, n) => { const u = K.econUnitsOf(it, n); return u > 0 ? u : n; };
     // ⑥ 연속 — 견적 받을 단위(곳간 넉넉 · 상한 밖)
     { const x = vs[1]; x.vil.econ.storage.food = 5000; out.mono = [];
       for (let n = 1; n <= 40; n++) { const q = V.villageTradeQuote(x.vid, x.PX, x.PY, MAP.crucian || 'fish', 'food', n, uo, { inventory: { crucian: n } }); out.mono.push(q && !q.err ? +(q.avgRatio * q.give).toFixed(4) : null); } }
+    // ⑦ 먹을 것 ↔ 먹을 것 — 붕어 100 → 가축 고기 칸
+    { const x = vs[1]; x.vil.econ.storage.food = 5000; x.vil.econ.storage.meat = 4000; /* 고기가 넘치는 마을 — 열량 짝이 묶는다 */ x.vil.econ.storage.fish = 3000; /* 물고기가 넘치는 마을(시장 물고기 값이 바닥 — 종전 식이면 여기서 0) */ const meatIt = D.toEcon.get('meat'); const inv = { crucian: 100 };
+      const q = V.villageTradeQuote(x.vid, x.PX, x.PY, MAP.crucian || 'fish', 'meat', 100, uo, { inventory: Object.assign({}, inv) });
+      const r = V.villageTradeExec(x.vid, x.PX, x.PY, inv, MAP.crucian || 'fish', 'meat', 100, uo);
+      out.f2m = { ok: !!(r && r.ok), qtake: q && !q.err ? q.take : null, take: r && r.ok ? r.take : null, kMeat: K.kcalOf(meatIt), err: (q && q.err) || (r && r.err) || null }; }
     out.ready = true;
   } catch (e) { out.err = String(e && e.stack || e).slice(0, 400); }
   done();

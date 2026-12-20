@@ -285,7 +285,9 @@ function _t76Ratio(econV2, v, giveRes, takeRes, pA, pB, s) {   // 켬 · 이 호
     r = t.frac * rR + (1 - t.frac) * rM;
   }
   if (t.buy > 0) {
-    const rB = (giveRes === 'food' ? 1 : ((pF > 0 && pA > 0) ? pA * (1 - s) / (pF * (1 + s)) : 0)) / t.buy;
+    //   ★[T2311] 켬 = 낼 것도 규칙 품목이면 그 몫의 곡식 값은 열량(k)이다(시장 값이 아니다 — 물고기 → 고기가 시장 물고기 값으로 깎여 0 이 되던 자리 · e2e-trade) · 끔 = 종전 식
+    const gM = (pF > 0 && pA > 0) ? pA * (1 - s) / (pF * (1 + s)) : 0;
+    const rB = (giveRes === 'food' ? 1 : ((T2311_ON && t.frac > 0) ? t.frac * t.k + (1 - t.frac) * gM : gM)) / t.buy;
     if (rB > 0) r = Math.min(r > 0 ? r : rB, rB);
   }
   return r > 0 ? r : null;
