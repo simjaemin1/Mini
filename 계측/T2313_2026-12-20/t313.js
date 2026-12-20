@@ -60,5 +60,5 @@ for (const [lo, hi] of springs) { if (lo > end) continue; const h = Math.min(hi,
   P(`| — 곳간 사람당 날치 가운데 · 5날치 밑 마을-날 | ${fmt(granMed(A, lo, h), 1)} · ${fmt(ua[0])} / ${fmt(ua[1])} | ${fmt(granMed(B, lo, h), 1)} · ${fmt(ub[0])} / ${fmt(ub[1])} | |`);
   P(`| — 씨로 꺼낸 kg · 마을 | ${fmt(da[0], 1)} · ${da[1]} | ${fmt(db[0], 1)} · ${db[1]} | |`); }
 const wa = warAt(A, end), wb = warAt(B, end);
-if (wa || wb) for (const k of ['decl', 'battle', 'atkWin', 'defWin', 'cas', 'loot', 'tribute', 'siege', 'surrender', 'walkover', 'sortie', 'live']) P(`| 전쟁 ${k}(누계 · 관찰기 붙은 마디부터 아님 — 저장 칸) | ${fmt(wa && wa[k])} | ${fmt(wb && wb[k])} | |`);
+if (wa || wb) for (const k of ['decl', 'battle', 'atkWin', 'defWin', 'cas', 'loot', 'tribute', 'siege', 'surrender', 'walkover', 'sortie', 'live']) P(`| 전쟁 ${k}(누계) | ${fmt(wa && wa[k])} | ${fmt(wb && wb[k])} | |`);
 else P('| 전쟁 | (관찰기 없음) | | |');
