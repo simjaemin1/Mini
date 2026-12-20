@@ -162,17 +162,27 @@ async function waitHttp(url, tries = 900) {
     ok(/가까이/.test(t), '★① 반경 밖에서는 패널이 "마을 가까이에서만"이라 말한다', t.trim().slice(0, 48));
     ok(await page.evaluate(() => !window.__tradeBoard), '★① 반경 밖에선 시세표가 아예 안 온다');
     // ★★서버 게이트 — 클라를 우회해 **vid 를 알고 직접 물어봐도** 거절해야 한다.
+    //   ★★[T2314 2026-12-20] **답을 기다린다 — 시각이 아니라 조건을.** 이 자리는 날을 얼리기 전(하루 0.5초로 데우는 중)이라
+    //     마을이 하루 장부를 닫는 중일 때가 많다. 그때 서버는 마을 요청을 줄 세우고 "🏘️ 마을이 하루 장부를 닫는 중입니다.
+    //     곧 처리됩니다." 만 먼저 말한 뒤 **마감이 끝나면** 진짜 답(거절)을 준다(zone.js `VILLAGE_BOOK_MSG` · villages.js `villageWait`).
+    //     짐 진 상자에선 그 마감이 4 ~ 20초였다(T2314 탐침) — 종전 900ms 고정 잠이 "닫는 중"만 보고 "거절 없음!"이라 했다(제품 게이트는 늘 닫혀 있었다).
+    //     ⇒ 거래소 답(`_isTrade`)이 올 때까지 기다린다. 상한은 판이 멈췄을 때만 끊는 바닥(마감은 반드시 끝난다 — 요청을 버리지 않는다).
+    const _waitTrade = async (from, want, capMs = 90000) => {
+      const t0 = Date.now(); let got = [];
+      for (;;) { got = (await notices()).slice(from).filter(_isTrade); if (got.length >= want || Date.now() - t0 > capMs) break; await sleep(200); }
+      return { got, ms: Date.now() - t0, queued: (await notices()).slice(from).some((x) => /장부를 닫는 중/.test(String(x))) };
+    };
     const n0 = (await notices()).length;
     await page.evaluate((vid) => window.__sendPrimary({ type: 'village_trade', vid }), V.id);
-    await sleep(900);
-    const gated = (await notices()).slice(n0).filter(_isTrade);
+    const w1 = await _waitTrade(n0, 1);
+    console.log(`    · [상황] 거절이 온 때 +${w1.ms}ms${w1.queued ? ' — 마을이 하루 장부를 닫는 중이라 줄 선 뒤(T2314)' : ''}`);
+    const gated = w1.got;
     ok(gated.length > 0 && !(await page.evaluate(() => !!window.__tradeBoard)),
       '★★① **서버가 게이트다** — vid 를 알고 직접 물어도 멀면 시세표를 안 준다(원격 조회 API 없음)',
       (gated[0] || '거절 없음!').slice(0, 60));
     // 교환 시도도 같은 게이트를 통과해야 한다(읽기만 막고 쓰기를 열어 두는 실수 방지)
     await page.evaluate((vid) => window.__sendPrimary({ type: 'village_trade_exec', vid, give: 'fish', take: 'wood', qty: 1 }), V.id);
-    await sleep(900);
-    const gated2 = (await notices()).filter(_isTrade);
+    const gated2 = (await _waitTrade(n0, gated.length + 1)).got;
     ok(gated2.length >= 2, '★★① 멀리서 **교환도** 거절된다(읽기만 막지 않는다)', (gated2[gated2.length - 1] || '').slice(0, 60));
     await closePanel();
   }
