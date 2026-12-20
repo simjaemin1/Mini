@@ -140,7 +140,7 @@ const BAIT1 = _cs ? LB.swap(_cs[0], CLEAR, '') : { src: '', n: 0 };
   const RB = await scenario('bait');
   ok(BAIT1.n === 1 && RB.closed && RB.stale.length > 0, '미끼 ㉠ 닫을 때 비우는 줄을 뺀 closeSide → ③ 빨강(낡은 단추가 남음)', `바꾼 자리 ${BAIT1.n} · 단추 ${RB.stale.length} · ${RB.stale.map((b) => b.id).join(',')}`);
   const RB2 = await scenario('bait2');
-  ok(!(RB2.kSide === 'craft' && RB2.kOpen), '미끼 ㉡ K 를 받는 둘째 손을 다시 붙임 → ⑥ 빨강(열리자마자 닫힘)', `판 ${RB2.kSide} · 열림 ${RB2.kOpen}`);
+  ok(!(RB2.kSide === 'craft' && RB2.kOpen), '미끼 ㉡ K 를 받는 둘째 손을 다시 붙임 → ⑥ 빨강(열리자마자 닫힘)', `바꾼 자리 1(window keydown K → toggleCraft 한 손 더) · 판 ${RB2.kSide} · 열림 ${RB2.kOpen}`);
   const jsErrs = errs.filter((e) => !/Failed to load resource/.test(e));
   ok(jsErrs.length === 0, '클라 JS 예외 0', jsErrs.slice(0, 2).join(' | '));
   console.log(`\n=== ${pass + fail}건 중 PASS ${pass} · FAIL ${fail} ===\n`);
