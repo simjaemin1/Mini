@@ -21508,7 +21508,9 @@ if (process.env.T2043_GAME_PRESERVE !== '0') {
 //   왜: 플레이어 낚시(`zone.js _fishLand`)는 가방에 종 이름(붕어 · 메기 …)으로 넣는데 이 표에 그 이름이 없어 곳간 넣기 · 거래소 어디에도 못 냈다(T2060 봇 — "그만큼 갖고 있지 않습니다").
 //   단위: econ `fish` 1 = 하루치 열량(`kcal.js` §4 `FOOD_RES` · `DAY_KCAL` 2,450) — 종 물고기 n 마리의 단위는 `kcal.econUnitsOf(종, n, 실제 kg)` 가 그 종 열량으로 낸다(새 수 0 · 넣기 · 거래소가 이미 쓰는 짝).
 //   이미 제 칸이 있는 종(연어 · 새우 · 게 · 굴 …)은 그 줄이 먼저다(`!PV_DEPOSIT_MAP[k]` — 덮지 않는다). 대표 품목(`toEcon`)은 종전 `fish` 그대로(이 줄은 그 뒤에 선다).
-if (process.env.T2075_FISH_SELL === '1') { const _FG = require('./fish-goods'); if (_FG.ON && typeof _FG.species === 'function') for (const k of _FG.species()) if (!PV_DEPOSIT_MAP[k]) PV_DEPOSIT_MAP[k] = 'fish'; }
+//   ★[T2311] 켬(`T2311_FOOD_KCAL_PRICE` 미설정 · 재민 판정 131 "물고기를 처음으로 팔 수 있게 돼") = 이 줄도 같이 선다 — 낚은 종은 열량대로 곡식을 받는다(`trade.js` T2311 · `=0` = 종전 `T2075_FISH_SELL=1` 일 때만).
+//     구운 종(`fish-grill.js` · 넣기 표 밖) · 요리 그릇은 여기서 안 연다(T2296 한 장 1절 — 따로 후보).
+if (process.env.T2075_FISH_SELL === '1' || require('./trade').T2311_ON) { const _FG = require('./fish-goods'); if (_FG.ON && typeof _FG.species === 'function') for (const k of _FG.species()) if (!PV_DEPOSIT_MAP[k]) PV_DEPOSIT_MAP[k] = 'fish'; }
 const PV_DEPOSIT_RATE = (() => { const x = parseFloat(process.env.VILLAGE_DEPOSIT_RATE || '1'); return (isFinite(x) && x > 0) ? x : 1; })();
 // ★[T59] 열량 정본 — 늦게 부른다(맞물림 금지 · `forage`·`spoil` 과 같은 규약).
 let _Kc = null;
@@ -27188,7 +27190,8 @@ function villageDeliver(vid, px, py, inventory, item, want, unitsOf) {
 const Trade = require('./trade');
 // ★[T2276] 판정 125 규칙(사냥 고기 = 그 열량만큼의 곡식)에 호스트가 넘기는 것 — 칸 단위 배수(`t2081Per` · T2081 끔 = 1). 끔 = null = 거래소 세 문 종전 바이트.
 const _T2276H = Trade.T2276_ON ? { per: (it) => t2081Per(it) } : null;
-if (_T2276H) Trade.t2276BoardHost(_T2276H);   // 시세표는 인수를 안 늘리고 호스트를 한 번 건다(시세표 세 문 글자 무접촉 · test-moment-lot ⑪)
+if (_T2276H) Trade.t2276BoardHost(_T2276H);
+if (Trade.T2311_ON) Trade.t2311FoodHost(playerVillageDepositMap);   // ★[T2311] 켬 = 규칙 품목 표를 넣기 표의 열량 있는 먹을 것 전부로(끔 = 안 건다 = 사냥 고기만)   // 시세표는 인수를 안 늘리고 호스트를 한 번 건다(시세표 세 문 글자 무접촉 · test-moment-lot ⑪)
 
 function villageTradeBoard(vid, px, py, inventory, numeraire) {   // ★[T69] 기준 품목 = 내가 낼 물건(전달만)
   if (!state.ledger) return { err: '아직 장부가 없습니다.' };
