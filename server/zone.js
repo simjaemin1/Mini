@@ -9758,6 +9758,10 @@ async function _acceptConnection(ws, req, C) {
       console.log(`[${ZONE_ID}] ${acctLabel}: ${name} (${playerId})`);
     }
 
+    // ★[T2312] 위 기다림(central 인증 · `_t940BeforeLoad` · `_t916BeforeLoad` · 부족 이름) 사이에 이 소켓이 닫혔으면(클라 지킴이가 늦은 welcome 을 버리고 새로 붙음)
+    //   여기서 멈춘다 — 버린 소켓의 join 이 새 소켓보다 늦게 끝나 아래 중복 차단 갈음으로 **산 세션을 쫓아내던** 자리("다른 곳에서 로그인" 튕김 · T2304 5절).
+    //   닫힌 소켓에 몸을 세우면 close 가 이미 지나가 아무도 거두지 않는 껍데기만 남는다 — 멈춰도 잃는 것 0(몸은 central 행 · 산 세션에 있다).
+    if (ws.readyState !== 1) { console.log(`[${ZONE_ID}] 닫힌 소켓 join 멈춤(갈음 안 함): ${name}`); return; }
     // 같은 player_id로 이 zone 내에 이미 접속 중이면 기존 세션 종료
     for (const [pid, p] of players) {
       if (p.playerId === playerId && p.ws !== ws) {
