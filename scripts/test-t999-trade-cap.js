@@ -68,7 +68,7 @@ if (process.env.T999_SUB) {   // ── 아이 판 ──
   const L = Events.createLedger({ econV2, vidOf: (v, i) => i, depositMap: V.playerVillageDepositMap() });
   L.prime(world);
   const D = L.deliverable;
-  const GIVES = [...D.items.entries()].filter(([, its]) => its.length > 1).map(([r]) => r).slice(0, 2);
+  const GIVES = [...D.items.entries()].filter(([, its]) => its.length > 1).filter(([r]) => !['wood', 'stone', 'food', 'salt', 'fish', 'hide'].includes(r)).map(([r]) => r).slice(0, 2);   // ★[T2311] 받을 것 여섯 칸은 낼 것에서 뺀다 — 낚은 종이 `fish` 칸에 들어(T2311 켬 기본) `fish` 가 낼 것 둘에 끼면 fish>fish 줄이 빠져 판 수(1,440 + 960)가 갈린다(끔 세계는 그대로)
   const TAKES = ['wood', 'stone', 'food', 'salt', 'fish', 'hide'];
   //   무게 다른 짐 — `test-t835-quote-weight` 그 글자 · 기준 무게는 낼 것 아이템 정본 순서로 미리(T835 하네스가 처음 부를 때 붙는 차례와 같다 · T988 하네스 그대로)
   const W0 = {}; let k = 0;

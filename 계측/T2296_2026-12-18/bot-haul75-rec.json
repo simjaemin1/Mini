@@ -1,0 +1,1918 @@
+{
+ "items": [
+  [
+   "fruit",
+   72,
+   "berry"
+  ],
+  [
+   "herb",
+   12,
+   "herb"
+  ],
+  [
+   "fish",
+   199,
+   "crucian"
+  ],
+  [
+   "cooked_food",
+   6,
+   "meat_game_cooked"
+  ]
+ ],
+ "per": [
+  {
+   "vil": "농촌1",
+   "vid": 13,
+   "dist": 150,
+   "rows": [
+    {
+     "item": "fruit",
+     "qty": 72,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "그 양으로는 한 개도 바꿀 수 없습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "invKey": "berry",
+     "st0": {
+      "stock": 0,
+      "num": 0.008445
+     },
+     "st1": {
+      "stock": 0,
+      "num": 0.008445
+     },
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "fruit",
+       "takeRes": "food",
+       "ratio": 0.006909,
+       "spread": 0.1,
+       "avgRatio": 0.006909,
+       "priceGive": 0.015,
+       "priceTake": 1.776226,
+       "stock": 1895.86,
+       "cap": 473,
+       "maxGive": 79901,
+       "reserved": 85,
+       "give": 7.266534,
+       "take": 0,
+       "capped": false,
+       "numGive": 0.008445,
+       "numTake": 1,
+       "capU": 473,
+       "giveUnitsPicked": 7.267,
+       "why": "그 양으로는 한 개도 바꿀 수 없습니다.",
+       "feeRate": 0.05,
+       "fee": 3,
+       "giveTotal": 75,
+       "feeOweBefore": 0,
+       "feeOwe": 0.6,
+       "giveItems": 72,
+       "giveUnits": 7.267,
+       "need1": 1435
+      },
+      "vid": 13
+     },
+     "round": 1
+    },
+    {
+     "item": "fruit",
+     "qty": 72,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "그 양으로는 한 개도 바꿀 수 없습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "invKey": "berry",
+     "st0": {
+      "stock": 0,
+      "num": 0.008445
+     },
+     "st1": {
+      "stock": 0,
+      "num": 0.008445
+     },
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "fruit",
+       "takeRes": "food",
+       "ratio": 0.006909,
+       "spread": 0.1,
+       "avgRatio": 0.006909,
+       "priceGive": 0.015,
+       "priceTake": 1.776226,
+       "stock": 1895.86,
+       "cap": 473,
+       "maxGive": 79901,
+       "reserved": 85,
+       "give": 7.256469,
+       "take": 0,
+       "capped": false,
+       "numGive": 0.008445,
+       "numTake": 1,
+       "capU": 473,
+       "giveUnitsPicked": 7.256,
+       "why": "그 양으로는 한 개도 바꿀 수 없습니다.",
+       "feeRate": 0.05,
+       "fee": 3,
+       "giveTotal": 75,
+       "feeOweBefore": 0,
+       "feeOwe": 0.6,
+       "giveItems": 72,
+       "giveUnits": 7.256,
+       "need1": 1437
+      },
+      "vid": 13
+     },
+     "round": 2
+    },
+    {
+     "item": "fruit",
+     "qty": 72,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "그 양으로는 한 개도 바꿀 수 없습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "invKey": "berry",
+     "st0": {
+      "stock": 0,
+      "num": 0.008445
+     },
+     "st1": {
+      "stock": 0,
+      "num": 0.008445
+     },
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "fruit",
+       "takeRes": "food",
+       "ratio": 0.006909,
+       "spread": 0.1,
+       "avgRatio": 0.006909,
+       "priceGive": 0.015,
+       "priceTake": 1.776226,
+       "stock": 1895.86,
+       "cap": 473,
+       "maxGive": 79901,
+       "reserved": 85,
+       "give": 7.246381,
+       "take": 0,
+       "capped": false,
+       "numGive": 0.008445,
+       "numTake": 1,
+       "capU": 473,
+       "giveUnitsPicked": 7.246,
+       "why": "그 양으로는 한 개도 바꿀 수 없습니다.",
+       "feeRate": 0.05,
+       "fee": 3,
+       "giveTotal": 75,
+       "feeOweBefore": 0,
+       "feeOwe": 0.6,
+       "giveItems": 72,
+       "giveUnits": 7.246,
+       "need1": 1439
+      },
+      "vid": 13
+     },
+     "round": 3
+    },
+    {
+     "item": "herb",
+     "qty": 12,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "그 양으로는 한 개도 바꿀 수 없습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "invKey": "herb",
+     "st0": {
+      "stock": 117.03,
+      "num": 0.4032
+     },
+     "st1": {
+      "stock": 117.03,
+      "num": 0.4032
+     },
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "herb",
+       "takeRes": "food",
+       "ratio": 0.329869,
+       "spread": 0.1,
+       "avgRatio": 0.329729,
+       "priceGive": 0.716127,
+       "priceTake": 1.776226,
+       "stock": 1895.86,
+       "cap": 473,
+       "maxGive": 11096,
+       "reserved": 85,
+       "give": 0.117551,
+       "take": 0,
+       "capped": false,
+       "numGive": 0.4032,
+       "numTake": 1,
+       "capU": 473,
+       "giveUnitsPicked": 0.118,
+       "why": "그 양으로는 한 개도 바꿀 수 없습니다.",
+       "feeRate": 0.05,
+       "fee": 0,
+       "giveTotal": 12,
+       "feeOweBefore": 0,
+       "feeOwe": 0.6,
+       "giveItems": 12,
+       "giveUnits": 0.118,
+       "need1": 313
+      },
+      "vid": 13
+     },
+     "round": 1
+    },
+    {
+     "item": "herb",
+     "qty": 12,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "그 양으로는 한 개도 바꿀 수 없습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "invKey": "herb",
+     "st0": {
+      "stock": 117.03,
+      "num": 0.4032
+     },
+     "st1": {
+      "stock": 117.03,
+      "num": 0.4032
+     },
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "herb",
+       "takeRes": "food",
+       "ratio": 0.329869,
+       "spread": 0.1,
+       "avgRatio": 0.329729,
+       "priceGive": 0.716127,
+       "priceTake": 1.776226,
+       "stock": 1895.86,
+       "cap": 473,
+       "maxGive": 11096,
+       "reserved": 85,
+       "give": 0.117551,
+       "take": 0,
+       "capped": false,
+       "numGive": 0.4032,
+       "numTake": 1,
+       "capU": 473,
+       "giveUnitsPicked": 0.118,
+       "why": "그 양으로는 한 개도 바꿀 수 없습니다.",
+       "feeRate": 0.05,
+       "fee": 0,
+       "giveTotal": 12,
+       "feeOweBefore": 0,
+       "feeOwe": 0.6,
+       "giveItems": 12,
+       "giveUnits": 0.118,
+       "need1": 313
+      },
+      "vid": 13
+     },
+     "round": 2
+    },
+    {
+     "item": "herb",
+     "qty": 12,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "그 양으로는 한 개도 바꿀 수 없습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "invKey": "herb",
+     "st0": {
+      "stock": 117.03,
+      "num": 0.4032
+     },
+     "st1": {
+      "stock": 117.03,
+      "num": 0.4032
+     },
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "herb",
+       "takeRes": "food",
+       "ratio": 0.329869,
+       "spread": 0.1,
+       "avgRatio": 0.329729,
+       "priceGive": 0.716127,
+       "priceTake": 1.776226,
+       "stock": 1895.86,
+       "cap": 473,
+       "maxGive": 11096,
+       "reserved": 85,
+       "give": 0.117551,
+       "take": 0,
+       "capped": false,
+       "numGive": 0.4032,
+       "numTake": 1,
+       "capU": 473,
+       "giveUnitsPicked": 0.118,
+       "why": "그 양으로는 한 개도 바꿀 수 없습니다.",
+       "feeRate": 0.05,
+       "fee": 0,
+       "giveTotal": 12,
+       "feeOweBefore": 0,
+       "feeOwe": 0.6,
+       "giveItems": 12,
+       "giveUnits": 0.118,
+       "need1": 313
+      },
+      "vid": 13
+     },
+     "round": 3
+    },
+    {
+     "item": "fish",
+     "qty": 199,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "그 양으로는 한 개도 바꿀 수 없습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "invKey": "crucian",
+     "st0": {
+      "stock": 0,
+      "num": 0.007037
+     },
+     "st1": {
+      "stock": 0,
+      "num": 0.007037
+     },
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "fish",
+       "takeRes": "food",
+       "ratio": 0.005758,
+       "spread": 0.1,
+       "avgRatio": 0.005758,
+       "priceGive": 0.0125,
+       "priceTake": 1.776226,
+       "stock": 1895.86,
+       "cap": 473,
+       "maxGive": 95881,
+       "reserved": 85,
+       "give": 12.061837,
+       "take": 0,
+       "capped": false,
+       "numGive": 0.007037,
+       "numTake": 1,
+       "capU": 473,
+       "giveUnitsPicked": 12.062,
+       "why": "그 양으로는 한 개도 바꿀 수 없습니다.",
+       "feeRate": 0.05,
+       "fee": 9,
+       "giveTotal": 208,
+       "feeOweBefore": 0,
+       "feeOwe": 0.95,
+       "giveItems": 199,
+       "giveUnits": 12.062,
+       "need1": 956
+      },
+      "vid": 13
+     },
+     "round": 1
+    },
+    {
+     "item": "fish",
+     "qty": 199,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "그 양으로는 한 개도 바꿀 수 없습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "invKey": "crucian",
+     "st0": {
+      "stock": 0,
+      "num": 0.007037
+     },
+     "st1": {
+      "stock": 0,
+      "num": 0.007037
+     },
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "fish",
+       "takeRes": "food",
+       "ratio": 0.005758,
+       "spread": 0.1,
+       "avgRatio": 0.005758,
+       "priceGive": 0.0125,
+       "priceTake": 1.776226,
+       "stock": 1895.86,
+       "cap": 473,
+       "maxGive": 95881,
+       "reserved": 85,
+       "give": 12.061837,
+       "take": 0,
+       "capped": false,
+       "numGive": 0.007037,
+       "numTake": 1,
+       "capU": 473,
+       "giveUnitsPicked": 12.062,
+       "why": "그 양으로는 한 개도 바꿀 수 없습니다.",
+       "feeRate": 0.05,
+       "fee": 9,
+       "giveTotal": 208,
+       "feeOweBefore": 0,
+       "feeOwe": 0.95,
+       "giveItems": 199,
+       "giveUnits": 12.062,
+       "need1": 956
+      },
+      "vid": 13
+     },
+     "round": 2
+    },
+    {
+     "item": "fish",
+     "qty": 199,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "그 양으로는 한 개도 바꿀 수 없습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "invKey": "crucian",
+     "st0": {
+      "stock": 0,
+      "num": 0.007037
+     },
+     "st1": {
+      "stock": 0,
+      "num": 0.007037
+     },
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "fish",
+       "takeRes": "food",
+       "ratio": 0.005758,
+       "spread": 0.1,
+       "avgRatio": 0.005758,
+       "priceGive": 0.0125,
+       "priceTake": 1.776226,
+       "stock": 1895.86,
+       "cap": 473,
+       "maxGive": 95881,
+       "reserved": 85,
+       "give": 12.061837,
+       "take": 0,
+       "capped": false,
+       "numGive": 0.007037,
+       "numTake": 1,
+       "capU": 473,
+       "giveUnitsPicked": 12.062,
+       "why": "그 양으로는 한 개도 바꿀 수 없습니다.",
+       "feeRate": 0.05,
+       "fee": 9,
+       "giveTotal": 208,
+       "feeOweBefore": 0,
+       "feeOwe": 0.95,
+       "giveItems": 199,
+       "giveUnits": 12.062,
+       "need1": 956
+      },
+      "vid": 13
+     },
+     "round": 3
+    },
+    {
+     "item": "cooked_food",
+     "qty": 6,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "농촌1 거래소에서 구운 사슴·들짐승고기 6을(를) 내고 곡식 3을(를) 받았습니다. 쌓인 수수료 0.3 — 1이 되면 받습니다. · 곡식 3 · 곳간 나이째(가장 늙은 몫 신선도 1.00)",
+     "gotFood": 3,
+     "gave": -20,
+     "invKey": "meat_game_cooked",
+     "st0": {
+      "stock": 180.21,
+      "num": 0.9252
+     },
+     "st1": {
+      "stock": 183.37,
+      "num": 0.9044
+     },
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "cooked_food",
+       "takeRes": "food",
+       "ratio": 1,
+       "spread": 0.1,
+       "avgRatio": 1,
+       "priceGive": 1.643334,
+       "priceTake": 1.776226,
+       "stock": 1895.86,
+       "cap": 473,
+       "maxGive": 473,
+       "reserved": 85,
+       "give": 3.159776,
+       "take": 3,
+       "capped": false,
+       "numGive": 0.9252,
+       "numTake": 1,
+       "capU": 473,
+       "giveUnitsPicked": 3.16,
+       "feeRate": 0.05,
+       "fee": 0,
+       "giveTotal": 6,
+       "feeOweBefore": 0,
+       "feeOwe": 0.3,
+       "giveItems": 6,
+       "giveUnits": 3.16
+      },
+      "vid": 13
+     },
+     "round": 1
+    },
+    {
+     "item": "cooked_food",
+     "qty": 6,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "농촌1 거래소에서 구운 사슴·들짐승고기 6을(를) 내고 곡식 3을(를) 받았습니다. 쌓인 수수료 0.6 — 1이 되면 받습니다. · 곡식 3 · 곳간 나이째(가장 늙은 몫 신선도 1.00)",
+     "gotFood": 3,
+     "gave": 6,
+     "invKey": "meat_game_cooked",
+     "st0": {
+      "stock": 183.37,
+      "num": 0.9044
+     },
+     "st1": {
+      "stock": 186.52,
+      "num": 0.8844
+     },
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "cooked_food",
+       "takeRes": "food",
+       "ratio": 1,
+       "spread": 0.1,
+       "avgRatio": 1,
+       "priceGive": 1.609443,
+       "priceTake": 1.779605,
+       "stock": 1892.86,
+       "cap": 473,
+       "maxGive": 473,
+       "reserved": 85,
+       "give": 3.152045,
+       "take": 3,
+       "capped": false,
+       "numGive": 0.9044,
+       "numTake": 1,
+       "capU": 473,
+       "giveUnitsPicked": 3.152,
+       "feeRate": 0.05,
+       "fee": 0,
+       "giveTotal": 6,
+       "feeOweBefore": 0.3,
+       "feeOwe": 0.6,
+       "giveItems": 6,
+       "giveUnits": 3.152
+      },
+      "vid": 13
+     },
+     "round": 2
+    },
+    {
+     "item": "cooked_food",
+     "qty": 6,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "농촌1 거래소에서 구운 사슴·들짐승고기 6을(를) 내고 곡식 3을(를) 받았습니다. 쌓인 수수료 0.9 — 1이 되면 받습니다. · 곡식 3 · 곳간 나이째(가장 늙은 몫 신선도 1.00)",
+     "gotFood": 3,
+     "gave": 6,
+     "invKey": "meat_game_cooked",
+     "st0": {
+      "stock": 186.52,
+      "num": 0.8844
+     },
+     "st1": {
+      "stock": 189.66,
+      "num": 0.8652
+     },
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "cooked_food",
+       "takeRes": "food",
+       "ratio": 1,
+       "spread": 0.1,
+       "avgRatio": 1,
+       "priceGive": 1.576891,
+       "priceTake": 1.782995,
+       "stock": 1889.86,
+       "cap": 472,
+       "maxGive": 472,
+       "reserved": 85,
+       "give": 3.144307,
+       "take": 3,
+       "capped": false,
+       "numGive": 0.8844,
+       "numTake": 1,
+       "capU": 472,
+       "giveUnitsPicked": 3.144,
+       "feeRate": 0.05,
+       "fee": 0,
+       "giveTotal": 6,
+       "feeOweBefore": 0.6,
+       "feeOwe": 0.9,
+       "giveItems": 6,
+       "giveUnits": 3.144
+      },
+      "vid": 13
+     },
+     "round": 3
+    }
+   ],
+   "inv0": {}
+  },
+  {
+   "vil": "어촌2",
+   "vid": 9,
+   "dist": 150,
+   "rows": [
+    {
+     "item": "fruit",
+     "qty": 72,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "그 양으로는 한 개도 바꿀 수 없습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "invKey": "berry",
+     "st0": {
+      "stock": 0,
+      "num": 0.0115
+     },
+     "st1": {
+      "stock": 0,
+      "num": 0.0115
+     },
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "fruit",
+       "takeRes": "food",
+       "ratio": 0.009411,
+       "spread": 0.1,
+       "avgRatio": 0.00941,
+       "priceGive": 0.015,
+       "priceTake": 1.304141,
+       "stock": 3702.87,
+       "cap": 925,
+       "maxGive": 114750,
+       "give": 7.281948,
+       "take": 0,
+       "capped": false,
+       "numGive": 0.0115,
+       "numTake": 1,
+       "capU": 925,
+       "giveUnitsPicked": 7.282,
+       "why": "그 양으로는 한 개도 바꿀 수 없습니다.",
+       "feeRate": 0.05,
+       "fee": 3,
+       "giveTotal": 75,
+       "feeOweBefore": 0,
+       "feeOwe": 0.6,
+       "giveItems": 72,
+       "giveUnits": 7.282,
+       "need1": 1051
+      },
+      "vid": 9
+     },
+     "round": 1
+    },
+    {
+     "item": "fruit",
+     "qty": 72,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "그 양으로는 한 개도 바꿀 수 없습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "invKey": "berry",
+     "st0": {
+      "stock": 0,
+      "num": 0.0115
+     },
+     "st1": {
+      "stock": 0,
+      "num": 0.0115
+     },
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "fruit",
+       "takeRes": "food",
+       "ratio": 0.009411,
+       "spread": 0.1,
+       "avgRatio": 0.00941,
+       "priceGive": 0.015,
+       "priceTake": 1.304141,
+       "stock": 3702.87,
+       "cap": 925,
+       "maxGive": 114750,
+       "give": 7.271883,
+       "take": 0,
+       "capped": false,
+       "numGive": 0.0115,
+       "numTake": 1,
+       "capU": 925,
+       "giveUnitsPicked": 7.272,
+       "why": "그 양으로는 한 개도 바꿀 수 없습니다.",
+       "feeRate": 0.05,
+       "fee": 3,
+       "giveTotal": 75,
+       "feeOweBefore": 0,
+       "feeOwe": 0.6,
+       "giveItems": 72,
+       "giveUnits": 7.272,
+       "need1": 1053
+      },
+      "vid": 9
+     },
+     "round": 2
+    },
+    {
+     "item": "fruit",
+     "qty": 72,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "그 양으로는 한 개도 바꿀 수 없습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "invKey": "berry",
+     "st0": {
+      "stock": 0,
+      "num": 0.0115
+     },
+     "st1": {
+      "stock": 0,
+      "num": 0.0115
+     },
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "fruit",
+       "takeRes": "food",
+       "ratio": 0.009411,
+       "spread": 0.1,
+       "avgRatio": 0.00941,
+       "priceGive": 0.015,
+       "priceTake": 1.304141,
+       "stock": 3702.87,
+       "cap": 925,
+       "maxGive": 114750,
+       "give": 7.261817,
+       "take": 0,
+       "capped": false,
+       "numGive": 0.0115,
+       "numTake": 1,
+       "capU": 925,
+       "giveUnitsPicked": 7.262,
+       "why": "그 양으로는 한 개도 바꿀 수 없습니다.",
+       "feeRate": 0.05,
+       "fee": 3,
+       "giveTotal": 75,
+       "feeOweBefore": 0,
+       "feeOwe": 0.6,
+       "giveItems": 72,
+       "giveUnits": 7.262,
+       "need1": 1054
+      },
+      "vid": 9
+     },
+     "round": 3
+    },
+    {
+     "item": "herb",
+     "qty": 12,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "그 양으로는 한 개도 바꿀 수 없습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "invKey": "herb",
+     "st0": {
+      "stock": 76.6,
+      "num": 1.144
+     },
+     "st1": {
+      "stock": 76.6,
+      "num": 1.144
+     },
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "herb",
+       "takeRes": "food",
+       "ratio": 0.936243,
+       "spread": 0.1,
+       "avgRatio": 0.935635,
+       "priceGive": 1.492324,
+       "priceTake": 1.304141,
+       "stock": 3702.87,
+       "cap": 925,
+       "maxGive": 8810,
+       "give": 0.117551,
+       "take": 0,
+       "capped": false,
+       "numGive": 1.144,
+       "numTake": 1,
+       "capU": 925,
+       "giveUnitsPicked": 0.118,
+       "why": "그 양으로는 한 개도 바꿀 수 없습니다.",
+       "feeRate": 0.05,
+       "fee": 0,
+       "giveTotal": 12,
+       "feeOweBefore": 0,
+       "feeOwe": 0.6,
+       "giveItems": 12,
+       "giveUnits": 0.118,
+       "need1": 110
+      },
+      "vid": 9
+     },
+     "round": 1
+    },
+    {
+     "item": "herb",
+     "qty": 12,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "그 양으로는 한 개도 바꿀 수 없습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "invKey": "herb",
+     "st0": {
+      "stock": 76.6,
+      "num": 1.144
+     },
+     "st1": {
+      "stock": 76.6,
+      "num": 1.144
+     },
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "herb",
+       "takeRes": "food",
+       "ratio": 0.936243,
+       "spread": 0.1,
+       "avgRatio": 0.935635,
+       "priceGive": 1.492324,
+       "priceTake": 1.304141,
+       "stock": 3702.87,
+       "cap": 925,
+       "maxGive": 8810,
+       "give": 0.117551,
+       "take": 0,
+       "capped": false,
+       "numGive": 1.144,
+       "numTake": 1,
+       "capU": 925,
+       "giveUnitsPicked": 0.118,
+       "why": "그 양으로는 한 개도 바꿀 수 없습니다.",
+       "feeRate": 0.05,
+       "fee": 0,
+       "giveTotal": 12,
+       "feeOweBefore": 0,
+       "feeOwe": 0.6,
+       "giveItems": 12,
+       "giveUnits": 0.118,
+       "need1": 110
+      },
+      "vid": 9
+     },
+     "round": 2
+    },
+    {
+     "item": "herb",
+     "qty": 12,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "그 양으로는 한 개도 바꿀 수 없습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "invKey": "herb",
+     "st0": {
+      "stock": 76.6,
+      "num": 1.144
+     },
+     "st1": {
+      "stock": 76.6,
+      "num": 1.144
+     },
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "herb",
+       "takeRes": "food",
+       "ratio": 0.936243,
+       "spread": 0.1,
+       "avgRatio": 0.935635,
+       "priceGive": 1.492324,
+       "priceTake": 1.304141,
+       "stock": 3702.87,
+       "cap": 925,
+       "maxGive": 8810,
+       "give": 0.117551,
+       "take": 0,
+       "capped": false,
+       "numGive": 1.144,
+       "numTake": 1,
+       "capU": 925,
+       "giveUnitsPicked": 0.118,
+       "why": "그 양으로는 한 개도 바꿀 수 없습니다.",
+       "feeRate": 0.05,
+       "fee": 0,
+       "giveTotal": 12,
+       "feeOweBefore": 0,
+       "feeOwe": 0.6,
+       "giveItems": 12,
+       "giveUnits": 0.118,
+       "need1": 110
+      },
+      "vid": 9
+     },
+     "round": 3
+    },
+    {
+     "item": "fish",
+     "qty": 199,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "그 양으로는 한 개도 바꿀 수 없습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "invKey": "crucian",
+     "st0": {
+      "stock": 0,
+      "num": 0.009585
+     },
+     "st1": {
+      "stock": 0,
+      "num": 0.009585
+     },
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "fish",
+       "takeRes": "food",
+       "ratio": 0.007842,
+       "spread": 0.1,
+       "avgRatio": 0.007842,
+       "priceGive": 0.0125,
+       "priceTake": 1.304141,
+       "stock": 3702.87,
+       "cap": 925,
+       "maxGive": 137700,
+       "give": 12.061837,
+       "take": 0,
+       "capped": false,
+       "numGive": 0.009585,
+       "numTake": 1,
+       "capU": 925,
+       "giveUnitsPicked": 12.062,
+       "why": "그 양으로는 한 개도 바꿀 수 없습니다.",
+       "feeRate": 0.05,
+       "fee": 9,
+       "giveTotal": 208,
+       "feeOweBefore": 0,
+       "feeOwe": 0.95,
+       "giveItems": 199,
+       "giveUnits": 12.062,
+       "need1": 702
+      },
+      "vid": 9
+     },
+     "round": 1
+    },
+    {
+     "item": "fish",
+     "qty": 199,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "그 양으로는 한 개도 바꿀 수 없습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "invKey": "crucian",
+     "st0": {
+      "stock": 0,
+      "num": 0.009585
+     },
+     "st1": {
+      "stock": 0,
+      "num": 0.009585
+     },
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "fish",
+       "takeRes": "food",
+       "ratio": 0.007842,
+       "spread": 0.1,
+       "avgRatio": 0.007842,
+       "priceGive": 0.0125,
+       "priceTake": 1.304141,
+       "stock": 3702.87,
+       "cap": 925,
+       "maxGive": 137700,
+       "give": 12.061837,
+       "take": 0,
+       "capped": false,
+       "numGive": 0.009585,
+       "numTake": 1,
+       "capU": 925,
+       "giveUnitsPicked": 12.062,
+       "why": "그 양으로는 한 개도 바꿀 수 없습니다.",
+       "feeRate": 0.05,
+       "fee": 9,
+       "giveTotal": 208,
+       "feeOweBefore": 0,
+       "feeOwe": 0.95,
+       "giveItems": 199,
+       "giveUnits": 12.062,
+       "need1": 702
+      },
+      "vid": 9
+     },
+     "round": 2
+    },
+    {
+     "item": "fish",
+     "qty": 199,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "그 양으로는 한 개도 바꿀 수 없습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "invKey": "crucian",
+     "st0": {
+      "stock": 0,
+      "num": 0.009585
+     },
+     "st1": {
+      "stock": 0,
+      "num": 0.009585
+     },
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "fish",
+       "takeRes": "food",
+       "ratio": 0.007842,
+       "spread": 0.1,
+       "avgRatio": 0.007842,
+       "priceGive": 0.0125,
+       "priceTake": 1.304141,
+       "stock": 3702.87,
+       "cap": 925,
+       "maxGive": 137700,
+       "give": 12.061837,
+       "take": 0,
+       "capped": false,
+       "numGive": 0.009585,
+       "numTake": 1,
+       "capU": 925,
+       "giveUnitsPicked": 12.062,
+       "why": "그 양으로는 한 개도 바꿀 수 없습니다.",
+       "feeRate": 0.05,
+       "fee": 9,
+       "giveTotal": 208,
+       "feeOweBefore": 0,
+       "feeOwe": 0.95,
+       "giveItems": 199,
+       "giveUnits": 12.062,
+       "need1": 702
+      },
+      "vid": 9
+     },
+     "round": 3
+    },
+    {
+     "item": "cooked_food",
+     "qty": 6,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "어촌2 거래소에서 구운 사슴·들짐승고기 6을(를) 내고 곡식 3을(를) 받았습니다. 쌓인 수수료 0.3 — 1이 되면 받습니다. · 곡식 3 · 곳간 나이째(가장 늙은 몫 신선도 1.00)",
+     "gotFood": 3,
+     "gave": -20,
+     "invKey": "meat_game_cooked",
+     "st0": {
+      "stock": 0,
+      "num": 96.76
+     },
+     "st1": {
+      "stock": 3.17,
+      "num": 96.67
+     },
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "cooked_food",
+       "takeRes": "food",
+       "ratio": 1,
+       "spread": 0.1,
+       "avgRatio": 1,
+       "priceGive": 126.191469,
+       "priceTake": 1.304141,
+       "stock": 3702.87,
+       "cap": 925,
+       "maxGive": 925,
+       "give": 3.171614,
+       "take": 3,
+       "capped": false,
+       "numGive": 96.76,
+       "numTake": 1,
+       "capU": 925,
+       "giveUnitsPicked": 3.172,
+       "feeRate": 0.05,
+       "fee": 0,
+       "giveTotal": 6,
+       "feeOweBefore": 0,
+       "feeOwe": 0.3,
+       "giveItems": 6,
+       "giveUnits": 3.172
+      },
+      "vid": 9
+     },
+     "round": 1
+    },
+    {
+     "item": "cooked_food",
+     "qty": 6,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "어촌2 거래소에서 구운 사슴·들짐승고기 6을(를) 내고 곡식 3을(를) 받았습니다. 쌓인 수수료 0.6 — 1이 되면 받습니다. · 곡식 3 · 곳간 나이째(가장 늙은 몫 신선도 1.00)",
+     "gotFood": 3,
+     "gave": 6,
+     "invKey": "meat_game_cooked",
+     "st0": {
+      "stock": 3.17,
+      "num": 96.67
+     },
+     "st1": {
+      "stock": 6.33,
+      "num": 96.57
+     },
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "cooked_food",
+       "takeRes": "food",
+       "ratio": 1,
+       "spread": 0.1,
+       "avgRatio": 1,
+       "priceGive": 126.191469,
+       "priceTake": 1.30541,
+       "stock": 3699.87,
+       "cap": 924,
+       "maxGive": 924,
+       "give": 3.16388,
+       "take": 3,
+       "capped": false,
+       "numGive": 96.67,
+       "numTake": 1,
+       "capU": 924,
+       "giveUnitsPicked": 3.164,
+       "feeRate": 0.05,
+       "fee": 0,
+       "giveTotal": 6,
+       "feeOweBefore": 0.3,
+       "feeOwe": 0.6,
+       "giveItems": 6,
+       "giveUnits": 3.164
+      },
+      "vid": 9
+     },
+     "round": 2
+    },
+    {
+     "item": "cooked_food",
+     "qty": 6,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "어촌2 거래소에서 구운 사슴·들짐승고기 6을(를) 내고 곡식 3을(를) 받았습니다. 쌓인 수수료 0.9 — 1이 되면 받습니다. · 곡식 3 · 곳간 나이째(가장 늙은 몫 신선도 1.00)",
+     "gotFood": 3,
+     "gave": 6,
+     "invKey": "meat_game_cooked",
+     "st0": {
+      "stock": 6.33,
+      "num": 96.57
+     },
+     "st1": {
+      "stock": 9.48,
+      "num": 70.54
+     },
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "cooked_food",
+       "takeRes": "food",
+       "ratio": 1,
+       "spread": 0.1,
+       "avgRatio": 1,
+       "priceGive": 126.191469,
+       "priceTake": 1.306682,
+       "stock": 3696.87,
+       "cap": 924,
+       "maxGive": 924,
+       "give": 3.156122,
+       "take": 3,
+       "capped": false,
+       "numGive": 96.57,
+       "numTake": 1,
+       "capU": 924,
+       "giveUnitsPicked": 3.156,
+       "feeRate": 0.05,
+       "fee": 0,
+       "giveTotal": 6,
+       "feeOweBefore": 0.6,
+       "feeOwe": 0.9,
+       "giveItems": 6,
+       "giveUnits": 3.156
+      },
+      "vid": 9
+     },
+     "round": 3
+    }
+   ],
+   "inv0": {}
+  },
+  {
+   "vil": "임업1",
+   "vid": 10,
+   "dist": 149,
+   "rows": [
+    {
+     "item": "fruit",
+     "qty": 72,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "그 양으로는 한 개도 바꿀 수 없습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "invKey": "berry",
+     "st0": {
+      "stock": 0,
+      "num": 0.006187
+     },
+     "st1": {
+      "stock": 0,
+      "num": 0.006187
+     },
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "fruit",
+       "takeRes": "food",
+       "ratio": 0.005062,
+       "spread": 0.1,
+       "avgRatio": 0.005062,
+       "priceGive": 0.015,
+       "priceTake": 2.424395,
+       "stock": 846.2,
+       "cap": 211,
+       "maxGive": 48644,
+       "give": 7.255499,
+       "take": 0,
+       "capped": false,
+       "numGive": 0.006187,
+       "numTake": 1,
+       "capU": 211,
+       "giveUnitsPicked": 7.255,
+       "why": "그 양으로는 한 개도 바꿀 수 없습니다.",
+       "feeRate": 0.05,
+       "fee": 3,
+       "giveTotal": 75,
+       "feeOweBefore": 0,
+       "feeOwe": 0.6,
+       "giveItems": 72,
+       "giveUnits": 7.255,
+       "need1": 1962
+      },
+      "vid": 10
+     },
+     "round": 1
+    },
+    {
+     "item": "fruit",
+     "qty": 72,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "그 양으로는 한 개도 바꿀 수 없습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "invKey": "berry",
+     "st0": {
+      "stock": 0,
+      "num": 0.006187
+     },
+     "st1": {
+      "stock": 0,
+      "num": 0.006187
+     },
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "fruit",
+       "takeRes": "food",
+       "ratio": 0.005062,
+       "spread": 0.1,
+       "avgRatio": 0.005062,
+       "priceGive": 0.015,
+       "priceTake": 2.424395,
+       "stock": 846.2,
+       "cap": 211,
+       "maxGive": 48644,
+       "give": 7.245434,
+       "take": 0,
+       "capped": false,
+       "numGive": 0.006187,
+       "numTake": 1,
+       "capU": 211,
+       "giveUnitsPicked": 7.245,
+       "why": "그 양으로는 한 개도 바꿀 수 없습니다.",
+       "feeRate": 0.05,
+       "fee": 3,
+       "giveTotal": 75,
+       "feeOweBefore": 0,
+       "feeOwe": 0.6,
+       "giveItems": 72,
+       "giveUnits": 7.245,
+       "need1": 1965
+      },
+      "vid": 10
+     },
+     "round": 2
+    },
+    {
+     "item": "fruit",
+     "qty": 72,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "그 양으로는 한 개도 바꿀 수 없습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "invKey": "berry",
+     "st0": {
+      "stock": 0,
+      "num": 0.006187
+     },
+     "st1": {
+      "stock": 0,
+      "num": 0.006187
+     },
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "fruit",
+       "takeRes": "food",
+       "ratio": 0.005062,
+       "spread": 0.1,
+       "avgRatio": 0.005062,
+       "priceGive": 0.015,
+       "priceTake": 2.424395,
+       "stock": 846.2,
+       "cap": 211,
+       "maxGive": 48644,
+       "give": 7.235361,
+       "take": 0,
+       "capped": false,
+       "numGive": 0.006187,
+       "numTake": 1,
+       "capU": 211,
+       "giveUnitsPicked": 7.235,
+       "why": "그 양으로는 한 개도 바꿀 수 없습니다.",
+       "feeRate": 0.05,
+       "fee": 3,
+       "giveTotal": 75,
+       "feeOweBefore": 0,
+       "feeOwe": 0.6,
+       "giveItems": 72,
+       "giveUnits": 7.235,
+       "need1": 1968
+      },
+      "vid": 10
+     },
+     "round": 3
+    },
+    {
+     "item": "herb",
+     "qty": 12,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "그 양으로는 한 개도 바꿀 수 없습니다. 더 내야 합니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "invKey": "herb",
+     "st0": {
+      "stock": 3.54,
+      "num": 3.965
+     },
+     "st1": {
+      "stock": 3.54,
+      "num": 3.965
+     },
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "herb",
+       "takeRes": "food",
+       "ratio": 3.243961,
+       "spread": 0.1,
+       "avgRatio": 3.199631,
+       "priceGive": 9.61234,
+       "priceTake": 2.424395,
+       "stock": 846.2,
+       "cap": 211,
+       "maxGive": 647,
+       "give": 0.117551,
+       "take": 0,
+       "capped": false,
+       "numGive": 3.965,
+       "numTake": 1,
+       "capU": 211,
+       "giveUnitsPicked": 0.118,
+       "why": "그 양으로는 한 개도 바꿀 수 없습니다. 더 내야 합니다.",
+       "feeRate": 0.05,
+       "fee": 0,
+       "giveTotal": 12,
+       "feeOweBefore": 0,
+       "feeOwe": 0.6,
+       "giveItems": 12,
+       "giveUnits": 0.118,
+       "need1": 33
+      },
+      "vid": 10
+     },
+     "round": 1
+    },
+    {
+     "item": "herb",
+     "qty": 12,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "그 양으로는 한 개도 바꿀 수 없습니다. 더 내야 합니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "invKey": "herb",
+     "st0": {
+      "stock": 3.54,
+      "num": 3.965
+     },
+     "st1": {
+      "stock": 3.54,
+      "num": 3.965
+     },
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "herb",
+       "takeRes": "food",
+       "ratio": 3.243961,
+       "spread": 0.1,
+       "avgRatio": 3.199631,
+       "priceGive": 9.61234,
+       "priceTake": 2.424395,
+       "stock": 846.2,
+       "cap": 211,
+       "maxGive": 647,
+       "give": 0.117551,
+       "take": 0,
+       "capped": false,
+       "numGive": 3.965,
+       "numTake": 1,
+       "capU": 211,
+       "giveUnitsPicked": 0.118,
+       "why": "그 양으로는 한 개도 바꿀 수 없습니다. 더 내야 합니다.",
+       "feeRate": 0.05,
+       "fee": 0,
+       "giveTotal": 12,
+       "feeOweBefore": 0,
+       "feeOwe": 0.6,
+       "giveItems": 12,
+       "giveUnits": 0.118,
+       "need1": 33
+      },
+      "vid": 10
+     },
+     "round": 2
+    },
+    {
+     "item": "herb",
+     "qty": 12,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "그 양으로는 한 개도 바꿀 수 없습니다. 더 내야 합니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "invKey": "herb",
+     "st0": {
+      "stock": 3.54,
+      "num": 3.965
+     },
+     "st1": {
+      "stock": 3.54,
+      "num": 3.965
+     },
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "herb",
+       "takeRes": "food",
+       "ratio": 3.243961,
+       "spread": 0.1,
+       "avgRatio": 3.199631,
+       "priceGive": 9.61234,
+       "priceTake": 2.424395,
+       "stock": 846.2,
+       "cap": 211,
+       "maxGive": 647,
+       "give": 0.117551,
+       "take": 0,
+       "capped": false,
+       "numGive": 3.965,
+       "numTake": 1,
+       "capU": 211,
+       "giveUnitsPicked": 0.118,
+       "why": "그 양으로는 한 개도 바꿀 수 없습니다. 더 내야 합니다.",
+       "feeRate": 0.05,
+       "fee": 0,
+       "giveTotal": 12,
+       "feeOweBefore": 0,
+       "feeOwe": 0.6,
+       "giveItems": 12,
+       "giveUnits": 0.118,
+       "need1": 33
+      },
+      "vid": 10
+     },
+     "round": 3
+    },
+    {
+     "item": "fish",
+     "qty": 199,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "그 양으로는 한 개도 바꿀 수 없습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "invKey": "crucian",
+     "st0": {
+      "stock": 0,
+      "num": 0.005156
+     },
+     "st1": {
+      "stock": 0,
+      "num": 0.005156
+     },
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "fish",
+       "takeRes": "food",
+       "ratio": 0.004218,
+       "spread": 0.1,
+       "avgRatio": 0.004218,
+       "priceGive": 0.0125,
+       "priceTake": 2.424395,
+       "stock": 846.2,
+       "cap": 211,
+       "maxGive": 58373,
+       "give": 12.061837,
+       "take": 0,
+       "capped": false,
+       "numGive": 0.005156,
+       "numTake": 1,
+       "capU": 211,
+       "giveUnitsPicked": 12.062,
+       "why": "그 양으로는 한 개도 바꿀 수 없습니다.",
+       "feeRate": 0.05,
+       "fee": 9,
+       "giveTotal": 208,
+       "feeOweBefore": 0,
+       "feeOwe": 0.95,
+       "giveItems": 199,
+       "giveUnits": 12.062,
+       "need1": 1305
+      },
+      "vid": 10
+     },
+     "round": 1
+    },
+    {
+     "item": "fish",
+     "qty": 199,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "그 양으로는 한 개도 바꿀 수 없습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "invKey": "crucian",
+     "st0": {
+      "stock": 0,
+      "num": 0.005156
+     },
+     "st1": {
+      "stock": 0,
+      "num": 0.005156
+     },
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "fish",
+       "takeRes": "food",
+       "ratio": 0.004218,
+       "spread": 0.1,
+       "avgRatio": 0.004218,
+       "priceGive": 0.0125,
+       "priceTake": 2.424395,
+       "stock": 846.2,
+       "cap": 211,
+       "maxGive": 58373,
+       "give": 12.061837,
+       "take": 0,
+       "capped": false,
+       "numGive": 0.005156,
+       "numTake": 1,
+       "capU": 211,
+       "giveUnitsPicked": 12.062,
+       "why": "그 양으로는 한 개도 바꿀 수 없습니다.",
+       "feeRate": 0.05,
+       "fee": 9,
+       "giveTotal": 208,
+       "feeOweBefore": 0,
+       "feeOwe": 0.95,
+       "giveItems": 199,
+       "giveUnits": 12.062,
+       "need1": 1305
+      },
+      "vid": 10
+     },
+     "round": 2
+    },
+    {
+     "item": "fish",
+     "qty": 199,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "그 양으로는 한 개도 바꿀 수 없습니다.",
+     "gotFood": 0,
+     "gave": 0,
+     "invKey": "crucian",
+     "st0": {
+      "stock": 0,
+      "num": 0.005156
+     },
+     "st1": {
+      "stock": 0,
+      "num": 0.005156
+     },
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "fish",
+       "takeRes": "food",
+       "ratio": 0.004218,
+       "spread": 0.1,
+       "avgRatio": 0.004218,
+       "priceGive": 0.0125,
+       "priceTake": 2.424395,
+       "stock": 846.2,
+       "cap": 211,
+       "maxGive": 58373,
+       "give": 12.061837,
+       "take": 0,
+       "capped": false,
+       "numGive": 0.005156,
+       "numTake": 1,
+       "capU": 211,
+       "giveUnitsPicked": 12.062,
+       "why": "그 양으로는 한 개도 바꿀 수 없습니다.",
+       "feeRate": 0.05,
+       "fee": 9,
+       "giveTotal": 208,
+       "feeOweBefore": 0,
+       "feeOwe": 0.95,
+       "giveItems": 199,
+       "giveUnits": 12.062,
+       "need1": 1305
+      },
+      "vid": 10
+     },
+     "round": 3
+    },
+    {
+     "item": "cooked_food",
+     "qty": 6,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "임업1 거래소에서 구운 사슴·들짐승고기 6을(를) 내고 곡식 3을(를) 받았습니다. 쌓인 수수료 0.3 — 1이 되면 받습니다. · 곡식 3 · 곳간 나이째(가장 늙은 몫 신선도 1.00)",
+     "gotFood": 3,
+     "gave": -20,
+     "invKey": "meat_game_cooked",
+     "st0": {
+      "stock": 0,
+      "num": 52.05
+     },
+     "st1": {
+      "stock": 3.15,
+      "num": 45
+     },
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "cooked_food",
+       "takeRes": "food",
+       "ratio": 1,
+       "spread": 0.1,
+       "avgRatio": 1,
+       "priceGive": 126.191469,
+       "priceTake": 2.424395,
+       "stock": 846.2,
+       "cap": 211,
+       "maxGive": 211,
+       "give": 3.151294,
+       "take": 3,
+       "capped": false,
+       "numGive": 52.05,
+       "numTake": 1,
+       "capU": 211,
+       "giveUnitsPicked": 3.151,
+       "feeRate": 0.05,
+       "fee": 0,
+       "giveTotal": 6,
+       "feeOweBefore": 0,
+       "feeOwe": 0.3,
+       "giveItems": 6,
+       "giveUnits": 3.151
+      },
+      "vid": 10
+     },
+     "round": 1
+    },
+    {
+     "item": "cooked_food",
+     "qty": 6,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "임업1 거래소에서 구운 사슴·들짐승고기 6을(를) 내고 곡식 3을(를) 받았습니다. 쌓인 수수료 0.6 — 1이 되면 받습니다. · 곡식 3 · 곳간 나이째(가장 늙은 몫 신선도 1.00)",
+     "gotFood": 3,
+     "gave": 6,
+     "invKey": "meat_game_cooked",
+     "st0": {
+      "stock": 3.15,
+      "num": 45
+     },
+     "st1": {
+      "stock": 6.29,
+      "num": 19.53
+     },
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "cooked_food",
+       "takeRes": "food",
+       "ratio": 1,
+       "spread": 0.1,
+       "avgRatio": 1,
+       "priceGive": 109.564433,
+       "priceTake": 2.43475,
+       "stock": 843.2,
+       "cap": 210,
+       "maxGive": 210,
+       "give": 3.14356,
+       "take": 3,
+       "capped": false,
+       "numGive": 45,
+       "numTake": 1,
+       "capU": 210,
+       "giveUnitsPicked": 3.144,
+       "feeRate": 0.05,
+       "fee": 0,
+       "giveTotal": 6,
+       "feeOweBefore": 0.3,
+       "feeOwe": 0.6,
+       "giveItems": 6,
+       "giveUnits": 3.144
+      },
+      "vid": 10
+     },
+     "round": 2
+    },
+    {
+     "item": "cooked_food",
+     "qty": 6,
+     "quote": {},
+     "quoteNotice": "",
+     "exec": "임업1 거래소에서 구운 사슴·들짐승고기 6을(를) 내고 곡식 3을(를) 받았습니다. 쌓인 수수료 0.9 — 1이 되면 받습니다. · 곡식 3 · 곳간 나이째(가장 늙은 몫 신선도 1.00)",
+     "gotFood": 3,
+     "gave": 6,
+     "invKey": "meat_game_cooked",
+     "st0": {
+      "stock": 6.29,
+      "num": 19.53
+     },
+     "st1": {
+      "stock": 9.42,
+      "num": 11.97
+     },
+     "quoteRaw": {
+      "type": "village_trade_quote",
+      "quote": {
+       "ok": true,
+       "giveRes": "cooked_food",
+       "takeRes": "food",
+       "ratio": 1,
+       "spread": 0.1,
+       "avgRatio": 1,
+       "priceGive": 47.76105,
+       "priceTake": 2.445185,
+       "stock": 840.2,
+       "cap": 210,
+       "maxGive": 210,
+       "give": 3.135826,
+       "take": 3,
+       "capped": false,
+       "numGive": 19.53,
+       "numTake": 1,
+       "capU": 210,
+       "giveUnitsPicked": 3.136,
+       "feeRate": 0.05,
+       "fee": 0,
+       "giveTotal": 6,
+       "feeOweBefore": 0.6,
+       "feeOwe": 0.9,
+       "giveItems": 6,
+       "giveUnits": 3.136
+      },
+      "vid": 10
+     },
+     "round": 3
+    }
+   ],
+   "inv0": {}
+  }
+ ],
+ "next": null,
+ "err": null
+}
