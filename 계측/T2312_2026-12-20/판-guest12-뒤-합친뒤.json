@@ -1,0 +1,50 @@
+[
+ {
+  "arm": "뒤",
+  "v": "임업1",
+  "err": null,
+  "kcal": 0,
+  "items": "",
+  "firstEat": 45.9,
+  "hp": 32,
+  "starveAt": null,
+  "beforeStarve": true,
+  "stuckMin": 34.9,
+  "stuckGuide": "목이 마릅니다. 걸어서 닿는 마실 물은 해 뜨는 쪽으로 135걸음입니다. 물 바로 옆에 서서 [E]를 누르면 마실 수 있습니다.",
+  "catches": 0,
+  "cooks": 0,
+  "kicked": false
+ },
+ {
+  "arm": "뒤",
+  "v": "어촌1",
+  "err": null,
+  "kcal": 1040,
+  "items": "crucian 7",
+  "firstEat": 38.0,
+  "hp": 39,
+  "starveAt": 32.2,
+  "beforeStarve": false,
+  "stuckMin": 13.5,
+  "stuckGuide": "배가 고픕니다. 둘레에 보이는 먹을 것이 없습니다. 조금 걸어 보십시오.",
+  "catches": 7,
+  "cooks": 0,
+  "kicked": false
+ },
+ {
+  "arm": "뒤",
+  "v": "광산4",
+  "err": null,
+  "kcal": 3861,
+  "items": "crucian 26",
+  "firstEat": 30.9,
+  "hp": 100,
+  "starveAt": 27.8,
+  "beforeStarve": false,
+  "stuckMin": 11.1,
+  "stuckGuide": "광산4 마을 부탁입니다. 구리 광석 1개를 구해 오면 됩니다. 구리 광석은 광맥에서 곡괭이로 캡니다 — 곡괭이는 나무 3 · 돌 5.",
+  "catches": 26,
+  "cooks": 0,
+  "kicked": false
+ }
+]
