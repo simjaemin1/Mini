@@ -46,7 +46,7 @@ if (process.env.T835_SUB === '1') {   // ── 아이 판: 세계 하나 · 판
   //   무게 다른 짐 — 아이템마다 기준 무게가 다르고(0.6 ~ 2.4 단위) · 같은 아이템도 낱개마다 다르다(앞 낱개가 무겁다 — 로트 꼴)
   const W0 = {}; let k = 0;
   const unitsOf = (it, n) => { if (W0[it] == null) W0[it] = 0.6 + ((k++ * 7) % 10) * 0.2; let u = 0; for (let i = 0; i < n; i++) u += W0[it] * (1 + 0.5 / (1 + i)); return +u.toFixed(4); };
-  const GIVES = [...D.items.entries()].filter(([, its]) => its.length > 1).map(([r]) => r).slice(0, 2);
+  const GIVES = [...D.items.entries()].filter(([, its]) => its.length > 1).filter(([r]) => !['wood', 'stone', 'food', 'salt', 'fish', 'hide'].includes(r)).map(([r]) => r).slice(0, 2);   // ★[T2311] 받을 것 여섯 칸은 낼 것에서 뺀다 — 낚은 종이 `fish` 칸에 들어(T2311 켬 기본) `fish` 가 낼 것 둘에 끼면 fish>fish 줄이 빠져 판 수(1,440 + 960)가 갈린다(끔 세계는 그대로)
   const TAKES = ['wood', 'stone', 'food', 'salt', 'fish', 'hide'];
   for (let vi = 0; vi < 5; vi++) for (const tk of [null, K]) for (const give of GIVES) for (const take of TAKES) {
     if (give === take || !D.toEcon.get(take)) continue;
@@ -78,7 +78,8 @@ if (process.env.T835_SUB === '1') {   // ── 아이 판: 세계 하나 · 판
         minOk = (q2 && !q2.err && q2.take >= want) ? 0 : 1;
       }
       const S = JSON.parse(snap); for (const kk of Object.keys(v.storage)) if (!(kk in S)) delete v.storage[kk]; Object.assign(v.storage, S);
-      wrows.push([vi, tk ? 1 : 0, give + '>' + take, want, q.err ? null : (q.giveNeeded == null ? null : q.giveNeeded), q.err ? null : (q.takeAtNeeded == null ? null : q.takeAtNeeded), x.ok ? 1 : 0, x.ok ? x.give : null, x.ok ? x.take : null, minOk]);
+      // ★[T2311] 견적이 "그만큼 없습니다"(`haveShort` · T2060)를 말하면 못 한다는 견적이다 — 낚은 종이 `fish` 칸에 들어 가진 것보다 많이 드는 판이 생겼다
+      wrows.push([vi, tk ? 1 : 0, give + '>' + take, want, (q.err || q.haveShort) ? null : (q.giveNeeded == null ? null : q.giveNeeded), q.err ? null : (q.takeAtNeeded == null ? null : q.takeAtNeeded), x.ok ? 1 : 0, x.ok ? x.give : null, x.ok ? x.take : null, minOk]);
     }
   }
   //   ★[T1162] 쓰기가 끝난 뒤에 나간다 — 맥 파이프는 비동기라 `console.log` 직후 `process.exit` 가 8,192 바이트에서 잘랐다(출력 글자는 그대로)

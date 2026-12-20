@@ -221,11 +221,39 @@ let _t76 = null;
 let _t76BoardH = null;   // 시세표 호스트(존이 한 번 건다 · 랩 · 픽스처는 안 건다)
 function t2276BoardHost(h) { _t76BoardH = h || null; }
 let _t76Set = null;
-function t2276GameItems() {   // 사냥 고기 품목(날것 · 익힌 것 · 훈제) — 표의 주인은 `game-meat.js`(사본 0)
+// ★★[T2311 2026-12-20 · 클라우드 S12-3 · 재민 판정 131 "먹을 것 전부 열량대로" · 손잡이 `T2311_FOOD_KCAL_PRICE` · 미설정 = 켬 · `=0` = 사냥 고기만(T2276 그대로 · 지금 main 글자)]
+//   판정 125 의 규칙 품목 표(사냥 고기)를 **플레이어가 곳간 · 거래소에 넘길 수 있는 열량 있는 먹을 것 전부**로 넓힌다 —
+//   넣기 표(`villages.playerVillageDepositMap` · 호스트가 `t2311FoodHost` 로 건다)에서 칸이 곡식(`food`)이 아니고 열량(`kcal.kcalOf`)이 0 보다 큰 품목.
+//   셈은 위 T2276 식 그대로(낼 것 = 그 열량만큼의 곡식 · 받을 것 = min(시장, 열량 짝) — 되팔기 고리를 닫는다). 새 수 0 · 마을 사람 값(econ) 무접촉.
+//   열량 0 인 품목(넣기 표에서 열량을 못 찾는 것 — 밤 · 포도 · 오디 · 도토리 등)은 표에 안 든다(시장 값 그대로 · 지어내지 않음 · 보고/T2311 표).
+//   ★T2276 이 꺼지면(`T2276_MEAT_KCAL_PRICE=0`) 이것도 무동작(규칙 틀이 T2276 의 것).
+const T2311_ON = T2276_ON && (typeof process !== 'undefined' && process.env && process.env.T2311_FOOD_KCAL_PRICE !== '0');
+let _t2311Map = null, _t2311Stamp = '';
+function t2311FoodHost(mapFn) { _t2311Map = (typeof mapFn === 'function') ? mapFn : null; _t76Set = null; _t2311Stamp = ''; }
+function _t2311Foods() {   // 넣기 표에서 열량 있는 먹을 것(곡식 칸 밖) — 열량은 늦게 붙는 표(조리식 · 갯벌)가 있어 부를 때 잰다
+  const out = [];
+  if (!T2311_ON || !_t2311Map) return out;
+  let M = null, K = null; try { M = _t2311Map(); K = require('./kcal'); } catch (e) { return out; }
+  if (!M || !K) return out;
+  for (const [it, c] of Object.entries(M)) if (c !== 'food' && it !== 'food' && (Number(K.kcalOf(it)) || 0) > 0) out.push(it);
+  return out;
+}
+function t2276GameItems() {   // 사냥 고기 품목(날것 · 익힌 것 · 훈제) — 표의 주인은 `game-meat.js`(사본 0) · ★[T2311] 켬 = + 열량 있는 먹을 것 전부
+  if (T2311_ON && _t2311Map) {   // 넣기 표 · 열량 표가 늦게 차므로 지문(품목 수 + 열량 붙은 수)이 바뀌면 다시 센다(같은 지문 = 같은 표 · 매 견적에 다시 안 셈)
+    let M = null; try { M = _t2311Map(); } catch (e) {}
+    const F = _t2311Foods();
+    const st = (M ? Object.keys(M).length : 0) + ':' + F.length;
+    if (_t76Set && st === _t2311Stamp) return _t76Set;
+    const s = _t2276Meat(); for (const k of F) s.add(k);
+    _t2311Stamp = st; return (_t76Set = s);
+  }
   if (_t76Set) return _t76Set;
+  return (_t76Set = _t2276Meat());
+}
+function _t2276Meat() {
   const s = new Set();
   try { const G = require('./game-meat'); if (G.on()) { for (const k of G.lotItems()) s.add(k); for (const k of Object.keys(G.smokeItems())) s.add(k); } } catch (e) {}
-  return (_t76Set = s);
+  return s;
 }
 //   이 호출의 규칙 몫 — picked = 낼 낱개 {품목: 수}(없으면 칸 전체 품목이 사냥 고기일 때만 frac 1) · h = 호스트 { per(item) → 곡식 단위/낼 단위 }
 function _t76Of(D, giveRes, takeRes, picked, unitsOf, h) {
@@ -257,7 +285,9 @@ function _t76Ratio(econV2, v, giveRes, takeRes, pA, pB, s) {   // 켬 · 이 호
     r = t.frac * rR + (1 - t.frac) * rM;
   }
   if (t.buy > 0) {
-    const rB = (giveRes === 'food' ? 1 : ((pF > 0 && pA > 0) ? pA * (1 - s) / (pF * (1 + s)) : 0)) / t.buy;
+    //   ★[T2311] 켬 = 낼 것도 규칙 품목이면 그 몫의 곡식 값은 열량(k)이다(시장 값이 아니다 — 물고기 → 고기가 시장 물고기 값으로 깎여 0 이 되던 자리 · e2e-trade) · 끔 = 종전 식
+    const gM = (pF > 0 && pA > 0) ? pA * (1 - s) / (pF * (1 + s)) : 0;
+    const rB = (giveRes === 'food' ? 1 : ((T2311_ON && t.frac > 0) ? t.frac * t.k + (1 - t.frac) * gM : gM)) / t.buy;
     if (rB > 0) r = Math.min(r > 0 ? r : rB, rB);
   }
   return r > 0 ? r : null;
@@ -755,5 +785,5 @@ function exchange(a) {
   try { return _exchange(a); } finally { _t76 = null; }
 }
 
-module.exports = { CFG, KO_NUM, sig, board, quote, exchange, planSliced, T2276_ON, t2276GameItems, t2276BoardHost,   // ★[T2000] planSliced = 하네스가 연장 받을 값 바닥을 읽는다(값 무변)
+module.exports = { CFG, KO_NUM, sig, board, quote, exchange, planSliced, T2276_ON, t2276GameItems, t2276BoardHost, T2311_ON, t2311FoodHost,   // ★[T2000] planSliced = 하네스가 연장 받을 값 바닥을 읽는다(값 무변)
   tradableIn, tradableOut, lockedRewards, reservedRewards, takeCap, T807_ON, T835_ON, T965_ON, T976_ON, T988_ON, T999_ON };

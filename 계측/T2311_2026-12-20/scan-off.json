@@ -1,0 +1,10239 @@
+{
+ "arm": "now",
+ "fishSell": false,
+ "vils": [
+  {
+   "vil": "광산1",
+   "vid": 1,
+   "haul": {
+    "fish66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.000408
+    },
+    "fish199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 12.061837
+    },
+    "fish360": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 21.820408
+    },
+    "berry72": {
+     "units": 7.346939,
+     "take": 46,
+     "cap": 395,
+     "capped": false,
+     "why": null
+    },
+    "herb12": {
+     "units": 0.117551,
+     "take": 0,
+     "cap": 395,
+     "capped": false,
+     "why": "그 양으로는 한 개도 바꿀 수 없습니다."
+    },
+    "jam24": {
+     "units": 8.228571,
+     "take": 21,
+     "cap": 395,
+     "capped": false,
+     "why": null
+    },
+    "grill66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.480457
+    },
+    "grill199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 13.509134
+    },
+    "meat6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 395,
+     "capped": false,
+     "why": null
+    },
+    "meatCooked6": {
+     "units": 3.291114,
+     "take": 3,
+     "cap": 395,
+     "capped": false,
+     "why": null
+    },
+    "meatSmoked6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 395,
+     "capped": false,
+     "why": null
+    }
+   },
+   "loop": {
+    "곡식→익힌 곡식": {
+     "made": 10,
+     "sell": {
+      "take": 28,
+      "cap": 395,
+      "capped": false,
+      "why": null
+     },
+     "back": 28
+    },
+    "물고기→구운 생선": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "물고기→건어물": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→구운 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_raw",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→훈제육": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_raw",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→구운 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→훈제 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→잼(셋→하나)": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→말린 열매": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    }
+   },
+   "food": 1583.9,
+   "stock": {
+    "fish": 0,
+    "fruit": 0,
+    "herb": 13.71,
+    "cooked_food": 26.3,
+    "meat": 0.69,
+    "meat_game": 0,
+    "dried_fish": 0,
+    "smoked_meat": 0,
+    "dried_fruit": 0
+   }
+  },
+  {
+   "vil": "광산2",
+   "vid": 2,
+   "haul": {
+    "fish66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.000408
+    },
+    "fish199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 12.061837
+    },
+    "fish360": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 21.820408
+    },
+    "berry72": {
+     "units": 7.346939,
+     "take": 0,
+     "cap": 441,
+     "capped": false,
+     "why": "그 양으로는 한 개도 바꿀 수 없습니다."
+    },
+    "herb12": {
+     "units": 0.117551,
+     "take": 0,
+     "cap": 441,
+     "capped": false,
+     "why": "그 양으로는 한 개도 바꿀 수 없습니다."
+    },
+    "jam24": {
+     "units": 8.228571,
+     "take": 419,
+     "cap": 441,
+     "capped": false,
+     "why": null
+    },
+    "grill66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.480457
+    },
+    "grill199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 13.509134
+    },
+    "meat6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 441,
+     "capped": false,
+     "why": null
+    },
+    "meatCooked6": {
+     "units": 3.291114,
+     "take": 3,
+     "cap": 441,
+     "capped": false,
+     "why": null
+    },
+    "meatSmoked6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 441,
+     "capped": false,
+     "why": null
+    }
+   },
+   "loop": {
+    "곡식→익힌 곡식": {
+     "made": 10,
+     "sell": {
+      "take": 441,
+      "cap": 441,
+      "capped": true,
+      "why": null,
+      "giveUsed": 9
+     },
+     "back": 441
+    },
+    "물고기→구운 생선": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "물고기→건어물": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→구운 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_raw",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→훈제육": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_raw",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→구운 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→훈제 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→잼(셋→하나)": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→말린 열매": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    }
+   },
+   "food": 1767.6,
+   "stock": {
+    "fish": 0,
+    "fruit": 0,
+    "herb": 31.53,
+    "cooked_food": 0,
+    "meat": 0,
+    "meat_game": 0,
+    "dried_fish": 0,
+    "smoked_meat": 0,
+    "dried_fruit": 0
+   }
+  },
+  {
+   "vil": "광산3",
+   "vid": 3,
+   "haul": {
+    "fish66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.000408
+    },
+    "fish199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 12.061837
+    },
+    "fish360": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 21.820408
+    },
+    "berry72": {
+     "units": 7.346939,
+     "take": 47,
+     "cap": 634,
+     "capped": false,
+     "why": null
+    },
+    "herb12": {
+     "units": 0.117551,
+     "take": 0,
+     "cap": 634,
+     "capped": false,
+     "why": "그 양으로는 한 개도 바꿀 수 없습니다."
+    },
+    "jam24": {
+     "units": 8.228571,
+     "take": 391,
+     "cap": 634,
+     "capped": false,
+     "why": null
+    },
+    "grill66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.480457
+    },
+    "grill199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 13.509134
+    },
+    "meat6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 634,
+     "capped": false,
+     "why": null
+    },
+    "meatCooked6": {
+     "units": 3.291114,
+     "take": 3,
+     "cap": 634,
+     "capped": false,
+     "why": null
+    },
+    "meatSmoked6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 634,
+     "capped": false,
+     "why": null
+    }
+   },
+   "loop": {
+    "곡식→익힌 곡식": {
+     "made": 10,
+     "sell": {
+      "take": 441,
+      "cap": 634,
+      "capped": false,
+      "why": null
+     },
+     "back": 441
+    },
+    "물고기→구운 생선": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "물고기→건어물": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→구운 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_raw",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→훈제육": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_raw",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→구운 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→훈제 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→잼(셋→하나)": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→말린 열매": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    }
+   },
+   "food": 2538,
+   "stock": {
+    "fish": 0,
+    "fruit": 2.93,
+    "herb": 10.33,
+    "cooked_food": 0,
+    "meat": 0,
+    "meat_game": 0,
+    "dried_fish": 0,
+    "smoked_meat": 0,
+    "dried_fruit": 0
+   }
+  },
+  {
+   "vil": "광산4",
+   "vid": 4,
+   "haul": {
+    "fish66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.000408
+    },
+    "fish199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 12.061837
+    },
+    "fish360": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 21.820408
+    },
+    "berry72": {
+     "units": 7.346939,
+     "take": 0,
+     "cap": 582,
+     "capped": false,
+     "why": "그 양으로는 한 개도 바꿀 수 없습니다."
+    },
+    "herb12": {
+     "units": 0.117551,
+     "take": 0,
+     "cap": 582,
+     "capped": false,
+     "why": "그 양으로는 한 개도 바꿀 수 없습니다."
+    },
+    "jam24": {
+     "units": 8.228571,
+     "take": 502,
+     "cap": 582,
+     "capped": false,
+     "why": null
+    },
+    "grill66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.480457
+    },
+    "grill199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 13.509134
+    },
+    "meat6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 582,
+     "capped": false,
+     "why": null
+    },
+    "meatCooked6": {
+     "units": 3.291114,
+     "take": 3,
+     "cap": 582,
+     "capped": false,
+     "why": null
+    },
+    "meatSmoked6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 582,
+     "capped": false,
+     "why": null
+    }
+   },
+   "loop": {
+    "곡식→익힌 곡식": {
+     "made": 10,
+     "sell": {
+      "take": 582,
+      "cap": 582,
+      "capped": true,
+      "why": null,
+      "giveUsed": 10
+     },
+     "back": 582
+    },
+    "물고기→구운 생선": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "물고기→건어물": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→구운 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_raw",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→훈제육": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_raw",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→구운 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→훈제 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→잼(셋→하나)": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→말린 열매": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    }
+   },
+   "food": 2330.4,
+   "stock": {
+    "fish": 0,
+    "fruit": 0,
+    "herb": 8.18,
+    "cooked_food": 0,
+    "meat": 0,
+    "meat_game": 0,
+    "dried_fish": 0,
+    "smoked_meat": 0,
+    "dried_fruit": 0
+   }
+  },
+  {
+   "vil": "어촌1",
+   "vid": 5,
+   "haul": {
+    "fish66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.000408
+    },
+    "fish199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 12.061837
+    },
+    "fish360": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 21.820408
+    },
+    "berry72": {
+     "units": 7.346939,
+     "take": 0,
+     "cap": 891,
+     "capped": false,
+     "why": "그 양으로는 한 개도 바꿀 수 없습니다."
+    },
+    "herb12": {
+     "units": 0.117551,
+     "take": 0,
+     "cap": 891,
+     "capped": false,
+     "why": "그 양으로는 한 개도 바꿀 수 없습니다."
+    },
+    "jam24": {
+     "units": 8.228571,
+     "take": 584,
+     "cap": 891,
+     "capped": false,
+     "why": null
+    },
+    "grill66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.480457
+    },
+    "grill199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 13.509134
+    },
+    "meat6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 891,
+     "capped": false,
+     "why": null
+    },
+    "meatCooked6": {
+     "units": 3.291114,
+     "take": 3,
+     "cap": 891,
+     "capped": false,
+     "why": null
+    },
+    "meatSmoked6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 891,
+     "capped": false,
+     "why": null
+    }
+   },
+   "loop": {
+    "곡식→익힌 곡식": {
+     "made": 10,
+     "sell": {
+      "take": 722,
+      "cap": 891,
+      "capped": false,
+      "why": null
+     },
+     "back": 722
+    },
+    "물고기→구운 생선": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "물고기→건어물": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→구운 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_raw",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→훈제육": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_raw",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→구운 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→훈제 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→잼(셋→하나)": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→말린 열매": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    }
+   },
+   "food": 3567.4,
+   "stock": {
+    "fish": 0,
+    "fruit": 0,
+    "herb": 147.17,
+    "cooked_food": 0,
+    "meat": 0.57,
+    "meat_game": 0,
+    "dried_fish": 13.39,
+    "smoked_meat": 1.43,
+    "dried_fruit": 0
+   }
+  },
+  {
+   "vil": "광산5",
+   "vid": 6,
+   "haul": {
+    "fish66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.000408
+    },
+    "fish199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 12.061837
+    },
+    "fish360": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 21.820408
+    },
+    "berry72": {
+     "units": 7.346939,
+     "take": 0,
+     "cap": 549,
+     "capped": false,
+     "why": "그 양으로는 한 개도 바꿀 수 없습니다."
+    },
+    "herb12": {
+     "units": 0.117551,
+     "take": 0,
+     "cap": 549,
+     "capped": false,
+     "why": "그 양으로는 한 개도 바꿀 수 없습니다."
+    },
+    "jam24": {
+     "units": 8.228571,
+     "take": 194,
+     "cap": 549,
+     "capped": false,
+     "why": null
+    },
+    "grill66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.480457
+    },
+    "grill199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 13.509134
+    },
+    "meat6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 549,
+     "capped": false,
+     "why": null
+    },
+    "meatCooked6": {
+     "units": 3.291114,
+     "take": 3,
+     "cap": 549,
+     "capped": false,
+     "why": null
+    },
+    "meatSmoked6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 549,
+     "capped": false,
+     "why": null
+    }
+   },
+   "loop": {
+    "곡식→익힌 곡식": {
+     "made": 10,
+     "sell": {
+      "take": 228,
+      "cap": 549,
+      "capped": false,
+      "why": null
+     },
+     "back": 228
+    },
+    "물고기→구운 생선": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "물고기→건어물": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→구운 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 26,
+      "capped": true,
+      "why": "곡식 한 개 값이 마을이 내줄 수 있는 고기 전부(26)보다 비쌉니다. 이 마을은 지금 그 값을 치를 수 없습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_raw",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→훈제육": {
+     "buy": {
+      "take": 0,
+      "cap": 26,
+      "capped": true,
+      "why": "곡식 한 개 값이 마을이 내줄 수 있는 고기 전부(26)보다 비쌉니다. 이 마을은 지금 그 값을 치를 수 없습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_raw",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→구운 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→훈제 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→잼(셋→하나)": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→말린 열매": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    }
+   },
+   "food": 2199,
+   "stock": {
+    "fish": 0,
+    "fruit": 0,
+    "herb": 27.64,
+    "cooked_food": 0,
+    "meat": 66.86,
+    "meat_game": 0,
+    "dried_fish": 0,
+    "smoked_meat": 6.16,
+    "dried_fruit": 0
+   }
+  },
+  {
+   "vil": "광산6",
+   "vid": 7,
+   "haul": {
+    "fish66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.000408
+    },
+    "fish199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 12.061837
+    },
+    "fish360": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 21.820408
+    },
+    "berry72": {
+     "units": 7.346939,
+     "take": 0,
+     "cap": 435,
+     "capped": false,
+     "why": "그 양으로는 한 개도 바꿀 수 없습니다."
+    },
+    "herb12": {
+     "units": 0.117551,
+     "take": 0,
+     "cap": 435,
+     "capped": false,
+     "why": "그 양으로는 한 개도 바꿀 수 없습니다."
+    },
+    "jam24": {
+     "units": 8.228571,
+     "take": 384,
+     "cap": 435,
+     "capped": false,
+     "why": null
+    },
+    "grill66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.480457
+    },
+    "grill199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 13.509134
+    },
+    "meat6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 435,
+     "capped": false,
+     "why": null
+    },
+    "meatCooked6": {
+     "units": 3.291114,
+     "take": 3,
+     "cap": 435,
+     "capped": false,
+     "why": null
+    },
+    "meatSmoked6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 435,
+     "capped": false,
+     "why": null
+    }
+   },
+   "loop": {
+    "곡식→익힌 곡식": {
+     "made": 10,
+     "sell": {
+      "take": 435,
+      "cap": 435,
+      "capped": true,
+      "why": null,
+      "giveUsed": 10
+     },
+     "back": 435
+    },
+    "물고기→구운 생선": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "물고기→건어물": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→구운 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_raw",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→훈제육": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_raw",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→구운 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→훈제 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→잼(셋→하나)": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→말린 열매": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    }
+   },
+   "food": 1740.7,
+   "stock": {
+    "fish": 0,
+    "fruit": 0,
+    "herb": 8.62,
+    "cooked_food": 0,
+    "meat": 0,
+    "meat_game": 0,
+    "dried_fish": 0,
+    "smoked_meat": 0,
+    "dried_fruit": 0
+   }
+  },
+  {
+   "vil": "광산7",
+   "vid": 8,
+   "haul": {
+    "fish66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.000408
+    },
+    "fish199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 12.061837
+    },
+    "fish360": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 21.820408
+    },
+    "berry72": {
+     "units": 7.346939,
+     "take": 0,
+     "cap": 190,
+     "capped": false,
+     "why": "그 양으로는 한 개도 바꿀 수 없습니다."
+    },
+    "herb12": {
+     "units": 0.117551,
+     "take": 1,
+     "cap": 190,
+     "capped": false,
+     "why": null
+    },
+    "jam24": {
+     "units": 8.228571,
+     "take": 83,
+     "cap": 190,
+     "capped": false,
+     "why": null
+    },
+    "grill66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.480457
+    },
+    "grill199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 13.509134
+    },
+    "meat6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 190,
+     "capped": false,
+     "why": null
+    },
+    "meatCooked6": {
+     "units": 3.291114,
+     "take": 3,
+     "cap": 190,
+     "capped": false,
+     "why": null
+    },
+    "meatSmoked6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 190,
+     "capped": false,
+     "why": null
+    }
+   },
+   "loop": {
+    "곡식→익힌 곡식": {
+     "made": 10,
+     "sell": {
+      "take": 92,
+      "cap": 190,
+      "capped": false,
+      "why": null
+     },
+     "back": 92
+    },
+    "물고기→구운 생선": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "물고기→건어물": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→구운 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_raw",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→훈제육": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_raw",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→구운 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→훈제 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→잼(셋→하나)": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→말린 열매": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    }
+   },
+   "food": 763.8,
+   "stock": {
+    "fish": 0,
+    "fruit": 0,
+    "herb": 0.13,
+    "cooked_food": 0,
+    "meat": 0,
+    "meat_game": 0,
+    "dried_fish": 0,
+    "smoked_meat": 0,
+    "dried_fruit": 0
+   }
+  },
+  {
+   "vil": "어촌2",
+   "vid": 9,
+   "haul": {
+    "fish66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.000408
+    },
+    "fish199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 12.061837
+    },
+    "fish360": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 21.820408
+    },
+    "berry72": {
+     "units": 7.346939,
+     "take": 0,
+     "cap": 881,
+     "capped": false,
+     "why": "그 양으로는 한 개도 바꿀 수 없습니다."
+    },
+    "herb12": {
+     "units": 0.117551,
+     "take": 0,
+     "cap": 881,
+     "capped": false,
+     "why": "그 양으로는 한 개도 바꿀 수 없습니다."
+    },
+    "jam24": {
+     "units": 8.228571,
+     "take": 600,
+     "cap": 881,
+     "capped": false,
+     "why": null
+    },
+    "grill66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.480457
+    },
+    "grill199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 13.509134
+    },
+    "meat6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 881,
+     "capped": false,
+     "why": null
+    },
+    "meatCooked6": {
+     "units": 3.291114,
+     "take": 3,
+     "cap": 881,
+     "capped": false,
+     "why": null
+    },
+    "meatSmoked6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 881,
+     "capped": false,
+     "why": null
+    }
+   },
+   "loop": {
+    "곡식→익힌 곡식": {
+     "made": 10,
+     "sell": {
+      "take": 735,
+      "cap": 881,
+      "capped": false,
+      "why": null
+     },
+     "back": 735
+    },
+    "물고기→구운 생선": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "물고기→건어물": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→구운 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_raw",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→훈제육": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_raw",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→구운 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→훈제 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→잼(셋→하나)": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→말린 열매": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    }
+   },
+   "food": 3527.3,
+   "stock": {
+    "fish": 0,
+    "fruit": 0,
+    "herb": 15.54,
+    "cooked_food": 0,
+    "meat": 0,
+    "meat_game": 0,
+    "dried_fish": 0,
+    "smoked_meat": 0,
+    "dried_fruit": 0
+   }
+  },
+  {
+   "vil": "임업1",
+   "vid": 10,
+   "haul": {
+    "fish66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.000408
+    },
+    "fish199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 12.061837
+    },
+    "fish360": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 21.820408
+    },
+    "berry72": {
+     "units": 7.346939,
+     "take": 0,
+     "cap": 339,
+     "capped": false,
+     "why": "그 양으로는 한 개도 바꿀 수 없습니다."
+    },
+    "herb12": {
+     "units": 0.117551,
+     "take": 0,
+     "cap": 339,
+     "capped": false,
+     "why": "그 양으로는 한 개도 바꿀 수 없습니다."
+    },
+    "jam24": {
+     "units": 8.228571,
+     "take": 5,
+     "cap": 339,
+     "capped": false,
+     "why": null
+    },
+    "grill66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.480457
+    },
+    "grill199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 13.509134
+    },
+    "meat6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 339,
+     "capped": false,
+     "why": null
+    },
+    "meatCooked6": {
+     "units": 3.291114,
+     "take": 3,
+     "cap": 339,
+     "capped": false,
+     "why": null
+    },
+    "meatSmoked6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 339,
+     "capped": false,
+     "why": null
+    }
+   },
+   "loop": {
+    "곡식→익힌 곡식": {
+     "made": 10,
+     "sell": {
+      "take": 7,
+      "cap": 339,
+      "capped": false,
+      "why": null
+     },
+     "back": 7
+    },
+    "물고기→구운 생선": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "물고기→건어물": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→구운 고기": {
+     "buy": {
+      "take": 333,
+      "cap": 333,
+      "capped": true,
+      "why": null,
+      "giveUsed": 5
+     },
+     "rep": "meat_raw",
+     "made": 333,
+     "sell": {
+      "take": 88,
+      "cap": 339,
+      "capped": false,
+      "why": null
+     },
+     "back": 88
+    },
+    "가축 고기→훈제육": {
+     "buy": {
+      "take": 333,
+      "cap": 333,
+      "capped": true,
+      "why": null,
+      "giveUsed": 5
+     },
+     "rep": "meat_raw",
+     "made": 333,
+     "sell": {
+      "take": 339,
+      "cap": 339,
+      "capped": true,
+      "why": null,
+      "giveUsed": 278
+     },
+     "back": 339
+    },
+    "사냥 고기→구운 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→훈제 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→잼(셋→하나)": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→말린 열매": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    }
+   },
+   "food": 1356.1,
+   "stock": {
+    "fish": 0,
+    "fruit": 0,
+    "herb": 57.73,
+    "cooked_food": 135.25,
+    "meat": 819.2,
+    "meat_game": 0,
+    "dried_fish": 1.74,
+    "smoked_meat": 33.97,
+    "dried_fruit": 0
+   }
+  },
+  {
+   "vil": "임업2",
+   "vid": 11,
+   "haul": {
+    "fish66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.000408
+    },
+    "fish199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 12.061837
+    },
+    "fish360": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 21.820408
+    },
+    "berry72": {
+     "units": 7.346939,
+     "take": 0,
+     "cap": 931,
+     "capped": false,
+     "why": "그 양으로는 한 개도 바꿀 수 없습니다."
+    },
+    "herb12": {
+     "units": 0.117551,
+     "take": 0,
+     "cap": 931,
+     "capped": false,
+     "why": "그 양으로는 한 개도 바꿀 수 없습니다."
+    },
+    "jam24": {
+     "units": 8.228571,
+     "take": 584,
+     "cap": 931,
+     "capped": false,
+     "why": null
+    },
+    "grill66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.480457
+    },
+    "grill199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 13.509134
+    },
+    "meat6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 931,
+     "capped": false,
+     "why": null
+    },
+    "meatCooked6": {
+     "units": 3.291114,
+     "take": 3,
+     "cap": 931,
+     "capped": false,
+     "why": null
+    },
+    "meatSmoked6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 931,
+     "capped": false,
+     "why": null
+    }
+   },
+   "loop": {
+    "곡식→익힌 곡식": {
+     "made": 10,
+     "sell": {
+      "take": 731,
+      "cap": 931,
+      "capped": false,
+      "why": null
+     },
+     "back": 731
+    },
+    "물고기→구운 생선": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "물고기→건어물": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→구운 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_raw",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→훈제육": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_raw",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→구운 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→훈제 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→잼(셋→하나)": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→말린 열매": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    }
+   },
+   "food": 3727.5,
+   "stock": {
+    "fish": 0,
+    "fruit": 0,
+    "herb": 175.73,
+    "cooked_food": 0,
+    "meat": 0,
+    "meat_game": 0,
+    "dried_fish": 0,
+    "smoked_meat": 0,
+    "dried_fruit": 0
+   }
+  },
+  {
+   "vil": "임업3",
+   "vid": 12,
+   "haul": {
+    "fish66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.000408
+    },
+    "fish199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 12.061837
+    },
+    "fish360": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 21.820408
+    },
+    "berry72": {
+     "units": 7.346939,
+     "take": 107,
+     "cap": 595,
+     "capped": false,
+     "why": null
+    },
+    "herb12": {
+     "units": 0.117551,
+     "take": 3,
+     "cap": 595,
+     "capped": false,
+     "why": null
+    },
+    "jam24": {
+     "units": 8.228571,
+     "take": 154,
+     "cap": 595,
+     "capped": false,
+     "why": null
+    },
+    "grill66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.480457
+    },
+    "grill199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 13.509134
+    },
+    "meat6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 595,
+     "capped": false,
+     "why": null
+    },
+    "meatCooked6": {
+     "units": 3.291114,
+     "take": 3,
+     "cap": 595,
+     "capped": false,
+     "why": null
+    },
+    "meatSmoked6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 595,
+     "capped": false,
+     "why": null
+    }
+   },
+   "loop": {
+    "곡식→익힌 곡식": {
+     "made": 10,
+     "sell": {
+      "take": 191,
+      "cap": 595,
+      "capped": false,
+      "why": null
+     },
+     "back": 191
+    },
+    "물고기→구운 생선": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "물고기→건어물": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→구운 고기": {
+     "buy": {
+      "take": 47,
+      "cap": 47,
+      "capped": true,
+      "why": null,
+      "giveUsed": 2
+     },
+     "rep": "meat_raw",
+     "made": 47,
+     "sell": {
+      "take": 356,
+      "cap": 595,
+      "capped": false,
+      "why": null
+     },
+     "back": 356
+    },
+    "가축 고기→훈제육": {
+     "buy": {
+      "take": 47,
+      "cap": 47,
+      "capped": true,
+      "why": null,
+      "giveUsed": 2
+     },
+     "rep": "meat_raw",
+     "made": 47,
+     "sell": {
+      "take": 595,
+      "cap": 595,
+      "capped": true,
+      "why": null,
+      "giveUsed": 20
+     },
+     "back": 595
+    },
+    "사냥 고기→구운 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→훈제 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→잼(셋→하나)": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→말린 열매": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    }
+   },
+   "food": 2381.2,
+   "stock": {
+    "fish": 0,
+    "fruit": 1.96,
+    "herb": 0.62,
+    "cooked_food": 11.77,
+    "meat": 119.82,
+    "meat_game": 0,
+    "dried_fish": 0,
+    "smoked_meat": 4.05,
+    "dried_fruit": 0
+   }
+  },
+  {
+   "vil": "농촌1",
+   "vid": 13,
+   "haul": {
+    "fish66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.000408
+    },
+    "fish199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 12.061837
+    },
+    "fish360": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 21.820408
+    },
+    "berry72": {
+     "units": 7.346939,
+     "take": 0,
+     "cap": 297,
+     "capped": false,
+     "why": "그 양으로는 한 개도 바꿀 수 없습니다."
+    },
+    "herb12": {
+     "units": 0.117551,
+     "take": 0,
+     "cap": 297,
+     "capped": false,
+     "why": "그 양으로는 한 개도 바꿀 수 없습니다."
+    },
+    "jam24": {
+     "units": 8.228571,
+     "take": 8,
+     "cap": 297,
+     "capped": false,
+     "why": null
+    },
+    "grill66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.480457
+    },
+    "grill199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 13.509134
+    },
+    "meat6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 297,
+     "capped": false,
+     "why": null
+    },
+    "meatCooked6": {
+     "units": 3.291114,
+     "take": 3,
+     "cap": 297,
+     "capped": false,
+     "why": null
+    },
+    "meatSmoked6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 297,
+     "capped": false,
+     "why": null
+    }
+   },
+   "loop": {
+    "곡식→익힌 곡식": {
+     "made": 10,
+     "sell": {
+      "take": 11,
+      "cap": 297,
+      "capped": false,
+      "why": null
+     },
+     "back": 11
+    },
+    "물고기→구운 생선": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "물고기→건어물": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→구운 고기": {
+     "buy": {
+      "take": 256,
+      "cap": 256,
+      "capped": true,
+      "why": null,
+      "giveUsed": 7
+     },
+     "rep": "meat_raw",
+     "made": 256,
+     "sell": {
+      "take": 94,
+      "cap": 297,
+      "capped": false,
+      "why": null
+     },
+     "back": 94
+    },
+    "가축 고기→훈제육": {
+     "buy": {
+      "take": 256,
+      "cap": 256,
+      "capped": true,
+      "why": null,
+      "giveUsed": 7
+     },
+     "rep": "meat_raw",
+     "made": 256,
+     "sell": {
+      "take": 297,
+      "cap": 297,
+      "capped": true,
+      "why": null,
+      "giveUsed": 170
+     },
+     "back": 297
+    },
+    "사냥 고기→구운 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→훈제 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→잼(셋→하나)": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→말린 열매": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    }
+   },
+   "food": 1188.9,
+   "stock": {
+    "fish": 0,
+    "fruit": 0,
+    "herb": 8.61,
+    "cooked_food": 82.93,
+    "meat": 630.95,
+    "meat_game": 0,
+    "dried_fish": 0,
+    "smoked_meat": 23.66,
+    "dried_fruit": 0
+   }
+  },
+  {
+   "vil": "임업4",
+   "vid": 14,
+   "haul": {
+    "fish66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.000408
+    },
+    "fish199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 12.061837
+    },
+    "fish360": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 21.820408
+    },
+    "berry72": {
+     "units": 7.346939,
+     "take": 0,
+     "cap": 137,
+     "capped": false,
+     "why": "그 양으로는 한 개도 바꿀 수 없습니다."
+    },
+    "herb12": {
+     "units": 0.117551,
+     "take": 3,
+     "cap": 137,
+     "capped": false,
+     "why": null
+    },
+    "jam24": {
+     "units": 8.228571,
+     "take": 137,
+     "cap": 137,
+     "capped": true,
+     "why": null,
+     "giveUsed": 12
+    },
+    "grill66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.480457
+    },
+    "grill199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 13.509134
+    },
+    "meat6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 137,
+     "capped": false,
+     "why": null
+    },
+    "meatCooked6": {
+     "units": 3.291114,
+     "take": 3,
+     "cap": 137,
+     "capped": false,
+     "why": null
+    },
+    "meatSmoked6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 137,
+     "capped": false,
+     "why": null
+    }
+   },
+   "loop": {
+    "곡식→익힌 곡식": {
+     "made": 10,
+     "sell": {
+      "take": 137,
+      "cap": 137,
+      "capped": true,
+      "why": null,
+      "giveUsed": 4
+     },
+     "back": 137
+    },
+    "물고기→구운 생선": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "물고기→건어물": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→구운 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 16,
+      "capped": true,
+      "why": "곡식 한 개 값이 마을이 내줄 수 있는 고기 전부(16)보다 비쌉니다. 이 마을은 지금 그 값을 치를 수 없습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_raw",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→훈제육": {
+     "buy": {
+      "take": 0,
+      "cap": 16,
+      "capped": true,
+      "why": "곡식 한 개 값이 마을이 내줄 수 있는 고기 전부(16)보다 비쌉니다. 이 마을은 지금 그 값을 치를 수 없습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_raw",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→구운 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→훈제 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→잼(셋→하나)": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→말린 열매": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    }
+   },
+   "food": 550.1,
+   "stock": {
+    "fish": 0,
+    "fruit": 0,
+    "herb": 0,
+    "cooked_food": 0,
+    "meat": 40.94,
+    "meat_game": 0,
+    "dried_fish": 0,
+    "smoked_meat": 0,
+    "dried_fruit": 0
+   }
+  },
+  {
+   "vil": "임업5",
+   "vid": 15,
+   "haul": {
+    "fish66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.000408
+    },
+    "fish199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 12.061837
+    },
+    "fish360": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 21.820408
+    },
+    "berry72": {
+     "units": 7.346939,
+     "take": 36,
+     "cap": 299,
+     "capped": false,
+     "why": null
+    },
+    "herb12": {
+     "units": 0.117551,
+     "take": 0,
+     "cap": 299,
+     "capped": false,
+     "why": "그 양으로는 한 개도 바꿀 수 없습니다."
+    },
+    "jam24": {
+     "units": 8.228571,
+     "take": 42,
+     "cap": 299,
+     "capped": false,
+     "why": null
+    },
+    "grill66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.480457
+    },
+    "grill199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 13.509134
+    },
+    "meat6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 299,
+     "capped": false,
+     "why": null
+    },
+    "meatCooked6": {
+     "units": 3.291114,
+     "take": 3,
+     "cap": 299,
+     "capped": false,
+     "why": null
+    },
+    "meatSmoked6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 299,
+     "capped": false,
+     "why": null
+    }
+   },
+   "loop": {
+    "곡식→익힌 곡식": {
+     "made": 10,
+     "sell": {
+      "take": 54,
+      "cap": 299,
+      "capped": false,
+      "why": null
+     },
+     "back": 54
+    },
+    "물고기→구운 생선": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "물고기→건어물": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→구운 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 6,
+      "capped": true,
+      "why": "곡식 한 개 값이 마을이 내줄 수 있는 고기 전부(6)보다 비쌉니다. 이 마을은 지금 그 값을 치를 수 없습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_raw",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→훈제육": {
+     "buy": {
+      "take": 0,
+      "cap": 6,
+      "capped": true,
+      "why": "곡식 한 개 값이 마을이 내줄 수 있는 고기 전부(6)보다 비쌉니다. 이 마을은 지금 그 값을 치를 수 없습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_raw",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→구운 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→훈제 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→잼(셋→하나)": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→말린 열매": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    }
+   },
+   "food": 1196.9,
+   "stock": {
+    "fish": 0,
+    "fruit": 3.31,
+    "herb": 25.87,
+    "cooked_food": 18.93,
+    "meat": 17.61,
+    "meat_game": 0,
+    "dried_fish": 0,
+    "smoked_meat": 0,
+    "dried_fruit": 0
+   }
+  },
+  {
+   "vil": "어촌3",
+   "vid": 16,
+   "haul": {
+    "fish66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.000408
+    },
+    "fish199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 12.061837
+    },
+    "fish360": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 21.820408
+    },
+    "berry72": {
+     "units": 7.346939,
+     "take": 0,
+     "cap": 662,
+     "capped": false,
+     "why": "그 양으로는 한 개도 바꿀 수 없습니다."
+    },
+    "herb12": {
+     "units": 0.117551,
+     "take": 0,
+     "cap": 662,
+     "capped": false,
+     "why": "그 양으로는 한 개도 바꿀 수 없습니다."
+    },
+    "jam24": {
+     "units": 8.228571,
+     "take": 536,
+     "cap": 662,
+     "capped": false,
+     "why": null
+    },
+    "grill66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.480457
+    },
+    "grill199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 13.509134
+    },
+    "meat6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 662,
+     "capped": false,
+     "why": null
+    },
+    "meatCooked6": {
+     "units": 3.291114,
+     "take": 3,
+     "cap": 662,
+     "capped": false,
+     "why": null
+    },
+    "meatSmoked6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 662,
+     "capped": false,
+     "why": null
+    }
+   },
+   "loop": {
+    "곡식→익힌 곡식": {
+     "made": 10,
+     "sell": {
+      "take": 630,
+      "cap": 662,
+      "capped": false,
+      "why": null
+     },
+     "back": 630
+    },
+    "물고기→구운 생선": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "물고기→건어물": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→구운 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_raw",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→훈제육": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_raw",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→구운 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→훈제 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→잼(셋→하나)": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→말린 열매": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    }
+   },
+   "food": 2651.4,
+   "stock": {
+    "fish": 0,
+    "fruit": 0,
+    "herb": 13.43,
+    "cooked_food": 0,
+    "meat": 0,
+    "meat_game": 0,
+    "dried_fish": 0,
+    "smoked_meat": 0,
+    "dried_fruit": 0
+   }
+  },
+  {
+   "vil": "임업6",
+   "vid": 17,
+   "haul": {
+    "fish66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.000408
+    },
+    "fish199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 12.061837
+    },
+    "fish360": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 21.820408
+    },
+    "berry72": {
+     "units": 7.346939,
+     "take": 0,
+     "cap": 582,
+     "capped": false,
+     "why": "그 양으로는 한 개도 바꿀 수 없습니다."
+    },
+    "herb12": {
+     "units": 0.117551,
+     "take": 0,
+     "cap": 582,
+     "capped": false,
+     "why": "그 양으로는 한 개도 바꿀 수 없습니다."
+    },
+    "jam24": {
+     "units": 8.228571,
+     "take": 484,
+     "cap": 582,
+     "capped": false,
+     "why": null
+    },
+    "grill66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.480457
+    },
+    "grill199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 13.509134
+    },
+    "meat6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 582,
+     "capped": false,
+     "why": null
+    },
+    "meatCooked6": {
+     "units": 3.291114,
+     "take": 3,
+     "cap": 582,
+     "capped": false,
+     "why": null
+    },
+    "meatSmoked6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 582,
+     "capped": false,
+     "why": null
+    }
+   },
+   "loop": {
+    "곡식→익힌 곡식": {
+     "made": 10,
+     "sell": {
+      "take": 565,
+      "cap": 582,
+      "capped": false,
+      "why": null
+     },
+     "back": 565
+    },
+    "물고기→구운 생선": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "물고기→건어물": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→구운 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_raw",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→훈제육": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_raw",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→구운 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→훈제 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→잼(셋→하나)": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→말린 열매": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    }
+   },
+   "food": 2331,
+   "stock": {
+    "fish": 0,
+    "fruit": 0,
+    "herb": 54.39,
+    "cooked_food": 0,
+    "meat": 0,
+    "meat_game": 0,
+    "dried_fish": 1.67,
+    "smoked_meat": 0,
+    "dried_fruit": 0
+   }
+  },
+  {
+   "vil": "농촌2",
+   "vid": 18,
+   "haul": {
+    "fish66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.000408
+    },
+    "fish199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 12.061837
+    },
+    "fish360": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 21.820408
+    },
+    "berry72": {
+     "units": 7.346939,
+     "take": 117,
+     "cap": 930,
+     "capped": false,
+     "why": null
+    },
+    "herb12": {
+     "units": 0.117551,
+     "take": 1,
+     "cap": 930,
+     "capped": false,
+     "why": null
+    },
+    "jam24": {
+     "units": 8.228571,
+     "take": 652,
+     "cap": 930,
+     "capped": false,
+     "why": null
+    },
+    "grill66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.480457
+    },
+    "grill199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 13.509134
+    },
+    "meat6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 930,
+     "capped": false,
+     "why": null
+    },
+    "meatCooked6": {
+     "units": 3.291114,
+     "take": 3,
+     "cap": 930,
+     "capped": false,
+     "why": null
+    },
+    "meatSmoked6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 930,
+     "capped": false,
+     "why": null
+    }
+   },
+   "loop": {
+    "곡식→익힌 곡식": {
+     "made": 10,
+     "sell": {
+      "take": 797,
+      "cap": 930,
+      "capped": false,
+      "why": null
+     },
+     "back": 797
+    },
+    "물고기→구운 생선": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "물고기→건어물": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→구운 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_raw",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→훈제육": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_raw",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→구운 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→훈제 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→잼(셋→하나)": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→말린 열매": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    }
+   },
+   "food": 3723.9,
+   "stock": {
+    "fish": 0,
+    "fruit": 0,
+    "herb": 6.71,
+    "cooked_food": 0,
+    "meat": 0,
+    "meat_game": 0,
+    "dried_fish": 0,
+    "smoked_meat": 0,
+    "dried_fruit": 0
+   }
+  },
+  {
+   "vil": "농촌3",
+   "vid": 19,
+   "haul": {
+    "fish66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.000408
+    },
+    "fish199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 12.061837
+    },
+    "fish360": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 21.820408
+    },
+    "berry72": {
+     "units": 7.346939,
+     "take": 103,
+     "cap": 554,
+     "capped": false,
+     "why": null
+    },
+    "herb12": {
+     "units": 0.117551,
+     "take": 2,
+     "cap": 554,
+     "capped": false,
+     "why": null
+    },
+    "jam24": {
+     "units": 8.228571,
+     "take": 551,
+     "cap": 554,
+     "capped": false,
+     "why": null
+    },
+    "grill66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.480457
+    },
+    "grill199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 13.509134
+    },
+    "meat6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 554,
+     "capped": false,
+     "why": null
+    },
+    "meatCooked6": {
+     "units": 3.291114,
+     "take": 3,
+     "cap": 554,
+     "capped": false,
+     "why": null
+    },
+    "meatSmoked6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 554,
+     "capped": false,
+     "why": null
+    }
+   },
+   "loop": {
+    "곡식→익힌 곡식": {
+     "made": 10,
+     "sell": {
+      "take": 554,
+      "cap": 554,
+      "capped": true,
+      "why": null,
+      "giveUsed": 8
+     },
+     "back": 554
+    },
+    "물고기→구운 생선": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "물고기→건어물": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→구운 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_raw",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→훈제육": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_raw",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→구운 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→훈제 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→잼(셋→하나)": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→말린 열매": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    }
+   },
+   "food": 2216.7,
+   "stock": {
+    "fish": 0,
+    "fruit": 0,
+    "herb": 1.27,
+    "cooked_food": 0,
+    "meat": 1,
+    "meat_game": 0,
+    "dried_fish": 0,
+    "smoked_meat": 0,
+    "dried_fruit": 0
+   }
+  },
+  {
+   "vil": "어촌4",
+   "vid": 20,
+   "haul": {
+    "fish66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.000408
+    },
+    "fish199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 12.061837
+    },
+    "fish360": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 21.820408
+    },
+    "berry72": {
+     "units": 7.346939,
+     "take": 0,
+     "cap": 682,
+     "capped": false,
+     "why": "그 양으로는 한 개도 바꿀 수 없습니다."
+    },
+    "herb12": {
+     "units": 0.117551,
+     "take": 0,
+     "cap": 682,
+     "capped": false,
+     "why": "그 양으로는 한 개도 바꿀 수 없습니다."
+    },
+    "jam24": {
+     "units": 8.228571,
+     "take": 554,
+     "cap": 682,
+     "capped": false,
+     "why": null
+    },
+    "grill66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.480457
+    },
+    "grill199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 13.509134
+    },
+    "meat6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 682,
+     "capped": false,
+     "why": null
+    },
+    "meatCooked6": {
+     "units": 3.291114,
+     "take": 3,
+     "cap": 682,
+     "capped": false,
+     "why": null
+    },
+    "meatSmoked6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 682,
+     "capped": false,
+     "why": null
+    }
+   },
+   "loop": {
+    "곡식→익힌 곡식": {
+     "made": 10,
+     "sell": {
+      "take": 652,
+      "cap": 682,
+      "capped": false,
+      "why": null
+     },
+     "back": 652
+    },
+    "물고기→구운 생선": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "물고기→건어물": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→구운 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 16,
+      "capped": true,
+      "why": "곡식 한 개 값이 마을이 내줄 수 있는 고기 전부(16)보다 비쌉니다. 이 마을은 지금 그 값을 치를 수 없습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_raw",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→훈제육": {
+     "buy": {
+      "take": 0,
+      "cap": 16,
+      "capped": true,
+      "why": "곡식 한 개 값이 마을이 내줄 수 있는 고기 전부(16)보다 비쌉니다. 이 마을은 지금 그 값을 치를 수 없습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_raw",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→구운 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→훈제 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→잼(셋→하나)": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→말린 열매": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    }
+   },
+   "food": 2730.6,
+   "stock": {
+    "fish": 0,
+    "fruit": 0,
+    "herb": 55.56,
+    "cooked_food": 0,
+    "meat": 40.98,
+    "meat_game": 0,
+    "dried_fish": 0,
+    "smoked_meat": 0,
+    "dried_fruit": 0
+   }
+  },
+  {
+   "vil": "농촌4",
+   "vid": 21,
+   "haul": {
+    "fish66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.000408
+    },
+    "fish199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 12.061837
+    },
+    "fish360": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 21.820408
+    },
+    "berry72": {
+     "units": 7.346939,
+     "take": 92,
+     "cap": 735,
+     "capped": false,
+     "why": null
+    },
+    "herb12": {
+     "units": 0.117551,
+     "take": 0,
+     "cap": 735,
+     "capped": false,
+     "why": "그 양으로는 한 개도 바꿀 수 없습니다."
+    },
+    "jam24": {
+     "units": 8.228571,
+     "take": 601,
+     "cap": 735,
+     "capped": false,
+     "why": null
+    },
+    "grill66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.480457
+    },
+    "grill199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 13.509134
+    },
+    "meat6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 735,
+     "capped": false,
+     "why": null
+    },
+    "meatCooked6": {
+     "units": 3.291114,
+     "take": 3,
+     "cap": 735,
+     "capped": false,
+     "why": null
+    },
+    "meatSmoked6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 735,
+     "capped": false,
+     "why": null
+    }
+   },
+   "loop": {
+    "곡식→익힌 곡식": {
+     "made": 10,
+     "sell": {
+      "take": 708,
+      "cap": 735,
+      "capped": false,
+      "why": null
+     },
+     "back": 708
+    },
+    "물고기→구운 생선": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "물고기→건어물": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→구운 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_raw",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→훈제육": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_raw",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→구운 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→훈제 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→잼(셋→하나)": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→말린 열매": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    }
+   },
+   "food": 2943.2,
+   "stock": {
+    "fish": 3.59,
+    "fruit": 2.25,
+    "herb": 32.66,
+    "cooked_food": 0,
+    "meat": 3.46,
+    "meat_game": 0,
+    "dried_fish": 1.81,
+    "smoked_meat": 0,
+    "dried_fruit": 0
+   }
+  },
+  {
+   "vil": "농촌5",
+   "vid": 22,
+   "haul": {
+    "fish66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.000408
+    },
+    "fish199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 12.061837
+    },
+    "fish360": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 21.820408
+    },
+    "berry72": {
+     "units": 7.346939,
+     "take": 0,
+     "cap": 347,
+     "capped": false,
+     "why": "그 양으로는 한 개도 바꿀 수 없습니다."
+    },
+    "herb12": {
+     "units": 0.117551,
+     "take": 0,
+     "cap": 347,
+     "capped": false,
+     "why": "그 양으로는 한 개도 바꿀 수 없습니다."
+    },
+    "jam24": {
+     "units": 8.228571,
+     "take": 271,
+     "cap": 347,
+     "capped": false,
+     "why": null
+    },
+    "grill66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.480457
+    },
+    "grill199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 13.509134
+    },
+    "meat6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 347,
+     "capped": false,
+     "why": null
+    },
+    "meatCooked6": {
+     "units": 3.291114,
+     "take": 3,
+     "cap": 347,
+     "capped": false,
+     "why": null
+    },
+    "meatSmoked6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 347,
+     "capped": false,
+     "why": null
+    }
+   },
+   "loop": {
+    "곡식→익힌 곡식": {
+     "made": 10,
+     "sell": {
+      "take": 316,
+      "cap": 347,
+      "capped": false,
+      "why": null
+     },
+     "back": 316
+    },
+    "물고기→구운 생선": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "물고기→건어물": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→구운 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_raw",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→훈제육": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_raw",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→구운 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→훈제 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→잼(셋→하나)": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→말린 열매": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    }
+   },
+   "food": 1389.3,
+   "stock": {
+    "fish": 0,
+    "fruit": 0,
+    "herb": 25.4,
+    "cooked_food": 0,
+    "meat": 0.42,
+    "meat_game": 0,
+    "dried_fish": 0,
+    "smoked_meat": 4.77,
+    "dried_fruit": 0
+   }
+  },
+  {
+   "vil": "어촌5",
+   "vid": 23,
+   "haul": {
+    "fish66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.000408
+    },
+    "fish199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 12.061837
+    },
+    "fish360": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 21.820408
+    },
+    "berry72": {
+     "units": 7.346939,
+     "take": 0,
+     "cap": 507,
+     "capped": false,
+     "why": "그 양으로는 한 개도 바꿀 수 없습니다."
+    },
+    "herb12": {
+     "units": 0.117551,
+     "take": 0,
+     "cap": 507,
+     "capped": false,
+     "why": "그 양으로는 한 개도 바꿀 수 없습니다."
+    },
+    "jam24": {
+     "units": 8.228571,
+     "take": 443,
+     "cap": 507,
+     "capped": false,
+     "why": null
+    },
+    "grill66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.480457
+    },
+    "grill199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 13.509134
+    },
+    "meat6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 507,
+     "capped": false,
+     "why": null
+    },
+    "meatCooked6": {
+     "units": 3.291114,
+     "take": 3,
+     "cap": 507,
+     "capped": false,
+     "why": null
+    },
+    "meatSmoked6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 507,
+     "capped": false,
+     "why": null
+    }
+   },
+   "loop": {
+    "곡식→익힌 곡식": {
+     "made": 10,
+     "sell": {
+      "take": 507,
+      "cap": 507,
+      "capped": true,
+      "why": null,
+      "giveUsed": 10
+     },
+     "back": 507
+    },
+    "물고기→구운 생선": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "물고기→건어물": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→구운 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_raw",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→훈제육": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_raw",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→구운 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→훈제 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→잼(셋→하나)": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→말린 열매": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    }
+   },
+   "food": 2031.5,
+   "stock": {
+    "fish": 0,
+    "fruit": 0,
+    "herb": 45.36,
+    "cooked_food": 0,
+    "meat": 0,
+    "meat_game": 0,
+    "dried_fish": 0,
+    "smoked_meat": 0,
+    "dried_fruit": 0
+   }
+  },
+  {
+   "vil": "어촌6",
+   "vid": 24,
+   "haul": {
+    "fish66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.000408
+    },
+    "fish199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 12.061837
+    },
+    "fish360": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 21.820408
+    },
+    "berry72": {
+     "units": 7.346939,
+     "take": 0,
+     "cap": 745,
+     "capped": false,
+     "why": "그 양으로는 한 개도 바꿀 수 없습니다."
+    },
+    "herb12": {
+     "units": 0.117551,
+     "take": 0,
+     "cap": 745,
+     "capped": false,
+     "why": "그 양으로는 한 개도 바꿀 수 없습니다."
+    },
+    "jam24": {
+     "units": 8.228571,
+     "take": 570,
+     "cap": 745,
+     "capped": false,
+     "why": null
+    },
+    "grill66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.480457
+    },
+    "grill199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 13.509134
+    },
+    "meat6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 745,
+     "capped": false,
+     "why": null
+    },
+    "meatCooked6": {
+     "units": 3.291114,
+     "take": 3,
+     "cap": 745,
+     "capped": false,
+     "why": null
+    },
+    "meatSmoked6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 745,
+     "capped": false,
+     "why": null
+    }
+   },
+   "loop": {
+    "곡식→익힌 곡식": {
+     "made": 10,
+     "sell": {
+      "take": 680,
+      "cap": 745,
+      "capped": false,
+      "why": null
+     },
+     "back": 680
+    },
+    "물고기→구운 생선": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "물고기→건어물": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→구운 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_raw",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→훈제육": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_raw",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→구운 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→훈제 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→잼(셋→하나)": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→말린 열매": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    }
+   },
+   "food": 2981.7,
+   "stock": {
+    "fish": 0,
+    "fruit": 0,
+    "herb": 26.95,
+    "cooked_food": 0,
+    "meat": 0,
+    "meat_game": 0,
+    "dried_fish": 1.16,
+    "smoked_meat": 0,
+    "dried_fruit": 0
+   }
+  },
+  {
+   "vil": "어촌7",
+   "vid": 25,
+   "haul": {
+    "fish66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.000408
+    },
+    "fish199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 12.061837
+    },
+    "fish360": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 21.820408
+    },
+    "berry72": {
+     "units": 7.346939,
+     "take": 0,
+     "cap": 470,
+     "capped": false,
+     "why": "그 양으로는 한 개도 바꿀 수 없습니다."
+    },
+    "herb12": {
+     "units": 0.117551,
+     "take": 0,
+     "cap": 470,
+     "capped": false,
+     "why": "그 양으로는 한 개도 바꿀 수 없습니다."
+    },
+    "jam24": {
+     "units": 8.228571,
+     "take": 470,
+     "cap": 470,
+     "capped": true,
+     "why": null,
+     "giveUsed": 24
+    },
+    "grill66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.480457
+    },
+    "grill199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 13.509134
+    },
+    "meat6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 470,
+     "capped": false,
+     "why": null
+    },
+    "meatCooked6": {
+     "units": 3.291114,
+     "take": 3,
+     "cap": 470,
+     "capped": false,
+     "why": null
+    },
+    "meatSmoked6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 470,
+     "capped": false,
+     "why": null
+    }
+   },
+   "loop": {
+    "곡식→익힌 곡식": {
+     "made": 10,
+     "sell": {
+      "take": 470,
+      "cap": 470,
+      "capped": true,
+      "why": null,
+      "giveUsed": 8
+     },
+     "back": 470
+    },
+    "물고기→구운 생선": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "물고기→건어물": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→구운 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_raw",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→훈제육": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_raw",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→구운 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→훈제 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→잼(셋→하나)": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→말린 열매": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    }
+   },
+   "food": 1881.4,
+   "stock": {
+    "fish": 0,
+    "fruit": 0,
+    "herb": 35.22,
+    "cooked_food": 0,
+    "meat": 0.94,
+    "meat_game": 0,
+    "dried_fish": 0,
+    "smoked_meat": 0,
+    "dried_fruit": 0
+   }
+  },
+  {
+   "vil": "어촌8",
+   "vid": 26,
+   "haul": {
+    "fish66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.000408
+    },
+    "fish199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 12.061837
+    },
+    "fish360": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 21.820408
+    },
+    "berry72": {
+     "units": 7.346939,
+     "take": 0,
+     "cap": 439,
+     "capped": false,
+     "why": "그 양으로는 한 개도 바꿀 수 없습니다."
+    },
+    "herb12": {
+     "units": 0.117551,
+     "take": 0,
+     "cap": 439,
+     "capped": false,
+     "why": "그 양으로는 한 개도 바꿀 수 없습니다."
+    },
+    "jam24": {
+     "units": 8.228571,
+     "take": 439,
+     "cap": 439,
+     "capped": true,
+     "why": null,
+     "giveUsed": 15
+    },
+    "grill66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.480457
+    },
+    "grill199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 13.509134
+    },
+    "meat6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 439,
+     "capped": false,
+     "why": null
+    },
+    "meatCooked6": {
+     "units": 3.291114,
+     "take": 3,
+     "cap": 439,
+     "capped": false,
+     "why": null
+    },
+    "meatSmoked6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 439,
+     "capped": false,
+     "why": null
+    }
+   },
+   "loop": {
+    "곡식→익힌 곡식": {
+     "made": 10,
+     "sell": {
+      "take": 439,
+      "cap": 439,
+      "capped": true,
+      "why": null,
+      "giveUsed": 5
+     },
+     "back": 439
+    },
+    "물고기→구운 생선": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "물고기→건어물": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→구운 고기": {
+     "buy": {
+      "take": 1,
+      "cap": 3,
+      "capped": false,
+      "why": null
+     },
+     "rep": "meat_raw",
+     "made": 1,
+     "sell": {
+      "take": 83,
+      "cap": 439,
+      "capped": false,
+      "why": null
+     },
+     "back": 83
+    },
+    "가축 고기→훈제육": {
+     "buy": {
+      "take": 1,
+      "cap": 3,
+      "capped": false,
+      "why": null
+     },
+     "rep": "meat_raw",
+     "made": 1,
+     "sell": {
+      "take": 0,
+      "cap": 439,
+      "capped": true,
+      "why": "훈제육 한 개 값이 마을이 내줄 수 있는 곡식 전부(439)보다 비쌉니다. 이 마을은 지금 그 값을 치를 수 없습니다.",
+      "giveUsed": 0
+     },
+     "back": 0
+    },
+    "사냥 고기→구운 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→훈제 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→잼(셋→하나)": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→말린 열매": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    }
+   },
+   "food": 1759,
+   "stock": {
+    "fish": 0,
+    "fruit": 0,
+    "herb": 6.59,
+    "cooked_food": 0,
+    "meat": 9.63,
+    "meat_game": 0,
+    "dried_fish": 0,
+    "smoked_meat": 0,
+    "dried_fruit": 0
+   }
+  },
+  {
+   "vil": "어촌9",
+   "vid": 27,
+   "haul": {
+    "fish66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.000408
+    },
+    "fish199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 12.061837
+    },
+    "fish360": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 21.820408
+    },
+    "berry72": {
+     "units": 7.346939,
+     "take": 0,
+     "cap": 486,
+     "capped": false,
+     "why": "그 양으로는 한 개도 바꿀 수 없습니다."
+    },
+    "herb12": {
+     "units": 0.117551,
+     "take": 0,
+     "cap": 486,
+     "capped": false,
+     "why": "그 양으로는 한 개도 바꿀 수 없습니다."
+    },
+    "jam24": {
+     "units": 8.228571,
+     "take": 451,
+     "cap": 486,
+     "capped": false,
+     "why": null
+    },
+    "grill66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.480457
+    },
+    "grill199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 13.509134
+    },
+    "meat6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 486,
+     "capped": false,
+     "why": null
+    },
+    "meatCooked6": {
+     "units": 3.291114,
+     "take": 3,
+     "cap": 486,
+     "capped": false,
+     "why": null
+    },
+    "meatSmoked6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 486,
+     "capped": false,
+     "why": null
+    }
+   },
+   "loop": {
+    "곡식→익힌 곡식": {
+     "made": 10,
+     "sell": {
+      "take": 486,
+      "cap": 486,
+      "capped": true,
+      "why": null,
+      "giveUsed": 9
+     },
+     "back": 486
+    },
+    "물고기→구운 생선": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "물고기→건어물": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→구운 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_raw",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→훈제육": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_raw",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→구운 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→훈제 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→잼(셋→하나)": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→말린 열매": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    }
+   },
+   "food": 1946.5,
+   "stock": {
+    "fish": 0,
+    "fruit": 0,
+    "herb": 22.23,
+    "cooked_food": 0,
+    "meat": 0,
+    "meat_game": 0,
+    "dried_fish": 0,
+    "smoked_meat": 0,
+    "dried_fruit": 0
+   }
+  },
+  {
+   "vil": "어촌10",
+   "vid": 28,
+   "haul": {
+    "fish66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.000408
+    },
+    "fish199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 12.061837
+    },
+    "fish360": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 21.820408
+    },
+    "berry72": {
+     "units": 7.346939,
+     "take": 0,
+     "cap": 434,
+     "capped": false,
+     "why": "그 양으로는 한 개도 바꿀 수 없습니다."
+    },
+    "herb12": {
+     "units": 0.117551,
+     "take": 0,
+     "cap": 434,
+     "capped": false,
+     "why": "그 양으로는 한 개도 바꿀 수 없습니다."
+    },
+    "jam24": {
+     "units": 8.228571,
+     "take": 411,
+     "cap": 434,
+     "capped": false,
+     "why": null
+    },
+    "grill66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.480457
+    },
+    "grill199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 13.509134
+    },
+    "meat6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 434,
+     "capped": false,
+     "why": null
+    },
+    "meatCooked6": {
+     "units": 3.291114,
+     "take": 3,
+     "cap": 434,
+     "capped": false,
+     "why": null
+    },
+    "meatSmoked6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 434,
+     "capped": false,
+     "why": null
+    }
+   },
+   "loop": {
+    "곡식→익힌 곡식": {
+     "made": 10,
+     "sell": {
+      "take": 434,
+      "cap": 434,
+      "capped": true,
+      "why": null,
+      "giveUsed": 9
+     },
+     "back": 434
+    },
+    "물고기→구운 생선": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "물고기→건어물": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→구운 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_raw",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→훈제육": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_raw",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→구운 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→훈제 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→잼(셋→하나)": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→말린 열매": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    }
+   },
+   "food": 1739.2,
+   "stock": {
+    "fish": 0,
+    "fruit": 0,
+    "herb": 32.53,
+    "cooked_food": 0,
+    "meat": 0,
+    "meat_game": 0,
+    "dried_fish": 0,
+    "smoked_meat": 0,
+    "dried_fruit": 0
+   }
+  },
+  {
+   "vil": "어촌11",
+   "vid": 29,
+   "haul": {
+    "fish66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.000408
+    },
+    "fish199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 12.061837
+    },
+    "fish360": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 21.820408
+    },
+    "berry72": {
+     "units": 7.346939,
+     "take": 0,
+     "cap": 501,
+     "capped": false,
+     "why": "그 양으로는 한 개도 바꿀 수 없습니다."
+    },
+    "herb12": {
+     "units": 0.117551,
+     "take": 10,
+     "cap": 501,
+     "capped": false,
+     "why": null
+    },
+    "jam24": {
+     "units": 8.228571,
+     "take": 447,
+     "cap": 501,
+     "capped": false,
+     "why": null
+    },
+    "grill66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.480457
+    },
+    "grill199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 13.509134
+    },
+    "meat6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 501,
+     "capped": false,
+     "why": null
+    },
+    "meatCooked6": {
+     "units": 3.291114,
+     "take": 3,
+     "cap": 501,
+     "capped": false,
+     "why": null
+    },
+    "meatSmoked6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 501,
+     "capped": false,
+     "why": null
+    }
+   },
+   "loop": {
+    "곡식→익힌 곡식": {
+     "made": 10,
+     "sell": {
+      "take": 501,
+      "cap": 501,
+      "capped": true,
+      "why": null,
+      "giveUsed": 10
+     },
+     "back": 501
+    },
+    "물고기→구운 생선": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "물고기→건어물": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→구운 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_raw",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→훈제육": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_raw",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→구운 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→훈제 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→잼(셋→하나)": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→말린 열매": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    }
+   },
+   "food": 2007.4,
+   "stock": {
+    "fish": 0,
+    "fruit": 0,
+    "herb": 0,
+    "cooked_food": 0,
+    "meat": 0,
+    "meat_game": 0,
+    "dried_fish": 0,
+    "smoked_meat": 0,
+    "dried_fruit": 0
+   }
+  },
+  {
+   "vil": "어촌12",
+   "vid": 30,
+   "haul": {
+    "fish66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.000408
+    },
+    "fish199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 12.061837
+    },
+    "fish360": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 21.820408
+    },
+    "berry72": {
+     "units": 7.346939,
+     "take": 0,
+     "cap": 448,
+     "capped": false,
+     "why": "그 양으로는 한 개도 바꿀 수 없습니다."
+    },
+    "herb12": {
+     "units": 0.117551,
+     "take": 0,
+     "cap": 448,
+     "capped": false,
+     "why": "그 양으로는 한 개도 바꿀 수 없습니다."
+    },
+    "jam24": {
+     "units": 8.228571,
+     "take": 448,
+     "cap": 448,
+     "capped": true,
+     "why": null,
+     "giveUsed": 24
+    },
+    "grill66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.480457
+    },
+    "grill199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 13.509134
+    },
+    "meat6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 448,
+     "capped": false,
+     "why": null
+    },
+    "meatCooked6": {
+     "units": 3.291114,
+     "take": 3,
+     "cap": 448,
+     "capped": false,
+     "why": null
+    },
+    "meatSmoked6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 448,
+     "capped": false,
+     "why": null
+    }
+   },
+   "loop": {
+    "곡식→익힌 곡식": {
+     "made": 10,
+     "sell": {
+      "take": 448,
+      "cap": 448,
+      "capped": true,
+      "why": null,
+      "giveUsed": 8
+     },
+     "back": 448
+    },
+    "물고기→구운 생선": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "물고기→건어물": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→구운 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_raw",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→훈제육": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_raw",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→구운 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→훈제 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→잼(셋→하나)": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→말린 열매": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    }
+   },
+   "food": 1793.6,
+   "stock": {
+    "fish": 0,
+    "fruit": 0.58,
+    "herb": 19.39,
+    "cooked_food": 0,
+    "meat": 2.24,
+    "meat_game": 0,
+    "dried_fish": 0,
+    "smoked_meat": 0,
+    "dried_fruit": 0
+   }
+  },
+  {
+   "vil": "어촌13",
+   "vid": 31,
+   "haul": {
+    "fish66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.000408
+    },
+    "fish199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 12.061837
+    },
+    "fish360": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 21.820408
+    },
+    "berry72": {
+     "units": 7.346939,
+     "take": 0,
+     "cap": 364,
+     "capped": false,
+     "why": "그 양으로는 한 개도 바꿀 수 없습니다."
+    },
+    "herb12": {
+     "units": 0.117551,
+     "take": 0,
+     "cap": 364,
+     "capped": false,
+     "why": "그 양으로는 한 개도 바꿀 수 없습니다."
+    },
+    "jam24": {
+     "units": 8.228571,
+     "take": 352,
+     "cap": 364,
+     "capped": false,
+     "why": null
+    },
+    "grill66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.480457
+    },
+    "grill199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 13.509134
+    },
+    "meat6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 364,
+     "capped": false,
+     "why": null
+    },
+    "meatCooked6": {
+     "units": 3.291114,
+     "take": 3,
+     "cap": 364,
+     "capped": false,
+     "why": null
+    },
+    "meatSmoked6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 364,
+     "capped": false,
+     "why": null
+    }
+   },
+   "loop": {
+    "곡식→익힌 곡식": {
+     "made": 10,
+     "sell": {
+      "take": 364,
+      "cap": 364,
+      "capped": true,
+      "why": null,
+      "giveUsed": 8
+     },
+     "back": 364
+    },
+    "물고기→구운 생선": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "물고기→건어물": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→구운 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_raw",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→훈제육": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_raw",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→구운 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→훈제 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→잼(셋→하나)": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→말린 열매": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    }
+   },
+   "food": 1458.4,
+   "stock": {
+    "fish": 0,
+    "fruit": 0,
+    "herb": 19.63,
+    "cooked_food": 0,
+    "meat": 0,
+    "meat_game": 0,
+    "dried_fish": 0,
+    "smoked_meat": 0,
+    "dried_fruit": 0
+   }
+  },
+  {
+   "vil": "어촌14",
+   "vid": 32,
+   "haul": {
+    "fish66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.000408
+    },
+    "fish199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 12.061837
+    },
+    "fish360": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 21.820408
+    },
+    "berry72": {
+     "units": 7.346939,
+     "take": 0,
+     "cap": 394,
+     "capped": false,
+     "why": "그 양으로는 한 개도 바꿀 수 없습니다."
+    },
+    "herb12": {
+     "units": 0.117551,
+     "take": 0,
+     "cap": 394,
+     "capped": false,
+     "why": "그 양으로는 한 개도 바꿀 수 없습니다."
+    },
+    "jam24": {
+     "units": 8.228571,
+     "take": 394,
+     "cap": 394,
+     "capped": true,
+     "why": null,
+     "giveUsed": 22
+    },
+    "grill66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.480457
+    },
+    "grill199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 13.509134
+    },
+    "meat6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 394,
+     "capped": false,
+     "why": null
+    },
+    "meatCooked6": {
+     "units": 3.291114,
+     "take": 3,
+     "cap": 394,
+     "capped": false,
+     "why": null
+    },
+    "meatSmoked6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 394,
+     "capped": false,
+     "why": null
+    }
+   },
+   "loop": {
+    "곡식→익힌 곡식": {
+     "made": 10,
+     "sell": {
+      "take": 394,
+      "cap": 394,
+      "capped": true,
+      "why": null,
+      "giveUsed": 7
+     },
+     "back": 394
+    },
+    "물고기→구운 생선": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "물고기→건어물": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→구운 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 1,
+      "capped": true,
+      "why": "곡식 한 개 값이 마을이 내줄 수 있는 고기 전부(1)보다 비쌉니다. 이 마을은 지금 그 값을 치를 수 없습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_raw",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→훈제육": {
+     "buy": {
+      "take": 0,
+      "cap": 1,
+      "capped": true,
+      "why": "곡식 한 개 값이 마을이 내줄 수 있는 고기 전부(1)보다 비쌉니다. 이 마을은 지금 그 값을 치를 수 없습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_raw",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→구운 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→훈제 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→잼(셋→하나)": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→말린 열매": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    }
+   },
+   "food": 1579.2,
+   "stock": {
+    "fish": 0,
+    "fruit": 0,
+    "herb": 10.62,
+    "cooked_food": 0,
+    "meat": 4.45,
+    "meat_game": 0,
+    "dried_fish": 0,
+    "smoked_meat": 0,
+    "dried_fruit": 0
+   }
+  },
+  {
+   "vil": "어촌15",
+   "vid": 33,
+   "haul": {
+    "fish66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.000408
+    },
+    "fish199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 12.061837
+    },
+    "fish360": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 21.820408
+    },
+    "berry72": {
+     "units": 7.346939,
+     "take": 0,
+     "cap": 623,
+     "capped": false,
+     "why": "그 양으로는 한 개도 바꿀 수 없습니다."
+    },
+    "herb12": {
+     "units": 0.117551,
+     "take": 0,
+     "cap": 623,
+     "capped": false,
+     "why": "그 양으로는 한 개도 바꿀 수 없습니다."
+    },
+    "jam24": {
+     "units": 8.228571,
+     "take": 532,
+     "cap": 623,
+     "capped": false,
+     "why": null
+    },
+    "grill66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.480457
+    },
+    "grill199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 13.509134
+    },
+    "meat6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 623,
+     "capped": false,
+     "why": null
+    },
+    "meatCooked6": {
+     "units": 3.291114,
+     "take": 3,
+     "cap": 623,
+     "capped": false,
+     "why": null
+    },
+    "meatSmoked6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 623,
+     "capped": false,
+     "why": null
+    }
+   },
+   "loop": {
+    "곡식→익힌 곡식": {
+     "made": 10,
+     "sell": {
+      "take": 619,
+      "cap": 623,
+      "capped": false,
+      "why": null
+     },
+     "back": 619
+    },
+    "물고기→구운 생선": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "물고기→건어물": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→구운 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_raw",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→훈제육": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_raw",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→구운 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→훈제 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→잼(셋→하나)": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→말린 열매": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    }
+   },
+   "food": 2492.8,
+   "stock": {
+    "fish": 0,
+    "fruit": 0,
+    "herb": 10.73,
+    "cooked_food": 0,
+    "meat": 0,
+    "meat_game": 0,
+    "dried_fish": 0,
+    "smoked_meat": 0,
+    "dried_fruit": 0
+   }
+  },
+  {
+   "vil": "농촌6",
+   "vid": 34,
+   "haul": {
+    "fish66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.000408
+    },
+    "fish199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 12.061837
+    },
+    "fish360": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 21.820408
+    },
+    "berry72": {
+     "units": 7.346939,
+     "take": 0,
+     "cap": 366,
+     "capped": false,
+     "why": "그 양으로는 한 개도 바꿀 수 없습니다."
+    },
+    "herb12": {
+     "units": 0.117551,
+     "take": 0,
+     "cap": 366,
+     "capped": false,
+     "why": "그 양으로는 한 개도 바꿀 수 없습니다."
+    },
+    "jam24": {
+     "units": 8.228571,
+     "take": 366,
+     "cap": 366,
+     "capped": true,
+     "why": null,
+     "giveUsed": 18
+    },
+    "grill66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.480457
+    },
+    "grill199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 13.509134
+    },
+    "meat6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 366,
+     "capped": false,
+     "why": null
+    },
+    "meatCooked6": {
+     "units": 3.291114,
+     "take": 3,
+     "cap": 366,
+     "capped": false,
+     "why": null
+    },
+    "meatSmoked6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 366,
+     "capped": false,
+     "why": null
+    }
+   },
+   "loop": {
+    "곡식→익힌 곡식": {
+     "made": 10,
+     "sell": {
+      "take": 366,
+      "cap": 366,
+      "capped": true,
+      "why": null,
+      "giveUsed": 6
+     },
+     "back": 366
+    },
+    "물고기→구운 생선": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "물고기→건어물": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→구운 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_raw",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→훈제육": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_raw",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→구운 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→훈제 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→잼(셋→하나)": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→말린 열매": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    }
+   },
+   "food": 1466.1,
+   "stock": {
+    "fish": 0,
+    "fruit": 0,
+    "herb": 19.3,
+    "cooked_food": 0,
+    "meat": 0,
+    "meat_game": 0,
+    "dried_fish": 0,
+    "smoked_meat": 0,
+    "dried_fruit": 0
+   }
+  },
+  {
+   "vil": "어촌16",
+   "vid": 35,
+   "haul": {
+    "fish66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.000408
+    },
+    "fish199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 12.061837
+    },
+    "fish360": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 21.820408
+    },
+    "berry72": {
+     "units": 7.346939,
+     "take": 0,
+     "cap": 398,
+     "capped": false,
+     "why": "그 양으로는 한 개도 바꿀 수 없습니다."
+    },
+    "herb12": {
+     "units": 0.117551,
+     "take": 0,
+     "cap": 398,
+     "capped": false,
+     "why": "그 양으로는 한 개도 바꿀 수 없습니다."
+    },
+    "jam24": {
+     "units": 8.228571,
+     "take": 368,
+     "cap": 398,
+     "capped": false,
+     "why": null
+    },
+    "grill66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.480457
+    },
+    "grill199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 13.509134
+    },
+    "meat6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 398,
+     "capped": false,
+     "why": null
+    },
+    "meatCooked6": {
+     "units": 3.291114,
+     "take": 3,
+     "cap": 398,
+     "capped": false,
+     "why": null
+    },
+    "meatSmoked6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 398,
+     "capped": false,
+     "why": null
+    }
+   },
+   "loop": {
+    "곡식→익힌 곡식": {
+     "made": 10,
+     "sell": {
+      "take": 398,
+      "cap": 398,
+      "capped": true,
+      "why": null,
+      "giveUsed": 9
+     },
+     "back": 398
+    },
+    "물고기→구운 생선": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "물고기→건어물": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→구운 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_raw",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→훈제육": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_raw",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→구운 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→훈제 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→잼(셋→하나)": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→말린 열매": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    }
+   },
+   "food": 1593.5,
+   "stock": {
+    "fish": 0,
+    "fruit": 0,
+    "herb": 21.4,
+    "cooked_food": 0,
+    "meat": 0,
+    "meat_game": 0,
+    "dried_fish": 0,
+    "smoked_meat": 0,
+    "dried_fruit": 0
+   }
+  },
+  {
+   "vil": "농촌7",
+   "vid": 36,
+   "haul": {
+    "fish66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.000408
+    },
+    "fish199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 12.061837
+    },
+    "fish360": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 21.820408
+    },
+    "berry72": {
+     "units": 7.346939,
+     "take": 99,
+     "cap": 537,
+     "capped": false,
+     "why": null
+    },
+    "herb12": {
+     "units": 0.117551,
+     "take": 0,
+     "cap": 537,
+     "capped": false,
+     "why": "그 양으로는 한 개도 바꿀 수 없습니다."
+    },
+    "jam24": {
+     "units": 8.228571,
+     "take": 489,
+     "cap": 537,
+     "capped": false,
+     "why": null
+    },
+    "grill66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.480457
+    },
+    "grill199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 13.509134
+    },
+    "meat6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 537,
+     "capped": false,
+     "why": null
+    },
+    "meatCooked6": {
+     "units": 3.291114,
+     "take": 3,
+     "cap": 537,
+     "capped": false,
+     "why": null
+    },
+    "meatSmoked6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 537,
+     "capped": false,
+     "why": null
+    }
+   },
+   "loop": {
+    "곡식→익힌 곡식": {
+     "made": 10,
+     "sell": {
+      "take": 537,
+      "cap": 537,
+      "capped": true,
+      "why": null,
+      "giveUsed": 10
+     },
+     "back": 537
+    },
+    "물고기→구운 생선": {
+     "buy": {
+      "take": 2,
+      "cap": 5,
+      "capped": false,
+      "why": null
+     },
+     "rep": "fish",
+     "made": 2,
+     "sell": {
+      "take": 37,
+      "cap": 537,
+      "capped": false,
+      "why": null
+     },
+     "back": 37
+    },
+    "물고기→건어물": {
+     "buy": {
+      "take": 2,
+      "cap": 5,
+      "capped": false,
+      "why": null
+     },
+     "rep": "fish",
+     "made": 2,
+     "sell": {
+      "take": 0,
+      "cap": 537,
+      "capped": false,
+      "why": "그 양으로는 한 개도 바꿀 수 없습니다."
+     },
+     "back": 0
+    },
+    "가축 고기→구운 고기": {
+     "buy": {
+      "take": 1,
+      "cap": 3,
+      "capped": false,
+      "why": null
+     },
+     "rep": "meat_raw",
+     "made": 1,
+     "sell": {
+      "take": 62,
+      "cap": 537,
+      "capped": false,
+      "why": null
+     },
+     "back": 62
+    },
+    "가축 고기→훈제육": {
+     "buy": {
+      "take": 1,
+      "cap": 3,
+      "capped": false,
+      "why": null
+     },
+     "rep": "meat_raw",
+     "made": 1,
+     "sell": {
+      "take": 494,
+      "cap": 537,
+      "capped": false,
+      "why": null
+     },
+     "back": 494
+    },
+    "사냥 고기→구운 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→훈제 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→잼(셋→하나)": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→말린 열매": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    }
+   },
+   "food": 2150.2,
+   "stock": {
+    "fish": 4.16,
+    "fruit": 0,
+    "herb": 6.21,
+    "cooked_food": 1,
+    "meat": 11.49,
+    "meat_game": 0,
+    "dried_fish": 0,
+    "smoked_meat": 0,
+    "dried_fruit": 0
+   }
+  },
+  {
+   "vil": "농촌8",
+   "vid": 37,
+   "haul": {
+    "fish66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.000408
+    },
+    "fish199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 12.061837
+    },
+    "fish360": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 21.820408
+    },
+    "berry72": {
+     "units": 7.346939,
+     "take": 0,
+     "cap": 292,
+     "capped": false,
+     "why": "그 양으로는 한 개도 바꿀 수 없습니다."
+    },
+    "herb12": {
+     "units": 0.117551,
+     "take": 0,
+     "cap": 292,
+     "capped": false,
+     "why": "그 양으로는 한 개도 바꿀 수 없습니다."
+    },
+    "jam24": {
+     "units": 8.228571,
+     "take": 292,
+     "cap": 292,
+     "capped": true,
+     "why": null,
+     "giveUsed": 14
+    },
+    "grill66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.480457
+    },
+    "grill199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 13.509134
+    },
+    "meat6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 292,
+     "capped": false,
+     "why": null
+    },
+    "meatCooked6": {
+     "units": 3.291114,
+     "take": 3,
+     "cap": 292,
+     "capped": false,
+     "why": null
+    },
+    "meatSmoked6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 292,
+     "capped": false,
+     "why": null
+    }
+   },
+   "loop": {
+    "곡식→익힌 곡식": {
+     "made": 10,
+     "sell": {
+      "take": 292,
+      "cap": 292,
+      "capped": true,
+      "why": null,
+      "giveUsed": 5
+     },
+     "back": 292
+    },
+    "물고기→구운 생선": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "물고기→건어물": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→구운 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_raw",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→훈제육": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_raw",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→구운 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→훈제 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→잼(셋→하나)": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→말린 열매": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    }
+   },
+   "food": 1169.6,
+   "stock": {
+    "fish": 0.07,
+    "fruit": 0,
+    "herb": 11.88,
+    "cooked_food": 0,
+    "meat": 2.66,
+    "meat_game": 0,
+    "dried_fish": 0,
+    "smoked_meat": 0,
+    "dried_fruit": 0
+   }
+  },
+  {
+   "vil": "농촌9",
+   "vid": 38,
+   "haul": {
+    "fish66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.000408
+    },
+    "fish199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 12.061837
+    },
+    "fish360": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 21.820408
+    },
+    "berry72": {
+     "units": 7.346939,
+     "take": 0,
+     "cap": 436,
+     "capped": false,
+     "why": "그 양으로는 한 개도 바꿀 수 없습니다."
+    },
+    "herb12": {
+     "units": 0.117551,
+     "take": 2,
+     "cap": 436,
+     "capped": false,
+     "why": null
+    },
+    "jam24": {
+     "units": 8.228571,
+     "take": 400,
+     "cap": 436,
+     "capped": false,
+     "why": null
+    },
+    "grill66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.480457
+    },
+    "grill199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 13.509134
+    },
+    "meat6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 436,
+     "capped": false,
+     "why": null
+    },
+    "meatCooked6": {
+     "units": 3.291114,
+     "take": 3,
+     "cap": 436,
+     "capped": false,
+     "why": null
+    },
+    "meatSmoked6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 436,
+     "capped": false,
+     "why": null
+    }
+   },
+   "loop": {
+    "곡식→익힌 곡식": {
+     "made": 10,
+     "sell": {
+      "take": 436,
+      "cap": 436,
+      "capped": true,
+      "why": null,
+      "giveUsed": 9
+     },
+     "back": 436
+    },
+    "물고기→구운 생선": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "물고기→건어물": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→구운 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_raw",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→훈제육": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_raw",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→구운 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→훈제 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→잼(셋→하나)": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→말린 열매": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    }
+   },
+   "food": 1744,
+   "stock": {
+    "fish": 0,
+    "fruit": 0,
+    "herb": 1.4,
+    "cooked_food": 0,
+    "meat": 0,
+    "meat_game": 0,
+    "dried_fish": 0,
+    "smoked_meat": 0,
+    "dried_fruit": 0
+   }
+  },
+  {
+   "vil": "농촌10",
+   "vid": 39,
+   "haul": {
+    "fish66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.000408
+    },
+    "fish199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 12.061837
+    },
+    "fish360": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 21.820408
+    },
+    "berry72": {
+     "units": 7.346939,
+     "take": 96,
+     "cap": 520,
+     "capped": false,
+     "why": null
+    },
+    "herb12": {
+     "units": 0.117551,
+     "take": 0,
+     "cap": 520,
+     "capped": false,
+     "why": "그 양으로는 한 개도 바꿀 수 없습니다."
+    },
+    "jam24": {
+     "units": 8.228571,
+     "take": 516,
+     "cap": 520,
+     "capped": false,
+     "why": null
+    },
+    "grill66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.480457
+    },
+    "grill199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 13.509134
+    },
+    "meat6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 520,
+     "capped": false,
+     "why": null
+    },
+    "meatCooked6": {
+     "units": 3.291114,
+     "take": 3,
+     "cap": 520,
+     "capped": false,
+     "why": null
+    },
+    "meatSmoked6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 520,
+     "capped": false,
+     "why": null
+    }
+   },
+   "loop": {
+    "곡식→익힌 곡식": {
+     "made": 10,
+     "sell": {
+      "take": 520,
+      "cap": 520,
+      "capped": true,
+      "why": null,
+      "giveUsed": 8
+     },
+     "back": 520
+    },
+    "물고기→구운 생선": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "물고기→건어물": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→구운 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_raw",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→훈제육": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_raw",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→구운 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→훈제 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→잼(셋→하나)": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→말린 열매": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    }
+   },
+   "food": 2081.8,
+   "stock": {
+    "fish": 0,
+    "fruit": 0,
+    "herb": 8.71,
+    "cooked_food": 0,
+    "meat": 0,
+    "meat_game": 0,
+    "dried_fish": 0,
+    "smoked_meat": 0,
+    "dried_fruit": 0
+   }
+  },
+  {
+   "vil": "농촌11",
+   "vid": 40,
+   "haul": {
+    "fish66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.000408
+    },
+    "fish199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 12.061837
+    },
+    "fish360": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 21.820408
+    },
+    "berry72": {
+     "units": 7.346939,
+     "take": 0,
+     "cap": 505,
+     "capped": false,
+     "why": "그 양으로는 한 개도 바꿀 수 없습니다."
+    },
+    "herb12": {
+     "units": 0.117551,
+     "take": 0,
+     "cap": 505,
+     "capped": false,
+     "why": "그 양으로는 한 개도 바꿀 수 없습니다."
+    },
+    "jam24": {
+     "units": 8.228571,
+     "take": 451,
+     "cap": 505,
+     "capped": false,
+     "why": null
+    },
+    "grill66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.480457
+    },
+    "grill199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 13.509134
+    },
+    "meat6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 505,
+     "capped": false,
+     "why": null
+    },
+    "meatCooked6": {
+     "units": 3.291114,
+     "take": 3,
+     "cap": 505,
+     "capped": false,
+     "why": null
+    },
+    "meatSmoked6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 505,
+     "capped": false,
+     "why": null
+    }
+   },
+   "loop": {
+    "곡식→익힌 곡식": {
+     "made": 10,
+     "sell": {
+      "take": 505,
+      "cap": 505,
+      "capped": true,
+      "why": null,
+      "giveUsed": 10
+     },
+     "back": 505
+    },
+    "물고기→구운 생선": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "물고기→건어물": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→구운 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_raw",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→훈제육": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_raw",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→구운 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→훈제 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→잼(셋→하나)": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→말린 열매": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    }
+   },
+   "food": 2023.5,
+   "stock": {
+    "fish": 0,
+    "fruit": 0,
+    "herb": 9.86,
+    "cooked_food": 0,
+    "meat": 0,
+    "meat_game": 0,
+    "dried_fish": 0,
+    "smoked_meat": 0,
+    "dried_fruit": 0
+   }
+  },
+  {
+   "vil": "농촌12",
+   "vid": 41,
+   "haul": {
+    "fish66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.000408
+    },
+    "fish199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 12.061837
+    },
+    "fish360": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 21.820408
+    },
+    "berry72": {
+     "units": 7.346939,
+     "take": 0,
+     "cap": 360,
+     "capped": false,
+     "why": "그 양으로는 한 개도 바꿀 수 없습니다."
+    },
+    "herb12": {
+     "units": 0.117551,
+     "take": 0,
+     "cap": 360,
+     "capped": false,
+     "why": "그 양으로는 한 개도 바꿀 수 없습니다."
+    },
+    "jam24": {
+     "units": 8.228571,
+     "take": 360,
+     "cap": 360,
+     "capped": true,
+     "why": null,
+     "giveUsed": 20
+    },
+    "grill66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.480457
+    },
+    "grill199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 13.509134
+    },
+    "meat6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 360,
+     "capped": false,
+     "why": null
+    },
+    "meatCooked6": {
+     "units": 3.291114,
+     "take": 3,
+     "cap": 360,
+     "capped": false,
+     "why": null
+    },
+    "meatSmoked6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 360,
+     "capped": false,
+     "why": null
+    }
+   },
+   "loop": {
+    "곡식→익힌 곡식": {
+     "made": 10,
+     "sell": {
+      "take": 360,
+      "cap": 360,
+      "capped": true,
+      "why": null,
+      "giveUsed": 6
+     },
+     "back": 360
+    },
+    "물고기→구운 생선": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "물고기→건어물": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→구운 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_raw",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→훈제육": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_raw",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→구운 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→훈제 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→잼(셋→하나)": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→말린 열매": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    }
+   },
+   "food": 1441.6,
+   "stock": {
+    "fish": 0,
+    "fruit": 0,
+    "herb": 5.15,
+    "cooked_food": 0,
+    "meat": 0,
+    "meat_game": 0,
+    "dried_fish": 0,
+    "smoked_meat": 0,
+    "dried_fruit": 0
+   }
+  },
+  {
+   "vil": "농촌13",
+   "vid": 42,
+   "haul": {
+    "fish66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.000408
+    },
+    "fish199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 12.061837
+    },
+    "fish360": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 21.820408
+    },
+    "berry72": {
+     "units": 7.346939,
+     "take": 0,
+     "cap": 405,
+     "capped": false,
+     "why": "그 양으로는 한 개도 바꿀 수 없습니다."
+    },
+    "herb12": {
+     "units": 0.117551,
+     "take": 0,
+     "cap": 405,
+     "capped": false,
+     "why": "그 양으로는 한 개도 바꿀 수 없습니다."
+    },
+    "jam24": {
+     "units": 8.228571,
+     "take": 398,
+     "cap": 405,
+     "capped": false,
+     "why": null
+    },
+    "grill66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.480457
+    },
+    "grill199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 13.509134
+    },
+    "meat6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 405,
+     "capped": false,
+     "why": null
+    },
+    "meatCooked6": {
+     "units": 3.291114,
+     "take": 3,
+     "cap": 405,
+     "capped": false,
+     "why": null
+    },
+    "meatSmoked6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 405,
+     "capped": false,
+     "why": null
+    }
+   },
+   "loop": {
+    "곡식→익힌 곡식": {
+     "made": 10,
+     "sell": {
+      "take": 405,
+      "cap": 405,
+      "capped": true,
+      "why": null,
+      "giveUsed": 8
+     },
+     "back": 405
+    },
+    "물고기→구운 생선": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "물고기→건어물": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→구운 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_raw",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→훈제육": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_raw",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→구운 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→훈제 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→잼(셋→하나)": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→말린 열매": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    }
+   },
+   "food": 1620.5,
+   "stock": {
+    "fish": 0,
+    "fruit": 0,
+    "herb": 14.12,
+    "cooked_food": 0,
+    "meat": 0,
+    "meat_game": 0,
+    "dried_fish": 0,
+    "smoked_meat": 0,
+    "dried_fruit": 0
+   }
+  },
+  {
+   "vil": "농촌14",
+   "vid": 43,
+   "haul": {
+    "fish66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.000408
+    },
+    "fish199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 12.061837
+    },
+    "fish360": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 21.820408
+    },
+    "berry72": {
+     "units": 7.346939,
+     "take": 0,
+     "cap": 241,
+     "capped": false,
+     "why": "그 양으로는 한 개도 바꿀 수 없습니다."
+    },
+    "herb12": {
+     "units": 0.117551,
+     "take": 0,
+     "cap": 241,
+     "capped": false,
+     "why": "그 양으로는 한 개도 바꿀 수 없습니다."
+    },
+    "jam24": {
+     "units": 8.228571,
+     "take": 241,
+     "cap": 241,
+     "capped": true,
+     "why": null,
+     "giveUsed": 15
+    },
+    "grill66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.480457
+    },
+    "grill199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 13.509134
+    },
+    "meat6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 241,
+     "capped": false,
+     "why": null
+    },
+    "meatCooked6": {
+     "units": 3.291114,
+     "take": 3,
+     "cap": 241,
+     "capped": false,
+     "why": null
+    },
+    "meatSmoked6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 241,
+     "capped": false,
+     "why": null
+    }
+   },
+   "loop": {
+    "곡식→익힌 곡식": {
+     "made": 10,
+     "sell": {
+      "take": 241,
+      "cap": 241,
+      "capped": true,
+      "why": null,
+      "giveUsed": 5
+     },
+     "back": 241
+    },
+    "물고기→구운 생선": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "물고기→건어물": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→구운 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_raw",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→훈제육": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_raw",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→구운 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→훈제 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→잼(셋→하나)": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→말린 열매": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    }
+   },
+   "food": 964.8,
+   "stock": {
+    "fish": 0,
+    "fruit": 0,
+    "herb": 16.8,
+    "cooked_food": 0,
+    "meat": 0,
+    "meat_game": 0,
+    "dried_fish": 0,
+    "smoked_meat": 0,
+    "dried_fruit": 0
+   }
+  },
+  {
+   "vil": "농촌15",
+   "vid": 44,
+   "haul": {
+    "fish66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.000408
+    },
+    "fish199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 12.061837
+    },
+    "fish360": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 21.820408
+    },
+    "berry72": {
+     "units": 7.346939,
+     "take": 0,
+     "cap": 254,
+     "capped": false,
+     "why": "그 양으로는 한 개도 바꿀 수 없습니다."
+    },
+    "herb12": {
+     "units": 0.117551,
+     "take": 0,
+     "cap": 254,
+     "capped": false,
+     "why": "그 양으로는 한 개도 바꿀 수 없습니다."
+    },
+    "jam24": {
+     "units": 8.228571,
+     "take": 254,
+     "cap": 254,
+     "capped": true,
+     "why": null,
+     "giveUsed": 16
+    },
+    "grill66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.480457
+    },
+    "grill199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 13.509134
+    },
+    "meat6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 254,
+     "capped": false,
+     "why": null
+    },
+    "meatCooked6": {
+     "units": 3.291114,
+     "take": 3,
+     "cap": 254,
+     "capped": false,
+     "why": null
+    },
+    "meatSmoked6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 254,
+     "capped": false,
+     "why": null
+    }
+   },
+   "loop": {
+    "곡식→익힌 곡식": {
+     "made": 10,
+     "sell": {
+      "take": 254,
+      "cap": 254,
+      "capped": true,
+      "why": null,
+      "giveUsed": 5
+     },
+     "back": 254
+    },
+    "물고기→구운 생선": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "물고기→건어물": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→구운 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_raw",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→훈제육": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_raw",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→구운 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→훈제 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→잼(셋→하나)": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→말린 열매": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    }
+   },
+   "food": 1018.1,
+   "stock": {
+    "fish": 0,
+    "fruit": 0,
+    "herb": 12.33,
+    "cooked_food": 0,
+    "meat": 0,
+    "meat_game": 0,
+    "dried_fish": 0,
+    "smoked_meat": 0,
+    "dried_fruit": 0
+   }
+  },
+  {
+   "vil": "농촌16",
+   "vid": 45,
+   "haul": {
+    "fish66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.000408
+    },
+    "fish199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 12.061837
+    },
+    "fish360": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 21.820408
+    },
+    "berry72": {
+     "units": 7.346939,
+     "take": 0,
+     "cap": 424,
+     "capped": false,
+     "why": "그 양으로는 한 개도 바꿀 수 없습니다."
+    },
+    "herb12": {
+     "units": 0.117551,
+     "take": 0,
+     "cap": 424,
+     "capped": false,
+     "why": "그 양으로는 한 개도 바꿀 수 없습니다."
+    },
+    "jam24": {
+     "units": 8.228571,
+     "take": 10,
+     "cap": 424,
+     "capped": false,
+     "why": null
+    },
+    "grill66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.480457
+    },
+    "grill199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 13.509134
+    },
+    "meat6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 424,
+     "capped": false,
+     "why": null
+    },
+    "meatCooked6": {
+     "units": 3.291114,
+     "take": 3,
+     "cap": 424,
+     "capped": false,
+     "why": null
+    },
+    "meatSmoked6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 424,
+     "capped": false,
+     "why": null
+    }
+   },
+   "loop": {
+    "곡식→익힌 곡식": {
+     "made": 10,
+     "sell": {
+      "take": 14,
+      "cap": 424,
+      "capped": false,
+      "why": null
+     },
+     "back": 14
+    },
+    "물고기→구운 생선": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "물고기→건어물": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→구운 고기": {
+     "buy": {
+      "take": 3,
+      "cap": 3,
+      "capped": true,
+      "why": null,
+      "giveUsed": 3
+     },
+     "rep": "meat_raw",
+     "made": 3,
+     "sell": {
+      "take": 2,
+      "cap": 424,
+      "capped": false,
+      "why": null
+     },
+     "back": 2
+    },
+    "가축 고기→훈제육": {
+     "buy": {
+      "take": 3,
+      "cap": 3,
+      "capped": true,
+      "why": null,
+      "giveUsed": 3
+     },
+     "rep": "meat_raw",
+     "made": 3,
+     "sell": {
+      "take": 46,
+      "cap": 424,
+      "capped": false,
+      "why": null
+     },
+     "back": 46
+    },
+    "사냥 고기→구운 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→훈제 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→잼(셋→하나)": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→말린 열매": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    }
+   },
+   "food": 1697,
+   "stock": {
+    "fish": 0,
+    "fruit": 0,
+    "herb": 24.85,
+    "cooked_food": 99.75,
+    "meat": 11.28,
+    "meat_game": 0,
+    "dried_fish": 0,
+    "smoked_meat": 10.04,
+    "dried_fruit": 0
+   }
+  },
+  {
+   "vil": "농촌17",
+   "vid": 46,
+   "haul": {
+    "fish66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.000408
+    },
+    "fish199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 12.061837
+    },
+    "fish360": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 21.820408
+    },
+    "berry72": {
+     "units": 7.346939,
+     "take": 0,
+     "cap": 560,
+     "capped": false,
+     "why": "그 양으로는 한 개도 바꿀 수 없습니다."
+    },
+    "herb12": {
+     "units": 0.117551,
+     "take": 0,
+     "cap": 560,
+     "capped": false,
+     "why": "그 양으로는 한 개도 바꿀 수 없습니다."
+    },
+    "jam24": {
+     "units": 8.228571,
+     "take": 482,
+     "cap": 560,
+     "capped": false,
+     "why": null
+    },
+    "grill66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.480457
+    },
+    "grill199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 13.509134
+    },
+    "meat6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 560,
+     "capped": false,
+     "why": null
+    },
+    "meatCooked6": {
+     "units": 3.291114,
+     "take": 3,
+     "cap": 560,
+     "capped": false,
+     "why": null
+    },
+    "meatSmoked6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 560,
+     "capped": false,
+     "why": null
+    }
+   },
+   "loop": {
+    "곡식→익힌 곡식": {
+     "made": 10,
+     "sell": {
+      "take": 560,
+      "cap": 560,
+      "capped": true,
+      "why": null,
+      "giveUsed": 10
+     },
+     "back": 560
+    },
+    "물고기→구운 생선": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "물고기→건어물": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→구운 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_raw",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→훈제육": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_raw",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→구운 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→훈제 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→잼(셋→하나)": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→말린 열매": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    }
+   },
+   "food": 2240.3,
+   "stock": {
+    "fish": 0,
+    "fruit": 0,
+    "herb": 16.87,
+    "cooked_food": 0,
+    "meat": 0,
+    "meat_game": 0,
+    "dried_fish": 0,
+    "smoked_meat": 0,
+    "dried_fruit": 0
+   }
+  },
+  {
+   "vil": "농촌18",
+   "vid": 47,
+   "haul": {
+    "fish66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.000408
+    },
+    "fish199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 12.061837
+    },
+    "fish360": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 21.820408
+    },
+    "berry72": {
+     "units": 7.346939,
+     "take": 0,
+     "cap": 406,
+     "capped": false,
+     "why": "그 양으로는 한 개도 바꿀 수 없습니다."
+    },
+    "herb12": {
+     "units": 0.117551,
+     "take": 0,
+     "cap": 406,
+     "capped": false,
+     "why": "그 양으로는 한 개도 바꿀 수 없습니다."
+    },
+    "jam24": {
+     "units": 8.228571,
+     "take": 404,
+     "cap": 406,
+     "capped": false,
+     "why": null
+    },
+    "grill66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.480457
+    },
+    "grill199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 13.509134
+    },
+    "meat6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 406,
+     "capped": false,
+     "why": null
+    },
+    "meatCooked6": {
+     "units": 3.291114,
+     "take": 3,
+     "cap": 406,
+     "capped": false,
+     "why": null
+    },
+    "meatSmoked6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 406,
+     "capped": false,
+     "why": null
+    }
+   },
+   "loop": {
+    "곡식→익힌 곡식": {
+     "made": 10,
+     "sell": {
+      "take": 406,
+      "cap": 406,
+      "capped": true,
+      "why": null,
+      "giveUsed": 8
+     },
+     "back": 406
+    },
+    "물고기→구운 생선": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "물고기→건어물": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→구운 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_raw",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→훈제육": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_raw",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→구운 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→훈제 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→잼(셋→하나)": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→말린 열매": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    }
+   },
+   "food": 1627.1,
+   "stock": {
+    "fish": 0,
+    "fruit": 0,
+    "herb": 9.12,
+    "cooked_food": 0,
+    "meat": 0,
+    "meat_game": 0,
+    "dried_fish": 0,
+    "smoked_meat": 0,
+    "dried_fruit": 0
+   }
+  },
+  {
+   "vil": "농촌19",
+   "vid": 48,
+   "haul": {
+    "fish66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.000408
+    },
+    "fish199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 12.061837
+    },
+    "fish360": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 21.820408
+    },
+    "berry72": {
+     "units": 7.346939,
+     "take": 0,
+     "cap": 378,
+     "capped": false,
+     "why": "그 양으로는 한 개도 바꿀 수 없습니다."
+    },
+    "herb12": {
+     "units": 0.117551,
+     "take": 0,
+     "cap": 378,
+     "capped": false,
+     "why": "그 양으로는 한 개도 바꿀 수 없습니다."
+    },
+    "jam24": {
+     "units": 8.228571,
+     "take": 378,
+     "cap": 378,
+     "capped": true,
+     "why": null,
+     "giveUsed": 21
+    },
+    "grill66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.480457
+    },
+    "grill199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 13.509134
+    },
+    "meat6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 378,
+     "capped": false,
+     "why": null
+    },
+    "meatCooked6": {
+     "units": 3.291114,
+     "take": 3,
+     "cap": 378,
+     "capped": false,
+     "why": null
+    },
+    "meatSmoked6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 378,
+     "capped": false,
+     "why": null
+    }
+   },
+   "loop": {
+    "곡식→익힌 곡식": {
+     "made": 10,
+     "sell": {
+      "take": 378,
+      "cap": 378,
+      "capped": true,
+      "why": null,
+      "giveUsed": 7
+     },
+     "back": 378
+    },
+    "물고기→구운 생선": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "물고기→건어물": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→구운 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_raw",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→훈제육": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_raw",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→구운 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→훈제 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→잼(셋→하나)": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→말린 열매": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    }
+   },
+   "food": 1512.8,
+   "stock": {
+    "fish": 0,
+    "fruit": 0,
+    "herb": 3.53,
+    "cooked_food": 0,
+    "meat": 0,
+    "meat_game": 0,
+    "dried_fish": 0,
+    "smoked_meat": 0,
+    "dried_fruit": 0
+   }
+  },
+  {
+   "vil": "농촌20",
+   "vid": 49,
+   "haul": {
+    "fish66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.000408
+    },
+    "fish199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 12.061837
+    },
+    "fish360": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 21.820408
+    },
+    "berry72": {
+     "units": 7.346939,
+     "take": 66,
+     "cap": 240,
+     "capped": false,
+     "why": null
+    },
+    "herb12": {
+     "units": 0.117551,
+     "take": 0,
+     "cap": 240,
+     "capped": false,
+     "why": "그 양으로는 한 개도 바꿀 수 없습니다."
+    },
+    "jam24": {
+     "units": 8.228571,
+     "take": 240,
+     "cap": 240,
+     "capped": true,
+     "why": null,
+     "giveUsed": 11
+    },
+    "grill66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.480457
+    },
+    "grill199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 13.509134
+    },
+    "meat6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 240,
+     "capped": false,
+     "why": null
+    },
+    "meatCooked6": {
+     "units": 3.291114,
+     "take": 3,
+     "cap": 240,
+     "capped": false,
+     "why": null
+    },
+    "meatSmoked6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 240,
+     "capped": false,
+     "why": null
+    }
+   },
+   "loop": {
+    "곡식→익힌 곡식": {
+     "made": 10,
+     "sell": {
+      "take": 240,
+      "cap": 240,
+      "capped": true,
+      "why": null,
+      "giveUsed": 4
+     },
+     "back": 240
+    },
+    "물고기→구운 생선": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "물고기→건어물": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→구운 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_raw",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→훈제육": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_raw",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→구운 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→훈제 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→잼(셋→하나)": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→말린 열매": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    }
+   },
+   "food": 963.5,
+   "stock": {
+    "fish": 0,
+    "fruit": 0,
+    "herb": 6.29,
+    "cooked_food": 0,
+    "meat": 0,
+    "meat_game": 0,
+    "dried_fish": 0,
+    "smoked_meat": 0,
+    "dried_fruit": 0
+   }
+  },
+  {
+   "vil": "농촌21",
+   "vid": 50,
+   "haul": {
+    "fish66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.000408
+    },
+    "fish199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 12.061837
+    },
+    "fish360": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 21.820408
+    },
+    "berry72": {
+     "units": 7.346939,
+     "take": 59,
+     "cap": 255,
+     "capped": false,
+     "why": null
+    },
+    "herb12": {
+     "units": 0.117551,
+     "take": 0,
+     "cap": 255,
+     "capped": false,
+     "why": "그 양으로는 한 개도 바꿀 수 없습니다."
+    },
+    "jam24": {
+     "units": 8.228571,
+     "take": 255,
+     "cap": 255,
+     "capped": true,
+     "why": null,
+     "giveUsed": 12
+    },
+    "grill66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.480457
+    },
+    "grill199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 13.509134
+    },
+    "meat6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 255,
+     "capped": false,
+     "why": null
+    },
+    "meatCooked6": {
+     "units": 3.291114,
+     "take": 3,
+     "cap": 255,
+     "capped": false,
+     "why": null
+    },
+    "meatSmoked6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 255,
+     "capped": false,
+     "why": null
+    }
+   },
+   "loop": {
+    "곡식→익힌 곡식": {
+     "made": 10,
+     "sell": {
+      "take": 255,
+      "cap": 255,
+      "capped": true,
+      "why": null,
+      "giveUsed": 4
+     },
+     "back": 255
+    },
+    "물고기→구운 생선": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "물고기→건어물": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→구운 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_raw",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→훈제육": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_raw",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→구운 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→훈제 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→잼(셋→하나)": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→말린 열매": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    }
+   },
+   "food": 1022.2,
+   "stock": {
+    "fish": 2.28,
+    "fruit": 0.7,
+    "herb": 6.43,
+    "cooked_food": 0,
+    "meat": 2.2,
+    "meat_game": 0,
+    "dried_fish": 0,
+    "smoked_meat": 0,
+    "dried_fruit": 0
+   }
+  },
+  {
+   "vil": "농촌22",
+   "vid": 51,
+   "haul": {
+    "fish66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.000408
+    },
+    "fish199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 12.061837
+    },
+    "fish360": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 21.820408
+    },
+    "berry72": {
+     "units": 7.346939,
+     "take": 107,
+     "cap": 648,
+     "capped": false,
+     "why": null
+    },
+    "herb12": {
+     "units": 0.117551,
+     "take": 0,
+     "cap": 648,
+     "capped": false,
+     "why": "그 양으로는 한 개도 바꿀 수 없습니다."
+    },
+    "jam24": {
+     "units": 8.228571,
+     "take": 581,
+     "cap": 648,
+     "capped": false,
+     "why": null
+    },
+    "grill66": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 4.480457
+    },
+    "grill199": {
+     "err": "넣기 표 밖(못 팖)",
+     "units": 13.509134
+    },
+    "meat6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 648,
+     "capped": false,
+     "why": null
+    },
+    "meatCooked6": {
+     "units": 3.291114,
+     "take": 3,
+     "cap": 648,
+     "capped": false,
+     "why": null
+    },
+    "meatSmoked6": {
+     "units": 2.938776,
+     "take": 2,
+     "cap": 648,
+     "capped": false,
+     "why": null
+    }
+   },
+   "loop": {
+    "곡식→익힌 곡식": {
+     "made": 10,
+     "sell": {
+      "take": 648,
+      "cap": 648,
+      "capped": true,
+      "why": null,
+      "giveUsed": 10
+     },
+     "back": 648
+    },
+    "물고기→구운 생선": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "물고기→건어물": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 생선이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "fish",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→구운 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_raw",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "가축 고기→훈제육": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_raw",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→구운 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "사냥 고기→훈제 사냥 고기": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 사슴·들짐승고기이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "meat_game",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→잼(셋→하나)": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    },
+    "열매→말린 열매": {
+     "buy": {
+      "take": 0,
+      "cap": 0,
+      "capped": true,
+      "why": "마을에 열매이(가) 남아 있지 않습니다.",
+      "giveUsed": 0
+     },
+     "rep": "berry",
+     "made": 0,
+     "back": 0,
+     "why": "살 것 0"
+    }
+   },
+   "food": 2594.4,
+   "stock": {
+    "fish": 0,
+    "fruit": 0,
+    "herb": 26.13,
+    "cooked_food": 0,
+    "meat": 0.76,
+    "meat_game": 0,
+    "dried_fish": 0,
+    "smoked_meat": 8.07,
+    "dried_fruit": 0
+   }
+  }
+ ],
+ "units": {
+  "crucian": {
+   "cell": null,
+   "unit1": 0.060612,
+   "kcal1": 148.5,
+   "kg1": 0.3
+  },
+  "berry": {
+   "cell": "fruit",
+   "unit1": 0.102041,
+   "kcal1": 250,
+   "kg1": 0.5
+  },
+  "herb": {
+   "cell": "herb",
+   "unit1": 0.009796,
+   "kcal1": 24,
+   "kg1": 0.08
+  },
+  "berry_jam": {
+   "cell": "cooked_food",
+   "unit1": 0.342857,
+   "kcal1": 840.0000000000001,
+   "kg1": 0.55
+  },
+  "grilled_crucian": {
+   "cell": null,
+   "unit1": 0.067762,
+   "kcal1": 166.32000000000002,
+   "kg1": 0.18333333333333335
+  },
+  "meat_game": {
+   "cell": "meat_game",
+   "unit1": 0.489796,
+   "kcal1": 1200,
+   "kg1": 1
+  },
+  "meat_game_cooked": {
+   "cell": "cooked_food",
+   "unit1": 0.548885,
+   "kcal1": 1344.0000000000002,
+   "kg1": 0.7495716914285837
+  },
+  "smoked_meat_game": {
+   "cell": "smoked_meat",
+   "unit1": 0.489796,
+   "kcal1": 1200,
+   "kg1": 0.62
+  },
+  "food": {
+   "cell": "food",
+   "unit1": 1,
+   "kcal1": 2450,
+   "kg1": 0.7
+  },
+  "food_cooked": {
+   "cell": "cooked_food",
+   "unit1": 1.12,
+   "kcal1": 2744.0000000000005,
+   "kg1": 0.55
+  },
+  "fish": {
+   "cell": "fish",
+   "unit1": 0.181837,
+   "kcal1": 445.5,
+   "kg1": 0.9
+  },
+  "fish_cooked": {
+   "cell": "cooked_food",
+   "unit1": 0.203657,
+   "kcal1": 498.96000000000004,
+   "kg1": 0.55
+  },
+  "dried_fish": {
+   "cell": "dried_fish",
+   "unit1": 0.181837,
+   "kcal1": 445.5,
+   "kg1": 0.35
+  },
+  "meat_raw": {
+   "cell": "meat",
+   "unit1": 0.612245,
+   "kcal1": 1500,
+   "kg1": 1
+  },
+  "meat_cooked": {
+   "cell": "cooked_food",
+   "unit1": 0.685714,
+   "kcal1": 1680.0000000000002,
+   "kg1": 0.55
+  },
+  "smoked_meat": {
+   "cell": "smoked_meat",
+   "unit1": 0.612245,
+   "kcal1": 1500,
+   "kg1": 0.62
+  },
+  "dried_fruit": {
+   "cell": "dried_fruit",
+   "unit1": 0.102041,
+   "kcal1": 250,
+   "kg1": 0.13
+  }
+ },
+ "ruleSet": [
+  "meat_bear",
+  "meat_bear_cooked",
+  "meat_game",
+  "meat_game_cooked",
+  "smoked_meat_bear",
+  "smoked_meat_game"
+ ],
+ "foodIt": "food",
+ "n": 51,
+ "toEcon": {
+  "fish": "fish",
+  "meat": "meat_raw",
+  "meat_game": "meat_game",
+  "fruit": "berry",
+  "cooked_food": "fish_cooked",
+  "dried_fish": "dried_fish",
+  "smoked_meat": "smoked_meat",
+  "dried_fruit": "dried_fruit",
+  "herb": "herb"
+ }
+}
