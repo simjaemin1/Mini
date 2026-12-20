@@ -21888,7 +21888,7 @@ function _t2262Answer(q) {
   if (q.kind === 'cook' && _t2261On()) _t2315Hold.delete(q.pid + '|cook');   // ★[T2315 켬] 답마다 붙듦을 다시 적음(없음이면 놓음)
   if (q.held) { _t2262Stat.answered++; send(p.ws, Object.assign(base, q.held)); return; }   // ★[T2315 켬] 붙든 먼 잔가지 길로 낸 답
   if (!S.res) { _t2262Stat.none++; send(p.ws, Object.assign(base, { ok: false })); return; }
-  if (q.kind === 'twig' && q.far) _t2315FarKeep(q);   // ★[T2315 켬] 먼 잔가지 길을 붙듦
+  if (q.kind === 'twig' && q.far) _t2315FarKeep(q);   // ★[T2315 켬] 먼 잔가지 길을 붙듦(답 글은 클라 종전 꼴 그대로 — 걸음 수가 멂을 말함)
   if (q.kind === 'twig' && !q.far) _t2315Hold.delete(q.pid + '|twig');   // 155걸음 안에 섰음 — 먼 길을 놓음
   const r = S.res, C = (t) => t * 32 + 16, steps = Math.max(1, Math.round(r.d));
   const gx = r.goal ? r.goal[2] : C(r.w[0]), gy = r.goal ? r.goal[3] : C(r.w[1]);

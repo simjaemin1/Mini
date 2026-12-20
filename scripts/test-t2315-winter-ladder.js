@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @regress
-// @bait 4
+// @bait 3
 // === scripts/test-t2315-winter-ladder.js — 켠 겨울 새 손님: 먼 잔가지 자리를 말하고 그 길을 붙듦 · 고른 화덕을 닿을 때까지 붙듦 (T2315 · 켬만 `T2261_BERRY_SEASON`) ====
 // ★왜 [지시 T2315] T2312 판(켠 겨울 · 날 319) 어촌1 손님이 「둘레에 보이는 먹을 것이 없습니다. 조금 걸어 보십시오」를 19.5분 들었다. 먹을 것 "없음" 답은 12.4분에 와 낚시 사다리가 섰는데,
 //   낚싯대 재료 잔가지의 칸 물음(twig)이 155걸음 안에서 "없음"이라(철 밖 덤불은 E 를 거절 · 숲 바닥이 멂) 사다리가 끊는 규칙(T2304)으로 스스로 빠졌다 — 손님이 헤매다 잔가지가
@@ -11,8 +11,8 @@
 //   ③ 화덕 붙들기: 쉼터 앞에서 고른 화덕 A → 다른 화덕 B 바로 곁에서 다시 물어도 켬은 A(끔은 B — 가장 가까운 불) · A 의 걸음 끝 칸에 서면 놓고 B 곁에서 다시 B
 //   ⑤ 끔(손잡이 없음): 답에 `far` 0 · 붙듦 0 · twig "없음" 마을이 있음(종전 그대로)
 // 나. 클라(vm · 제품 `onbReachTxt` 글자 그대로):
-//   ④ far 답 → "걸어서 닿는 잔가지 자리는 멀리 ○으로 돌아 n걸음입니다." · far 없는 답은 종전 글 바이트 그대로
-// 미끼: ㉠ 먼 찾기 부름을 뺌 → ① 빨강 · ㉡ 붙든 길을 안 씀 → ② 빨강 · ㉢ 화덕 붙들기를 뺌 → ③ 빨강 · ㉣ 클라 "멀리"를 뺌 → ④ 빨강
+//   ④ far 답도 종전 글 꼴 그대로("걸어서 닿는 잔가지 자리는 ○으로 돌아 n걸음입니다." — 걸음 수가 멂을 말함 · 클라 무변 · 판틀 guest12 가 "멀리 ○" 를 쪽으로 못 읽어 20분 섬 · T2315 첫 판)
+// 미끼: ㉠ 먼 찾기 부름을 뺌 → ① 빨강 · ㉡ 붙든 길을 안 씀 → ② 빨강 · ㉢ 화덕 붙들기를 뺌 → ③ 빨강
 'use strict';
 if (require.main === module) require('./lib-port').noCentral();
 const path = require('path');
@@ -28,7 +28,6 @@ const BAITS = {
   b2: [['  const held = _t2315FromHold(q);\n', '  const held = null;\n']],
   b3: [[" : _t2315CookHold(p, key, _t2304CookGoal(p)); S.goal", ' : _t2304CookGoal(p); S.goal']],
 };
-const CBAIT = ["${A.far ? '멀리 ' : ''}", ''];
 
 async function child(arm) {
   const TMP = path.join(require('./lib-tmp').dir('t2315'), `w-${arm}-${process.pid}.db`);
@@ -139,7 +138,7 @@ function clientTxt(src) {
 const LSRC = fs.readFileSync(LFILE, 'utf8');
 console.log('\n=== 켠 겨울 새 손님 — 먼 잔가지 · 화덕 붙들기 (T2315) ===');
 const CT = clientTxt(LSRC);
-ok(CT.far === '걸어서 닿는 잔가지 자리는 멀리 남쪽으로 돌아 412걸음입니다.' && CT.near === '걸어서 닿는 잔가지 자리는 남쪽으로 돌아 40걸음입니다.', '④ far 답 → "멀리" · far 없는 답은 종전 글 그대로', `${CT.far} | ${CT.near}`);
+ok(CT.far === '걸어서 닿는 잔가지 자리는 남쪽으로 돌아 412걸음입니다.' && CT.near === '걸어서 닿는 잔가지 자리는 남쪽으로 돌아 40걸음입니다.', '④ far 답도 종전 글 꼴(쪽 · 돌아 · 걸음) — 클라 무변', `${CT.far} | ${CT.near}`);
 
 function run(arm) {
   const r = spawnSync(process.execPath, ['--experimental-sqlite', __filename, '--child', arm], { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 26, timeout: 900000 });
@@ -170,7 +169,5 @@ console.log('\n미끼');
 if (O.b1) ok(LB.count(SRC, BAITS.b1[0][0]) === 1 && !O.b1.err && s1(O.b1).good < s1(O.b1).n, '미끼 ㉠ 먼 찾기 부름을 뺌 → ① 빨강 — 바꾼 자리 1곳', `${LB.count(SRC, BAITS.b1[0][0])} · ${JSON.stringify(s1(O.b1))}`);
 if (O.b2) ok(LB.count(SRC, BAITS.b2[0][0]) === 1 && !O.b2.err && s2(O.b2).good < s2(O.b2).n, '미끼 ㉡ 붙든 길을 안 씀 → ② 빨강 — 바꾼 자리 1곳', `${LB.count(SRC, BAITS.b2[0][0])} · ${JSON.stringify(s2(O.b2)).slice(0, 200)}`);
 if (O.b3) ok(LB.count(SRC, BAITS.b3[0][0]) === 1 && !O.b3.err && s3(O.b3).keepA < s3(O.b3).n, '미끼 ㉢ 화덕 붙들기를 뺌 → ③ 빨강 — 바꾼 자리 1곳', `${LB.count(SRC, BAITS.b3[0][0])} · ${JSON.stringify(s3(O.b3))}`);
-{ const n = LB.count(LSRC, CBAIT[0]), c = n === 1 ? clientTxt(LSRC.split(CBAIT[0]).join(CBAIT[1])) : {};
-  ok(n === 1 && c.far && c.far.indexOf('멀리') < 0, '미끼 ㉣ 클라 "멀리"를 뺌 → ④ 빨강 — 바꾼 자리 1곳', `${n} · ${c.far}`); }
 console.log(`\n${fail ? '✗' : '✓'} ${pass} 통과 · ${fail} 실패`);
 process.exit(fail ? 1 : 0);

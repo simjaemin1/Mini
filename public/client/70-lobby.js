@@ -837,7 +837,7 @@ function onbReachTxt(I, kind, noun) {
   const A = (I && I.reach) ? I.reach(kind) : null;
   if (!A || !A.ok || !A.dir || !(A.steps >= 1)) return null;
   const jo = (w, a, b) => (typeof vvJosa === 'function' ? vvJosa(w, a, b) : a);
-  return `걸어서 닿는 ${noun}${jo(noun, '은', '는')} ${A.far ? '멀리 ' : ''}${A.dir}으로 ${A.around ? '돌아 ' : ''}${A.steps}걸음입니다.`;   // ★[T2315] far = 켠 겨울 먼 잔가지(서버가 155걸음 밖까지 찾아 붙든 길 · 끔이면 안 옴)
+  return `걸어서 닿는 ${noun}${jo(noun, '은', '는')} ${A.dir}으로 ${A.around ? '돌아 ' : ''}${A.steps}걸음입니다.`;
 }
 // 한 칸의 글자 — { stage: 'tool', item, guide, target: null, step } | null. 문장 틀은 서버 거절 문장(T1065 · `doCraft`)의 꼴 그대로.
 function onbToolPlan(I) {
