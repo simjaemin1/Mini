@@ -877,6 +877,10 @@ function itemKo(k) {
   function closeSide() {
     activeSide = null;
     document.getElementById('sidePanel').classList.remove('open');
+    // ★[T2312] 닫힌 판은 비운다 — 닫힌 판은 화면 밖(left -480px)으로 밀릴 뿐 단추가 DOM 에 남아, 다시 안 그려지는 낡은 「만들기」가
+    //   Tab 으로 잡히고 눌렸다(보이는지 묻는 쪽도 `offsetParent` 가 있어 "열렸다"고 읽음 — T2304 손님 판 둘째 굽기 14분 멈춤이 그것).
+    //   여는 쪽은 늘 `renderSide` 로 새로 그린다(`openSide`) — 비워도 잃는 것 0.
+    const _spb = document.getElementById('spBody'); if (_spb) _spb.innerHTML = '';
     document.querySelectorAll('.sb-icon').forEach(t => t.classList.remove('active'));
   }
   function toggleSide(name) {
