@@ -145,7 +145,7 @@ async function waitHttp(u, n = 900) { for (let i = 0; i < n; i++) { try { const 
   const syncShift = async () => {
     _t2133Last = null;
     await page.evaluate(() => window.__sendPrimary({ type: '__e2e_t2133' }));
-    for (let i = 0; i < 30 && !_t2133Last; i++) await sleep(100);
+    for (let i = 0; i < 600 && !_t2133Last; i++) await sleep(100);   // 답을 기다린다(조건) — 상한 60초는 판이 멈췄을 때만 끊는 바닥
     const off = _t2133Last && _t2133Last.on ? (+_t2133Last.off || 0) : 0;
     Spoil.setSeasonShift(off ? () => off : null); if (Spoil._cumReset) Spoil._cumReset();
     return _t2133Last ? off : null;
