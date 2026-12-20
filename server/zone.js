@@ -21913,10 +21913,11 @@ function _t2262Ask(p, msg) {
   const key = p.playerId + '|' + kind, now = Date.now();
   if (now - (_t2262Last.get(key) || 0) < T2262_GAP_MS || _t2262Q.some((q) => q.pid === p.playerId && q.kind === kind)) { _t2262Stat.gated++; return; }   // 1초에 한 번 · 앞 물음이 아직 돌면 그것부터(갈아 끼우면 긴 길 찾기가 끝나지 않음)
   _t2262Last.set(key, now);
-  if (_t2262Known(p.x, p.y) == null) {
-    const hq = (kind === 'twig' && _t2315Far()) ? _t2315FromHold({ p, pid: p.playerId, x: p.x, y: p.y }) : null;   // ★[T2315 켬] 붙든 먼 잔가지 길 위(마을 둘레 밖 들판)면 그 길로 답
+  if (kind === 'twig' && _t2315Far() && _t2262Known(p.x, p.y) == null) {   // ★[T2315 켬] 붙든 먼 잔가지 길 위(마을 둘레 밖 들판)면 그 길로 답
+    const hq = _t2315FromHold({ p, pid: p.playerId, x: p.x, y: p.y });
     if (hq) { _t2315Stat.held++; send(p.ws, Object.assign({ type: 'reach_hint', kind, x: Math.round(p.x), y: Math.round(p.y), gap: T2262_GAP_MS }, hq)); return; }
-    _t2262Stat.out++; send(p.ws, { type: 'reach_hint', kind, ok: false, out: true, x: Math.round(p.x), y: Math.round(p.y), gap: T2262_GAP_MS }); return; }
+  }
+  if (_t2262Known(p.x, p.y) == null) { _t2262Stat.out++; send(p.ws, { type: 'reach_hint', kind, ok: false, out: true, x: Math.round(p.x), y: Math.round(p.y), gap: T2262_GAP_MS }); return; }
   const S = _t2262Open(p.x, p.y, true, T2190_FAR_STEPS, null);
   if (kind === 'rock' || kind === 'food' || kind === 'cook') { const G = kind === 'rock' ? _t2262RockGoal(p) : kind === 'food' ? _t2282FoodGoal(p) : _t2315CookHold(p, key, _t2304CookGoal(p)); S.goal = (tx, ty) => { const g = G.get(tx * 131072 + ty); return g ? (S.hit = g, [g[0], g[1]]) : null; }; }
   else if (kind === 'twig') S.goal = _t2304TwigGoal(p);   // ★[T2304] 그 칸에 서면 맨손 E 가 잔가지를 줌
