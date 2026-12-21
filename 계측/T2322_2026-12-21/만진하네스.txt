@@ -1,0 +1,9 @@
+# 만진 함수 → 하네스 (touched-harness · base bcba9a908 · 갈림점 bcba9a908)
+· 바뀐 코드 파일 3 · 이름 5(물린 것 4 · 흔한 이름 뺌 0) · 바뀐 하네스 2 · 규약 다섯 · **돌릴 하네스 21**(@regress 아님 1: e2e-first30.js)
+  public/client/70-lobby.js: onbCookJob onbFishLadder
+  server/zone.js: _t2262Tick craftQueuePayload
+  계측/T2322_2026-12-21/guest22.js: guest22
+· 이름 → 하네스 수: _t2262Tick 8 · craftQueuePayload 2 · onbCookJob 3 · onbFishLadder 1
+· ★제품 소스를 글자로 읽는 하네스(파일 · 읽는 수 → 바뀐 줄 둘레 글자를 쥔 수): server/zone.js 217→7
+· 바뀐 하네스: test-t2304-fish-ladder.js test-t2322-ladder-take.js
+· 돌릴 하네스: e2e-first30.js e2e-npc-walk.js test-body-fields.js test-coll-grid.js test-harness-lint.js test-hp-src.js test-lon-day.js test-move-soa.js test-t1441-village-rules.js test-t2113-old-hearth-queue.js test-t2208-waterside-e.js test-t2209-self-food.js test-t2262-reach-hint.js test-t2282-food-reach.js test-t2289-collect-walk.js test-t2304-fish-ladder.js test-t2315-winter-ladder.js test-t2316-winter-twig.js test-t2317-winter-reed.js test-t2320-cook-hold.js test-t2322-ladder-take.js
