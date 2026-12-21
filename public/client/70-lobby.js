@@ -1162,7 +1162,11 @@ function onbFishLadder(I, K, at) {
   const cj = I.cookJob || null;
   if (cj) {
     const nm = cj.label || '구운 것';
-    if (cj.done) return out({ item: `${nm} 받기`, selfFood: 'collect', guide: [`${H}${nm}${jo(nm, '이', '가')} 다 구워졌습니다. 모닥불 창에서 받기를 누르십시오. 닫혔으면 `, K('Shift K'), ' 키로 엽니다.'] });
+    if (cj.done && cj.near) return out({ item: `${nm} 받기`, selfFood: 'collect', guide: [`${H}${nm}${jo(nm, '이', '가')} 다 구워졌습니다. 모닥불 창에서 받기를 누르십시오. 닫혔으면 `, K('Shift K'), ' 키로 엽니다.'] });
+    //   ★[T2322 · PM] 불에서 멀면 받기 단추가 안 된다 — 「받기를 누르십시오」 대신 `onbSelfFoodPlan` T2289 글 · 불 자리 목표 그대로(새 글 0 · 앞머리 H 만 이 사다리 꼴).
+    //     T2320 켠 겨울 판: 셋 다 붕어를 걸어 두고 물가로 간 뒤 이 칸이 「받기를 누르십시오」만 24 ~ 31분부터 끝까지 말함(판틀 받기 누름 661번 · 허기 0 47 ~ 51분).
+    if (cj.done) return out({ item: `${nm} 받으러 가기`, target: cj.at || null, noun: '내 모닥불', selfFood: 'collect',
+      guide: [`${H}${nm}${jo(nm, '이', '가')} 다 구워졌습니다. 불에서 멀어 받을 수 없습니다. 구운 것을 걸어 둔 모닥불 곁으로 가십시오. 불 곁에 서면 모닥불 창이 열립니다.`] });
     return out({ item: `${nm} 굽는 중`, selfFood: 'cooking', guide: [`${H}불에 ${nm}${jo(nm, '을', '를')} 걸어 두었습니다. 다 되면 받기를 누르십시오.`] });
   }
   const CR = I.cookRecipes || {};
