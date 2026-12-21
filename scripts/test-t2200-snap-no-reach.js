@@ -63,7 +63,10 @@ const t = setInterval(() => {
   if (!st.ready || !st.world || !st.db || st.tickJobs || st._t731 || st._t1340Restamp || !st.deps || !st.deps.npcReachBegin) return;   // 도장 다시 찍기(첫 틱) 뒤 — 앞이면 실린 도장이 다 지나 보여 통째로 간다
   const dp = st.deps;
   if (MODE === 'boot') { const S = Vv.__t2200.stat(); if (S.pend) return; if (++waited < 3) return;   // 첫 틱(다시 넓힘) 뒤
-    done = true; clearInterval(t); w({ mode: MODE, stat: S, d: dump(Vv, dp) }); setTimeout(() => process.kill(process.pid, 'SIGKILL'), 20); return; }
+    //   ★[T2318] 하네스 스스로 시험 \`T2200_ADOPT=1\` — 첫 틱 뒤 몸이 처음 일터를 물어 미리 넓힌 집합(\`_t719N\`)이 집 표(\`_t427R\`)로 옮겨지는 꼴(\`_t427Set\` 의 같은 도장 · 같은 시작 점 받기)을 한 번 흉내 낸다
+    let adopted = 0; if (process.env.T2200_ADOPT === '1') for (const v of st.villages) { const N = v._t719N; if (!(N instanceof Map) || adopted) continue;
+      for (const [key, e] of N) if (e && e.S && e.S.done && !(v._t427R instanceof Map && v._t427R.has(key))) { (v._t427R instanceof Map ? v._t427R : (v._t427R = new Map())).set(key, { stamp: e.stamp, S: e.S }); N.delete(key); adopted++; break; } }
+    done = true; clearInterval(t); w({ mode: MODE, stat: S, adopted, d: dump(Vv, dp) }); setTimeout(() => process.kill(process.pid, 'SIGKILL'), 20); return; }
   //   save: 집합이 넉넉히 서기를 기다림(다 넓힌 것 3 넘음 · 상한 = 존 벽시계 100초(T2246) — 몸 상한 1 이라 마을당 한둘)
   let nDone = 0; for (const v of st.villages) for (const k of ['_t427R', '_t719N']) if (v[k] instanceof Map) for (const e of v[k].values()) if (e && e.S && e.S.done) nDone++;
   //   ★[T2246 · 하네스만 · 단언 무변] 상한은 틱 셈(2400 × 50 ms)이 아니라 존 프로세스 벽시계(부팅 포함 \`process.uptime()\` 100초) — CI 부하에선
@@ -76,11 +79,17 @@ const t = setInterval(() => {
   const any427 = st.villages.some((v) => v._t427R instanceof Map && v._t427R.size > 0), anyOre = st.villages.some((v) => v._oreCells);
   //   ★[T2249 · 하네스만 · 단언 무변] 집 닿음 표는 몸이 일터를 물을 때만 선다 — 판 시각에 따라 100초 안에 한 번도 안 물어(T2249 srv 판 · 네 팔 다 miss _t427R) 빨강이었다.
   //     45초 넘게 안 서면 훅이 한 마을 회관 중심에서 제품 술어 그대로 하나를 세운다(\`_t427Set\` 꼴: 도장 \`collGenAround\` · \`npcReachBegin\` → \`npcReachStep(S, null)\` · 줄 버림). \`seeded\` 에 적는다.
-  if (!any427 && process.uptime() > (Number(process.env.T2200_SEED_S) || 45)) { const v = st.villages.find((x) => x.econ && Number.isFinite(x.dbId) && Number.isFinite(x.ccx));
+  //   ★[T2318 · 하네스만 · 단언 무변] 다 넓힌 집합 3 도 같은 꼴로 — CI 짐에선 남는 시간(\`_t719NewHomes\`)이 모자라 100초에 1 만 서서(12-18 · miss nDone) 넷 팔이 다 빨강이었다.
+  //     45초 넘게 표가 없거나 다 넓힌 것이 3 아래면 한 틱에 하나씩 회관 중심 집합을 세운다(이미 있는 열쇠는 건너뜀 · 마을 차례) · \`seeded\` = 세운 수.
+  if ((!any427 || nDone < 3) && process.uptime() > (Number(process.env.T2200_SEED_S) || 45)) { const v = st.villages.find((x) => x.econ && Number.isFinite(x.dbId) && Number.isFinite(x.ccx) && !(x._t427R instanceof Map && x._t427R.has(x.ccx + ',' + x.ccy)));
     if (v) { const ox = v.ccx * 32 + 16, oy = v.ccy * 32 + 16, S = dp.npcReachBegin(ox, oy); dp.npcReachStep(S, null); if (S.q) S.q = null;
-      (v._t427R = new Map()).set(Math.floor(ox / 32) + ',' + Math.floor(oy / 32), { stamp: dp.collGenAround(ox, oy), S }); seeded = 1; return; } }
+      (v._t427R instanceof Map ? v._t427R : (v._t427R = new Map())).set(Math.floor(ox / 32) + ',' + Math.floor(oy / 32), { stamp: dp.collGenAround(ox, oy), S }); seeded++; return; } }
   if (!any427 && left()) { waited++; return; }
   if (!anyOre && left()) { waited++; return; }
+  //   ★[T2318] 옮김 흉내 앞 단 \`T2200_SEED719=1\` — 저장 앞에 회관 중심 미리 넓힌 집합 하나를 \`_t719N\` 에(\`_t719NewHomes\` 꼴 · 집 표에 없는 열쇠) — 판마다 미리 넓힌 것이 서지는 않아서
+  if (process.env.T2200_SEED719 === '1') { const v = st.villages.find((x) => x.econ && Number.isFinite(x.dbId) && Number.isFinite(x.ccx) && !(x._t427R instanceof Map && x._t427R.has(x.ccx + ',' + x.ccy)) && !(x._t719N instanceof Map && x._t719N.has(x.ccx + ',' + x.ccy)));
+    if (v) { const ox = v.ccx * 32 + 16, oy = v.ccy * 32 + 16, S = dp.npcReachBegin(ox, oy); dp.npcReachStep(S, null); if (S.q) S.q = null;
+      (v._t719N instanceof Map ? v._t719N : (v._t719N = new Map())).set(v.ccx + ',' + v.ccy, { stamp: dp.collGenAround(ox, oy), S }); } }
   const miss = [nDone < 3 ? 'nDone' : '', any427 ? '' : '_t427R', anyOre ? '' : '_oreCells'].filter(Boolean), up = Math.round(process.uptime());
   done = true; clearInterval(t);
   try {
@@ -115,14 +124,17 @@ const { DatabaseSync } = require('node:sqlite');
 const rows = (db) => { const d = new DatabaseSync(db); try { return d.prepare('SELECT id, econ_state FROM villages').all().map((r) => ({ id: r.id, s: r.econ_state })); } finally { d.close(); } };
 const shape = (R) => { let bytes = 0, lite = 0, full427 = 0, all = 0, full719 = 0; for (const r of R) { bytes += r.s.length; let o = null; try { o = JSON.parse(r.s); } catch (e) {} const S = o && o._t740Side; if (S && S.t2200) lite++; if (S && S.$all && '_t427R' in S.$all) full427++; if (S && S.$all) all++; if (S && S.$all && '_t719N' in S.$all) full719++; } return { bytes, lite, full427, n: R.length, all, full719 }; };   // ★[T2228 덧] all · full719 = 읽기만(흔들림 가름)
 //   저장 때 집합(열쇠 전부) ↔ 다시 뜬 첫 틱 뒤
-const same = (A, B) => { let n = 0, bad = 0, ex = null, lite = 0, ore = 0, oreBad = 0;
+const same = (A, B) => { let n = 0, bad = 0, ex = null, lite = 0, ore = 0, oreBad = 0, moved = 0;
   for (const vid of Object.keys(A || {})) { const a = A[vid], b = (B || {})[vid] || {};
-    for (const k of ['_t427R', '_t719N']) for (const key of Object.keys(a[k] || {})) { const x = a[k][key], y = ((b[k] || {})[key]) || {};
+    //   ★[T2318 · 하네스만] 저장 때 미리 넓힌 집합(\`_t719N\`)은 다시 뜬 첫 틱들에서 몸이 그 집 일터를 처음 물으면 같은 열쇠로 집 표(\`_t427R\`)로 옮겨진다(\`_t427Set\` · 같은 S 를 받음) —
+    //     다시 뜬 쪽은 같은 열쇠를 두 표에서 찾는다(\`moved\` 에 셈). CI 12-20 한 번: \`_t719N\` 열쇠 하나가 다시 뜬 쪽에 없어(boot null) ③ ④ 빨강.
+    for (const k of ['_t427R', '_t719N']) for (const key of Object.keys(a[k] || {})) { const x = a[k][key], o = k === '_t719N' ? '_t427R' : null;
+      const y = ((b[k] || {})[key]) || (o && ((b[o] || {})[key]) ? (moved++, b[o][key]) : null) || {};
       for (const f of ['e', 'pre']) { if (!x[f] || !x[f].done) continue; n++; const p = x[f], q = y[f];
         if (q && q.lite) lite++;
         if (!q || !q.done || q.n !== p.n || q.h !== p.h || q.ans !== p.ans) { bad++; if (!ex) ex = { vid, k, key, f, save: p, boot: q || null }; } } }
     if (a.ore && a.ore !== 'undef' && a.ore !== 'null') { ore++; if (b.ore !== a.ore) oreBad++; } }
-  return { n, bad, lite, ore, oreBad, ex }; };
+  return { n, bad, lite, ore, oreBad, moved, ex }; };
 (async () => {
   const chain = async (tag, steps) => { const db = path.join(TMP, tag + '.db'); const R = {}; for (const [k, extra] of steps) { R[k] = await run(tag + '-' + k, db, extra); R[k + 'Rows'] = shape(rows(db)); } return R; };
   const ON = { T2200_SNAP_NO_REACH: '1' }, OFF = { T2200_SNAP_NO_REACH: '0' }, SAVE = { T2200_MODE: 'save' }, BOOT = { T2200_MODE: 'boot' };
@@ -132,6 +144,7 @@ const same = (A, B) => { let n = 0, bad = 0, ex = null, lite = 0, ore = 0, oreBa
     chain('c', [['s', Object.assign({}, ON, SAVE)], ['b', Object.assign({}, OFF, BOOT)]]),
     chain('m', [['s', Object.assign({}, ON, SAVE)], ['b', Object.assign({ T2200_BAIT: J(BAITS.m1.slice(1)) }, ON, BOOT)]]),
   ]);
+  const D = await chain('d', [['s', Object.assign({ T2200_SEED719: '1' }, OFF, SAVE)], ['b', Object.assign({ T2200_ADOPT: '1' }, OFF, BOOT)]]);   // ★[T2318] 옮김 흉내(존 둘 더 · 넷 사슬 뒤 — 나란히 넷 그대로)
   console.log('  (기다림 · 읽기만 · T2246)', J(Object.fromEntries([['a', A], ['b', B], ['c', C], ['m', M]].map(([k, R]) => [k, { up: R.s.up, waited: R.s.waited, miss: R.s.miss, seeded: R.s.seeded, nDone: R.s.nDone, h427: R.s.h427 }]))));
   console.log('\n② 저장 행');
   ok(!A.s.err && A.s.snaps >= 1 && A.s.nDone >= 3 && A.sRows.lite === A.sRows.n && A.sRows.full427 === 0 && A.s.stat.lite >= 3, '[상황 · 자명 통과 금지] 켬 = 원자 저장(마을 행마다) · 다 넓힌 집합 3 넘음 · 행마다 `t2200` · `$all` 에 `_t427R` 없음', J({ err: A.s.err, snaps: A.s.snaps, nDone: A.s.nDone, rows: A.sRows, stat: A.s.stat, waited: A.s.waited, miss: A.s.miss, up: A.s.up }));
@@ -144,6 +157,8 @@ const same = (A, B) => { let n = 0, bad = 0, ex = null, lite = 0, ore = 0, oreBa
   const sb = same(B.s.d, B.b.d), sc = same(C.s.d, C.b.d);
   ok(!B.b.err && sb.n >= 3 && sb.bad === 0 && sb.oreBad === 0 && B.b.stat.rebuilt === 0, '끔 행(집합 실림) → 켬 부팅 = 같음(다시 넓힘 0)', J({ sb, rebuilt: B.b.stat && B.b.stat.rebuilt }));
   ok(!C.b.err && sc.n >= 3 && sc.bad === 0 && sc.oreBad === 0 && C.b.stat.rebuilt >= 3, '켬 행(시작 점) → 끔 부팅 = 같음(읽기는 손잡이와 상관없이)', J({ sc, rebuilt: C.b.stat && C.b.stat.rebuilt }));
+  const sd = same(D.s.d, D.b.d);
+  ok(!D.b.err && D.b.adopted >= 1 && sd.moved >= 1 && sd.n >= 3 && sd.bad === 0, '[T2318] 다시 뜬 첫 틱에 미리 넓힌 집합이 집 표로 옮겨져도(흉내 `T2200_ADOPT=1`) 같은 집합으로 찾음', J({ adopted: D.b.adopted, sd }));
   console.log('\n⑤ 미끼');
   const sm = same(M.s.d, M.b.d);
   ok(!M.b.err && sm.n >= 3 && sm.bad > 0, `미끼 ${BAITS.m1[0]} ⇒ ③ ★★ 빨강(바꾼 자리 villages.js _t2200Rebuild 한 곳)`, J({ err: M.b.err, bad: sm.bad, n: sm.n }));

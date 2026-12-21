@@ -38,6 +38,9 @@ if (process.env.T1118_SUB === 'run') {
   process.env.VILLAGE_DAY_MS = '2000';     // 하루 2초 — 말리기 3일 = 6초
   process.env.SPOIL_Q10 = '1';             // 노출 = 흐른 날수(기준온도 환경)
   const _log = console.log; console.log = () => {}; console.warn = () => {}; console.error = () => {};
+  //   ★[T2318] 하네스 스스로 시험 — 벽시계를 부를 때마다 `T1118_TICK_MS` ms 씩 민다(CI 짐 흉내 · 기본 0 = 손대지 않음 · `hold` 는 이 위에서 그 순간을 묶는다)
+  const _tick = Number(process.env.T1118_TICK_MS) || 0;
+  if (_tick > 0) { const rn = Date.now.bind(Date); let k = 0; Date.now = () => rn() + _tick * (k++); }
   const out = { err: null };
   const sleep = (ms) => new Promise((r) => setTimeout(r, Math.max(0, ms)));
   (async () => {
@@ -80,13 +83,22 @@ if (process.env.T1118_SUB === 'run') {
       // ⓑ 빈 건조대 — 갓 잡은 생선 2
       const S_B = (async () => {
         const p = mkPlayer('b'), rack = mkRack('t1118b', p);
-        giveFresh(p, 'fish', 2);
-        const tv0 = H._t1118T(Date.now()), row = rowOf(p, rack, 'dry_fish'), tv1 = H._t1118T(Date.now());   // 화면을 본 순간의 띠(그새 생선이 늙는다 — 하루 2초)
-        const fish0 = Lots.sum(p, 'fish');
-        p._msgs.length = 0; H.doPreserve(p, 'dry_fish', 2);
-        const j = jobOf(rack, p), jv = jobView(j), note = lastNote(p);
+        //   ★[T2318 · 하네스만 · 단언 무변] 얻기 → 화면 → 넣기를 ⓒ 처럼 **한 순간**으로 묶는다(`lib-phase.hold`). 묶지 않으면 CI 짐에서 둘이 샜다:
+        //     ㉠ 화면 줄(`_facilityRecipes`)은 머리에서 잡은 `today` 로 묻는데 그 사이(짐 판 76 ms)에 하루 2초 판의 자정이 지나면 순간 시계(`Spoil.momentNow`)가
+        //        "다른 날을 묻는다"로 읽어 그 날 0시로 떨어진다 → 화면 생선 나이 0 = 0.933333(= 1 − 3/45) · 띠 위로 넘음(CI 세 번 — 차 0.0092 · 0.0098 · 0.0172).
+        //     ㉡ 넣는 문은 넣은 순간(`rack.put`)과 시작 순간(`Facility.enqueue` 의 `Date.now()`)을 벽시계 두 번으로 읽어 짐에서 1 ms 갈리면 그 1 ms 가 생선 곡선(×18)으로 들어
+        //        ⓑ "시설 위 날 = 소요일"이 3.0090 으로 빨갰다(CI 한 번). 둘 다 운영 하루 24분에선 안 보이는 크기 — 세계 값 · 제품 0.
+        //     `T1118_TICK_MS=n`(하네스 스스로 시험) = 아이 판 벽시계를 부를 때마다 n ms 씩 민다(짐 흉내) — 묶지 않은 옛 꼴이면 ㉡ 이 빨강 · 묶으면 초록.
+        const { tv, row, fish0, j, note } = require('./lib-phase').hold(() => {
+          giveFresh(p, 'fish', 2);
+          const tv0 = H._t1118T(Date.now()), row = rowOf(p, rack, 'dry_fish'), tv1 = H._t1118T(Date.now());   // 화면을 본 순간의 띠(묶여 있어 한 점)
+          const fish0 = Lots.sum(p, 'fish');
+          p._msgs.length = 0; H.doPreserve(p, 'dry_fish', 2);
+          return { tv: [tv0, tv1], row, fish0, j: jobOf(rack, p), note: lastNote(p) };
+        });
+        const jv = jobView(j);
         if (j) { await sleep(j.doneAt - Date.now() + 60); H.doCraftCollect(p, rack.id); }
-        return { row, tv: [tv0, tv1], jv, note, fish0, fishLeft: Lots.sum(p, 'fish'), dried: p.inventory.dried_fish || 0, lots: recs(p, 'dried_fish') };
+        return { row, tv, jv, note, fish0, fishLeft: Lots.sum(p, 'fish'), dried: p.inventory.dried_fish || 0, lots: recs(p, 'dried_fish') };
       })();
       // ⓒ 앞 주문 기다림 — 생선 1(앞) · 과실 1(뒤 — 앞 주문이 끝날 때까지 원물로 기다린다)
       const S_C = (async () => {
@@ -108,9 +120,8 @@ if (process.env.T1118_SUB === 'run') {
       // ⓓ 늦게 받기 — 다 된 뒤 하루(2초) 더 둔다
       const S_D = (async () => {
         const p = mkPlayer('d'), rack = mkRack('t1118d', p);
-        giveFresh(p, 'fish', 1);
-        p._msgs.length = 0; H.doPreserve(p, 'dry_fish', 1);
-        const j = jobOf(rack, p), jv = jobView(j);
+        const j = require('./lib-phase').hold(() => { giveFresh(p, 'fish', 1); p._msgs.length = 0; H.doPreserve(p, 'dry_fish', 1); return jobOf(rack, p); });   // ★[T2318] ⓑ 와 같은 까닭(넣은 순간 = 시작 순간)
+        const jv = jobView(j);
         if (j) { await sleep(j.doneAt - Date.now() + H._SEASON_DAY_MS + 60); H.doCraftCollect(p, rack.id); }
         return { jv, dried: p.inventory.dried_fish || 0, lots: recs(p, 'dried_fish') };
       })();
@@ -128,7 +139,7 @@ let pass = 0, fail = 0;
 const ok = (c, m, x) => { c ? pass++ : fail++; console.log((c ? '  ✓ ' : '  ✗ ') + m + (x !== undefined && x !== '' ? `  ${x}` : '')); };
 const pre = (c, m, x) => { if (!c) { fail++; console.log('  ✗ [상황] ' + m + (x !== undefined ? `  ${x}` : '')); } else console.log('  · [상황] ' + m + (x !== undefined ? `  ${x}` : '')); };
 const near = (a, b, tol) => Number.isFinite(+a) && Number.isFinite(+b) && Math.abs((+a) - (+b)) <= (tol == null ? 2e-5 : tol);
-const KNOBS = ['T1118_RACK_AGE', 'T767_PRESERVE_CARRY', 'T732_MOMENT_LOT', 'SPOIL_Q10', 'VILLAGE_DAY_MS', 'PRESERVE_DAYS_DRY', 'PRESERVE_DAYS_SMOKE', 'PRESERVE_DAYS_PICKLE'];
+const KNOBS = ['T1118_TICK_MS', 'T1118_RACK_AGE', 'T767_PRESERVE_CARRY', 'T732_MOMENT_LOT', 'SPOIL_Q10', 'VILLAGE_DAY_MS', 'PRESERVE_DAYS_DRY', 'PRESERVE_DAYS_SMOKE', 'PRESERVE_DAYS_PICKLE'];
 function child(env) {
   return new Promise((res) => {
     const e = Object.assign({}, process.env, { T1118_SUB: 'run' });
@@ -185,6 +196,7 @@ const fOf = (S, item, e) => clamp01(1 - e / S[item]);
   const COMBOS = {
     on_mom: {}, on_day: { T732_MOMENT_LOT: '0' }, off_mom: { T1118_RACK_AGE: '0' }, off_day: { T1118_RACK_AGE: '0', T732_MOMENT_LOT: '0' },
     rst_on: { T767_PRESERVE_CARRY: '0' }, rst_off: { T767_PRESERVE_CARRY: '0', T1118_RACK_AGE: '0' },
+    on_tick: { T1118_TICK_MS: '1' },   // ★[T2318] 짐 흉내(벽시계를 부를 때마다 1 ms) — 아래 ⓗ
   };
   const got = await Promise.all(Object.entries(COMBOS).map(([k, env]) => child(env).then((r) => [k, r])));
   for (const [k, r] of got) RUNS[k] = r;
@@ -275,6 +287,19 @@ const fOf = (S, item, e) => clamp01(1 - e / S[item]);
       ok(b.dried >= 1 && !jv.lotFresh && b.lots.length === 1 && near(L.e, want), `★ⓕ ${nm} — 받은 노출 = 기대(${r.knob.rack ? '가공이 시작되는 순간에 갓 만든 것 + 소요일' : '다 된 순간 갓 만든 것 — 종전'})`, `받은 ${L && L.e} · 기대 ${want.toFixed(6)} · 개수 ${b.dried}`);
       if (r.knob.rack) ok(near(L.e - (L.t - jv.T.done), jv.T.done - jv.T.start, 2e-5), `ⓕ ${nm} — 리셋도 가공 날은 센다(다 되는 순간 f ${fOf(r.shelf, 'dried_fish', L.e - (L.t - jv.T.done)).toFixed(4)})`);
     }
+  }
+
+  // ⓗ [T2318] 짐 흉내 — 벽시계를 부를 때마다 1 ms 밀어도(CI 짐에서 넣은 순간 ↔ 시작 순간이 갈리던 꼴) 시설 위 날 = 소요일 · 화면 = 받은 값(얻기 → 화면 → 넣기를 한 순간으로 묶은 덕)
+  {
+    console.log('\n[ⓗ] 짐 흉내(T1118_TICK_MS=1) — 묶은 구간은 시계가 안 민다');
+    const r = RUNS.on_tick;
+    if (r && !r.err && r.b && r.d) {
+      const b = r.b, jv = b.jv, L = b.lots[0], f = jv.lotFresh.dried_fish[0].f;
+      const extra = L.e - (1 - f) * r.shelf.dried_fish - (L.t - jv.T.done), fDone = fOf(r.shelf, 'dried_fish', L.e - (L.t - jv.T.done));
+      const d = r.d, Ld = d.lots[0], ed = Ld.e - (1 - d.jv.lotFresh.dried_fish[0].f) * r.shelf.dried_fish - (Ld.t - d.jv.T.done);
+      ok(near(extra, jv.T.done - jv.T.start, 2e-5) && near(ed, d.jv.T.done - d.jv.T.start, 2e-5) && b.row && near(b.row.outFresh, fDone, 1e-4),
+        'ⓗ 짐 흉내에서도 ⓑ · ⓓ 시설 위 날 = 소요일 · ⓔ 화면 = 받은 값(옛 꼴 = 3.0090 빨강 · CI 12-18)', `ⓑ ${extra.toFixed(6)} · ⓓ ${ed.toFixed(6)} · 소요일 ${(jv.T.done - jv.T.start).toFixed(6)} · 화면 ${b.row && b.row.outFresh} · 받은 ${fDone.toFixed(6)}`);
+    } else ok(false, 'ⓗ 짐 흉내 판이 끝까지 돌았다', r && r.err ? String(r.err).slice(0, 160) : 'no run');
   }
 
   console.log(`\n=== 결과: ${pass} PASS / ${fail} FAIL ===`);
