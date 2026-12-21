@@ -25829,6 +25829,27 @@
     "spawnSync node"
    ]
   },
+  "test-t2325-far-lane.js": {
+   "cls0": "다",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 121.3,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "다",
+   "child": [
+    "spawnSync node"
+   ],
+   "cls": "다",
+   "maxSec": 121.3,
+   "same5": null,
+   "core": false,
+   "why": "서버 121.3초 > 60초 — CI 밖(야간 · 전수)",
+   "long": true
+  },
   "test-t721-apply.js": {
    "cls0": "나",
    "why0": "child_process",
