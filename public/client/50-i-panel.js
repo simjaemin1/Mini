@@ -952,7 +952,9 @@ function itemKo(k) {
     // ★[T61 ⓪] 종전엔 **채팅칸 하나만** 봤다(`activeElement === chatInput`) — 로그인 칸에서
     //   `i`·`k` 가 패널을 열던 자리다. 술어 하나로 바꾼다(채팅칸도 그 안에 있다).
     if (isTypingTarget(e)) return;
-    const k = e.key.toLowerCase();
+    // ★[T2319] 글자는 `normalizeKey`(e.code 먼저)로 읽는다 — `99-main` 과 같은 자. `e.key` 로 읽으면 한글 입력 상태에서 K 가 'ㅏ' · P 가 'ㅔ' 로 와
+    //   제작 창 · 기술 판이 안 열렸다(T2312 가 K 의 둘째 손 — e.code 로 읽던 `99-main` 쪽 — 을 뺀 뒤로는 한글 상태에서 [K] 가 아무것도 안 했다).
+    const k = normalizeKey(e);
     // ★★[T55 2026-09-02] 여기도 **머리에서 한 번** 가른다(99-main.js 와 같은 구조 — 규약을 둘로 두지 않는다).
     //   종전엔 `Shift+I`·`Shift+Y`·`Shift+P`·`Shift+Q` 가 맨손 분기를 그대로 밟았다
     //   (그리고 그 순간 99-main 의 맨손 체인도 같이 밟혀 **패널이 열리면서 밭이 갈렸다**).
