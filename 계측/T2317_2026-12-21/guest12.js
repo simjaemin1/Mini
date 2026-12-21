@@ -204,7 +204,7 @@ async function guest(browser, vname, gi, VIL, OUTDIR, CAP, PH) {
         const a = ang == null ? Math.random() * Math.PI * 2 : ang; await walkTo(L.me.x + Math.cos(a) * 64, L.me.y + Math.sin(a) * 64, 1); acts.push(`집터 옮김 ${dw ? dw[1] : '?'}`);
       }
       else if (L.btn) { try { await pg.click('#onbNextBtn'); acts.push(`단추 ${L.btn}`); } catch (e) {} }
-      else if (/\[E\]를 누르면 마실/.test(P.guide) && !P.target && !/걸어서 닿는 /.test(P.guide)) {   // [T2317] 서버 길 답 글(「걸어서 닿는 마실 물은 … n걸음입니다. 물 바로 옆에 서서 [E]를 누르면 마실」)은 아래 길 답 갈래로 — T2316 판틀은 여기서 제자리 E 만 36분 눌렀다(잔가지 68개 · 걸음 0) await pg.keyboard.press('e'); acts.push('E 마시기'); }
+      else if (/\[E\]를 누르면 마실/.test(P.guide) && !P.target && !/걸어서 닿는 /.test(P.guide)) { await pg.keyboard.press('e'); acts.push('E 마시기'); }   // [T2317] 서버 길 답 글(「걸어서 닿는 마실 물은 … n걸음입니다. 물 바로 옆에 서서 [E]를 누르면 마실」)은 아래 길 답 갈래로 — T2316 판틀은 여기서 제자리 E 만 36분 눌렀다(잔가지 68개 · 걸음 0) await pg.keyboard.press('e'); acts.push('E 마시기'); }
       else if (/가방의 (.+?)[을를] 드십시오/.test(P.guide)) {
         const nm = P.guide.match(/가방의 (.+?)[을를] 드십시오/)[1];
         await pg.keyboard.press('i'); await sleep(900);
