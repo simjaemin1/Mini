@@ -174,7 +174,9 @@
       hpEl.style.filter = _healing ? 'brightness(1.45)' : '';
       const _hpTx = document.getElementById('hpText');
       _hpTx.textContent = `${Math.round(myHp)}/${myMaxHp}${_healing ? ' ▲' : ''}`;
-      const _dr = t2118Draining();   // ★[T2118 ②] 몸이 깎는 중이면 그 축 이름으로
+      // ★[T2328] `t2118Draining` 은 50-i-panel(뒤에 실림)에 있다 — 위 `onbHudLine` 과 같은 로드 100ms 창의 경주.
+      //   50 이 실리기 전의 틱은 여기서 던져 아래 배고픔 · 목마름 · 기력 줄까지 못 그렸다(새로 열 때 늘 1 ~ 2번 · 느린 망은 50 이 올 때까지 100ms 마다).
+      const _dr = typeof t2118Draining === 'function' ? t2118Draining() : [];   // ★[T2118 ②] 몸이 깎는 중이면 그 축 이름으로
       _hpTx.title = _dr.length ? `${t2118Join(_dr)} 체력이 깎이고 있습니다.`
         : _healing
         ? `아무는 중${myRecover < 0.999 ? ` (회복 ×${myRecover.toFixed(2)})` : ''}`
