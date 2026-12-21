@@ -62,7 +62,7 @@ if (T) {
 // ② 받는 자리 · 풀이
 const hpLine = NET.split('\n').find((l) => /msg\.type === 'hp_changed'/.test(l) ? false : /myHp = msg\.hp;.*updateHud/.test(l) && /msg\.pid === myPid/.test(l));
 ok(!!hpLine && /if \(msg\.why === 'extreme'\) t2118OnHp\(msg\.hp, msg\.why\)/.test(hpLine), '② hp_changed 받는 자리가 why extreme 이면 t2118OnHp 를 부른다', hpLine ? '' : '줄 없음');
-ok(/const _dr = t2118Draining\(\);[\s\S]{0,200}`\$\{t2118Join\(_dr\)\} 체력이 깎이고 있습니다\.`/.test(HUD), '② 체력 풀이 = "<축>(으)로 체력이 깎이고 있습니다." (깎는 동안)');
+ok(/const _dr = (?:typeof t2118Draining === 'function' \? t2118Draining\(\) : \[\]|t2118Draining\(\));[\s\S]{0,200}`\$\{t2118Join\(_dr\)\} 체력이 깎이고 있습니다\.`/.test(HUD), '② 체력 풀이 = "<축>(으)로 체력이 깎이고 있습니다." (깎는 동안 · 44 쪽은 50 이 실리기 전 typeof 지킴 — T2328)');
 // ③
 ok(/myWeather\.indoor \? \([\s\S]{0,120}' · 지붕 아래지만 불이 멀어 춥습니다' : ' · 지붕 아래입니다'\) : ' · 들판이라 막아 주는 것이 없습니다'/.test(HUD), '③ 지붕 아래(weather.indoor)면 "들판" 대신 "지붕 아래 …"');
 // ④ 받는 자리
