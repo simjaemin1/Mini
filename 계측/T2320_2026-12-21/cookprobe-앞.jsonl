@@ -1,0 +1,102 @@
+{"sec":399,"x":25484,"y":103014,"ok":true,"dir":"해 지는 남쪽","steps":29,"around":true,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":115.1,"slices":16,"pops":1491}
+{"sec":402,"x":25545,"y":103161,"ok":true,"dir":"해 지는 남쪽","steps":24,"around":true,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":49.8,"slices":9,"pops":1214}
+{"sec":405,"x":25606,"y":103308,"ok":true,"dir":"해 지는 남쪽","steps":18,"around":true,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":27.9,"slices":6,"pops":952}
+{"sec":407,"x":25667,"y":103455,"ok":true,"dir":"해 지는 남쪽","steps":14,"around":true,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":33.2,"slices":4,"pops":574}
+{"sec":410,"x":25728,"y":103602,"ok":true,"dir":"해 지는 쪽","steps":10,"around":true,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":14,"slices":3,"pops":286}
+{"sec":413,"x":25789,"y":103749,"ok":true,"dir":"해 지는 쪽","steps":6,"around":false,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":7.4,"slices":1,"pops":0}
+{"sec":415,"x":25850,"y":103896,"ok":true,"dir":"해 지는 북쪽","steps":7,"around":false,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":3.6,"slices":1,"pops":0}
+{"sec":418,"x":25911,"y":104043,"ok":true,"dir":"해 지는 북쪽","steps":11,"around":false,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":10.2,"slices":3,"pops":277}
+{"sec":421,"x":25972,"y":104190,"ok":true,"dir":"북쪽","steps":14,"around":false,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":28.4,"slices":6,"pops":623}
+{"sec":424,"x":26033,"y":104337,"ok":true,"dir":"북쪽","steps":18,"around":false,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":40.5,"slices":7,"pops":970}
+{"sec":427,"x":26094,"y":104484,"ok":true,"dir":"북쪽","steps":24,"around":false,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":41.8,"slices":9,"pops":1735}
+{"sec":429,"x":26155,"y":104631,"ok":true,"dir":"북쪽","steps":28,"around":false,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":40.6,"slices":10,"pops":2361}
+{"sec":432,"x":26216,"y":104778,"ok":true,"dir":"북쪽","steps":34,"around":false,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":40.1,"slices":17,"pops":3400}
+{"sec":435,"x":26277,"y":104925,"ok":true,"dir":"북쪽","steps":39,"around":false,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":43.6,"slices":19,"pops":4262}
+{"sec":437,"x":26338,"y":105072,"ok":true,"dir":"북쪽","steps":45,"around":false,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":47.7,"slices":22,"pops":5695}
+{"sec":440,"x":26399,"y":105219,"ok":true,"dir":"해 뜨는 북쪽","steps":50,"around":false,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":56,"slices":27,"pops":7244}
+{"sec":443,"x":26239,"y":105219,"ok":true,"dir":"해 뜨는 북쪽","steps":48,"around":false,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":64.4,"slices":27,"pops":6655}
+{"sec":446,"x":26079,"y":105219,"ok":true,"dir":"해 뜨는 북쪽","steps":46,"around":false,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":51.1,"slices":25,"pops":6118}
+{"sec":449,"x":25919,"y":105219,"ok":true,"dir":"해 뜨는 북쪽","steps":44,"around":false,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":55,"slices":26,"pops":5462}
+{"sec":452,"x":25759,"y":105219,"ok":true,"dir":"해 뜨는 북쪽","steps":42,"around":false,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":53.6,"slices":25,"pops":5071}
+{"sec":455,"x":25697,"y":105071,"ok":true,"dir":"해 뜨는 북쪽","steps":37,"around":false,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":43.7,"slices":21,"pops":3837}
+{"sec":458,"x":25635,"y":104923,"ok":true,"dir":"해 뜨는 북쪽","steps":31,"around":false,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":32.9,"slices":15,"pops":2758}
+{"sec":461,"x":25573,"y":104775,"ok":true,"dir":"해 뜨는 북쪽","steps":26,"around":false,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":28.7,"slices":14,"pops":2046}
+{"sec":464,"x":25511,"y":104627,"ok":true,"dir":"해 뜨는 북쪽","steps":21,"around":false,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":20.4,"slices":8,"pops":1353}
+{"sec":467,"x":25449,"y":104479,"ok":true,"dir":"해 뜨는 쪽","steps":17,"around":false,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":10.7,"slices":5,"pops":825}
+{"sec":471,"x":25387,"y":104331,"ok":true,"dir":"해 뜨는 쪽","steps":14,"around":false,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":10.3,"slices":5,"pops":553}
+{"sec":474,"x":25325,"y":104183,"ok":true,"dir":"해 뜨는 쪽","steps":9,"around":false,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":7.1,"slices":3,"pops":201}
+{"sec":477,"x":25263,"y":104035,"ok":true,"dir":"해 뜨는 쪽","steps":9,"around":false,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":5.3,"slices":2,"pops":101}
+{"sec":480,"x":25201,"y":103887,"ok":true,"dir":"해 뜨는 남쪽","steps":9,"around":false,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":8.7,"slices":2,"pops":154}
+{"sec":483,"x":25139,"y":103739,"ok":true,"dir":"해 뜨는 남쪽","steps":13,"around":false,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":6.6,"slices":3,"pops":375}
+{"sec":486,"x":25077,"y":103591,"ok":true,"dir":"남쪽","steps":16,"around":true,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":9.5,"slices":4,"pops":640}
+{"sec":490,"x":25015,"y":103443,"ok":true,"dir":"남쪽","steps":20,"around":true,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":12.6,"slices":6,"pops":1108}
+{"sec":490,"x":25097,"y":103432,"ok":true,"dir":"남쪽","steps":19,"around":true,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":19.3,"slices":9,"pops":1066}
+{"sec":493,"x":25035,"y":103284,"ok":true,"dir":"남쪽","steps":25,"around":true,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":26.2,"slices":11,"pops":1373}
+{"sec":493,"x":25117,"y":103273,"ok":true,"dir":"해 지는 남쪽","steps":24,"around":true,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":23.2,"slices":11,"pops":1362}
+{"sec":495,"x":25055,"y":103125,"ok":true,"dir":"해 지는 남쪽","steps":30,"around":true,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":29.4,"slices":13,"pops":1504}
+{"sec":498,"x":24993,"y":102977,"ok":true,"dir":"해 지는 남쪽","steps":34,"around":true,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":23.2,"slices":10,"pops":1681}
+{"sec":505,"x":25140,"y":102915,"ok":true,"dir":"해 지는 남쪽","steps":35,"around":true,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":18.4,"slices":9,"pops":1687}
+{"sec":509,"x":25291,"y":102863,"ok":true,"dir":"해 지는 남쪽","steps":35,"around":true,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":15.1,"slices":7,"pops":1526}
+{"sec":515,"x":25447,"y":102894,"ok":true,"dir":"해 지는 남쪽","steps":32,"around":true,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":15.4,"slices":7,"pops":1542}
+{"sec":520,"x":25598,"y":102842,"ok":true,"dir":"해 지는 남쪽","steps":34,"around":true,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":13.3,"slices":6,"pops":1483}
+{"sec":526,"x":25754,"y":102873,"ok":true,"dir":"해 지는 쪽","steps":33,"around":true,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":13.1,"slices":6,"pops":1588}
+{"sec":528,"x":25815,"y":103020,"ok":true,"dir":"해 지는 쪽","steps":29,"around":true,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":12.6,"slices":6,"pops":1589}
+{"sec":531,"x":25876,"y":103167,"ok":true,"dir":"해 지는 쪽","steps":26,"around":true,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":16,"slices":6,"pops":1577}
+{"sec":534,"x":25937,"y":103314,"ok":true,"dir":"해 지는 쪽","steps":22,"around":true,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":10.4,"slices":5,"pops":1299}
+{"sec":537,"x":25998,"y":103461,"ok":true,"dir":"해 지는 쪽","steps":18,"around":false,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":7.7,"slices":4,"pops":969}
+{"sec":540,"x":26059,"y":103608,"ok":true,"dir":"해 지는 쪽","steps":17,"around":false,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":7.6,"slices":3,"pops":641}
+{"sec":543,"x":26120,"y":103755,"ok":true,"dir":"해 지는 쪽","steps":17,"around":false,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":38,"slices":4,"pops":908}
+{"sec":547,"x":26181,"y":103902,"ok":true,"dir":"해 지는 북쪽","steps":18,"around":false,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":34.7,"slices":4,"pops":988}
+{"sec":550,"x":26242,"y":104049,"ok":true,"dir":"해 지는 북쪽","steps":22,"around":false,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":43.9,"slices":5,"pops":1357}
+{"sec":553,"x":26210,"y":104205,"ok":true,"dir":"해 지는 북쪽","steps":23,"around":false,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":46.3,"slices":5,"pops":1347}
+{"sec":555,"x":26178,"y":104361,"ok":true,"dir":"북쪽","steps":24,"around":false,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":53.1,"slices":7,"pops":1760}
+{"sec":558,"x":26146,"y":104517,"ok":true,"dir":"북쪽","steps":25,"around":false,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":57.1,"slices":7,"pops":1891}
+{"sec":561,"x":26114,"y":104673,"ok":true,"dir":"북쪽","steps":30,"around":false,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":82.1,"slices":10,"pops":2680}
+{"sec":564,"x":26082,"y":104829,"ok":true,"dir":"해 뜨는 북쪽","steps":34,"around":false,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":118.8,"slices":15,"pops":3365}
+{"sec":566,"x":25922,"y":104829,"ok":true,"dir":"해 뜨는 북쪽","steps":32,"around":false,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":107.1,"slices":13,"pops":2870}
+{"sec":569,"x":25762,"y":104829,"ok":true,"dir":"해 뜨는 북쪽","steps":29,"around":false,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":118.2,"slices":14,"pops":2610}
+{"sec":572,"x":25602,"y":104829,"ok":true,"dir":"해 뜨는 북쪽","steps":27,"around":false,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":85.7,"slices":11,"pops":2194}
+{"sec":575,"x":25442,"y":104829,"ok":true,"dir":"해 뜨는 북쪽","steps":28,"around":false,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":26.9,"slices":12,"pops":2196}
+{"sec":578,"x":25282,"y":104829,"ok":true,"dir":"해 지는 남쪽","steps":39,"around":true,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":68,"slices":28,"pops":3632}
+{"sec":581,"x":25122,"y":104829,"ok":true,"dir":"해 뜨는 쪽","steps":32,"around":false,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":33.7,"slices":16,"pops":2839}
+{"sec":584,"x":25060,"y":104681,"ok":true,"dir":"해 뜨는 쪽","steps":29,"around":false,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":29.4,"slices":14,"pops":2446}
+{"sec":588,"x":24998,"y":104533,"ok":true,"dir":"해 뜨는 쪽","steps":25,"around":true,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":21.8,"slices":11,"pops":1854}
+{"sec":590,"x":24936,"y":104385,"ok":true,"dir":"해 뜨는 쪽","steps":26,"around":true,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":23.6,"slices":12,"pops":1818}
+{"sec":594,"x":24874,"y":104237,"ok":true,"dir":"해 뜨는 쪽","steps":23,"around":true,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":22,"slices":10,"pops":1507}
+{"sec":594,"x":24956,"y":104226,"ok":true,"dir":"해 뜨는 쪽","steps":21,"around":true,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":17.2,"slices":8,"pops":1185}
+{"sec":596,"x":24894,"y":104078,"ok":true,"dir":"해 뜨는 쪽","steps":21,"around":false,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":18.7,"slices":9,"pops":1164}
+{"sec":599,"x":24832,"y":103930,"ok":true,"dir":"해 뜨는 남쪽","steps":20,"around":false,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":21.1,"slices":10,"pops":1092}
+{"sec":602,"x":24770,"y":103782,"ok":true,"dir":"해 뜨는 남쪽","steps":23,"around":false,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":27.6,"slices":13,"pops":1406}
+{"sec":606,"x":24708,"y":103634,"ok":true,"dir":"남쪽","steps":27,"around":true,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":23.7,"slices":11,"pops":1713}
+{"sec":608,"x":24739,"y":103477,"ok":true,"dir":"해 뜨는 남쪽","steps":28,"around":true,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":19.4,"slices":9,"pops":1595}
+{"sec":611,"x":24770,"y":103320,"ok":true,"dir":"남쪽","steps":29,"around":true,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":19.6,"slices":10,"pops":1630}
+{"sec":615,"x":24801,"y":103163,"ok":true,"dir":"남쪽","steps":32,"around":true,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":21.2,"slices":9,"pops":1551}
+{"sec":618,"x":24832,"y":103006,"ok":true,"dir":"남쪽","steps":36,"around":true,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":20.4,"slices":10,"pops":1801}
+{"sec":623,"x":24983,"y":102954,"ok":true,"dir":"해 지는 남쪽","steps":36,"around":true,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":19.9,"slices":9,"pops":1629}
+{"sec":629,"x":25134,"y":102902,"ok":true,"dir":"해 지는 남쪽","steps":36,"around":true,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":19.7,"slices":9,"pops":1696}
+{"sec":633,"x":25285,"y":102850,"ok":true,"dir":"해 지는 남쪽","steps":35,"around":true,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":16.1,"slices":7,"pops":1447}
+{"sec":640,"x":25441,"y":102881,"ok":true,"dir":"해 지는 남쪽","steps":32,"around":true,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":14.1,"slices":7,"pops":1571}
+{"sec":643,"x":25574,"y":102969,"ok":true,"dir":"해 지는 남쪽","steps":30,"around":true,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":14.7,"slices":7,"pops":1492}
+{"sec":643,"x":25511,"y":103024,"ok":true,"dir":"해 지는 남쪽","steps":29,"around":true,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":13.2,"slices":6,"pops":1380}
+{"sec":645,"x":25644,"y":103112,"ok":true,"dir":"해 지는 남쪽","steps":24,"around":true,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":11.4,"slices":5,"pops":1118}
+{"sec":648,"x":25777,"y":103200,"ok":true,"dir":"해 지는 쪽","steps":23,"around":true,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":11.4,"slices":5,"pops":1122}
+{"sec":651,"x":25910,"y":103288,"ok":true,"dir":"해 지는 쪽","steps":22,"around":true,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":12.8,"slices":5,"pops":1111}
+{"sec":690,"x":26043,"y":103376,"ok":true,"dir":"해 지는 쪽","steps":21,"around":true,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":10.5,"slices":5,"pops":1261}
+{"sec":693,"x":26176,"y":103464,"ok":true,"dir":"해 지는 쪽","steps":23,"around":false,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":12.5,"slices":6,"pops":1562}
+{"sec":696,"x":26144,"y":103620,"ok":true,"dir":"해 지는 쪽","steps":20,"around":false,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":9.5,"slices":5,"pops":1242}
+{"sec":699,"x":26112,"y":103776,"ok":true,"dir":"해 지는 쪽","steps":17,"around":false,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":9.3,"slices":4,"pops":730}
+{"sec":702,"x":26080,"y":103932,"ok":true,"dir":"해 지는 북쪽","steps":15,"around":false,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":6.3,"slices":3,"pops":587}
+{"sec":705,"x":26048,"y":104088,"ok":true,"dir":"해 지는 북쪽","steps":16,"around":false,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":7.5,"slices":4,"pops":817}
+{"sec":709,"x":26016,"y":104244,"ok":true,"dir":"북쪽","steps":17,"around":false,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":8.5,"slices":4,"pops":809}
+{"sec":712,"x":25984,"y":104400,"ok":true,"dir":"북쪽","steps":19,"around":false,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":10.2,"slices":5,"pops":1092}
+{"sec":715,"x":25952,"y":104556,"ok":true,"dir":"해 뜨는 북쪽","steps":24,"around":false,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":17.4,"slices":8,"pops":1631}
+{"sec":717,"x":25920,"y":104712,"ok":true,"dir":"해 뜨는 북쪽","steps":29,"around":false,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":20.5,"slices":10,"pops":2349}
+{"sec":720,"x":25888,"y":104868,"ok":true,"dir":"해 뜨는 북쪽","steps":33,"around":false,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":31.1,"slices":15,"pops":3131}
+{"sec":723,"x":25856,"y":105024,"ok":true,"dir":"해 뜨는 북쪽","steps":38,"around":false,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":41.3,"slices":19,"pops":4241}
+{"sec":726,"x":25824,"y":105180,"ok":true,"dir":"해 뜨는 북쪽","steps":41,"around":false,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":52.7,"slices":26,"pops":4935}
+{"sec":726,"x":25750,"y":105144,"ok":true,"dir":"해 뜨는 북쪽","steps":39,"around":false,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":41.8,"slices":20,"pops":4387}
+{"sec":728,"x":25718,"y":105300,"ok":true,"dir":"해 뜨는 북쪽","steps":44,"around":false,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":51.1,"slices":25,"pops":5458}
+{"sec":731,"x":25686,"y":105456,"ok":true,"dir":"해 뜨는 북쪽","steps":48,"around":false,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":63.5,"slices":31,"pops":6522}
+{"sec":735,"x":25654,"y":105612,"ok":true,"dir":"해 지는 쪽","steps":62,"around":true,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":153.8,"slices":45,"pops":9662}
+{"sec":738,"x":25622,"y":105768,"ok":true,"dir":"해 지는 북쪽","steps":60,"around":true,"gx":25552,"gy":103888,"bk":"화덕","cpuMs":92.4,"slices":45,"pops":10205}
+{"stat":{"asks":101,"gated":0,"sliceMax":12.428992}}
