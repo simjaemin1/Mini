@@ -937,11 +937,21 @@ function _t2261Off(r) {
 }
 function _t2261Stamp(r) {
   if (!r || r.type !== 'berry_bush') return false;
-  const off = _t2261Off(r);
-  if (!!r.bsOff === off) return false;
+  const off = _t2261Off(r), tw = off && _t2316Twig(r);   // ★[T2316] 켬 = 철 밖이어도 잔가지를 주는 덤불(`bsTwig` — 클라 땅 알림이 E 가 닿는 것으로 셈 · 끔 = 늘 거짓 · 칸 없음)
+  if (!!r.bsOff === off && !!r.bsTwig === tw) return false;
   if (off) r.bsOff = 1; else delete r.bsOff;
+  if (tw) r.bsTwig = 1; else delete r.bsTwig;
   return true;
 }
+// ★★[T2316 끔 기본 시안 · PM 카드 — 재민 물음(12-21 "겨울 새 손님이 낚싯대 재료 잔가지를 어디서 얻을까?") 답 전이라 끔 기본] **철 밖 덤불도 잔가지(마른 가지)를 준다.**
+//   손잡이 `T2316_WINTER_TWIG`('1' 만 켬 · `T2261_BERRY_SEASON=1` 일 때만 뜻이 있다 — 철 밖 덤불은 그 손잡이에서만 선다). 끔 = 아래 둘이 늘 거짓 · 종전 바이트.
+//   켬: 산딸기 철 밖 덤불에 E → 열매 없이 잔가지만. 양 = 철 안 덤불이 주던 잔가지 줄 그대로(`lootOfResource` twig 1 · T495 부분 수확 장부를 뺀 남은 몫 — 새 수 0) ·
+//     되돋는 때 = 철 안 덤불을 다 거뒀을 때의 그 길 그대로(개체가 빠지고 종전 되살이 · 새 수 0). 풀(섬유) · 씨는 안 준다(카드 "잔가지만").
+//     남은 몫에 잔가지가 없으면(마을 사람이 여름에 먼저 거둠) 종전처럼 한 줄 거절. 칸 물음(twig)도 이 덤불을 자리로 센다(`_t2304TwigGoal`).
+//   마을 사람(econ) 쪽 무접촉 — 몸 채집은 `_t2222Pickable` 이 철 밖 덤불을 그대로 거른다(이 손잡이를 안 읽는다).
+function _t2316ReachIn() { return GATHER_RANGE - BUILDING_SIZE / Math.SQRT2; }   // 칸 가운데에서 이만큼 안 = 그 칸 어느 점에서도 줍기 거리(48 px) 안(칸 반 대각 22.6 px)
+function _t2316On() { return process.env.T2316_WINTER_TWIG === '1' && _t2261On(); }
+function _t2316Twig(r) { return !!(r && r.type === 'berry_bush' && _t2316On() && (+(_t495RestOf(r) || {}).twig || 0) >= 1); }
 const _T2261_WHY = `산딸기는 아직 열리지 않았습니다(${T2261_BERRY_MO[0]} ~ ${T2261_BERRY_MO[T2261_BERRY_MO.length - 1]}월에 익습니다).`;
 let _t2261Mo = null; const _t2261Z = { sweeps: 0, rows: 0, changed: 0, ms: 0, last: null };
 //   달이 바뀌는 날 한 번(평시 = 손잡이 읽기 하나 · 켬이면 달 비교 하나) — `_t2222SeasonSweep` 과 같은 자리 · 같은 방송.
@@ -10059,6 +10069,7 @@ async function _acceptConnection(ws, req, C) {
     uiCfg: {
       ...(T1565_FIRE_FUEL ? { fire: { items: FireItems.feedableKeys(BUILDING_RECIPES) } } : null),
       ...(T487_SNOW ? { snowFire: { R: FireFuel.R_PX }, snowSurf: { h: require('./snow').SURF_H, ref: require('./snow').SURF_REF, foot: require('./snow-foot').FOOT } } : null),   // ★[T1648 ②] 면마다 거칠기 높이 h cm(덮인 몫 tanh(4d/h) — 클라 박은 수 0)   // ★[T1630 ③] 불 곁 눈 — 따뜻함 φ 의 R(서버 `fire-fuel.js R_PX` 하나 · 클라 박은 수 0 · 끔 = 칸 없음)   // ★[T1565] 클라가 불의 우클릭 "땔감 넣기 ▸ 품목" 을 연다(끔 = 칸 없음 · items = 넣을 수 있는 품목 키 — 표는 서버 것 하나)
+      ...(_t2261On() ? { berryMo: T2261_BERRY_MO } : null),   // ★[T2316 ②] 켬(`T2261_BERRY_SEASON`)만 — 산딸기 철 달(클라 「지금 할 일」이 철 밖 겨울을 안다 · 끔 = 칸 없음 · welcome 바이트 동일)
       vignetteTint: process.env.VIGNETTE_AXIS_TINT !== '0',
       t1310: process.env.T1310_CLOCK_SKEW !== '0',   // ★[T1310 ①] 클라가 서버가 찍은 시각(구조창 · 조업 · 만료)을 서버 시각 축(`worldNow`)으로 본다 · 켬 기본 · 되돌림 `=0`(클라 벽시계 · 종전)
       moodleShowMax: (Body.CFG && Body.CFG.SHOW_MAX) || 3,
@@ -14874,7 +14885,8 @@ function tryGather(player, resId, water) {
 //   ⇒ 뽑아 두고 둘 다 부른다. 한 줄도 안 바꿨다(사유지 검사·물웅덩이·도구 배율·전리품·저장 전부 그대로).
 function gatherResource(player, best) {
   // ★[T2261] 철 밖 덤불 — 땅 문 앞에서 한 줄로 거절(헛손에 남의 땅 미움이 오르지 않게 · 끔이면 `bsOff` 칸이 없어 통과)
-  if (best && best.bsOff && _t2261Off(best)) { send(player.ws, { type: 'notice', text: _T2261_WHY, kind: 'gather', stop: 'gather' }); return; }
+  const _t2316W = !!(best && best.bsOff && _t2261Off(best) && _t2316Twig(best));   // ★[T2316 켬] 철 밖 덤불 — 남은 몫에 잔가지가 있으면 거절 대신 잔가지만(끔 = 늘 거짓)
+  if (best && best.bsOff && _t2261Off(best) && !_t2316W) { send(player.ws, { type: 'notice', text: _T2261_WHY, kind: 'gather', stop: 'gather' }); return; }
 
   // 토지 보호 체크: 다른 사람이 클레임한 땅 안의 자원
   //   - 주인 vp >= VP_THRESHOLD (주인이 같은 zone 접속 중일 때만 확인 가능) → 보호 해제 → 채집 허용 (vp 안 늘림)
@@ -14946,6 +14958,7 @@ function gatherResource(player, best) {
   if (best.hp <= 0) {
     // 자원 종류별 산출물 — ★정본 하나(`lootOfResource`). NPC 채집도 같은 표를 쓴다.
     const loot = _t495Rest(best, lootOfResource(best, { day: zoneGameDay() }));   // ★[작물 층] 플레이어 채집만 계절 씨앗을 본다 · ★[T495] 남은 단위만(장부 없으면 그 객체 그대로)
+    if (_t2316W) for (const k of Object.keys(loot)) if (k !== 'twig') delete loot[k];   // ★[T2316 켬] 열매 없이 잔가지만(철 안 덤불의 그 잔가지 줄 · 남은 몫 — 갓 지은 표라 고쳐 써도 됨)
     //   운철만 말이 붙는다(전리품은 정본이 내고, 여기선 그 뜻을 사람에게 알린다).
     if (best.type === 'meteorite') {
       send(player.ws, { type: 'notice', text: '☄️ 하늘에서 떨어진 쇠입니다. 불에 넣지 않아도 이미 금속이라 두들기면 바로 날이 섭니다.' });
@@ -21761,6 +21774,7 @@ function _t2304TwigGoal(p) {
   return (tx, ty) => {
     const x = C(tx), y = C(ty);
     if (_t2262Known(x, y) == null || _t2304WetAdj(x, y)) return null;
+    if (_t2316On()) { const q = _t2208Pick(p, x, y); if (q.best && T.has(q.best.type) && !q.best.wsOff && _t2316Twig(q.best) && q.bestDist <= _t2316ReachIn()) return [tx, ty]; }   // ★[T2316 켬] 철 밖이어도 남은 몫에 잔가지가 있는 덤불(끔 = 늘 거짓 · 아래 종전 줄) — 칸 어디에 서도 E 가 닿는 칸만(판 ⓑ 첫 판: 칸 가운데 46 px 덤불 → 칸 귀퉁이에 선 손님 E 헛손 · 어촌1 23분)
     const pk = _t2208Pick(p, x, y);
     if (pk.best) return (T.has(pk.best.type) && !pk.best.bsOff && !pk.best.wsOff && (+(_t495RestOf(pk.best) || {}).twig || 0) >= 1) ? [tx, ty] : null;   // 남은 몫에 잔가지(T495 부분 수확 장부 — 다 자란 세계의 덤불은 마을 사람이 잔가지를 먼저 거둬 열매 · 풀만 남기도 함)
     const s = Forage.sourceAt(x, y, ctx);
