@@ -101,7 +101,12 @@ async function enterAndGo(page, V) {
   ok(sent.some((m) => m.type === 'village_view' && m.vid === V.id && !('base' in m)), '① 열 때 자료를 요청한다(T1072 문 `{ type:village_view, vid }`)');
   ok(!!S0 && got.some((m) => m.vid === V.id && m.full === true && m.seq >= 1), '① 서버가 `full:true` 통째 한 통을 보냈다(T1072 villageView)', S0 ? `seq ${got.find((m) => m.full).seq} · 칸 ${Object.keys(S0).join(',')}` : '안 왔다');
   if (!S0) { await browser.close(); shutdown(); console.log(`\n=== 결과: ${pass} 통과 / ${fail + 1} 실패 ===`); process.exit(1); }
-  for (let t = 0; t < 40 && !((S0.requests.rows || []).length && (S0.news.rows || []).length); t++) { await sleep(1000); S0 = srv(); }
+  // ★[T2323] 기다림은 **세계 날**로 — 첫 부탁은 마을 부족 래치가 서는 날에 걸린다(이 픽스처 농촌1 = 날 45 · b2d09210 · main 같음 · 세계 사건이지 늦음이 아니다).
+  //   종전 "벽시계 40초"는 하루 500 ms 가 제 박자(초당 2날)로 돌 때만 맞았다 — 이 상자 혼자서도 초당 0.9 ~ 1.1날이라 날 45 = 42 ~ 50초(짐 판이면 더) → "부탁 0" 빨강.
+  //   그래서 연 날부터 120날 안에 부탁 · 소식이 둘 다 서야 한다(넘으면 아래 [자명 통과 금지] 줄이 빨강) · 벽시계 상한 600초는 세계가 멎은 판을 끊는 안전줄.
+  { const d0 = (S0.head && S0.head.day) | 0, w0 = Date.now(); let dNow = d0;
+    while (!((S0.requests.rows || []).length && (S0.news.rows || []).length) && dNow - d0 < 120 && Date.now() - w0 < 600000) { await sleep(1000); S0 = srv(); dNow = (S0.head && S0.head.day) | 0; }
+    console.log(`  · 부탁 · 소식 기다림 — 날 ${d0} → ${dNow} · ${((Date.now() - w0) / 1000).toFixed(0)}초`); }
   await page.evaluate(() => window.__sendPrimary({ type: '__e2e_day_freeze', on: true }));
   await sleep(2500);   // 멈춘 날의 바뀐 칸이 다 오도록(박자 1초)
   S0 = srv();
