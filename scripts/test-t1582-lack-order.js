@@ -103,6 +103,10 @@ async function boot(env, bait) {
   return { ok: zu.ok, why: zu.why, z, seeded };
 }
 
+//   ★[T2318 · 하네스만] 마을 시딩이 끝났다는 존의 말(\`마을 시딩 완료\` · villages.js 정본 줄)을 기다린다 — 종전 고정 8초는 CI 짐에서 모자랐다(먼 마을 건물이 덜 선 채 자리를 골라 전제 빨강).
+//     말이 이미 났으면 바로 · 상한 240초 · 그 뒤 1초(청크 켜짐 한 틱).
+async function seedWait(bt) { const t0 = Date.now(); while (bt.z && !/마을 시딩 완료/.test(bt.z._o) && Date.now() - t0 < 240000) await sleep(500); bt.seedMs = Date.now() - t0; await sleep(1000); }
+
 // ── 소켓 — 받은 쪽지마다 도착 번호(i) · 시각(t) · 종류 · 청크 · 건물 id ────────────────────────────────
 const bck = (b) => Math.floor(b.x / CS) + '_' + Math.floor(b.y / CS);   // 건물 좌표(존 로컬 px) → 청크 키(서버 `chunkManager` 와 같은 칸 · 청크 1,024 px)
 function sock(q, ping) {
@@ -148,11 +152,15 @@ async function runTele(env, bait, opts) {
   const bt = await boot(env, bait); if (!bt.ok) { R.why = bt.why; return R; }
   R.seeded = bt.seeded;
   if (!FARV) { R.why = '먼 마을 없음'; return R; }
-  await sleep(8000);   // 마을 시딩이 청크를 켤 때까지
+  await seedWait(bt);   // 마을 시딩이 끝날 때까지(★[T2318] 고정 8초 → 조건)
   const [vx, vy] = vpx(FARV.v), O1 = sock(`observer=1&vx=${vx}&vy=${vy}`);
   await O1.ready; await sleep(3500);
   const F1 = sock('name=t1582f1&t1453full=1'); await F1.ready; await sleep(500);
-  const cnt1 = byChunk(F1.wel.buildings || []), sz1 = new Map(); for (const b of F1.wel.buildings || []) sz1.set(bck(b), (sz1.get(bck(b)) || 0) + J(b).length + 1); F1.close();
+  //   ★[T2318 · 하네스만] 먼 마을 둘레 건물이 다 켜질 때까지 — 통째 소켓으로 두 번 잇달아 같은 수(> 0)가 나오면 선 것(상한 90초 · CI 12-18: 고정 잠에서 건물 209 · lack 청크 2 로 전제 빨강)
+  let F1w = F1.wel, nPrev = (F1w.buildings || []).length; F1.close();
+  for (let k = 0; k < 30; k++) { await sleep(3000); const Fx = sock('name=t1582f1&t1453full=1'); await Fx.ready; const n = ((Fx.wel && Fx.wel.buildings) || []).length; Fx.close(); if (Fx.wel) F1w = Fx.wel; if (n > 0 && n === nPrev) break; nPrev = n; }
+  R.farN = (F1w.buildings || []).length;
+  const cnt1 = byChunk(F1w.buildings || []), sz1 = new Map(); for (const b of F1w.buildings || []) sz1.set(bck(b), (sz1.get(bck(b)) || 0) + J(b).length + 1);
   //   순간 이동 자리 고르기 — 상자(±2)에 든 건물 청크 중 상자 안(≤ 1,900) · 밖(> 1,900)이 같이 있게(청크 모서리에서 10 px · 1,014 px 에 선다)
   let best = null;
   for (let dx = -3; dx <= 3; dx++) for (let dy = -3; dy <= 3; dy++) for (const fx of [10, CS - 10]) for (const fy of [10, CS - 10]) {
@@ -272,9 +280,13 @@ function judgeB(R) {
 // ── Ⓒ · Ⓓ 풀이 ──────────────────────────────────────────────────────────────────────
 function judgeC(R) {
   const J2 = []; const add = (id, c, m, d) => J2.push({ id, c: !!c, m, d });
-  const D = digest(R), nI = D.nIdx, boxBs = D.boxBs, before = boxBs.filter((m) => m.i < (D.M[nI] || { i: 1e9 }).i), after = boxBs.filter((m) => m.i > (D.M[nI] || { i: -1 }).i);
+  //   ★[T2318 · 하네스만 · 단언 무변] 상자 통은 **lack 건물(통째 소켓이 본 목적지 상자 건물)을 실은 통**만 센다 — 쪽지 뒤 4.5초 사이 마을 사람이 상자 안에 새로 세운 것의
+  //     켜짐 방송(통째 소켓에 없던 id 만 실은 한 통)이 "뒤 2통"으로 섞여 CI 에서 한 번 빨갰다(12-20 · 뒤 2통 5청크 · 첫 통이 청크 전부). 섞인 통은 \`new\` 로 적는다(읽기만).
+  const LK = new Set(); for (const e of D.exp) for (const id of (R.F.cnt.get(e.k) || [])) LK.add(id);
+  const lackBs = D.boxBs.filter((m) => (m.ids || []).some((id) => LK.has(id))), newBs = D.boxBs.filter((m) => !lackBs.includes(m));
+  const boxBs = lackBs, before = boxBs.filter((m) => m.i < (D.M[nI] || { i: 1e9 }).i), after = boxBs.filter((m) => m.i > (D.M[nI] || { i: -1 }).i);
   add('pre', !R.why && R.arrived && nI >= 0 && D.exp.length >= 3 && D.roadBefore + D.roadAfter > 0, '[전제] 순간 이동이 됐고 · lack 청크 ≥ 3 · 심은 길이 왔다', R.why || `lack 청크 ${D.exp.length} · 길 ${D.roadBefore + D.roadAfter}`);
-  add('single', before.length === 0 && after.length === 1 && after[0].cks.size === D.exp.length, 'Ⓒ ★되돌림 — 목적지 상자 건물은 쪽지 앞 0 · 쪽지 뒤 한 통에 청크 전부', `앞 ${before.length} · 뒤 ${after.length}통 ${after[0] ? after[0].cks.size + '청크' : ''} (lack ${D.exp.length})`);
+  add('single', before.length === 0 && after.length === 1 && after[0].cks.size === D.exp.length, 'Ⓒ ★되돌림 — 목적지 상자 건물은 쪽지 앞 0 · 쪽지 뒤 한 통에 청크 전부', `앞 ${before.length} · 뒤 ${after.length}통 ${after[0] ? after[0].cks.size + '청크' : ''} (lack ${D.exp.length}) · 새로 세운 것만 실은 통 ${newBs.length}${newBs.length ? ' (id ' + newBs.slice(0, 3).map((m) => (m.ids || []).slice(0, 3).join(',')).join(' / ') + ')' : ''}`);
   add('roadAfter', D.roadBefore === 0 && D.roadAfter > 0, 'Ⓒ 길도 쪽지 뒤(`_t1582Jump` 무동작 — T1553 그대로)', `앞 ${D.roadBefore} · 뒤 ${D.roadAfter}`);
   return { J2, D };
 }
@@ -323,7 +335,7 @@ const report = (arm, J2) => { for (const x of J2) if (x.id !== 'x') ok(x.c, x.m,
         '미끼 ① 끔에서 다른 사본(`T1582_LACK_ORDER` 가 길 둘레 켬을 봐 끔에서도 켜짐) → Ⓓ "길은 쪽지 뒤" 빨강(전제는 초록)', `바꾼 자리 ${n} · 빨강 ${red.join(',') || '없음'}${r.why ? ' · ' + r.why : ''}`); }
     { const from = '_t1582Pre(p.ws, p.ws._t1453, p._wakeSpot.x, p._wakeSpot.y);', to = ';';
       const n = LB.count(ZSRC, from), bt = await boot(envAB, { file: 'zone.js', from, to });
-      let r = { why: bt.why || null }; if (bt.ok) { await sleep(8000); r = await runWake(null); }
+      let r = { why: bt.why || null }; if (bt.ok) { await seedWait(bt); r = await runWake(null); }
       const j = judgeB(r).J2, red = j.filter((x) => !x.c).map((x) => x.id);
       ok(n === 1 && !r.why && j.find((x) => x.id === 'pre').c && red.includes('lead') && !red.includes('all'),
         '미끼 ② 미리 보냄을 안 부르는 사본(`_t1453ViewTick` 의 `_t1582Pre` 줄 뺌) → Ⓑ "깨어남보다 1초 앞" 빨강(전제 · 다 왔다는 초록 — 깨어나며 한꺼번에 간다)', `바꾼 자리 ${n} · 빨강 ${red.join(',') || '없음'}${r.why ? ' · ' + r.why : ''}`); }
