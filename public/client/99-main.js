@@ -383,7 +383,9 @@
     // Q 단축키 제거 — 공성캠프는 임시 사유지로 대체 예정 (Phase 14.18)
     else if (k === 'l') sendPrimary({ type: 'build', buildType: 'fence', floor: myBuildFloor });
     // I 키는 새 인벤 패널 (좀보이드식). 바닥은 건축 패널에서 클릭으로.
-    else if (k === 'p') sendPrimary({ type: 'build', buildType: 'farmland', floor: myBuildFloor });
+    // ★[T2319] 여기 있던 `'p'` 밭 짓기(`build farmland`)를 뺐다 — P 는 `50-i-panel.js` 단축키 줄(`toggleSide('skills')`)이 받고, 화면이 가르치는 뜻도
+    //   그쪽 하나다(왼쪽 줄 「스킬 (P)」 · 「농지 (P)」 단추는 `.hud-actions` 라 늘 숨음). 두 손이 받아 기술 판을 열면 밭이 지어졌다(T2312 [K] 와 같은 꼴).
+    //   밭은 짐의 「농지」를 짓기(B)로 놓는 길이 정본이다. 쇠 하나 = 손 하나는 `test-t2319-key-hands` 가 소스에서 읽어 지킨다.
     // ★★[T61 2026-09-03 · PM 판정] **죽은 분기 둘을 지웠다**(여기 있던 `'o' harvest` · `'g' feed`).
     //   둘 다 같은 글자의 **앞 분기**(선광 `o` · 원거리 공격 `g`)에 가려 한 번도 닿은 적이 없다.
     //   지워도 동사는 산다: 수확·먹이기는 좌측 행동 버튼(`data-action="harvest"` · `"tame_feed"`)이 그대로 보낸다.
