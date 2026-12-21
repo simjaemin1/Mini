@@ -94,23 +94,6 @@ let pass = 0, fail = 0;
 const say = (s) => console.log(s);
 const ok = (c, m) => { if (c) { pass++; say(`  ✓ ${m}`); } else { fail++; say(`  ✗ ${m}`); } };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-// ★[T2318] 빛이 고른 때 — 클라 정본(`worldPhase` · `worldClock.dayPhaseRatio` · `darknessLevel`)을 읽어 어둠 고개 둘([dr − 0.05, dr) · [0.95, 1))를 피한다.
-//   `E2E_NATURE_NO_LIGHT_WAIT=1` = 종전(안 기다림 · 하네스 스스로 시험 — 고개에 든 판이 빨강인지 보는 자리).
-const LIGHT_MARGIN = 90000;   // 빛 고른 뒤 이 판의 프레임들(두 프레임 · 손잡이 · 바람 · 깔개 · 둘레 — 짐 판 63초)이 다 고개 밖에 들게
-async function steadyLight(page) {
-  const rd = () => page.evaluate(() => (typeof worldPhase === 'function' && typeof worldClock !== 'undefined' && worldClock)
-    ? { p: worldPhase(), dr: worldClock.dayPhaseRatio, L: worldClock.dayLengthMs, lvl: typeof darknessLevel === 'function' ? +darknessLevel().toFixed(3) : null } : null).catch(() => null);
-  const t0 = Date.now(); let r = await rd(); const p0 = r && r.p;
-  if (process.env.E2E_NATURE_NO_LIGHT_WAIT === '1') return { ok: true, p0, p: p0, lvl: r && r.lvl, waited: 0, why: 'off', t: Date.now() };
-  while (r && Date.now() - t0 < 200000) {
-    const m = LIGHT_MARGIN / r.L, ramps = [[r.dr - 0.05, r.dr], [0.95, 1]];
-    let hit = null; for (const [a, b] of ramps) { const d = ((a - r.p) % 1 + 1) % 1; if ((r.p >= a && r.p < b) || d < m) hit = [a, b]; }
-    if (!hit) return { ok: true, p0, p: r.p, lvl: r.lvl, waited: Date.now() - t0, t: Date.now() };
-    const left = (((hit[1] - r.p) % 1 + 1) % 1) * r.L;   // 고개 끝까지(ms)
-    await sleep(Math.min(Math.max(1000, left + 1500), 10000)); r = await rd();
-  }
-  return { ok: false, t: Date.now(), p0, p: r && r.p, lvl: r && r.lvl, waited: Date.now() - t0, why: r ? '상한 200초' : '시계 못 읽음' };
-}
 // ★[T773] 시작 때 남의 존을 죽이지 않는다(옛 일괄 죽이기는 머신의 모든 존을 죽였다) — 포트가 쥐여 있으면 알리고 실패 · 아이는 내가 띄운 것만 끝낸다(`fixture-boot`).
 FB.mustBeFree([CPORT, ZPORT], 'e2e-nature');
 const procs = [];
@@ -389,11 +372,6 @@ function diffCountNoEnts(a, b, ents) {
     const dDefault = await dbg();
     await knob({ legacy: false, freezeT: 100, natOff: false, fringeOff: false, propOff: false, propNoAvoid: false, entBoxes: true });
     const d0 = await dbg();
-    //   ★[T2318 · 하네스만 · 단언 무변] 두 프레임 앞에서 **빛이 고른 때**를 기다린다 — 클라 어둠(`darknessLevel`)은 해질녘 · 새벽 고개(세계 하루의 5 % 씩 = 72초)에서
-    //     1초 사이에도 바뀌어, 그 고개에 든 판은 "두 프레임 동일" · "생물 가림 반례" 둘이 같이 빨갰다(land1177 · S15-3 · T1299 회부 1 "06 · 18 은 둘 다 빨강").
-    //     지금 자리(`worldPhase` · 세계 시계 정본)가 고개 안이거나 고개까지 `LIGHT_MARGIN` 안이면 고개가 끝날 때까지 기다린다(상한 200초 · 넘으면 적고 그대로 간다).
-    const light = await steadyLight(page);
-    say(`    [${tag}] 빛 고른 때 — 자리 ${light.p0 == null ? '?' : light.p0.toFixed(4)} → ${light.p == null ? '?' : light.p.toFixed(4)} · 어둠 ${light.lvl} · 기다림 ${(light.waited / 1000).toFixed(0)}초${light.ok ? '' : ' · ★못 기다림(' + light.why + ')'}`);
     const fOn = await grab('on'), fOn2 = await grab('on2');
     const entPx = [...(fOn._ents || []), ...(fOn2._ents || [])];
     const probe = await page.evaluate(() => window.__natProbe());
@@ -491,7 +469,6 @@ function diffCountNoEnts(a, b, ents) {
     await knob({ shMargin: 0 });
     const shWidths0 = await page.evaluate(() => window.__shoreProbe(900)).catch(() => []);
     const fMarginOff = await grab('margin-off');
-    say(`    [${tag}] 빛 고른 때부터 마지막 프레임까지 ${((Date.now() - light.t) / 1000).toFixed(0)}초(여유 ${LIGHT_MARGIN / 1000}초)`);
     await knob({ shMargin: 1 });
 
     S[tag] = { dDefault, d0, fOn, fOn2, entPx, fNoFr, fNoPr, fNoNat, probe, probeNA, cerr, bad: [...new Set(bad)], fogOn, fogOff, gate, gateOff, simvilOn, simvilOff, claimOn, claimOff,
@@ -1219,6 +1196,12 @@ function diffCountNoEnts(a, b, ents) {
   say(`    시각 고정 두 프레임 차이 픽셀 = ${DS.n} (생물 가리기 전 ${dRaw} · 생물 ${DS.ents}자리 · 가린 넓이 ${DS.masked}/${DS.area}px)`);
   //  ★자명 통과 금지 — 다 가려 놓고 0 이라 말하면 안 된다. 판정 대상이 실제로 남아 있어야 한다.
   ok(DS.masked < DS.area * 0.25, `★가린 넓이가 판정 대상을 삼키지 않았다 (${(DS.masked / DS.area * 100).toFixed(1)}% < 25%)`);
+  //   ★[T2318 · 읽기만] 갈렸으면 어디서 갈렸나 — 가리지 않은 다른 화소의 상자(x0,y0 → x1,y1) · 수(가끔 빨강의 임자 찾기 · 판정 무변)
+  if (DS.n > 0) { let x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1; const W = R.fOn.width, M = new Set();
+    for (const [, sx, sy] of (R.entPx || [])) for (let y = Math.max(BOX[1], sy - ENT_UP); y < Math.min(BOX[3], sy + ENT_DN); y++) for (let x = Math.max(BOX[0], sx - ENT_DX); x < Math.min(BOX[2], sx + ENT_DX); x++) M.add(y * W + x);
+    for (let y = BOX[1]; y < BOX[3]; y++) for (let x = BOX[0]; x < BOX[2]; x++) { if (M.has(y * W + x)) continue; const i = (y * W + x) * 4;
+      if (R.fOn.data[i] !== R.fOn2.data[i] || R.fOn.data[i + 1] !== R.fOn2.data[i + 1] || R.fOn.data[i + 2] !== R.fOn2.data[i + 2]) { if (x < x0) x0 = x; if (y < y0) y0 = y; if (x > x1) x1 = x; if (y > y1) y1 = y; } }
+    say(`    ★[T2318] 갈린 화소 상자 (${x0},${y0}) → (${x1},${y1}) · ${DS.n}px · 그림 ${SHOTS}/river-on.png · river-on2.png`); }
   ok(DS.n === 0, '★시각을 고정하면 두 프레임이 동일 — 자리 해시가 순수 함수다(Math.random 없음)');
   //  ★★반례 장치 — **가리기가 실제로 일하는지**를 증명한다.
   //    안 그러면 이 판정은 "짐승이 안 지나간 판에서만 통과"와 구별되지 않는다(=가리기가 죽어 있어도

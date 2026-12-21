@@ -282,6 +282,7 @@ function judgeC(R) {
   const J2 = []; const add = (id, c, m, d) => J2.push({ id, c: !!c, m, d });
   //   ★[T2318 · 하네스만 · 단언 무변] 상자 통은 **lack 건물(통째 소켓이 본 목적지 상자 건물)을 실은 통**만 센다 — 쪽지 뒤 4.5초 사이 마을 사람이 상자 안에 새로 세운 것의
   //     켜짐 방송(통째 소켓에 없던 id 만 실은 한 통)이 "뒤 2통"으로 섞여 CI 에서 한 번 빨갰다(12-20 · 뒤 2통 5청크 · 첫 통이 청크 전부). 섞인 통은 \`new\` 로 적는다(읽기만).
+  const D = digest(R), nI = D.nIdx;
   const LK = new Set(); for (const e of D.exp) for (const id of (R.F.cnt.get(e.k) || [])) LK.add(id);
   const lackBs = D.boxBs.filter((m) => (m.ids || []).some((id) => LK.has(id))), newBs = D.boxBs.filter((m) => !lackBs.includes(m));
   const boxBs = lackBs, before = boxBs.filter((m) => m.i < (D.M[nI] || { i: 1e9 }).i), after = boxBs.filter((m) => m.i > (D.M[nI] || { i: -1 }).i);
@@ -323,6 +324,11 @@ const report = (arm, J2) => { for (const x of J2) if (x.id !== 'x') ok(x.c, x.m,
     // Ⓒ 되돌림
     say('\nⒸ 되돌림 — 기본(켬) + `T1582_LACK_ORDER=0`');
     const C = await runTele({ T1582_LACK_ORDER: '0' }, null, {}); report('C', judgeC(C).J2);
+    //   ★[T2318] 하네스 스스로 시험(존 기동 0) — Ⓒ 판 쪽지 뒤에 ㉠ 상자 안 새 밭 id 만 실은 한 통(마을 사람이 낸 밭 흉내)을 끼워도 "한 통" 초록 · ㉡ lack 건물 id 를 실은 통을 끼우면 빨강
+    if (!C.why && C.msgs && C.dest) { const D0 = digest(C), k0 = D0.exp[0] && D0.exp[0].k, lid = k0 && C.F.cnt.get(k0)[0], last = C.msgs[C.msgs.length - 1];
+      const mk = (id) => Object.assign({}, C, { msgs: C.msgs.concat([{ i: last.i + 1, t: last.t, type: 'buildings_spawn', len: 120, cks: new Set([k0]), ids: [id] }]) });
+      const a = judgeC(mk('vb_t2318_noise')).J2.find((x) => x.id === 'single'), b = judgeC(mk(lid)).J2.find((x) => x.id === 'single');
+      ok(!!k0 && a.c && !b.c, '[T2318] 스스로 시험 — 쪽지 뒤 새 밭 id 만 실은 통은 안 세고 · lack 건물 통을 하나 더 끼우면 갈린다', `㉠ ${a.c} · ㉡ ${b.c}`); }
     // Ⓓ 끔
     say('\nⒹ 끔 — `T1529_WELCOME_BOX=0`(★[T1609] 켬 기본 — 끔은 명시)');
     const Dd = await runTele({ T1529_WELCOME_BOX: '0' }, null, {}); report('D', judgeD(Dd).J2);
