@@ -1680,7 +1680,7 @@ function onbSelfFoodInputs(c) {
 // ★[T2209] 내 모닥불에 걸어 둔 굽기 하나(서버 `facility` 쪽지의 `queue` · 요리 표 `cookRecipes` 에 있는 것만) → { label, done, near, at } | null
 //   ★★[T2289] `at` = 그 불의 자리(절대 · 받은 건물 칸 `c.buildings` 의 그 bid) — 종전은 늘 null 이라 불에서 멀어진 뒤의 「X 받기」 칸이 목표 없이
 //     "모닥불 창에서 받기를 누르십시오"만 되풀이했다(T2264 · T2289 어촌2 앞 판 — 물 마시기 · 덤불로 떠난 뒤 받기 시도 400 가운데 380 이 창 닫힘 · 불에서 105 ~ 1,000 px).
-//     화덕(움집 · 마을 집 — 건물 칸에 없는 시설)은 자리를 모른다 = null(종전).
+//     화덕(움집 · 마을 집 — 건물 칸에 없는 시설)은 ★[T2322] 서버 대기열 쪽지(`craftQueuePayload` x · y)의 자리 · 그것도 없으면 null(종전).
 //   ★[T2289] near = 창의 시설이 그 불 + 서버가 "앞으로 가야 받을 수 있습니다"로 거절한 뒤 새 창 쪽지가 아직 안 옴(`onbCollectFar` — 받은 글만 읽음 · 새 수 0)
 //     창 쪽지가 낡았을 때(거절 뒤에도 창은 "곁"이라 말함) 칸이 그 자리에서 받기를 되풀이하지 않고 불로 걷게 한다 · 다음 시설 쪽지(`facility` — 시설 묻기 바퀴)가 오면 그 쪽지를 믿는다.
 let onbCollectFar = false;
@@ -1698,7 +1698,8 @@ function onbCookJob(c) {
       if (!(id && CR[id]) && j.kind !== 'cook') continue;   // done = 쪽지가 늦게 와도 서버 시각(doneAt)으로 셈   // 요리 표에 있는 것 · 요리 갈래만(훈제 · 절임 등 다른 시설 일은 안 봄)
       const b = c && c.buildings && c.buildings.get ? c.buildings.get(q.bid) : null;
       const ox = (c && c.meta && c.meta.worldOffsetX) || 0, oy = (c && c.meta && c.meta.worldOffsetY) || 0;
-      const at = (b && Number.isFinite(+b.x) && Number.isFinite(+b.y)) ? { x: ox + +b.x, y: oy + +b.y } : null;
+      const at = (b && Number.isFinite(+b.x) && Number.isFinite(+b.y)) ? { x: ox + +b.x, y: oy + +b.y }
+        : (Number.isFinite(+q.x) && Number.isFinite(+q.y)) ? { x: ox + +q.x, y: oy + +q.y } : null;   // ★[T2322] 건물 칸에 없는 화덕(마을 집 · 움집) — 서버 대기열 쪽지의 그 시설 자리
       const far = onbCollectFar;
       return { label: j.label || (CR[id] && CR[id].label) || '', done: !!j.done || (+j.leftMs === 0) || (+j.doneAt > 0 && +j.doneAt <= (typeof srvNow === 'function' ? srvNow() : 0)), near: !far && !!(F.near && F.near.bid === q.bid), at };
     }

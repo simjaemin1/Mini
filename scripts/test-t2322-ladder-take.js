@@ -10,10 +10,11 @@
 //   ① 걸어 둔 굽기가 다 됐고 불 곁(창이 그 불 · `cj.near`)이면 종전 「모닥불 창에서 받기를 누르십시오」 · 목표 없음
 //   ② 다 됐고 불에서 멀면 — `onbSelfFoodPlan` T2289 글 그대로(앞머리 "배가 고픕니다. "만 사다리 꼴) + 목표 = 그 불 자리(`cj.at`) · 「받기를 누르십시오」 0
 //   ③ 굽는 중 글은 그대로
+//   ⑦ 불 자리 — 건물 칸에 없는 화덕(마을 집 · 움집)은 서버 대기열 쪽지(`craftQueuePayload` x · y)의 자리(T2322 뒤 판: 목표 없이 33 · 44분 제자리)
 // 나. 서버(존 아이 · 새 세계 · 켬 `T2261_BERRY_SEASON` — 먹을 것 "없음" 자리가 많음):
 //   ④ 같은 자리 두 손님 — 먼저 먹을 것(food "없음" · 긴 찾기) · 다음 물(water · 짧은 찾기)을 물으면 물 답이 먹을 것 답보다 먼저 옴(줄 번갈아)
 //   ⑤ 그 물 답은 혼자 물었을 때 답과 같다(쪽 · 걸음 · 목표 자리 — 값 무변 · 때만)
-//   ⑥ 틱 몫 그대로 — 조각 하나가 받은 몫(2 ms)을 크게 넘지 않음(가장 긴 조각 < 몫 + 8 ms)
+//   ⑥ 틱 몫 그대로 — 조각 하나가 받은 몫(2 ms)을 크게 넘지 않음(가장 긴 조각 CPU < 몫 + 8 ms · 짐 몰린 상자에서도 벽시계가 아니라 이 실의 CPU 로 잼)
 // 미끼: ㉠ 클라 불 곁 확인을 뺌(`cj.done && cj.near` → `cj.done`) → ② 빨강 · ㉡ 서버 줄 번갈아 줄을 뺌 → ④ 빨강
 'use strict';
 if (require.main === module) require('./lib-port').noCentral();
@@ -70,7 +71,7 @@ async function child(arm) {
       H._t2262Ask(A.g, { kind: 'food' }); H._t2262Ask(B.g, { kind: 'water' });
       let tf = -1, tw = -1;
       for (let t = 1; t < 400000 && H._t2262Q.length; t++) {
-        const h0 = process.hrtime(); H._t2262Tick(2); const h = process.hrtime(h0), el = h[0] * 1e3 + h[1] / 1e6; if (el > out.sliceMax) out.sliceMax = el;
+        const c0 = process.threadCpuUsage(); H._t2262Tick(2); const c1 = process.threadCpuUsage(c0), el = (c1.user + c1.system) / 1e3; if (el > out.sliceMax) out.sliceMax = el;
         if (tf < 0 && A.got.slice(na).some((m) => m.type === 'reach_hint')) tf = t;
         if (tw < 0 && B.got.slice(nb).some((m) => m.type === 'reach_hint')) tw = t;
       }
@@ -126,7 +127,11 @@ function clientRun(src) {
   //   T2289 글(`onbSelfFoodPlan` · 집 있는 손님) — 같은 cookJob 로 그 갈래를 직접 부름(새 글 0 견줌)
   Cx.__I = base({ homeOwn: true, cookJob: { label: '구운 붕어', done: true, near: false, at: fire } });
   const sf = JSON.parse(JSON.stringify(vm.runInContext('onbSelfFoodPlan(__I, (k) => ({ k }))', Cx)));
-  return { near, far, farNoAt, cooking, sf, nearT: txt(near), farT: txt(far), farNoAtT: txt(farNoAt), cookingT: txt(cooking), sfT: txt(sf), fire };
+  //   ⑦ 건물 칸에 없는 화덕(마을 집 · 움집) — 대기열 쪽지의 시설 자리(존 로컬 + 존 원점)가 `at`
+  Cx.myFacility = { near: null, queue: [{ bid: 'h9', type: 'hearth', x: 300, y: 400, jobs: [{ recipe: 'grilled_fish_crucian', label: '구운 붕어', done: true }] }] };
+  Cx.cookRecipes = CR;
+  const cjH = JSON.parse(JSON.stringify(vm.runInContext("onbCookJob({ buildings: new Map(), meta: { worldOffsetX: 1000, worldOffsetY: 2000 } })", Cx)));
+  return { cjH, near, far, farNoAt, cooking, sf, nearT: txt(near), farT: txt(far), farNoAtT: txt(farNoAt), cookingT: txt(cooking), sfT: txt(sf), fire };
 }
 const LSRC = fs.readFileSync(LFILE, 'utf8');
 console.log('\n=== 낚시 사다리 — 불에서 먼 받기 · 칸 물음 줄 차례 (T2322) ===');
@@ -136,6 +141,9 @@ const farOk = (c) => c.far && c.far.fishLadder && c.farT === H0 + c.sfT && c.far
 ok(CRn.near && CRn.near.fishLadder && /구운 붕어가 다 구워졌습니다\. 모닥불 창에서 받기를 누르십시오\. 닫혔으면 \[Shift K\] 키로 엽니다\.$/.test(CRn.nearT) && !CRn.near.target, '① 다 됨 · 불 곁 → 종전 「모닥불 창에서 받기를 누르십시오」 · 목표 없음', CRn.nearT);
 ok(farOk(CRn), '② 다 됨 · 불에서 멂 → T2289 글 그대로(앞머리만 사다리 꼴) · 목표 = 그 불 자리 · 「받기를 누르십시오」 0', `${CRn.farT} | ${JSON.stringify(CRn.far && CRn.far.target)}`);
 ok(CRn.farNoAt && CRn.farNoAtT === CRn.farT && CRn.farNoAt.target === null, '② 불 자리를 모르면(집 안 화덕) 같은 글 · 목표 없음', CRn.farNoAtT);
+ok(CRn.cjH && CRn.cjH.done && CRn.cjH.near === false && CRn.cjH.at && CRn.cjH.at.x === 1300 && CRn.cjH.at.y === 2400, '⑦ 건물 칸에 없는 화덕 → 대기열 쪽지의 시설 자리가 불 자리(존 원점 더함)', JSON.stringify(CRn.cjH));
+const SQ = fs.readFileSync(ZFILE, 'utf8'), iq = SQ.indexOf('function craftQueuePayload('), bq = SQ.slice(iq, SQ.indexOf('\n}\n', iq));
+ok(/out\.push\(\{ bid: b\.id,[^\n]*x: Math\.round\(b\.x\), y: Math\.round\(b\.y\)/.test(bq), '⑦ 서버 대기열 쪽지에 그 시설 자리(x · y)', '');
 ok(/불에 구운 붕어를 걸어 두었습니다\. 다 되면 받기를 누르십시오\.$/.test(CRn.cookingT), '③ 굽는 중 글은 그대로', CRn.cookingT);
 
 function run(arm) {
@@ -154,7 +162,7 @@ const early = (o) => rows(o).filter((x) => x.tw > 0 && x.tf > 0 && x.tw < x.tf);
 ok(rows(R).length >= 3, '[전제] 먹을 것 "없음" 긴 찾기 자리 셋 넘게(물 답은 짧음)', JSON.stringify(rows(R).map((x) => [x.name, x.foodAlone, x.waterAlone])));
 ok(rows(R).length >= 3 && early(R).length === rows(R).length, '④ 먹을 것 먼저 · 물 다음 → 물 답이 먼저 옴(줄 번갈아)', JSON.stringify(rows(R).map((x) => [x.name, x.tw, x.tf])));
 ok(rows(R).length >= 3 && rows(R).every((x) => x.same), '⑤ 그 물 답 = 혼자 물은 답(쪽 · 걸음 · 목표 · 돌아)', JSON.stringify(rows(R).filter((x) => !x.same).map((x) => x.name)));
-ok(R.sliceMax > 0 && R.sliceMax < 10, '⑥ 틱 몫 그대로 — 가장 긴 조각 < 2 ms 몫 + 8 ms', `${R.sliceMax && R.sliceMax.toFixed(2)} ms`);
+ok(R.sliceMax > 0 && R.sliceMax < 10, '⑥ 틱 몫 그대로 — 가장 긴 조각 CPU < 2 ms 몫 + 8 ms', `${R.sliceMax && R.sliceMax.toFixed(2)} ms`);
 console.log('\n미끼');
 if (O.b2) ok(LB.count(SRC, BAITS.b2[0][0]) === 1 && !O.b2.err && rows(O.b2).length >= 3 && early(O.b2).length === 0, '미끼 ㉡ 줄 번갈아를 뺌 → ④ 빨강 — 바꾼 자리 1곳', `${LB.count(SRC, BAITS.b2[0][0])} · ${JSON.stringify(rows(O.b2).map((x) => [x.name, x.tw, x.tf]))}`);
 for (const [k, [a, b]] of Object.entries(CBAITS)) {

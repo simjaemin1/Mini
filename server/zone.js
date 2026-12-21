@@ -14153,7 +14153,7 @@ function craftQueuePayload(player) {
     if (!Facility.FACILITIES[b.type]) continue;
     const jobs = Facility.view(b, now).filter((j) => j.owner === player.playerId);
     if (!jobs.length) continue;
-    out.push({ bid: b.id, type: b.type, ko: Facility.FACILITIES[b.type].ko, jobs });
+    out.push({ bid: b.id, type: b.type, ko: Facility.FACILITIES[b.type].ko, jobs, x: Math.round(b.x), y: Math.round(b.y) });   // ★[T2322] 그 시설 자리(존 로컬) — 마을 집 화덕 · 움집 화덕은 건물 칸에 없어 「받으러 가기」 칸이 목표를 몰랐다(T2322 뒤 판 임업1 · 어촌1 33 · 44분 제자리)
   }
   return out;
 }
