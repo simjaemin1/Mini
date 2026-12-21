@@ -199,7 +199,7 @@ function clientRun(src) {
   r.cookWalkOk = r.cookWalk === '배가 고픕니다. 가방의 붕어를 구워 드십시오. 걸어서 닿는 화덕은 해 뜨는 쪽으로 25걸음입니다. 화덕 곁에 서면 모닥불 창으로 굽습니다.';
   T('cook', plan(base({ bag: { fish_crucian: 3 }, cookHere: true, reach: RH(Object.assign({ cook: ck }, NO)) })));
   r.cookOk = /모닥불 창에서 구운 붕어의 만들기를 누르십시오\.$/.test(r.cook);
-  T('collect', plan(base({ cookJob: { label: '구운 붕어', done: true }, reach: RH(NO) })));
+  T('collect', plan(base({ cookJob: { label: '구운 붕어', done: true, near: true }, reach: RH(NO) })));   // ★[T2322] 불 곁 — 멀면 걷는 칸(test-t2322-ladder-take)
   r.collectOk = /구운 붕어가 다 구워졌습니다\. 모닥불 창에서 받기를 누르십시오\./.test(r.collect);
   // ⑩ 게시판 — 낚시 사다리가 먼저 · 사다리가 없으면 채울 수 있는 부탁
   const BF = () => ({ item: 'stone', give: 'stone', n: 2, rew: 'food', rewN: 1, vid: 1 });

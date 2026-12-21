@@ -14153,7 +14153,7 @@ function craftQueuePayload(player) {
     if (!Facility.FACILITIES[b.type]) continue;
     const jobs = Facility.view(b, now).filter((j) => j.owner === player.playerId);
     if (!jobs.length) continue;
-    out.push({ bid: b.id, type: b.type, ko: Facility.FACILITIES[b.type].ko, jobs });
+    out.push({ bid: b.id, type: b.type, ko: Facility.FACILITIES[b.type].ko, jobs, x: Math.round(b.x), y: Math.round(b.y) });   // ★[T2322] 그 시설 자리(존 로컬) — 마을 집 화덕 · 움집 화덕은 건물 칸에 없어 「받으러 가기」 칸이 목표를 몰랐다(T2322 뒤 판 임업1 · 어촌1 33 · 44분 제자리)
   }
   return out;
 }
@@ -21984,7 +21984,9 @@ function _t2262Tick(budgetMs) {
     _t2262Run(q.S, budgetMs);
     const h = process.hrtime(h0), el = h[0] * 1e3 + h[1] / 1e6;
     q.ms += el; q.slices++; if (el > _t2262Stat.sliceMax) _t2262Stat.sliceMax = el; budgetMs -= el;
-    if (!q.S.done) return;
+    //   ★[T2322 · PM "답의 값은 그대로 · 때만 당김"] 다 못 돈 물음은 줄 끝으로(조각마다 번갈아) — 종전은 큐 머리 하나가 끝날 때까지 붙들어
+    //     먹을 것 "없음" 찾기(물음마다 121 ~ 248 조각) 뒤에서 cook · water · fish 답(1 ~ 45 조각)이 약 20초 묵었다(T2320). 같은 S · 같은 길 찾기 · 틱 몫 그대로 — 차례만.
+    if (!q.S.done) { if (_t2262Q.length > 1) _t2262Q.push(_t2262Q.shift()); return; }
     if (q.S.res && q.S.hit) q.S.res.goal = q.S.hit;
     if (!q.S.res && _t2315FarNext(q)) continue;   // ★[T2315 켬] 155걸음 안에 잔가지 없음 — 붙든 먼 길로 답하거나 먼 찾기를 이어 돎(같은 물음 · 큐 머리 그대로)
     _t2262Q.shift(); _t2262Answer(q);
