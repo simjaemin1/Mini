@@ -100,8 +100,8 @@ async function runArm(env, bait) {
   const P1 = sock('name=t2044b'); if (!(await P1.ready)) { R.why = 'P1 welcome 없음'; return R; }
   let last = -1, still = 0;
   for (let k = 0; k < 400 && still < 30; k++) { await sleep(100); const n = P0.pre.length + P0.post.length + P1.post.length; if (n === last) still++; else { still = 0; last = n; } }
-  R.P0 = { pre: P0.pre.slice(), post: P0.post.slice(), wel: P0.welIds.size, held: held(P0) };
-  R.P1 = { welN: P1.welIds.size, pre: P1.pre.length, post: P1.post.slice(), held: held(P1), info: P1.info };
+  R.P0 = { pre: P0.pre.slice(), post: P0.post.slice(), wel: P0.welIds.size, held: held(P0), info: P0.info };
+  R.P1 = { welN: P1.welIds.size, welIds: new Set(P1.welIds), pre: P1.pre.length, post: P1.post.slice(), held: held(P1), info: P1.info };
   R.worldMs = bt.worldMs;
   R.again = P1.post.filter((id) => P1.welIds.has(id)).length;   // welcome 에 실린 건물을 welcome 뒤 방송으로 또 받은 수
   const seen = new Set(P1.welIds); R.dupAfter = 0; for (const id of P1.post) { if (seen.has(id)) R.dupAfter++; seen.add(id); }
@@ -113,6 +113,13 @@ function heldDiff(R, OLD) {
   const a = only(R.P1, OLD.P1, R.P1.info), b = only(OLD.P1, R.P1, OLD.P1.info);
   return (a.length || b.length) ? ` · 이 팔만 ${a.join(' ') || '-'} · 되돌림만 ${b.join(' ') || '-'} · 세계 ms ${R.worldMs} ↔ ${OLD.worldMs}` : '';
 }
+//   ★[T2318] P0 방송 열이 갈린 자리 — 처음 갈린 차례 · 한쪽에만 있는 id 와 그 건물 칸(읽기만)
+function p0Diff(R, OLD) {
+  const a = R.P0.pre.concat(R.P0.post), b = OLD.P0.pre.concat(OLD.P0.post); let i = 0; while (i < a.length && i < b.length && a[i] === b[i]) i++;
+  if (i === a.length && i === b.length) return '';
+  const A = new Set(a), B = new Set(b), oa = a.filter((x) => !B.has(x)).slice(0, 3).map((id) => J(R.P0.info.get(id) || { id })), ob = b.filter((x) => !A.has(x)).slice(0, 3).map((id) => J(OLD.P0.info.get(id) || { id }));
+  return ` · 처음 갈린 차례 ${i}/${a.length}·${b.length} · 이 팔만 ${oa.join(' ') || '-'} · 되돌림만 ${ob.join(' ') || '-'} · 세계 ms ${R.worldMs} ↔ ${OLD.worldMs}`;
+}
 const sameSet = (a, b) => a.size === b.size && [...a].every((x) => b.has(x));
 const sameSeq = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
 function judge(R, OLD, label) {   // R = 이 팔 · OLD = 같은 box 손잡이의 되돌림 팔
@@ -121,7 +128,10 @@ function judge(R, OLD, label) {   // R = 이 팔 · OLD = 같은 box 손잡이�
   if (R.why || OLD.why) { add('pre', false, `[전제] ${label} 판이 섰다`, R.why || OLD.why); return out; }
   add('once', R.dupAfter === 0 && R.again === 0, `${label} ★P1 이 welcome 에 실린 건물을 welcome 뒤 방송으로 또 받지 않는다`, `또 받음 ${R.again} · 겹침 ${R.dupAfter}`);
   add('held', sameSet(R.P1.held, OLD.P1.held) && R.P1.held.size >= 100, `${label} ★P1 이 쥔 건물 id 집합 = 되돌림 팔(빠짐 0 · 늘음 0)`, `고침 ${R.P1.held.size} · 되돌림 ${OLD.P1.held.size}${heldDiff(R, OLD)}`);
-  add('p0', sameSeq(R.P0.pre.concat(R.P0.post), OLD.P0.pre.concat(OLD.P0.post)) && R.P0.post.length >= 300, `${label} ★이미 있던 손님 P0 이 받는 방송 id 열 = 되돌림 팔(방송은 그대로)`, `고침 ${R.P0.post.length} · 되돌림 ${OLD.P0.post.length}`);
+  //   ★[T2318 · 하네스만 · 단언 무변(뜻)] P0 방송 열은 **P1 welcome 에 실린 건물(고침이 손대는 몫 · 두 팔 공통)** 로 좁혀 견준다 — 보는 동안 마을 사람이 새로 낸 밭 한 칸(\`vb<rowid>\` 켜짐 방송)이
+  //     한 팔에만 P0 둘레에 들어 724 ↔ 725 로 갈렸다(CI 12-20 Ⓑ · P1 이 쥔 집합은 724 ↔ 724 같음). 미끼 ② 는 이 몫을 P0 에서 빼므로 그대로 빨강.
+  const W1 = new Set([...R.P1.welIds].filter((id) => OLD.P1.welIds.has(id))), only = (a) => a.filter((id) => W1.has(id));
+  add('p0', sameSeq(only(R.P0.pre.concat(R.P0.post)), only(OLD.P0.pre.concat(OLD.P0.post))) && R.P0.post.length >= 300 && W1.size >= 100, `${label} ★이미 있던 손님 P0 이 받는 방송 id 열 = 되돌림 팔(방송은 그대로)`, `고침 ${R.P0.post.length} · 되돌림 ${OLD.P0.post.length} · 견준 몫(P1 welcome 공통) ${W1.size} → ${only(R.P0.pre.concat(R.P0.post)).length} ↔ ${only(OLD.P0.pre.concat(OLD.P0.post)).length}${p0Diff(R, OLD)}`);
   add('count', R.P1.welN + R.P1.pre + R.P1.post.length - R.dupAfter >= R.P1.held.size, `${label} P1 이 받은 건물 수(welcome + 방송 − 겹침)가 쥔 집합을 덮는다`, `${R.P1.welN} + ${R.P1.pre} + ${R.P1.post.length}`);
   return out;
 }
@@ -138,6 +148,11 @@ function judge(R, OLD, label) {   // R = 이 팔 · OLD = 같은 box 손잡이�
     const ON = await runArm({}, null); for (const x of judge(ON, OFF, 'Ⓐ')) ok(x.c, x.m, x.d);
     say('Ⓑ welcome-box 끔(`T1529_WELCOME_BOX=0`) + 고침 켬');
     const ON0 = await runArm({ T1529_WELCOME_BOX: '0' }, null); for (const x of judge(ON0, OFF0, 'Ⓑ')) ok(x.c, x.m, x.d);
+
+    // ★[T2318] 하네스 스스로 시험(존 기동 0) — 되돌림 팔 P0 열 한가운데에 ㉠ P1 welcome 밖 새 id 하나(마을 사람이 새로 낸 밭 흉내)를 끼우면 p0 초록 · ㉡ P1 welcome 몫 id 하나를 또 끼우면 빨강
+    { const k = OFF0.P0 && OFF0.P0.post ? OFF0.P0.post.length >> 1 : 0, mk = (id) => Object.assign({}, OFF0, { P0: Object.assign({}, OFF0.P0, { post: OFF0.P0.post.slice(0, k).concat([id], OFF0.P0.post.slice(k)) }) });
+      const w1 = ON0.P1 && [...ON0.P1.welIds][0], a = judge(ON0, mk('vb_t2318_noise'), 'Ⓑ').find((x) => x.id === 'p0'), b = judge(ON0, mk(w1), 'Ⓑ').find((x) => x.id === 'p0');
+      ok(!ON0.why && !OFF0.why && a && a.c && b && !b.c, '[T2318] 스스로 시험 — P0 열에 끼운 새 밭 id(welcome 밖)는 안 갈리고 · welcome 몫 id 를 또 끼우면 갈린다', `㉠ ${a && a.c} · ㉡ ${b && b.c}`); }
 
     // 미끼
     say('\n미끼 둘(파일 무변 · 바꾼 자리 1 · 어느 단언이 빨강인지)');

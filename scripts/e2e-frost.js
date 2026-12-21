@@ -67,11 +67,14 @@ const upper = byMelt.filter((c) => c.melt > P0), lower = byMelt.filter((c) => c.
 const D_ON = upper.length ? upper[upper.length >> 1] : null;     // P₀ 에 아직 남은 아침(윗반의 가운데)
 const D_MELT = lower.length ? lower[lower.length >> 1] : null;   // P₀ 전에 이미 녹은 아침(아랫반의 가운데)
 const D_ZERO = A.summer;
-// 하늘 시계를 P₀ 에 묶는다(e2e-snow 래퍼와 같은 문법 · 하루 = 실시간 하루) — 두 판이 같은 빛·같은 서리 위상이어야 한다
+// 하늘 시계를 P₀ 에 묶는다(e2e-snow 래퍼와 같은 문법) — 두 판이 같은 빛·같은 서리 위상이어야 한다
+//   ★[T2318 · 하네스만] 하루 = 실시간 **1,000일**(종전 하루). 하루가 실시간 하루면 하늘은 흘러(1분에 0.0007) 끔 판 사진 ↔ 켬 판 사진(1 ~ 2분 뒤) ·
+//     서리 0 사진 ↔ 녹은 아침 사진 사이에 지면 빛이 고루 화소값 약 1 갈렸다(ⓐ |Δ| 1.25 · ⓒ 0.33 — 평년값 앞 main 에서도 빨강이던 옛 빨강 · T2309).
+//     1,000일이면 판 하나(10분 남짓) 동안 위상이 1e-5 아래로만 움직인다. `E2E_FROST_DAYX=1` = 종전(하네스 스스로 시험 — ⓐ ⓒ 빨강 자리).
 const WRAP = `/tmp/zone-wrap-frost-${process.pid}.js`;
 fs.writeFileSync(WRAP, `const path=require('path');const ROOT=${JSON.stringify(ROOT)};
 const cfg=require(path.join(ROOT,'server','zone-config'));
-const d=86400000; cfg.WORLD.dayLengthMs=d; cfg.WORLD.worldEpoch=Date.now()-Math.round(d*${P0});
+const d=86400000*Number(process.env.E2E_FROST_DAYX||1000); cfg.WORLD.dayLengthMs=d; cfg.WORLD.worldEpoch=Date.now()-Math.round(d*${P0});
 require(path.join(ROOT,'server','zone.js'));`);
 // 한 장 찍어 화소로 읽는다 — 스크린샷은 **이 하네스가** 찍는다(`@pixel` 표의 증인 · 린트 ⑤c)
 const grab = async (page, n) => { const p2 = `${SHOTS}/${n}.png`; await page.screenshot({ path: p2 }); return PNG.sync.read(fs.readFileSync(p2)); };

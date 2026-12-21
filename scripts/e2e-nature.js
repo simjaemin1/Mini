@@ -1196,6 +1196,12 @@ function diffCountNoEnts(a, b, ents) {
   say(`    시각 고정 두 프레임 차이 픽셀 = ${DS.n} (생물 가리기 전 ${dRaw} · 생물 ${DS.ents}자리 · 가린 넓이 ${DS.masked}/${DS.area}px)`);
   //  ★자명 통과 금지 — 다 가려 놓고 0 이라 말하면 안 된다. 판정 대상이 실제로 남아 있어야 한다.
   ok(DS.masked < DS.area * 0.25, `★가린 넓이가 판정 대상을 삼키지 않았다 (${(DS.masked / DS.area * 100).toFixed(1)}% < 25%)`);
+  //   ★[T2318 · 읽기만] 갈렸으면 어디서 갈렸나 — 가리지 않은 다른 화소의 상자(x0,y0 → x1,y1) · 수(가끔 빨강의 임자 찾기 · 판정 무변)
+  if (DS.n > 0) { let x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1; const W = R.fOn.width, M = new Set();
+    for (const [, sx, sy] of (R.entPx || [])) for (let y = Math.max(BOX[1], sy - ENT_UP); y < Math.min(BOX[3], sy + ENT_DN); y++) for (let x = Math.max(BOX[0], sx - ENT_DX); x < Math.min(BOX[2], sx + ENT_DX); x++) M.add(y * W + x);
+    for (let y = BOX[1]; y < BOX[3]; y++) for (let x = BOX[0]; x < BOX[2]; x++) { if (M.has(y * W + x)) continue; const i = (y * W + x) * 4;
+      if (R.fOn.data[i] !== R.fOn2.data[i] || R.fOn.data[i + 1] !== R.fOn2.data[i + 1] || R.fOn.data[i + 2] !== R.fOn2.data[i + 2]) { if (x < x0) x0 = x; if (y < y0) y0 = y; if (x > x1) x1 = x; if (y > y1) y1 = y; } }
+    say(`    ★[T2318] 갈린 화소 상자 (${x0},${y0}) → (${x1},${y1}) · ${DS.n}px · 그림 ${SHOTS}/river-on.png · river-on2.png`); }
   ok(DS.n === 0, '★시각을 고정하면 두 프레임이 동일 — 자리 해시가 순수 함수다(Math.random 없음)');
   //  ★★반례 장치 — **가리기가 실제로 일하는지**를 증명한다.
   //    안 그러면 이 판정은 "짐승이 안 지나간 판에서만 통과"와 구별되지 않는다(=가리기가 죽어 있어도
