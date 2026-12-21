@@ -877,7 +877,7 @@
     KeyE: 'e', KeyC: 'c', KeyT: 't', KeyY: 'y', KeyF: 'f',
     KeyB: 'b', KeyH: 'h', KeyM: 'm', KeyK: 'k', KeyJ: 'j', KeyR: 'r', KeyL: 'l',
     KeyP: 'p', KeyO: 'o', KeyG: 'g', KeyN: 'n', KeyV: 'v', KeyZ: 'z', KeyX: 'x',
-    KeyU: 'u', KeyI: 'i', Comma: ',', Period: '.',
+    KeyU: 'u', KeyI: 'i', KeyQ: 'q', Comma: ',', Period: '.',   // ★[T2319] KeyQ — 시세 판(Q · `50-i-panel`)이 한글 입력 상태(ㅂ)에서도 열리게
     Digit0: '0', Digit1: '1', Digit2: '2', Digit3: '3',
     ArrowUp: 'arrowup', ArrowDown: 'arrowdown', ArrowLeft: 'arrowleft', ArrowRight: 'arrowright',
     Space: ' ', Enter: 'enter', Tab: 'tab',

@@ -11,6 +11,7 @@
 //   ⚠Esc 는 판마다 제 판을 닫는 손이 여럿이다(인벤 · 왼쪽 판 · 지도 · 게시판 · 시세 · 마을 화면 · 끌어 고르기) — 열린 판이 여럿이면 한 번에 다 닫힌다.
 //     임자를 화면이 못 가르므로(판마다 「Esc」를 가르침) 고치지 않고 PM 에 올렸다(보고/T2319) — 여기선 "PM 대기"로 적고 초록에서 뺀다(새 손이 붙어도 이 줄은 안 문다).
 // 잴 것: ① [전제] 클라 조각 · 전역 손 · 쇠 견줌을 다 읽었다 · ② ★겹친 쇠 0(Esc 뺌) · ③ [P] · [K] 는 `50-i-panel` 한 손 · ④ 전역 손은 글자 칠 때 비킨다
+//   ⑥ `normalizeKey` 로 읽는 손의 글자는 다 `CODE_TO_KEY` 에 있다(한글 입력 상태 — 종전 Q 빠짐)
 //   ⑤ 자명 통과 금지(가짜 소스: 겹침 · Shift 와 맨손 · 주석 속 견줌 · 입력칸 손)
 // 미끼(파일 안): ㉠ `99-main` 에 옛 `'p'` 밭 짓기 줄을 다시 넣은 소스 → ② 빨강([P] 두 손).
 // 실행: node scripts/test-t2319-key-hands.js
@@ -156,6 +157,16 @@ ok(JSON.stringify(own('p')) === '["client/50-i-panel.js"]' && JSON.stringify(own
   '★③ [P] 기술 판 · [K] 제작 창은 `50-i-panel` 한 손만 받는다', `P ${own('p').join(',') || '0'} · K ${own('k').join(',') || '0'}`);
 const noGuard = G.filter((h) => h.keys.some((k) => !PM_WAIT.has(k.mod + k.key)) && !h.typingGuard).map((h) => `${h.file}:${h.line}`);
 ok(noGuard.length === 0, '④ 쇠를 받는 전역 손은 글자를 칠 때 비킨다(`isTypingTarget` · 입력칸 검사 · Esc 만 받는 손은 PM 대기)', noGuard.join(' ') || `${G.filter((h) => h.keys.some((k) => !PM_WAIT.has(k.mod + k.key))).length} 손 다`);
+
+// ⑥ `normalizeKey` 로 읽는 손의 글자 쇠는 다 `CODE_TO_KEY` 에 자리(e.code)가 있다 — 없으면 한글 입력 상태에서 e.key(자모)로 떨어져 안 듣는다
+{
+  const VIS = SRC['client/20-r2-visibility.js'] || '';
+  const tb = (VIS.match(/const CODE_TO_KEY = \{([\s\S]*?)\};/) || [])[1] || '';
+  const mapped = new Set([...tb.matchAll(/Key([A-Z])\s*:/g)].map((x) => x[1].toLowerCase()));
+  const need = new Set(); for (const h of G) { const f = SRC[h.file]; if (!f || !/normalizeKey\(\s*e\s*\)/.test(f.slice(h.body[0], h.body[1]))) continue; for (const k of h.keys) if (/^[a-z]$/.test(k.key)) need.add(k.key); }
+  const miss = [...need].filter((c) => !mapped.has(c)).sort();
+  ok(mapped.size >= 20 && need.size >= 20 && miss.length === 0, '⑥ `normalizeKey` 로 읽는 손의 글자 쇠는 다 `CODE_TO_KEY` 에 자리가 있다(한글 입력 상태)', miss.length ? `빠짐 ${miss.join(' ')}` : `글자 ${need.size} · 표 ${mapped.size}`);
+}
 
 // ── ⑤ 자명 통과 금지 — 가짜 소스 ─────────────────────────────────────────
 {
