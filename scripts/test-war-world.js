@@ -1154,10 +1154,17 @@ function berryArrowPart() {
   const renamed = Object.keys(M).filter(k => M[k] !== k);
   const same = renamed.filter(k => HV._econSameOf(k)).map(k => `${k}=${M[k]}(${KC.kcalPerKg(k)})`);
   // ★[T716 ⑥ · 켬 세계] T694 사냥 고기 셋(곰고기 → 들짐승고기 · 익힌 둘 → 조리식)이 이름 다른 줄에 더해진다 — 등가는 그대로 둘(곰고기 1,610 ≠ 들짐승고기 1,200 kcal/kg)
-  ok(same.join('·') === 'berry=fruit(500)·meat_raw=meat(1500)' && renamed.length >= 10
+  // ★[T2323 · land1174 T2311 뒤] 켬 기본(`trade.T2311_ON`)이 낚은 종 물고기 줄(붕어 · 메기 … → `fish` · villages.js T2075 줄)을 대응 정본에 연다 —
+  //   제 열량 줄이 없는 종은 열량 정본이 잡어 통마리 `fish` 밀도를 그대로 쓰니(kcal.js T1128 · freshfish 머리) **같은 물건**이다(곳간 · 원정 짐에서 `fish` 로 접힘).
+  //   그래서 "같은 물건 2" 가 아니라 **2 + 낚은 종**(표 밖에서 센다: 대응 줄이 `fish` ∧ `KCAL_PER_KG` 에 제 줄 없음 — `_econSameOf` 를 다시 부르지 않는다) ·
+  //   제 열량 줄이 있는 종이 `fish` 로 접히면 "바꿔 받는 물건"이라 빠져야 한다(그 줄이 같은 물건으로 나오면 빨강) · 켬이면 낚은 종이 하나 이상(T2311_FOOD_KCAL_PRICE=0 이면 0 · 종전 2 그대로).
+  const fishSame = renamed.filter(k => M[k] === 'fish' && !Object.prototype.hasOwnProperty.call(KC.KCAL_PER_KG, k));
+  const wantSame = ['berry=fruit(500)', 'meat_raw=meat(1500)'].concat(fishSame.map(k => `${k}=fish(${KC.kcalPerKg('fish')})`));
+  const fishOn = !!R('server/trade.js').T2311_ON || process.env.T2075_FISH_SELL === '1';
+  ok(same.join('·') === wantSame.join('·') && (fishOn ? fishSame.length >= 1 : fishSame.length === 0) && renamed.length >= 10
     && renamed.filter(k => !HV._econSameOf(k)).length === renamed.length - same.length
     && ['meat_bear', 'meat_game_cooked', 'meat_bear_cooked'].every((k) => renamed.includes(k) && !HV._econSameOf(k)),
-    'ⓧ① 등가 표 — 대응 정본의 이름이 다른 줄 중(T1145 물고기 건어·절임 대응이 늘어 개수는 고정하지 않는다 · 10 이상) **같은 물건 2**(kg당 열량이 같다) · 가공·제련 대응 5 와 사냥 고기 셋(T694 — 곰고기 1,610 ≠ 1,200 · 익힌 둘)은 "바꿔 받는 물건"이라 빠진다', `${same.join(' · ')} · 빠짐 ${renamed.filter(k => !HV._econSameOf(k)).map(k => k + '→' + M[k]).join(' ')}`);
+    'ⓧ① 등가 표 — 대응 정본의 이름이 다른 줄 중(T1145 물고기 건어·절임 대응이 늘어 개수는 고정하지 않는다 · 10 이상) **같은 물건 2 + 낚은 종**(kg당 열량이 같다 · T2323: 제 열량 줄 없는 낚은 종 → fish) · 가공·제련 대응 5 와 사냥 고기 셋(T694 — 곰고기 1,610 ≠ 1,200 · 익힌 둘)은 "바꿔 받는 물건"이라 빠진다', `${same.join(' · ')} · 빠짐 ${renamed.filter(k => !HV._econSameOf(k)).map(k => k + '→' + M[k]).join(' ')}`);
   ok(KC.kcalPerKg('berry') === KC.kcalPerKg('fruit') && HV._econSameOf('fiber') === null && HV._econSameOf('twig') === null && HV._econSameOf('herb') === null,
     'ⓧ① 군락 전리품 넷 — berry → fruit(같은 물건) · twig·herb 는 이름이 같다 · fiber 는 econ 재화가 아니다(대응 없음)', `berry ${KC.kcalPerKg('berry')} = fruit ${KC.kcalPerKg('fruit')} kcal/kg`);
   const fnSame = VS.slice(VS.indexOf('function _econSameOf('), VS.indexOf('function _econSameOf(') + 600);

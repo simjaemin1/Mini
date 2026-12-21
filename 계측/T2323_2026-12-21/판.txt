@@ -1,0 +1,14 @@
+vv-load-1.log:   · 부탁 · 소식 기다림 — 날 1 → 45 · 26초
+vv-load-1.log: === 결과: 58 통과 / 0 실패 ===
+vv-load-2.log:   · 부탁 · 소식 기다림 — 날 1 → 45 · 70초
+vv-load-2.log: === 결과: 58 통과 / 0 실패 ===
+vv-load-3.log:   · 부탁 · 소식 기다림 — 날 1 → 45 · 61초
+vv-load-3.log: === 결과: 58 통과 / 0 실패 ===
+probe-ui-1.log: [PROBE] before={"near":null,"act":null} tl=0:facility/68 136:facility/68 214:facility/68 292:facility/68 372:facility/68 461:facility/68 537:facility/68 611:facility/68 691:null/0 765:null/0 834:null/0 905:null/0 981:null/0 1084:null/0 1170:null/0 1267:null/0 1339:null/0 1410:null/0 1477:null/0 1552:null/0 1622:null/0 1704:null/0 1791:null/0 1870:null/0 1961:null/0 2039:null/0 2114:null/0 2190:null/0 2261:null/0 2330:null/0
+probe-ui-2.log: [PROBE] closeMs=253,1218,590,937,1080,473,1016,1088,885,1078,872,404,991,868,1301,91,492,238,387,205,564,469,694,442,704,1004,177,332,1162,1205,667,1130,271,1046,1076,517,295,787,78,897 under450=12/40 never=0
+probe-vv-1.log: [PROBE] firstReqMs=46032 0:0/0/1 5:0/6/5 10:0/8/15 15:0/8/18 20:0/8/27 25:0/6/31 30:0/6/36 35:0/6/38 40:0/6/40 45:0/7/44 46:1/7/{"vid":1,"name":"농촌1","day":45,"cal":{"label":"1년 4월 15일 (봄)","season":"spring","seasonKo":"봄","dayOfSeason":46,"seasonDays":92,"year":1},"region":"새벌","kindKo":"농촌","age":45,"chief":{"name":"솔","npc":true}}
+probe-vv-1.log: === 결과: 58 통과 / 0 실패 ===
+probe-vv-2.log: [PROBE] firstReqMs=50025 0:0/0/1 5:0/6/4 10:0/8/12 15:0/8/17 20:0/8/22 25:0/8/28 30:0/6/31 35:0/6/36 40:0/6/38 45:0/6/41 50:1/7/45 50:1/7/{"vid":1,"name":"농촌1","day":45,"cal":{"label":"1년 4월 15일 (봄)","season":"spring","seasonKo":"봄","dayOfSeason":46,"seasonDays":92,"year":1},"region":"새벌","kindKo":"농촌","age":45,"chief":{"name":"솔","npc":true}}
+probe-vv-2.log: === 결과: 58 통과 / 0 실패 ===
+probe-vv-b2d.log: [PROBE] firstReqMs=42014 0:0/0/1 5:0/6/8 10:0/8/16 15:0/8/20 20:0/8/29 25:0/6/32 30:0/6/37 35:0/6/40 40:0/7/44 42:1/7/{"vid":1,"name":"농촌1","day":45,"cal":{"label":"1년 4월 15일 (봄)","season":"spring","seasonKo":"봄","dayOfSeason":46,"seasonDays":92,"year":1},"region":"새벌","kindKo":"농촌","age":45,"chief":{"name":"솔","npc":true}}
+probe-vv-b2d.log: === 결과: 58 통과 / 0 실패 ===
