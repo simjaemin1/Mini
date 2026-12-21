@@ -20015,7 +20015,7 @@ function __testBind() {
     // ★[T121] 꺼진 청크의 문간 — 판정 함수와 행 수집을 **따로** 내준다(하네스가 둘을 갈라 물을 수 있게)
     _hutDoorFrom, _hutDoorRows, _t121DoorDb,
     // ★[T88] 거리 비례 지연 · 곳간 한 끼 — 하네스가 식과 표를 다시 짜지 않게 정본 그대로
-    _wakeDelayMs, _villageMeal, _t88WakeDist, _t88Meal, _t2161WaterLine, _t2161Search, _t2262Ask, _t2262Tick, _t2262Stat, _t2262Q, _t2262Known, _t2262Open, _t2262Run, _t2262RockGoal, _t2282FoodGoal, _t2282FoodSet, _t2304TwigGoal, _t2304ReedGoal, _t2304FishGoal, _t2304CookGoal, _t2315Hold, _t2315Stat, _t2262Clear, pickedSeeds, _t2208Pick, _facilities, _t2262Last, isBlockedByWall, _t2182Legs, _t2182Read, _t2161FreshAt, _t2182Wake, _wellCellAt, _streamDrinkAt, treeBlockerAt, _t2201TreesNear, resourcesSize: () => resources.size,
+    _wakeDelayMs, _villageMeal, _t88WakeDist, _t88Meal, _t2161WaterLine, _t2161Search, _t2262Ask, _t2262Tick, _t2262Stat, _t2262Q, _t2327None, _t2327Stat, _t2262Known, _t2262Open, _t2262Run, _t2262RockGoal, _t2282FoodGoal, _t2282FoodSet, _t2304TwigGoal, _t2304ReedGoal, _t2304FishGoal, _t2304CookGoal, _t2315Hold, _t2315Stat, _t2262Clear, pickedSeeds, _t2208Pick, _facilities, _t2262Last, isBlockedByWall, _t2182Legs, _t2182Read, _t2161FreshAt, _t2182Wake, _wellCellAt, _streamDrinkAt, treeBlockerAt, _t2201TreesNear, resourcesSize: () => resources.size,
     // ★[T102] 바닥템 개체 — 하네스가 개체를 손으로 빚지 않게 **문 그대로** 내준다
     _instParcel, _instTake, _giTool, _isWorn, _gidHash, _spawnGroundItems, genEquipId, genToolId,
     // ── 외침·구조 동사(T56) — 정본 모듈을 그대로 내준다(하네스가 소리를 다시 짜지 않는다) ──
@@ -21938,6 +21938,7 @@ function _t2262Answer(q) {
   const base = { type: 'reach_hint', kind: q.kind, x: Math.round(q.x), y: Math.round(q.y), gap: T2262_GAP_MS };
   if (q.kind === 'cook' && _t2261On()) _t2315Hold.delete(q.pid + '|cook');   // ★[T2315 켬] 답마다 붙듦을 다시 적음(없음이면 놓음)
   if (q.held) { _t2262Stat.answered++; send(p.ws, Object.assign(base, q.held)); return; }   // ★[T2315 켬] 붙든 먼 잔가지 길로 낸 답
+  if (q.kind === 'food') _t2327Note(q, !S.res);   // ★[T2327] 먹을 것 "없음"을 받은 자리 · 날 · 가방을 적음(있음이면 지움)
   if (!S.res) { _t2262Stat.none++; send(p.ws, Object.assign(base, { ok: false })); return; }
   if (_T2315_FAR_KINDS.has(q.kind) && q.far) _t2315FarKeep(q);   // ★[T2315 켬] 먼 잔가지 길을 붙듦(답 글은 클라 종전 꼴 그대로 — 걸음 수가 멂을 말함) · ★[T2317] 풀도
   if (_T2315_FAR_KINDS.has(q.kind) && !q.far) _t2315Hold.delete(q.pid + '|' + q.kind);   // 155걸음 안에 섰음 — 먼 길을 놓음
@@ -21976,21 +21977,38 @@ function _t2262Ask(p, msg) {
   else if (kind === 'twig') S.goal = _t2304TwigGoal(p);   // ★[T2304] 그 칸에 서면 맨손 E 가 잔가지를 줌
   else if (kind === 'reed') S.goal = _t2304ReedGoal(p);   // ★[T2304] 그 칸에서 E 가 갈대를 벰
   else if (kind === 'fish') S.goal = _t2304FishGoal();     // ★[T2304] 낚을 물 바로 옆 칸
-  _t2262Q.push({ p, pid: p.playerId, kind, S, x: p.x, y: p.y, ms: 0, slices: 0, farLane: _T2315_FAR_KINDS.has(kind) && _t2315Far() && _t2315FarKind(kind, p) });   // ★[T2325] 먼 찾기가 걸린 물음(켠 겨울 잔가지 · 갈대) — 두 줄 번갈아의 먼 줄(155걸음 앞 찾기부터)
+  const reask = kind === 'food' && _t2327Same(p);   // ★[T2327] 같은 자리 · 같은 날 · 같은 가방에서 방금 "없음"을 받은 먹을 것 다시 물음 — 줄에 다른 물음이 있으면 뒤로
+  if (reask) _t2327Stat.reask++;
+  _t2262Q.push({ p, pid: p.playerId, kind, S, x: p.x, y: p.y, ms: 0, slices: 0, reask, farLane: _T2315_FAR_KINDS.has(kind) && _t2315Far() && _t2315FarKind(kind, p) });   // ★[T2325] 먼 찾기가 걸린 물음(켠 겨울 잔가지 · 갈대) — 두 줄 번갈아의 먼 줄(155걸음 앞 찾기부터)
 }
 // ★★[T2325 2026-12-21 · PM 카드 "차례 · 묶음만 — 틱 몫 · 답의 값은 그대로"] 먼 찾기가 걸린 물음(`q.farLane` — 켠 겨울 잔가지 · 갈대: 155걸음 앞 찾기 + 비면 650걸음 이어 찾기)과 나머지 물음을 두 줄로 보고 조각마다 번갈아.
 //   T2322 의 조각마다 번갈아(물음 하나하나)는 먼 찾기 몫을 1 ÷ 줄 길이로 줄였다 — 손님 셋의 먹을 것 "없음" 찾기(답 받으면 1초 뒤 또 물음)가 늘 줄에 있어 먼 찾기가 조각을 약 ¼ 만 받음
 //   (같은 세계 · 같은 자리 계측 `계측/T2325_2026-12-21/farprobe.js`: 몫 0.27 · 답 85초 ↔ 차례대로 35초 · 판 a1 임업1 갈대 답 382초). 두 줄을 번갈아 먼 찾기는 늘 ½ 이상 · 나머지도 ½ 이상.
 //   줄 안 차례(조각마다 줄 끝으로)는 그대로 — 고른 물음을 줄 머리로 옮길 뿐(남의 앞뒤 무변). 먼 찾기가 없으면(끔 · 철 안 · 손님 0) 아무것도 안 옮김 = 종전 그대로.
+// ★★[T2327 2026-12-22 · PM 갈래 ㉢ "같은 자리에서 방금 '없음'을 받은 food 다시 물음은 급하지 않다 — 먼 찾기 · 짧은 물음이 먼저"] 그런 물음(`q.reask`)은 줄에 다른 물음이 있으면 조각을 받지 않는다.
+//   켠 겨울 손님 셋의 food "없음" 찾기(물음마다 120 ~ 250 조각 · 답 받고 1초 뒤 또 물음)가 줄의 ¾ 를 늘 차지해 먼 갈대 답이 3 ~ 5분 기다렸다(T2325).
+//   "같은 자리" = 같은 칸 · 같은 게임 날 · 같은 가방(물건 수) — 손님이 한 칸이라도 움직였거나 · 가방이 바뀌었거나 · 날(철)이 바뀌면 다시 물음이 아니다(제 차례).
+//   다시 물음도 늘 새로 찾는다(묵은 "없음"을 되풀이하지 않음 — 그사이 열매가 다시 달리면 그 찾기가 찾음) · 다른 물음이 다 끝나면 곧 돈다. 틱 몫 · 길 찾기 · 답 값 무변 — 차례만.
 let _t2325FarTurn = false;
 function _t2325Front() {
   if (_t2262Q.length < 2) return;
   let f = -1, n = -1;
-  for (let i = 0; i < _t2262Q.length && (f < 0 || n < 0); i++) { if (_t2262Q[i].farLane || _t2262Q[i].far) { if (f < 0) f = i; } else if (n < 0) n = i; }
-  if (f < 0 || n < 0) return;
-  _t2325FarTurn = !_t2325FarTurn;
-  const i = _t2325FarTurn ? f : n;
+  for (let i = 0; i < _t2262Q.length && (f < 0 || n < 0); i++) { const q = _t2262Q[i]; if (q.reask) continue; if (q.farLane || q.far) { if (f < 0) f = i; } else if (n < 0) n = i; }
+  if (f < 0 && n < 0) return;   // 다시 물음만 — 그것끼리 종전 차례
+  let i;
+  if (f >= 0 && n >= 0) { _t2325FarTurn = !_t2325FarTurn; i = _t2325FarTurn ? f : n; } else i = f >= 0 ? f : n;
   if (i > 0) _t2262Q.unshift(_t2262Q.splice(i, 1)[0]);
+}
+const _t2327None = new Map();   // pid → { cx, cy, day, inv } — 먹을 것 "없음"을 받은 물음 자리
+const _t2327Stat = { reask: 0 };
+function _t2327Inv(p) { let n = 0, k = 0; const v = p && p.inventory; if (v) for (const key in v) { const c = +v[key] || 0; if (c) { n += c; k++; } } return n * 1024 + k; }
+function _t2327Note(q, none) {
+  if (!none) { _t2327None.delete(q.pid); return; }
+  _t2327None.set(q.pid, { cx: Math.floor(q.x / 32), cy: Math.floor(q.y / 32), day: Math.floor(gameDayNow()), inv: _t2327Inv(q.p) });
+}
+function _t2327Same(p) {
+  const h = _t2327None.get(p.playerId);
+  return !!h && h.cx === Math.floor(p.x / 32) && h.cy === Math.floor(p.y / 32) && h.day === Math.floor(gameDayNow()) && h.inv === _t2327Inv(p);
 }
 function _t2262Tick(budgetMs) {
   while (_t2262Q.length && budgetMs > 0) {
