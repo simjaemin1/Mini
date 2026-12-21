@@ -8,7 +8,7 @@
 // 어떻게(박은 ms 0 · 사건에 묶음):
 //   ㉮ 사건 판 — A 에 구운 붕어 하나 → 같은 토큰으로 B → A 가 `kicked` 를 받은 그 순간(승계 뒤 · 서버가 A 를 닫기 전) A 로 「먹기」 → B 는 승계 때 받은 가방 그대로 먹을 수 있어야 한다
 //   ㉯ 멈춤 판 — 서버를 SIGSTOP 으로 세우고 A 로 걸음 쪽지 여럿 + 「먹기」 · A 닫고 B 를 연 뒤 SIGCONT → B 가 본 가방에 붕어가 있으면 B 의 「먹기」가 먹힌다(판의 꼴 그대로)
-// 미끼(파일 안): ㉠ 몸이 존에 없으면 쪽지를 안 받는 줄을 뺀 zone 사본 → ㉮ 빨강.
+// 미끼(파일 안): ㉠ 밀려난 몸의 쪽지를 안 받는 줄을 뺀 zone 사본 → ㉮ 빨강.
 'use strict';
 if (require.main === module) require('./lib-port').noCentral();
 const path = require('path');
@@ -113,7 +113,7 @@ async function run(key, zoneFile, stalls) {
   console.log('\n=== T2329 밀려난 소켓의 손짓은 산 세션의 가방을 안 건드린다 ===');
   const ZONE = process.env.T2329_ZONE || 'zone.js';   // 계측용 — 다른 zone 사본으로 돌리기
   const SRC = fs.readFileSync(path.join(ROOT, 'server', 'zone.js'), 'utf8');
-  const B1 = LB.swap(SRC, '  if (players.get(player.pid) !== player) return;   // ★[T2329]', '  // (미끼)');
+  const B1 = LB.swap(SRC, '  if (player._supersededBy) return;   // ★[T2329]', '  // (미끼)');
   const f1 = `_bait_t2329_${process.pid}.js`; fs.writeFileSync(path.join(ROOT, 'server', f1), B1.src); tmp.push(path.join(ROOT, 'server', f1));
   const [R, X] = await Promise.all([run(36200, ZONE, 3), run(36210, f1, 0)]);
   const E = R.ev || {}, J = JSON.stringify;
