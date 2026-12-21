@@ -509,7 +509,7 @@ function initAudio() {
 
   // 소리 칸 — 단추 하나 + Shift+Y. 남의 키 표를 안 건드린다(99-main 의 Shift 절은 c·f·r·n·g 뿐).
   window.addEventListener('keydown', (e) => {
-    if (e.shiftKey && (e.key === 'Y' || e.key === 'y')) {
+    if (e.shiftKey && (e.code === 'KeyY' || e.key === 'Y' || e.key === 'y')) {   // ★[T2319] e.code 먼저 — 한글 입력 상태에서도(ㅛ)
       const t = e.target;
       if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
       sfxWake(); sfxPanel();
