@@ -193,15 +193,18 @@ async function runTele(env, bait, opts) {
 function digest(R) {
   const d = R.dest, M = R.msgs, box = new Set(boxKeys(d.x, d.y));
   const nIdx = M.findIndex((m) => m.type === 'notice' && /텔레포트/.test(m.text || ''));
-  const bs = M.filter((m) => m.type === 'buildings_spawn'), rc = M.filter((m) => m.type === 'road_cells');
+  //   ★[T2318 · 하네스만 · 단언 무변] \`buildings_spawn\` 은 통째 소켓(F2 · 순간 이동 앞)이 아는 건물을 하나라도 실은 통만 센다 — 쪽지 뒤 기다림(4.5초) 사이 마을 사람이 새로 낸
+  //     밭 · 집(\`vb<rowid>\` 켜짐 방송 · 아는 id 0)이 짐 판에서 Ⓓ "통 0" 을 51 로(12-21 판) · Ⓒ "한 통" 을 2 로(CI 12-20) 만들었다. 뺀 통 수는 \`newBs\`(적기만).
+  const KNOWN = new Set(); for (const ids of R.F.cnt.values()) for (const id of ids) KNOWN.add(id);
+  const bsAll = M.filter((m) => m.type === 'buildings_spawn'), bs = bsAll.filter((m) => (m.ids || []).some((id) => KNOWN.has(id))), newBs = bsAll.length - bs.length, rc = M.filter((m) => m.type === 'road_cells');
   const exp = [...R.F.cnt.keys()].filter((k) => box.has(k)).map((k) => dist(d.x, d.y, k)).sort(cmp);   // 목적지 상자의 건물 있는 청크(통째 소켓 기준) — 차례대로
   const near = exp.filter((e) => e.ch <= NEAR), far = exp.filter((e) => e.ch > NEAR);
-  const first = (k) => M.findIndex((m) => m.type === 'buildings_spawn' && m.cks.has(k));
+  const first = (k) => M.findIndex((m) => m.type === 'buildings_spawn' && m.cks.has(k) && bs.includes(m));   // ★[T2318] 아는 건물 실은 통만
   const arr = (list) => list.map((e) => ({ e, at: first(e.k) }));
   const one = bs.filter((m) => m.cks.size === 1);
   const roadBox = rc.filter((m) => [...m.cks].some((k) => box.has(k)));
   const ticksBetween = (a, b) => M.slice(a + 1, b).filter((m) => m.type === 'tick').length;
-  return { M, nIdx, bs, rc, exp, near, far, nearA: arr(near), farA: arr(far), allOne: bs.length > 0 && one.length === bs.length, boxBs: bs.filter((m) => [...m.cks].some((k) => box.has(k))),
+  return { M, nIdx, bs, newBs, rc, exp, near, far, nearA: arr(near), farA: arr(far), allOne: bs.length > 0 && one.length === bs.length, boxBs: bs.filter((m) => [...m.cks].some((k) => box.has(k))),
     roadBefore: roadBox.filter((m) => m.i < (M[nIdx] || { i: 1e9 }).i).reduce((s, m) => s + m.n, 0), roadAfter: roadBox.filter((m) => m.i > (M[nIdx] || { i: -1 }).i).reduce((s, m) => s + m.n, 0), ticksBetween, first, box };
 }
 const seqOf = (A) => A.slice().sort((a, b) => a.at - b.at).map((x) => x.e.k);
@@ -262,7 +265,9 @@ function judgeB(R) {
   if (R.why || !R.wake || !R.resp) { add('pre', false, '[전제] 몸이 먼 야생에서 이어 붙고 · 쓰러지고 · 포기해 `down_wake` 를 받고 · 깨어났다', R.why || `이어붙음 ${R.resumeOk} · 쓰러짐 ${R.down} · down_wake ${!!R.wake} · 깨어남 ${!!R.resp}`); return { J2 }; }
   const wx = R.wake.x, wy = R.wake.y, M = R.msgs, respI = R.resp.i;
   const N = [...R.F.cnt.keys()].map((k) => dist(wx, wy, k)).filter((e) => e.ch <= NEAR).sort(cmp);   // 깨어날 자리 그리기 상자 안 건물 있는 청크(통째 소켓 기준)
-  const at = (k) => M.findIndex((m) => m.type === 'buildings_spawn' && m.cks.has(k));
+  const KB = new Set(); for (const ids of R.F.cnt.values()) for (const id of ids) KB.add(id);   // ★[T2318] 통째 소켓(F3)이 아는 건물 — 새로 난 밭 통은 안 셈(Ⓐ · Ⓓ 와 같은 까닭)
+  const known = (m) => m.type === 'buildings_spawn' && (m.ids || []).some((id) => KB.has(id));
+  const at = (k) => M.findIndex((m) => known(m) && m.cks.has(k));
   const got = N.map((e) => ({ e, at: at(e.k) })), got1 = got.filter((x) => x.at >= 0);
   const wakeI = M.findIndex((m) => m.type === 'down_wake' && m.i >= R.mark);
   const preAfterWake = got1.filter((x) => x.at > wakeI && x.at < respI), afterResp = got1.filter((x) => x.at > respI);
@@ -271,7 +276,7 @@ function judgeB(R) {
   add('all', N.length >= 3 && got1.length === N.length, 'Ⓑ ★깨어날 자리 상자 안 lack 청크가 전부 왔다', `${got1.length}/${N.length}`);
   add('lead', N.length >= 3 && preAfterWake.length === N.length && lead >= 1, 'Ⓑ ★그 청크가 전부 `down_wake` 뒤 · `player_respawn` 보다 1초 넘게 앞서(미리 보냄)', `미리 ${preAfterWake.length}/${N.length} · 마지막이 깨어남보다 ${lead.toFixed(1)}초 앞`);
   add('none', afterResp.length === 0 && N.length >= 3, 'Ⓑ ★`player_respawn` 뒤에 그 청크 0(깨어나며 보낼 건물이 없다)', `뒤 ${afterResp.length}`);
-  const seenB = new Map(); for (const m of M) if (m.type === 'buildings_spawn') for (const k of m.cks) seenB.set(k, (seenB.get(k) || 0) + 1);
+  const seenB = new Map(); for (const m of M) if (known(m)) for (const k of m.cks) seenB.set(k, (seenB.get(k) || 0) + 1);
   const splitB = [...seenB.values()].filter((n) => n > 1).length, preMsgs = new Set(preAfterWake.map((x) => x.at));
   add('one', splitB === 0 && R.dup === 0 && preMsgs.size >= 1, 'Ⓑ 받은 `buildings_spawn` 에서 청크가 두 통에 안 갈라진다 · 같은 id 두 번 0', `갈라진 ${splitB} · 겹침 ${R.dup} · 미리 보낸 통 ${preMsgs.size} (글자 ${[...preMsgs].map((i) => M[i].len).join('/')})`);
   return { J2, N, lead, nMsgs: preMsgs.size };
@@ -294,10 +299,10 @@ function judgeC(R) {
 function judgeD(R) {
   const J2 = []; const add = (id, c, m, d) => J2.push({ id, c: !!c, m, d });
   const D = digest(R), nI = D.nIdx, M = D.M;
-  const between = M.slice(0, nI < 0 ? 0 : nI).filter((m) => m.type === 'buildings_spawn').length;
+  const between = M.slice(0, nI < 0 ? 0 : nI).filter((m) => D.bs.includes(m)).length;
   add('pre', !R.why && R.arrived && nI >= 0 && D.roadAfter + D.roadBefore > 0, '[전제] 순간 이동이 됐고 · 심은 길이 왔다(길이 없으면 아래가 자명 통과다)', R.why || `길 뒤 ${D.roadAfter} · 앞 ${D.roadBefore}`);
   add('roads', D.roadBefore === 0 && D.roadAfter > 0, 'Ⓓ ★끔 — 새 둘레 길은 "텔레포트" 쪽지 뒤(옛 차례 · `_t1582Jump` 무동작)', `앞 ${D.roadBefore} · 뒤 ${D.roadAfter}`);
-  add('noBs', between === 0 && D.bs.length === 0, 'Ⓓ 끔 — 순간 이동 뒤 `buildings_spawn` 0(통째로 이미 받음 · 청크 쪼갬 없음)', `통 ${D.bs.length} · 쪽지 앞 ${between}`);
+  add('noBs', between === 0 && D.bs.length === 0, 'Ⓓ 끔 — 순간 이동 뒤 `buildings_spawn` 0(통째로 이미 받음 · 청크 쪼갬 없음)', `통 ${D.bs.length} · 쪽지 앞 ${between} · 새로 세운 것만 실은 통(안 셈) ${D.newBs}`);
   return { J2, D };
 }
 const report = (arm, J2) => { for (const x of J2) if (x.id !== 'x') ok(x.c, x.m, x.d); };
