@@ -21976,10 +21976,25 @@ function _t2262Ask(p, msg) {
   else if (kind === 'twig') S.goal = _t2304TwigGoal(p);   // ★[T2304] 그 칸에 서면 맨손 E 가 잔가지를 줌
   else if (kind === 'reed') S.goal = _t2304ReedGoal(p);   // ★[T2304] 그 칸에서 E 가 갈대를 벰
   else if (kind === 'fish') S.goal = _t2304FishGoal();     // ★[T2304] 낚을 물 바로 옆 칸
-  _t2262Q.push({ p, pid: p.playerId, kind, S, x: p.x, y: p.y, ms: 0, slices: 0 });
+  _t2262Q.push({ p, pid: p.playerId, kind, S, x: p.x, y: p.y, ms: 0, slices: 0, farLane: _T2315_FAR_KINDS.has(kind) && _t2315Far() && _t2315FarKind(kind, p) });   // ★[T2325] 먼 찾기가 걸린 물음(켠 겨울 잔가지 · 갈대) — 두 줄 번갈아의 먼 줄(155걸음 앞 찾기부터)
+}
+// ★★[T2325 2026-12-21 · PM 카드 "차례 · 묶음만 — 틱 몫 · 답의 값은 그대로"] 먼 찾기가 걸린 물음(`q.farLane` — 켠 겨울 잔가지 · 갈대: 155걸음 앞 찾기 + 비면 650걸음 이어 찾기)과 나머지 물음을 두 줄로 보고 조각마다 번갈아.
+//   T2322 의 조각마다 번갈아(물음 하나하나)는 먼 찾기 몫을 1 ÷ 줄 길이로 줄였다 — 손님 셋의 먹을 것 "없음" 찾기(답 받으면 1초 뒤 또 물음)가 늘 줄에 있어 먼 찾기가 조각을 약 ¼ 만 받음
+//   (같은 세계 · 같은 자리 계측 `계측/T2325_2026-12-21/farprobe.js`: 몫 0.27 · 답 85초 ↔ 차례대로 35초 · 판 a1 임업1 갈대 답 382초). 두 줄을 번갈아 먼 찾기는 늘 ½ 이상 · 나머지도 ½ 이상.
+//   줄 안 차례(조각마다 줄 끝으로)는 그대로 — 고른 물음을 줄 머리로 옮길 뿐(남의 앞뒤 무변). 먼 찾기가 없으면(끔 · 철 안 · 손님 0) 아무것도 안 옮김 = 종전 그대로.
+let _t2325FarTurn = false;
+function _t2325Front() {
+  if (_t2262Q.length < 2) return;
+  let f = -1, n = -1;
+  for (let i = 0; i < _t2262Q.length && (f < 0 || n < 0); i++) { if (_t2262Q[i].farLane || _t2262Q[i].far) { if (f < 0) f = i; } else if (n < 0) n = i; }
+  if (f < 0 || n < 0) return;
+  _t2325FarTurn = !_t2325FarTurn;
+  const i = _t2325FarTurn ? f : n;
+  if (i > 0) _t2262Q.unshift(_t2262Q.splice(i, 1)[0]);
 }
 function _t2262Tick(budgetMs) {
   while (_t2262Q.length && budgetMs > 0) {
+    _t2325Front();
     const q = _t2262Q[0], h0 = process.hrtime();
     _t2262Run(q.S, budgetMs);
     const h = process.hrtime(h0), el = h[0] * 1e3 + h[1] / 1e6;
