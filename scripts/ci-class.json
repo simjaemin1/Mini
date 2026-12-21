@@ -25636,6 +25636,70 @@
    "inproc": true,
    "srv": true
   },
+  "test-t2315-winter-ladder.js": {
+   "cls0": "다",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 525,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "left": true,
+   "dyn": "다",
+   "child": [
+    "spawnSync node"
+   ],
+   "cls": "다",
+   "maxSec": 525,
+   "same5": null,
+   "core": false,
+   "why": "서버 525초 > 60초 — CI 밖(야간 · 전수)",
+   "long": true
+  },
+  "test-t2316-winter-twig.js": {
+   "cls0": "다",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 314.1,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "다",
+   "child": [
+    "spawnSync node"
+   ],
+   "cls": "다",
+   "maxSec": 314.1,
+   "same5": null,
+   "core": false,
+   "why": "서버 314.1초 > 60초 — CI 밖(야간 · 전수)",
+   "long": true
+  },
+  "test-t2317-winter-reed.js": {
+   "cls0": "다",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 147.7,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "다",
+   "child": [
+    "spawnSync node"
+   ],
+   "cls": "다",
+   "maxSec": 147.7,
+   "same5": null,
+   "core": false,
+   "why": "서버 147.7초 > 60초 — CI 밖(야간 · 전수)",
+   "long": true
+  },
   "test-t2319-key-hands.js": {
    "cls0": "가",
    "why0": "",
@@ -25677,6 +25741,48 @@
     }
    ],
    "dyn": "가"
+  },
+  "test-t2320-cook-hold.js": {
+   "cls0": "다",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 167.2,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "다",
+   "child": [
+    "spawnSync node"
+   ],
+   "cls": "다",
+   "maxSec": 167.2,
+   "same5": null,
+   "core": false,
+   "why": "서버 167.2초 > 60초 — CI 밖(야간 · 전수)",
+   "long": true
+  },
+  "test-t2322-ladder-take.js": {
+   "cls0": "다",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 91.3,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "다",
+   "child": [
+    "spawnSync node"
+   ],
+   "cls": "다",
+   "maxSec": 91.3,
+   "same5": null,
+   "core": false,
+   "why": "서버 91.3초 > 60초 — CI 밖(야간 · 전수)",
+   "long": true
   },
   "test-t2323-same-goods.js": {
    "cls0": "나",

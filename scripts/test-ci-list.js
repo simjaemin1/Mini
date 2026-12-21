@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // @regress
 // @harness-only
-// @bait 5
+// @bait 6
 // === scripts/test-ci-list.js — CI core 목록 = 분류표 (T1350 · 재민 11-17 "CI 체크 표시를 믿을 수 있게") =======================================
 //
 // ★무엇: `.github/workflows/regress-unit.yml` 의 core 잡 목록(표지 사이 블록 — `ci-class.js --write-yml` 이 쓴다)이 분류표(`scripts/ci-class.json`)의
@@ -11,6 +11,7 @@
 //   셋 다 정확히 한 자리만 바꿨는지 세고, 어느 단언이 빨강이 되는지 단언한다.
 // ★[T1367] 서버 잡: yml 의 `SRV_LIST`(표지 `ci-class srv` 사이)가 표의 srv 줄과 같은지 · srv 줄이 올림 규칙(다 · 다섯 판 다 초록 · 60초 이하)을
 //   지키는지 · core 와 겹침 0 · 차례로 도는 합 초가 창 안인지. 미끼 ⓓ 서버 목록 한 줄 뺌 · ⓔ 표 사본의 srv 줄 하나를 한 판 빨강.
+// ★[T2326] ⑦ 분류표 밖 test-* 는 얼린 옛 목록(7 · 줄일 수만)에만 — 새 하네스가 표 밖이면 빨강. 미끼 ⓖ 표 사본에서 줄 하나 지움.
 // ★제품 부름 0(`@harness-only` — 옛 코드 빨강 단계 건너뜀 · `test-harness-lint` ⑳ 가 확인).
 'use strict';
 const fs = require('fs'), path = require('path');
@@ -116,8 +117,20 @@ const sb = srvBreak(T);
 ok(sb.length === 0, '★⑤ 표의 srv 줄은 올림 규칙을 지킨다(다 · core 밖 · 다섯 판 다 초록 · 가장 긴 판 60초 이하)', sb.slice(0, 4).join(' | ') || `${srv.length}/${srv.length}`);
 { const J = srvJobs(Y) || [], sums = J.map((x) => x.list.reduce((a, n) => a + ((T.rows[n] && T.rows[n].maxSec) || 0), 0));
   ok(J.length >= 1 && sums.every((v) => v <= SRV_BUDGET), `⑤ 서버 잡마다 하네스 합 초 ≤ ${SRV_BUDGET}(잡 안은 차례로 · 가장 긴 판 기준)`, `잡 ${J.length} · ${sums.map((v) => Math.round(v)).join(' · ')}`); }
-{ const missing = tests.filter((f) => !T.rows[f]);
-  console.log(`    (참고 · 판정 밖) 분류표에 아직 없는 하네스 ${missing.length}개${missing.length ? ' — ' + missing.slice(0, 6).join(' ') + ' · `node scripts/ci-class.js --static` 뒤 `--measure --only …`' : ''}`); }
+console.log('\n⑦ 표 밖 새 test-* 0(T2326 — 얼린 옛 목록만 남음)');
+//   ★[T2326] 분류표에 없는 test-* 는 CI 잡 어디에도 안 돈다(12-21 착지 다섯의 새 하네스가 그렇게 샜다). 얼린 옛 목록(줄일 수만 · 새 이름을 넣지 않음)
+//     밖의 표 밖 test-* 는 빨강 — 새 하네스는 `ci-class --measure [--server] --only <이름>` 로 표에 넣는다(CI 밖이어도 표에 까닭이 선다).
+const OUT_OLD = new Set(['test-t1773-market-leave.js', 'test-t1827-snap-boundary.js', 'test-t1970-resume-full.js', 'test-t2284-tree-kg.js',
+  'test-t2287-player-join.js', 'test-t2290-skip.js', 'test-t2311-food-kcal-price.js']);
+const outNew = (names, rows) => names.filter((f) => !rows[f] && !OUT_OLD.has(f));
+{ const missing = tests.filter((f) => !T.rows[f]), nw = outNew(tests, T.rows), gone = [...OUT_OLD].filter((f) => !missing.includes(f));
+  ok(tests.length >= 400, '⑦ [전제] scripts/ 의 test-* 를 다 읽었다(0 이면 아래가 자명 통과다)', `${tests.length}종 · 표 밖 ${missing.length}(얼린 옛 ${missing.length - nw.length})`);
+  ok(nw.length === 0, '★★⑦ 얼린 옛 목록 밖의 표 밖 test-* 0 — 새 하네스는 `node scripts/ci-class.js --measure [--server] --only <이름>` 로 표에', nw.join(' ') || '0');
+  if (gone.length) console.log(`    (참고 · 판정 밖) 얼린 옛 목록 가운데 이제 표에 있거나 없어진 이름 ${gone.length} — OUT_OLD 에서 지워도 됨: ${gone.join(' ')}`);
+  //   미끼 ⓖ — 표 사본에서 core 첫 줄 하나를 지운다 → ⑦ 이 그 이름 하나로 빨강
+  const Tg = JSON.parse(JSON.stringify(T)), vg = core[0]; const ng = Tg.rows[vg] ? 1 : 0; delete Tg.rows[vg];
+  const rg = outNew(tests, Tg.rows);
+  ok(ng === 1 && rg.length === 1 && rg[0] === vg, '★⑦ⓖ [미끼] 표 사본에서 줄 하나를 지움 — ⑦ "표 밖 새 test-* 0" 이 그 이름 하나로 빨강', `바꾼 자리 ${ng} · 표 밖 새 ${rg.join(' ')}`); }
 
 console.log('\n⑥ 긴 판 조각(T2266 — 만진 긴 판을 K 조각에 · 조각마다 45분 밑)');
 //   yml 글자 → 긴 판 조각 목록(표지 `ci-class long` 사이 `long: ['1/K', …]`)
