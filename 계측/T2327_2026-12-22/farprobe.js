@@ -18,7 +18,9 @@ Object.assign(process.env, { ZONE_ID: 'hanbando', PORT: '39995', DB_PATH: TMP, E
 const NOFRONT = ['    _t2325Front();\n', ''];
 const NOREASK = ["if (q.reask) continue; ", ''];
 const BW = /^b(\d+)$/.test(ARM) ? +ARM.slice(1) : 0;
+const ANYSPOT = ["return !!h && h.cx === Math.floor(p.x / 32) && h.cy === Math.floor(p.y / 32) && h.day", "return !!h && h.day"];
 const SWAP = {
+  any: [ANYSPOT],   // ㉠′ 갈래 흉내 — 자리와 무관하게(같은 날 · 같은 가방) 방금 "없음"을 받은 손님의 food 물음은 뒤로
   main: [NOREASK],
   rr: [NOFRONT],   // T2322 꼴(물음마다 번갈아)
   fifo: [NOFRONT, ['    if (!q.S.done) { if (_t2262Q.length > 1) _t2262Q.push(_t2262Q.shift()); return; }\n', '    if (!q.S.done) return;\n']],
@@ -44,6 +46,8 @@ if (SWAP[ARM]) {
   const out = { arm: ARM, reed: null, food: [], qlen: [], reedSlices: 0, ticks: 0 };
   const again = new Map();   // 'id|kind' → 다시 물을 틱
   const ask = (o, k, t) => { clr(o, k); o.seen = o.seen || {}; o.seen[k] = o.got.length; H._t2262Ask(o.g, { kind: k }); again.delete(o.id + '|' + k); (o.at = o.at || {})[k] = t; };
+  //   ★[T2327] WARM=1: 판처럼 세 손님이 이미 그 자리에서 food "없음"을 받은 뒤(손님이 서서 1초마다 다시 묻는 꼴)부터 잼 — 혼자 물어 답을 받고 시작
+  if (process.env.WARM === '1') { for (const o of G) { clr(o, 'food'); H._t2262Ask(o.g, { kind: 'food' }); let k = 0; while (H._t2262Q.length && k++ < 400000) H._t2262Tick(2); } out.warm = true; if (process.env.WALK) for (const o of G.slice(1)) o.g.x += 32 * +process.env.WALK; }
   ask(G[0], 'reed', 0); for (const o of G) ask(o, 'food', 0);
   for (let t = 1; t <= +CAP; t++) {
     const rq = H._t2262Q.find((x) => x.pid === '임업1' && x.kind === 'reed');
@@ -58,7 +62,7 @@ if (SWAP[ARM]) {
       if (k === 'reed') { out.reed = { ticks: t, sec: +(t / 30).toFixed(1), ok: m.ok, steps: m.steps, far: !!m.far }; }
       else { out.food.push(+((t - o.at.food) / 30).toFixed(1)); out.foodOk = (out.foodOk || 0) + (m.ok ? 1 : 0); again.set(o.id + '|food', t + 30 + (m.ok ? 0 : BW * 30)); }
     }
-    for (const [key, tt] of again) if (tt <= t) { const [id, k] = key.split('|'); ask(G.find((o) => o.id === id), k, t); }
+    for (const [key, tt] of again) if (tt <= t) { const [id, k] = key.split('|'); const o = G.find((x) => x.id === id); if (process.env.WALK && k === 'food') { o.wk = (o.wk || 0) + 1; o.g.x += (o.wk % 2 ? 1 : -1) * 32 * +process.env.WALK; } ask(o, k, t); }   // ★[T2327] WALK=n: 판 손님처럼 다시 물을 때마다 n칸 옮김(클라는 칸이 바뀔 때만 다시 묻는다)
     if (out.reed) { out.ticks = t; break; }
   }
   const q = out.qlen; out.qlenMean = +(q.reduce((a, b) => a + b, 0) / q.length).toFixed(2); delete out.qlen;
