@@ -172,6 +172,13 @@ async function waitHttp(url, tries = 900) {
     if (on) await WD.settleDay(() => page.evaluate(() => window.__evGameDay | 0), 1500, 15000); };
   // 사이드바 아이콘을 **실제로 눌러서** 연다 — 메시지만 보내면 §8.2 등록 3단계를 안 재게 된다.
   const openChron = async () => {
+    // ★[T2321] 아이콘은 여닫기(toggleSide)다 — 이미 열린 연대기를 또 누르면 **닫힌다**. 종전엔 닫힌 판이 화면 밖에 낡은 본문을
+    //   남겨 둬 "열었다"로 읽혔지만, T2312(land1175)부터 닫힌 판은 비운다 → 둘째 열기가 빈 본문("")으로 빨강(⑥d ⑥e ⑪f).
+    //   ⇒ 열려 있으면 먼저 닫고 다시 연다 — 읽는 것은 늘 **새로 연** 판이다(단언 뜻 무변).
+    if (await page.evaluate(() => document.querySelector('.sb-icon[data-side="chronicle"]').classList.contains('active'))) {
+      await page.click('.sb-icon[data-side="chronicle"]');
+      await sleep(200);
+    }
     await page.evaluate(() => { window.__evLastChronicle = null; });   // ★위 주석 — 낡은 응답을 읽지 않는다
     await page.click('.sb-icon[data-side="chronicle"]');
     for (let i = 0; i < 30 && !(await page.evaluate(() => !!window.__evLastChronicle)); i++) await sleep(250);
