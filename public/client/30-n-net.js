@@ -1307,7 +1307,10 @@
         _facAutoOpened = now;
         openSide('facility');
       }
-      if (!now) { _facAutoOpened = null; if (activeSide === 'facility') closeSide(); }
+      // ★[T2324] "나가면 닫힌다"는 **곁에 있다가 떠났을 때만**(`was` 가 있을 때) — 1.2초 `facility_ask` 답은 곁이 아니면 늘 near:null 이라,
+      //   종전엔 곁이 아닌 데서 [Shift K] · 아이콘으로 연 창이 0 ~ 1.3초 안에 늘 저절로 닫혔다(안내 글을 못 읽음 · e2e-ui ① 가끔 빨강의 뿌리 · T2323).
+      //   곁이 아닌 데서 손으로 연 창은 플레이어가 닫을 때까지 둔다 · 그 창을 든 채 곁에 들어섰다 떠나면 닫힌다(was 가 선다).
+      if (!now) { _facAutoOpened = null; if (was && activeSide === 'facility') closeSide(); }
       if (activeSide === 'facility') renderSide('facility');
     } else if (msg.type === 'craft_queue') {
       if (myFacility) myFacility.queue = msg.queue || [];
