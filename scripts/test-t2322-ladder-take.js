@@ -15,7 +15,7 @@
 //   ④ 같은 자리 두 손님 — 먼저 먹을 것(food "없음" · 긴 찾기) · 다음 물(water · 짧은 찾기)을 물으면 물 답이 먹을 것 답보다 먼저 옴(줄 번갈아)
 //   ⑤ 그 물 답은 혼자 물었을 때 답과 같다(쪽 · 걸음 · 목표 자리 — 값 무변 · 때만)
 //   ⑥ 틱 몫 그대로 — 조각 하나가 받은 몫(2 ms)을 크게 넘지 않음(가장 긴 조각 CPU < 몫 + 8 ms · 짐 몰린 상자에서도 벽시계가 아니라 이 실의 CPU 로 잼)
-// 미끼: ㉠ 클라 불 곁 확인을 뺌(`cj.done && cj.near` → `cj.done`) → ② 빨강 · ㉡ 서버 줄 번갈아 줄을 뺌 → ④ 빨강
+// 미끼: ㉠ 클라 불 곁 확인을 뺌(`cj.near && cj.done` → `cj.done`) → ② 빨강 · ㉡ 서버 줄 번갈아 줄을 뺌 → ④ 빨강
 'use strict';
 if (require.main === module) require('./lib-port').noCentral();
 const path = require('path');
@@ -30,7 +30,7 @@ const rd = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const BAITS = {
   b2: [['    if (!q.S.done) { if (_t2262Q.length > 1) _t2262Q.push(_t2262Q.shift()); return; }\n', '    if (!q.S.done) return;\n']],
 };
-const CBAITS = { c1: ["    if (cj.done && cj.near) return out({ item: `${nm} 받기`", "    if (cj.done) return out({ item: `${nm} 받기`"] };
+const CBAITS = { c1: ["    if (cj.near && cj.done) return out({ item: `${nm} 받기`", "    if (cj.done) return out({ item: `${nm} 받기`"] };
 
 async function child(arm) {
   const TMP = path.join(require('./lib-tmp').dir('t2322'), `w-${arm}-${process.pid}.db`);

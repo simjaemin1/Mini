@@ -1162,7 +1162,7 @@ function onbFishLadder(I, K, at) {
   const cj = I.cookJob || null;
   if (cj) {
     const nm = cj.label || '구운 것';
-    if (cj.done && cj.near) return out({ item: `${nm} 받기`, selfFood: 'collect', guide: [`${H}${nm}${jo(nm, '이', '가')} 다 구워졌습니다. 모닥불 창에서 받기를 누르십시오. 닫혔으면 `, K('Shift K'), ' 키로 엽니다.'] });
+    if (cj.near && cj.done) return out({ item: `${nm} 받기`, selfFood: 'collect', guide: [`${H}${nm}${jo(nm, '이', '가')} 다 구워졌습니다. 모닥불 창에서 받기를 누르십시오. 닫혔으면 `, K('Shift K'), ' 키로 엽니다.'] });
     //   ★[T2322 · PM] 불에서 멀면 받기 단추가 안 된다 — 「받기를 누르십시오」 대신 `onbSelfFoodPlan` T2289 글 · 불 자리 목표 그대로(새 글 0 · 앞머리 H 만 이 사다리 꼴).
     //     T2320 켠 겨울 판: 셋 다 붕어를 걸어 두고 물가로 간 뒤 이 칸이 「받기를 누르십시오」만 24 ~ 31분부터 끝까지 말함(판틀 받기 누름 661번 · 허기 0 47 ~ 51분).
     if (cj.done) return out({ item: `${nm} 받으러 가기`, target: cj.at || null, noun: '내 모닥불', selfFood: 'collect',
@@ -1698,8 +1698,8 @@ function onbCookJob(c) {
       if (!(id && CR[id]) && j.kind !== 'cook') continue;   // done = 쪽지가 늦게 와도 서버 시각(doneAt)으로 셈   // 요리 표에 있는 것 · 요리 갈래만(훈제 · 절임 등 다른 시설 일은 안 봄)
       const b = c && c.buildings && c.buildings.get ? c.buildings.get(q.bid) : null;
       const ox = (c && c.meta && c.meta.worldOffsetX) || 0, oy = (c && c.meta && c.meta.worldOffsetY) || 0;
-      const at = (b && Number.isFinite(+b.x) && Number.isFinite(+b.y)) ? { x: ox + +b.x, y: oy + +b.y }
-        : (Number.isFinite(+q.x) && Number.isFinite(+q.y)) ? { x: ox + +q.x, y: oy + +q.y } : null;   // ★[T2322] 건물 칸에 없는 화덕(마을 집 · 움집) — 서버 대기열 쪽지의 그 시설 자리
+      const at0 = (b && Number.isFinite(+b.x) && Number.isFinite(+b.y)) ? { x: ox + +b.x, y: oy + +b.y } : null;
+      const at = at0 || ((Number.isFinite(+q.x) && Number.isFinite(+q.y)) ? { x: ox + +q.x, y: oy + +q.y } : null);   // ★[T2322] 건물 칸에 없는 화덕(마을 집 · 움집) — 서버 대기열 쪽지의 그 시설 자리
       const far = onbCollectFar;
       return { label: j.label || (CR[id] && CR[id].label) || '', done: !!j.done || (+j.leftMs === 0) || (+j.doneAt > 0 && +j.doneAt <= (typeof srvNow === 'function' ? srvNow() : 0)), near: !far && !!(F.near && F.near.bid === q.bid), at };
     }
