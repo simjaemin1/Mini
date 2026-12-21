@@ -21856,8 +21856,8 @@ function _t2262Clear(ax, ay, bx, by) {   // 곧게 걸어 지나가나(땅 + 벽
 //   상한 = 155걸음 안에 잔가지가 없는 마을이 다 잡히는 수 — 켠 겨울 새 세계 18 마을 가운데 가장 먼 어촌1 643걸음 · 날 319 세계 19 마을 가운데 어촌11 520걸음(보고/T2315 표 · 먼 찾기 한 번 1 ~ 3 CPU초를 틱 꼬리 조각으로).
 const T2315_FAR_STEPS = 650;
 const T2315_HOLD_SLACK = 12;   // 붙든 길에서 곧게 보이는 칸까지(칸) — 판 손님이 쪽 낱말로 걸어 길 곁으로 비껴 가는 폭(여덟 쪽 걸음 160 px × 2 ≈ 10칸)보다 조금 넉넉히
-const _t2315Hold = new Map();   // 'pid|twig' → { path, cum, ex, ey } · 'pid|cook' → { bx, by }
-const _t2315Stat = { far: 0, held: 0 };   // 먼 찾기 수 · 붙든 길로 낸 답 수(하네스가 읽음)
+const _t2315Hold = new Map();   // 'pid|twig' → { path, cum, ex, ey } · 'pid|cook' → { bx, by } · ★[T2320] + { bk, path, cum, ex, ey }
+const _t2315Stat = { far: 0, held: 0, cookHeld: 0 };   // 먼 찾기 수 · 붙든 길로 낸 답 수(하네스가 읽음) · ★[T2320] cookHeld = 붙든 화덕 길로 바로 낸 답 수
 // ★★[T2317 2026-12-21 · PM 카드 · 켬만(`T2261_BERRY_SEASON` 철 밖 — 끔 · 철 안이면 종전 바이트)] 먼 찾기 갈래에 풀(갈대 물가 `reed`) — T2316 ⓑ 판 임업1: 잔가지는 얻었는데
 //   풀 자리 답이 155걸음 안 "없음"이라 사다리가 끊는 규칙(T2304)으로 빠져 부탁 말 9분. 잔가지 먼 찾기(T2315 ①)와 같은 꼴 · 같은 상한(`T2315_FAR_STEPS`) · 같은 붙듦 폭 ·
 //   같은 술어(`_t2304ReedGoal` — 그 칸에서 E 가 갈대를 벰 · 둘레 `_t2262Known` 안) · 새 수 0. 병을 든 몸(갈대 술어가 늘 없음)은 먼 찾기를 안 돈다(헛 650걸음 찾기 0).
@@ -21872,6 +21872,33 @@ function _t2315CookHold(p, key, G) {
   const keep = new Map(); for (const [k, g] of G) if (g[2] === h.bx && g[3] === h.by) keep.set(k, g);
   if (keep.size) return keep;
   _t2315Hold.delete(key); return G;
+}
+// ★★[T2320 2026-12-21 · PM 카드 · 켬만(`T2261_BERRY_SEASON` — 끔이면 화덕 붙듦이 없어 종전 바이트)] 붙든 화덕의 길로 바로 답 — T2317 판 임업1 은 굽는 불까지 6.1분 마을 안을 돌았다.
+//   뿌리(자취 + 날 319 세계에서 그 걸음 자리마다 다시 물음 · `계측/T2320_2026-12-21/cookprobe.js`): 서버 답은 걸음마다 **같은 화덕**(25552,103888)을 가리켰고 걸음도 29 → 24 → 18 → 14 → 10 → 6 으로
+//   줄었다. 손님 칸은 같은 답(「해 지는 남쪽 33」)을 약 20초 들고 있었다 — 그사이 40칸을 걸어 화덕 곁(6걸음)을 지나쳤다. 답이 늦은 까닭 = 칸 물음 줄(`_t2262Q`)이 차례대로 한 물음씩
+//   틱마다 2 ms(틱이 10 ms 넘으면 0.5 ms) 몫으로 돌고, 같은 칸이 먼저 묻는 먹을 것(food) "없음" 찾기가 155걸음을 다 훑어 물음마다 120 ~ 250 조각(300 ~ 500 ms)이다 — 손님 셋이 걸을 때마다
+//   다시 물어 cook 물음이 그 뒤에서 기다렸다. 그래서 붙든 화덕이 있으면 그 화덕까지의 길(답할 때 찾은 길)도 붙들고, 다음 물음은 줄에 넣지 않고 그 길로 바로 답한다
+//   (T2315 ① 먼 잔가지 붙든 길과 같은 셈 — 가장 가까운 길 칸 · 남은 걸음 · 곧게 보이는 가장 먼 길 칸의 쪽 · 길 곁 `T2315_HOLD_SLACK` 칸까지). 새 수 0.
+//   그 화덕이 꺼지거나 · 남의 것이 되거나 · 그 칸이 더는 그 불을 안 잡거나(`_t2304CookGoal` 에 없음) · 길에서 벗어나면 종전대로 줄에서 다시 찾는다.
+function _t2320CookKeep(r) {
+  const cum = [0]; for (let i = 1; i < r.path.length; i++) cum.push(cum[i - 1] + Math.hypot(r.path[i][0] - r.path[i - 1][0], r.path[i][1] - r.path[i - 1][1]));
+  const end = r.path[r.path.length - 1];
+  return { bx: r.goal[2], by: r.goal[3], bk: r.goal[4], path: r.path, cum, ex: end[0], ey: end[1] };
+}
+//   붙든 화덕 길로 낸 답 몸 — 아니면 null(줄에서 다시 찾음). 붙든 길 셈은 `_t2315FromHold` 와 같음.
+function _t2320CookFromHold(p, key) {
+  const h = _t2315Hold.get(key); if (!h || !h.path) return null;
+  const e = _t2304CookGoal(p).get(h.ex * 131072 + h.ey);
+  if (!e || e[2] !== h.bx || e[3] !== h.by) return null;   // 그 칸이 더는 그 불을 안 잡음(꺼짐 · 남의 것 · 더 가까운 불) — 종전 찾기(`_t2315CookHold` 가 그 불 칸만 남기거나 놓음)
+  const cx = Math.floor(p.x / 32), cy = Math.floor(p.y / 32), P = h.path, C = (t) => t * 32 + 16;
+  let bi = -1, bd = Infinity;
+  for (let i = 0; i < P.length; i++) { const d = Math.max(Math.abs(P[i][0] - cx), Math.abs(P[i][1] - cy)); if (d < bd || (d === bd && i > bi)) { bd = d; bi = i; } }
+  if (bd > 2 && !(bd <= T2315_HOLD_SLACK && _t2262Clear(p.x, p.y, C(P[bi][0]), C(P[bi][1])))) return null;
+  const last = P.length - 1, steps = Math.max(1, Math.round(h.cum[last] - h.cum[bi] + bd));
+  let j = bi; for (let k = bi + 1; k <= last; k++) { if (_t2262Clear(p.x, p.y, C(P[k][0]), C(P[k][1]))) j = k; else break; }
+  if (j === bi && bi < last) j = bi + 1;
+  const vx = C(P[j][0]) - p.x, vy = C(P[j][1]) - p.y, here = cx === h.ex && cy === h.ey;
+  return { ok: true, dir: (vx || vy) ? Onboarding.dirWord(vx, vy) : null, steps, around: j < last, gx: Math.round(h.bx), gy: Math.round(h.by), bk: h.bk, ex: C(h.ex), ey: C(h.ey), here };
 }
 function _t2315FarKeep(q) {
   const r = q.S.res; if (!r || !r.path) return;
@@ -21925,7 +21952,7 @@ function _t2262Answer(q) {
   }
   const dir = (vx || vy) ? Onboarding.dirWord(vx, vy) : null;
   _t2262Stat.answered++;
-  if (q.kind === 'cook' && _t2261On() && r.goal && !(Math.floor(q.x / 32) === end[0] && Math.floor(q.y / 32) === end[1])) _t2315Hold.set(q.pid + '|cook', { bx: r.goal[2], by: r.goal[3] });   // ★[T2315 켬] 고른 화덕을 닿을 때까지 붙듦(걸음 끝 칸이면 놓음)
+  if (q.kind === 'cook' && _t2261On() && r.goal && !(Math.floor(q.x / 32) === end[0] && Math.floor(q.y / 32) === end[1])) _t2315Hold.set(q.pid + '|cook', _t2320CookKeep(r));   // ★[T2315 켬] 고른 화덕을 닿을 때까지 붙듦(걸음 끝 칸이면 놓음) · ★[T2320] 그 길도
   send(p.ws, Object.assign(base, q.far ? { far: true } : {}, { ok: true, dir, steps, around, gx: Math.round(gx), gy: Math.round(gy), gap: T2262_GAP_MS }, r.goal && q.kind === 'food' ? { res: r.goal[4] } : {}, r.goal && q.kind === 'cook' ? { bk: r.goal[4] } : {}, _T2304_KINDS.has(q.kind) ? { ex: C(end[0]), ey: C(end[1]), here: Math.floor(q.x / 32) === end[0] && Math.floor(q.y / 32) === end[1] } : {}));   // ★[T2304] 굽는 불 = 그 불의 화면 이름 · 낚시 사다리 넷은 걸음 끝 칸(선 자리 — 칸이 "여기서"를 가름)   // ★[T2282] 먹을 것 = 그 자연물 종류(칸이 이름 · 얻는 것을 말함)
 }
 function _t2262Ask(p, msg) {
@@ -21935,6 +21962,10 @@ function _t2262Ask(p, msg) {
   const key = p.playerId + '|' + kind, now = Date.now();
   if (now - (_t2262Last.get(key) || 0) < T2262_GAP_MS || _t2262Q.some((q) => q.pid === p.playerId && q.kind === kind)) { _t2262Stat.gated++; return; }   // 1초에 한 번 · 앞 물음이 아직 돌면 그것부터(갈아 끼우면 긴 길 찾기가 끝나지 않음)
   _t2262Last.set(key, now);
+  if (kind === 'cook' && _t2261On()) {   // ★[T2320 켬] 붙든 화덕 길 위면 줄에 안 넣고 바로 답(걸음 끝 칸이면 붙듦을 놓음 — `_t2262Answer` 와 같음)
+    const ch = _t2320CookFromHold(p, key);
+    if (ch) { if (ch.here) _t2315Hold.delete(key); _t2262Stat.answered++; _t2315Stat.cookHeld++; send(p.ws, Object.assign({ type: 'reach_hint', kind, x: Math.round(p.x), y: Math.round(p.y), gap: T2262_GAP_MS }, ch)); return; }
+  }
   if (_T2315_FAR_KINDS.has(kind) && _t2315Far() && _t2262Known(p.x, p.y) == null) {   // ★[T2315 켬] 붙든 먼 잔가지 길 위(마을 둘레 밖 들판)면 그 길로 답 · ★[T2317] 풀도
     const hq = _t2315FromHold({ p, pid: p.playerId, kind, x: p.x, y: p.y });
     if (hq) { _t2315Stat.held++; send(p.ws, Object.assign({ type: 'reach_hint', kind, x: Math.round(p.x), y: Math.round(p.y), gap: T2262_GAP_MS }, hq)); return; }
