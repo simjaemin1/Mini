@@ -1136,7 +1136,11 @@ function onbWinterFish(I, K) {
   if (!((B.hunger | 0) >= 1)) return null;
   const I2 = Object.assign({}, I, { bodyNeed: Object.assign({}, B, { hunger: Math.max(B.hunger | 0, ONB_BODY_STEP) }) });
   const p = onbBodyPlan(I2, K);
-  return (p && p.fishLadder) ? p : null;
+  if (p && p.fishLadder) return p;
+  //   ★★[T2317 2026-12-21 · PM 카드] 가방에 먹을 것(성한 것)이 있으면 그 먹기 칸도 — T2316 ⓑ 판 어촌1 · 광산4 가 구운 것을 6.6 ~ 7.5분에 가방에 넣고도
+  //     부탁 말이 서서 배고픔 2단계(12.5분)에야 먹었다. 같은 자리(켬 · 철 밖 · 배고픔 무들 1단계 이상 · 부탁 칸) · 같은 몸 걸음 답(가방 먹기 = `food` 가 실린 칸) · 새 문턱 0.
+  if (p && p.stage === 'eat' && p.food) return p;
+  return null;
 }
 // ══ ★★[T2304 2026-12-18 · PM 카드 · 판정 130 "겨울 새 손님의 첫 끼는 낚시를 안내"] 배고픔 칸 ② — 낚아 구워 먹는 걸음 하나 ══════════════════
 //   차례(먼저 맞는 것 하나 · 새 문턱 0 · 걸음 말은 T2209 집 칸 글 그대로):

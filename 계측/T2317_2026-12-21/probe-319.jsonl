@@ -1,0 +1,87 @@
+[hanbando] 🌏 zone server up on :39991  latency=0ms (RTT≈0ms)  [netcode=K19 입력1개=1스텝]
+        biome=forest  rect=(409984,49984,70016x130016)  neighbors=W:✓ E:✓ N:✓ S:✓
+[hanbando] 🏘️ [T785] 마을 칸 이행 — 옮김 0 · 못 물음 0
+[hanbando] ⏱ [T687] 한 틱 공용 예산 켬 — 16ms(문들이 차례로 남은 몫을 쓴다)
+[hanbando] 🧺 [T732] 곳간 로트 장부 — 마을 51곳(저장된 장부 51) · 캐러밴 · 군량 짐 훅 · [T748] 대기 칸 · 갱 비축
+[hanbando] 🐂 캐러밴#8220 귀환 출발: 농촌12→농촌1 vegetable×2 — econ d318 도착 예정
+[hanbando] 🐂 캐러밴#8239 귀환 출발: 어촌8→어촌2 ramie×13 — econ d318 도착 예정
+[hanbando] 🐂 캐러밴#8240 귀환 출발: 농촌12→임업1 barley×64 — econ d318 도착 예정
+[hanbando] 🐂 캐러밴#8250 귀환 출발: 어촌8→농촌5 wood×54 — econ d318 도착 예정
+[hanbando] 🐂 캐러밴#8260 귀환 출발: 농촌16→광산1 mulberry_fruit×23 — econ d318 도착 예정
+[hanbando] 🐂 캐러밴#8262 귀환 출발: 농촌16→어촌1 barley×136 — econ d318 도착 예정
+[hanbando] 🐂 캐러밴#8264 귀환 출발: 농촌19→광산6 meat×59 — econ d318 도착 예정
+[hanbando] 🐂 캐러밴#8265 귀환 출발: 농촌14→어촌2 cooked_food×60 — econ d318 도착 예정
+[hanbando] 🐂 캐러밴#8266 귀환 출발: 농촌13→어촌2 mulberry_fruit×57 — econ d318 도착 예정
+[hanbando] 🐂 캐러밴#8268 귀환 출발: 광산1→임업3 mulberry_fruit×4 — econ d318 도착 예정
+[hanbando] 🐂 캐러밴#8269 귀환 출발: 어촌8→농촌1 clothes×9 — econ d318 도착 예정
+[hanbando] ⛏ [T735] 광맥 장부 부팅 로드 — T 1797817343850 · 셀 0 · 지문 da39a3ee5e6b
+[hanbando] 🐂 캐러밴#8270 귀환 출발: 어촌8→임업4 vegetable×4 — econ d318 도착 예정
+[hanbando] 🐂 캐러밴#8271 귀환 출발: 어촌8→어촌3 bone×55 — econ d318 도착 예정
+[hanbando] 🐂 캐러밴#8272 귀환 출발: 농촌14→임업6 mulberry_fruit×53 — econ d318 도착 예정
+[hanbando] 🐂 캐러밴#8273 귀환 출발: 농촌21→농촌2 smoked_meat×22 — econ d318 도착 예정
+[hanbando] 🐂 캐러밴#8274 귀환 출발: 광산7→어촌6 pebble×4 — econ d318 도착 예정
+[hanbando] 🐂 캐러밴#8275 귀환 출발: 농촌16→어촌8 bone×241 — econ d318 도착 예정
+[hanbando] 🐂 캐러밴#8276 귀환 출발: 어촌10→어촌9 wood×328 — econ d318 도착 예정
+[hanbando] 🐂 캐러밴#8277 귀환 출발: 농촌3→어촌11 mulberry_fruit×12 — econ d318 도착 예정
+[hanbando] 🐂 캐러밴#8278 귀환 출발: 농촌14→농촌6 mulberry_fruit×1 — econ d318 도착 예정
+[hanbando] 🐂 캐러밴#8279 귀환 출발: 농촌14→어촌16 acorn×2 — econ d318 도착 예정
+[hanbando] 🐂 캐러밴#8280 귀환 출발: 임업4→농촌7 honey×2 — econ d318 도착 예정
+[hanbando] 🐂 캐러밴#8281 귀환 출발: 농촌16→농촌8 bone×3 — econ d318 도착 예정
+[hanbando] 🐂 캐러밴#8282 귀환 출발: 농촌18→농촌10 meat×105 — econ d318 도착 예정
+[hanbando] 🐂 캐러밴#8283 귀환 출발: 농촌15→농촌16 leather×368 — econ d318 도착 예정
+[hanbando] 🐂 캐러밴#8284 귀환 출발: 농촌10→농촌18 cooked_food×47 — econ d318 도착 예정
+[hanbando] 🐂 캐러밴#8285 귀환 출발: 농촌12→농촌19 clothes×1 — econ d318 도착 예정
+[hanbando] 🐂 교역로 선계산 대기 76쌍 — 부팅 뒤 30000ms 지나면 250ms 간격으로 한 쌍씩(접속 중에도 · 조각 예산 안에서)
+[hanbando] ★[T122] 벤 날 없는 옛 행 6142개를 게임일 318로 승격 — DB 6142행 기록
+{"name":"광산1","reed":"far 366r","reedMs":1621,"twig":"137r","twigMs":697}
+{"name":"광산2","reed":"15","reedMs":9,"twig":"far 161","twigMs":1323}
+{"name":"광산3","reed":"145r","reedMs":666,"twig":"51r","twigMs":246}
+{"name":"광산4","reed":"21","reedMs":32,"twig":"far 463r","twigMs":2958}
+{"name":"어촌1","reed":"154","reedMs":327,"twig":"far 485","twigMs":2878}
+{"name":"광산5","reed":"89","reedMs":352,"twig":"1","twigMs":1}
+{"name":"광산6","reed":"39r","reedMs":60,"twig":"far 296r","twigMs":3386}
+{"name":"광산7","reed":"105r","reedMs":407,"twig":"120","twigMs":487}
+{"name":"어촌2","reed":"10r","reedMs":4,"twig":"1","twigMs":0}
+{"name":"임업1","reed":"far 237r","reedMs":1426,"twig":"1","twigMs":1}
+{"name":"임업2","reed":"10","reedMs":6,"twig":"1","twigMs":0}
+{"name":"임업3","reed":"81r","reedMs":402,"twig":"1","twigMs":1}
+{"name":"농촌1","reed":"90","reedMs":366,"twig":"1","twigMs":1}
+{"name":"임업4","reed":"far 387","reedMs":4650,"twig":"1","twigMs":0}
+{"name":"임업5","reed":"29","reedMs":61,"twig":"1","twigMs":1}
+{"name":"어촌3","reed":"6","reedMs":4,"twig":"far 451r","twigMs":2256}
+{"name":"임업6","reed":"6r","reedMs":2,"twig":"1","twigMs":0}
+{"name":"농촌2","reed":"11","reedMs":5,"twig":"20","twigMs":27}
+{"name":"농촌3","reed":"13","reedMs":8,"twig":"138r","twigMs":901}
+{"name":"어촌4","reed":"11r","reedMs":8,"twig":"far 196","twigMs":1899}
+{"name":"농촌4","reed":"10","reedMs":6,"twig":"far 258r","twigMs":2695}
+{"name":"농촌5","reed":"52","reedMs":113,"twig":"far 251","twigMs":3388}
+{"name":"어촌5","reed":"9","reedMs":9,"twig":"106","twigMs":522}
+{"name":"어촌6","reed":"54r","reedMs":88,"twig":"far 372r","twigMs":2801}
+{"name":"어촌7","reed":"12r","reedMs":11,"twig":"94","twigMs":464}
+{"name":"어촌8","reed":"11","reedMs":11,"twig":"far 252r","twigMs":2825}
+{"name":"어촌9","reed":"16","reedMs":9,"twig":"far 162r","twigMs":2035}
+{"name":"어촌10","reed":"12","reedMs":9,"twig":"144r","twigMs":851}
+{"name":"어촌11","reed":"9","reedMs":5,"twig":"far 520r","twigMs":3926}
+{"name":"어촌12","reed":"11r","reedMs":7,"twig":"49","twigMs":109}
+{"name":"어촌13","reed":"6","reedMs":4,"twig":"far 238r","twigMs":1845}
+{"name":"어촌14","reed":"17r","reedMs":18,"twig":"92r","twigMs":406}
+{"name":"어촌15","reed":"11","reedMs":5,"twig":"147r","twigMs":570}
+{"name":"농촌6","reed":"40","reedMs":71,"twig":"103r","twigMs":515}
+{"name":"어촌16","reed":"12","reedMs":6,"twig":"far 220r","twigMs":2738}
+{"name":"농촌7","reed":"34","reedMs":45,"twig":"far 171r","twigMs":2165}
+{"name":"농촌8","reed":"22","reedMs":31,"twig":"far 175r","twigMs":1850}
+{"name":"농촌9","reed":"far 189","reedMs":1816,"twig":"41r","twigMs":117}
+{"name":"농촌10","reed":"far 323r","reedMs":2991,"twig":"100","twigMs":457}
+{"name":"농촌11","reed":"16r","reedMs":8,"twig":"84r","twigMs":360}
+{"name":"농촌12","reed":"101r","reedMs":503,"twig":"1","twigMs":0}
+{"name":"농촌13","reed":"30","reedMs":40,"twig":"18","twigMs":21}
+{"name":"농촌14","reed":"101r","reedMs":321,"twig":"147r","twigMs":1116}
+{"name":"농촌15","reed":"110","reedMs":392,"twig":"39r","twigMs":90}
+{"name":"농촌16","reed":"67","reedMs":173,"twig":"130r","twigMs":674}
+{"name":"농촌17","reed":"11","reedMs":5,"twig":"far 270","twigMs":3399}
+{"name":"농촌18","reed":"88r","reedMs":422,"twig":"122r","twigMs":809}
+{"name":"농촌19","reed":"68","reedMs":162,"twig":"far 359r","twigMs":3935}
+{"name":"농촌20","reed":"98","reedMs":341,"twig":"71r","twigMs":286}
+{"name":"농촌21","reed":"78r","reedMs":524,"twig":"114r","twigMs":688}
+{"name":"농촌22","reed":"16r","reedMs":9,"twig":"far 261r","twigMs":2847}
+{"stat":{"far":24,"held":0},"day":318}

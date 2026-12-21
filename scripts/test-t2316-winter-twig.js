@@ -183,8 +183,9 @@ console.log('\n=== 켠 겨울 — 철 밖 덤불 잔가지 · 부탁 말보다 �
 const CR = clientRun(LSRC);
 ok(CR.win.fish && /잔가지 자리는 해 지는 쪽으로 12걸음/.test(CR.win.t) && CR.win.t.indexOf('부탁') < 0, '⑤ 켬 · 철 밖 · 배고픔 1 · 먹을 것 없음 → 부탁 칸 대신 낚시 사다리', CR.win.t);
 const isQ = (x) => x && !x.fish && /금 광석/.test(x.item || '') ;
-ok(isQ(CR.offKnob) && isQ(CR.hunger0) && isQ(CR.bag) && isQ(CR.reachFood) && isQ(CR.seen), '⑥ 끔 · 배고픔 0 · 가방에 먹을 것 · 걸어서 닿는 먹을 것 · 보이는 먹을 것 → 부탁 칸 그대로',
-  ['offKnob', 'hunger0', 'bag', 'reachFood', 'seen'].filter((k) => !isQ(CR[k])).map((k) => k + ':' + CR[k].t.slice(0, 50)).join(' | '));
+//   ★[T2317 · PM 카드] 가방에 먹을 것이 있으면(켬 · 철 밖 · 배고픔 1) 이제 부탁 칸 대신 가방 먹기 칸 — 그 줄은 `test-t2317-winter-reed` ④ 가 잼(여기서는 사다리가 아님만)
+ok(isQ(CR.offKnob) && isQ(CR.hunger0) && !CR.bag.fish && isQ(CR.reachFood) && isQ(CR.seen), '⑥ 끔 · 배고픔 0 · 걸어서 닿는 먹을 것 · 보이는 먹을 것 → 부탁 칸 그대로 · 가방에 먹을 것 → 사다리 아님',
+  ['offKnob', 'hunger0', 'reachFood', 'seen'].filter((k) => !isQ(CR[k])).map((k) => k + ':' + CR[k].t.slice(0, 50)).join(' | ') + (CR.bag.fish ? ' | bag:사다리' : ''));
 ok(CR.offKnob.t === CR.offAsk.t && CR.offAsked.indexOf('food') < 0, '⑥ 끔이면 먹을 것 칸 물음도 안 묻는다(부탁 칸 글 · 물음 무변)', JSON.stringify(CR.offAsked));
 ok(JSON.stringify(CR.wo) === '[true,false,false,false]', '⑥ winterOff = welcome berryMo 가 있고 달력 달이 그 밖일 때만', JSON.stringify(CR.wo));
 ok(CR.nrTwig && CR.nrTwig.x === 120 && CR.nrFood === null && CR.nrNone === null, '⑦ 보이는 덤불 — 잔가지 찾기만 bsTwig 덤불을 출처로(먹을 것 찾기 · bsTwig 없는 철 밖 덤불은 그대로 뺌 — 판 ⓑ 둘째 판: 서버 칸 답만 따라 덤불 곁 한 칸을 못 맞춰 50분)', JSON.stringify([CR.nrTwig, CR.nrFood, CR.nrNone]));

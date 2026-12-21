@@ -21858,6 +21858,13 @@ const T2315_FAR_STEPS = 650;
 const T2315_HOLD_SLACK = 12;   // 붙든 길에서 곧게 보이는 칸까지(칸) — 판 손님이 쪽 낱말로 걸어 길 곁으로 비껴 가는 폭(여덟 쪽 걸음 160 px × 2 ≈ 10칸)보다 조금 넉넉히
 const _t2315Hold = new Map();   // 'pid|twig' → { path, cum, ex, ey } · 'pid|cook' → { bx, by }
 const _t2315Stat = { far: 0, held: 0 };   // 먼 찾기 수 · 붙든 길로 낸 답 수(하네스가 읽음)
+// ★★[T2317 2026-12-21 · PM 카드 · 켬만(`T2261_BERRY_SEASON` 철 밖 — 끔 · 철 안이면 종전 바이트)] 먼 찾기 갈래에 풀(갈대 물가 `reed`) — T2316 ⓑ 판 임업1: 잔가지는 얻었는데
+//   풀 자리 답이 155걸음 안 "없음"이라 사다리가 끊는 규칙(T2304)으로 빠져 부탁 말 9분. 잔가지 먼 찾기(T2315 ①)와 같은 꼴 · 같은 상한(`T2315_FAR_STEPS`) · 같은 붙듦 폭 ·
+//   같은 술어(`_t2304ReedGoal` — 그 칸에서 E 가 갈대를 벰 · 둘레 `_t2262Known` 안) · 새 수 0. 병을 든 몸(갈대 술어가 늘 없음)은 먼 찾기를 안 돈다(헛 650걸음 찾기 0).
+const _T2315_FAR_KINDS = new Set(['twig', 'reed']);
+function _t2315GoalOf(kind, p) { return kind === 'reed' ? _t2304ReedGoal(p) : _t2304TwigGoal(p); }
+function _t2315FarKind(kind, p) { return _T2315_FAR_KINDS.has(kind) && !(kind === 'reed' && _t2317NoReed(p)); }
+function _t2317NoReed(p) { try { return !!_forageCtx(p).hasVessel; } catch (e) { return true; } }
 function _t2315Far() { if (!_t2261On()) return false; const m = _t2222MonthOf(gameDayNow()); return m != null && T2261_BERRY_MO.indexOf(m) < 0; }
 function _t2315CookHold(p, key, G) {
   if (!_t2261On()) return G;
@@ -21870,17 +21877,18 @@ function _t2315FarKeep(q) {
   const r = q.S.res; if (!r || !r.path) return;
   const cum = [0]; for (let i = 1; i < r.path.length; i++) cum.push(cum[i - 1] + Math.hypot(r.path[i][0] - r.path[i - 1][0], r.path[i][1] - r.path[i - 1][1]));
   const end = r.path[r.path.length - 1];
-  _t2315Hold.set(q.pid + '|twig', { path: r.path, cum, ex: end[0], ey: end[1] });
+  _t2315Hold.set(q.pid + '|' + q.kind, { path: r.path, cum, ex: end[0], ey: end[1] });   // ★[T2317] 갈래마다(잔가지 · 풀)
 }
 //   붙든 길 위면 답 몸(쪽 · 남은 걸음 · 돌아)을 셈 — 아니면 null(다시 찾음)
 function _t2315FromHold(q) {
-  const h = _t2315Hold.get(q.pid + '|twig'); if (!h) return null;
-  if (!_t2304TwigGoal(q.p)(h.ex, h.ey)) { _t2315Hold.delete(q.pid + '|twig'); return null; }   // 그 칸이 더는 잔가지를 안 줌
+  const hk = q.pid + '|' + (q.kind || 'twig');   // ★[T2317] 갈래마다(잔가지 · 풀) — 종전 부름(갈래 없음)은 잔가지
+  const h = _t2315Hold.get(hk); if (!h) return null;
+  if (!_t2315GoalOf(q.kind || 'twig', q.p)(h.ex, h.ey)) { _t2315Hold.delete(hk); return null; }   // 그 칸이 더는 그것(잔가지 · 갈대)을 안 줌
   const cx = Math.floor(q.x / 32), cy = Math.floor(q.y / 32), P = h.path, C = (t) => t * 32 + 16;
   let bi = -1, bd = Infinity;
   for (let i = 0; i < P.length; i++) { const d = Math.max(Math.abs(P[i][0] - cx), Math.abs(P[i][1] - cy)); if (d < bd || (d === bd && i > bi)) { bd = d; bi = i; } }
   //   길에서 2칸 넘게 벗어났어도 그 길 칸이 곧게 보이면(12칸 안 · 땅 + 벽) 붙듦 — 손님은 쪽 낱말(여덟 쪽)로 걸어 길 곁으로 비껴 간다(T2315 둘째 판 광산4: 붙듦을 놓친 들판에서 "둘레 밖" 답 → 4.5분 헤맴)
-  if (bd > 2 && !(bd <= T2315_HOLD_SLACK && _t2262Clear(q.x, q.y, C(P[bi][0]), C(P[bi][1])))) { _t2315Hold.delete(q.pid + '|twig'); return null; }
+  if (bd > 2 && !(bd <= T2315_HOLD_SLACK && _t2262Clear(q.x, q.y, C(P[bi][0]), C(P[bi][1])))) { _t2315Hold.delete(hk); return null; }
   const last = P.length - 1, steps = Math.max(1, Math.round(h.cum[last] - h.cum[bi] + bd));
   let j = bi; for (let k = bi + 1; k <= last; k++) { if (_t2262Clear(q.x, q.y, C(P[k][0]), C(P[k][1]))) j = k; else break; }
   if (j === bi && bi < last) j = bi + 1;
@@ -21889,10 +21897,10 @@ function _t2315FromHold(q) {
 }
 //   큐 머리 물음의 155걸음 찾기가 비었을 때 — true 면 같은 물음을 이어 돎(먼 찾기) 또는 붙든 길 답을 실음
 function _t2315FarNext(q) {
-  if (q.kind !== 'twig' || q.far || q.held || !_t2315Far() || !q.p) return false;
+  if (!_T2315_FAR_KINDS.has(q.kind) || q.far || q.held || !_t2315Far() || !q.p || !_t2315FarKind(q.kind, q.p)) return false;   // ★[T2317] 잔가지 · 풀
   const held = _t2315FromHold(q);
   if (held) { q.held = held; q.S.done = true; _t2315Stat.held++; return false; }
-  q.far = true; _t2315Stat.far++; q.S = _t2262Open(q.x, q.y, true, T2315_FAR_STEPS, null); q.S.goal = _t2304TwigGoal(q.p);
+  q.far = true; _t2315Stat.far++; q.S = _t2262Open(q.x, q.y, true, T2315_FAR_STEPS, null); q.S.goal = _t2315GoalOf(q.kind, q.p);
   return true;
 }
 function _t2262Answer(q) {
@@ -21904,8 +21912,8 @@ function _t2262Answer(q) {
   if (q.kind === 'cook' && _t2261On()) _t2315Hold.delete(q.pid + '|cook');   // ★[T2315 켬] 답마다 붙듦을 다시 적음(없음이면 놓음)
   if (q.held) { _t2262Stat.answered++; send(p.ws, Object.assign(base, q.held)); return; }   // ★[T2315 켬] 붙든 먼 잔가지 길로 낸 답
   if (!S.res) { _t2262Stat.none++; send(p.ws, Object.assign(base, { ok: false })); return; }
-  if (q.kind === 'twig' && q.far) _t2315FarKeep(q);   // ★[T2315 켬] 먼 잔가지 길을 붙듦(답 글은 클라 종전 꼴 그대로 — 걸음 수가 멂을 말함)
-  if (q.kind === 'twig' && !q.far) _t2315Hold.delete(q.pid + '|twig');   // 155걸음 안에 섰음 — 먼 길을 놓음
+  if (_T2315_FAR_KINDS.has(q.kind) && q.far) _t2315FarKeep(q);   // ★[T2315 켬] 먼 잔가지 길을 붙듦(답 글은 클라 종전 꼴 그대로 — 걸음 수가 멂을 말함) · ★[T2317] 풀도
+  if (_T2315_FAR_KINDS.has(q.kind) && !q.far) _t2315Hold.delete(q.pid + '|' + q.kind);   // 155걸음 안에 섰음 — 먼 길을 놓음
   const r = S.res, C = (t) => t * 32 + 16, steps = Math.max(1, Math.round(r.d));
   const gx = r.goal ? r.goal[2] : C(r.w[0]), gy = r.goal ? r.goal[3] : C(r.w[1]);
   const end = r.path[r.path.length - 1];
@@ -21927,8 +21935,8 @@ function _t2262Ask(p, msg) {
   const key = p.playerId + '|' + kind, now = Date.now();
   if (now - (_t2262Last.get(key) || 0) < T2262_GAP_MS || _t2262Q.some((q) => q.pid === p.playerId && q.kind === kind)) { _t2262Stat.gated++; return; }   // 1초에 한 번 · 앞 물음이 아직 돌면 그것부터(갈아 끼우면 긴 길 찾기가 끝나지 않음)
   _t2262Last.set(key, now);
-  if (kind === 'twig' && _t2315Far() && _t2262Known(p.x, p.y) == null) {   // ★[T2315 켬] 붙든 먼 잔가지 길 위(마을 둘레 밖 들판)면 그 길로 답
-    const hq = _t2315FromHold({ p, pid: p.playerId, x: p.x, y: p.y });
+  if (_T2315_FAR_KINDS.has(kind) && _t2315Far() && _t2262Known(p.x, p.y) == null) {   // ★[T2315 켬] 붙든 먼 잔가지 길 위(마을 둘레 밖 들판)면 그 길로 답 · ★[T2317] 풀도
+    const hq = _t2315FromHold({ p, pid: p.playerId, kind, x: p.x, y: p.y });
     if (hq) { _t2315Stat.held++; send(p.ws, Object.assign({ type: 'reach_hint', kind, x: Math.round(p.x), y: Math.round(p.y), gap: T2262_GAP_MS }, hq)); return; }
   }
   if (_t2262Known(p.x, p.y) == null) { _t2262Stat.out++; send(p.ws, { type: 'reach_hint', kind, ok: false, out: true, x: Math.round(p.x), y: Math.round(p.y), gap: T2262_GAP_MS }); return; }

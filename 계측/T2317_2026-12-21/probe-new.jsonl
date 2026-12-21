@@ -1,0 +1,60 @@
+[hanbando] 🛖 공용 쉼터 백필 — 51곳에 세웠다 (남은 후보 0)
+[hanbando] 🌏 zone server up on :39991  latency=0ms (RTT≈0ms)  [netcode=K19 입력1개=1스텝]
+        biome=forest  rect=(409984,49984,70016x130016)  neighbors=W:✓ E:✓ N:✓ S:✓
+[hanbando] 🏘️ [T785] 마을 칸 이행 — 옮김 0 · 못 물음 0
+[hanbando] ⏱ [T687] 한 틱 공용 예산 켬 — 16ms(문들이 차례로 남은 몫을 쓴다)
+[hanbando] 🧺 [T732] 곳간 로트 장부 — 마을 51곳(저장된 장부 0) · 캐러밴 · 군량 짐 훅 · [T748] 대기 칸 · 갱 비축
+[hanbando] ⛏ [T735] 광맥 장부 부팅 로드 — T 1797814099317 · 셀 0 · 지문 da39a3ee5e6b
+[hanbando] ★[T122] 벤 날 없는 옛 행 6142개를 게임일 0로 승격 — DB 6142행 기록
+{"name":"광산1","reed":"far 376r","reedMs":1743,"twig":"137r","twigMs":456}
+{"name":"광산2","reed":"15","reedMs":9,"twig":"far 161","twigMs":922}
+{"name":"광산3","reed":"134r","reedMs":298,"twig":"63r","twigMs":181}
+{"name":"광산4","reed":"16","reedMs":10,"twig":"far 480r","twigMs":1504}
+{"name":"어촌1","reed":"21r","reedMs":13,"twig":"far 643r","twigMs":5774}
+{"name":"광산5","reed":"99","reedMs":144,"twig":"1","twigMs":1}
+{"name":"광산6","reed":"16","reedMs":7,"twig":"far 262r","twigMs":2863}
+{"name":"광산7","reed":"87r","reedMs":136,"twig":"123","twigMs":474}
+{"name":"어촌2","reed":"15","reedMs":12,"twig":"1","twigMs":0}
+{"name":"임업1","reed":"far 245r","reedMs":1378,"twig":"1","twigMs":1}
+{"name":"임업2","reed":"20","reedMs":12,"twig":"1","twigMs":1}
+{"name":"임업3","reed":"78r","reedMs":147,"twig":"1","twigMs":1}
+{"name":"농촌1","reed":"90r","reedMs":184,"twig":"1","twigMs":0}
+{"name":"임업4","reed":"far 387","reedMs":3899,"twig":"1","twigMs":1}
+{"name":"임업5","reed":"33","reedMs":31,"twig":"1","twigMs":1}
+{"name":"어촌3","reed":"11r","reedMs":4,"twig":"far 424r","twigMs":2207}
+{"name":"임업6","reed":"15r","reedMs":10,"twig":"1","twigMs":0}
+{"name":"농촌2","reed":"11r","reedMs":5,"twig":"19","twigMs":15}
+{"name":"농촌3","reed":"11","reedMs":4,"twig":"126","twigMs":476}
+{"name":"어촌4","reed":"11","reedMs":4,"twig":"far 158","twigMs":1388}
+{"name":"농촌4","reed":"35","reedMs":51,"twig":"far 244r","twigMs":2480}
+{"name":"농촌5","reed":"12r","reedMs":9,"twig":"far 312r","twigMs":3783}
+{"name":"어촌5","reed":"14r","reedMs":7,"twig":"135r","twigMs":570}
+{"name":"어촌6","reed":"54r","reedMs":76,"twig":"far 371r","twigMs":2236}
+{"name":"어촌7","reed":"13r","reedMs":7,"twig":"87","twigMs":201}
+{"name":"어촌8","reed":"12","reedMs":6,"twig":"far 249r","twigMs":2062}
+{"name":"어촌9","reed":"15","reedMs":9,"twig":"151r","twigMs":606}
+{"name":"어촌10","reed":"12","reedMs":4,"twig":"147","twigMs":436}
+{"name":"어촌11","reed":"15r","reedMs":9,"twig":"far 531r","twigMs":3930}
+{"name":"어촌12","reed":"11r","reedMs":4,"twig":"55","twigMs":104}
+{"name":"어촌13","reed":"15","reedMs":14,"twig":"far 231r","twigMs":1849}
+{"name":"어촌14","reed":"15r","reedMs":12,"twig":"107r","twigMs":365}
+{"name":"어촌15","reed":"11","reedMs":7,"twig":"147","twigMs":586}
+{"name":"농촌6","reed":"32","reedMs":38,"twig":"92r","twigMs":317}
+{"name":"어촌16","reed":"12","reedMs":5,"twig":"far 223r","twigMs":3097}
+{"name":"농촌7","reed":"28","reedMs":56,"twig":"far 165","twigMs":2230}
+{"name":"농촌8","reed":"21","reedMs":23,"twig":"far 162r","twigMs":1645}
+{"name":"농촌9","reed":"far 172","reedMs":1422,"twig":"50r","twigMs":127}
+{"name":"농촌10","reed":"far 326r","reedMs":2516,"twig":"101","twigMs":379}
+{"name":"농촌11","reed":"16r","reedMs":9,"twig":"84r","twigMs":276}
+{"name":"농촌12","reed":"62","reedMs":115,"twig":"1","twigMs":0}
+{"name":"농촌13","reed":"38","reedMs":53,"twig":"26","twigMs":37}
+{"name":"농촌14","reed":"101","reedMs":314,"twig":"147r","twigMs":872}
+{"name":"농촌15","reed":"110","reedMs":486,"twig":"39r","twigMs":126}
+{"name":"농촌16","reed":"70","reedMs":246,"twig":"122r","twigMs":847}
+{"name":"농촌17","reed":"12","reedMs":6,"twig":"far 277","twigMs":3231}
+{"name":"농촌18","reed":"88r","reedMs":190,"twig":"120r","twigMs":589}
+{"name":"농촌19","reed":"48","reedMs":83,"twig":"far 351r","twigMs":4207}
+{"name":"농촌20","reed":"107","reedMs":411,"twig":"62","twigMs":196}
+{"name":"농촌21","reed":"74r","reedMs":169,"twig":"81r","twigMs":366}
+{"name":"농촌22","reed":"16r","reedMs":15,"twig":"far 228r","twigMs":2608}
+{"stat":{"far":23,"held":0},"day":0}
