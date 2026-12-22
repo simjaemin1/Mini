@@ -424,8 +424,10 @@
     if (_mt3Budget <= 0) return null;              // ★예산 소진 — 이번 프레임엔 안 굽는다
     const _on = t870On();
     let J = _on ? _mt3Jobs.get(key) : null;       // ★[T870] 켬 — 굽다 만 청크면 그 자리에서 이어 굽는다
-    if (!_on) _mt3Budget--;
+    // ★[T2348] 새 덩이 — 높이장 재료(조각)가 이 프레임 몫 안에 다 안 차면 그리지 않고 다음 프레임에 잇는다(이 프레임은 딴 덩이도 안 굽는다 = 굽는 차례 그대로)
     const _bt0 = performance.now();
+    if (!J && !_mt3FieldTiles(zid, gx, gy, MT3_FIELD_MS)) { _mt3Budget = 0; _mt3BakeMs += performance.now() - _bt0; return null; }
+    if (!_on) _mt3Budget--;
     if (!J) J = { F: _mt3Field(zid, gx, gy), segs: [], ks: null, i: 0, ms: 0 };
     const F = J.F;
     const segs = J.segs;
@@ -807,23 +809,19 @@
   //   한 프레임에 천여 칸을 몰아 물었다. 이 판에 굽는 산이 없으면 창 **바로 밖 한 겹** 덩이가 곧 물을 칸을 `T2338_WARM_MS` 만큼씩 미리 물어 칸 캐시에 둔다.
   //   값은 자리의 순수 함수(원본 바위)라 언제 물어도 같다 · 굽는 차례 · 덩이가 뜨는 판 · 그림은 안 바뀐다. 순간이동 도착은 미리 볼 수 없어 그대로다.
   const T2338_WARM_MS = 2;
-  const _t2338W = { z: '', done: new Set(), key: '', n: 0, left: 0 };   // done = 다 물은 덩이 · key · n = 묻다 만 덩이와 칸 차례
+  //   ★[T2348] 묻는 것 = 바위 + 높이장 잡음(조각 `_mt3Tile`) — 걷다 뜨는 덩이는 거의 모아 짜기만 남는다.
+  const _t2338W = { z: '', done: new Set() };   // done = 조각이 다 찬 덩이
   function _t2338Warm(zid, iLo, iHi, jLo, jHi, dLo, dHi, sLo, sHi) {
-    const S = _t2338W, sig = zid + '_' + MT3_PAD, N = MT3_CH + MT3_PAD * 2, C = MT3_CH;
-    if (S.z !== sig || S.done.size > 2000 || _mt3Rock0C.size < S.left) { S.z = sig; S.done.clear(); S.key = ''; }   // 존 · 여유가 바뀌었거나 칸 캐시가 비워졌으면 처음부터
+    const S = _t2338W, C = MT3_CH, sig = _mt3TileSig + '_' + MT3_PAD;
+    if (S.z !== sig || S.done.size > 2000 || !_mt3Tiles.size) { S.z = sig; S.done.clear(); }   // 존 · 손잡이 · 여유가 바뀌었거나 조각이 비워졌으면 처음부터
     const tEnd = performance.now() + T2338_WARM_MS;
     for (let gy = Math.floor(jLo / C) - 1; gy <= Math.floor(jHi / C) + 1; gy++) for (let gx = Math.floor(iLo / C) - 1; gx <= Math.floor(iHi / C) + 1; gx++) {
       const i0 = gx * C, j0 = gy * C, k = gx + '_' + gy;
       if (i0 - j0 - C > dHi + 2 * C || i0 + C - j0 < dLo - 2 * C || i0 + j0 > sHi + 2 * C || i0 + j0 + 2 * C < sLo - 2 * C) continue;
       if (S.done.has(k)) continue;
-      if (S.key !== k) { S.key = k; S.n = 0; }
-      for (; S.n < N * N; S.n++) {
-        if ((S.n & 15) === 0 && performance.now() > tEnd) { S.left = _mt3Rock0C.size; return; }
-        _mt3RockCell0(zid, i0 - MT3_PAD + S.n % N, j0 - MT3_PAD + ((S.n / N) | 0));
-      }
+      if (!_mt3FieldTiles(zid, gx, gy, tEnd - performance.now())) return;
       S.done.add(k);
     }
-    S.left = _mt3Rock0C.size;
   }
   function _mt3Collect(out, cx0, cy0) {
     const zid = primaryZoneId; if (!zid) return 0;

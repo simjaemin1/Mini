@@ -357,6 +357,7 @@ jobs:
               test-t2301-war-stall.js
               test-t2319-key-hands.js
               test-t2338-water-cost.js
+              test-t2348-chunk-stall.js
               test-t807-quote-exec.js
               test-t988-trade-words.js
               test-terr-overlap.js
