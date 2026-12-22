@@ -259,7 +259,14 @@ async function oneRun(knob, tag) {
       const d = diff(i0, A.inv);
       put('Q13', Object.values(d).every((x) => x <= 0) && w.length > 0, `곳간 꺼내기 — 가방 차 ${JSON.stringify(d)} · "${(w[0] || '(말 없음)').slice(0, 80)}"`); }
     // Q17 — 맨손 벌목
-    { const t = own && own.tree ? own.tree : nearest(A, (x) => x.type === 'tree'); await warp(A, t.x + 25, t.y); const tr = nearest(A, (x) => x.type === 'tree');
+    //   ★[T2345] 안내가 가리킨 나무는 앞 질문(Q12 · Q13)을 푸는 사이 마을 사람이 베어 갈 수 있다(하루 0.5초 판) — 종전엔 처음 받은 자리로 가서
+    //     남은 나무 가운데 가장 가까운 것(68 ~ 200 px 밖)을 베려다 "너무 멉니다"를 들었다 ⇒ 벨 바로 앞에 안내를 다시 묻고, 닿는 나무가 없으면 또 묻는다(상한 8번 ·
+    //     안내가 늘 없는 나무를 가리키면 종전대로 그 답으로 ✗).
+    { let tr = null;
+      for (let k = 0; k < 8 && !(tr && tr.d < 48); k++) {
+        const s1 = own ? await onbState(A) : null, o1 = s1 && s1.state && s1.state.own;
+        const t = o1 && o1.tree ? o1.tree : nearest(A, (x) => x.type === 'tree'); await warp(A, t.x + 25, t.y); tr = nearest(A, (x) => x.type === 'tree');
+      }
       const n0 = A.notices.length; send(A, { type: 'gather', resId: tr.id }); await sleep(1300); const s = said(A, n0).join(' ');
       put('Q17', /있어야/.test(s) && /자갈|잔가지|풀/.test(s), `"${s.slice(0, 110)}"`); }
     // 재료 모으기(Q5 — 받아들임 · 선물 0)
