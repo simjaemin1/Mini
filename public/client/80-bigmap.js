@@ -209,7 +209,7 @@
     visible = false;
   }
   function toggle() { if (visible) hide(); else show(); }
-  window.bigMap = { show, hide, toggle };
+  window.bigMap = { show, hide, toggle, isOpen: () => visible };
 
   function getZonesMeta() {
     return (typeof window.__getZonesMeta === 'function') ? window.__getZonesMeta() : null;
