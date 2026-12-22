@@ -439,7 +439,9 @@ function sfxBgmScene(force) {
 //   카드가 말한 "`50-i-panel` 의 있는 설정 자리"가 없으므로 남의 파일에 패널을 짓지 않고
 //   이 층이 **제 칸을 제가** 만든다(다른 파일 0줄). 여는 자리는 화면 오른쪽 아래 '소리' 단추와 Shift+Y.
 function sfxPanel() {
-  if (_sfxPanel) { _sfxPanel.el.hidden = !_sfxPanel.el.hidden; return; }
+  // ★[T2339] 열릴 때 Esc 줄에 선다 — `sfx-board.html` 은 이 파일만 실으므로 있을 때만 부른다.
+  const esc = () => { if (typeof escOpened === 'function') escOpened('sound', () => !_sfxPanel.el.hidden, () => { _sfxPanel.el.hidden = true; }); };
+  if (_sfxPanel) { _sfxPanel.el.hidden = !_sfxPanel.el.hidden; if (!_sfxPanel.el.hidden) esc(); return; }
   const el = document.createElement('div');
   el.id = 'audioPanel';
   el.style.cssText = 'position:fixed;right:10px;bottom:42px;z-index:99998;background:rgba(var(--pane-rgb),0.97);'
@@ -468,6 +470,7 @@ function sfxPanel() {
     sfxApplyVol(); sfxSaveVol();
   };
   _sfxPanel = { el };
+  esc();
 }
 function sfxButton() {
   const b = document.createElement('button');

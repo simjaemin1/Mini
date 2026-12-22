@@ -893,6 +893,8 @@
         + 'font-size:13px;box-shadow:0 6px 22px rgba(var(--bg-rgb), .5)';
       document.body.appendChild(el);
     }
+    const isOpen = () => el.style.display === 'block';
+    if (!isOpen()) escOpened('villageInv', isOpen, () => { el.style.display = 'none'; });   // ★[T2339] 갱신으로 다시 그릴 땐 차례를 안 바꾼다
     el.style.display = 'block';
     const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
     const empty = inv.pop === 0;

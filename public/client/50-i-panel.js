@@ -407,7 +407,7 @@ function itemKo(k) {
     const panel = document.getElementById('cookPanel');
     if (!panel) return;
     panel.classList.toggle('hidden', !cookOpen);
-    if (cookOpen) renderCookPanel();
+    if (cookOpen) { escOpened('cook', () => cookOpen, toggleCookPanel); renderCookPanel(); }
   }
   function renderCookPanel() {
     const list = document.getElementById('cookList');
@@ -852,6 +852,7 @@ function itemKo(k) {
   let invOpen = false;
 
   function openSide(name) {
+    if (activeSide !== name) escOpened('side', () => !!activeSide, closeSide);   // ★[T2339] 다른 판으로 갈아 열어도 "방금 연 판"이다
     activeSide = name;
     document.getElementById('sidePanel').classList.add('open');
     document.querySelectorAll('.sb-icon').forEach(t => t.classList.toggle('active', t.dataset.side === name));
@@ -896,6 +897,7 @@ function itemKo(k) {
   function openInv() {
     if (invOpen) return;
     invOpen = true;
+    escOpened('inv', () => invOpen, closeInv);
     document.getElementById('invDropdown').classList.add('open');
     renderInvPanel(document.getElementById('invBody'));
   }
@@ -938,15 +940,32 @@ function itemKo(k) {
 
   document.getElementById('spClose').addEventListener('click', closeSide);
 
-  // Esc 처리
-  document.addEventListener('keydown', (e) => {
-    if (isTypingTarget(e)) return;   // [T61 ] 규약 하나 — 글자를 치는 중이면 게임 키는 없다
-    if (e.key === 'Escape') {
-      if (placementMode) { placementMode = null; showNotice('배치를 그만두었습니다.'); e.stopPropagation(); return; }
-      if (invOpen) { closeInv(); e.stopPropagation(); }
-      else if (activeSide) { closeSide(); e.stopPropagation(); }
-    }
-  });
+  // ★★[T2339 · 판정 133] **Esc 를 듣는 손은 여기 하나** — Esc 한 번 = 가장 나중에 연 판 하나만 닫는다.
+  //   종전엔 판마다 제 손이 따로 들어(짐 · 왼쪽 판 · 지도 · 게시판 · 시세 · 마을 화면) 한 번에 열린 판이 다 닫혔다.
+  //   판을 여는 함수는 `escOpened(이름, 열렸나, 닫기)` 를 부른다 — 닫힌 채였다가 열릴 때만(다시 그리기 · 갱신은 차례를 안 바꾼다).
+  //   닫는 쪽은 아무것도 안 부른다: 줄은 `열렸나` 로 거르므로 단추 · 같은 글자쇠 · 시설 곁을 떠남 · 빈 곳 누름 — 어느 길로 닫혀도 빠진다.
+  //   ⚠글을 치는 칸은 제가 Esc 를 먹는다(`isTypingTarget`). 판이 아닌 것(끌어 고르기 · 배치)이 걸려 있으면 판보다 먼저 한 번을 먹는다.
+  //   ⚠누르고 있으면 오는 되풀이(`e.repeat`)는 세지 않는다 — 세면 길게 누른 한 번이 여럿을 닫는다.
+  let _escStack = [];   // 연 차례 [{ id, isOpen, close }] — 끝이 가장 나중
+  function escOpened(id, isOpen, close) {
+    _escStack = _escStack.filter((p) => p.id !== id && p.isOpen());
+    _escStack.push({ id, isOpen, close });
+  }
+  function escCloseTop() {
+    _escStack = _escStack.filter((p) => p.isOpen());
+    const top = _escStack.pop();
+    if (top) top.close();
+    return !!top;
+  }
+  window.addEventListener('keydown', (e) => {   // 캡처 — 종전 지도 · 끌어 고르기 손의 자리(앞에서 먼저 받는다)
+    if (isTypingTarget(e)) return;   // [T61 ⓪] 규약 하나 — 글자를 치는 중이면 게임 키는 없다
+    if (!(e.key === 'Escape' || e.code === 'Escape') || e.repeat) return;   // e.code — 한글 입력 상태에서 key 가 'Process' 로 와도 듣는다
+    let took = true;
+    if (t1238DragLive()) { t1238DragEnd(); showNotice('끌어 고르기를 그만두었습니다.'); }
+    else if (placementMode) { placementMode = null; showNotice('배치를 그만두었습니다.'); }
+    else took = escCloseTop();
+    if (took) { e.preventDefault(); e.stopPropagation(); }
+  }, true);
   // 단축키 (I=인벤 / K=제작 / Shift+B=건축) — 채팅 input focused 아닐 때만
   document.addEventListener('keydown', (e) => {
     // ★[T61 ⓪] 종전엔 **채팅칸 하나만** 봤다(`activeElement === chatInput`) — 로그인 칸에서

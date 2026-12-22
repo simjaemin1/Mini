@@ -6,6 +6,7 @@
   function openVillageMarket(villageName) {
     const panel = document.getElementById('villageMarketPanel');
     if (!panel) return;
+    if (!villageMarketOpen()) escOpened('villageMarket', villageMarketOpen, closeVillageMarket);   // ★[T2339] Esc 는 `50-i-panel` 한 손
     panel.classList.remove('hidden');
     const title = document.getElementById('vmpTitle');
     if (title) title.textContent = `${villageName} 거래소`;
@@ -19,6 +20,7 @@
       }
     }, 1000);
   }
+  function villageMarketOpen() { const p = document.getElementById('villageMarketPanel'); return !!(p && !p.classList.contains('hidden')); }
   function closeVillageMarket() {
     document.getElementById('villageMarketPanel')?.classList.add('hidden');
     _vmpVillage = null;
@@ -201,9 +203,4 @@
   window.openVillageMarket = openVillageMarket;
   document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('vmpCloseBtn')?.addEventListener('click', closeVillageMarket);
-    // ESC로 닫기
-    document.addEventListener('keydown', e => {
-      if (isTypingTarget(e)) return;   // ★[T61 ⓪] 규약 하나 — 수량칸에 숫자를 치는 중이면 안 닫는다
-      if (e.key === 'Escape' && !document.getElementById('villageMarketPanel')?.classList.contains('hidden')) closeVillageMarket();
-    });
   });
