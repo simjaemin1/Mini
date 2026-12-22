@@ -82,8 +82,8 @@ function sites() {
   await go(P.river);
   judge('바다를 본 뒤 다시 강가', await SM.scene(pg, 0.25), PX * 0.03);
   // 미끼 ㉠ — 젖은 네모를 40px 좁게
-  await pg.evaluate(() => { const f = window.__wr0 = _t2338WetRect; _t2338WetRect = (...q) => { const r = f(...q); return r && [r[0] + 40, r[1] + 40, r[2] - 40, r[3] - 40]; }; });
-  const b1 = await SM.scene(pg, 0.25, 2); ok(b1.same[0] > 0, '★미끼 ㉠ 젖은 네모를 40px 좁게 잡으면 ⓐ 빨강', `다른 화소 ${b1.same[0]}`);
+  await pg.evaluate(() => { const f = window.__wr0 = _t2338WetRect; window.__wrN = 0; _t2338WetRect = (...q) => { const r = f(...q); if (r) window.__wrN++; return r && [r[0] + 40, r[1] + 40, r[2] - 40, r[3] - 40]; }; });
+  const b1 = await SM.scene(pg, 0.25, 2), na = await pg.evaluate(() => window.__wrN); ok(na > 0 && b1.same[0] > 0, '★미끼 ㉠ 젖은 네모를 40px 좁게 잡으면(바꾼 자리 = 좁힌 네모 수) ⓐ 빨강', `바꾼 자리 ${na} · 다른 화소 ${b1.same[0]}`);
   await pg.evaluate(() => { _t2338WetRect = window.__wr0; });
   // 미끼 ㉡ — 셰이더의 "다 젖음"을 한 점(R = 0)으로 정하게 다시 짓는다(바꾼 자리를 센다)
   const nb = await pg.evaluate(() => { let n = 0; const G = WebGLRenderingContext.prototype, f = G.shaderSource, A = 'float allWet(vec2 p){ float R=1.6+0.5*uFuzz+1.0;'; window.__wgl0 = Object.assign({}, _wgl, { uni: Object.assign({}, _wgl.uni) });
