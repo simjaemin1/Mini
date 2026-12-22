@@ -134,12 +134,18 @@ async function waitHttp(url, tries = 900) {
   await sleep(1600);
   const cLight = await carry();
   ok(!cLight.over && cLight.moveMult === 1, '★★③ 짐을 버려 **가벼워졌다**(대조군 성립)', `${cLight.kg}kg / ${cLight.cap}kg ×${cLight.moveMult}`);
+  //   ★★[T2341] 걸음은 벽시계가 아니라 **클라가 낸 이동 걸음 수**(30분의 1초 하나 = 입력 하나)로 견준다. 클라 루프는 한 프레임을 0.1초로 자르므로
+  //     (`31-m-move` `Math.min(0.1, …)`) 화면이 초당 10장 밑이면 걸음이 빠져, 같은 2.2초에도 간 거리가 그 순간의 짐만큼 준다 — 나란히 돌 때만 빨강이던 뿌리.
+  //     낸 걸음 수로 나누면 남는 것은 한 걸음의 길이 = 재려던 것(서버 배율)이다. 돌려주는 값은 "2.2초를 다 걸었으면 갔을 거리".
+  await page.evaluate(() => { window.__wtSteps = 0; const f = sendStepInput; sendStepInput = function (q, wx, wy, ...r) { if (wx || wy) window.__wtSteps++; return f(q, wx, wy, ...r); }; });
+  const at = () => page.evaluate(() => { const p = window.__getMyAbs(); return { x: p.x, y: p.y, n: window.__wtSteps }; });
   const walk = async (ms) => {
-    const a = await page.evaluate(() => window.__getMyAbs());
+    const a = await at();
     await page.keyboard.down('KeyD'); await sleep(ms); await page.keyboard.up('KeyD');
     await sleep(500);
-    const b = await page.evaluate(() => window.__getMyAbs());
-    return Math.hypot(b.x - a.x, b.y - a.y);
+    const b = await at(), px = Math.hypot(b.x - a.x, b.y - a.y), n = b.n - a.n, full = Math.round(ms * 30 / 1000);
+    console.log(`    걸음 ${n}/${full} · ${Math.round(px)}px · 한 걸음 ${(px / Math.max(1, n)).toFixed(3)}px`);
+    return n ? px / n * full : 0;
   };
   //   ★거리 문턱은 **작게** 잡는다. 판정은 "얼마나 빠른가"가 아니라 **"짐 때문에 느려졌는가"**이고,
   //     절대 거리는 입력 큐 소비율(틱당 8개)·지형에 좌우된다(실측 1.5초에 ~38px).

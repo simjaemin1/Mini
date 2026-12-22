@@ -18806,15 +18806,15 @@
    "cls0": "라",
    "why0": "playwright · browser-driver",
    "cls": "라",
-   "maxSec": 120,
+   "maxSec": 199.4,
    "same5": null,
    "core": false,
    "why": "브라우저 — CI 밖(야간 · 전수)",
    "runs": [
     {
-     "rc": 124,
-     "secs": 120,
-     "green": false,
+     "rc": 0,
+     "secs": 199.4,
+     "green": true,
      "fails": []
     }
    ],
