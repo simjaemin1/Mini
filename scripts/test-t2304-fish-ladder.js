@@ -43,7 +43,7 @@ const CBAITS = {
 
 async function child(arm) {
   const TMP = path.join(require('./lib-tmp').dir('t2304'), `w-${arm}-${process.pid}.db`);
-  Object.assign(process.env, { ZONE_ID: 'hanbando', PORT: String(require('./lib-port').port(39990)), DB_PATH: TMP, ENABLE_VILLAGES: '1', ENABLE_WILDLIFE: '0', ENABLE_BANDITS: '0', ENABLE_ROADS: '0', T2261_BERRY_SEASON: '1' });
+  Object.assign(process.env, { ZONE_ID: 'hanbando', PORT: String(require('./lib-port').port(39990)), DB_PATH: TMP, ENABLE_VILLAGES: '1', ENABLE_WILDLIFE: '0', ENABLE_BANDITS: '0', ENABLE_ROADS: '0', T2261_BERRY_SEASON: '1', T2316_WINTER_TWIG: '0' });   // ★[T2333] 겨울 덤불 잔가지(켬 기본)는 `test-t2316-winter-twig` 가 잰다 — 여기는 땅 줍기 사다리(E 한 번)만
   const pairs = BAITS[arm];
   if (pairs) {
     const Module = require('module'), _c = Module.prototype._compile;

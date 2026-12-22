@@ -36,6 +36,7 @@ async function child(arm) {
   const TMP = path.join(require('./lib-tmp').dir('t2315'), `w-${arm}-${process.pid}.db`);
   Object.assign(process.env, { ZONE_ID: 'hanbando', PORT: String(require('./lib-port').port(39992)), DB_PATH: TMP, ENABLE_VILLAGES: '1', ENABLE_WILDLIFE: '0', ENABLE_BANDITS: '0', ENABLE_ROADS: '0' });
   if (arm === 'off') process.env.T2261_BERRY_SEASON = '0'; else process.env.T2261_BERRY_SEASON = '1';
+  process.env.T2316_WINTER_TWIG = '0';   // ★[T2333] 겨울 덤불 잔가지(켬 기본)면 155걸음 안에 자리가 없는 마을이 0 — 먼 찾기는 덤불이 잔가지를 안 줄 때의 길이라 끄고 잰다
   const pairs = BAITS[arm];
   if (pairs) {
     const Module = require('module'), _c = Module.prototype._compile;
