@@ -111,7 +111,7 @@ ok(R0.r.member, '내가 든 마을의 땅은 남의 땅이 아니다(가장 가�
 ok(R0.r.tree, '★나무 베기 칸도 같다(다 땅 안 → 땅 밖으로)', R0.txt.tree.slice(-60));
 ok(R0.r.other, '다른 마을 땅도 남의 땅 · 땅 반경이 없는 마을은 땅 없음');
 {
-  const a = '  const out = cand.filter((t) => !t.land);\n', b = '  const out = cand;\n';
+  const a = 'if (L) { t.land = L; continue; }', b = 'if (L) t.land = L;';   // [T2331] 고르는 고리가 가까운 것부터 하나씩으로 바뀜 — 땅 밖 거르기 = 이 `continue`
   const n = LOB.split(a).length - 1;
   const R1 = run(LOB.split(a).join(b));
   ok(n === 1 && !R1.r.out && !R1.r.outPlan, '★미끼 ① 땅 안 것이 더 가까움 — 땅 밖 거르기를 걷으면(바꾼 자리 1) 땅 안 덤불을 가리켜 빨강', `바꾼 자리 ${n} · ${R1.txt.a}`);
