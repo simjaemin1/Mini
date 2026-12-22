@@ -947,10 +947,27 @@ function itemKo(k) {
   //   ⚠글을 치는 칸은 제가 Esc 를 먹는다(`isTypingTarget`). 판이 아닌 것(끌어 고르기 · 배치)이 걸려 있으면 판보다 먼저 한 번을 먹는다.
   //   ⚠누르고 있으면 오는 되풀이(`e.repeat`)는 세지 않는다 — 세면 길게 누른 한 번이 여럿을 닫는다.
   let _escStack = [];   // 연 차례 [{ id, isOpen, close }] — 끝이 가장 나중
+  // ★[T2340] 화면에 보이는 맨 위 = 줄의 맨 위. 온 화면을 덮는 판(지도 · 마을 화면)이 떠 있는데 그보다 낮은 층에 열린 판은 **안 보이므로 줄에서도 그 밑**에 선다
+  //   (지도를 편 채 시설 곁을 지나면 시설 창이 지도 밑에 저절로 열린다 — 종전엔 Esc 첫 번이 그 안 보이는 창을 닫아 헛돌았다).
+  //   층 = 그려지는 차례(`#game` 안의 판 0 < 지도 z 100 < 마을 화면 z 9000). 표에 없는 판(게시판 · 회관 판 · 소리 칸)은 지도 위에 뜬다.
+  const ESC_LAYER = { side: 0, inv: 0, cook: 0, villageMarket: 0, map: 1, villageView: 2 };
+  const ESC_COVER = { map: 1, villageView: 1 };
   function escOpened(id, isOpen, close) {
     _escStack = _escStack.filter((p) => p.id !== id && p.isOpen());
-    _escStack.push({ id, isOpen, close });
+    const at = _escStack.findIndex((p) => ESC_COVER[p.id] && ESC_LAYER[p.id] > ESC_LAYER[id]);
+    _escStack.splice(at < 0 ? _escStack.length : at, 0, { id, isOpen, close });
   }
+  // ★[T2340] 지도 밑에 그려지는 판의 글자쇠 — 지도가 덮고 있으면 **지도를 닫고 그 판을 보인다**(밑에 이미 열려 있던 판이면 닫지 않고 그대로 드러낸다). 지도가 없으면 종전 여닫기.
+  function panelKey(id, isOpen, toggle) {
+    const map = _escStack.find((p) => p.id === 'map' && p.isOpen());
+    if (map) {
+      map.close();
+      const me = _escStack.find((p) => p.id === id);
+      if (me && isOpen()) { escOpened(me.id, me.isOpen, me.close); return; }   // 방금 부른 판이니 줄의 맨 위로
+    }
+    toggle();
+  }
+  function sideKey(name) { panelKey('side', () => activeSide === name, () => toggleSide(name)); }
   function escCloseTop() {
     _escStack = _escStack.filter((p) => p.isOpen());
     const top = _escStack.pop();
@@ -978,18 +995,18 @@ function itemKo(k) {
     //   종전엔 `Shift+I`·`Shift+Y`·`Shift+P`·`Shift+Q` 가 맨손 분기를 그대로 밟았다
     //   (그리고 그 순간 99-main 의 맨손 체인도 같이 밟혀 **패널이 열리면서 밭이 갈렸다**).
     if (e.shiftKey) {
-      if (k === 'k') { toggleSide('facility'); e.preventDefault(); }   // [시설 제작창] 시설의 창(자동으로도 열린다)
-      else if (k === 'h') { toggleSide('body'); e.preventDefault(); }  // [신체 상태] 상태 패널
-      else if (k === 't') { toggleSide('trade'); e.preventDefault(); } // [거래소] 마을 시세표
-      else if (k === 'b') { toggleSide('build'); e.preventDefault(); }
-      else if (k === 'j') { toggleSide('chronicle'); e.preventDefault(); }   // [T18] 연대기()
+      if (k === 'k') { sideKey('facility'); e.preventDefault(); }   // [시설 제작창] 시설의 창(자동으로도 열린다)
+      else if (k === 'h') { sideKey('body'); e.preventDefault(); }  // [신체 상태] 상태 패널
+      else if (k === 't') { sideKey('trade'); e.preventDefault(); } // [거래소] 마을 시세표
+      else if (k === 'b') { sideKey('build'); e.preventDefault(); }
+      else if (k === 'j') { sideKey('chronicle'); e.preventDefault(); }   // [T18] 연대기()
       return;
     }
-    if (k === 'i') { toggleInv(); e.preventDefault(); }
-    else if (k === 'k') { toggleSide('craft'); e.preventDefault(); }
-    else if (k === 'y') { toggleSide('claims'); e.preventDefault(); }
-    else if (k === 'p') { toggleSide('skills'); e.preventDefault(); }
-    else if (k === 'q') { toggleSide('market'); e.preventDefault(); }
+    if (k === 'i') { panelKey('inv', () => invOpen, toggleInv); e.preventDefault(); }
+    else if (k === 'k') { sideKey('craft'); e.preventDefault(); }
+    else if (k === 'y') { sideKey('claims'); e.preventDefault(); }
+    else if (k === 'p') { sideKey('skills'); e.preventDefault(); }
+    else if (k === 'q') { sideKey('market'); e.preventDefault(); }
   });
 
   // ★★[신체 상태 §8.3] 무들 — **서버가 매긴 단계만** 그린다. 3단계에서만 가장자리 한 겹.
