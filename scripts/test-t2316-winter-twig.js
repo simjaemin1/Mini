@@ -2,7 +2,7 @@
 // @regress
 // @bait 4
 // (CI 자리 · T2326: 분류표 `ci-class.json` 긴 판(다 · 60초 넘음) — CI 잡 `long` 이 제품을 만진 가지에서만 돈다)
-// === scripts/test-t2316-winter-twig.js — 켠 겨울: 철 밖 덤불이 잔가지만 줌(끔 기본 시안 `T2316_WINTER_TWIG`) · 먹을 것이 없으면 부탁 말보다 낚시 사다리 (T2316) ====
+// === scripts/test-t2316-winter-twig.js — 켠 겨울: 철 밖 덤불이 잔가지만 줌(`T2316_WINTER_TWIG` · 켬 기본 T2333) · 먹을 것이 없으면 부탁 말보다 낚시 사다리 (T2316) ====
 // ★왜 [지시 T2316] T2315 판3(켠 겨울 `T2261_BERRY_SEASON=1` · 날 319) 첫 먹기 30 ~ 34분 — 남은 큰 조각 둘:
 //   ㉮ 0 ~ 11.6분 마을 부탁 말 — 「지금 할 일」의 몸 걸음은 배고픔 무들 2단계(허기 약 27)에서야 서고, 그 전까지는 촌장 첫 부탁(광석 · 곡괭이 걸음) 칸이 섰다(가방 · 둘레에 먹을 것 0).
 //   ㉯ 잔가지까지 500 ~ 650걸음 — 철 밖 덤불은 E 를 거절해 숲 바닥에서만 주움(155걸음 안에 잔가지가 없는 마을 18 ~ 19/51).
@@ -38,7 +38,7 @@ const CBAIT = ["  if (p.stage === 'quest' || p.questStep) { const wf = onbWinter
 async function child(arm) {
   const TMP = path.join(require('./lib-tmp').dir('t2316'), `w-${arm}-${process.pid}.db`);
   Object.assign(process.env, { ZONE_ID: 'hanbando', PORT: String(require('./lib-port').port(39994)), DB_PATH: TMP, ENABLE_VILLAGES: '1', ENABLE_WILDLIFE: '0', ENABLE_BANDITS: '0', ENABLE_ROADS: '0', T2261_BERRY_SEASON: '1' });
-  if (arm === 'knob') delete process.env.T2316_WINTER_TWIG; else process.env.T2316_WINTER_TWIG = '1';
+  if (arm === 'knob') process.env.T2316_WINTER_TWIG = '0'; else process.env.T2316_WINTER_TWIG = '1';
   const pairs = BAITS[arm];
   if (pairs) {
     const Module = require('module'), _c = Module.prototype._compile;

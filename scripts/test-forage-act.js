@@ -1404,7 +1404,7 @@ console.log('\n⑫ 접점 심볼');
   ok(MO.join(',') === '6,7' && jun1 > 0 && !inS(jun1 - 1) && inS(jun1) && inS(aug1 - 1) && !inS(aug1),
     `㉕ ★[T2261] 산딸기 철 = 6 ~ 7월 — 5월 31일(날 ${jun1 - 1}) 닫힘 · 6월 1일(${jun1}) 열림 · 7월 31일(${aug1 - 1}) 열림 · 8월 1일(${aug1}) 닫힘`, MO.join(','));
   const anc = [
-    /function _t2261On\(\) \{ return process\.env\.T2261_BERRY_SEASON === '1'; \}/.test(ZS),   // 끔 기본('1' 만 켬)
+    /function _t2261On\(\) \{ return process\.env\.T2261_BERRY_SEASON !== '0'; \}/.test(ZS),   // ★[T2333] 켬 기본(되돌림 `=0`)
     /if \(!\(ctx && ctx\.anySeason\) && _t2261Off\(r\)\) delete l\.berry;/.test(ZS),   // 친 몸은 열매 없이
     /function gatherResource\(player, best\) \{\n[^\n]*\n(\s*const _t2316W = [^\n]*\n)?\s*if \(best && best\.bsOff && _t2261Off\(best\)( && !_t2316W)?\) \{ send\(player\.ws, \{ type: 'notice', text: _T2261_WHY/.test(ZS),   // 땅 문 앞 거절(★[T2316] 끔 기본 손잡이 켬이면 남은 몫에 잔가지가 있는 덤불만 비켜 감 — `_t2316W` 는 끔이면 늘 거짓)
     /!\(b && _t2261Off\(r\)\)/.test(ZS),   // 몸 따기 거름

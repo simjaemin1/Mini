@@ -35,7 +35,7 @@ const BAITS = {
 async function child(arm) {
   const TMP = path.join(require('./lib-tmp').dir('t2315'), `w-${arm}-${process.pid}.db`);
   Object.assign(process.env, { ZONE_ID: 'hanbando', PORT: String(require('./lib-port').port(39992)), DB_PATH: TMP, ENABLE_VILLAGES: '1', ENABLE_WILDLIFE: '0', ENABLE_BANDITS: '0', ENABLE_ROADS: '0' });
-  if (arm === 'off') delete process.env.T2261_BERRY_SEASON; else process.env.T2261_BERRY_SEASON = '1';
+  if (arm === 'off') process.env.T2261_BERRY_SEASON = '0'; else process.env.T2261_BERRY_SEASON = '1';
   const pairs = BAITS[arm];
   if (pairs) {
     const Module = require('module'), _c = Module.prototype._compile;
