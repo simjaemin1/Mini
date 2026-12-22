@@ -1024,6 +1024,7 @@ function itemKo(k) {
     cold: '추워서 몸이 상하고 있습니다. 불 곁으로 가거나 옷을 입으십시오.',
     hunger: '배가 고파 몸이 상하고 있습니다. 무엇이든 먹으십시오.',
     thirst: '목이 말라 몸이 상하고 있습니다. 물을 마시십시오.',
+    sick: '배탈로 몸이 상하고 있습니다. 나을 때까지 쉬고, 갓 얻은 것만 드십시오.',
   };
   const T2118_HOLD_MS = 15000, T2118_RESET_MS = 12 * 60000;
   const _t2118 = { at: 0, axes: [], last: {}, said: {}, half: {} };
@@ -1032,6 +1033,9 @@ function itemKo(k) {
   function t2118DrainAxes() {
     const ms = ((myBody && myBody.moodles) || []).filter((m) => T2118_KO[m.axis]);
     const s3 = ms.filter((m) => (m.stage | 0) >= 3);
+    //   ★[T2337] 배탈은 무들에 없다(서버 몸 칸 `sick.hpPerH` > 0 = 배탈이 지금 체력을 깎음) — 종전엔 3단계 축이 없으면 가장 센 무들(배고픔 1단계 따위)을 깎는 축으로 읽어
+    //     「지금 할 일」이 허기 46 · 목마름 57 에서도 "배가 고픕니다 · 목이 마릅니다"로 묵은 베리를 거듭 먹이고 배탈 쉬기를 막았다(여름 임업1 두 번 쓰러짐)
+    if (myBody && myBody.sick && +myBody.sick.hpPerH > 0) return s3.sort((a, b) => (b.sev || 0) - (a.sev || 0)).map((m) => m.axis).concat(['sick']);
     const pick = (s3.length ? s3 : ms.slice(0, 1)).slice().sort((a, b) => (b.sev || 0) - (a.sev || 0));
     return pick.map((m) => m.axis);
   }
