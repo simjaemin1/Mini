@@ -9,7 +9,7 @@
 //   고침 = `ensureBodySlot`(T1608 글자 그대로 · 같은 몸이면 그대로 · 아니면 `SS.install`)을 `prepareBodies`(부팅 몸) · `restore` 기록 고리 두 자리에(손잡이 없음 · 값 무변 버그 고침).
 // 지키는 것(마을 6 · 몸 상한 3 · 하루 60초 · 훅이 도적 점검 문 `t1544NeedsCheckpoint` 를 참으로 세워 원자 모드를 만든다):
 //   ㉠ 첫 판 날 1 까지 → SIGTERM 종료 저장(원자 모드 = 정확 저장) → 다시 뜸: 정확 저장 길로 섰다(`T1382 마을 몸 저장 pid 로` 줄 없음)
-//   ㉡ 고친 코드: 결정 고리의 마을 몸 n 명 모두 칸이 있다(칸 몸 = players 몸) · 로그 `첫 거름 표 되살림 — k/k`(몸 없음 0) · 다시 뜬 뒤 첫 거름이 건넌다(skip > 0)
+//   ㉡ 고친 코드: 결정 고리의 마을 몸 n 명 모두 칸이 있다(칸 몸 = players 몸) · 로그 `첫 거름 표 되살림 — k/k`(몸 없음 0 · 길 다름은 빠짐이 아님 T2345) · 다시 뜬 뒤 첫 거름이 건넌다(skip > 0)
 //   ㉢ 값 무변: 같은 디스크 · 같은 가상 시각(T745)으로 고친 판 ↔ 미끼 판(칸 없음)을 econ 1날 돌려 마을(곳간 합 · 금고 · 명부) · 몸 자리가 같다
 //   미끼(훅이 war-snapshot-host.js 글자 두 자리를 종전으로 되돌려 싣는다): B1 되살림 길이 칸을 안 줌(종전 글자) ⇒ ㉡ 빨강(칸 0/n · 되살림 0/k)
 //   [정보] T1608(GPT 2 가지) 자리 `restore` 고리만 있을 때 — 셈 밖 한 줄
@@ -83,7 +83,7 @@ const up = async (db, port, extra, pre) => {
   const c = spawn(process.execPath, [path.join(ROOT, 'server', 'zone.js')], { cwd: ROOT, env, stdio: ['ignore', lf, lf] }); fs.closeSync(lf); const x = exitOf(c, 600000);
   await Promise.race([until(() => health(port), 300000, 500), x]); return { c, x, log }; };
 const copy = (tag, src) => { const db = path.join(TMP, tag + '.db'); for (const s of ['', '-wal', '-shm']) { try { fs.copyFileSync(src + s, db + s); } catch (e) {} } return db; };
-const restLine = (log) => { const m = /첫 거름 표 되살림 — (\d+)\/(\d+) · 몸 없음 (\d+)/.exec(fs.readFileSync(log, 'utf8')); return m ? { ap: +m[1], rows: +m[2], miss: +m[3] } : null; };
+const restLine = (log) => { const m = /첫 거름 표 되살림 — (\d+)\/(\d+) · 몸 없음 (\d+) · 길 다름 (\d+)/.exec(fs.readFileSync(log, 'utf8')); return m ? { ap: +m[1], rows: +m[2], miss: +m[3], path: +m[4] } : null; };
 
 (async () => {
   console.log('\n② 첫 판 → 원자 모드 종료 저장');
@@ -104,7 +104,9 @@ const restLine = (log) => { const m = /첫 거름 표 되살림 — (\d+)\/(\d+)
   const A = await read('fix', 1, null);
   ok(A.exact && !A.err, '㉠ 정확 저장 길로 섰다(`T1382 마을 몸 저장 pid 로` 줄 없음 · WAR_SNAP 오류 없음)', A.err || '');
   ok(!!(A.r && A.r.s0 && A.r.s0.n > 0 && A.r.s0.has === A.r.s0.n), '㉡ 결정 고리의 마을 몸 모두 첫 거름 칸(칸 몸 = players 몸)', A.r && J(A.r.s0));
-  ok(!!(A.rest && A.rest.miss === 0 && A.rest.ap === A.rest.rows), '㉡ 로그 `첫 거름 표 되살림` k/k · 몸 없음 0(표 행 수는 끊은 순간 서 있던 몸 수 — 0 일 수 있다)', A.rest && J(A.rest));
+  //   ★[T2345] '길 다름'(걷는 표 TK 3 인데 다시 선 길이 그 길이 아닌 행 — T1372 가 일부러 표 없이 종전 걸음 문으로 보낸다)은 되살림의 빠짐이 아니다 — 끊은 순간에 따라
+  //     가끔 1 이 섰다(18판에 두 번 14/15). '몸 없음'(이 카드가 고친 것)은 그대로 0 · 되살림 + 길 다름 = 표 행 전부.
+  ok(!!(A.rest && A.rest.miss === 0 && A.rest.ap + A.rest.path === A.rest.rows), '㉡ 로그 `첫 거름 표 되살림` + `길 다름` = 표 행 전부 · 몸 없음 0(표 행 수는 끊은 순간 서 있던 몸 수 — 0 일 수 있다)', A.rest && J(A.rest));
   ok(!!(A.r && A.r.skip > 0), '㉡ 다시 뜬 뒤 econ 1날 동안 첫 거름이 건넜다', A.r && A.r.skip);
   console.log('\n④ 미끼(종전 글자) — 같은 디스크 · 같은 가상 시각');
   const B = await read('bait', 2, B1);
