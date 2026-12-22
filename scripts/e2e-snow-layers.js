@@ -52,6 +52,7 @@ const { spawn, execFileSync } = require('child_process');
 const FB = require('./fixture-boot');
 const FX = require('./fixture-clock');
 const { PNG } = require('pngjs');
+const SH = require('./lib-shot');   // ★[T2335] 그림과 몸 자리를 한 틱에 · 흉내 짐승(`T2335_RUNNER=<m/s>` · 종전 꼴 `T2335_OLD=1`)
 const ROOT = path.join(__dirname, '..');
 const Ev = require(path.join(ROOT, 'server', 'events.js'));
 const CPORT = 3010, ZPORT = 3020;
@@ -251,8 +252,8 @@ async function furnish(page) {
   return null;
 }
 async function shot(page) { const b = await page.screenshot(); return PNG.sync.read(b); }
-async function entMask(page, W, H) {
-  const E = await page.evaluate(() => (window.__entBoxes ? window.__entBoxes() : [])).catch(() => []);
+//   ★[T2335] 몸 자리는 그 그림과 한 틱에 읽는다(`lib-shot` · 뿌리는 T2332) — 종전엔 둘째 장 뒤에 한 번만 읽어, 스샷이 늘어지면 달린 몸이 상자 밖이었다.
+function entMask(E, W, H) {
   const m = new Uint8Array(W * H);
   for (const [, x, y] of E) for (let yy = Math.max(0, y - 100); yy < Math.min(H, y + 20); yy++) for (let xx = Math.max(0, x - 75); xx < Math.min(W, x + 75); xx++) m[yy * W + xx] = 1;   // 몸 + 이름표
   return m;
@@ -269,11 +270,11 @@ const UI_RECTS = () => {
   return out;
 };
 async function settle(page) {
-  let a = await shot(page), last = null, prevW = -1;
+  let a = await SH.grab(page), last = null, prevW = -1;
   const uiR = await page.evaluate(UI_RECTS).catch(() => []);
   for (let i = 0; i < 30; i++) {
     await sleep(600);
-    const b = await shot(page), W = b.width, H = b.height, em = await entMask(page, W, H);
+    const b = await SH.grab(page), W = b.width, H = b.height, em = entMask([...a._ents, ...b._ents], W, H);
     for (const [x0, y0, x1, y1] of uiR) for (let y = Math.max(0, y0); y < Math.min(H, y1); y++) em.fill(1, y * W + Math.max(0, x0), y * W + Math.min(W, x1));
     const noise = new Uint8Array(W * H); let n = 0;
     for (let p = 0, j = 0; p < W * H; p++, j += 4) if (a.data[j] !== b.data[j] || a.data[j + 1] !== b.data[j + 1] || a.data[j + 2] !== b.data[j + 2]) { noise[p] = 1; if (!em[p]) n++; }
@@ -291,7 +292,8 @@ async function capture(page, v) {
   await page.evaluate(UI, false); await sleep(200);
   const s = await settle(page);
   await page.evaluate(UI, true); await sleep(250);
-  const b = await shot(page); const c = await shot(page);
+  const b = await SH.grab(page), c = await SH.grab(page), em = entMask([...b._ents, ...c._ents], c.width, c.height);   // [T2335] 쓰는 그림의 몸 자리도 뺀다
+  for (let p = 0; p < em.length; p++) if (em[p]) s.noise[p] = 1;
   await page.evaluate(UI, false);
   for (let p = 0, j = 0; p < b.width * b.height; p++, j += 4) if (b.data[j] !== c.data[j] || b.data[j + 1] !== c.data[j + 1] || b.data[j + 2] !== c.data[j + 2]) s.noise[p] = 1;
   const hk = await page.evaluate(() => (window.__snowLayers ? window.__snowLayers().n : null)).catch(() => null);   // 그 판 프레임에 눈 층을 그린 수

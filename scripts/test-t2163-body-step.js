@@ -570,7 +570,7 @@ function held(src) {
   const I = (extra) => Object.assign({ me: { x: me.x, y: me.y }, itemKo: ko, toolCfg: T, recipes: R, need: { verb: 'fell' }, bag: { twig: 2, fiber: 2 }, tools, held: null, nearRes: nr, weights: { stone: 4, wood: 3, pebble: 0.5 } }, extra || {});
   const TP = (x) => { X.__I = I(x); const q = vm.runInContext('onbToolPlan(__I)', X); return q ? q.guide.map((g) => (g && g.k ? `[${g.k}]` : g)).join('') : ''; };
   const line = (I2, p, got) => { X.__I = I2; X.__p = p; X.__g = got; return vm.runInContext('onbMinedLine(__I, __p, __g)', X); };
-  const want = '손에 조잡한 돌괭이를 든 채 [E]를 누르면 바위를 캐 돌이 들어옵니다(한 개 4 kg). 자갈은 맨손으로 줍습니다 — [0] 키로 손을 비우고 누르십시오.';
+  const want = '자갈은 바위 곁에서 맨손으로 줍습니다. 먼저 [0] 키로 손을 비우십시오. 손에 조잡한 돌괭이를 든 채 [E]를 누르면 바위를 캐 돌이 들어옵니다(한 개 4 kg).';
   const gPick = TP({ held: 't1', tools: [tools[0]] }), gBare = TP({ held: null, tools: [tools[0]] }), gAxe = TP({ held: 't2', tools: [tools[1]], need: { verb: 'quarry' } });
   const m1 = line(I({ carry: { kg: 80, cap: 25 } }), null, { stone: 6 });
   const m2 = line(I({ bag: { stone: 8 }, carry: { kg: 30, cap: 25 } }), { use: { stone: 5 } }, { stone: 6 });

@@ -949,19 +949,20 @@ function itemKo(k) {
   let _escStack = [];   // 연 차례 [{ id, isOpen, close }] — 끝이 가장 나중
   // ★[T2340] 화면에 보이는 맨 위 = 줄의 맨 위. 온 화면을 덮는 판(지도 · 마을 화면)이 떠 있는데 그보다 낮은 층에 열린 판은 **안 보이므로 줄에서도 그 밑**에 선다
   //   (지도를 편 채 시설 곁을 지나면 시설 창이 지도 밑에 저절로 열린다 — 종전엔 Esc 첫 번이 그 안 보이는 창을 닫아 헛돌았다).
-  //   층 = 그려지는 차례(`#game` 안의 판 0 < 지도 z 100 < 마을 화면 z 9000). 표에 없는 판(게시판 · 회관 판 · 소리 칸)은 지도 위에 뜬다.
-  const ESC_LAYER = { side: 0, inv: 0, cook: 0, villageMarket: 0, map: 1, villageView: 2 };
-  const ESC_COVER = { map: 1, villageView: 1 };
+  //   층 = 그려지는 차례(style.css · 판 CSS 의 z): `#game` 안 짐 28 · 왼쪽 판 29 < 요리 · 마을 시세(`.modal` 100 · 뒤에 적힌 것이 위) < 지도(`#game` 밖 100) < 게시판 · 회관 판 900 < 마을 화면 9000. 표에 없는 판(소리 칸)은 늘 맨 위다.
+  //   ★[T2341] 요리 · 마을 시세도 덮는 판이다 — 화면 전체에 반투명 막을 깔아 밑의 판이 어둡고 눌리지 않는다. 게시판 · 회관 판은 화면 일부만 덮는다.
+  const ESC_LAYER = { side: 0, inv: 0, cook: 1, villageMarket: 2, map: 3, board: 4, villageInv: 4, villageView: 5 };
+  const ESC_COVER = { cook: 1, villageMarket: 1, map: 1, villageView: 1 };
   function escOpened(id, isOpen, close) {
     _escStack = _escStack.filter((p) => p.id !== id && p.isOpen());
     const at = _escStack.findIndex((p) => ESC_COVER[p.id] && ESC_LAYER[p.id] > ESC_LAYER[id]);
     _escStack.splice(at < 0 ? _escStack.length : at, 0, { id, isOpen, close });
   }
-  // ★[T2340] 지도 밑에 그려지는 판의 글자쇠 — 지도가 덮고 있으면 **지도를 닫고 그 판을 보인다**(밑에 이미 열려 있던 판이면 닫지 않고 그대로 드러낸다). 지도가 없으면 종전 여닫기.
+  // ★[T2340 · T2341] 덮는 판(지도 · 마을 화면 · 요리 · 마을 시세) 밑에 그려지는 판의 글자쇠 — **그 판을 가리는 것을 닫고 그 판을 보인다**(밑에 이미 열려 있던 판이면 닫지 않고 그대로 드러낸다). 가리는 것이 없으면 종전 여닫기.
   function panelKey(id, isOpen, toggle) {
-    const map = _escStack.find((p) => p.id === 'map' && p.isOpen());
-    if (map) {
-      map.close();
+    const over = _escStack.filter((p) => ESC_COVER[p.id] && ESC_LAYER[p.id] > ESC_LAYER[id] && p.isOpen());
+    if (over.length) {
+      for (const p of over) p.close();
       const me = _escStack.find((p) => p.id === id);
       if (me && isOpen()) { escOpened(me.id, me.isOpen, me.close); return; }   // 방금 부른 판이니 줄의 맨 위로
     }
@@ -1023,6 +1024,7 @@ function itemKo(k) {
     cold: '추워서 몸이 상하고 있습니다. 불 곁으로 가거나 옷을 입으십시오.',
     hunger: '배가 고파 몸이 상하고 있습니다. 무엇이든 먹으십시오.',
     thirst: '목이 말라 몸이 상하고 있습니다. 물을 마시십시오.',
+    sick: '배탈로 몸이 상하고 있습니다. 나을 때까지 쉬고, 갓 얻은 것만 드십시오.',
   };
   const T2118_HOLD_MS = 15000, T2118_RESET_MS = 12 * 60000;
   const _t2118 = { at: 0, axes: [], last: {}, said: {}, half: {} };
@@ -1031,6 +1033,9 @@ function itemKo(k) {
   function t2118DrainAxes() {
     const ms = ((myBody && myBody.moodles) || []).filter((m) => T2118_KO[m.axis]);
     const s3 = ms.filter((m) => (m.stage | 0) >= 3);
+    //   ★[T2337] 배탈은 무들에 없다(서버 몸 칸 `sick.hpPerH` > 0 = 배탈이 지금 체력을 깎음) — 종전엔 3단계 축이 없으면 가장 센 무들(배고픔 1단계 따위)을 깎는 축으로 읽어
+    //     「지금 할 일」이 허기 46 · 목마름 57 에서도 "배가 고픕니다 · 목이 마릅니다"로 묵은 베리를 거듭 먹이고 배탈 쉬기를 막았다(여름 임업1 두 번 쓰러짐)
+    if (myBody && myBody.sick && +myBody.sick.hpPerH > 0) return s3.sort((a, b) => (b.sev || 0) - (a.sev || 0)).map((m) => m.axis).concat(['sick']);
     const pick = (s3.length ? s3 : ms.slice(0, 1)).slice().sort((a, b) => (b.sev || 0) - (a.sev || 0));
     return pick.map((m) => m.axis);
   }

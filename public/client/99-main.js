@@ -403,7 +403,7 @@
       else if (fy !== 0) bdir = fy > 0 ? 'S' : 'N';
       sendPrimary({ type: 'build', buildType: 'stair', floor: myBuildFloor, dir: bdir });
     }
-    else if (k === 'm') { if (window.bigMap) window.bigMap.toggle(); }  // Phase 5-2-mini: M = 지도 (시장은 사이드바 클릭)
+    else if (k === 'm') { if (window.bigMap) panelKey('map', window.bigMap.isOpen, window.bigMap.toggle); }  // ★[T2341] 마을 화면이 덮고 있으면 그것을 닫고 연다 · Phase 5-2-mini: M = 지도 (시장은 사이드바 클릭)
     // ★[T2312] 여기 있던 `'k' toggleCraft()` 를 뺐다 — K 는 `50-i-panel.js` 단축키 줄(`toggleSide('craft')`)이 이미 받는다. 두 손이 한 키를 받아
     //   제작 판이 열리자마자 닫혔다(열기 → `togglePanel('craft')` 닫기 · 실클라에서 잼) — 「지금 할 일」의 "제작 창은 [K] 키로 엽니다"가 사람에겐 안 열렸다.
     else if (k === 'r') {
