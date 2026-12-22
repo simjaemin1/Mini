@@ -6,11 +6,11 @@
 //   식(sim/economy-sim.js `T1746` 머리 주석): 켬(+ `T1734_CUT_CAP` + `T1741_CUT_MATURE`) = 그날 벰 상한에 하나 더 —
 //   다 자란 그루 전부 + 어린나무는 그 몫을 곳간에 더한 뒤의 나무 값 ÷ 바탕이 R* (= 다 자란 kg ÷ 어린나무 kg) 로 내려올 때까지만.
 //   ① 상한 함수 `t1746SapCap` — 값이 R* 밑이면 어린나무 0(상한 = 다 자란 그루) · 값이 높으면 R* 까지만(그 곳간에서 값 비 = R*) · 값이 아주 높으면 어린나무 전부 · 다 자란 그루는 늘 그대로
-//   ② 끔 = 종전 — 랩 3날(T1734 + T1741 켬)을 이 커밋 앞 글자(`sim/economy-sim.js` · `sim/economy-sim-v2.js`)와 손잡이 없음 · '0' · 'yes' 로 돌려 t17 결과가 같다
+//   ② 끔 = 종전 — 랩 3날(T1734 + T1741 켬)을 "바꾼 줄만 이 커밋 앞 글자로 되돌린 사본"과 손잡이 없음 · '0' · 'yes' 로 돌려 t17 결과가 같다(★[T2345])
 //   ③ 문 — 랩 3날에서 켬(셋 다)은 상한 함수를 부른다 · `T1741_CUT_MATURE` 가 꺼져 있으면 안 부른다
 //   ④ 미끼 하나(메모리 안 글자 바꿈) — 어린나무 몫을 값으로 안 자르는 사본은 ① 빨강
 const path = require('path'), fs = require('fs'), cp = require('child_process');
-const ROOT = path.join(__dirname, '..'), SIM = path.join(ROOT, 'sim', 'economy-sim.js'), SIM2 = path.join(ROOT, 'sim', 'economy-sim-v2.js');
+const ROOT = path.join(__dirname, '..'), SIM = path.join(ROOT, 'sim', 'economy-sim.js');
 const BASE = { T1617_WOOD_DAY: '2', T1642_WOOD_SHARE: '1', T1650_WOOD_VALUE: '1', T1135_FUEL_EQ: '1', T1135_REGROW_K: '32', T1107_REGROW_K: '32', T1710_FUEL_FOREST: '1' };
 const BAIT_A = 'return matU + Math.min(sapU, Math.max(0, (sR - S) / keep - matU));';
 // ① 자식: 마을 하나의 무리 장부(날 0 에 벰 · 날 200 에 어린나무가 섬) + 값 곡선 꼴(p = base · (K ÷ S)) 로 상한을 묻는다
@@ -59,10 +59,15 @@ try {
   { const base = cp.spawnSync('git', ['log', '--format=%H', '-S', 'T1746_SAPLING_VALUE', '--reverse', '--', 'sim/economy-sim.js'], { cwd: ROOT, encoding: 'utf8' }).stdout.trim().split('\n')[0];   // ★[T1746] 처음 넣은 커밋(`-1` 은 --reverse 앞에 걸려 마지막 커밋을 줬다)
     const ref = base ? base + '~1' : 'HEAD';
     const show = (f) => cp.spawnSync('git', ['show', ref + ':' + f], { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 27 }).stdout;
-    const sw = { [SIM]: show('sim/economy-sim.js'), [SIM2]: show('sim/economy-sim-v2.js') };
+    //   ★[T2345] 앞 커밋 파일을 통째로 끼우면 그 뒤 켬 기본이 된 다른 손잡이(T1964 마른 들 · T2112 …)까지 옛것이 되어 늘 빨강이다(12-09 land1132 부터 ·
+    //     이 하네스는 CI 밖이라 안 보였다). 재는 뜻은 "이 손잡이가 끔이면 그 줄이 종전 글자와 같은 답"이다 → 지금 글자에서 T1746 이 바꾼 **그 줄만** 앞 커밋 글자로 되돌린 사본과 견준다.
+    const LINE = /^  const L = t1650Labor\(.*$/mg, now = fs.readFileSync(SIM, 'utf8'), oldL = show('sim/economy-sim.js').match(LINE) || [], nowL = now.match(LINE) || [];
+    const one = oldL.length === 1 && nowL.length === 1 && nowL[0].includes('T1746_SAPLING_VALUE') && !oldL[0].includes('T1746');
+    const sw = { [SIM]: one ? now.replace(nowL[0], () => oldL[0]) : '' };
+    if (!one) throw new Error(`종전 줄 자리 — 앞 커밋 ${oldL.length} · 지금 ${nowL.length}(1 · 1 이어야)`);
     const prev = lab({}, sw, 'prev'), cur = lab({}, null, 'none');
     const same = (x) => JSON.stringify(x.j) === JSON.stringify(prev.j);
-    ok(!sw[SIM].includes('T1746_SAPLING_VALUE') && same(cur) && cur.n === 0, '손잡이 없음 = 앞 커밋(' + ref.slice(0, 9) + ') 글자와 같음 · 상한 함수 안 부름');
+    ok(one && same(cur) && cur.n === 0, '손잡이 없음 = 그 줄만 앞 커밋(' + ref.slice(0, 9) + ') 글자로 되돌린 사본과 같음 · 상한 함수 안 부름');
     ok(same(lab({ T1746_SAPLING_VALUE: '0' }, null, 'z')), "'0' = 종전");
     ok(same(lab({ T1746_SAPLING_VALUE: 'yes' }, null, 'y')), "'yes' = 종전"); }
   console.log('\n③ 문');

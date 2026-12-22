@@ -1,0 +1,126 @@
+하네스	갈래	첫 판	초	다시(고친 뒤 · 재기)	이제 CI 자리
+test-bigmap-cells	브라우저	초록	20		밖
+test-bundle-blackbox	그 밖	빨강	688		밖
+test-car-fast	서버	초록	228		long(만질 때)
+test-cargo-age	그 밖	초록	65		long(만질 때)
+test-clock-shift	그 밖	초록	2		core
+test-coast-shape	그 밖	초록	115		밖
+test-deeds-blackbox	서버	초록	612		밖
+test-distmatrix	서버	초록	220		long(만질 때)
+test-downed	서버	초록	326		long(만질 때)
+test-econ-fast	서버	안 돎			밖
+test-events	그 밖	초록	144		long(만질 때)
+test-far-trees	브라우저	초록	120		밖
+test-farm-metrics	그 밖	초록	63		long(만질 때)
+test-forage-act	서버	초록	60		srv
+test-handoff-body	서버	초록	340	초록 318	long(만질 때)
+test-lab-alloc	브라우저	초록	93		밖
+test-lab-diverge-ctl	그 밖	초록	1020		밖
+test-lab-market	브라우저	초록	215		밖
+test-lab-mining	브라우저	안 돎			밖
+test-lab-psite	브라우저	초록	479		밖
+test-lab-stone	서버	초록	187		밖
+test-lab-trees	브라우저	초록	10		밖
+test-lib-port	그 밖	초록	39		core
+test-live-ping	서버	초록	59		core
+test-local-midnight-window	서버	초록	98		long(만질 때)
+test-map-editor	브라우저	초록	31		밖
+test-moment-lot	그 밖	초록	165		long(만질 때)
+test-move-soa	서버	초록	69		long(만질 때)
+test-onb-blackbox	서버	빨강	371	초록 381	long(만질 때)
+test-onboarding	그 밖	초록	62		밖
+test-recut	서버	초록	85		long(만질 때)
+test-resume-one	서버	초록	152		long(만질 때)
+test-resume-slice	서버	초록	67		long(만질 때)
+test-return-resume	서버	초록	183		long(만질 때)
+test-route-persist	서버	초록	622		밖
+test-route-sig	서버	초록	181		long(만질 때)
+test-save-periodic	서버	초록	72		long(만질 때)
+test-save-race	그 밖	초록	142		long(만질 때)
+test-sbc-blind	그 밖	빨강	300	초록 294	long(만질 때)
+test-site-memo	서버	초록	632		밖
+test-slot-keep	서버	초록	113		long(만질 때)
+test-static-cache	브라우저	초록	16		밖
+test-t1000-chunk-restart	서버	초록	90		long(만질 때)
+test-t1013-band-day	그 밖	초록	282		long(만질 때)
+test-t1034-caravan-keep	서버	초록	590		long(만질 때)
+test-t1043-gate-house	그 밖	빨강	1546		밖
+test-t1092-handoff-back	서버	초록	113		long(만질 때)
+test-t1130-hosted	브라우저	초록	65		밖
+test-t1144-life-event	서버	초록	135		long(만질 때)
+test-t1243-farm-on	서버	초록	2606		밖
+test-t1306-migrate-food	서버	초록	120		long(만질 때)
+test-t1308-resume	그 밖	초록	811		밖
+test-t1322-verify-night	서버	안 돎			밖
+test-t1334-bundle	서버	초록	278		long(만질 때)
+test-t1338-war-tick	서버	초록	18		core
+test-t1346-birth-flow	그 밖	초록	3		core
+test-t1347-fetch	그 밖	초록	173		core
+test-t1348-loop	그 밖	초록	87		밖
+test-t1349-war-stall	서버	초록	13		core
+test-t1353-onb-on-prep	그 밖	초록	72		core
+test-t1355-lot-day	그 밖	초록	3		core
+test-t1365-work	그 밖	초록	812		밖
+test-t1372-resume	그 밖	초록	341		long(만질 때)
+test-t1373-home-cap	그 밖	초록	3		core
+test-t1374-farm-winter	서버	초록	587		long(만질 때)
+test-t1381-walk-heap	서버	초록	159		core
+test-t1382-resume-body	그 밖	초록	1170		밖
+test-t1386-deeds-debt	서버	초록	26		srv
+test-t1389-deeds-on	서버	초록	141		srv
+test-t1399-tok	그 밖	초록	918		밖
+test-t1401-walk-map	그 밖	초록	174		long(만질 때)
+test-t1402-deeds-split	서버	초록	67		srv
+test-t1402-deeds-uptime	서버	초록	171		srv
+test-t1402-deeds-work	서버	초록	40		srv
+test-t1415-wakeq	서버	초록	477		long(만질 때)
+test-t1416-hunt-body2	그 밖	초록	71		long(만질 때)
+test-t1420-eq	그 밖	초록	75		core
+test-t1426-eq-bind	그 밖	초록	86		core
+test-t1428-deeds-home	서버	초록	35		srv
+test-t1431-raid-battle	그 밖	초록	9		core
+test-t1432-npc-death	서버	초록	112		long(만질 때)
+test-t1433-terr-rows	서버	초록	228	초록 163	long(만질 때)
+test-t1446-view-index	브라우저	초록	63		밖
+test-t1453-load	브라우저	초록	244		밖
+test-t1455-bridge-decay	서버	초록	25		srv
+test-t1461-beast-unseen	서버	초록	152		long(만질 때)
+test-t1468-lab-land	그 밖	초록	194		core
+test-t1469-den-move	그 밖	초록	48		core
+test-t1471-land-fit	서버	초록	360		long(만질 때)
+test-t1493-road-box	서버	초록	177		long(만질 때)
+test-t1497-lab-map	그 밖	초록	238		long(만질 때)
+test-t1529-road-drop	서버	초록	229	초록 250	long(만질 때)
+test-t1533-loot-tools	그 밖	초록	15		core
+test-t1544-bandit-restore	서버	초록	83		core
+test-t1545-job-scale	그 밖	초록	214		core
+test-t1553-welcome-box	브라우저	초록	174		밖
+test-t1555-birth-scale	그 밖	초록	284		core
+test-t1556-loot-split	그 밖	초록	15		core
+test-t1564-hunter-sparse	서버	초록	91		long(만질 때)
+test-t1565-fire-fuel	서버	초록	36		srv
+test-t1580-stone-ruler	그 밖	초록	113		core
+test-t1616-fell-work	서버	초록	54		srv
+test-t1708-ore-demand	그 밖	초록	4		core
+test-t1746-sapling-value	그 밖	빨강	200	초록 209	long(만질 때)
+test-t1861-indoor-cold	서버	초록	66		srv
+test-t1908-snap-ss-install	서버	빨강	106	초록 116	long(만질 때)
+test-t1970-resume-full	그 밖	안 돎			밖
+test-t2060-have-short	그 밖	초록	2		core
+test-t2073-known-save	그 밖	초록	384		long(만질 때)
+test-t2075-fish-sell	그 밖	초록	2		core
+test-t2081-game-eat	그 밖	초록	3		core
+test-t2093-subsist-no-food	그 밖	초록	3		core
+test-t2101-fast-poll	서버	초록	253		srv
+test-t2112-subsist-no-dup	그 밖	초록	3		core
+test-t2148-chest-meat	서버	초록	6		srv
+test-t969-shelter-day	서버	빨강	828		밖
+test-t986-bandit-day	서버	빨강	347		밖
+test-terr-persist	서버	초록	748		밖
+test-tick-slicer	서버	초록	341		long(만질 때)
+test-update-live-status	서버	빨강	2	초록 263	core
+test-vil-fast	그 밖	초록	333		long(만질 때)
+test-village-boot-mem	그 밖	초록	276		long(만질 때)
+test-village-label	그 밖	초록	83		long(만질 때)
+test-village-only	서버	초록	75		long(만질 때)
+test-war-world	서버	초록	191		long(만질 때)
