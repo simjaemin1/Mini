@@ -32,6 +32,7 @@ async function install(pg) {
       return { px, png, same: diff(a, b), where: box(a, b, canvas.width), rect: _wfCache.rect, self: diff(a, a2), selfNew: diff(b, b2), hOld: hash(a), hNew: hash(b), water: diff(b, dry)[0], prisms, lum: +(lum / px).toFixed(1), dark, cam: [_lastCamAbs.x, _lastCamAbs.y], phase: +worldPhase().toFixed(3) };
     });
     // 물 층만: 같은 무늬 위에 카메라를 옮겨 가며(걷는 꼴 · 창이 바뀌는 자리 포함) 옛 · 새
+    const areaOf = (r) => (r ? r[2] * r[3] : 0);   // 물 없는 화면이면 네모가 없다
     window.__t2338Layer = (n, step) => frozen(null, () => {
       const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d', { willReadFrequently: true }), out = { n: 0, bad: 0, max: 0, wet: 0, texBad: 0, empty: 0, area: 0, areaOld: 0 };
       const cam = w2i(myAbsRender.x, myAbsRender.y), was = uiCfg.waterHalf; forget();
@@ -40,7 +41,7 @@ async function install(pg) {
       for (let k = 0; k < n; k++) for (const half of [true, false]) {
         uiCfg.waterHalf = half; const x = cam.x + (k * step) * (k % 2 ? 1 : 0.3), y = cam.y + (k * step) * (k % 3 ? 0.5 : -0.4), t = 5 + k * 1.37;
         const a = draw(OLD._drawWaterLayer, x, y, t), b = draw(NEW.d, x, y, t); if (!blank) blank = draw(() => false, x, y, t).d;
-        const [bad, m] = diff(a.d, b.d); out.n++; if (half) { out.area += _wfCache.rect[2] * _wfCache.rect[3]; out.areaOld += OLD._wfCache.rect[2] * OLD._wfCache.rect[3]; } if (bad || a.on !== b.on) { out.bad++; out.max = Math.max(out.max, m); if (!out.where) out.where = { k, half, n: bad, box: box(a.d, b.d, W), rect: _wfCache.rect, cam: [x, y] }; } if (diff(b.d, blank)[0]) out.wet++; else out.empty++;
+        const [bad, m] = diff(a.d, b.d); out.n++; if (half) { out.area += areaOf(_wfCache.rect); out.areaOld += areaOf(OLD._wfCache.rect); } if (bad || a.on !== b.on) { out.bad++; out.max = Math.max(out.max, m); if (!out.where) out.where = { k, half, n: bad, box: box(a.d, b.d, W), rect: _wfCache.rect, cam: [x, y] }; } if (diff(b.d, blank)[0]) out.wet++; else out.empty++;
         // 올린 무늬(마스크 · 위상)의 바이트
         if (OLD._wfCache.msk && _wfCache.msk) { for (let i = 0; i < _wfCache.msk.length; i++) if (OLD._wfCache.msk[i] !== _wfCache.msk[i]) { out.texBad++; break; } }
       }

@@ -51,7 +51,7 @@ const fillSeen = () => { const qx = Math.floor(myAbsPredicted.x / 32), qy = Math
     if (site !== '미탐사 가장자리' && site !== '강가') await pg.evaluate(fillSeen);
     if (process.argv.includes('--shots')) await pg.evaluate(() => { window.__t2338Png = true; });
     for (const [nm, sh] of [['낮', 0.25], ['밤', 0.8]]) { const r = await SM.scene(pg, sh); if (r.png) { fs.writeFileSync(OUTF.replace('.json', '-' + site.replace(' ', '') + '-' + nm + '.png'), Buffer.from(r.png.split(',')[1], 'base64')); delete r.png; } R.rows.push({ site, nm, ...r }); if (r.same[0] || r.self[0]) bad++; console.log(site, nm, JSON.stringify(r)); }
-    if (D > 270) { await say({ type: '__e2e_snow', snow: 1, snowCm: 7 }); await sleep(2500); const r = await SM.scene(pg, 0.25); delete r.png; R.rows.push({ site, nm: '눈 7 cm', ...r }); if (r.same[0] || r.self[0]) bad++; console.log(site, '눈', JSON.stringify(r)); await say({ type: '__e2e_snow', snow: 0, snowCm: 0 }); }
+    if (D > 270) { await say({ type: '__e2e_snow', snow: 1, snowCm: 7 }); await sleep(2500); const r = await SM.scene(pg, 0.25, 200); delete r.png; R.rows.push({ site, nm: '눈 7 cm', ...r }); if (r.same[0] || r.self[0]) bad++; console.log(site, '눈', JSON.stringify(r)); await say({ type: '__e2e_snow', snow: 0, snowCm: 0 }); }
     const l = await SM.layer(pg, 8, 180); R.rows.push({ site, nm: '층', ...l }); if (l.bad || l.texBad) bad++; console.log(site, '층', JSON.stringify(l));
   }
   console.log('어긋난 줄', bad, '쪽 오류', [...new Set(errs)]); R.bad = bad; fs.writeFileSync(OUTF, JSON.stringify(R)); await br.close(); process.exit(0);
