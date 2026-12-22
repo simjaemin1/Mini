@@ -10214,6 +10214,10 @@ const VILLAGE_BOOK_MSG = new Set([
 // === 외부 player 핸들러 (observer promotion에서 재사용) ===
 function handlePlayerInput(player, raw) {
   if (T823_FREEZE_SHELL && player.handingOff) return;   // ★[T823] 켬 — 떠난 몸 껍데기는 사람 메시지를 안 받는다(몸은 이미 도착 존의 것 · 위 손잡이 주석)
+  //   ★[T2329] 새 소켓에 몸을 넘긴 옛 세션(`_supersededBy`)의 손짓은 버린다. 서버가 멈춘 사이 클라가 소켓을 버리고 다시 붙으면
+  //     버린 소켓의 압축 쪽지는 하나씩 풀려 승계 뒤에도 온다 — 두 몸이 `inventory` 물건 하나를 함께 쥐므로 옛 몸의 「먹기」가 산 사람 가방만 비우고
+  //     허기 · 가방 쪽지는 버린 소켓으로 갔다(화면 「구운 붕어를 드십시오」 ↔ 서버 "모자랍니다" 끝까지 · 하네스 `test-t2329-ghost-hand`).
+  if (player._supersededBy) return;   // ★[T2329]
   const _t486In = T486_PONG_SPLIT ? _t486Now() : 0;   // ★[T486] 이 메시지를 집은 순간(끔이면 0 · 안 읽힌다)
   let msg;
   try { msg = JSON.parse(raw.toString()); } catch (e) { return; }
