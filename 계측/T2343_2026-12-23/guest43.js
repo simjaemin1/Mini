@@ -191,7 +191,7 @@ async function guest(browser, vname, gi, VIL, OUTDIR, CAP, PH) {
     if (sec - (R._pt || 0) >= 120) { R._pt = sec; try { fs.writeFileSync(path.join(OUTDIR, `part-${vname}.json`), JSON.stringify(Object.assign({}, R, { now: { sec, sky: L.sky, hp: L.hp, hunger: L.hunger, thirst: L.thirst, inv: L.inv, plan: L.plan }, fish: await pg.evaluate(() => ({ casts: __F.casts, early: __F.early, bites: __F.bites })) }))); } catch (e) {} }
     { R.gain = R.gain || {}; const pv = R._pv; if (pv) for (const [k, v] of Object.entries(L.inv || {})) { const d = v - (pv[k] || 0); if (d > 0) R.gain[k] = (R.gain[k] || 0) + d; } R._pv = Object.assign({}, L.inv || {}); }
     { const gt = L.plan ? (Array.isArray(L.plan.guide) ? L.plan.guide.map((x) => typeof x === 'string' ? x : '').join('') : String(L.plan.guide || '')) : ''; if (/버섯|나물|벌통|꿀/.test(gt) && gt !== R._lastGG) { R.groveGuide = (R.groveGuide || 0) + 1; (R.groveTexts = R.groveTexts || []).push([sec, gt.slice(0, 160)]); } R._lastGG = gt; }
-    for (const n of L.notices) if (R.notices.length < 300) R.notices.push([sec, n]);
+    for (const n of L.notices) if (R.notices.length < 6000) R.notices.push([sec, n]);
     if (L.carry && L.carry.over && R.ms['짐 넘침'] == null) { mark('짐 넘침'); R.overAt = { sec, carry: L.carry, inv: L.inv, plan: L.plan, moods: L.moods }; await snap('짐넘침'); }   // [T2195 덧]
     if (L.carry) { const c = (R.carryMax = R.carryMax || { kg: 0 }); if (L.carry.kg > c.kg) R.carryMax = Object.assign({ sec }, L.carry); }
     if (L.lot && (PLACE ? sec <= 300 : true)) { const vd = L.me ? Math.min(...VIL.map((v) => Math.hypot(HZ.worldOffsetX + v.cx * 32 + 16 - L.me.x, HZ.worldOffsetY + v.cy * 32 + 16 - L.me.y))) : 1e9;
