@@ -1506,7 +1506,7 @@ function cropSprite(stage, crop) {
     const TS = 32;
     _waterCellCache.clear(); // zonesMeta 갱신 — 셀 단위 캐시 무효화
     _natChunk.clear();       // ★[배치 21] 자연물 청크 배치
-    _shoreTiles.clear();
+    _shoreTiles.clear(); _prismCell.clear();   // ★[T2338] 물가 단면 칸 표도 지형 파생
     _rockCellCache.clear();
     _groundTiles.clear();   // ★[배치 19] 지면 베이크도 함께
     _coast588At = (uiCfg && uiCfg.coast588) || '';

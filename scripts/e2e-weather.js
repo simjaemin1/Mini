@@ -29,7 +29,7 @@ const fs = require('fs');
 const { spawn, execSync } = require('child_process');
 const FB = require('./fixture-boot');   // ★T349 기동 기다리기 정본(사본 0)
 const WD = require('./lib-wait-day');   // ★[T1339] 유보 줄 · RC(프레임 몫 — 같은 조건 잡음 안의 판정 · 계기 못 봄)
-const { PNG } = require('pngjs');
+const SH = require('./lib-shot');   // ★[T2335] 그림과 몸 자리를 한 틱에 · 흉내 짐승(`T2335_RUNNER=<m/s>` · 종전 꼴 `T2335_OLD=1`)
 const ROOT = path.join(__dirname, '..');
 const CPORT = 3010, ZPORT = 3020;
 const ZDB = process.env.ZDB || `/tmp/e2e-weather-${process.pid}.db`;
@@ -164,7 +164,8 @@ const diffPx = (a, b, ents) => { let c = 0;
 
   const { chromium } = require('playwright');
   const browser = await chromium.launch({ headless: true, executablePath: require('playwright').chromium.executablePath() });
-  const page = await (await browser.newContext({ viewport: { width: 1400, height: 900 } })).newPage();
+  const _ctx = await browser.newContext({ viewport: { width: 1400, height: 900 } }); await SH.runner(_ctx, SH.RUNNER, 48);   // [T2335] 흉내 짐승(기본 없음 · 방 안에 드는 반지름)
+  const page = await _ctx.newPage();
   const errs = [];
   page.on('pageerror', (e) => errs.push(String(e.message).slice(0, 160)));
   await page.goto(`http://localhost:${CPORT}/`, { waitUntil: 'domcontentloaded' });
@@ -181,7 +182,9 @@ const diffPx = (a, b, ents) => { let c = 0;
 
   const rain = (o) => page.evaluate((f) => window.__rainForce(f), o);
   const rdbg = () => page.evaluate(() => window.__rainDbg());
-  const shot = async (n) => { const f = `${SHOTS}/${n}.png`; await page.screenshot({ path: f }); return PNG.sync.read(fs.readFileSync(f)); };
+  //   ★[T2335] 그림과 몸 자리를 한 틱에 읽는다(`lib-shot` · 뿌리는 T2332) — 캔버스만 읽는다(비 · 눈 층은 캔버스에 그린다).
+  const shot = (n) => (SH.OLD ? SH.grabOld : SH.grab)(page, `${SHOTS}/${n}.png`);
+  const bodies = (a, b) => (SH.OLD ? null : [...a._ents, ...b._ents]);   // 두 장의 몸 자리(옛 꼴은 자리를 읽고도 셈에 안 썼다)
 
   // ══ ⓐ 계기가 산다 · 이름을 안 뺏었다 ══════════════════════════════════════════
   say('\n[ⓐ 계기 — 층이 실렸고, 남의 훅 이름을 안 뺏었다]');
@@ -215,10 +218,8 @@ const diffPx = (a, b, ents) => { let c = 0;
      '★★비를 최대로 켜도 실내면 **한 획도 안 그린다**', JSON.stringify(dIn));
   //   ★[T1310 ③] 몸(내 몸 · 남 · 짐승) 자리는 가리고 잰다 — 146px 의 뜻(T1299 6판 중 3판 · 보고/T1310 §3): 비 켬 · 끔 사이 400ms 동안
   //     **내 몸 서기 동작 한 판**이 넘어가 몸 상자(22 × 34px · 화면 가운데)만 1px 옮겨 그려졌다 — 비도 지붕도 아니다(획 0 은 위 ★★ 가 본다).
-  //     자리는 클라가 제 변환으로 내준다(`__entBoxes` · e2e-nature · e2e-rooms 와 같은 문법 · 같은 상자 폭) — 스샷 앞 · 뒤 두 번 읽은 합집합.
-  const ents = () => page.evaluate(() => (window.__entBoxes ? window.__entBoxes() : [])).catch(() => []);
-  const shotE = async (n) => { const e0 = await ents(); const img = await shot(n); const e1 = await ents(); img._ents = [...e0, ...e1]; return img; };
-  const inA = await shotE('01-in-rain'); const inB = await shotE('02-in-rain2');
+  //     자리는 클라가 제 변환으로 내준다(`__entBoxes` · e2e-nature · e2e-rooms 와 같은 문법 · 같은 상자 폭) — `shot` 이 그림과 한 틱에 읽는다(T2335).
+  const inA = await shot('01-in-rain'); const inB = await shot('02-in-rain2');
   await rain({ precip: 0 }); await sleep(400);
   const inC = await shot('03-in-clear');
   //   ★★[T1339 · T1328 회부 5] 혼자 20판 중 5판이 "효과 134 ~ 144px · 잡음 0px" 로 빨갰다 — 다른 화소는 판마다 **같은 자리 한 덩이**(약 22 × 34px · 화면 가운데
@@ -238,13 +239,13 @@ const diffPx = (a, b, ents) => { let c = 0;
     }
   }
   let tN = 0; for (const v of tmask) tN += v;
-  const diffOut = (a, b) => { let c = 0;
+  const diffOut = (a, b) => { let c = 0; const es = bodies(a, b) || [];
     for (let y = GBOX[1]; y < Math.min(a.height, b.height, GBOX[3]); y++) for (let x = GBOX[0]; x < Math.min(a.width, b.width, GBOX[2]); x++) {
-      if (tmask[y * a.width + x]) continue;
+      if (tmask[y * a.width + x] || inEnt(es, x, y)) continue;
       const i = (y * a.width + x) * 4; const d = Math.abs(a.data[i] - b.data[i]) + Math.abs(a.data[i + 1] - b.data[i + 1]) + Math.abs(a.data[i + 2] - b.data[i + 2]);
       if (d > 24) c++; }
     return c; };
-  const inNoise = diffPx(inC, inC2), inNoiseRain = diffPx(inA, inB), inSig = diffOut(inA, inC), inSigRaw = diffPx(inA, inC);
+  const inNoise = diffPx(inC, inC2, bodies(inC, inC2)), inNoiseRain = diffPx(inA, inB), inSig = diffOut(inA, inC), inSigRaw = diffPx(inA, inC);
   ok(tN < (GBOX[2] - GBOX[0]) * (GBOX[3] - GBOX[1]) * 0.05, '[상황] 시간이 바꾼 자리(맑은 판끼리 다섯 장)는 화면 상자의 5% 아래다(지움이 화면을 다 덮어 자명 통과가 되지 않는다)', `${tN}px`);
   ok(inSig <= Math.max(60, inNoise * 3), '★화면도 그대로다 — 비 켠 실내 vs 맑은 실내가 잡음 안',
      `효과 ${inSig}px(시간이 바꾼 자리 ${tN}px 밖 · 지우기 전 ${inSigRaw}px) · 잡음(맑음 붙여 찍음) ${inNoise}px · 참고 비 켠 두 장 ${inNoiseRain}px`);
@@ -360,7 +361,7 @@ const diffPx = (a, b, ents) => { let c = 0;
     await rain({ precip: 0 }); await sleep(500); const c1 = await shot(`10-c${i}a`);
     await sleep(500); const c2 = await shot(`11-c${i}b`);
     await rain({ precip: 1, tempC: 5, wind: 0.3 }); await sleep(500); const r1 = await shot(`12-r${i}`);
-    R.push({ noise: diffPx(c1, c2), sig: diffPx(c2, r1) });
+    R.push({ noise: diffPx(c1, c2, bodies(c1, c2)), sig: diffPx(c2, r1, bodies(c2, r1)) });
     say(`    R${i + 1}: 비 효과 ${R[i].sig}px · 같은 조건 잡음 ${R[i].noise}px → ${(R[i].sig / Math.max(1, R[i].noise)).toFixed(1)}배`);
   }
   const sig = med(R.map((x) => x.sig)), noise = med(R.map((x) => x.noise));
@@ -380,7 +381,7 @@ const diffPx = (a, b, ents) => { let c = 0;
     // ★★돌연변이 — '비' 자리에 맑음을 넣으면 같은 판정이 **빨개진다**(이 검사가 실패할 줄 안다)
     await rain({ precip: 0 }); await sleep(500); const m1 = await shot('13-mut-a');
     await sleep(500); const m2 = await shot('14-mut-b');
-    const mut = diffPx(m1, m2);
+    const mut = diffPx(m1, m2, bodies(m1, m2));
     ok(!(mut > Math.max(noise * RATIO_K, FLOOR)), '★★돌연변이 — 맑음을 "비" 자리에 넣으면 그 판정이 안 선다', `${mut}px`);
   }
 

@@ -1,0 +1,8 @@
+{"판":1,"팔":"앞","mode":"human","cpu":4,"net":0,"burn":0,"load":4.6,"casts":20,"waits":34,"recast":14,"wear":0,"res":{"놓침":16,"낚음":4},"fr50":216,"fr90":313,"frMax":559}
+{"판":1,"팔":"앞","mode":"human","cpu":4,"net":100,"burn":0,"load":3.8,"casts":20,"waits":33,"recast":13,"wear":0,"res":{"놓침":16,"낚음":4},"fr50":175,"fr90":225,"frMax":355}
+{"판":2,"팔":"앞","mode":"human","cpu":4,"net":0,"burn":0,"load":3.5,"casts":20,"waits":28,"recast":8,"wear":28,"res":{"놓침":9,"낚음":11},"fr50":171,"fr90":231,"frMax":499}
+{"판":2,"팔":"앞","mode":"human","cpu":4,"net":100,"burn":0,"load":3.9,"casts":20,"waits":29,"recast":9,"wear":29,"res":{"놓침":11,"낚음":9},"fr50":156,"fr90":199,"frMax":292}
+{"판":1,"팔":"뒤","mode":"human","cpu":4,"net":0,"burn":0,"load":3.5,"casts":20,"waits":20,"recast":0,"wear":0,"res":{"놓침":17,"낚음":3},"fr50":194,"fr90":259,"frMax":565}
+{"판":1,"팔":"뒤","mode":"human","cpu":4,"net":100,"burn":0,"load":3.9,"casts":20,"waits":20,"recast":0,"wear":0,"res":{"놓침":15,"낚음":5},"fr50":163,"fr90":213,"frMax":406}
+{"판":2,"팔":"뒤","mode":"human","cpu":4,"net":0,"burn":0,"load":3,"casts":20,"waits":20,"recast":0,"wear":20,"res":{"놓침":7,"낚음":13},"fr50":164,"fr90":210,"frMax":452}
+{"판":2,"팔":"뒤","mode":"human","cpu":4,"net":100,"burn":0,"load":3.8,"casts":20,"waits":20,"recast":0,"wear":20,"res":{"놓침":7,"낚음":13},"fr50":141,"fr90":176,"frMax":270}

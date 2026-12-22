@@ -48,12 +48,6 @@ function boardPaneEl() {
     + '<div class="bp-body" id="boardPaneBody"></div>';
   document.body.appendChild(p);
   p.querySelector('#boardPaneClose').onclick = () => closeBoardPane();
-  // Esc — 거래소 판과 **같은 문법**이다(`60-t-market.js`: 타이핑 중이면 안 닫는다).
-  //   ⚠리스너는 판을 처음 만들 때 한 번만 건다 — 그래야 이 조각에 **최상위 실행문이 0**이다(분할 규약).
-  document.addEventListener('keydown', (e) => {
-    if (isTypingTarget(e)) return;
-    if (e.key === 'Escape' && boardPaneOpen()) closeBoardPane();
-  });
   return p;
 }
 
@@ -70,6 +64,7 @@ function boardPaneOpen() {
 function boardOnMessage(bd) {
   boardPaneData = bd || null;
   const p = boardPaneEl();
+  if (!boardPaneOpen()) escOpened('board', boardPaneOpen, closeBoardPane);   // ★[T2339] Esc 는 `50-i-panel` 한 손
   p.classList.remove('hidden');
   renderBoardPane();
 }

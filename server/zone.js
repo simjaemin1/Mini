@@ -13644,6 +13644,18 @@ function _fishStats(player) {
   }
   return player.fishStats;
 }
+// ★★[T2344 2026-12-23 · PM] **놓친 바로 뒤의 채는 누름은 새 던지기가 아니다** — 손잡이 `T2344_MISS_PRESS_MS`(기본 1500 · `=0` 끔 = 종전).
+//   던지기와 챔질이 같은 키라, 화면이 늦은 사람의 챔질이 서버가 줄을 거둔 뒤에 닿으면 새 던지기로 읽혀 낚싯대가 헛닳았다(T2336: 늦은 누름 92 가운데 71).
+//   놓침이 정해진 때(`_fishMissAt` · 서버 시계)부터 이 동안 온 누름은 "놓쳤습니다"로만 답한다 — 던짐 수 · 놓침 수 · 낚싯대 · 던짐 씨 무접촉.
+//   채는 창 · 무는 때 · 무게는 안 만진다. 이 칸은 사람 손 길(`fish_cast` · `fish_strike`)에서만 서고 저장하지 않는다.
+const T2344_MISS_PRESS_MS = (() => { const v = parseFloat(process.env.T2344_MISS_PRESS_MS); return Number.isFinite(v) && v >= 0 ? v : 1500; })();
+function _t2344LatePress(player, now) {
+  if (!(T2344_MISS_PRESS_MS > 0) || player._fish || player._fishMissAt == null) return false;
+  const dt = now - player._fishMissAt;
+  if (!(dt >= 0 && dt < T2344_MISS_PRESS_MS)) { player._fishMissAt = null; return false; }   // 지났으면(시계가 뒤로 가도) 지운다
+  send(player.ws, { type: 'notice', text: '🎣 놓쳤습니다.' });
+  return true;
+}
 // ① 던지기 / 챔질 — 같은 키 하나로 상태 기계를 돈다(새 패널 없음).
 function tryFishCast(player) {
   if (!player || player.isDown) return;
@@ -13654,6 +13666,7 @@ function tryFishCast(player) {
   }
   // ★[T609 ②] 끌어올리는 중(싸움 단계 — 손잡이 `T609_BIG_WINDOW` a·b 켬만 생긴다) — 새로 던지지 않는다.
   if (cur && cur.state === 'fight') { send(player.ws, { type: 'notice', text: '🎣 끌어올리는 중입니다. 조금만 기다리십시오.' }); return; }
+  if (_t2344LatePress(player, now)) return;   // ★[T2344] 놓친 바로 뒤의 채는 누름 — 던지지 않는다(끔 = 무동작)
   // ★[T1065] 낚싯대가 있어야 던진다(챔질 · 끌어올리기는 위 두 갈래 — 이미 던진 줄은 그대로) · 끔 = 종전(맨손 낚시)
   { const why = _t1065Gate(player, 'fish'); if (why) { send(player.ws, { type: 'notice', text: why, kind: 'fishing', ..._t1120N({ verb: 'fish' }) }); return; } }   // ★[T1120] 어느 도구 문(켬만)
   const tgt = _castTargetFor(player);
@@ -13693,6 +13706,7 @@ function tryFishCast(player) {
 function tryFishStrike(player) {
   const f = player && player._fish;
   const now = Date.now();
+  if (!f && player && _t2344LatePress(player, now)) return;   // ★[T2344]
   if (!f || f.state !== 'wait') { send(player.ws, { type: 'notice', text: '🎣 아직 낚싯줄을 던지지 않았습니다. Shift+F로 던지십시오.' }); return; }
   const st = _fishStats(player);
   if (now < f.biteAt) {   // 성급한 챔질 — 입질 전이다
@@ -13704,7 +13718,7 @@ function tryFishStrike(player) {
   }
   const late = now - f.biteAt;
   if (late > f.windowMs + Fishing.CFG.WIN_LAT_MS) {   // 창을 놓쳤다
-    player._fish = null;
+    player._fish = null; player._fishMissAt = now;   // ★[T2344] 놓침이 정해진 때
     st.missed++;
     if (f.kg > st.maxMissedKg) st.maxMissedKg = +f.kg.toFixed(2);
     const big = f.kg >= Fishing.CFG.BIG_KG;
@@ -24482,7 +24496,7 @@ function _fishPollOne(p, now) {   // 종전 `_fishPoll` 고리 몸통 글자 그
       st.missed++;
       if (f.kg > st.maxMissedKg) st.maxMissedKg = +f.kg.toFixed(2);
       const big = f.kg >= Fishing.CFG.BIG_KG;
-      p._fish = null; _fishStats2.expired++;
+      p._fish = null; p._fishMissAt = now; _fishStats2.expired++;   // ★[T2344] 놓침이 정해진 때
       send(p.ws, { type: 'fish_state', state: 'idle' });
       send(p.ws, { type: 'notice', text: big
         ? `🎣 놓쳤습니다. **묵직한 놈**이었습니다(${f.kg.toFixed(1)}kg). 물결만 남았습니다.`
