@@ -148,14 +148,31 @@ async function getPebbles(B, n, rockHint) {
   }
   return inv(B, 'pebble') >= n;
 }
-//   풀 · 잔가지 — 덤불(맨손)
+//   풀 · 잔가지 — 덤불(맨손) · ★[T2334] 산딸기 철 밖 덤불(받은 개체의 `bsOff`)은 풀을 안 주고 잔가지(`bsTwig`)만 준다 → 모자란 풀은 칸이 말하는 갈대 물가에서(`getReed`)
 async function getBush(B, fiber, twig) {
   const tried = new Set();
   for (let k = 0; k < 10 && (inv(B, 'fiber') < fiber || inv(B, 'twig') < twig); k++) {
-    const b = nearest(B, (x) => x.type === 'berry_bush' && !tried.has(x.id)); if (!b) break; tried.add(b.id);
+    const b = nearest(B, (x) => x.type === 'berry_bush' && !tried.has(x.id) && (!x.bsOff || (x.bsTwig && inv(B, 'twig') < twig))); if (!b) break; tried.add(b.id);
     await warp(B, b.x + 20, b.y); for (let i = 0; i < 3 && B.res.has(b.id); i++) { send(B, { type: 'gather', resId: b.id }); await sleep(1100); }
   }
+  if (inv(B, 'fiber') < fiber) await getReed(B, fiber);
   return inv(B, 'fiber') >= fiber && inv(B, 'twig') >= twig;
+}
+//   ★[T2334] 풀 — 「지금 할 일」 칸이 묻는 그 물음(`reach_ask` reed · 플레이어 클라가 보내는 메시지)의 답 끝 칸에 서서 맨손 E · 그 칸이 바닥나면 다시 물음
+async function getReed(B, fiber) {
+  const t0 = Date.now(); B.reed = { asks: 0, steps: null, ms: 0, got: 0, why: null };
+  const f0 = inv(B, 'fiber');
+  for (let k = 0; k < 24 && inv(B, 'fiber') < fiber && Date.now() - t0 < 120000; k++) {
+    const n0 = B.log.length, L = B.log[n0 - 1]; send(B, { type: 'reach_ask', kind: 'reed' }); B.reed.asks++;
+    const a = await waitFor(() => B.log.slice(L ? B.log.lastIndexOf(L) + 1 : 0).find((m) => m.type === 'reach_hint' && m.kind === 'reed'), 30000);
+    if (!a || !a.ok || a.ex == null) { B.reed.why = a ? (a.out ? '둘레 밖' : '없음') : '답 없음'; await sleep(1100); if (a) break; continue; }
+    if (B.reed.steps == null) B.reed.steps = a.steps;
+    if (!a.here) { await warp(B, a.ex, a.ey); await sleep(1100); continue; }
+    const i0 = inv(B, 'fiber'); await pressE(B, Math.min(4, fiber - i0));
+    if (inv(B, 'fiber') === i0) B.reed.why = 'E 헛손';
+  }
+  B.reed.ms = Date.now() - t0; B.reed.got = inv(B, 'fiber') - f0;
+  return inv(B, 'fiber') >= fiber;
 }
 async function craft(B, recipe) { const n0 = B.notices.length; send(B, { type: 'craft', recipe }); await waitFor(() => (B.toolItems || []).some((t) => t.type === recipe), 2500); return { ok: (B.toolItems || []).some((t) => t.type === recipe), said: said(B, n0) }; }
 async function getWood(B, n, treeHint) {
@@ -183,7 +200,7 @@ async function houseKit(B, w, s, own) {
   const bush = await getBush(B, needFib, needTwig);
   const a = await craft(B, 'crude_axe'), p = await craft(B, 'crude_pick');
   const wood = await getWood(B, w, own && own.tree), stone = await getStone(B, s, own && own.rock);
-  return { peb, bush, axe: a.ok, pick: p.ok, wood, stone };
+  return { peb, bush, axe: a.ok, pick: p.ok, wood, stone, reed: B.reed || null };
 }
 //   집터 — 선 자리(`claim` personal · C 키 그 메시지)
 async function claimHere(B) {

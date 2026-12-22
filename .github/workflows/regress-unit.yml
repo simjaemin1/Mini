@@ -91,7 +91,7 @@ jobs:
       fail-fast: false
       matrix:
         # <ci-class core — scripts/ci-class.js --write-yml 이 쓴다 · 손으로 고치지 않는다>
-        # 분류표 2026-12-22 · core 488종 · 잡 7개(합 초 392 · 392 · 392 · 392 · 392 · 392 · 392)
+        # 분류표 2026-12-22 · core 489종 · 잡 7개(합 초 392 · 392 · 392 · 392 · 392 · 392 · 392)
         include:
           - shard: '1/7'
             list: >-
@@ -227,12 +227,12 @@ jobs:
               test-t2228-enc-typed.js
               test-t2273-seed-from-store.js
               test-t2301-war-stall.js
+              test-t2334-reed-words.js
               test-t740-side.js
               test-t762-sync.js
               test-t958-house-real.js
               test-touched-harness.js
               test-trade.js
-              test-vein-batch.js
               test-war-snapshot-contract.js
               test-war-snapshot-data.js
               test-war-snapshot.js
@@ -380,7 +380,7 @@ jobs:
               test-t931-slotk-ema.js
               test-t965-want-start.js
               test-terr-overlap.js
-              test-villager-stuck.js
+              test-vein-batch.js
           - shard: '5/7'
             list: >-
               test-armory-worth.js
@@ -451,6 +451,7 @@ jobs:
               test-t860-catch-dry.js
               test-t995-dry-dance.js
               test-village-view.js
+              test-villager-stuck.js
               test-war-snapshot-corners.js
           - shard: '6/7'
             list: >-
