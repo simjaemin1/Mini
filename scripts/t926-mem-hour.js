@@ -169,7 +169,7 @@ const TERRHOOK = () => {
 };
 // 바퀴 끝마다 — 페이지 안 계수(두 브라우저 같은 식)
 const CACHE_NAMES = ['_tintBlendCache', '_waterCellCache', '_terrainAppliedZones', '_streamZ', '_rockCellCache', '_groundTiles', '_shoreTiles', '_flowCellCache', '_flowCellOld',
-  '_mtSegCache', '_mtDestroyed', '_mtChunk', '_mt3Chunk', '_mt3Dirty', '_mt3RockC', '_mt3Rock0C', '_mt3Jobs', '_mtTint', '_mtAlphaMap', '_natChunk', '_bridgeAbs', '_ditchAbs',
+  '_mtSegCache', '_mtDestroyed', '_mtChunk', '_mt3Chunk', '_mt3Dirty', '_mt3RockC', '_mt3Tiles', '_mt3Jobs', '_mtTint', '_mtAlphaMap', '_natChunk', '_bridgeAbs', '_ditchAbs',
   '_roofBakeCache', '_roomRectCache', 'clWallCellMap', 'cellRoomCache', 'srvRooms', 'clFloorCellMap', 'clFenceCellMap', 'clMaxFloorMap', 'clStairCellCache',
   'speechBubbles', 'villageBubbles', 'evBriefedDay', 'conns', 'warBattles', 'downStates', '_centralWait', '_lastCloseAt', '_farStore', '_farSeenAt', '_spriteCache',
   '_charImg', '_charAnim', '_carriedBy', '_sfxBuf', '_sfxLive', '_sfxLoops', '_sfxLast', '_zmap', '_tiles', '_live', 'waterTiles', '_cellBk'];

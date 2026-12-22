@@ -135,7 +135,7 @@
       //   `window.Terrain` 으로 내보내지 않으므로(_getHardcoded 는 서버 전용 export) **여기서**
       //   받은 원본을 그대로 잡아 둔다 — 서버 파일을 건드리지 않고 사본도 만들지 않는다.
       _hardTerrain = all; _riverSegs = null; _flowCellCache.clear(); _flowCellOld.clear(); _segGrid.map = null;
-      _wfCache.key = null; _wfCache.pending = false; _wfPrev.wet = null;   // 지형이 갈렸으니 물 판정 재사용본도 버린다
+      _wfCache.key = null; _wfCache.pending = false; _wfPrev.wet = null; _wfJob = null;   // 지형이 갈렸으니 물 판정 재사용본도 버린다
       _waterCellCache.clear();
       _natChunk.clear();      // ★[배치 21] 자연물 청크 배치도 지형 파생 — 같은 지점에서 무효화
       _shoreTiles.clear(); _prismCell.clear();   // ★[T2338]

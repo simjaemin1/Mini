@@ -1356,7 +1356,24 @@
   const _wfPrev = { ox: 0, oy: 0, wet: null, flow: null };
   const _ZERO2 = [0, 0, 99, 0];
   const _WF_NB = [[1, 0], [-1, 0], [0, 1], [0, -1]];   // 물 아닌 셀마다 배열을 새로 만들면 16,384개/장이 GC 로 간다
+  // ★★[T2348 2026-12-23] 무늬 한 장을 여러 프레임에 나눠 굽는다. 물음은 전부터 시간 몫(`WF_ASK_MS`)이 있었지만 그 뒤의 셈(흐름 · 위상 · 담기)은 한 프레임에 몰려
+  //   처음 닿은 물가 · 첫 접속에서 41 ~ 150 ms 멎었다. 굽는 몸통을 발전기(`_flowTexSteps`)로 두고, 프레임마다 같은 시간 몫만큼 잇는다(`_flowTexStep`).
+  //   셈의 식 · 차례는 그대로라 다 구운 무늬는 바이트까지 같다. 굽는 동안은 앞 무늬를 그대로 그린다 — 앞 창은 화면보다 넓어(물음 반경 40칸 > 화면 25 + 창 옮김 8칸) 걷는 동안 빈 자리가 안 난다.
+  //   `_buildFlowTex` = 한 번에 끝까지(계측 훅 · 하네스).
+  let _wfDue = Infinity, _wfJob = null;   // 이 프레임 몫이 끝나는 때 · 굽는 중인 무늬 { key, it, ms, max }
   function _buildFlowTex(gl, ocx, ocy) {
+    const due = _wfDue; _wfDue = Infinity;
+    try { const it = _flowTexSteps(ocx, ocy); for (;;) { const q = it.next(); if (q.done) return q.value; } } finally { _wfDue = due; }
+  }
+  function _flowTexStep(key, ocx, ocy) {   // 한 프레임 몫 — 다 구웠으면 무늬 · 아니면 null
+    if (!_wfJob || _wfJob.key !== key) _wfJob = { key, it: _flowTexSteps(ocx, ocy), ms: 0, max: 0 };
+    const J = _wfJob, t0 = performance.now(); _wfDue = t0 + WF_ASK_MS;
+    let q; try { q = J.it.next(); } finally { _wfDue = Infinity; }
+    const d = performance.now() - t0; J.ms += d; if (d > J.max) J.max = d;
+    if (!q.done) return null;
+    _wfJob = null; q.value.ms = J.ms; q.value.max = J.max; return q.value;
+  }
+  function* _flowTexSteps(ocx, ocy) {
     // 수심 = 물가 거리장(BFS) → 3×3 평균 스무딩. 마스크는 셀 그대로(각진 블록).
     const N = WF_N, wet = new Uint8Array(N * N), dep = new Float32Array(N * N).fill(255);
     const q = new Int32Array(N * N); let qh = 0, qt = 0;
@@ -1396,7 +1413,7 @@
     for (let n = 0; n < M; n++) {
       const o = slow ? n : ord[n];
       if (wet[o] !== 2) continue;
-      if (!slow && (n & 63) === 0 && performance.now() > tEnd) break;   // 64칸마다 시계 확인(초과분 상한)
+      if (!slow && (asked & 63) === 0 && performance.now() > tEnd) break;   // **물은** 64칸마다 시계 확인(★[T2348] 차례 n 으로 세면 이미 아는 칸에 걸려 확인을 건너뛰었다)
       const i = o % N, j = (o / N) | 0;
       asked++; wet[o] = isWaterAtAbs((ocx + i) * 32 + 16, (ocy + j) * 32 + 16) ? 1 : 0;
     }
@@ -1414,6 +1431,7 @@
       if (j > 0 && dep[p2 - N] > d) { dep[p2 - N] = d; q[qt++] = p2 - N; }
       if (j < N - 1 && dep[p2 + N] > d) { dep[p2 + N] = d; q[qt++] = p2 + N; }
     }
+    if (performance.now() > _wfDue) yield;
     const lin = new Uint8Array(N * N * 4), msk = new Uint8Array(N * N * 4);
     const _tf0 = performance.now(); let _flowN = 0;
     // ═══════════════════════════════════════════════════════════════════════════
@@ -1432,7 +1450,7 @@
     //   증폭이 없어져서 이제 매끄러운 방향이 안전하다. 마루가 도는 것도 서서히 돈다.
     // ═══════════════════════════════════════════════════════════════════════════
     const fdx = new Float32Array(N * N), fdy = new Float32Array(N * N), phi = new Float32Array(N * N);
-    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    for (let j = 0; j < N; j++) { if (performance.now() > _wfDue) yield; for (let i = 0; i < N; i++) {
       const p2 = j * N + i;
       if (wet[p2] !== 1) continue;
       _flowN++;
@@ -1440,7 +1458,7 @@
       if (PF && pi >= 0 && pj >= 0 && pi < N && pj < N && P[po] === 1) { fdx[p2] = PF.dx[po]; fdy[p2] = PF.dy[po]; phi[p2] = PF.ph[po]; continue; }
       const f = _flowAtCell(ocx + i, ocy + j);
       fdx[p2] = f[0]; fdy[p2] = f[1]; phi[p2] = f[3] || 0;
-    }
+    } }
     _wfPrev.flow = { wet, dx: fdx.slice(), dy: fdy.slice(), ph: phi.slice() };
     // ★[계측] ⓐ+ⓑ 가 배치 21 이 **새로 더한** 비용이다. 따로 잰다(하네스가 장당 찍는다).
     const _tp0 = performance.now();
@@ -1452,7 +1470,7 @@
         const bx2 = new Float32Array(N * N), by2 = new Float32Array(N * N);
         // ★[T2338] 길이 · 단위 방향은 칸마다 한 번만 낸다(전엔 이웃 아홉이 저마다 다시 냈다). 식 · 더하는 차례 같음 = 비트 같음.
         for (let p2 = 0; p2 < N * N; p2++) if (wet[p2] === 1) { const L = fL[p2] = Math.hypot(ax[p2], ay[p2]); fux[p2] = ax[p2] / L; fuy[p2] = ay[p2] / L; }
-        for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+        for (let j = 0; j < N; j++) { if (performance.now() > _wfDue) yield; for (let i = 0; i < N; i++) {
           const p2 = j * N + i; if (wet[p2] !== 1) continue;
           // ★전단선을 건너 평균하지 마라. 맞부딪치는 두 강(각차 179°)에서 단위벡터 둘을 더하면
           //   합이 0 근처가 되고, 그걸 원래 세기로 되돌리면 **방향이 난수**가 된다.
@@ -1469,7 +1487,7 @@
           const L3 = Math.hypot(sx, sy);
           if (n2 && L3 > 1e-6) { bx2[p2] = sx / L3 * cL; by2[p2] = sy / L3 * cL; }
           else { bx2[p2] = ax[p2]; by2[p2] = ay[p2]; }
-        }
+        } }
         ax = bx2; ay = by2;
       }
       fdx.set(ax); fdy.set(ay);
@@ -1481,7 +1499,7 @@
     const rP = [], rQ = [], rC = [], rE = [];
     if (ITER > 0) {
       for (let p2 = 0; p2 < N * N; p2++) if (wet[p2] === 1) fL[p2] = Math.hypot(fdx[p2], fdy[p2]);
-      for (let j = 1; j < N - 1; j++) for (let i = 1; i < N - 1; i++) {
+      for (let j = 1; j < N - 1; j++) { if (performance.now() > _wfDue) yield; for (let i = 1; i < N - 1; i++) {
         const p2 = j * N + i; if (wet[p2] !== 1) continue;
         // 이웃 n 에서 본 나의 위상 = Φ_n + 32·(n→나 방향의 흐름 성분)
         // ★변의 방향은 **내 방향**으로 잰다(두 방향의 평균이 아니라). 맞부딪치는 자리에서
@@ -1501,10 +1519,11 @@
           rQ.push(q); rC.push(32 * (di * cux0 + dj * cuy0));
         }
         if (rQ.length > n0) { rP.push(p2); rE.push(rQ.length); }
-      }
+      } }
     }
     const tP = Int32Array.from(rP), tE = Int32Array.from(rE), tQ = Int32Array.from(rQ), tC = Float64Array.from(rC);
     for (let it = 0; it < ITER; it++) {
+      if (performance.now() > _wfDue) yield;
       for (let c = 0, e = 0; c < tP.length; c++) {
         const e0 = e, e1 = tE[c]; let acc2 = 0;
         for (; e < e1; e++) acc2 += phi[tQ[e]] + tC[e];
@@ -1513,12 +1532,13 @@
     }
     window.__wfPhiMs = performance.now() - _tp0;
     // ★[T2338] 3×3 합을 가로 셋 · 세로 셋으로 나눠 낸다 — 더하는 수가 0 ~ 6 정수라 합이 정확히 같다.
+    if (performance.now() > _wfDue) yield;
     const row3 = new Uint8Array(N * N);
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
       const p2 = j * N + i;
       row3[p2] = (i > 0 ? Math.min(WF_DEPTH_MAX, dep[p2 - 1]) : 0) + Math.min(WF_DEPTH_MAX, dep[p2]) + (i < N - 1 ? Math.min(WF_DEPTH_MAX, dep[p2 + 1]) : 0);
     }
-    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    for (let j = 0; j < N; j++) { if (performance.now() > _wfDue) yield; for (let i = 0; i < N; i++) {
       const p2 = j * N + i;
       // 3×3 평균 — 수심 계단을 없앤다
       const sd = (j > 0 ? row3[p2 - N] : 0) + row3[p2] + (j < N - 1 ? row3[p2 + N] : 0);
@@ -1532,7 +1552,7 @@
       msk[p2 * 4] = lin[p2 * 4]; msk[p2 * 4 + 1] = lin[p2 * 4 + 1];
       msk[p2 * 4 + 2] = wet[p2] === 1 ? ((((phi[p2] % 64) + 64) % 64) / 64 * 255) | 0 : 0;
       msk[p2 * 4 + 3] = wet[p2] === 1 ? 255 : 0;   // 미결(2)은 물이 아니다 — 그리지 않는다
-    }
+    } }
     window.__wfFlowMs = performance.now() - _tf0; window.__wfFlowN = _flowN;
     // 이 창 안 물 셀의 바운딩 박스 — 셰이더를 화면 전체에 돌리지 않기 위한 것(아래 scissor)
     let bx0 = 1e9, by0 = 1e9, bx1 = -1e9, by1 = -1e9;
@@ -1811,14 +1831,15 @@
     if (_wfCache.key !== key || _wfCache.pending) {
       // ★[성능 계측] 흐름 텍스처를 굽는 시간 — 재민이 실기에서 겪은 "물가 렉"의 그 지점이다.
       //   고정 지점 촬영으로는 절대 안 잡힌다(캐시가 안 식는다). 걷는 하네스가 이 수를 읽는다.
-      const _t0 = performance.now();
-      const t = _buildFlowTex(gl, ocx, ocy);
-      const _ms = performance.now() - _t0;
+      const t = _flowTexStep(key, ocx, ocy);   // ★[T2348] 덜 구웠으면 null — 이번 프레임은 앞 무늬로 그리고 다음 프레임에 잇는다
+      if (!t) { window.__wfPendN = window.__wfPendN || 1; needsRedraw = true; }
+      else {
+      const _ms = t.ms;                        // 이 장에 든 셈 합(여러 프레임) · 한 프레임 최대는 t.max
       window.__wfBuildMs = _ms;
       window.__wfBuildN = (window.__wfBuildN || 0) + 1;
       window.__wfBuildSum = (window.__wfBuildSum || 0) + _ms;
       if (window.__wfBuildN === 1) { window.__wfFirstMs = _ms; }   // 첫 장은 **모든 캐시가 찬물** — 정상 주행과 성격이 다르다
-      else { window.__wfBuildMax = Math.max(window.__wfBuildMax || 0, _ms); window.__wfSteadyN = (window.__wfSteadyN || 0) + 1; window.__wfSteadySum = (window.__wfSteadySum || 0) + _ms; }
+      else { window.__wfBuildMax = Math.max(window.__wfBuildMax || 0, t.max); window.__wfSteadyN = (window.__wfSteadyN || 0) + 1; window.__wfSteadySum = (window.__wfSteadySum || 0) + _ms; }
       window.__wfLast = { ms: _ms, wet: window.__wfWetMs || 0, reuse: window.__wfReuse || 0 };
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, _wgl.texL);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, WF_N, WF_N, 0, gl.RGBA, gl.UNSIGNED_BYTE, t.lin);
@@ -1828,6 +1849,7 @@
       _wfCache.msk = t.msk;   // ★[T1052] 마스크 CPU 사본(올린 것과 같은 배열) — 화면 안 물 칸 셈(`_t1052WetOnScreen`)
       _wfCache.pending = (t.pending || 0) > 0;
       window.__wfPendN = t.pending || 0;
+      }
     }
     // ★★셰이더를 **물이 있는 화면 영역**에만 돌린다.
     //   1패스 실측(headless SwiftShader): 화면 전체 오버레이가 프레임당 143ms 였고,
@@ -2408,17 +2430,41 @@
     if (_mt3RockC.size > 60000) _mt3RockC.clear();
     _mt3RockC.set(k, r); return r;
   }
-  // ★원본 마스크도 **캐시한다.** 이원화를 넣으면서 굽기 경로가 캐시 없는 _mtRockAt0 를
-  //   셀마다 부르게 됐다 — 청크 하나가 40×40=1600 셀이고 그게 정본 술어(ridge 경로 순회)를
-  //   매번 다시 탄다. 원본 마스크는 파괴와 무관해 **영구 불변**이라 캐시가 특히 안전하다.
-  //   (재민 규약: `isWaterCellLocal`/`isRockCellLocal` 이 느리다고 고치지 마라 → 덜 부른다.)
-  const _mt3Rock0C = new Map();
-  function _mt3RockCell0(zid, cx, cy) {
-    const k = cx * 1048576 + cy;
-    const v = _mt3Rock0C.get(k); if (v !== undefined) return v;
-    const r = _mtRockAt0(zid, cx * 32 + 16, cy * 32 + 16);
-    if (_mt3Rock0C.size > 60000) _mt3Rock0C.clear();
-    _mt3Rock0C.set(k, r); return r;
+  // ★★[T2348 2026-12-23] 원본 바위와 높이장 잡음은 **8×8칸 조각**으로 한 번만 낸다(`_mt3Tile`).
+  //   덩이 하나의 높이장은 64×64칸(여유 24)인데 이웃 덩이와 3/4 이 겹친다 — 전엔 덩이마다 겹친 칸의 잡음(칸당 값 잡음 스무 번 남짓)을 다시 냈고
+  //   처음 보는 칸의 바위 물음(정본 술어 · 고치지 않고 덜 부른다)까지 한 프레임에 몰려 걷다가 100 ~ 200 ms 씩 멎었다.
+  //   조각에 드는 값은 전부 **자리의 순수 함수**다(원본 바위는 파괴와 무관 · 거리 dE 는 창마다 달라 안 넣는다) ⇒ 언제 · 몇 번에 나눠 내도 같은 값이고 높이장이 비트까지 같다.
+  //   한 칸에 다섯 = 경사 길이 · 마루 높이 · 거시 fBm · 결 · 마루 결(배정밀도 그대로 — 32비트로 담으면 답이 갈린다).
+  const MT3_TILE = 8, MT3_TILE_MAX = 1024;   // 조각 한 변(칸) · 조각 상한(65,536칸 — 옛 칸 캐시 상한 60,000 과 같은 크기)
+  const MT3_FIELD_MS = 8;                    // 한 프레임에 조각을 채우는 시간 몫 — 넘으면 그 덩이는 다음 프레임에 잇는다(그동안은 "아직 안 구운 덩이" = 안 그림)
+  const _mt3Tiles = new Map(); let _mt3TileSig = '';
+  // 조각 하나를 tEnd 까지 채운다 — 다 찼으면 조각 · 아니면 null(채운 데까지 남는다)
+  function _mt3Tile(zid, tx, ty, tEnd) {
+    const key = tx * 1048576 + ty; let T = _mt3Tiles.get(key);
+    if (!T) {
+      if (_mt3Tiles.size >= MT3_TILE_MAX) _mt3Tiles.delete(_mt3Tiles.keys().next().value);   // 가장 먼저 만든 것부터 놓는다(통째로 비우면 그 자리에서 다시 멎는다)
+      _mt3Tiles.set(key, T = { n: 0, rock: new Uint8Array(MT3_TILE * MT3_TILE), v: null });
+    }
+    for (; T.n < MT3_TILE * MT3_TILE; T.n++) {
+      if ((T.n & 15) === 0 && performance.now() > tEnd) return null;
+      const cx = tx * MT3_TILE + T.n % MT3_TILE, cy = ty * MT3_TILE + ((T.n / MT3_TILE) | 0);
+      if (!_mtRockAt0(zid, cx * 32 + 16, cy * 32 + 16)) continue;
+      T.rock[T.n] = 1;
+      _mt3CellNoise(cx, cy, T.v || (T.v = new Float64Array(MT3_TILE * MT3_TILE * 5)), T.n * 5);
+    }
+    return T;
+  }
+  // 덩이 (gx, gy) 의 창을 덮는 조각들 — ms 안에 다 차면 조각 배열 · 아니면 null
+  function _mt3FieldTiles(zid, gx, gy, ms) {
+    const sig = zid + '_' + MT3_HMAX + '_' + MT3_LAM + '_' + MT3_ROUND;      // 조각 값에 드는 손잡이
+    if (sig !== _mt3TileSig) { _mt3TileSig = sig; _mt3Tiles.clear(); }
+    const tEnd = performance.now() + ms, L = MT3_CH + MT3_PAD * 2 - 1, i0 = gx * MT3_CH - MT3_PAD, j0 = gy * MT3_CH - MT3_PAD, out = [];
+    const tx0 = Math.floor(i0 / MT3_TILE), tx1 = Math.floor((i0 + L) / MT3_TILE), ty1 = Math.floor((j0 + L) / MT3_TILE);
+    for (let ty = Math.floor(j0 / MT3_TILE); ty <= ty1; ty++) for (let tx = tx0; tx <= tx1; tx++) {
+      const T = _mt3Tile(zid, tx, ty, tEnd); if (!T) return null;
+      out.push(T);
+    }
+    return out;
   }
   // ★★[실측 2026-08-25] 파괴와 **복원이 같은 무효화**를 쓰게 묶는다.
   //   전에는 `__mtDestroy` 만 `_mt3RockC` 를 지우고 `_mt3Dirty` 를 채웠고,
@@ -2469,16 +2515,61 @@
     const m = (k) => a[k] + (b[k] - a[k]) * u;
     return 'rgba(' + Math.round(m(1)) + ',' + Math.round(m(2)) + ',' + Math.round(m(3)) + ',' + m(4).toFixed(3) + ')';
   }
+  // 칸 하나의 잡음 다섯(자리만의 값) — `_mt3Tile` 이 칸마다 한 번 부른다. 식 · 더하는 차례는 높이장에 있던 그대로다.
+  function _mt3CellNoise(ai, aj, v, o) {
+    // 자리마다 다른 경사 길이 — 어떤 스트레치는 수직 절벽, 어떤 데는 비스듬한 너덜.
+    //   로그로 흔들어 기하평균은 MT3_LAM 그대로 둔다(가장자리 14m/셀 이라는 규약 유지).
+    let lamL = MT3_LAM * Math.exp(MT3_LAMV * (2 * _mt3vn(ai / 26, aj / 26, 53) - 1));
+    // 자리마다 다른 마루 높이 — 봉우리와 안부(鞍部)가 생긴다.
+    let hmaxL = MT3_HMAX * (1 - MT3_HV * 0.5 + MT3_HV * _mt3vn(ai / 37, aj / 37, 59));
+    // ★★[T150] 둥글기 — **자리마다 이어진 장**이지 셀마다 던지는 동전이 아니다.
+    //   ⚠카드는 "자리마다 둥근/뾰족은 `_cellHash`"(T145 그대로)라고 했지만, **높이장에서는
+    //     그러면 안 된다.** 스프라이트 판은 산 하나가 제 실루엣을 가진 **따로 선 그림**이라
+    //     이웃이 뾰족이든 둥글든 상관없다. 여기는 **이어진 면**이다 — 둥근 셀과 뾰족 셀이
+    //     맞닿으면 그 한 셀에서 높이가 통째로 갈린다(실측: 최대 |Δh| 10m 대의 수직 벽).
+    //   ⇒ 이진 문턱 대신 **부드러운 장** q ∈ [0,1] 을 쓴다. 척도는 새로 안 짓고 `lam` 변주와
+    //     같은 26셀을 쓴다(둥글기는 경사 길이의 성질이니 같은 척도가 맞다).
+    //   ★q = vn^((1−r)/r) — **넓이 평균이 r 이 되는 사상**이다(균등 잡음이면 정확히 r).
+    //     문턱(vn < r)은 안 된다: `_mt3vn` 은 네 해시의 보간이라 **종 모양**이고(5% 분위 0.136),
+    //     r=0.8 로 자르면 넓이의 **90.1%** 가 둥글어진다 — 표에서 유도한 0.8 이 조용히 0.9 가 된다.
+    //     지수 사상은 같은 조건에서 0.8195 를 낸다(실측 · 오차 1.9%p · r=0.5 에선 정확).
+    if (MT3_ROUND > 0) {
+      const q = Math.pow(_mt3vn(ai / 26, aj / 26, 89), (1 - MT3_ROUND) / MT3_ROUND);
+      lamL *= 1 + q * (MT3_RLAM - 1);
+      hmaxL *= 1 + q * (MT3_RHMAX - 1);
+    }
+    v[o] = lamL; v[o + 1] = hmaxL;
+    // ★★[④ 지형 문법] 거시 fBm(8~40셀). 옥타브마다 **격자 회전 + 도메인 워프**(와플 재발 방지).
+    //   높이에 그냥 더하면 봉우리만 출렁이고 **지릉·골이 안 생긴다**. 대신 **가장자리 거리 dE 를
+    //   안팎으로 민다** — 등고선이 밀려 들어가면 골, 밀려 나오면 지릉이 된다. 능선이 갈라진다.
+    const Wu = ai + 5.5 * (_mt3rvn(ai / 17, aj / 17, 81, 0.41) - 0.5);
+    const Wv = aj + 5.5 * (_mt3rvn(ai / 17, aj / 17, 83, 2.23) - 0.5);
+    v[o + 2] = 0.55 * (_mt3rvn(Wu / 40, Wv / 40, 61, 0.29) - 0.5)
+              + 0.30 * (_mt3rvn(Wu / 19, Wv / 19, 63, 1.77) - 0.5)
+              + 0.15 * (_mt3rvn(Wu / 8.5, Wv / 8.5, 67, 2.61) - 0.5);
+    // ★옥타브마다 **다른 각으로 돌린 격자** + 도메인 워프.
+    //   전부 같은 축에 정렬된 값 잡음을 겹치면 격자선이 쌓여 등각 축의 **와플 주름**이 된다.
+    const wu = ai + 3.2 * (_mt3rvn(ai / 9, aj / 9, 71, 0.9) - 0.5);
+    const wv = aj + 3.2 * (_mt3rvn(ai / 9, aj / 9, 73, 2.7) - 0.5);
+    v[o + 3] = 0.64 * (_mt3rvn(wu / 14, wv / 14, 29, 0.37) - 0.5)
+            + 0.38 * (_mt3rvn(wu / 6, wv / 6, 31, 1.31) - 0.5)
+            + 0.26 * (_mt3rvn(wu / 2.9, wv / 2.9, 37, 2.49) - 0.5)
+            + 0.12 * (_mt3rvn(wu / 1.6, wv / 1.6, 41, 0.83) - 0.5);
+    v[o + 4] = 0.28 * (_mt3rvn(wu / 4.2, wv / 4.2, 43, 1.94) - 0.5)
+            + 0.14 * (_mt3rvn(wu / 2.1, wv / 2.1, 47, 0.52) - 0.5);
+  }
+  const _MT3_NB8 = [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]];   // ★[T2348] 칸마다 새로 만들던 배열
   // 청크 하나의 높이장 — 절대 셀 좌표 기준이라 청크 경계에 이음매가 없다
   function _mt3Field(zid, gx, gy) {
     const N = MT3_CH + MT3_PAD * 2;
     const i0 = gx * MT3_CH - MT3_PAD, j0 = gy * MT3_CH - MT3_PAD;
+    const tiles = _mt3FieldTiles(zid, gx, gy, Infinity), tx0 = i0 >> 3, ty0 = j0 >> 3, tw = ((i0 + N - 1) >> 3) - tx0 + 1;   // ★[T2348] 덜 찬 조각이 있으면 여기서 마저 채운다(계측 훅 · 굽는 쪽은 미리 채워 온다)
     // ★마스크 둘: rock = **원본**(높이·렌더 기준) · cut = 파낸 셀(메시에서 도려낼 자리)
     const rock = new Uint8Array(N * N), cut = new Uint8Array(N * N);
     let any = false;
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
       const cx = i0 + i, cy = j0 + j;
-      const r = (MT3_DUAL ? _mt3RockCell0(zid, cx, cy) : _mt3RockCell(zid, cx, cy)) ? 1 : 0;
+      const r = (MT3_DUAL ? tiles[((cy >> 3) - ty0) * tw + (cx >> 3) - tx0].rock[(cy & 7) * MT3_TILE + (cx & 7)] : _mt3RockCell(zid, cx, cy)) ? 1 : 0;
       rock[j * N + i] = r; if (r) any = true;
       if (r && MT3_DUAL && _mtIsCut(zid, cx, cy)) cut[j * N + i] = 1;
     }
@@ -2501,35 +2592,8 @@
       if (!rock[j * N + i]) continue;
       // ★상한을 걸면 청크마다 창이 달라도 **같은 dE** 를 얻는다(PAD 이하일 때). 0 이면 현행 그대로.
       const dE = (MT3_DCAP > 0) ? Math.min(d[j * N + i], MT3_DCAP) : d[j * N + i], ai = i0 + i, aj = j0 + j;
-      // 자리마다 다른 경사 길이 — 어떤 스트레치는 수직 절벽, 어떤 데는 비스듬한 너덜.
-      //   로그로 흔들어 기하평균은 MT3_LAM 그대로 둔다(가장자리 14m/셀 이라는 규약 유지).
-      let lamL = MT3_LAM * Math.exp(MT3_LAMV * (2 * _mt3vn(ai / 26, aj / 26, 53) - 1));
-      // 자리마다 다른 마루 높이 — 봉우리와 안부(鞍部)가 생긴다.
-      let hmaxL = MT3_HMAX * (1 - MT3_HV * 0.5 + MT3_HV * _mt3vn(ai / 37, aj / 37, 59));
-      // ★★[T150] 둥글기 — **자리마다 이어진 장**이지 셀마다 던지는 동전이 아니다.
-      //   ⚠카드는 "자리마다 둥근/뾰족은 `_cellHash`"(T145 그대로)라고 했지만, **높이장에서는
-      //     그러면 안 된다.** 스프라이트 판은 산 하나가 제 실루엣을 가진 **따로 선 그림**이라
-      //     이웃이 뾰족이든 둥글든 상관없다. 여기는 **이어진 면**이다 — 둥근 셀과 뾰족 셀이
-      //     맞닿으면 그 한 셀에서 높이가 통째로 갈린다(실측: 최대 |Δh| 10m 대의 수직 벽).
-      //   ⇒ 이진 문턱 대신 **부드러운 장** q ∈ [0,1] 을 쓴다. 척도는 새로 안 짓고 `lam` 변주와
-      //     같은 26셀을 쓴다(둥글기는 경사 길이의 성질이니 같은 척도가 맞다).
-      //   ★q = vn^((1−r)/r) — **넓이 평균이 r 이 되는 사상**이다(균등 잡음이면 정확히 r).
-      //     문턱(vn < r)은 안 된다: `_mt3vn` 은 네 해시의 보간이라 **종 모양**이고(5% 분위 0.136),
-      //     r=0.8 로 자르면 넓이의 **90.1%** 가 둥글어진다 — 표에서 유도한 0.8 이 조용히 0.9 가 된다.
-      //     지수 사상은 같은 조건에서 0.8195 를 낸다(실측 · 오차 1.9%p · r=0.5 에선 정확).
-      if (MT3_ROUND > 0) {
-        const q = Math.pow(_mt3vn(ai / 26, aj / 26, 89), (1 - MT3_ROUND) / MT3_ROUND);
-        lamL *= 1 + q * (MT3_RLAM - 1);
-        hmaxL *= 1 + q * (MT3_RHMAX - 1);
-      }
-      // ★★[④ 지형 문법] 거시 fBm(8~40셀). 옥타브마다 **격자 회전 + 도메인 워프**(와플 재발 방지).
-      //   높이에 그냥 더하면 봉우리만 출렁이고 **지릉·골이 안 생긴다**. 대신 **가장자리 거리 dE 를
-      //   안팎으로 민다** — 등고선이 밀려 들어가면 골, 밀려 나오면 지릉이 된다. 능선이 갈라진다.
-      const Wu = ai + 5.5 * (_mt3rvn(ai / 17, aj / 17, 81, 0.41) - 0.5);
-      const Wv = aj + 5.5 * (_mt3rvn(ai / 17, aj / 17, 83, 2.23) - 0.5);
-      const MAC = 0.55 * (_mt3rvn(Wu / 40, Wv / 40, 61, 0.29) - 0.5)
-                + 0.30 * (_mt3rvn(Wu / 19, Wv / 19, 63, 1.77) - 0.5)
-                + 0.15 * (_mt3rvn(Wu / 8.5, Wv / 8.5, 67, 2.61) - 0.5);
+      const T = tiles[((aj >> 3) - ty0) * tw + (ai >> 3) - tx0], o = ((aj & 7) * MT3_TILE + (ai & 7)) * 5;   // ★[T2348] 자리만의 값은 조각에서
+      const lamL = T.v[o], hmaxL = T.v[o + 1], MAC = T.v[o + 2];
       const dEff = Math.max(0, dE * (1 + MT3_MACRO * 2 * MAC));
       let h = hmaxL * (1 - Math.exp(-dEff / lamL));
       h += Math.min(1, Math.max(0, (dE - 2) / 6)) * MT3_HMAX * MT3_MACROH * 2 * MAC;
@@ -2537,24 +2601,16 @@
       // ★결은 **국소 높이에 비례**해서 얹는다. 절대량으로 얹으면 11m 짜리 가장자리 셀이
       //   음수로 꺼져 산자락에 구멍이 뚫린다(옛 판은 dE/3 로 결을 죽여서 벽이 균일해졌다).
       const rel = Math.min(1, h / MT3_HMAX);
-      // ★옥타브마다 **다른 각으로 돌린 격자** + 도메인 워프.
-      //   전부 같은 축에 정렬된 값 잡음을 겹치면 격자선이 쌓여 등각 축의 **와플 주름**이 된다.
-      const wu = ai + 3.2 * (_mt3rvn(ai / 9, aj / 9, 71, 0.9) - 0.5);
-      const wv = aj + 3.2 * (_mt3rvn(ai / 9, aj / 9, 73, 2.7) - 0.5);
-      h += rel * MT3_HMAX * MT3_ROUGH * (0.64 * (_mt3rvn(wu / 14, wv / 14, 29, 0.37) - 0.5)
-              + 0.38 * (_mt3rvn(wu / 6, wv / 6, 31, 1.31) - 0.5)
-              + 0.26 * (_mt3rvn(wu / 2.9, wv / 2.9, 37, 2.49) - 0.5)
-              + 0.12 * (_mt3rvn(wu / 1.6, wv / 1.6, 41, 0.83) - 0.5));
+      h += rel * MT3_HMAX * MT3_ROUGH * T.v[o + 3];
       const crest = Math.min(1, Math.max(0, (dE - 3) / 5));
-      h += crest * MT3_HMAX * MT3_ROUGH * (0.28 * (_mt3rvn(wu / 4.2, wv / 4.2, 43, 1.94) - 0.5)
-              + 0.14 * (_mt3rvn(wu / 2.1, wv / 2.1, 47, 0.52) - 0.5));
+      h += crest * MT3_HMAX * MT3_ROUGH * T.v[o + 4];
       hg[j * N + i] = Math.max(0.12, h);
     }
-    const t2 = Float32Array.from(hg), SMB = 0.55;
+    const t2 = hg.slice(), SMB = 0.55;
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
       if (!rock[j * N + i]) continue;
       let sum = t2[j * N + i] * 2, w = 2;
-      for (const o of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]]) {
+      for (const o of _MT3_NB8) {
         const ii = i + o[0], jj = j + o[1];
         sum += (ii < 0 || jj < 0 || ii >= N || jj >= N) ? 0 : t2[jj * N + ii]; w++;
       }
@@ -2568,7 +2624,7 @@
     //     **중앙값으로 대체**(replicate)한다 — 실루엣은 그대로 두고 계단만 지운다.
     const TENT = [1, 2, 1];
     for (let pass = 0; pass < MT3_TENT; pass++) {
-      const src = Float32Array.from(hg);
+      const src = hg.slice();
       for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
         if (!rock[j * N + i]) continue;
         const c0 = src[j * N + i];
