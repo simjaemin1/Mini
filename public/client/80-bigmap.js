@@ -195,6 +195,7 @@
   }
 
   function show() {
+    if (!visible) escOpened('map', () => visible, hide);   // ★[T2339] Esc 는 `50-i-panel` 한 손 · M 여닫기는 `99-main`
     panel.classList.remove('hidden');
     visible = true;
     _epoch++;                       // ★[T565] 열 때마다 존 그림을 한 번씩 다시 묻는다(같으면 그대로 · 다리가 늘었으면 새로)
@@ -634,12 +635,6 @@
 
   // resize
   window.addEventListener('resize', () => { if (visible) resize(); });
-
-  // Esc 닫기 (M 키 토글은 기존 input handler에서 — line 846)
-  window.addEventListener('keydown', (e) => {
-    if (isTypingTarget(e)) return;   // ★[T61 ⓪] 규약 하나 — **캡처 단계**라 이게 없으면 제일 먼저 가로챈다
-    if (visible && e.key === 'Escape') { e.preventDefault(); hide(); }
-  }, true);
 
   // ★[T565] 하네스 훅 — 읽기 + 보기 맞추기만(세계 무변). `e2e-bigmap-live` 가 이미 `__bigMapDbg().zoom` 을 찾는다.
   window.__bigMapDbg = () => {

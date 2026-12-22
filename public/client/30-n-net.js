@@ -972,7 +972,7 @@
           _waterCellCache.clear(); // 최초 1회만 — 셀 단위 캐시 무효화
           _natChunk.clear();       // ★[배치 21] 자연물 청크 배치
           _shoreTiles.clear();
-    _shoreTiles.clear();
+    _shoreTiles.clear(); _prismCell.clear();   // ★[T2338]
           _groundTiles.clear();   // ★[배치 19] 지면 베이크도 함께
           _rockCellCache.clear();
           if (typeof window.__invalidateMinimapCache === 'function') window.__invalidateMinimapCache();
