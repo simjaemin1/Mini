@@ -25939,6 +25939,48 @@
    ],
    "dyn": "가"
   },
+  "test-t2331-near-find-cost.js": {
+   "cls0": "다",
+   "why0": "존 · central · listen · fixture-boot",
+   "cls": "가",
+   "maxSec": 0.9,
+   "same5": true,
+   "core": true,
+   "why": "core",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 0.8,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.8,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.8,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.8,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.9,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "가"
+  },
   "test-t721-apply.js": {
    "cls0": "나",
    "why0": "child_process",

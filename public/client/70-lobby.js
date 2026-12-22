@@ -2124,10 +2124,11 @@ function onbReedNear(c) {
       const ax = qx + dx, ay = qy + dy;
       if (!seen(ax, ay)) continue;
       const x = ax * 32 + 16, y = ay * 32 + 16;
-      if (isWaterAtAbs(x, y) || blocked(x, y)) continue;
+      if (isWaterAtAbs(x, y)) continue;
+      if (!W.OFFS.some(([ex, ey]) => fresh(x + ex, y + ey)) || W.OFFS.some(([ex, ey]) => sea(x + ex, y + ey))) continue;
+      if (blocked(x, y)) continue;   // ★[T2331] 바위 술어(첫 조회가 비쌈)는 물가 칸에서만 — 종전은 둘레 6,561칸을 다 물어 산 곁 첫 번이 70 ~ 150 ms · 거르는 조건은 같음(차례만)
       const dry = onbReedDry.get(ax + ',' + ay);
       if (dry != null && now - dry < ONB_REED_DRY_MS) continue;
-      if (!W.OFFS.some(([ex, ey]) => fresh(x + ex, y + ey)) || W.OFFS.some(([ex, ey]) => sea(x + ex, y + ey))) continue;
       const dW = W.waterDist(x, y, isWaterAtAbs, 32);
       let dR = null; for (const [rx, ry] of res) { const q = Math.hypot(rx - x, ry - y); if (q < ONB_E_RANGE && (dR == null || q < dR)) dR = q; }
       if (W.resFirst(dR, dW)) continue;   // 서버는 여기서 자연물을 캔다
@@ -2378,7 +2379,6 @@ function onbNearRes(c, types, o) {
   //   ★[T2146 → T2158] 마을 땅 — 서버가 원한을 따지는 그 땅 칸(`villageOfCell` · `_terrSet`)으로 본다(`onbLandAt` · 내가 든 마을은 빼고).
   //     T2146 은 땅 반경 원(`tr`)으로 보아 원 밖 땅 칸(51마을 평균 22 %)에서 눈총을 받았다(보고 T2146 · T2158 표 ㉮).
   const myVid = (typeof onbJoin !== 'undefined' && onbJoin && onbJoin.member) ? onbJoin.member.vid : null;
-  if (cell > 0) for (const t of cand) { const L = onbLandAt(c, t.x, t.y, myVid); if (L) t.land = L; }
   const blocked = (typeof isTerrainBlockedAtAbs === 'function') ? isTerrainBlockedAtAbs : null;
   const clear = (t) => {   // 선 자리에서 그 개체 둘레(제 반경 + 한 칸) 앞까지 한 칸씩
     if (!blocked || !(cell > 0)) return true;
@@ -2395,10 +2395,17 @@ function onbNearRes(c, types, o) {
     const s = Math.min(t.d, ONB_E_REACH), k = t.d > 0 ? s / t.d : 0, sx = t.x + (me.x - t.x) * k, sy = t.y + (me.y - t.y) * k;
     return !W2208.resFirst(s, W2208.waterDist(sx, sy, wetFn, cell));
   } : null;
-  const out = cand.filter((t) => !t.land);
-  const dry = wetAt ? out.filter((t) => !wetAt(t)).concat(out.filter((t) => wetAt(t))) : out;
-  for (let i = 0; i < dry.length; i++) if (clear(dry[i])) { const t = dry[i]; delete t.rr; return t; }
-  if (out.length) { const t = out[0]; delete t.rr; t.cut = true; return t; }   // 땅 밖 것이 있으나 곧게 안 닿음
+  // ★[T2331] 가까운 것부터 하나씩 — 종전은 보이는 자연물 전부(숲 5천 그루)의 땅 · 물가를 다 가린 뒤 맨 앞 하나만 썼다(한 번 약 20 ms 를 칸이 0.1초마다 한두 번).
+  //   고르는 차례는 그대로: 땅 밖 마른 것 → 땅 밖 물가 것(둘 다 곧게 닿는 것만) → 땅 밖 가장 가까운 것(곧게 안 닿음 `cut`) → 가장 가까운 것(다 마을 땅 안 `land`). 앞에서 정해지면 뒤는 안 본다.
+  let first = null; const wet = [];
+  for (const t of cand) {
+    if (cell > 0) { const L = onbLandAt(c, t.x, t.y, myVid); if (L) { t.land = L; continue; } }
+    if (!first) first = t;
+    if (wetAt && wetAt(t)) wet.push(t);
+    else if (clear(t)) { delete t.rr; return t; }
+  }
+  for (const t of wet) if (clear(t)) { delete t.rr; return t; }
+  if (first) { delete first.rr; first.cut = true; return first; }   // 땅 밖 것이 있으나 곧게 안 닿음
   const t = cand[0]; delete t.rr; return t;   // ★[T2146] 보이는 것이 다 마을 땅 안 — `land` 표를 단 채로(칸은 목표를 세우지 않는다)
 }
 function onbNextEsc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
