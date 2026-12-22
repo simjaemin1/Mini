@@ -492,7 +492,7 @@ ok(LW.mine, '⑪′ 미리보기 — 내 개인 땅이 서면 안 뜸(종전)');
   ok(n === 1 && !(R2.drink && R2.bag), '★미끼 ② 깎임 단계(3)에서만 올리면(바꾼 자리 1) 2단계 손님에게 물 걸음이 없어 빨강', `바꾼 자리 ${n}`);
 }
 {
-  const a = '  const out = cand.filter((t) => !t.land);\n', b = '  const out = cand.slice();\n';
+  const a = 'if (L) { t.land = L; continue; }', b = 'if (L) t.land = L;';   // [T2331] 고르는 고리가 가까운 것부터 하나씩으로 바뀜 — 땅 밖 거르기 = 이 `continue`
   const n = LOB.split(a).length - 1, R3 = run(LOB.split(a).join(b));
   ok(n === 1 && !R3.bush, '★미끼 ③ 남의 땅 덤불을 앞에 두면(바꾼 자리 1) 가까운 땅 안 덤불을 가리켜 빨강', `바꾼 자리 ${n}`);
 }
