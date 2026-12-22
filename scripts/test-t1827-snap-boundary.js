@@ -126,6 +126,7 @@ const up = async (db, port, extra, ms) => {
   await Promise.race([until(() => health(port), 300000, 500), x]); return { c, x, log }; };
 const copy = (tag, src) => { const db = path.join(TMP, tag + '.db'); for (const s of ['', '-wal', '-shm']) { try { fs.copyFileSync(src + s, db + s); } catch (e) {} } return db; };
 const readJ = (f) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return null; } };
+const gone = (c) => c.exitCode !== null || c.signalCode !== null;   // ★[T2332] 거절된 판은 존이 곧바로 끝난다 — 안 올 답을 380초씩(거절 넷) 기다리지 않는다
 const near = (x, y) => Math.abs(x - y) < 1e-6;
 const sameV = (a, b) => !!(a && b) && Object.keys(a).length === Object.keys(b).length && Object.keys(a).every((id) => a[id] && b[id] && near(a[id].g, b[id].g) && near(a[id].cash, b[id].cash) && a[id].n === b[id].n);
 const sameC = (a, b) => !!(a && b) && a.length === b.length && a.every((x, i) => { const y = b[i]; return y && x.id === y.id && x.s === y.s && x.rr === y.rr && near(x.ra, y.ra) && near(x.give, y.give); });
@@ -145,7 +146,7 @@ const sameB = (a, b) => J(a) === J(b);
     const A = readJ(out); if (!A || A.err || !A.want) return { tag, A, R: null };
     if (opt.wait) await sleep(opt.wait(A));
     if (opt.tamper) opt.tamper(db, A);
-    z = await up(db, port + 1, Object.assign({ T1827_OUT: out2, T1827_SCN: 'read' }, read), 400000); await until(async () => (readJ(out2) ? 1 : null), 380000, 250);
+    z = await up(db, port + 1, Object.assign({ T1827_OUT: out2, T1827_SCN: 'read' }, read), 400000); await until(async () => (readJ(out2) || gone(z.c) ? 1 : null), 380000, 250);
     try { z.c.kill('SIGKILL'); } catch (e) {} await z.x;
     const lg = fs.readFileSync(z.log, 'utf8'); const m = lg.match(/WAR_SNAP: [^\n]*/); return { tag, A, R: readJ(out2), refused: !!m && /inconsistent world boundary/.test(m[0]), snapErr: m ? m[0] : null };
   };
