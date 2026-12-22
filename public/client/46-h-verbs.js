@@ -795,16 +795,16 @@
       sendPrimary({ type: 'terr_pick', x0: r[0], y0: r[1], x1: r[2], y1: r[3] });
     };
     const click = (e) => { if (e.button === 0) { e.stopImmediatePropagation(); e.preventDefault(); } };
-    const key = (e) => { if (e.key === 'Escape') { t1238DragEnd(); showNotice('끌어 고르기를 그만두었습니다.'); } };
-    _t1238Drag = { st, down, move, up, click, key, live: true };
+    _t1238Drag = { st, down, move, up, click, live: true };   // Esc = 그만두기는 `50-i-panel` 의 Esc 한 손이 부른다(★[T2339])
     window.addEventListener('mousedown', down, true); window.addEventListener('mousemove', move, true);
-    window.addEventListener('mouseup', up, true); window.addEventListener('click', click, true); window.addEventListener('keydown', key, true);
+    window.addEventListener('mouseup', up, true); window.addEventListener('click', click, true);
   }
+  function t1238DragLive() { return !!(_t1238Drag && _t1238Drag.live); }
   function t1238DragEnd(keepRect) {
     const d = _t1238Drag;
     if (d && d.live) {
       window.removeEventListener('mousedown', d.down, true); window.removeEventListener('mousemove', d.move, true);
-      window.removeEventListener('mouseup', d.up, true); window.removeEventListener('keydown', d.key, true);
+      window.removeEventListener('mouseup', d.up, true);
       setTimeout(() => window.removeEventListener('click', d.click, true), 0);   // 뗀 뒤 오는 클릭 하나까지 먹는다(걷기로 새지 않게)
     }
     _t1238Drag = null;
