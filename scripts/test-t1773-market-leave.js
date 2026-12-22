@@ -10,7 +10,7 @@
 // 지키는 것:
 //   ① 글자 — 손잡이 `'1'` 만 켬 · 끔이면 새 갈래가 안 닿는다(몸 틱 꼬리 한 줄 · 귀로 문 한 줄 · T983 머리 · 하루 장부 한 줄이 다 손잡이 · 표에 막힘) = 종전 바이트
 //      (값은 서버 기준선 1020:400 `--vclock` 같음으로 따로 · 보고/T1789) · 정산은 종전 정산 식 그대로(`settleMarketsV2` → `_caravanTrade` · 찍은 값 P) · 도착 몸통 = 종전 `_caravanArrive`
-//   ② 켬 판(20초 하루 · 몸 정본): 닿은 틱 도착 > 0 · 정산 = 도착(캐러밴마다 한 번 · 같은 캐러밴 두 번 0) · 머묾(닿음 → 정산) ≥ 장 길이 · 가운데 < 0.3날
+//   ② 켬 판(20초 하루 · 몸 정본): 닿은 틱 도착 > 0 · 정산 = 도착(캐러밴마다 한 번 · 같은 캐러밴 두 번 0) · 머묾(닿음 → 정산) ≥ 장 길이 · 가운데 < 0.3날(실제 초 6초 — CPU 하나를 스물이 나눠 쓴 판에서 0.433 으로 빨강 1 · 보고/T2335)
 //      끔 판(같은 조건): 몸 틱 도착 0(종전 — 날 머리 도착 · 정산)
 //   ③ 끊어 이음 넷 — 문이 적은 바로 그 순간(저장 함수 안에서) 값을 적고 SIGKILL → 다시 뜬 판의 값 = 그 순간 값(곳간 합 · 금고 · 마을 명부 · 캐러밴 짐 · 상태):
 //      ⓐ 값 찍은 틱(도착 문) ⓑ 정산 틱(정산 문) ⓒ 정산 → 같은 마을에 플레이어 곳간 넣기(T983 → 문) ⓓ 길 약탈로 행상이 죽은 틱(훅이 길목 갱을 꽂는다)
@@ -63,7 +63,7 @@ const w = (o) => fs.writeFileSync(OUT, JSON.stringify(o));
 if (BAIT) { const B = JSON.parse(BAIT); const prev = Module._extensions['.js']; Module._extensions['.js'] = function (m, f) {
   if (!(B[2] === 'econ' ? /[\\\\/]sim[\\\\/]economy-sim-v2\\.js$/ : /[\\\\/]server[\\\\/]villages\\.js$/).test(f)) return prev(m, f);   // [T1847] 셋째 칸 'econ' = econ 파일
   let s = fs.readFileSync(f, 'utf8'); const n = s.split(B[0]).length - 1; if (n !== 1) { w({ err: 'bait n=' + n }); process.exit(3); } s = s.replace(B[0], B[1]); return m._compile(s, f); }; }
-let V = null, done = false, d0 = null;
+let V = null, done = false, d0 = null; const HOLD = [], NET = []; let lastPoll = 0;
 const FORCE = { on: process.env.T1789_FORCE === '1' }; let forced = false;   // ★[T1806] 원자 모드 세우기 — 도적 점검 문(t1544NeedsCheckpoint)만 참으로(villages 는 부를 때마다 exports 에서 읽는다)
 const force = () => { if (forced || !FORCE.on) return; for (const k of Object.keys(require.cache)) if (/[\\/]server[\\/]bandits\.js$/.test(k)) { const B = require.cache[k].exports, f = B.t1544NeedsCheckpoint; B.t1544NeedsCheckpoint = () => FORCE.on || f(); forced = true; } };
 const vill = () => { if (V) return V; for (const k of Object.keys(require.cache)) if (/[\\\\/]server[\\\\/]villages\\.js$/.test(k)) return (V = require.cache[k].exports); return null; };
@@ -77,8 +77,11 @@ const t = setInterval(() => {
   if (SCN === 'read') { const R = M.t728Stat && M.t728Stat().restored; if (!st.world || !st.villages || !R) return;
     done = true; clearInterval(t); const ids = JSON.parse(process.env.T1789_IDS); w({ phase: 'read', v: vsnap(st, ids), c: csnap(st), meta: R.meta, day: st.world.day | 0 }); setTimeout(() => process.kill(process.pid, 'SIGKILL'), 50); return; }
   if (SCN === 'stat') { if (!st.world || !st.ready) return; const D = M.__t1789, s = D ? D.stat() : null; if (d0 == null) d0 = st.world.day | 0;
+    //   ★[T2335] 정산은 마감 · 현지 자정 창 · 저장 큐가 도는 동안 미룬다(_t1775Hold — 제품의 뜻). 머묾 끝(닿음 + 장 길이) 뒤에 그 까닭으로 미뤄진 몫을 뺀 머묾(net)을 같이 적는다 — 읽기만 · 판정 밖(다음 빨강에서 마감 탓인지 상자 탓인지 가르려고).
+    { const at = Date.now(), h = !!(st.tickJobs || st._t731 || (st.saveQueue && st.saveQueue.length)), L = HOLD[HOLD.length - 1]; if (h) { if (L && L[2]) L[1] = at; else HOLD.push([lastPoll || at, at, true]); } else if (L && L[2]) { L[1] = at; L[2] = false; } lastPoll = at;
+      if (s) for (let i = NET.length; i < s.stay.length; i++) { const dm = st.dayMs, from = at - s.stay[i] * dm + ${LINGER} * dm; let o = 0; for (const [a, b] of HOLD) o += Math.max(0, Math.min(b, at) - Math.max(a, from)); NET.push(s.stay[i] - o / dm); } }
     const n = s ? s.set : 0; if ((st.world.day | 0) - d0 >= 6 || n >= 12) { done = true; clearInterval(t);
-      w({ phase: 'stat', d0, on: D ? D.on : null, s: s ? Object.assign({}, s, { doorMs: undefined }) : null, ms: s ? s.doorMs : [], t707: st.world._t707Stat ? Object.assign({}, st.world._t707Stat) : null, log: st.world.tradeLog ? st.world.tradeLog.length : null, day: st.world.day | 0 }); setTimeout(() => process.kill(process.pid, 'SIGKILL'), 20); }
+      w({ phase: 'stat', d0, on: D ? D.on : null, s: s ? Object.assign({}, s, { doorMs: undefined, net: NET }) : null, ms: s ? s.doorMs : [], t707: st.world._t707Stat ? Object.assign({}, st.world._t707Stat) : null, log: st.world.tradeLog ? st.world.tradeLog.length : null, day: st.world.day | 0 }); setTimeout(() => process.kill(process.pid, 'SIGKILL'), 20); }
     return; }
   if (SCN === 'M') { if (!st.ready || !st.world) return; done = true; clearInterval(t); return t1847(st); }
   force();
@@ -131,7 +134,7 @@ function t1806(st, M, D) {
     if (SCN === 'A' && /_t1789Door/.test(String(new Error().stack)) && s.last === 'arr') cut({ why: 'arr-saved-in-door', v: x.v, c: x.c, rows: rows.length });
     if (inC) cut({ why: 't983-save', v: x.v, c: x.c, rows: rows.length });
     else if (armed && SCN === 'B' && rows.length >= all.length) cut({ why: 'atomic-after-held', v: x.v, c: x.c, held: armed, rows: rows.length });
-    else if (armed && SCN === 'B2') cut({ why: 'first-after-release', v: x.v, c: x.c, held: armed, rows: rows.length, hasH: armed.ids.every((id) => rows.some((r) => r.id === id)) });
+    else if (armed && SCN === 'B2') cut({ why: 'first-after-release', v: x.v, c: x.c, held: armed, rows: rows.length, rowIds: rows.map((r) => r.id), hasH: armed.ids.every((id) => rows.some((r) => r.id === id)) });
     return r; };
   const realM = st.db.upsertWorldMeta && st.db.upsertWorldMeta.bind(st.db);   // 평시 마감 끝 메타(마을 행은 큐로 한 줄씩) — ⓑ₂ 에서 문보다 마감이 먼저 오면 판정 못 함
   if (realM) st.db.upsertWorldMeta = function (zone) { const r = realM.apply(this, arguments); if (armed && SCN === 'B2' && zone === st.zoneId) { w({ phase: 'act', why: 'close-first', ids: all, held: armed }); process.kill(process.pid, 'SIGKILL'); } return r; };
@@ -185,7 +188,7 @@ const q = (a, p) => { if (!a.length) return null; const s = a.slice().sort((x, y
     const db = copy(tag, S), out = path.join(TMP, tag + '.json'), ex = Object.assign({ T1789_OUT: out, T1789_SCN: 'stat' }, extra); if (bait) ex.T1789_BAIT = J([bait[1], bait[2]]);
     const z = await up(db, BASE + 2 + (k++), ex, 400000); await until(async () => (readJ(out) ? 1 : null), 380000, 500); try { z.c.kill('SIGKILL'); } catch (e) {} await z.x; return readJ(out); };
   const good = (R) => !!(R && R.s && R.s.arr > 0 && R.s.set > 0 && R.s.stay.length > 0 && q(R.s.stay, 0) >= LINGER - 1e-6 && q(R.s.stay, 0.5) < 0.3);
-  const showS = (R) => R && R.s ? J({ day: R.day, arr: R.s.arr, set: R.s.set, dup: R.s.dup, door: R.s.door, retry: R.s.retry, tickMax: R.s.tickMax, stay: [q(R.s.stay, 0), q(R.s.stay, 0.1), q(R.s.stay, 0.5), q(R.s.stay, 0.9)], ms50: q(R.ms, 0.5), msMax: q(R.ms, 1), t707: R.t707 && { settled: R.t707.settled, markets: R.t707.markets } }) : J(R);
+  const showS = (R) => R && R.s ? J({ day: R.day, arr: R.s.arr, set: R.s.set, dup: R.s.dup, door: R.s.door, retry: R.s.retry, tickMax: R.s.tickMax, stay: [q(R.s.stay, 0), q(R.s.stay, 0.1), q(R.s.stay, 0.5), q(R.s.stay, 0.9)], net: [q(R.s.net, 0.5), q(R.s.net, 0.9)], ms50: q(R.ms, 0.5), msMax: q(R.ms, 1), t707: R.t707 && { settled: R.t707.settled, markets: R.t707.markets } }) : J(R);
 
   if (!ONLY6) {
   console.log('\n② 켬 · 끔 판(20초 하루 · 몸 정본)');
@@ -238,7 +241,7 @@ const q = (a, p) => { if (!a.length) return null; const s = a.slice().sort((x, y
       z = await up(db, port + 1, Object.assign({}, ex, { T1789_OUT: out2, T1789_SCN: 'read', T1789_IDS: J(A.ids), T1789_BAIT: '' }), 300000); await until(async () => (readJ(out2) ? 1 : null), 280000, 250); try { z.c.kill('SIGKILL'); } catch (e) {} await z.x;
       return { tag, A, R: readJ(out2) };
     };
-    const show = (r) => r && r.A ? J({ why: r.A.why, day: r.A.day, rday: r.R && r.R.day, saves: r.A.saves, rows: r.A.rows, held: r.A.held, t6: r.A.t6, vOk: r.R ? sameV(r.A.v, r.R.v) : null, cOk: r.R ? sameC(r.A.c, r.R.c) : null, moved: r.A.now ? !sameC(r.A.now.c, r.A.c) || !sameV(r.A.now.v, r.A.v) : undefined }) : J(r && r.A);
+    const show = (r) => r && r.A ? J({ why: r.A.why, day: r.A.day, rday: r.R && r.R.day, saves: r.A.saves, rows: r.A.rows, held: r.A.held, t6: r.A.t6, vOk: r.R ? sameV(r.A.v, r.R.v) : null, cOk: r.R ? sameC(r.A.c, r.R.c) : null, rowIds: r.A.rowIds, vOff: r.R ? Object.keys(r.all || r.A.v).filter((id) => !sameV({ [id]: (r.all || r.A.v)[id] }, r.R.v)) : undefined, moved: r.A.now ? !sameC(r.A.now.c, r.A.c) || !sameV(r.A.now.v, r.A.v) : undefined }) : J(r && r.A);
     const same = (r, want) => !!(r.A && r.R) && r.A.why === want && r.R.meta === true && sameV(r.A.v, r.R.v) && sameC(r.A.c, r.R.c);
     const rA = await run6('6a', 'A');
     ok(same(rA, 'arr-held') && !sameC(rA.A.now.c, rA.A.c), '★★ⓐ 원자 모드 · 도착 문 = 표만(원자 저장 안 부름) → SIGKILL → 다시 뜬 판 = 마지막 원자 저장 순간(도착 전 · 반쪽 0)', show(rA));
@@ -246,7 +249,10 @@ const q = (a, p) => { if (!a.length) return null; const s = a.slice().sort((x, y
       const rB = await run6('6b', 'B');
       ok(same(rB, 'atomic-after-held'), '★★ⓑ 표만 세운 정산 뒤 다음 원자 저장(마감) 바로 뒤 SIGKILL → 도착 · 정산이 들어 있음(그 순간 = 다시 뜬 판)', show(rB));
       const rB2 = await run6('6b2', 'B2');
-      ok(same(rB2, 'first-after-release'), '★ⓑ₂ 표만 세운 정산 뒤 원자 모드가 풀림 → 첫 저장 바로 뒤 SIGKILL → 같음(표가 평시 문으로 나감)', show(rB2));
+      //   ★[T2335] 평시 문은 **표에 선 마을 행만** 적는다(`_t1775Flush` 평시 갈래) — 표에 안 선 마을은 마지막 마감 때 행 그대로가 맞다. 그래서 곳간 · 금고 · 명부는 이 저장이 적은 마을끼리 견주고,
+      //     정산한 두 마을이 그 안에 있는지(`hasH`)를 판정에 넣는다. 종전엔 온 마을을 견줘, 표가 여섯 가운데 다섯만 선 판에서 제품이 맞는데도 빨강이었다(여섯 판에 한 번).
+      if (rB2.A && rB2.A.rowIds) { rB2.all = rB2.A.v; rB2.A.v = Object.fromEntries(rB2.A.rowIds.map((id) => [id, rB2.all[id]])); }
+      ok(same(rB2, 'first-after-release') && rB2.A.hasH === true && rB2.A.rowIds.length > 0, '★ⓑ₂ 표만 세운 정산 뒤 원자 모드가 풀림 → 첫 저장 바로 뒤 SIGKILL → 같음(표가 평시 문으로 나감)', show(rB2));
       const rC = await run6('6c', 'C');
       ok(same(rC, 't983-save'), '★★ⓒ 켬 · 원자 모드(표 있음) · 플레이어 곳간 넣기 → T983 문 안에서 원자 저장(그 자리) → 같음', show(rC));
       if (process.env.T1806_PICK && process.env.T1806_PICK.includes('6z')) { const rz = await run6('6z', 'Z', { T1773_MARKET_LEAVE: process.env.T1806_ZON || '' }); ok(same(rz, 'z'), '[진단] 원자 모드 · 마지막 원자 저장 뒤 잠깐 → SIGKILL → 다시 뜬 판', show(rz)); }
