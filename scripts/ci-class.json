@@ -26182,6 +26182,28 @@
    ],
    "dyn": "가"
   },
+  "test-t2342-offseason-sites.js": {
+   "cls0": "다",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 83.2,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "다",
+   "child": [
+    "spawn node",
+    "spawnSync node"
+   ],
+   "cls": "다",
+   "maxSec": 83.2,
+   "same5": null,
+   "core": false,
+   "why": "서버 83.2초 > 60초 — CI 밖(야간 · 전수)",
+   "long": true
+  },
   "test-t721-apply.js": {
    "cls0": "나",
    "why0": "child_process",
