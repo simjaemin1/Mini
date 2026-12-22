@@ -69,9 +69,9 @@ ok(summer(R).length === 4, '철 안 · 끔 — 종전 글(덤불) · reed 칸 �
 ok(R['seen.off'].t === R['seen.in'].t && R['seen.off'].at === me.x + 5 * CELL, '보이는 갈대 — 철과 무관하게 종전 글 · 목표 그 자리', R['seen.off'].t);
 ok(/잔가지는 덤불 곁에서/.test(R.twig), '잔가지는 철 밖에도 덤불(판정 132)', R.twig);
 console.log('\n미끼');
-const bait = (nm, a, b, red) => { const n = LB.count(SRC, a), X = n === 1 ? run(SRC.split(a).join(b)) : null; ok(n === 1 && red(X), `미끼 ${nm} — 바꾼 자리 ${n}곳`); };
-bait('㉠ 철 밖 첫 출처를 덤불로 되돌림 → ① ~ ④ 빨강', 'const reedOnly = !!(I.winterOff && it === ONB_REED_ITEM);', 'const reedOnly = false;', (X) => winter(X).length === 0);
-bait('㉡ 서버 칸 답을 안 읽음 → 쪽 · 걸음 빨강', 'const A = I.reach ? I.reach(ONB_REACH_REED) : null, head =', 'const A = null, head =', (X) => steps(X).length === 0);
-bait('㉢ 철을 안 봄 → 철 안 줄 빨강', 'const reedOnly = !!(I.winterOff && it === ONB_REED_ITEM);', 'const reedOnly = it === ONB_REED_ITEM;', (X) => summer(X).length === 0);
+const bait = (a, b, red) => { const n = LB.count(SRC, a), X = n === 1 ? run(SRC.split(a).join(b)) : null; return n === 1 && red(X); };
+ok(bait('const reedOnly = !!(I.winterOff && it === ONB_REED_ITEM);', 'const reedOnly = false;', (X) => winter(X).length === 0), '미끼 ㉠ 철 밖 첫 출처를 덤불로 되돌림 → ① ~ ④ 빨강 — 바꾼 자리 1곳');
+ok(bait('const A = I.reach ? I.reach(ONB_REACH_REED) : null, head =', 'const A = null, head =', (X) => steps(X).length === 0), '미끼 ㉡ 서버 칸 답을 안 읽음 → 쪽 · 걸음 빨강 — 바꾼 자리 1곳');
+ok(bait('const reedOnly = !!(I.winterOff && it === ONB_REED_ITEM);', 'const reedOnly = it === ONB_REED_ITEM;', (X) => summer(X).length === 0), '미끼 ㉢ 철을 안 봄 → 철 안 줄 빨강 — 바꾼 자리 1곳');
 console.log(`\n${fail ? '✗' : '✓'} ${pass} 통과 · ${fail} 실패`);
 process.exit(fail ? 1 : 0);
