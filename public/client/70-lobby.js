@@ -1717,6 +1717,7 @@ function onbFishNote(text) {
   if (!me) return;
   const k = Math.floor(me.x / 32) + ',' + Math.floor(me.y / 32);
   onbFishBad.set(k, (onbFishBad.get(k) || 0) + 1);
+  onbFishMemo = null;   // ★[T2330] 거절 받은 자리는 곧바로 다시 찾는다
 }
 // 이 물 칸(절대 칸 ax, ay)이 거절 받은 선 자리의 바로 둘레(체비셰프 1 · 서 있던 자리의 네 이웃과 대각)인가
 function onbFishNearBad(ax, ay) {
@@ -1724,6 +1725,7 @@ function onbFishNearBad(ax, ay) {
   return false;
 }
 function onbFishable(x, y) {
+  if (typeof isWaterAtAbs === 'function' && !isWaterAtAbs(x, y)) return false;   // ★[T2330] 칸 캐시가 물이 아니라면 끝 — 아래 셋이 참인 칸은 다 이 칸도 참(바다 존 · 해안 물 칸 표 · 지형 물 칸)이라 답은 같고, 캐시 없는 지형 술어를 마른 칸마다 부르지 않는다
   const z = (typeof clientFindZoneAt === 'function') ? clientFindZoneAt(x, y) : null;
   if (z && z.isOcean) return true;
   if (typeof sfxSeaAt === 'function' && sfxSeaAt(x, y)) return true;
@@ -1733,12 +1735,17 @@ function onbFishable(x, y) {
   }
   return (typeof isWaterAtAbs === 'function') ? !!isWaterAtAbs(x, y) : false;   // 지형 정본이 없을 때만 종전 물 칸
 }
+// ★[T2330] 물이 먼 자리(둘레 64칸에 낚을 물 없음 · 30칸 넘음)에서 이 찾기가 한 번에 0.3 ~ 1.1초(지형 술어 4천 ~ 1만 6천 번)라 칸이 0.1초마다 부르면 화면이 통째로 멎었다
+//   (켠 겨울 손님 어촌1 24분 · 광산4 한 걸음 1 ~ 2분). 형제 둘(`onbWaterNear` · `onbReedNear`)과 같은 꼴 — 칸 캐시 먼저(`onbFishable`) · 고리 찾기는 같은 칸에서 1초에 한 번만(바로 옆 네 칸은 늘 새로 본다).
+let onbFishMemo = null;
 function onbFishWater(c) {
   const me = (typeof myAbsPredicted !== 'undefined' && myAbsPredicted) || null;
   if (!me || !c || !c.meta) return null;
   const wet = (x, y) => onbFishable(x, y) && !onbFishNearBad(Math.floor(x / 32), Math.floor(y / 32));
   const here = Math.floor(me.x / 32) + ',' + Math.floor(me.y / 32);
   if (!onbFishBad.has(here) && [[32, 0], [-32, 0], [0, 32], [0, -32]].some(([dx, dy]) => wet(me.x + dx, me.y + dy))) return { adj: true };
+  const now = Date.now();   // [T1310 클라 시계] 다시 찾는 간격만
+  if (onbFishMemo && onbFishMemo.here === here && now - onbFishMemo.t < 1000) return onbFishMemo.r;
   const sc = (typeof window !== 'undefined' && window._seenChunks) || null;
   const seen = (ax, ay) => { if (!sc) return true; const ch = sc.get((ax >> 4) + '_' + (ay >> 4)); return !!(ch && ch.has(ax * 65536 + ay)); };
   const qx = Math.floor(me.x / 32), qy = Math.floor(me.y / 32);
@@ -1749,6 +1756,7 @@ function onbFishWater(c) {
     const x = ax * 32 + 16, y = ay * 32 + 16, d = Math.hypot(x - me.x, y - me.y);
     if (d < bd && wet(x, y)) { bd = d; r = { x, y, d }; }
   }
+  onbFishMemo = { here, t: now, r };
   return r;
 }
 // ★[T2209 ⓐ] 첫 의뢰 뒤 칸 — 집이 이미 선 사람에게는 "빈터를 내어 줍니다"를 내지 않는다: 제 먹을 것 마련이 먼저(걸린 부탁이 있으면 부탁 칸 · PM "부탁이 없을 때만") · 없으면 의뢰 칸(빈터 말 없이)
