@@ -4,7 +4,7 @@
 //
 // ★왜 T1264: 관찰기를 일찍 실은 판(프리로드가 `server/villages.js` 를 먼저 require)에서는 생활층 훅(`t740-side-hook` — module-loader 주입)이
 //   이미 캐시된 villages 에 못 붙어 마을 칸 지문이 0일이다. 종전 `server-baseline-check` 는 그 판을 '마을 칸 지문 0일 같음 · 같음 1/1'(종료 0)로 냈다.
-// 판정 사본 0: 진짜 자(`scripts/server-baseline-check.js`)를 진짜 기준선(`계측/서버기준선_2026-12-12_four.json`)에 짧은 판(1020:10)으로 댄다.
+// 판정 사본 0: 진짜 자(`scripts/server-baseline-check.js`)를 지금 정본 기준선(`인계/공통.md` '지금 정본' 줄)에 짧은 판(1020:10)으로 댄다.
 // 지키는 것:
 //   ① 정상 판 — 종료 0 · 결과줄 · 끝 줄에 `경제 10/10 · 생활층 10/10`
 //   ② ★[T1287] 관찰기 먼저 싣기(NODE_OPTIONS 프리로드가 villages 를 먼저 require) → 이제 훅이 공식 자리(`villages.__t740` · 읽기만)로 붙어 **생활층 10/10 · 종료 0**
@@ -20,7 +20,10 @@ const os = require('os');
 const { spawnSync } = require('child_process');
 const ROOT = path.join(__dirname, '..');
 const SBC = path.join(__dirname, 'server-baseline-check.js');
-const BASE = path.join(ROOT, '계측', '서버기준선_2026-12-14_ring.json');   // ★[T2269] 정본 12-14 ring(land1160 · 족보 1694 · 그 뒤 form · wood · ring 이 차례로 정본) — 픽스처만 따라감 · ★[T2151] 정본 12-12 four(넷 켬 기본 T2094 · T2114 · T2093 · T2112 · land1150 known 위 · 되돌림 넷 `=0` = 앞 정본 `서버기준선_2026-12-12_known.json`) · ★[T2140] 정본 12-12 subsist(자급 인출 둘 켬 기본 T2093 · T2112 · 되돌림 `T2093_SUBSIST_NO_FOOD=0 T2112_SUBSIST_NO_DUP=0` = 앞 정본 `서버기준선_2026-12-09_bandit.json`) · ★[T2027] 정본 12-09 bandit(도적 묶음 켬 기본 · 되돌림 열 `=0` = 앞 정본 `서버기준선_2026-12-09_radius.json`) · ★[T2026] 그 앞 정본 12-09 radius(마을 반경 자람 켬 기본 T2005 · 되돌림 `T2005_RADIUS_GROW=0` = 앞 정본 `서버기준선_2026-12-09_dry.json`(land1132 마른 들 0.72 켬 기본 T1964 · 판정 123) · 그 앞은 `서버기준선_2026-12-09_road.json` · 그 앞 `서버기준선_2026-12-09_famine.json` · 그 앞 `서버기준선_2026-12-08_seen.json` · 그 앞 `서버기준선_2026-12-08_land1117.json`)
+//   ★[T2345] 기준선 = `인계/공통.md` 의 맨 위 '지금 정본' 줄이 가리키는 파일 — 종전엔 이름을 박아 정본이 바뀔 때마다(켬 기본 착지) ① ~ ③ 이 '다름'으로 빨강이었다(ring 박힘 → 12-18 normals 부터).
+const CANON = (/^> ★★.*지금 정본.*?`(계측\/서버기준선_[^`]+\.json)`/m.exec(fs.readFileSync(path.join(ROOT, '인계', '공통.md'), 'utf8')) || [])[1];
+if (!CANON || !fs.existsSync(path.join(ROOT, CANON))) { console.log(`  ✗ 지금 정본을 못 찾음(인계/공통.md '지금 정본' 줄 · ${CANON || '없음'})`); process.exit(1); }
+const BASE = path.join(ROOT, CANON);
 let pass = 0, fail = 0;
 const ok = (c, m, d) => { c ? pass++ : fail++; console.log((c ? '  ✓ ' : '  ✗ ') + m + (d !== undefined && d !== '' ? `  ${d}` : '')); };
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 't1280-'));
@@ -36,7 +39,7 @@ function run(args, extraEnv) {
   const seed = out.split('\n').find((l) => /시드 1020:/.test(l)) || '';
   return { code: r.status, out, last, seed };
 }
-console.log('\n=== 기준선 자 — 생활층 0일 비교는 같음이 아니다 ===');
+console.log(`\n=== 기준선 자 — 생활층 0일 비교는 같음이 아니다(정본 ${path.basename(BASE)}) ===`);
 const N = run([BASE, '--vclock', '--plan', '1020:10']);
 ok(N.code === 0 && /경제 10\/10 · 생활층 10\/10/.test(N.last) && /생활층\(마을 칸\) 10\/10/.test(N.seed), '① 정상 판 — 종료 0 · 결과줄 · 끝 줄에 칸별 날 수(경제 10/10 · 생활층 10/10)', `종료 ${N.code} · ${N.last}`);
 const B = run([BASE, '--vclock', '--plan', '1020:10'], { NODE_OPTIONS: `--require ${EARLY}` });
