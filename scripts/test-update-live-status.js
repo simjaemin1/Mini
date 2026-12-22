@@ -66,7 +66,8 @@ s=$(node -e 'const S=require(process.argv[1]);const c=S.c[process.argv[2]];proce
 `, { mode: 0o755 });
 
 // ── 진짜 git: bare + 복제(옛 판 B · 새 판 A — A 는 server/ 를 바꿔 central · 존 둘 다 다시 한다) ──────
-const G = (cwd, ...x) => execFileSync('git', ['-c', 'protocol.version=0'].concat(x), { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], env: Object.assign({}, process.env, { GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@t', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@t' }) }).trim();
+//   ★[T2345] 임시 저장소의 커밋은 서명하지 않는다 — 상자의 git 설정(commit.gpgsign)을 그대로 타면 서명 도구가 없는 자리에서 첫 커밋에 죽었다(하네스 0줄 · test-ci-changes 와 같은 꼴)
+const G = (cwd, ...x) => execFileSync('git', ['-c', 'protocol.version=0', '-c', 'commit.gpgsign=false'].concat(x), { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], env: Object.assign({}, process.env, { GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@t', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@t' }) }).trim();
 const BARE = path.join(TMP, 'origin.git'), SEED = path.join(TMP, 'seed');
 G(TMP, 'init', '-q', '--bare', BARE); G(TMP, 'clone', '-q', BARE, SEED);
 fs.mkdirSync(path.join(SEED, 'scripts')); fs.mkdirSync(path.join(SEED, 'server'));
