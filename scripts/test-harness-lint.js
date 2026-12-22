@@ -119,6 +119,8 @@ ok(bad.length === 0, '② ★판정 자리에 이모지 0 (정규식 · 술어 �
   //   ⚠★[실측] "화소를 읽는다"만으로는 부족했다. `test-icons`·`test-crops-world` 는 **디스크의 아이콘 PNG**를
   //     읽지 브라우저 **프레임**을 안 읽는다 — 하늘도 바람도 없는 자리다. 이 카드가 세우는 목록은
   //     "렌더 층이 흔들면 같이 흔들리는 하네스"이므로 가르는 조건은 **화소 읽기 ∧ 스크린샷**이다.
+  //   ★[T2335] `require('./lib-shot')` = 화소 읽기이자 찍기다 — 그림 읽기가 그 파일로 옮겨 간 하네스가 목록에서 빠지지 않게.
+  const isShotLib = (n) => n.type === 'CallExpression' && n.callee && n.callee.type === 'Identifier' && n.callee.name === 'require' && n.arguments[0] && n.arguments[0].value === './lib-shot';
   function shoots(src) {
     let ast; try { ast = acorn.parse(src, { ecmaVersion: 2023, sourceType: 'script', locations: true, allowReturnOutsideFunction: true }); }
     catch (e) { return null; }
@@ -128,6 +130,7 @@ ok(bad.length === 0, '② ★판정 자리에 이모지 0 (정규식 · 술어 �
       if (Array.isArray(n)) { n.forEach(walk); return; }
       if (n.type === 'CallExpression' && n.callee && n.callee.type === 'MemberExpression' && !n.callee.computed
           && n.callee.property && n.callee.property.name === 'screenshot') hit = true;
+      if (isShotLib(n)) hit = true;
       for (const k of Object.keys(n)) if (k !== 'loc' && k !== 'range') walk(n[k]);
     };
     walk(ast);
@@ -147,6 +150,7 @@ ok(bad.length === 0, '② ★판정 자리에 이모지 0 (정규식 · 술어 �
         if (pn === 'read' && n.callee.object && n.callee.object.type === 'MemberExpression'
             && n.callee.object.property && n.callee.object.property.name === 'sync') hit = true;
       }
+      if (isShotLib(n)) hit = true;
       for (const k of Object.keys(n)) if (k !== 'loc' && k !== 'range') walk(n[k]);
     };
     walk(ast);
@@ -197,6 +201,8 @@ ok(bad.length === 0, '② ★판정 자리에 이모지 0 (정규식 · 술어 �
   ok(ASSET.every((f) => { const src = fs.readFileSync(path.join(SCRIPTS, f), 'utf8'); return pixelUse(src) === true && shoots(src) === false; }),
     '⑤e3 ★★그것들은 **화소는 읽지만 스크린샷을 안 찍는다** — 프레임이 아니라 자산이라 이 목록 밖이다',
     ASSET.join(' '));
+  ok([pixelUse, shoots].every((f) => f("const SH = require('./lib-shot');") === true && f("// require('./lib-shot')\nconst a = 1;") === false),
+    '⑤e4 ★[T2335] `lib-shot` 으로 찍는 하네스도 화소 하네스로 잡힌다(주석은 안 잡는다)');
   ok(pixelUse("// PNG.sync.read 는 주석일 뿐이다\nconst a = 1;") === false,
     '⑤f ★★대조 — **주석 안의 같은 글자는 안 잡는다**(표 주석이 스스로를 픽셀로 만들지 않는다)');
   ok(calmsWeather("page.evaluate(() => { window.__rainForce({ precip: 0 }); window.__terrain19.windOff = true; });") === true
