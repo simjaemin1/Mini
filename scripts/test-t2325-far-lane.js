@@ -76,6 +76,7 @@ async function child(arm) {
       if (rv && fv.length >= 3) {
         put(R, rv.x, rv.y); fv.forEach((f, i) => put(F[i], f.x, f.y));
         clr(R, 'reed'); for (const o of F) clr(o, 'food');
+        if (H._t2327None) H._t2327None.clear();   // ★[T2327] 혼자 물은 "없음" 표를 지움 — 세 손님의 첫 food 물음이 "같은 자리 다시 물음"(줄 뒤로 · T2327 하네스가 잼)이 아니게(③ = 첫 물음은 먼 찾기와 번갈아 받음)
         const nr = R.got.length, nf = F.map((o) => o.got.length), again = new Map(), foodGot = F.map(() => []);
         H._t2262Ask(R.g, { kind: 'reed' }); F.forEach((o) => H._t2262Ask(o.g, { kind: 'food' }));
         let rq = H._t2262Q.find((q) => q.pid === R.id && q.kind === 'reed'), inQ = 0, slices = 0, reedT = -1, ans = null;
