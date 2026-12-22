@@ -45,7 +45,7 @@ function inPage(shift) {   // 재는 갈고리 — 제품 글자 무변
   F.rtt = 0; F.sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   F.close = () => { if (F.cur) { F.cur.done = 1; F.log.push(F.cur); F.cur = null; } };
   F.rod = async () => { for (let k = 0; k < 20 && !window.__getEquipped(); k++) { if (k % 5 === 0) { window.__sendPrimary({ type: '__e2e_give', tools: ['crude_rod'] }); window.__sendPrimary({ type: 'equip', tool: 'crude_rod' }); } await F.sleep(300); } };   // 막대 낚싯대는 던짐 25번에 부러진다
-  F.dura = () => { const e = window.__getEquipped(); return e ? (e.d != null ? e.d : e.durability) : 0; };
+  F.dura = () => { const id = window.__getEquipped(), t = id && toolItems.find((x) => x.id === id); return t ? t.d : 0; };
   F.human = async (n) => {
     for (let i = 0; i < n; i++) {
       await F.rod(); const d0 = F.dura(); F.cur = null; F.key(); const t0 = Date.now();
