@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // @regress
 // @nightly A   ← 야간 세 밤 분할(T238) · 실서버 판 하나 · 실클라 하나(판 셋 · 약 2분)
-// @bait 4
+// @bait 5
 // === scripts/e2e-t2339-esc-top.js — Esc 한 번은 맨 위(가장 나중에 연) 판 하나만 닫는다 (T2339 · 판정 133 · 실클라) ==========
 // ★왜 [지시 T2339 · 재민 판정 133 "맨 위 판 하나만"]: 판마다 제 Esc 손이 따로 있어(T2319 §2) 짐 · 왼쪽 판 · 지도 …가 열려 있으면 Esc 하나에 여럿이 닫혔다.
 //   이제 `50-i-panel` 한 손이 연 차례의 거꾸로 하나씩 닫는다. 판이 아닌 것(글 치는 칸 · 끌어 고르기 · 배치)이 걸려 있으면 그것이 먼저 한 번을 먹는다.
@@ -13,8 +13,11 @@
 //   ⑩ 판 아홉 갈래를 다 열고 Esc 아홉 — 한 번에 하나 · 거꾸로 · 열린 판을 갱신해도 차례 그대로
 //   ★[T2340] 지도가 화면을 덮은 채 — 맨 위인지는 화면에서 묻는다(판 제목 자리의 `elementFromPoint` · DOM 의 열림 표만으로는 지도 밑 판이 안 갈린다):
 //   ⑪ 판 글자쇠 열둘 = 지도가 닫히고 그 판이 맨 위 · Esc 하나에 그 판 · [Shift Y] [Shift G] = 지도 위에 뜨고 Esc 둘에 그 판 · 지도   ⑫ 지도 밑에 이미 열린 판의 글자쇠 = 닫지 않고 드러냄(줄의 맨 위로)
-//   ⑬ 지도를 편 채 시설 곁(저절로 열림) = 지도 밑 · Esc 첫 번에 지도   ⑭ 마을 화면 밑에 편 지도 = Esc 첫 번에 마을 화면   ⑮ 지도 제 글자쇠 [M] 여닫기 그대로
-// 미끼(파일 안): ㉢ 글자쇠가 지도를 안 닫음 → ⑪ 빨강 · ㉣ 줄이 덮는 판을 안 봄 → ⑬ 빨강 · ㉠ 맨 위 하나 대신 줄의 판을 다 닫음 → ① 빨강 · ㉡ 닫힌 판을 줄에서 안 거름 → ③ 빨강.
+//   ⑬ 지도를 편 채 시설 곁(저절로 열림) = 지도 밑 · Esc 첫 번에 지도   ⑭ 마을 화면 위 [M] = 마을 화면이 닫히고 지도   ⑮ 지도 제 글자쇠 [M] 여닫기 그대로
+//   ★[T2341] 마을 화면 · 요리 창 · 마을 시세 판이 덮은 채(같은 규칙):
+//   ⑯ 마을 화면 위 판 글자쇠 열둘 = 마을 화면이 닫히고 그 판이 맨 위 · 제 글자쇠 [Shift G] 여닫기 · [Shift Y] 위에 뜸은 그대로   ⑰ 지도 + 마을 화면 위 [K] = 둘 다 닫힘 · [M] = 마을 화면만 · 밑에 이미 열린 판은 드러냄
+//   ⑱ 마을 화면을 편 채 저절로 열린 시설 창은 그 밑 · Esc 첫 번에 마을 화면   ⑲ 요리 창 위 [K] [I] = 요리 창이 닫히고 그 판 · 시세 판 위 [R] = 요리 · 요리 창 위 [M] 은 지도가 위에 뜸(Esc 둘)
+// 미끼(파일 안): ㉤ 덮는 판을 지도만으로 봄 → ⑯ 빨강 · ㉢ 글자쇠가 지도를 안 닫음 → ⑪ 빨강 · ㉣ 줄이 덮는 판을 안 봄 → ⑬ 빨강 · ㉠ 맨 위 하나 대신 줄의 판을 다 닫음 → ① 빨강 · ㉡ 닫힌 판을 줄에서 안 거름 → ③ 빨강.
 // 실행: node scripts/e2e-t2339-esc-top.js
 'use strict';
 if (require.main === module) require('./lib-port').hold(3010, 3020);
@@ -41,7 +44,8 @@ process.on('exit', () => { for (const p of procs) { try { p.kill('SIGKILL'); } c
 const PANEL = fs.readFileSync(path.join(ROOT, 'public', 'client', '50-i-panel.js'), 'utf8');
 const BAITS = {
   bait1: LB.swap(PANEL, '    if (top) top.close();\n', '    if (top) { top.close(); for (const p of _escStack) p.close(); }\n'),
-  bait3: LB.swap(PANEL, '      map.close();\n', ''),
+  bait3: LB.swap(PANEL, '      for (const p of over) p.close();\n', ''),
+  bait5: LB.swap(PANEL, 'const ESC_COVER = { cook: 1, villageMarket: 1, map: 1, villageView: 1 };', 'const ESC_COVER = { map: 1 };'),
   bait4: LB.swap(PANEL, '_escStack.splice(at < 0 ? _escStack.length : at, 0,', '_escStack.splice(_escStack.length, 0,'),
   bait2: LB.swap(PANEL, '    _escStack = _escStack.filter((p) => p.isOpen());\n', ''),
 };
@@ -86,7 +90,7 @@ const BAITS = {
     });
     // 화면에서 맨 위 — 열린 판마다 제목 자리를 찍어 거기서 실제로 맞는 판(가려졌으면 가린 판이 맞는다) · 안 가려진 판 이름들
     const top = () => page.evaluate(() => {
-      const P = { sidePanel: 'side', invDropdown: 'inv', bigMapPanel: 'map', boardPane: 'board', vvPane: 'village', cookPanel: 'cook', audioPanel: 'sound' };
+      const P = { sidePanel: 'side', invDropdown: 'inv', bigMapPanel: 'map', boardPane: 'board', vvPane: 'village', cookPanel: 'cook', villageMarketPanel: 'market', audioPanel: 'sound' };
       const out = [];
       for (const id in P) {
         const el = document.getElementById(id); if (!el || el.hidden || el.classList.contains('hidden')) continue;
@@ -174,29 +178,59 @@ const BAITS = {
   await reset(); await key('k'); await key('i'); await key('m'); const c0 = await seen(); await key('k');
   is([c0, await open(), await esc(), await esc()], ['inv+map+side:craft(보임 map)', 'inv+side:craft', 'inv', '0'], '★★⑫ [K] [I] [M] 뒤 [K] → 지도만 닫히고 제작 창은 열린 채 줄의 맨 위');
   //   시설 창은 1.2초마다 오는 진짜 답(near:null)이 닫으므로 한 숨에 묻는다
-  const auto2 = (P) => P.evaluate(() => {
+  const auto2 = (P, cover = 'bigMapPanel', ko = '지도') => P.evaluate(([cover, ko]) => {
     document.getElementById('sidePanel').style.transition = 'none';   // 밀려 들어오는 0.18초를 건너뛰고 선 자리를 묻는다
-    const st = () => [document.getElementById('bigMapPanel').classList.contains('hidden') ? '-' : '지도', window.__getActiveSide() || '-'].join('/');
-    const hit = (e) => { const b = e.getBoundingClientRect(), h = document.elementFromPoint(b.left + 80, b.top + 12); return !!h && document.getElementById('bigMapPanel').contains(h); };
+    const st = () => [document.getElementById(cover).classList.contains('hidden') ? '-' : ko, window.__getActiveSide() || '-'].join('/');
+    const hit = (e) => { const b = e.getBoundingClientRect(), h = document.elementFromPoint(b.left + 80, b.top + 12); return !!h && document.getElementById(cover).contains(h); };
     handleMessage(primaryZoneId, { type: 'facility', near: { bid: 't2340', kind: 'campfire', ko: '모닥불', mine: true }, recipes: [], queue: [] }, conns.get(primaryZoneId));
-    const out = [st() + (hit(document.getElementById('sidePanel')) ? ' 지도가 위' : ' 창이 위')];
+    const out = [st() + (hit(document.getElementById('sidePanel')) ? ` ${ko} 위` : ' 창이 위')];
     for (let i = 0; i < 2; i++) { document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true, cancelable: true })); out.push(st()); }
     return out;
-  });
+  }, [cover, ko]);
   await reset(); await key('m');
-  is(await auto2(page), ['지도/facility 지도가 위', '-/facility', '-/-'], '★★⑬ 지도를 편 채 저절로 열린 시설 창은 지도 밑 → Esc 첫 번에 지도 · 둘째에 시설 창');
+  is(await auto2(page), ['지도/facility 지도 위', '-/facility', '-/-'], '★★⑬ 지도를 편 채 저절로 열린 시설 창은 지도 밑 → Esc 첫 번에 지도 · 둘째에 시설 창');
   await reset(); await page.evaluate(() => { evNearVid = 0; }); await key('Shift+G'); await key('m');
-  is([await seen(), await esc(), await esc()], ['map+village(보임 village)', 'map', '0'], '★⑭ 마을 화면 밑에 편 지도 → Esc 첫 번에 보이는 마을 화면 · 둘째에 지도');
+  is([await seen(), await esc()], ['map(보임 map)', '0'], '★★⑭ 마을 화면 위 [M] → 마을 화면이 닫히고 지도가 맨 위 · Esc 하나에 닫힘');
   await reset(); await key('m'); const m1 = await open(); await key('m');
   is([m1, await open()], ['map', '0'], '⑮ 지도 제 글자쇠 [M] 여닫기 그대로');
+
+  // ⑯ ~ ⑲ ★[T2341] 마을 화면 · 요리 창 · 마을 시세 판이 덮은 채
+  const village = async (E) => { await E.page.evaluate(() => { evNearVid = 0; }); await E.key('Shift+G'); };
+  for (const [k, name] of KEYS) {
+    await reset(); await village(A); const s0 = await seen(); await key(k); await sleep(200);
+    is([s0, await seen(), await esc()], ['village(보임 village)', `${name}(보임 ${name.split(':')[0]})`, '0'], `★★⑯ 마을 화면 위 [${k}] → 마을 화면이 닫히고 그 판이 맨 위 · Esc 하나에 닫힘`);
+  }
+  await reset(); await village(A); const v1 = await open(); await village(A);
+  is([v1, await open()], ['village', '0'], '⑯ 마을 화면 제 글자쇠 [Shift G] 여닫기 그대로');
+  await reset(); await village(A); await key('Shift+Y');
+  is([await open(), String((await top()).split('+').includes('sound')), await esc(), await esc()], ['sound+village', 'true', 'village', '0'], '⑯ 마을 화면 위 [Shift Y] → 소리 칸은 그 위에 뜸 그대로 · Esc 둘');
+  await reset(); await key('m'); await village(A); const w0 = await open(); await key('k'); await sleep(200);
+  is([w0, await seen(), await esc()], ['map+village', 'side:craft(보임 side)', '0'], '★★⑰ 지도 + 마을 화면 위 [K] → 둘 다 닫히고 제작 창이 맨 위');
+  await reset(); await key('m'); await village(A); await key('m');
+  is([await seen(), await esc()], ['map(보임 map)', '0'], '★⑰ 지도 + 마을 화면 위 [M] → 마을 화면만 닫히고 지도가 드러남');
+  await reset(); await key('k'); await key('i'); await village(A); await key('k');
+  is([await open(), await esc(), await esc()], ['inv+side:craft', 'inv', '0'], '★★⑰ [K] [I] 뒤 마을 화면 위 [K] → 마을 화면만 닫히고 제작 창은 열린 채 줄의 맨 위');
+  await reset(); await village(A);
+  is(await auto2(page, 'vvPane', '마을'), ['마을/facility 마을 위', '-/facility', '-/-'], '★⑱ 마을 화면을 편 채 저절로 열린 시설 창은 그 밑 → Esc 첫 번에 마을 화면');
+  for (const [k, name] of [['k', 'side:craft'], ['i', 'inv']]) {
+    await reset(); await key('r'); const s0 = await seen(); await key(k); await sleep(200);
+    is([s0, await seen(), await esc()], ['cook(보임 cook)', `${name}(보임 ${name.split(':')[0]})`, '0'], `★★⑲ 요리 창 위 [${k}] → 요리 창이 닫히고 그 판이 맨 위`);
+  }
+  await reset(); await page.evaluate("openVillageMarket('시험')"); await key('r');
+  is([await seen(), await esc()], ['cook(보임 cook)', '0'], '★⑲ 마을 시세 판 위 [R] → 시세 판이 닫히고 요리 창이 맨 위');
+  await reset(); await key('r'); await key('m');
+  is([await seen(), await esc(), await esc()], ['cook+map(보임 map)', 'cook', '0'], '⑲ 요리 창 위 [M] → 지도는 그 위에 뜸 · Esc 둘에 지도 · 요리');
   await A.ctx.close();
 
   const B3 = await enter('bait3'); await B3.reset(); await B3.key('m'); await B3.key('k');
   const b3 = [await B3.open(), await B3.top()]; await B3.ctx.close();
   ok(BAITS.bait3.n === 1 && b3[0] === 'map+side:craft' && b3[1] === 'map', '미끼 ㉢ 글자쇠가 지도를 안 닫음 → ⑪ 빨강(제작 창이 지도 밑)', `바꾼 자리 ${BAITS.bait3.n} · ${b3.join(' · 보임 ')}`);
+  const B5 = await enter('bait5'); await B5.reset(); await village(B5); await B5.key('k');
+  const b5 = [await B5.open(), await B5.top()]; await B5.ctx.close();
+  ok(BAITS.bait5.n === 1 && b5[0] === 'side:craft+village' && b5[1] === 'village', '미끼 ㉤ 덮는 판을 지도만으로 봄 → ⑯ 빨강(제작 창이 마을 화면 밑)', `바꾼 자리 ${BAITS.bait5.n} · ${b5.join(' · 보임 ')}`);
   const B4 = await enter('bait4'); await B4.reset(); await B4.key('m');
   const b4 = await auto2(B4.page); await B4.ctx.close();
-  ok(BAITS.bait4.n === 1 && b4[0] === '지도/facility 지도가 위' && b4[1] === '지도/-', '미끼 ㉣ 줄이 덮는 판을 안 봄 → ⑬ 빨강(Esc 첫 번이 안 보이는 시설 창을 닫음)', `바꾼 자리 ${BAITS.bait4.n} · ${b4.join(' → ')}`);
+  ok(BAITS.bait4.n === 1 && b4[0] === '지도/facility 지도 위' && b4[1] === '지도/-', '미끼 ㉣ 줄이 덮는 판을 안 봄 → ⑬ 빨강(Esc 첫 번이 안 보이는 시설 창을 닫음)', `바꾼 자리 ${BAITS.bait4.n} · ${b4.join(' → ')}`);
 
   const B1 = await enter('bait1'); await B1.reset(); await B1.key('k'); await B1.key('i'); await B1.key('m');
   const b1 = [await B1.open(), await B1.esc()]; await B1.ctx.close();
