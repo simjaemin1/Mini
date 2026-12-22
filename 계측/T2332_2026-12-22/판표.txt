@@ -1,0 +1,32 @@
+판 · rc · 초 · 짐(시작→끝) · ✗ — a · b · c = 옛 하네스 자연 짐 판 20 / fo = 옛 가림 + 흉내 사슴
+a-1 rc=0 secs=420 load=1.56→13.64 ✗=0
+a-2 rc=0 secs=385 load=10.95→2.51 ✗=0
+a-3 rc=0 secs=367 load=2.51→4.63 ✗=0
+a-4 rc=0 secs=366 load=4.63→3.14 ✗=0
+a-5 rc=0 secs=352 load=3.14→5.64 ✗=0
+a-6 rc=0 secs=363 load=5.64→7.78 ✗=0
+b-1 rc=0 secs=455 load=4.00→6.08 ✗=0
+b-2 rc=0 secs=398 load=6.08→6.01 ✗=0
+b-3 rc=0 secs=406 load=6.01→4.98 ✗=0
+b-4 rc=0 secs=412 load=4.98→7.93 ✗=0
+b-5 rc=0 secs=387 load=7.93→7.73 ✗=0
+b-6 rc=0 secs=404 load=7.73→9.91 ✗=0
+b-7 rc=0 secs=396 load=9.91→10.61 ✗=0
+c-1 rc=0 secs=456 load=4.00→6.08 ✗=0
+c-2 rc=0 secs=395 load=6.08→6.01 ✗=0
+c-3 rc=0 secs=409 load=6.01→4.90 ✗=0
+c-4 rc=0 secs=410 load=4.90→7.93 ✗=0
+c-5 rc=1 secs=383 load=7.93→7.71 ✗=2
+c-6 rc=0 secs=404 load=7.71→9.99 ✗=0
+c-7 rc=0 secs=395 load=9.99→10.92 ✗=0
+fo-1 rc=1 secs=439 load=6.27→6.64 ✗=3
+in = 고친 뒤 + 흉내 6 m/s · io = 12 m/s · ii = 흉내 없음
+ii-1 rc=0 secs=388 load=2.33→3.62 ✗=0
+ii-2 rc=0 secs=354 load=3.62→2.85 ✗=0
+ii-3 rc=0 secs=354 load=2.85→2.88 ✗=0
+in-1 rc=0 secs=386 load=2.33→2.98 ✗=0
+in-2 rc=0 secs=352 load=2.98→2.85 ✗=0
+in-3 rc=0 secs=356 load=2.85→2.88 ✗=0
+io-1 rc=0 secs=385 load=2.33→2.98 ✗=0
+io-2 rc=0 secs=353 load=2.98→2.93 ✗=0
+io-3 rc=0 secs=353 load=2.93→3.04 ✗=0

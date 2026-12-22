@@ -120,8 +120,7 @@ ok(sb.length === 0, '★⑤ 표의 srv 줄은 올림 규칙을 지킨다(다 · 
 console.log('\n⑦ 표 밖 새 test-* 0(T2326 — 얼린 옛 목록만 남음)');
 //   ★[T2326] 분류표에 없는 test-* 는 CI 잡 어디에도 안 돈다(12-21 착지 다섯의 새 하네스가 그렇게 샜다). 얼린 옛 목록(줄일 수만 · 새 이름을 넣지 않음)
 //     밖의 표 밖 test-* 는 빨강 — 새 하네스는 `ci-class --measure [--server] --only <이름>` 로 표에 넣는다(CI 밖이어도 표에 까닭이 선다).
-const OUT_OLD = new Set(['test-t1773-market-leave.js', 'test-t1827-snap-boundary.js', 'test-t1970-resume-full.js', 'test-t2284-tree-kg.js',
-  'test-t2287-player-join.js', 'test-t2290-skip.js', 'test-t2311-food-kcal-price.js']);
+const OUT_OLD = new Set(['test-t1773-market-leave.js', 'test-t1827-snap-boundary.js', 'test-t1970-resume-full.js']);   // [T2332] 일곱 → 셋(까닭 = 보고/T2332)
 const outNew = (names, rows) => names.filter((f) => !rows[f] && !OUT_OLD.has(f));
 { const missing = tests.filter((f) => !T.rows[f]), nw = outNew(tests, T.rows), gone = [...OUT_OLD].filter((f) => !missing.includes(f));
   ok(tests.length >= 400, '⑦ [전제] scripts/ 의 test-* 를 다 읽었다(0 이면 아래가 자명 통과다)', `${tests.length}종 · 표 밖 ${missing.length}(얼린 옛 ${missing.length - nw.length})`);
