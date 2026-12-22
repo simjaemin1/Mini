@@ -166,7 +166,8 @@ function clientRun(src) {
   P('hunger0', base({ bodyNeed: { thirst: 0, hunger: 0, cold: 0 } }));
   P('bag', base({ bag: { berry: 2 } }));
   P('reachFood', base({ reach: RH({ food: { ok: true, res: 'berry_bush', dir: '북쪽', steps: 20, x: me.x, y: me.y }, twig: tw }) }));
-  P('seen', base({ nearRes: () => ({ type: 'berry_bush', x: me.x + 6 * CELL, y: me.y, d: 6 * CELL, cut: true }) }));
+  P('seen', base({ nearRes: () => ({ type: 'berry_bush', x: me.x + 6 * CELL, y: me.y, d: 6 * CELL }) }));
+  P('seenCut', base({ nearRes: () => ({ type: 'berry_bush', x: me.x + 6 * CELL, y: me.y, d: 6 * CELL, cut: true }) }));
   asked.length = 0; P('offAsk', base({ winterOff: false })); r.offAsked = asked.slice();
   //   ⑦ 보이는 덤불 — 잔가지를 찾을 때만 `bsTwig` 덤불이 출처(먹을 것 · 풀 찾기는 철 밖 덤불을 그대로 뺌)
   { const res = new Map([[1, { id: 1, type: 'berry_bush', hp: 2, x: 40, y: 0, r: 8, bsOff: 1 }], [2, { id: 2, type: 'berry_bush', hp: 2, x: 120, y: 0, r: 8, bsOff: 1, bsTwig: 1 }]]);
@@ -185,7 +186,7 @@ const CR = clientRun(LSRC);
 ok(CR.win.fish && /잔가지 자리는 해 지는 쪽으로 12걸음/.test(CR.win.t) && CR.win.t.indexOf('부탁') < 0, '⑤ 켬 · 철 밖 · 배고픔 1 · 먹을 것 없음 → 부탁 칸 대신 낚시 사다리', CR.win.t);
 const isQ = (x) => x && !x.fish && /금 광석/.test(x.item || '') ;
 //   ★[T2317 · PM 카드] 가방에 먹을 것이 있으면(켬 · 철 밖 · 배고픔 1) 이제 부탁 칸 대신 가방 먹기 칸 — 그 줄은 `test-t2317-winter-reed` ④ 가 잼(여기서는 사다리가 아님만)
-ok(isQ(CR.offKnob) && isQ(CR.hunger0) && !CR.bag.fish && isQ(CR.reachFood) && isQ(CR.seen), '⑥ 끔 · 배고픔 0 · 걸어서 닿는 먹을 것 · 보이는 먹을 것 → 부탁 칸 그대로 · 가방에 먹을 것 → 사다리 아님',
+ok(isQ(CR.offKnob) && isQ(CR.hunger0) && !CR.bag.fish && isQ(CR.reachFood) && isQ(CR.seen) && CR.seenCut.fish, '⑥ 끔 · 배고픔 0 · 걸어서 닿는 먹을 것 · 보이고 곧게 닿는 먹을 것 → 부탁 칸 그대로 · 건너편 것만 보이면 사다리(T2346) · 가방에 먹을 것 → 사다리 아님',
   ['offKnob', 'hunger0', 'reachFood', 'seen'].filter((k) => !isQ(CR[k])).map((k) => k + ':' + CR[k].t.slice(0, 50)).join(' | ') + (CR.bag.fish ? ' | bag:사다리' : ''));
 ok(CR.offKnob.t === CR.offAsk.t && CR.offAsked.indexOf('food') < 0, '⑥ 끔이면 먹을 것 칸 물음도 안 묻는다(부탁 칸 글 · 물음 무변)', JSON.stringify(CR.offAsked));
 ok(JSON.stringify(CR.wo) === '[true,false,false,false]', '⑥ winterOff = welcome berryMo 가 있고 달력 달이 그 밖일 때만', JSON.stringify(CR.wo));
