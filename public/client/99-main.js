@@ -390,7 +390,7 @@
     //   둘 다 같은 글자의 **앞 분기**(선광 `o` · 원거리 공격 `g`)에 가려 한 번도 닿은 적이 없다.
     //   지워도 동사는 산다: 수확·먹이기는 좌측 행동 버튼(`data-action="harvest"` · `"tame_feed"`)이 그대로 보낸다.
     //   ⇒ 단축키 표를 다시 짜지 않는다(버튼 라벨의 "(O)"·"(G)"만 걷었다 — 없는 단축키를 광고하지 않는다).
-    else if (k === 'n') toggleTribePanel();
+    else if (k === 'n') sideKey('tribe');   // ★[T2340] 지도가 덮고 있으면 지도를 닫고 연다(50-i-panel `panelKey`)
     else if (k === 'v') sendPrimary({ type: 'pvp_set', enabled: !myPvpEnabled });
     else if (k === 'z') { myBuildFloor = Math.min(5, myBuildFloor + 1); showNotice(`건축 층을 ${myBuildFloor}층으로 바꾸었습니다.`); updateHud(); }
     else if (k === 'x') { myBuildFloor = Math.max(0, myBuildFloor - 1); showNotice(`건축 층을 ${myBuildFloor}층으로 바꾸었습니다.`); updateHud(); }
@@ -410,7 +410,7 @@
       // Phase 14.41: R = 우선 근처 다운 길드원 구조 시도, 없으면 요리 패널
       const target = findNearestDownedGuildmate();
       if (target) sendPrimary({ type: 'rescue_request', pid: target.pid });
-      else toggleCookPanel();
+      else panelKey('cook', () => cookOpen, toggleCookPanel);   // ★[T2340]
     }
     // ★[T61] 여기 있던 `'1' equip axe` 도 지웠다 — 체인 머리의 `k === '1'`(핫키 슬롯 토글)에 가린다.
     //   도끼 장착은 인벤·도구 목록 클릭이 정본 경로다(`50-i-panel` · `51-s-side`). 2·3·0 은 안 가리므로 그대로 둔다.

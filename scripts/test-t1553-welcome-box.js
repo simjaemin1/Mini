@@ -82,11 +82,12 @@ async function boot(env, bait, villages) {
 // ── 소켓 — welcome(글자 · 객체) · 첫 틱 짐승 · 내 자리 ────────────────────────────────────────
 function sock(q) {
   const ws = new WebSocket(`ws://127.0.0.1:${ZPORT}/?${q}`, { perMessageDeflate: false });
-  const S = { ws, wel: null, str: '', pid: null, pos: null, firstMobs: null, bsp: [] };
+  const S = { ws, wel: null, str: '', pid: null, pos: null, firstMobs: null, bsp: [], spawnAt: 0 };
   ws.on('message', (d) => {
     const str = String(d); let m; try { m = JSON.parse(str); } catch (e) { return; }
     if (m.type === 'welcome' && !S.wel) { S.wel = m; S.str = str; S.pid = m.pid || null; }
-    else if (m.type === 'buildings_spawn') S.bsp.push(...(m.buildings || []));
+    else if (m.type === 'buildings_spawn') { S.bsp.push(...(m.buildings || [])); S.spawnAt = Date.now(); }
+    else if (m.type === 'resources_spawn') S.spawnAt = Date.now();
     else if (m.type === 'tick') {
       if (!S.firstMobs && Array.isArray(m.mobs)) S.firstMobs = m.mobs.map((x) => x.mid);
       if (S.pid != null && Array.isArray(m.players)) { const me = m.players.find((p) => p.pid === S.pid); if (me) S.pos = [me.x, me.y]; }
@@ -118,6 +119,10 @@ async function runServer(env, bait, withFar) {
       .sort((a, b) => Math.hypot(a[0] - C0x, a[1] - C0y) - Math.hypot(b[0] - C0x, b[1] - C0y))[0] || null;
     P = sock('name=t1553p&color=%23aa5533'); await P.ready; R.pTp = far ? await tp(P, cpx(far[0]), cpx(far[1])) : false; await sleep(1500);
   }
+  // ★[T2340] 견줄 소켓보다 먼저 한 사람(K)이 서서 둘레 청크를 다 깨운다 — T2260(청크 깨우기 나눔) 뒤로 바깥 겹은 틱 예산으로 뒤에 깨므로,
+  //   갓 뜬 존에 소켓 여럿을 한꺼번에 붙이면 맨 먼저 붙은 소켓의 welcome 만 그 겹의 나무가 없다(뒤이어 `resources_spawn` 으로 온다) — 손잡이와 무관한 차이다.
+  const K = sock('name=t1553k&color=%23aa5533'); await K.ready;
+  { const t0 = Date.now(); while (Date.now() - Math.max(K.spawnAt, t0) < 2000 && Date.now() - t0 < 30000) await sleep(100); R.warmMs = Date.now() - t0; }
   const F = sock('name=t1553f&color=%23aa5533&t1453full=1'), F2 = sock('name=t1553g&color=%23aa5533&t1453full=1'), H = sock(`name=t1553h&color=%23aa5533&hf=${enc}`);
   const W = sock('name=t1553w&color=%23aa5533'), X = sock('name=t1553x&color=%23aa5533&hf=zz');
   for (const S of [F, F2, H, W, X]) await S.ready;
@@ -133,7 +138,7 @@ async function runServer(env, bait, withFar) {
   R.m = { fN: fm.length, hN: hm.length, far: hm.filter((m) => Math.hypot(m.x - hp[0], m.y - hp[1]) > AOI + 1).length };
   R.d = { ff: diffKeys(F, F2), hf: diffKeys(H, F), wf: diffKeys(W, F) };   // 같은 설정 두 통째 소켓의 다른 칸 · hf 소켓 ↔ 통째의 다른 칸
   R.n = { mobsF: fm.length, bldF: fB.length, terrBytes: terrJ(F).length };
-  for (const S of [F, F2, H, W, X, P]) if (S) S.close();
+  for (const S of [F, F2, H, W, X, P, K]) if (S) S.close();
   return R;
 }
 
@@ -208,7 +213,7 @@ const bigSame = (A, B) => !A.why && !B.why && J(bigKey(A.big)) === J(bigKey(B.bi
     say('\nⒶ 서버 — `T1529_WELCOME_BOX=0` = 옛 바이트');
     const O = await runServer({ T1529_WELCOME_BOX: '0' }, null, false);
     const offDiff = (O.d && O.d.hf) || [];
-    ok(!O.why && O.n.mobsF > 0 && O.n.bldF > 0 && O.n.terrBytes > 100000, "[전제] '0' 존 기동 · 통째 소켓에 지형 · 건물 · 짐승이 있다", O.why || J(O.n));
+    ok(!O.why && O.n.mobsF > 0 && O.n.bldF > 0 && O.n.terrBytes > 100000, "[전제] '0' 존 기동 · 통째 소켓에 지형 · 건물 · 짐승이 있다", O.why || J(Object.assign({ warmMs: O.warmMs }, O.n)));
     ok(!O.why && O.d.ff.every((k) => MASK.includes(k)) && O.d.ff.length > 0, "[전제] 같은 설정의 두 통째 소켓은 가리는 칸 다섯만 다르다(가림이 넓지 않다)", J(O.d && O.d.ff));
     ok(!O.why && offDiff.every((k) => MASK.includes(k)) && !O.t.hfHit && !O.t.hNone, "Ⓐ ★'0' — `hf` 소켓의 welcome 글자 = 통째 소켓 글자(가리는 칸만 다름 · `hfHit` 없음 · 지형 · 건물 · 짐승 통째)", `다른 칸 ${J(offDiff)} · ${O.t && (O.t.hBytes / 1024).toFixed(0)} KB ↔ ${O.t && (O.t.fBytes / 1024).toFixed(0)} KB`);
     ok(!O.why && O.b.same && O.b.hN === O.b.fN && O.m.hN === O.m.fN, "Ⓐ ★'0' — 건물 · 짐승 개수까지 통째(둘레로 안 잘린다)", J({ b: O.b, m: O.m }));
