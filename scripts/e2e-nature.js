@@ -116,6 +116,7 @@ function boot(name, file, env) {
 const SKEW_MS = +process.env.T1310_E2E_SKEW_MS || 0;
 //   ★[T1310 미끼] `T1310_BAIT=off0` — 받은 클라 글자에서 `worldNow()` 를 오프셋 0(클라 벽시계)으로 박은 사본으로 싣는다(파일 무변 · 이 판 브라우저만).
 //     어긋남 판(±5분)에서 빨강이어야 한다 — 낮밤 · 물 · 바람이 서버 시각 축을 실제로 쓴다는 반례(보정이 없으면 이 판이 무엇을 잡는지).
+const RUNNER = +process.env.T2332_RUNNER || 0, OLDMASK = process.env.T2332_OLDMASK === '1';   // [T2332] 흉내 짐승(아래 `_ctx`) · 종전 가림
 let _baitHits = 0;   // 미끼 사본이 실제로 실린 횟수(미끼 판만 · 아래 판 끝 증인)
 async function _ctx(browser) { const c = await browser.newContext({ viewport: { width: 1400, height: 900 } }); const js = require('./lib-phase').browserSkew(SKEW_MS); if (js) await c.addInitScript(js);
   if (process.env.T1310_BAIT === 'off0') await c.route('**/client/20-r2-visibility.js*', async (route) => {
@@ -124,6 +125,17 @@ async function _ctx(browser) { const c = await browser.newContext({ viewport: { 
     t = t.replace('function worldNow() {', 'function worldNow() { return Date.now();');
     _baitHits++;
     await route.fulfill({ response: r, body: t, headers: Object.assign({}, r.headers(), { 'content-length': String(Buffer.byteLength(t)) }) });
+  });
+  //   ★[T2332 흉내] `T2332_RUNNER=<m/s>` — 받은 클라 글자에 한 줄을 끼워 내 둘레(반지름 200px)를 그 빠르기로 도는 사슴 하나를 세운다(파일 무변 · 이 판 브라우저만 · 기본 없음).
+  //     짐 판에서 달리는 짐승이 지나가는 순간을 기다리지 않고 세우는 길 — `T2332_OLDMASK=1`(종전 앞 · 뒤 두 자리 가림)이면 빨강 · 지금 가림이면 초록이어야 한다.
+  if (RUNNER > 0) await c.route('**/client/34-m-renderloop.js*', async (route) => {
+    const r = await route.fetch(); let t = await r.text(); const at = 'for (const m of c.mobs.values()) {', n = t.split(at).length - 1;
+    if (n !== 1) throw new Error('[T2332 흉내] 짐승 고리 자리 ' + n + '곳');
+    t = t.replace(at, `{ const _w = ${RUNNER} * 32 / 200, _th = _w * performance.now() / 1000, _x = worldCx - ox + 200 * Math.cos(_th), _y = worldCy - oy + 200 * Math.sin(_th), _vx = -200 * _w * Math.sin(_th), _vy = 200 * _w * Math.cos(_th);
+        c.mobs.set('t2332', { mid: 't2332', x: _x, y: _y, z: 0, floor: 0, vx: _vx, vy: _vy, _fvx: _vx, _fvy: _vy, hp: 10, maxHp: 10, type: 'deer', buf: [], lastX: _x, lastY: _y, lastT: 0 }); }
+      ` + at);
+    const h = Object.assign({}, r.headers(), { 'content-length': String(Buffer.byteLength(t)) }); delete h['content-encoding'];
+    await route.fulfill({ status: 200, headers: h, body: t });
   });
   return c; }
 async function waitHttp(url, tries = 900) {
@@ -144,9 +156,22 @@ const BOX = [40, 200, 1360, 880];
 function px(p, x, y) { const i = (y * p.width + x) * 4; return [p.data[i], p.data[i + 1], p.data[i + 2]]; }
 // ★[2026-08-07] 풀 카펫 항등식 검증용 — **문턱을 준** 차이. 8비트 반올림 때문에 '완전 동일'은
 //   구조를 쪼갠 뒤에는 성립하지 않는다. 성립해야 하는 건 "눈에 안 보일 만큼 같다"이다.
+//   ★[T2332] 카펫 셈도 생물 자리를 뺀다(`D` 와 같은 상자) — 재는 것은 땅이다. 종전엔 안 가려 짐승이 두 장에 다 서면 그 몸 화소가 「다른 픽셀 1 %」를 먹었다. 나누는 넓이도 가린 만큼 뺀다.
+function entMask(a, b) {
+  const m = new Uint8Array(a.width * a.height);
+  for (const [, sx, sy] of [...(a._ents || []), ...(b._ents || [])])
+    for (let y = Math.max(0, sy - ENT_UP); y < Math.min(a.height, sy + ENT_DN); y++) for (let x = Math.max(0, sx - ENT_DX); x < Math.min(a.width, sx + ENT_DX); x++) m[y * a.width + x] = 1;
+  return m;
+}
+function openArea(a, b, box) {
+  const m = entMask(a, b); let n = 0;
+  for (let y = box[1]; y < box[3]; y++) for (let x = box[0]; x < box[2]; x++) if (!m[y * a.width + x]) n++;
+  return n;
+}
 function meanAbsDiff(a, b, box) {
-  let s2 = 0, n = 0;
+  const m = entMask(a, b); let s2 = 0, n = 0;
   for (let y = box[1]; y < box[3]; y++) for (let x = box[0]; x < box[2]; x++) {
+    if (m[y * a.width + x]) continue;
     const i = (y * a.width + x) * 4;
     s2 += Math.abs(a.data[i] - b.data[i]) + Math.abs(a.data[i + 1] - b.data[i + 1]) + Math.abs(a.data[i + 2] - b.data[i + 2]);
     n += 3;
@@ -154,8 +179,9 @@ function meanAbsDiff(a, b, box) {
   return s2 / n;
 }
 function diffOver(a, b, box, thr) {
-  let n = 0;
+  const m = entMask(a, b); let n = 0;
   for (let y = box[1]; y < box[3]; y++) for (let x = box[0]; x < box[2]; x++) {
+    if (m[y * a.width + x]) continue;
     const i = (y * a.width + x) * 4;
     if (Math.abs(a.data[i] - b.data[i]) + Math.abs(a.data[i + 1] - b.data[i + 1]) + Math.abs(a.data[i + 2] - b.data[i + 2]) > thr) n++;
   }
@@ -309,14 +335,24 @@ function diffCountNoEnts(a, b, ents) {
     //   같이 무너진다 — 같은 코드가 판마다 73/0 과 72/1 을 오갔다.
     //   자리는 클라가 **자기 변환으로** 내준다(`__entBoxes()`). 하네스가 화면 변환을 베끼지 않는다.
     //   스크린샷과 훅 읽기 사이에도 프레임이 더 그려지므로 **전·후 두 번** 읽어 합집합을 쓴다.
+    //   ★★[T2332] 두 번 읽기로는 모자랐다 — 다른 판과 나란히 돌면 스샷 한 장이 0.5 ~ 2.5초로 늘고, 그 사이 달리는 짐승은
+    //     가림 상자(±80px)를 벗어난다: 찍힌 순간의 몸이 앞 자리에도 뒤 자리에도 없다(land1177 의 144/2 빨강 — 남은 147px).
+    //     ⇒ 화면 판(캔버스)과 자리를 **한 틱에** 읽는다 — 그리기는 한 번에 끝나므로 그 자리가 곧 그 그림의 자리다. 상자 크기 · 판정은 그대로.
+    //     캔버스만 읽으니 그 위에 뜬 화면 판(HTML 칸 · 단추)은 안 찍힌다 — 이 하네스가 재는 것은 땅 · 자연물 · 바람이다.
     const ents = () => page.evaluate(() => (window.__entBoxes ? window.__entBoxes() : [])).catch(() => []);
+    const shotMs = [];   // 한 장이 걸린 ms — 짐의 크기(읽기만)
     const grab = async (n) => {
       const p2 = `${SHOTS}/${tag}-${n}.png`;
-      const e0 = await ents();
-      await page.screenshot({ path: p2 });
-      const e1 = await ents();
+      const t0 = Date.now(); let es;
+      if (OLDMASK) { const e0 = await ents(); await page.screenshot({ path: p2 }); es = [...e0, ...await ents()]; }
+      else {
+        const r = await page.evaluate(() => ({ e: window.__entBoxes ? window.__entBoxes() : [], u: document.querySelector('canvas').toDataURL('image/png') }));
+        fs.writeFileSync(p2, Buffer.from(r.u.slice(r.u.indexOf(',') + 1), 'base64')); es = r.e;
+      }
+      shotMs.push(Date.now() - t0);
       const img = PNG.sync.read(fs.readFileSync(p2));
-      img._ents = [...e0, ...e1];
+      if (img.width !== 1400 || img.height !== 900) throw new Error(`[T2332] 화면 판 크기 ${img.width}×${img.height} ≠ 1400×900 — 자리와 화소가 어긋난다`);
+      img._ents = es;
       return img;
     };
     const dbg = () => page.evaluate(() => ({ nat: window.__natDbg, water: window.__waterDbg })).catch(() => null);
@@ -351,21 +387,23 @@ function diffCountNoEnts(a, b, ents) {
       return { drawn: drawn.length, bad, badKinds, seenCells, dbg: window.__fogGateDbg,
                exemptOk: cf.length === EXEMPT.length && cf.every((k, i) => k === EXEMPT.slice().sort()[i]), clientExempt: cf };
     }).catch(() => ({ drawn: 0, bad: 0, badKinds: {}, seenCells: 0, dbg: null }));
-    const fogLit = () => page.evaluate(() => {
+    //   ★[T2332] 짐승 자리(`__entBoxes` · 같은 틱)의 밝은 화소는 따로 센다(`ent`) — 이 줄이 재는 것은 **지면 데코**의 ON−OFF 이고, 본 땅 끝에 선 짐승 몸은 안개 선을 몇십 px 넘는다(짐승의 안개 문은 `gateCheck` 가 셀로 본다).
+    const fogLit = () => page.evaluate(([DX, UP, DN]) => {
       const cv = document.querySelector('canvas'), mc = window._shadowMask;
-      if (!mc) return { unseen: 0, lit: 0 };
+      if (!mc) return { unseen: 0, lit: 0, ent: 0 };
       const M = 64, W = cv.width, H = cv.height;
       const md = mc.getContext('2d').getImageData(0, 0, mc.width, mc.height).data;
       const sd = cv.getContext('2d').getImageData(0, 0, W, H).data;
-      let unseen = 0, lit = 0;
+      let unseen = 0, lit = 0, ent = 0; const EB = window.__entBoxes ? window.__entBoxes() : [];
+      const onEnt = (x, y) => EB.some(([, sx, sy]) => x >= sx - DX && x < sx + DX && y >= sy - UP && y < sy + DN);
       for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
         if (md[((y + M) * mc.width + (x + M)) * 4 + 3] < 248) continue;
         unseen++;
         const si = (y * W + x) * 4;
-        if (sd[si] + sd[si + 1] + sd[si + 2] > 60) lit++;
+        if (sd[si] + sd[si + 1] + sd[si + 2] > 60) { if (onEnt(x, y)) ent++; else lit++; }
       }
-      return { unseen, lit };
-    }).catch(() => ({ unseen: 0, lit: 0 }));
+      return { unseen, lit, ent };
+    }, [ENT_DX, ENT_UP, ENT_DN]).catch(() => ({ unseen: 0, lit: 0, ent: 0 }));
 
     // ★[재민 2026-08-07] 물가 술은 **반려**됐다 — 손잡이를 하나도 안 건드린 상태에서 0 이어야 한다.
     //   (아래 절들은 그 뒤에 `fringeOff:false` 로 **일부러 켜서** 잠든 코드가 살아 있는지 본다.)
@@ -471,7 +509,7 @@ function diffCountNoEnts(a, b, ents) {
     const fMarginOff = await grab('margin-off');
     await knob({ shMargin: 1 });
 
-    S[tag] = { dDefault, d0, fOn, fOn2, entPx, fNoFr, fNoPr, fNoNat, probe, probeNA, cerr, bad: [...new Set(bad)], fogOn, fogOff, gate, gateOff, simvilOn, simvilOff, claimOn, claimOff,
+    S[tag] = { shotMs, dDefault, d0, fOn, fOn2, entPx, fNoFr, fNoPr, fNoNat, probe, probeNA, cerr, bad: [...new Set(bad)], fogOn, fogOff, gate, gateOff, simvilOn, simvilOff, claimOn, claimOff,
                wOn100, wOn101, wCalm100, wCalm101, wBase100, wBase101, windFn, shWidths, shWidths0, fMarginOn, fMarginOff,
                cpCalm, cpLegacy, cpW0, cpW1, cpC0, cpC1, cpDbgOn, cpDbgOff };
     await browser.close(); try { _zone.kill('SIGKILL'); } catch (e) {}
@@ -1194,6 +1232,7 @@ function diffCountNoEnts(a, b, ents) {
   const DS = diffCountNoEnts(R.fOn, R.fOn2, R.entPx);
   const dRaw = diffCount(R.fOn, R.fOn2);
   say(`    시각 고정 두 프레임 차이 픽셀 = ${DS.n} (생물 가리기 전 ${dRaw} · 생물 ${DS.ents}자리 · 가린 넓이 ${DS.masked}/${DS.area}px)`);
+  say(`    스샷 한 장 가운데 ${R.shotMs.slice().sort((a, b) => a - b)[R.shotMs.length >> 1]}ms · 가장 긴 ${Math.max(...R.shotMs)}ms(${R.shotMs.length}장)${RUNNER ? ` · [흉내] 사슴 ${RUNNER} m/s` : ''}${OLDMASK ? ' · 종전 가림' : ''}`);
   //  ★자명 통과 금지 — 다 가려 놓고 0 이라 말하면 안 된다. 판정 대상이 실제로 남아 있어야 한다.
   ok(DS.masked < DS.area * 0.25, `★가린 넓이가 판정 대상을 삼키지 않았다 (${(DS.masked / DS.area * 100).toFixed(1)}% < 25%)`);
   //   ★[T2318 · 읽기만] 갈렸으면 어디서 갈렸나 — 가리지 않은 다른 화소의 상자(x0,y0 → x1,y1) · 수(가끔 빨강의 임자 찾기 · 판정 무변)
@@ -1335,7 +1374,7 @@ function diffCountNoEnts(a, b, ents) {
     const g = s2.gate, go = s2.gateOff;
     say(`    ${tag}: 본 셀 ${g.seenCells} · 그린 개체 ${g.drawn} · 안 본 셀 위 개체 ${g.bad}` +
         ` / 게이트 끄면 ${go.drawn}개 중 ${go.bad} ${JSON.stringify(go.badKinds).slice(0, 90)}`);
-    say(`      (지면 데코: 미탐사 ${s2.fogOn.unseen}px 위 밝은 픽셀 자연물ON ${s2.fogOn.lit} / OFF ${s2.fogOff.lit})`);
+    say(`      (지면 데코: 미탐사 ${s2.fogOn.unseen}px 위 밝은 픽셀 자연물ON ${s2.fogOn.lit} / OFF ${s2.fogOff.lit} · 짐승 자리 ${s2.fogOn.ent} / ${s2.fogOff.ent})`);
     ok(g.dbg && g.dbg.missing === 0, `★구멍 없음 — 자리(wx,wy)가 없는 렌더 종류 0 (${g.dbg ? g.dbg.missing : 'n/a'})`);
     ok(g.exemptOk, `★★조용한 면제 금지 — 클라의 게이트 면제 목록이 문서와 일치한다 (${JSON.stringify(g.clientExempt)} · 면제로 그린 장수 ${g.dbg ? g.dbg.free : 'n/a'})`);
     //  ★자명 통과 금지 — '개체가 많다'는 문턱은 틀렸다(1패스 실측: 두 지점 다 황무지라 프레임당
@@ -1404,7 +1443,7 @@ function diffCountNoEnts(a, b, ents) {
   for (const [tag, s2] of [['강가', R], ['초원', F]]) {
     const mean = meanAbsDiff(s2.cpCalm, s2.cpLegacy, BOXC);
     const over = diffOver(s2.cpCalm, s2.cpLegacy, BOXC, 10);
-    const tot = (BOXC[2] - BOXC[0]) * (BOXC[3] - BOXC[1]);
+    const tot = openArea(s2.cpCalm, s2.cpLegacy, BOXC);
     const mv = diffOver(s2.cpW0, s2.cpW1, BOXC, 10), cm = diffOver(s2.cpC0, s2.cpC1, BOXC, 10);
     say(`    ${tag}: 항등식 평균 |Δ| ${mean.toFixed(3)} · 다른 픽셀 ${over}(${(over / tot * 100).toFixed(2)}%)`);
     say(`      움직임 — 바람 0.9 로 시각 100→101.4 ${mv}px / 무풍 ${cm}px · 띠 ${s2.cpDbgOn ? s2.cpDbgOn.strips : 'n/a'} ↔ 손잡이 끄면 ${s2.cpDbgOff ? s2.cpDbgOff.strips : 'n/a'}`);
