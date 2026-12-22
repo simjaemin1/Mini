@@ -77,13 +77,16 @@ ok(r.hard === 'quarry' && r.only === 'quarry' && r.after === 'quarry', '③ 서�
 ok(chk.hands(r), '④ 돌괭이를 든 채 = [0] 손 비우기만(누르라는 [E] 줄 없음)', r.tHeld.slice(-130));
 ok(E_ASK.test(r.tBare) && !/\[0\]/.test(r.tBare), '④ 맨손이면 [E] 줄 · [0] 말 없음', r.tBare.slice(-40));
 // 미끼 — 바꾼 자리 정확히 1 · 노린 줄만 단언
-const bait = (name, src, from, to, on, key) => {
+const bait = (src, from, to, on, key) => {
   const n = src.split(from).length - 1; let q = null;
   if (n === 1) { try { const s = src.split(from).join(to); q = on === 'panel' ? run(LOB, s) : run(s, PANEL); } catch (e) { q = null; } }
-  ok(n === 1 && !!q && !chk[key](q), `★미끼 — ${name}(바꾼 자리 ${n}) → 빨강`);
+  return { n, red: n === 1 && !!q && !chk[key](q) };
 };
-bait('배탈 갈래를 걷으면 1단계 배고픔을 깎는 축으로', PANEL, 'if (myBody && myBody.sick && +myBody.sick.hpPerH > 0) return', 'if (false) return', 'panel', 'step');
-bait('줍기 말을 맨 위에 쌓으면 돌괭이가 앞', LOB, "if (kind === 'gather') { if (!had) onbNeeds.unshift(need); }", "if (kind === 'gather') { if (!had) onbNeeds.push(need); }", 'lob', 'order');
-bait('손 비우기를 안 가르면 [E] 줄이 남음', LOB, 'const hh = s.at ? onbHeldHit(I, s, K) : null;', 'const hh = null;', 'lob', 'hands');
+const b1 = bait(PANEL, 'if (myBody && myBody.sick && +myBody.sick.hpPerH > 0) return', 'if (false) return', 'panel', 'step');
+ok(b1.red, `★미끼 — 배탈 갈래를 걷으면 1단계 배고픔을 깎는 축으로(바꾼 자리 ${b1.n}) → 빨강`);
+const b2 = bait(LOB, "if (kind === 'gather') { if (!had) onbNeeds.unshift(need); }", "if (kind === 'gather') { if (!had) onbNeeds.push(need); }", 'lob', 'order');
+ok(b2.red, `★미끼 — 줍기 말을 맨 위에 쌓으면 돌괭이가 앞(바꾼 자리 ${b2.n}) → 빨강`);
+const b3 = bait(LOB, 'const hh = s.at ? onbHeldHit(I, s, K) : null;', 'const hh = null;', 'lob', 'hands');
+ok(b3.red, `★미끼 — 손 비우기를 안 가르면 [E] 줄이 남음(바꾼 자리 ${b3.n}) → 빨강`);
 console.log(`\n결과: ${pass} 통과 / ${fail} 실패`);
 process.exit(fail ? 1 : 0);
