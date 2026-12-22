@@ -138,7 +138,7 @@
       _wfCache.key = null; _wfCache.pending = false; _wfPrev.wet = null;   // 지형이 갈렸으니 물 판정 재사용본도 버린다
       _waterCellCache.clear();
       _natChunk.clear();      // ★[배치 21] 자연물 청크 배치도 지형 파생 — 같은 지점에서 무효화
-      _shoreTiles.clear();
+      _shoreTiles.clear(); _prismCell.clear();   // ★[T2338]
       _rockCellCache.clear();
       _groundTiles.clear();   // ★[배치 19] 지면 베이크는 지형 파생물 — 같은 지점에서 함께 버린다
       if (typeof window.__invalidateMinimapCache === 'function') window.__invalidateMinimapCache();
