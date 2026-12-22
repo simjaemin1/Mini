@@ -20605,6 +20605,7 @@ function _t490Reach(vil, board, R) {
 function _t347Scan(vil, day) {
   if (vil._t347Groves && vil._t347Groves.day === day) return vil._t347Groves.list;
   const cells = [];
+  let go = cells;   // ★[T2342] 갈 칸(지금 딸 수 있는 것이 있는 칸) — 존 문이 철을 가르는 날에만 `cells`(서 있는 칸)와 다른 목록이다
   let N = 0;
   const _needK = (vil._t347K == null) && _lifeEcon().T347_FORAGE_ACT && state.deps.t347GrovesAtCell;
   const R = _t347R();
@@ -20619,19 +20620,25 @@ function _t347Scan(vil, day) {
           let b = null; try { b = state.deps.t347GrovesAtCell(tx, ty, true); } catch (e) { b = null; }
           if (b && b.length) { K += b.length; for (const r of b) { const w = _lifeLootForage(r); if (w > 0) { wSum += w; wN++; } } }
         }
-        let a = null; try { a = state.deps.t347GrovesAtCell(tx, ty); } catch (e) { a = null; }
+        let a = null; try { a = (state.deps.t347StandAtCell || state.deps.t347GrovesAtCell)(tx, ty); } catch (e) { a = null; }
         if (a && a.length) { N += a.length; for (const r of a) _kinds.add(r.type); cells.push({ cx: tx, cy: ty, x: tx * SZ + SZ / 2, y: ty * SZ + SZ / 2, n: a.length }); }
       }
+    }
+    //   ★[T2342] 서 있는 수(N · 종 판 · 게이트)는 그대로 두고 **갈 칸만** 따는 문과 같은 술어로 고른다 — 철 밖 덤불만 선 칸으로 걸어가지 않는다.
+    if (state.deps.t347StandAtCell) {
+      const g = []; let cut = false;
+      for (const c of cells) { let a = null; try { a = state.deps.t347GrovesAtCell(c.cx, c.cy); } catch (e) { a = null; } const n = a ? a.length : 0; if (n !== c.n) cut = true; if (n) g.push(n === c.n ? c : Object.assign({}, c, { n })); }
+      if (cut) go = g;
     }
     if (_needK) { vil._t347K = K; vil._t347WBar = wN > 0 ? wSum / wN : 0; }
     //   ★★★[T490 ④ⓑ] 원판이 (그날 몫에) 비면 **밖으로 걷는다** — 팔 `T490_FORAGE_REACH`(★[T544 추신] 기본 켬 · `=0` 이면 이 줄이 한 번도 안 돈다).
     //     밖의 자리는 목록 **뒤에** 붙는다(원판 먼저 딴다) · N·K(로지스틱의 원판)는 그대로 원판이다.
-    if (_t490ReachOn()) { const ext = _t490Reach(vil, cells, R); for (const c of ext.cells) { cells.push(c); for (const t of c.kinds) _kinds.add(t); } vil._t490 = ext.dbg; }
+    if (_t490ReachOn()) { const ext = _t490Reach(vil, cells, R); for (const c of ext.cells) { cells.push(c); if (go !== cells) go.push(c); for (const t of c.kinds) _kinds.add(t); } vil._t490 = ext.dbg; }
     vil._t347Kinds = JOB_RES.forager.filter((k) => _kinds.has(k));   // ★[T475] 정본 차례 그대로 — 다 딴 종은 빠진다(그 품목은 수식이 낸다 · 게이트 문법의 종 판)
   }
-  vil._t347Groves = { day, list: cells, N, K: vil._t347K || 0, wBar: vil._t347WBar || 0 };
-  if (vil.econ) vil.econ._t347Cells = cells.length;   // ★게이트의 입력("갈 자리가 있나")
-  return cells;
+  vil._t347Groves = { day, list: go, N, K: vil._t347K || 0, wBar: vil._t347WBar || 0 };
+  if (vil.econ) vil.econ._t347Cells = cells.length;   // ★게이트의 입력("갈 자리가 있나") · ★[T2342] 서 있는 칸 수 그대로(철이 게이트를 뒤집어 수식이 열매를 내지 않게)
+  return go;
 }
 // ★[T347] `/perf` 가 내주는 채집 관측 — 나무(`woodPerf`)와 같은 꼴(손잡이 끔이면 null · 계측 전용).
 // ★[T368] `/perf` 가 내주는 **농부 관측** — 손잡이 끔이면 `null`(끈 팔 페이로드 무변). 계측 전용 · 회계 아님.
