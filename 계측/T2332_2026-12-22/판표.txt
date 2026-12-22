@@ -20,3 +20,13 @@ c-5 rc=1 secs=383 load=7.93→7.71 ✗=2
 c-6 rc=0 secs=404 load=7.71→9.99 ✗=0
 c-7 rc=0 secs=395 load=9.99→10.92 ✗=0
 fo-1 rc=1 secs=439 load=6.27→6.64 ✗=3
+in = 고친 뒤 + 흉내 6 m/s · io = 12 m/s · ii = 흉내 없음
+ii-1 rc=0 secs=388 load=2.33→3.62 ✗=0
+ii-2 rc=0 secs=354 load=3.62→2.85 ✗=0
+ii-3 rc=0 secs=354 load=2.85→2.88 ✗=0
+in-1 rc=0 secs=386 load=2.33→2.98 ✗=0
+in-2 rc=0 secs=352 load=2.98→2.85 ✗=0
+in-3 rc=0 secs=356 load=2.85→2.88 ✗=0
+io-1 rc=0 secs=385 load=2.33→2.98 ✗=0
+io-2 rc=0 secs=353 load=2.98→2.93 ✗=0
+io-3 rc=0 secs=353 load=2.93→3.04 ✗=0
