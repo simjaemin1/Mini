@@ -14,6 +14,10 @@
 //     ② 그리고 두 판의 판 JSON 이 **바이트 같다**
 //     ③ ★자명 통과 금지 — 끔(`=0` · 종전 · 존 틱이 부른다)이면 가상 시계 판(결정론)에서도 도적 하루는 머리가 든 틱 **끝**에 돈다 —
 //        그 틱에 든 마을 결산 뒤(머리 뒤 결산 수 > 0 인 날이 있다) · 길 = 틱. 벽시계 판에선 그 수가 틱 몫 · 밀림에 달린다(보고 T986 §2)
+//   ★[T2347 · 2026-12-23] ② 가 가끔 빨강이던 뿌리 — 세 판 모두 `T1422_LEISURE=idle` 을 박는다(t1043 의 T2300 줄과 같은 핀 · 부르는 쪽 값을 덮는다).
+//     몸이 남는 시간 일에 쓴 실제 ms(틱 간격)를 econ 여가에서 빼는 갈래(T1444)는 벽시계 판에만 선다: 하루 250 ms 가상 시계 판은 물음 0 이고,
+//     벽시계 판은 econ 하루가 실제 수 초라 한 마을 하루에 사람-날 수십 ~ 백여가 실린다. 날 5 여가 → 날 6 곳간부터 econ 이 갈리는데, 이 판 JSON 은
+//     인구 · 죽음 · 약탈처럼 굵은 수만 담아 40날 안에 그 갈림이 사람 하나로 불어난 판만 빨강이었다. 박으면 econ 칸이 날마다 같다. 보고 T2347.
 'use strict';
 if (require.main === module) require('./lib-port').noCentral();   // [T1288] central 없이 존을 띄운다 — 존이 기본 localhost:3010(나란히 돌면 남의 central)에 붙지 않게 닿지 않는 주소를 준다
 const fs = require('fs'), os = require('os'), path = require('path');
@@ -36,6 +40,7 @@ function run(tag, env) {
     if (!env.T745_VCLOCK) delete E.T745_VCLOCK;
     if (!env.T986_BANDIT_DAY) delete E.T986_BANDIT_DAY;
     delete E.T969_SHELTER_DAY;   // ★[T990] 쉼터는 기본(T974 켬)
+    E.T1422_LEISURE = 'idle';   // ★[T2347] 세 판 모두 — 머리 주석 "T1444 는 이 견줌 밖"
     //   관찰기를 가상 시계보다 앞에(t969-trace 와 같은 차례) — 읽기만
     E.NODE_OPTIONS = `--require ${path.join(__dirname, 't986-bandit-witness.js')}` + (env.T745_VCLOCK ? ` --require ${path.join(__dirname, 't745-vclock.js')}` : '');
     const ch = spawn(process.execPath, [path.join(__dirname, 't577-server-run.js'), String(DAYS), String(SEED)], { cwd: ROOT, env: E, stdio: 'ignore' });
