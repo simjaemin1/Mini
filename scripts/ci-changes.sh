@@ -9,10 +9,13 @@
 # ★옛 판: PR = base sha · push = `before`(0 줄 · 없는 커밋이면 `origin/main` 과 갈림점) · 수동(workflow_dispatch) = 늘 돈다.
 #   옛 판을 못 찾거나 바뀐 파일이 0 이면 돈다(보수 — 건너뜀은 확실할 때만).
 # 쓰는 법: bash scripts/ci-changes.sh <event_name> <before> <pr_base_sha>   → 줄 `code=true|false` · `why=…`(GITHUB_OUTPUT 꼴)
+# ★[T2362] 줄 하나 더 `browser=true|false` — 브라우저 잡(e2e)은 화면을 만질 때만: `public/client/**` · `public/` 바로 밑 파일(index.html · 공유 js) · `scripts/e2e-*`.
+#   수동 판 · 옛 판을 못 찾은 판은 true(보수).
 set -u
 EV="${1:-}"; BEFORE="${2:-}"; PRBASE="${3:-}"
 DOCS='^(지시|보고|인계|회부)/'
-out() { echo "code=$1"; echo "why=$2"; exit 0; }
+BROW='^(public/client/|public/[^/]+$|scripts/e2e-)'
+out() { echo "code=$1"; echo "browser=${3:-$1}"; echo "why=$2"; exit 0; }
 [ "$EV" = workflow_dispatch ] && out true "수동 판"
 BASE=""
 if [ "$EV" = pull_request ] && [ -n "$PRBASE" ] && git cat-file -e "${PRBASE}^{commit}" 2>/dev/null; then BASE="$PRBASE"
@@ -23,5 +26,6 @@ FILES="$(git -c core.quotepath=off diff --name-only "$BASE" HEAD)"
 [ -z "$FILES" ] && out true "바뀐 파일 0"
 NCODE="$(printf '%s\n' "$FILES" | grep -cvE "$DOCS")"
 NALL="$(printf '%s\n' "$FILES" | grep -c .)"
-[ "$NCODE" -gt 0 ] && out true "코드 ${NCODE} · 문서 $((NALL - NCODE))"
+NBROW="$(printf '%s\n' "$FILES" | grep -cE "$BROW")"
+[ "$NCODE" -gt 0 ] && out true "코드 ${NCODE} · 문서 $((NALL - NCODE)) · 화면 ${NBROW}" "$([ "$NBROW" -gt 0 ] && echo true || echo false)"
 out false "문서만 ${NALL}"
