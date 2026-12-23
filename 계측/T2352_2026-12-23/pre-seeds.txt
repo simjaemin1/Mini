@@ -1,0 +1,3 @@
+land1151 앞 씨8 "c":{"fisher":9,"hunter":40,"miner":6,"mason":2,"tailor":2,"forager":11,"warrior":2}
+land1151 앞 씨10 "c":{"fisher":5,"hunter":40,"mason":2,"tailor":3,"forager":20,"warrior":2}
+land1151 앞 씨9 "c":{"fisher":9,"hunter":40,"miner":8,"mason":2,"tailor":2,"forager":9,"warrior":2}
