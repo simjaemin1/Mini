@@ -69,6 +69,24 @@
     } catch (e) { console.warn('[mt3d] WebGL 불가 — 캔버스 폴리곤 경로 유지:', e && e.message); _mgl.ok = false; }
     return _mgl.ok;
   }
+  // ★★[T2350 2026-12-23] 산 GL 데우기 — 산을 처음 그리는 프레임이 200 ms 안팎 멎던 몫은 화소 읽기가 아니라 **첫 그리기에서 셰이더가 실제 기계어로 서는 값**이고,
+  //   바로 뒤의 `readPixels` 가 그것을 기다렸다(읽는 네모는 100×88 뿐). 텍스처 둘이 오면(접속 화면) 빈 높이로 작은 삼각형 하나를 미리 그려 두고 **읽지 않고** 넘긴다
+  //   — 서는 일은 GL 쪽에서 돌고 주 스레드는 안 기다린다. 남기는 것 없음: 높이 텍스처 열쇠(`hKey`)는 빈 채라 첫 청크가 제 높이를 올리고, 유니폼 · 꼭짓점 · 뷰포트는 그릴 때마다 새로 준다.
+  function _mt3GlWarm() {
+    const a = GTEX.rock_angled, b = GTEX.grass_angled;
+    if (_mgl.ok !== null || !MT3_GL || !(a && a.naturalWidth && b && b.naturalWidth)) return false;   // 텍스처가 안 왔는데 켜면 `_mt3GlInit` 이 캔버스 판으로 굳는다
+    if (!_mt3GlInit()) return false;
+    const gl = _mgl.gl, N = MT3_HTEX;
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, _mgl.hTex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, N, N, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(N * N * 4));
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 24, 24, 1, 0, 8, 0, 25, 24, 1, 0, 0, 8, 24, 25, 1, 0]), gl.DYNAMIC_DRAW);
+    gl.uniform2f(_mgl.uni.uRes, 8, 8);
+    gl.viewport(0, 0, 8, 8);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.flush();
+    return true;
+  }
   // 청크 높이장을 16비트(RG) 텍스처로 올린다. 같은 청크를 연달아 구우면 재업로드를 건너뛴다.
   function _mt3GlUploadH(F, key) {
     if (_mgl.hKey === key) return;

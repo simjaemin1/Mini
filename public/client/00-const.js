@@ -1705,7 +1705,8 @@ function cropSprite(stage, crop) {
   const GTEX = {};
   let _gtexReady = 0;
   for (const k of ['grass_angled', 'dry_angled', 'mud_angled', 'rock_angled']) {
-    const im = new Image(); im.onload = () => { _gtexReady++; _groundTiles.clear(); }; _gsrc(im, '/assets/terrain/' + k + '.png');   // ★[T1123] 게임 그림 문
+    const im = new Image(); im.onload = () => { _gtexReady++; _groundTiles.clear(); if (typeof _mt3GlWarm === 'function') _mt3GlWarm(); };   // ★[T2350] 산 GL 데우기(두 장이 다 온 때 한 번 · 조각이 아직이면 99-main 이 부른다)
+    _gsrc(im, '/assets/terrain/' + k + '.png');   // ★[T1123] 게임 그림 문
     GTEX[k] = im;
   }
   // ═══════════════════════════════════════════════════════════════════════════
