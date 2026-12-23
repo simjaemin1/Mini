@@ -120,7 +120,7 @@ async function enter(pg, V, name) {
   await sleep(2500); await pg.fill('#name', name);
   let picked = null;
   for (let k = 0; k < 120 && !picked; k++) {   // 도착 자리는 존이 배경으로 한 마을씩 굽는다
-    const j = await fetch(`http://localhost:${ZPORT}/startinfo`).then((r) => r.json()).catch(() => null);
+    const j = await fetch(`http://localhost:${ZPORT}/startinfo`, { signal: AbortSignal.timeout(5000) }).then((r) => r.json()).catch(() => null);
     const v = j && (j.villages || []).find((x) => x.vid === V.id);
     if (v && (v.name !== V.name || v.cx !== V.cx || v.cy !== V.cy)) throw new Error(`마을 ${V.id} 이 ${V.name} 이 아니다 — ${v.name} ${v.cx},${v.cy}`);
     if (v && await pg.evaluate((id) => { if (typeof onbSelect !== 'function') return false; onbSelect(id); return onbStartVid === id; }, V.id).catch(() => false)) picked = v;
