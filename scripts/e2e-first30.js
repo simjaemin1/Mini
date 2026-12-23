@@ -19,6 +19,9 @@
 //   없으면 그 철의 날에 빈 DB 로 돌고 "빈 세계"라 적는다: 통과 · 실패는 그대로 나지만, 빈 세계 새 손님은 부탁이 없어 모닥불 곁에서 13분을 보낸 뒤에야 낚으러 가서
 //   첫 밥이 늦고(약 14분) **미끼 ㉠ 을 못 문다**(T2360 에서 잼 — 물 건너 버섯밭이 보이는 마을 한복판에 안 선다) ⇒ 그때는 미끼를 유보(RC 75)로 끝낸다.
 //   날은 `lib-epoch-pin` 으로 못 박고(오전 11시 반쯤 도착) 철은 정본 `events.seasonOf` 로 확인한다.
+// ★가을의 이웃 손님(임업1 · 서 있기만 함): 존은 청크가 깨어날 때 자연물을 **온 존의 손님에게** 보내고(`zone.js` resources_spawn) 칸은 받은 것을 거리 없이 "보이는" 것으로 친다.
+//   그래서 딴 마을에 손님이 하나만 있어도 어촌1 손님의 칸이 천 걸음 밖 버섯밭을 "보인다"고 읽는다 — T2343 의 어촌1 34분이 그것이다(둘레 96걸음 안에는 버섯밭이 없다).
+//   혼자 들어온 판은 T2346 앞 코드로도 4.4분에 먹어 미끼가 안 선다. 존이 먼 자연물을 안 보내게 고치면 미끼 ㉠ 도 다시 세워야 한다(미끼 줄이 빨강으로 알린다).
 // ★기계: 낚시 찌 창이 1초 안팎이라 상자가 붐비면 놓친다 — **홀로** 돌린다. 고정 포트(3010 · 3020)라 둘을 나란히 못 돌린다.
 //
 // 실행: node scripts/e2e-first30.js                        네 철 30분씩 + 가을 미끼(약 2시간 45분)
@@ -48,12 +51,13 @@ const WORLDS = process.env.T2360_WORLDS || '/mnt/project-files/worlds/first30';
 const OUT = val('--out', null);
 const DAYMS = C.WORLD.dayLengthMs, HZ = C.ZONES.hanbando;
 const VIL = { id: 5, name: '어촌1', cx: 1296, cy: 2361 };   // 존이 뜬 뒤 `/startinfo` 와 맞댄다
+const MATE = { id: 10, name: '임업1', cx: 891, cy: 3516 };       // 가을에 함께 들어와 서 있기만 하는 이웃 손님(머리 주석)
 const ARRIVE = 0.22;                                          // 마을 현지 하루 몫 — 손님 판과 같은 오전
 //   철마다 도착하는 날(econ 날) · 지금 값(분 · T2360 첫 세 판의 가장 늦은 첫 밥) — 두 배를 넘으면 빨강은 아니고 ⚠ 한 줄
 const SEASONS = {
   spring: { ko: '봄', day: 0, lived: false, now: null },
   summer: { ko: '여름', day: 100, lived: true, now: null },
-  autumn: { ko: '가을', day: 240, lived: true, now: null },
+  autumn: { ko: '가을', day: 240, lived: true, mate: MATE, now: null },
   winter: { ko: '겨울', day: 319, lived: true, now: null },
 };
 const PICK = val('--season', Object.keys(SEASONS).join(',')).split(',');
@@ -110,25 +114,30 @@ async function run(season, bait) {
   return R;
 }
 
+// 시작 화면에서 마을을 고르고 들어간다
+async function enter(pg, V, name) {
+  await pg.goto(`http://localhost:${CPORT}/`, { waitUntil: 'domcontentloaded' });
+  await sleep(2500); await pg.fill('#name', name);
+  let picked = null;
+  for (let k = 0; k < 120 && !picked; k++) {   // 도착 자리는 존이 배경으로 한 마을씩 굽는다
+    const j = await fetch(`http://localhost:${ZPORT}/startinfo`).then((r) => r.json()).catch(() => null);
+    const v = j && (j.villages || []).find((x) => x.vid === V.id);
+    if (v && (v.name !== V.name || v.cx !== V.cx || v.cy !== V.cy)) throw new Error(`마을 ${V.id} 이 ${V.name} 이 아니다 — ${v.name} ${v.cx},${v.cy}`);
+    if (v && await pg.evaluate((id) => { if (typeof onbSelect !== 'function') return false; onbSelect(id); return onbStartVid === id; }, V.id).catch(() => false)) picked = v;
+    else await sleep(500);
+  }
+  if (!picked) throw new Error(`${V.name} 을 고르지 못했다`);
+  await pg.click('#enter');
+  const w = await FX.waitInWorld(pg); if (!w.ok) throw new Error(`입장 실패 — ${V.name}`);
+}
+
 // ── 손님 ──────────────────────────────────────────────────────────────────────
 async function guest(browser, R, { shift, dir, bait }) {
   const pg = await (await browser.newContext({ viewport: { width: 1100, height: 800 } })).newPage();
   pg.on('pageerror', (e) => R.errs.push(String(e.message).slice(0, 160)));
   pg.on('dialog', (d) => d.accept().catch(() => {}));
   if (bait) await pg.route('**/client/70-lobby.js*', (r) => { R.baitServed = (R.baitServed || 0) + 1; return r.fulfill({ contentType: 'application/javascript; charset=utf-8', body: BAIT.src }); });
-  await pg.goto(`http://localhost:${CPORT}/`, { waitUntil: 'domcontentloaded' });
-  await sleep(2500); await pg.fill('#name', 'first30');
-  let picked = null;
-  for (let k = 0; k < 120 && !picked; k++) {   // 도착 자리는 존이 배경으로 한 마을씩 굽는다
-    const j = await fetch(`http://localhost:${ZPORT}/startinfo`).then((r) => r.json()).catch(() => null);
-    const v = j && (j.villages || []).find((x) => x.vid === VIL.id);
-    if (v && (v.name !== VIL.name || v.cx !== VIL.cx || v.cy !== VIL.cy)) throw new Error(`마을 ${VIL.id} 이 ${VIL.name} 이 아니다 — ${v.name} ${v.cx},${v.cy}`);
-    if (v && await pg.evaluate((id) => { if (typeof onbSelect !== 'function') return false; onbSelect(id); return onbStartVid === id; }, VIL.id).catch(() => false)) picked = v;
-    else await sleep(500);
-  }
-  if (!picked) throw new Error(`${VIL.name} 을 고르지 못했다`);
-  await pg.click('#enter');
-  const w = await FX.waitInWorld(pg); if (!w.ok) throw new Error('입장 실패');
+  await enter(pg, VIL, 'first30');
   await pg.evaluate(({ shift }) => {
     window.__N = [];
     const o = showNotice; showNotice = function (t) { try { window.__N.push(String(t)); } catch (e) {} return o.apply(this, arguments); };
@@ -155,6 +164,13 @@ async function guest(browser, R, { shift, dir, bait }) {
     CanvasRenderingContext2D.prototype.arc = function (x, y, r) { const q = F.cur; if (r === 4.5 && q && !q.drawn) { q.drawn = 1; mc.port2.postMessage(0); } return a0.apply(this, arguments); };
   }, { shift });
 
+  if (SEASONS[R.season].mate) {   // 이웃은 이 손님 뒤에 들어온다 — 이웃 둘레가 깨어나며 온 존에 보내는 자연물을 이 손님도 받게
+    const p2 = await (await browser.newContext({ viewport: { width: 640, height: 480 } })).newPage();
+    p2.on('dialog', (d) => d.accept().catch(() => {}));
+    await enter(p2, SEASONS[R.season].mate, 'first30b');
+    await sleep(3000);
+    R.farPatch = await pg.evaluate(() => { const c = conns.get(primaryZoneId), me = window.__me(); let n = 0, d = Infinity; for (const r of c.resources.values()) if (r && r.type === 'mushroom_patch' && r.hp > 0 && !r.wsOff) { n++; d = Math.min(d, Math.hypot(me.off.x + r.x - me.x, me.off.y + r.y - me.y)); } return n ? { n, cells: Math.round(d / 32) } : null; }).catch(() => null);
+  }
   const look = () => pg.evaluate(() => {
     let p = null; try { p = onbNextPlan(onbNextInputs()); } catch (e) {}
     const g = window.__getGauges ? window.__getGauges() : {}, bt = document.getElementById('onbNextBtn'), dp = document.getElementById('downPanel');
@@ -296,7 +312,7 @@ const mealTxt = (R) => R.meal ? `${min(R.meal.sec)}분 ${R.meal.what}(허기 +${
     ok(R.zero == null, `★${S.ko} — 허기 0 에 안 닿음`, R.zero == null ? `가장 낮은 허기 ${R.low ? `${R.low.v}(${min(R.low.sec)}분)` : '?'}` : `${min(R.zero)}분에 0`);
     ok(R.downs.length === 0, `★${S.ko} — 쓰러지지 않음`, R.downs.length ? R.downs.map((x) => `${min(x)}분`).join(' · ') : `끝 체력 ${R.last && R.last.hp}`);
     ok(R.errs.length === 0, `${S.ko} — 클라 JS 예외 0`, R.errs.slice(0, 2).join(' | '));
-    console.log(`    먹은 번 ${R.eats.length} · 낚음 ${R.casts.filter((x) => x === '낚음').length}/${R.casts.length} · 물 건넘 ${R.hops} · 막힘 ${R.stuck}`);
+    console.log(`    먹은 번 ${R.eats.length} · 낚음 ${R.casts.filter((x) => x === '낚음').length}/${R.casts.length} · 물 건넘 ${R.hops} · 막힘 ${R.stuck}${S.mate ? ` · 이 손님에게 실린 버섯밭 ${R.farPatch ? `${R.farPatch.n}곳(가까운 것 ${R.farPatch.cells}걸음)` : '없음'}` : ''}`);
     if (R.meal && S.now && R.lived === S.lived && R.meal.sec / 60 > 2 * S.now) console.log(`    ⚠ 첫 밥이 지금 값(${S.now}분)의 두 배를 넘었다 — 빨강은 아니지만 첫 밥 길이 느려졌는지 본다`);
     sum.push(`${S.ko} ${R.meal ? min(R.meal.sec) : '못 먹음'}`);
   }
@@ -306,7 +322,7 @@ const mealTxt = (R) => R.meal ? `${min(R.meal.sec)}분 ${R.meal.what}(허기 +${
     if (!worldOf('autumn')) { held = true; console.log(`  ⚠ 유보 — 가을 산 세계가 없어 미끼를 못 잰다(${WORLDS})`); }
     else {
       const R = await run('autumn', true);
-      ok(BAIT.n === 1 && !R.err && R.baitServed >= 1 && !R.meal, '미끼 ㉠ 낚시 길을 "보이는가"로 가르던 옛 줄 → 가을 첫 밥이 빨강', `바꾼 자리 ${BAIT.n} · ${R.err || mealTxt(R)}`);
+      ok(BAIT.n === 1 && !R.err && R.baitServed >= 1 && !R.meal, '미끼 ㉠ 낚시 길을 "보이는가"로 가르던 옛 줄 → 가을 첫 밥이 빨강', `바꾼 자리 ${BAIT.n} · ${R.err || mealTxt(R)} · 실린 버섯밭 ${R.farPatch ? `${R.farPatch.n}곳(가까운 것 ${R.farPatch.cells}걸음)` : '없음'}`);
     }
   }
   console.log(`\n첫 밥(분): ${sum.join(' · ')}`);
