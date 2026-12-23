@@ -2,7 +2,7 @@
 // @regress
 // @bait 4
 // (CI 자리 · T2326: 분류표 `ci-class.json` 긴 판(다 · 60초 넘음) — CI 잡 `long` 이 제품을 만진 가지에서만 돈다)
-// === scripts/test-t2316-winter-twig.js — 켠 겨울: 철 밖 덤불이 잔가지만 줌(끔 기본 시안 `T2316_WINTER_TWIG`) · 먹을 것이 없으면 부탁 말보다 낚시 사다리 (T2316) ====
+// === scripts/test-t2316-winter-twig.js — 켠 겨울: 철 밖 덤불이 잔가지만 줌(`T2316_WINTER_TWIG` · 켬 기본 T2333) · 먹을 것이 없으면 부탁 말보다 낚시 사다리 (T2316) ====
 // ★왜 [지시 T2316] T2315 판3(켠 겨울 `T2261_BERRY_SEASON=1` · 날 319) 첫 먹기 30 ~ 34분 — 남은 큰 조각 둘:
 //   ㉮ 0 ~ 11.6분 마을 부탁 말 — 「지금 할 일」의 몸 걸음은 배고픔 무들 2단계(허기 약 27)에서야 서고, 그 전까지는 촌장 첫 부탁(광석 · 곡괭이 걸음) 칸이 섰다(가방 · 둘레에 먹을 것 0).
 //   ㉯ 잔가지까지 500 ~ 650걸음 — 철 밖 덤불은 E 를 거절해 숲 바닥에서만 주움(155걸음 안에 잔가지가 없는 마을 18 ~ 19/51).
@@ -38,7 +38,7 @@ const CBAIT = ["  if (p.stage === 'quest' || p.questStep) { const wf = onbWinter
 async function child(arm) {
   const TMP = path.join(require('./lib-tmp').dir('t2316'), `w-${arm}-${process.pid}.db`);
   Object.assign(process.env, { ZONE_ID: 'hanbando', PORT: String(require('./lib-port').port(39994)), DB_PATH: TMP, ENABLE_VILLAGES: '1', ENABLE_WILDLIFE: '0', ENABLE_BANDITS: '0', ENABLE_ROADS: '0', T2261_BERRY_SEASON: '1' });
-  if (arm === 'knob') delete process.env.T2316_WINTER_TWIG; else process.env.T2316_WINTER_TWIG = '1';
+  if (arm === 'knob') process.env.T2316_WINTER_TWIG = '0'; else process.env.T2316_WINTER_TWIG = '1';
   const pairs = BAITS[arm];
   if (pairs) {
     const Module = require('module'), _c = Module.prototype._compile;
@@ -166,7 +166,8 @@ function clientRun(src) {
   P('hunger0', base({ bodyNeed: { thirst: 0, hunger: 0, cold: 0 } }));
   P('bag', base({ bag: { berry: 2 } }));
   P('reachFood', base({ reach: RH({ food: { ok: true, res: 'berry_bush', dir: '북쪽', steps: 20, x: me.x, y: me.y }, twig: tw }) }));
-  P('seen', base({ nearRes: () => ({ type: 'berry_bush', x: me.x + 6 * CELL, y: me.y, d: 6 * CELL, cut: true }) }));
+  P('seen', base({ nearRes: () => ({ type: 'berry_bush', x: me.x + 6 * CELL, y: me.y, d: 6 * CELL }) }));
+  P('seenCut', base({ nearRes: () => ({ type: 'berry_bush', x: me.x + 6 * CELL, y: me.y, d: 6 * CELL, cut: true }) }));
   asked.length = 0; P('offAsk', base({ winterOff: false })); r.offAsked = asked.slice();
   //   ⑦ 보이는 덤불 — 잔가지를 찾을 때만 `bsTwig` 덤불이 출처(먹을 것 · 풀 찾기는 철 밖 덤불을 그대로 뺌)
   { const res = new Map([[1, { id: 1, type: 'berry_bush', hp: 2, x: 40, y: 0, r: 8, bsOff: 1 }], [2, { id: 2, type: 'berry_bush', hp: 2, x: 120, y: 0, r: 8, bsOff: 1, bsTwig: 1 }]]);
@@ -185,7 +186,7 @@ const CR = clientRun(LSRC);
 ok(CR.win.fish && /잔가지 자리는 해 지는 쪽으로 12걸음/.test(CR.win.t) && CR.win.t.indexOf('부탁') < 0, '⑤ 켬 · 철 밖 · 배고픔 1 · 먹을 것 없음 → 부탁 칸 대신 낚시 사다리', CR.win.t);
 const isQ = (x) => x && !x.fish && /금 광석/.test(x.item || '') ;
 //   ★[T2317 · PM 카드] 가방에 먹을 것이 있으면(켬 · 철 밖 · 배고픔 1) 이제 부탁 칸 대신 가방 먹기 칸 — 그 줄은 `test-t2317-winter-reed` ④ 가 잼(여기서는 사다리가 아님만)
-ok(isQ(CR.offKnob) && isQ(CR.hunger0) && !CR.bag.fish && isQ(CR.reachFood) && isQ(CR.seen), '⑥ 끔 · 배고픔 0 · 걸어서 닿는 먹을 것 · 보이는 먹을 것 → 부탁 칸 그대로 · 가방에 먹을 것 → 사다리 아님',
+ok(isQ(CR.offKnob) && isQ(CR.hunger0) && !CR.bag.fish && isQ(CR.reachFood) && isQ(CR.seen) && CR.seenCut.fish, '⑥ 끔 · 배고픔 0 · 걸어서 닿는 먹을 것 · 보이고 곧게 닿는 먹을 것 → 부탁 칸 그대로 · 건너편 것만 보이면 사다리(T2346) · 가방에 먹을 것 → 사다리 아님',
   ['offKnob', 'hunger0', 'reachFood', 'seen'].filter((k) => !isQ(CR[k])).map((k) => k + ':' + CR[k].t.slice(0, 50)).join(' | ') + (CR.bag.fish ? ' | bag:사다리' : ''));
 ok(CR.offKnob.t === CR.offAsk.t && CR.offAsked.indexOf('food') < 0, '⑥ 끔이면 먹을 것 칸 물음도 안 묻는다(부탁 칸 글 · 물음 무변)', JSON.stringify(CR.offAsked));
 ok(JSON.stringify(CR.wo) === '[true,false,false,false]', '⑥ winterOff = welcome berryMo 가 있고 달력 달이 그 밖일 때만', JSON.stringify(CR.wo));

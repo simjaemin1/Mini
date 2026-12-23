@@ -10,7 +10,7 @@
 // 가. 서버(존 아이 · 새 세계 = 철 밖 달 · 마을 쉼터 문 앞 손님):
 //   ① 켬: 155걸음 안에 갈대 물가가 없는 마을 쉼터에서 reed 물음 → 먼 찾기 답(`far` · 걸음 > 155) · 없음 0 · 같은 자리 다시 물음 → 붙든 길로 답(길 찾기 없이)
 //   ② 켬: 그 답의 걸음 끝 칸에 서서 다시 물으면 155걸음 안 답(먼 찾기 아님) · 거기서 맨손 E → 풀 +1(전부)
-//   ③ 끔(`T2261_BERRY_SEASON` 미설정): reed 물음에 먼 답 0 — 종전("없음" 그대로)
+//   ③ 끔(`T2261_BERRY_SEASON=0`): reed 물음에 먼 답 0 — 종전("없음" 그대로)
 // 나. 클라 칸(vm · `onbNextPlan` 제품 글자 그대로):
 //   ④ 켬 · 철 밖 · 배고픔 1 · 가방에 구운 것(성한 것) · 부탁 칸 자리 → 부탁 칸 대신 가방 먹기 칸(먹을 것 이름 · 먹기 단추)
 //   ⑤ 끔(berryMo 없음) · 배고픔 0 · 철 안 달 → 부탁 칸 그대로(끔 세계 글 무변)
@@ -32,7 +32,7 @@ const CBAIT = ["  if (p && p.stage === 'eat' && p.food) return p;\n", ''];
 async function child(arm) {
   const TMP = path.join(require('./lib-tmp').dir('t2317'), `w-${arm}-${process.pid}.db`);
   Object.assign(process.env, { ZONE_ID: 'hanbando', PORT: String(require('./lib-port').port(39995)), DB_PATH: TMP, ENABLE_VILLAGES: '1', ENABLE_WILDLIFE: '0', ENABLE_BANDITS: '0', ENABLE_ROADS: '0', T2261_BERRY_SEASON: '1' });
-  if (arm === 'off') delete process.env.T2261_BERRY_SEASON;
+  if (arm === 'off') process.env.T2261_BERRY_SEASON = '0';
   const pairs = BAITS[arm];
   if (pairs) {
     const Module = require('module'), _c = Module.prototype._compile;

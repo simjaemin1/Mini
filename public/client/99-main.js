@@ -528,3 +528,4 @@ if (oseokAllOn()) oseokAllInstall();   // ★[T1124] 오석 판을 화면 전체
 window.__osaStats = () => ({ on: osaOn, floored: osaStats.floored, passes: osaStats.passes, ms: +osaStats.ms.toFixed(1) });   // ★[T1124] 시험 훅(읽기만)
 window.__vvInject = (v) => villageViewOnMessage(v);
 window.__vvState = () => ({ open: villageViewOpen(), tab: vvTab, vid: vvVid, far: vvFar(), knob: vvKnobOn(), seq: vvSeq, num: vvNum, data: !!vvData });   // ★[T1103] seq · 고른 기준 · 자료 유무
+_mt3GlWarm();   // ★[T2350] 산 GL 데우기 — 텍스처 두 장이 이 파일보다 먼저 왔을 때(보통은 00-const 의 그림 문이 부른다)

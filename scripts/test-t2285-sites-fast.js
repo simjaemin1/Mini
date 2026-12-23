@@ -59,6 +59,7 @@ function makeZone(W, src, opt) {   // 종전 · 새 함수를 같은 가짜 존 
   const ctx = {
     qtResources: W.qt, chunkManager: { chunkSize: CS }, cellChunksOf, _cellNum: (x, y) => x * 65536 + y,
     _T325_TYPES: { tree: 1, sapling: 1 }, _t347Types: () => ({ bush: 1, berry_bush: 1 }),
+    _t2342GoTypes: (t) => t,   // ★[T2342] 철이 안 가르는 날(받은 표 그대로)
     gameDayNow: () => 7, _idxWarnOnce: (w, e) => warns.push(String(e && e.message)),
     _ringStat: { miss: 0 }, _ringCache: new Map(), _t2285Pre: { keys: new Set(), add: 0 }, T2285_RING_PRE: true, T2285_VERIFY: false,
     _ringTable: (qx, qy, raw, day) => { log.push(qx + '_' + qy + (raw ? 'r' : '') + '@' + day); if (qx === 3 && qy === 4) throw new Error('판 못 지음');
@@ -98,6 +99,12 @@ for (const kind of ['tree', 'grove']) {
 }
 // 꽂힌 자리 어긋남이 실제로 답을 가르는지(사각은 e · 원은 r) — 이 세계에 그런 개체가 있어야 ① 이 그 갈래를 본다
 { let n = 0; const walk = (q) => { for (const e of q.entities) if (e.x !== e.ref.x) n++; if (q.divided) { walk(q.nw); walk(q.ne); walk(q.sw); walk(q.se); } }; walk(W.qt); ok(n > 100, '① [전제] 꽂힌 자리 ≠ 개체 자리인 산 개체', n); }
+
+// ★[T2342] 철이 한 종(berry_bush)을 가르는 날 — 종전 칸 질의 뒤 같은 거름(산 개체가 있으면 색인을 안 묻는 규칙 그대로)과 같은 답
+{ const Zo = makeZone(W, PROBE), Zn = makeZone(W, PROBE, { _t2342GoTypes: () => ({ bush: 1 }) }), types = Zo.ctx._t347Types(), has = Zn.probe('grove', -1, -1, N - 1, N - 1);
+  let same = 0, cut = 0;
+  for (const [cx, cy] of cells) { const a = Zo.act(cx, cy, types), o = a.some((r) => r.type === 'bush'); if (o === has(cx, cy)) same++; if (a.length && !o) cut++; }
+  ok(same === cells.length && cut > 50 && Zo.ctx.built.join('|') === Zn.ctx.built.join('|'), '② 철이 가르는 날 — 거른 칸 질의와 같은 답 · 판 짓기 줄 같음', `${same}/${cells.length} · 철에 걸린 칸 ${cut}`); }
 
 console.log('\n③ 마을 훑기 — 새 길 ↔ 종전 길 목록 같음');
 function vilRun(src, vil, j, Z) {

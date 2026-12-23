@@ -46,7 +46,7 @@ if (process.env.T2138_CHILD === '1') {
   // 정본 맞댐 — 자연물 종류마다 맨손 E 가 주는 것(문 없음 = 전리품 키 · 문 걸린 바위 = 곁 땅 줍기)
   const canon = {};
   for (const t of Object.keys(IL.RESOURCE_VERBS)) {
-    let loot = []; try { loot = Object.keys(H.lootOfResource({ type: t, x: 0, y: 0 }) || {}); } catch (e) { loot = []; }
+    let loot = []; try { loot = Object.keys(H.lootOfResource({ type: t, x: 0, y: 0 }, { anySeason: true }) || {}); } catch (e) { loot = []; }
     //   문 걸림 = 문 걸린 자연물(`via` 의 res — 나무 · 바위 · 광맥 · 운석)과 같은 동사 이름(`RESOURCE_VERBS` — 묘목 = 벌목)
     const gated = !!(cfg.gate && Object.values(cfg.via || {}).some((v) => IL.RESOURCE_VERBS[v.res] === IL.RESOURCE_VERBS[t]));
     canon[t] = { gated, loot, near: (gated && t === 'rock') ? (F.sourceAt(0, 0, { forestMult: () => 0, isRock: () => false, isWater: () => false, rockNear: () => true }) || {}).kind || null : null };

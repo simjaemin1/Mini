@@ -37,13 +37,13 @@ const BAITS = {
   b4: [['      if (nr && nr.b === b) out.set(k, [tx, ty, b.x, b.y, bk]);', '      out.set(k, [tx, ty, b.x, b.y, bk]);']],
 };
 const CBAITS = {
-  c1: ['  if (RF && !RF.ok && !r) { const fl = onbFishLadder(I, K, at); if (fl) return wn(fl); }', ''],
+  c1: ['  if (RF && !RF.ok) { const fl = onbFishLadder(I, K, at); if (fl) { if (r) fl.foodCut = onbFoodKey(r); return wn(fl); } }', ''],
   c2: ['noun = bw ? (bw.reed ? ONB_REED_NOUN : onbResKo(I, bw.res)) : it;', 'noun = bw ? ko(bw.res) : it;'],
 };
 
 async function child(arm) {
   const TMP = path.join(require('./lib-tmp').dir('t2304'), `w-${arm}-${process.pid}.db`);
-  Object.assign(process.env, { ZONE_ID: 'hanbando', PORT: String(require('./lib-port').port(39990)), DB_PATH: TMP, ENABLE_VILLAGES: '1', ENABLE_WILDLIFE: '0', ENABLE_BANDITS: '0', ENABLE_ROADS: '0', T2261_BERRY_SEASON: '1' });
+  Object.assign(process.env, { ZONE_ID: 'hanbando', PORT: String(require('./lib-port').port(39990)), DB_PATH: TMP, ENABLE_VILLAGES: '1', ENABLE_WILDLIFE: '0', ENABLE_BANDITS: '0', ENABLE_ROADS: '0', T2261_BERRY_SEASON: '1', T2316_WINTER_TWIG: '0' });   // ★[T2333] 겨울 덤불 잔가지(켬 기본)는 `test-t2316-winter-twig` 가 잰다 — 여기는 땅 줍기 사다리(E 한 번)만
   const pairs = BAITS[arm];
   if (pairs) {
     const Module = require('module'), _c = Module.prototype._compile;
@@ -181,7 +181,7 @@ function clientRun(src) {
   r.reedCutOk = r.reedCut.indexOf('보이는 갈대 물가는 물이나 바위 건너에 있어') >= 0;
   T('noMat', plan(base({ bag: {}, reach: RH(Object.assign({ twig: { ok: false }, reed: rd2 }, NO)) })));
   T('seen', plan(base({ bag: {}, nearRes: () => ({ type: 'berry_bush', x: me.x + 6 * CELL, y: me.y, d: 6 * CELL, cut: true }), reach: RH(Object.assign({ twig: tw, reed: rd2 }, NO)) })));
-  r.seenOk = /덤불은 물이나 바위 건너에 있어/.test(r.seen) && r.seen.indexOf('낚아') < 0;   // 보이는 먹을 것(건너편)이 있으면 사다리 대신 종전 글(끈 세계 kcal 되돌아감 막음)
+  r.seenOk = r.seen.indexOf('낚아') >= 0 && !/덤불은 물이나 바위 건너에 있어/.test(r.seen);   // ★[T2346 ① · PM] 보이기만 하고 걸어서 안 닿는 것(건너편)은 사다리를 안 막는다 — T2304 의 "보이면 안 세움"을 뒤집음(`test-t2346-reach-ladder` 가 잼)
   r.noMatOk = r.noMat === '배가 고픕니다. 둘레에 보이는 먹을 것이 없습니다. 조금 걸어 보십시오.';   // 잔가지 자리 없음 → 사다리 안 실음(종전 글 — 걸으며 다시 물음)
   // ⑧ 제작 · 들기 · 물
   T('craft', plan(base({ bag: { twig: 1, fiber: 2 }, reach: RH(NO) })));
@@ -221,7 +221,7 @@ console.log('\n=== 겨울 새 손님 — 낚아 구워 먹는 사다리 (T2304) 
 const CRn = clientRun(LSRC);
 ok(CRn.twigOk, '⑥ 먹을 것 답 없음 · 빈손 → 걸음 적은 재료(잔가지) 서버 답 쪽 · 걸음 + [E]', CRn.twig);
 ok(CRn.hereOk, '⑥ 걸음 끝 칸에 섬 → "여기서 [E]"', CRn.here);
-ok(CRn.seenOk, '⑥ ★보이는 먹을 것(건너편 · 마을 땅)이 있으면 사다리를 안 세움 — 종전 "조금 걸어"(끈 세계 겨울 어촌1 5,500 → 797 되돌아감)', CRn.seen);
+ok(CRn.seenOk, '⑥ ★보이는 먹을 것이 건너편뿐이고 서버 답이 없음이면 사다리를 세움(T2346 — 종전 "조금 걸어"를 뒤집음)', CRn.seen);
 ok(CRn.noMatOk, '⑥ ★끊는 규칙 — 걸어서 닿는 잔가지 자리가 없으면(상한 안) 사다리를 안 싣고 종전 글(걷는 동안 다시 물음)', CRn.noMat);
 ok(CRn.reedOk, '⑦ 갈대 답 → 갈대 물가 쪽 · 돌아 · 걸음 + [E] 갈대 베기', CRn.reed);
 ok(CRn.reedCutOk, '⑦ 보이는 갈대가 건너편 · 서버 답 없음 → 갈대 물가 이름으로 종전 글', CRn.reedCut);
