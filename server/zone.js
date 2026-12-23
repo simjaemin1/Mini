@@ -13671,9 +13671,8 @@ function tryFishSeen(player, biteAt) {
   if (!T2354_BITE_SEEN || !f || !f.tells || f.state !== 'wait' || !f.bit || f.seenAt != null || biteAt !== f.biteAt) return;
   f.seenAt = Math.max(f.biteAt, Math.min(Date.now(), f.biteAt + T2354_BITE_SEEN_MAX_MS));
 }
-// 창을 재기 시작하는 때 — 챔질은 알림이 없으면 문 때부터, 거두기(`_fishPollOne`)는 알림이 올 수 있는 끝까지 기다린다.
+// 챔질의 창을 재기 시작하는 때 — 알림이 없으면 문 때부터(틱이 거두는 때는 `_fishReelFrom`).
 function _fishWindowFrom(f) { return f.seenAt != null ? f.seenAt : f.biteAt; }
-function _fishReelFrom(f) { return f.tells && f.seenAt == null ? f.biteAt + T2354_BITE_SEEN_MAX_MS : _fishWindowFrom(f); }
 // ① 던지기 / 챔질 — 같은 키 하나로 상태 기계를 돈다(새 패널 없음).
 function tryFishCast(player, tells) {
   if (!player || player.isDown) return;
@@ -24493,6 +24492,8 @@ setInterval(() => {
 //   **서버 시각이 정본**이라는 규약도 흐려진다. 틱은 이미 돌고 있고 값이 싸다(사람 수만큼의 비교).
 const _fishStats2 = { bites: 0, expired: 0 };
 let _fishNow = 0;
+// ★[T2354] 틱이 줄을 거둘 때 창을 재는 자리 — 알리는 화면의 알림이 아직 안 왔으면 올 수 있는 끝까지 기다린다.
+function _fishReelFrom(f) { return f.seenAt != null ? f.seenAt : f.tells ? f.biteAt + T2354_BITE_SEEN_MAX_MS : f.biteAt; }
 function _fishPoll(now) {
   if (T1498_AW1) { const L = AW.list(); for (let i = 0; i < L.length; i++) _fishPollOne(L[i], now); return; }   // ★[T1498 ①] 켬 — 사람 줄만(찌 `_fish` 는 사람 손짓 문 `fish_cast` 만 세운다 · 마을 몸은 첫 줄에서 나갔다)
   if (T689_GC) { _fishNow = now; players.forEach(_fishPollOne); return; }   // ★[T689] 같은 차례(살아 있는 순회) · [키, 값] 배열 0
