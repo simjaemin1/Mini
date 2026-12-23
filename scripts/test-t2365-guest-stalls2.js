@@ -148,9 +148,9 @@ function clientRun(src) {
   r.dig = plan(base(Object.assign({}, PK, { reach: RH({ vein: Object.assign({ dig: { w: 57, need: 60 } }, VN) }) }))); r.digNo = plan(base(Object.assign({}, PK, { reach: RH({ vein: VN }) })));
   // ③ 움집 — 입력의 `hutSaid` · `myHut` 은 제품 함수가 셈한 것
   const MB = new Map([['h1', { type: 'hut', ownerId: 'me' }]]), CN = { buildings: MB, claims: new Map(), meta: { worldOffsetX: 0, worldOffsetY: 0 } };
-  const hut = (y) => { Cx.__c = CN; const h = vm.runInContext('(() => { const h = onbMyHut(__c); return { h, s: onbHutSaid(h) }; })()', Cx);
+  const hut = (y) => { Cx.__c = CN; const h = vm.runInContext('(() => { const h = onbMyHut(__c); return { h, s: (typeof onbHutSaid === "function") ? onbHutSaid(h) : false }; })()', Cx);
     const q = plan(base(Object.assign({ firstLot: { cost: {}, stages: { small: [{ label: '①', need: {} }] }, recipes: {} }, myHut: h.h, hutSaid: h.s, homeOwn: h.h, myLot: { inside: true }, myLot9: { inside: true, x: 0, y: 0 } }, FJ, NQ, { state: { vid: 1, lotOk: true, firstDone: y !== 0, lot: { x: me.x, y: me.y, r: 200 } } })));
-    Cx.__p = q.p; vm.runInContext('onbHutNote(__p)', Cx); return Object.assign(q, h); };
+    Cx.__p = q.p; vm.runInContext("typeof onbHutNote === 'function' && onbHutNote(__p)", Cx); return Object.assign(q, h); };
   r.h0 = hut(); CLK.t += 29000; r.h29 = hut(); CLK.t += 1500; r.h31 = hut(); r.h31b = hut(0);
   MB.delete('h1'); r.hFar = hut(); vm.runInContext("onbHomeGone('h1')", Cx); r.hGone = vm.runInContext('onbMyHut(__c)', Cx); MB.set('h1', { type: 'hut', ownerId: 'me' });
   // 새로 들어옴(같은 브라우저) · 딴 사람
@@ -172,7 +172,7 @@ function clientRun(src) {
   r.tree60 = near(['tree']); RS.get('m').x = me.x + 40 * CELL; r.f40 = F({ reach: RH({ food: FD }) }, 2); r.r40 = F({}, 0, true);
   return r;
 }
-function clientSecond(src, ls, CLK) { return (who) => { const Cx = { console, Math, JSON, Map, Set, WeakMap, Date: class extends Date { static now() { return CLK.t; } }, document: { getElementById: () => null }, window: {}, conns: new Map(), localStorage: ls, myPlayerId: who, uiCfg: {} }; vm.createContext(Cx); vm.runInContext(src, Cx); return vm.runInContext('onbHutSaid(true)', Cx); }; }
+function clientSecond(src, ls, CLK) { return (who) => { const Cx = { console, Math, JSON, Map, Set, WeakMap, Date: class extends Date { static now() { return CLK.t; } }, document: { getElementById: () => null }, window: {}, conns: new Map(), localStorage: ls, myPlayerId: who, uiCfg: {} }; vm.createContext(Cx); vm.runInContext(src, Cx); return vm.runInContext("typeof onbHutSaid === 'function' ? onbHutSaid(true) : null", Cx); }; }
 const WALK = /조금 걸어 보십시오/, DONE = /간이 움집을 다 지었습니다/, NONE = /이 둘레에는 걸어서 닿는 나무가 없습니다\./;
 const T = {
   i: (r) => /걸어서 닿는 마실 물은 남쪽으로 22걸음입니다/.test(r.wCut.t) && !r.wCut.tgt,
