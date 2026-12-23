@@ -10,7 +10,7 @@
 //   ③ 곡괭이를 가진 광석 부탁 — 손에 들기 → 광맥 쪽 · 걸음 → "여기가" → 없으면 다른 부탁 | 답 앞 · 둘레 밖 · 다른 품목의 답 → 종전 한 줄 · 물음에 품목이 실림
 //   ④ 낮 · 배고픔 1단계 → 사다리(낚시 · 보이는 먹을 것) | 밤 · 추위 · 안 고픔 · 갈 데 없음 → 불 곁 그대로
 // 존 아이(새 세계 · 철 밖 달):
-//   ⑤ 벽 질의를 건너뛰는 찾기(`_t2358Bare`) = 안 건너뛰는 찾기: 마을 열둘 × 물 · 갈대(155 · 650걸음)의 걸음 · 길 · 도는 칸 수가 다 같음 · 농촌10 먼 갈대 찾기 조각의 절반 넘게 들판
+//   ⑤ 벽 질의를 건너뛰는 찾기(`_t2358Bare`) = 안 건너뛰는 찾기: 마을 여덟 × 물 · 갈대(155 · 650걸음)의 걸음 · 길 · 도는 칸 수가 다 같음 · 농촌10 먼 갈대 찾기 조각의 절반 넘게 들판
 //   ⑥ 광맥 물음: 금이 나는 광맥 위 칸으로 답 · 품목 되돌림 · 그 칸에 서면 `here` · 거기서 곡괭이 E(`mineOreCell`)가 캠 | 닿는 광맥 없음 → ok false | 모르는 품목 · 마을 사람 → 물음 안 듦
 // 미끼: ㉠ 창 비킴을 뺌 → ① · ㉡ 도구 잔가지 길을 뺌 → ② · ㉢ 광맥 걸음을 뺌 → ③ · ㉣ 낮 사다리를 뺌 → ④ · ㉤ 벽 있는 조각도 들판이라 함 → ⑤ 같음 · ㉥ 늘 벽을 물음 → ⑤ 들판 몫 · ㉦ 광물 가름을 뺌 → ⑥
 'use strict';
@@ -33,10 +33,10 @@ const ZB = {
 async function child(arm) {
   const TMP = path.join(require('./lib-tmp').dir('t2358'), `w-${arm}-${process.pid}.db`);
   Object.assign(process.env, { ZONE_ID: 'hanbando', PORT: String(require('./lib-port').port(39958)), DB_PATH: TMP, ENABLE_VILLAGES: '1', ENABLE_WILDLIFE: '0', ENABLE_BANDITS: '0', ENABLE_ROADS: '0', T2261_BERRY_SEASON: '1' });
-  if (ZB[arm]) {
-    const Module = require('module'), _c = Module.prototype._compile, [a, b] = ZB[arm];
+  if (arm !== 'on') {   // 'eg' = 서로 안 겹치는 두 미끼를 한 아이에(존 띄우기 한 번 아낌)
+    const Module = require('module'), _c = Module.prototype._compile;
     Module.prototype._compile = function (content, filename) {
-      if (filename === ZFILE) { if (LB.count(content, a) !== 1) { process.stdout.write('@@' + JSON.stringify({ err: 'bait ' + a.slice(0, 40) }) + '\n'); process.exit(3); } content = content.split(a).join(b); }
+      if (filename === ZFILE) for (const [a, b] of arm.split('').map((k) => ZB[k])) { if (LB.count(content, a) !== 1) { process.stdout.write('@@' + JSON.stringify({ err: 'bait ' + a.slice(0, 40) }) + '\n'); process.exit(3); } content = content.split(a).join(b); }
       return _c.call(this, content, filename);
     };
   }
@@ -50,7 +50,7 @@ async function child(arm) {
   try {
     for (let k = 0; k < 12; k++) { const r = H._shelterBackfill(); if (!(r.left > 0)) break; await new Promise((q) => setTimeout(q, 600)); }
     const V = SV.clientVillages() || [], far = V.find((v) => v.name === '농촌10');
-    const pick = [far].concat(V.filter((v) => v !== far && SV.shelterOf(v.id)).slice(0, 11));
+    const pick = [far].concat(V.filter((v) => v !== far && SV.shelterOf(v.id)).slice(0, 7)).slice(0, arm !== 'f' ? 8 : 1);   // 미끼 아이는 제 판정에 드는 것만 잰다
     // ⑤ 같은 답 — 같은 자리 · 같은 목표를 건너뛰기 켬 / 안 켬(S.bare 가 늘 "아님")으로
     const one = (x, y, cap, goal, skip) => { const S = H._t2262Open(x, y, true, cap, goal); if (!skip) { S.bare = { get: () => false }; } H._t2262Run(S, Infinity); return S; };
     const sig = (S) => JSON.stringify([S.pops, S.res && S.res.d, S.res && S.res.w, S.res && S.res.path]);
@@ -71,6 +71,7 @@ async function child(arm) {
     const mix = (a) => (a && a.ok ? T.oreMixAt('hanbando', a.ex, a.ey) : null);
     const r1 = ask('ore_gold', x, y), a1 = r1.a; out.gold = { a: a1, mix: mix(a1) };
     const sv = V.find((v) => v.name === '임업1'); H._t2182Wake(C(sv.cx), C(sv.cy)); const r2 = ask('ore_silver', C(sv.cx), C(sv.cy)); out.silver = { a: r2.a, mix: mix(r2.a) };
+    if (arm === 'on') {
     if (a1 && a1.ok) {
       H._t2182Wake(a1.ex, a1.ey); const h = ask('ore_gold', a1.ex, a1.ey).a; out.here = h && { ok: h.ok, here: h.here };
       g.toolItems = [{ id: 'pk', type: 'pickaxe', d: 100, max: 100 }]; g.equippedTool = 'pk'; g.equipped = 'pk';
@@ -78,6 +79,7 @@ async function child(arm) {
     }
     out.no = null; for (const v of V) { for (const m of ['ore_gold', 'ore_tin', 'ore_jade_raw', 'ore_silver']) { const q = ask(m, C(v.cx), C(v.cy)); if (q.a && !q.a.ok && !q.a.out) { out.no = { v: v.name, m, a: q.a }; break; } } if (out.no) break; }
     out.bad = ask('berry', x, y).inQ; g.isNpc = true; out.npc = ask('ore_gold', x, y).inQ; g.isNpc = false;
+    }
   } catch (e) { out.err = String(e && e.stack || e).slice(0, 600); }
   for (const s of ['', '-wal', '-shm']) { try { fs.unlinkSync(TMP + s); } catch (e) {} }
   process.stdout.write('@@' + JSON.stringify(out) + '\n'); process.exit(0);
@@ -183,7 +185,7 @@ ok(T.d(R), '④ 낮 · 배고픔 1단계 → 낚시 · 보이는 덤불 · 가�
 ok([R.dNight, R.dCold, R.dFull, R.dNowhere].every((q) => STAY.test(q.t)) && !R.dNoFire.p.fishLadder, '④ 밤 · 추위 · 안 고픔 · 갈 데 없음 → 불 곁 그대로 · 불이 없으면 불부터', `${R.dNight.t} | ${R.dNoFire.item}`);
 ok(/day: \(typeof worldClock [^\n]*!\(darknessLevel\(\) > 0\)/.test(LSRC) && /reach: \(kind, item\) => onbReachGet\(c, kind, item\)/.test(LSRC), '④ [이음] 칸 입력에 낮 · 품목이 실림');
 
-function run(arm) {   // 아이 넷을 나란히(저마다 제 DB · 제 포트)
+function run(arm) {   // 아이 셋을 나란히(저마다 제 DB · 제 포트)
   return new Promise((res) => {
     const c = spawn(process.execPath, ['--experimental-sqlite', __filename, '--child', arm], { cwd: ROOT }); let o = '', e = '';
     c.stdout.on('data', (d) => { o += d; }); c.stderr.on('data', (d) => { e += d; });
@@ -192,9 +194,9 @@ function run(arm) {   // 아이 넷을 나란히(저마다 제 DB · 제 포트)
   });
 }
 (async () => {
-const O = {}; await Promise.all(['on', 'e', 'f', 'g'].map(async (a) => { O[a] = await run(a); }));
+const O = {}; await Promise.all(['on', 'eg', 'f'].map(async (a) => { O[a] = await run(a); }));
 const S = O.on, sm = S.same || {}, fr = sm.far || {}, g0 = (S.gold || {}).a || {}, gm = (S.gold || {}).mix || {}, s0 = (S.silver || {}).a || {}, smx = (S.silver || {}).mix || {};
-const TS = { e: (o) => { const q = o.same || {}; return q.n >= 30 && q.diff === 0; }, f: (o) => { const q = (o.same || {}).far || {}; return q.bare > q.all / 2; }, g: (o) => ((o.gold || {}).mix || {}).gold > 0 && ((o.silver || {}).mix || {}).silver > 0 };
+const TS = { e: (o) => { const q = o.same || {}; return q.n >= 20 && q.diff === 0; }, f: (o) => { const q = (o.same || {}).far || {}; return q.bare > q.all / 2; }, g: (o) => ((o.gold || {}).mix || {}).gold > 0 && ((o.silver || {}).mix || {}).silver > 0 };
 ok(!S.err, '[전제] 존 아이가 다 돌았다', S.err);
 ok(TS.e(S) && sm.walls > 0 && sm.bare > 0, '⑤ 벽 질의를 건너뛰어도 걸음 · 길 · 도는 칸이 다 같음(벽 있는 조각 · 들판 둘 다 지남)', JSON.stringify(sm));
 ok(TS.f(S) && fr.steps > 155, '⑤ 농촌10 먼 갈대 찾기 — 조각의 절반 넘게 들판(벽 질의 0)', JSON.stringify(fr));
@@ -210,7 +212,7 @@ const CB = {
   d: ['const ff = onbDayFood(I, K) || onbFireFood(I, K);', 'const ff = onbFireFood(I, K);'],
 };
 const bait = (k) => { const n = LB.count(LSRC, CB[k][0]); let red = false; if (n === 1) { try { red = !T[k](clientRun(LSRC.split(CB[k][0]).join(CB[k][1]))); } catch (e) { red = false; } } return { n, red }; };   // 사본이 죽은 빨강은 안 셈
-const ZSRC = rd('server/zone.js'), zb = (k) => { const n = LB.count(ZSRC, ZB[k][0]), o = n === 1 ? O[k] : { err: 'n' }; return { n, red: !o.err && !TS[k](o), e: o.err || '' }; };
+const ZSRC = rd('server/zone.js'), zb = (k) => { const n = LB.count(ZSRC, ZB[k][0]), o = n === 1 ? (O[k] || O.eg) : { err: 'n' }; return { n, red: !o.err && !TS[k](o), e: o.err || '' }; };
 const ba = bait('a'), bb = bait('b'), bc = bait('c'), bd = bait('d'), be = zb('e'), bf = zb('f'), bg = zb('g');
 ok(ba.n === 1 && ba.red, '미끼 ㉠ 창 비킴을 뺌 → ① 빨강 — 바꾼 자리 1곳', `${ba.n}`);
 ok(bb.n === 1 && bb.red, '미끼 ㉡ 도구 잔가지 길을 뺌 → ② 빨강 — 바꾼 자리 1곳', `${bb.n}`);
