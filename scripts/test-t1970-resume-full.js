@@ -12,6 +12,7 @@
 //   ③ 미끼 B ↔ U — 곳간 원석 칸이 1e-3 넘게 갈린다(장부 묶음이 없으면 T1962 의 갈림이 돌아온다)
 // ⚠곳간 차 문턱 1e-4: 다시 뜬 뒤 걸음 시각(광산7 한 몸 0.37초 일찍 · 손 kg 3e-6 · T1962 회부 1)은 알려진 것으로 둔다.
 // ⚠세계 tgz 가 없는 상자(CI · 다른 계정 야간 상자)에서는 판을 안 돌리고 "건너뜀"을 적고 RC 0 — 표지(✓)가 없어 ci-class 는 초록으로 안 센다.
+// ★[T2352 2026-12-23] 짧은 꼴 `T2352_SHORT=1` — 판 넷은 그대로 두고 서로 안 기대는 둘씩 나란히(U ‖ K → R ‖ 미끼 B). 재는 것 · 날 수 같음(기본 = 종전 차례로).
 // 실행: node scripts/test-t1970-resume-full.js   (이 상자 약 25분 — 판 넷을 차례로 · 야간 러너 줄)
 'use strict';
 const fs = require('fs'), path = require('path'), cp = require('child_process');
@@ -48,10 +49,12 @@ function envOf(name, extra) {
     NODE_OPTIONS: ['--require', OBS51, '--require', OBSD].concat(extra.pre || []).join(' ') };
   return Object.assign(e, extra.env || {});
 }
-function run(dir) {
-  const r = cp.spawnSync(process.execPath, [path.join(__dirname, 't1308-long-run.js'), '--resume', dir], { cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'], timeout: 40 * 60000, maxBuffer: 1 << 28 });
-  fs.writeFileSync(dir + '.runner.log', String(r.stdout || '') + String(r.stderr || ''));
-  return r.status;
+function run(dir) {   // ★[T2352] 기다림을 약속으로(나란히 꼴이 둘을 함께 띄운다) — 부름 · 시한 · 로그 자리는 종전 그대로
+  return new Promise((res) => {
+    const fd = fs.openSync(dir + '.runner.log', 'w');
+    const c = cp.spawn(process.execPath, [path.join(__dirname, 't1308-long-run.js'), '--resume', dir], { cwd: ROOT, stdio: ['ignore', fd, fd], timeout: 40 * 60000 });
+    fs.closeSync(fd); c.on('error', () => res(null)); c.on('exit', (code) => res(code));
+  });
 }
 function arm(name, extra) {
   const D = path.join(T, name); fs.mkdirSync(D, { recursive: true });
@@ -79,12 +82,15 @@ function diff(a, b, re) {
   return { mx, at };
 }
 
-ok(arm('u', {}) === 0, `U 안 끊은 판 날 ${CK} → ${CK + 2} (${el()})`);
-const kc = arm('k', { env: { T1951_KILL: `${CK + 1}:21600` } });
+const SHORT = process.env.T2352_SHORT === '1', BO = path.join(T, 'b.bait.txt');
+const two = async (f, g) => { if (SHORT) return Promise.all([f(), g()]); const a = await f(); return [a, await g()]; };   // 짧은 꼴 = 나란히 · 기본 = 차례로
+(async () => {
+const [uc, kc] = await two(() => arm('u', {}), () => arm('k', { env: { T1951_KILL: `${CK + 1}:21600` } }));
+ok(uc === 0, `U 안 끊은 판 날 ${CK} → ${CK + 2} (${el()})`);
 ok(fs.existsSync(path.join(T, 'k.obs.jsonl.last.json')), `K 날 ${CK + 1} 한가운데 SIGKILL · 마지막 원자 저장 자리 있음(코드 ${kc} · ${el()})`);
-ok(restart('k', 'r', {}) === 0, `R 원자 저장에서 다시 뜸 → 날 ${CK + 2} (${el()})`);
-const BO = path.join(T, 'b.bait.txt');
-ok(restart('k', 'b', { pre: ['--require', BAIT], env: { T1970_BAIT_OUT: BO } }) === 0, `미끼 B 장부 묶음 뺌 → 날 ${CK + 2} (${el()})`);
+const [rc, bc] = await two(() => restart('k', 'r', {}), () => restart('k', 'b', { pre: ['--require', BAIT], env: { T1970_BAIT_OUT: BO } }));
+ok(rc === 0, `R 원자 저장에서 다시 뜸 → 날 ${CK + 2} (${el()})`);
+ok(bc === 0, `미끼 B 장부 묶음 뺌 → 날 ${CK + 2} (${el()})`);
 let bn = ''; try { bn = fs.readFileSync(BO, 'utf8').trim(); } catch (e) {}
 ok(/^1(\n1)*$/.test(bn), `미끼 바꾼 자리 하나(존마다 맞은 수 ${JSON.stringify(bn)})`);
 
@@ -99,3 +105,4 @@ if (U && R) {
 if (U && B) { const d = diff(U, B, /^ore/); ok(d.mx > 1e-3, `③ 미끼 B ↔ U 곳간 원석 칸 차 최대 ${d.mx.toExponential(2)}${d.at ? ' (' + d.at + ')' : ''} > 1e-3 (장부 묶음을 빼면 갈림이 돌아온다)`); }
 console.log(`\n=== T1970 끊고 뜬 온 판: 통과 ${pass} · 실패 ${fail} (${el()}) ===`);
 process.exit(fail ? 1 : 0);
+})();
