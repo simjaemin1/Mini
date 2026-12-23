@@ -204,10 +204,27 @@ function itemKo(k) {
     });
     root.querySelectorAll('[data-eqrepair]').forEach(b => b.onclick = () => sendPrimary({ type: 'repair_equipment', id: b.dataset.eqrepair }));
   }
+  // ★[T2359] 이 재료 표(cost)로 지금 요리하면 **상한 묶음**이 들어가나 — 서버(`_t705SpoiledShare`)와 같이 앞(오래된) 묶음부터 센다.
+  //   단계는 서버가 준 로트 값(`Lots.viewAll` 의 `stage`)만 읽는다. 시든 재료는 익히면 독이 0 이라 여기 안 걸린다.
+  function cookSpoiled(cost, lots) {
+    if (!(typeof uiCfg !== 'undefined' && uiCfg && uiCfg.cookTox)) return false;
+    for (const [k, need] of Object.entries(cost || {})) {
+      let left = +need || 0;
+      for (const l of ((lots && lots[k]) || [])) {
+        if (left <= 1e-9) break;
+        if (l.stage === 'spoiled' && +l.n > 0) return true;
+        left -= +l.n || 0;
+      }
+    }
+    return false;
+  }
+  function cookSpoiledHtml(cost) {
+    return cookSpoiled(cost, myLots) ? '<div class="cook-stale" style="color:var(--hp);font-size:11px;margin-top:2px">상한 재료가 들어갑니다. 지은 요리를 먹으면 탈이 납니다.</div>' : '';
+  }
   // 요리 인스턴스 목록(신선도·버프). 갓 지은 것 우선 — 식으면 신선도·효과↓.
   function dishesListHtml() {
     if (!dishes || !dishes.length) return '';
-    let h = '<div class="hint" style="margin-top:10px;font-weight:bold">— 내 요리(신선할 때 드십시오) —</div>';
+    let h = '<div class="hint" style="margin-top:10px;font-weight:bold">— 내 요리' + (dishes.some((d) => !d.stale) ? '(신선할 때 드십시오)' : '') + ' —</div>';
     for (const d of dishes) {
       const fresh = d.freshness;
       const fcol = fresh > 60 ? 'var(--stam)' : (fresh > 30 ? 'var(--accent)' : 'var(--hp)');
@@ -215,7 +232,7 @@ function itemKo(k) {
         <div class="cr-icon"></div>
         <div class="cr-info">
           <div class="cr-name">${d.label} <span style="color:var(--dim-2);font-weight:normal">품질 ${Math.round((d.q || 0) * 100)}%</span></div>
-          <div class="cr-cost">영양 ${d.nutrition} · 버프 ${Math.round((d.buff || 0) * 100)}% · <span style="color:${fcol}">신선도 ${fresh}</span></div>
+          <div class="cr-cost">영양 ${d.nutrition} · 버프 ${Math.round((d.buff || 0) * 100)}% · ${d.stale ? '<span class="dish-stale" style="color:var(--hp)">상한 재료로 지음</span>' : `<span style="color:${fcol}">신선도 ${fresh}</span>`}</div>
         </div>
         <button data-eatdish="${d.id}">먹기</button>
       </div>`;
@@ -432,7 +449,7 @@ function itemKo(k) {
         <div class="craft-icon">${itemIconHtml(name, 34, '')}</div>
         <div class="craft-info">
           <div class="craft-name">${r.label} ${prodStr}</div>
-          <div class="craft-cost">${costStr}</div>
+          <div class="craft-cost">${costStr}</div>${cookSpoiledHtml(cost)}
         </div>
         <button class="craft-btn" data-cook="${name}" ${canCook ? '' : 'disabled'}>요리</button>
       `;
@@ -1468,7 +1485,7 @@ function itemKo(k) {
               + (r.shelfDays == null ? ''
                  : r.shelfDays === '∞' ? ' · 안 상함'
                  : ` · 보관 ${r.shelfDays}일`) + '</span>' : ''}</div>
-          <div class="cr-cost">${costStr} ${lack}</div>
+          <div class="cr-cost">${costStr} ${lack}</div>${r.kind === 'cook' && !r.preserve ? cookSpoiledHtml(r.cost) : ''}
           ${r.options ? `<div class="cr-cost" style="margin-top:3px">${r.options.map((o) => `<button data-fpick="${r.id}" data-fmat="${o.material}" style="margin:1px 2px 1px 0;${o.material === pick ? 'outline:1px solid var(--stam)' : ''}" ${o.can ? '' : 'disabled'}>${koOf(o.material)} ${o.q != null ? Math.round(o.q * 100) + '%' : ''}</button>`).join('')}</div>` : ''}
         </div>
         <button data-fmake="${r.id}" ${r.can ? '' : 'disabled'}>만들기</button>

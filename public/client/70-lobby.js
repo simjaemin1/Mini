@@ -1181,6 +1181,8 @@ function onbCookWorth(I, id) {
   const e = (I.foodFx || {})[id];
   return !e || Math.round(+e.hunger || 0) >= 1;
 }
+// ★[T2359] 상한 재료가 들어가는 굽기는 권하지 않는다(독은 불에 안 죽는다 · 요리 창 `cookSpoiled` 그 자)
+function onbCookBad(I, r) { return typeof cookSpoiled === 'function' && cookSpoiled(r.cost, I.lots); }
 //   그 거름에 걸리는 작은 구운 것(성한 것만)의 허기 합이 거름을 넘으면 합이 가장 큰 것 { k, n } · 아니면 null
 function onbSmallCooked(I) {
   const CR = I.cookRecipes || {}, FX = I.foodFx || {}, bag = I.bag || {};
@@ -1222,7 +1224,7 @@ function onbFishLadder(I, K, at) {
     return out({ item: `${nm} 굽는 중`, selfFood: 'cooking', guide: [`${H}불에 ${nm}${jo(nm, '을', '를')} 걸어 두었습니다. 다 되면 받기를 누르십시오.`] });
   }
   const CR = I.cookRecipes || {};
-  const g = Object.keys(CR).sort().find((id) => { const r = CR[id]; return r && r.forItem && onbCookWorth(I, id) && has(r.forItem) >= 1 && Object.entries(r.cost || {}).every(([k, v]) => has(k) >= v); });
+  const g = Object.keys(CR).sort().find((id) => { const r = CR[id]; return r && r.forItem && onbCookWorth(I, id) && !onbCookBad(I, r) && has(r.forItem) >= 1 && Object.entries(r.cost || {}).every(([k, v]) => has(k) >= v); });
   if (g) {
     const r = CR[g], fish = ko(r.forItem), dish = r.label || ko(g);
     if (I.cookHere) return out({ item: `${dish} 굽기`, selfFood: 'cook',
@@ -1492,7 +1494,7 @@ function onbSelfFoodPlan(I, K) {
   }
   //   ① 굽기 — 요리 표의 어종 줄(`forItem` · T2187)의 날 물고기가 가방에 있으면 먹을 것이 있어도 먼저 굽는다(낚은 것을 그대로 두지 않게)
   const CR = I.cookRecipes || {};
-  const g = Object.keys(CR).sort().find((id) => { const r = CR[id]; return r && r.forItem && onbCookWorth(I, id) && has(r.forItem) >= 1 && Object.entries(r.cost || {}).every(([k, v]) => has(k) >= v); });
+  const g = Object.keys(CR).sort().find((id) => { const r = CR[id]; return r && r.forItem && onbCookWorth(I, id) && !onbCookBad(I, r) && has(r.forItem) >= 1 && Object.entries(r.cost || {}).every(([k, v]) => has(k) >= v); });
   if (g && (lowFood || !(dayH > 0))) {   // ★[T2254 · PM] 굽기는 먹을 만큼만 — 성한 먹을 것이 하루치에 차면 더 안 굽는다(하루치 표 없음 = 종전)
     const r = CR[g], fish = ko(r.forItem), dish = r.label || ko(g);
     //   요리는 제 불에서만(서버 `_facilityMine`) — 제 모닥불이 타고 있으면 그 곁 · 거리는 내 자리에서
