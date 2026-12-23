@@ -1,0 +1,47 @@
+
+=== 옛 채집 사막 마을 실클라 E2E — 농촌10 (Chromium) ===
+    마을 농촌10(5164,88320) · 자리: twig 833px[berry_bush 개체] · pebble 402px[rock 개체] · fiber 833px[berry_bush 개체] · 둠벙 821px
+    후보 수: twig 2곳 · pebble 4곳 · fiber 2곳
+  ✓ ★전제 — 도구 문 술어를 서버 정본에서 읽었다(나무 = 벌목 · 덤불 = 맨손 · ★[T1240] 자명 통과 금지 — 술어가 실제로 가른다)
+  ✓ ★전제 — 감사 반경(960px) 안에 세 재료가 다 있다
+(node:21380) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[hanbando] 🌏 zone server up on :29710  latency=0ms (RTT≈0ms)  [netcode=K19 입력1개=1스텝]
+        biome=forest  rect=(409984,49984,70016x130016)  neighbors=W:✓ E:✓ N:✓ S:✓
+[hanbando] 🏘️ [T785] 마을 칸 이행 — 옮김 0 · 못 물음 0
+[hanbando] ⏱ [T687] 한 틱 공용 예산 켬 — 16ms(문들이 차례로 남은 몫을 쓴다)
+[hanbando] 🗺️ 지형 미리 굽기 — 마을 0곳 · 0칸 · 0줄 · 55ms(기동 뒤 배경 · 한 번에 한 줄)
+[hanbando] 🚪 문 그래프 표 미리 굽기 — 마을 0곳 · 청크 0 · 28ms · 걸음 0(최대 0.0ms) · 그 사이 표 기다림 0 · 칸 A* 0(기동 뒤 배경)
+(node:21380) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[hanbando] ⛏ [T735] 광맥 장부 부팅 로드 — T 1797991647822 · 셀 0 · 지문 da39a3ee5e6b
+  [central] [central] [T1131] 그림 매니페스트 735칸(webp 쌍둥이 632 · png 1 · 그 밖 102) 54KB · 92ms · /gimg-map.js
+  ✓ central 기동  206ms · 아이가 제 입으로 말했다
+  [zone] [hanbando] 🌏 zone server up on :3020  latency=0ms (RTT≈0ms)  [netcode=K19 입력1개=1스텝]
+     
+  ✓ zone 기동
+[hanbando] 🗺️ 큰 지도 굽기 — 547×1016(4×4셀 표본) · CPU 2429ms · 벽시계 3384ms · PNG 21.3KB · 버전 4d2faeeb8fd1
+  ✓ 존 입장 — 내 좌표 수신
+  ✓ ★★① 농촌10 한복판에 **빈손으로** 섰다  합계 0
+    twig: 마을 중심에서 833px [berry_bush 개체] → 걸어서 13.5초 · 실제 이동 821px(61px/s) → +1
+    pebble: 마을 중심에서 402px [rock 개체] → 걸어서 8.3초 · 실제 이동 418px(50px/s) → +1
+    fiber: 마을 중심에서 836px [berry_bush 개체] → 걸어서 9.4초 · 실제 이동 433px(46px/s) → +1
+  ✓ ★★② 세 재료가 전부 **감사 기준 반경(960px) 안**이었다  twig 833px · pebble 402px · fiber 836px
+  ✓ ★★② **걸어가서 실제로 주웠다**(셋 다)  twig+1 pebble+1 fiber+1
+    ※실측 소요 13.5초 + 8.3초 + 9.4초 · 평균 걸음 53px/s(정본 64px/s의 82%) — 판정 아님(기계·경로 의존)
+    손에 든 것: twig 2 · pebble 1 · fiber 2
+    보충 pebble: 2/2
+    보충 twig: 2/1
+    보충 fiber: 2/2
+  ✓ ★★③ 조잡한 돌도끼 재료를 **이 마을 안에서** 다 모았다  pebble 2/2 twig 2/1 fiber 2/2
+  ✓ ★★③ **조잡한 돌도끼가 만들어졌다** — 옛 사막 마을에서, 걸어서 모은 재료로  crude_axe 25/25
+    둠벙: 중심에서 821px → 걸어서 18.4초 · 갈증 38 → 73
+  ✓ ★★④ **식수가 감사 기준 반경 안**에 있다  821px
+  ✓ ★★④ 그리고 **실제로 마셔진다**(둠벙이 그림이 아니다)  38 → 73
+  ✓ 클라 JS 예외 0
+
+  스크린샷: /tmp/e2e-forage-shots/fv-01-center.png /tmp/e2e-forage-shots/fv-02-gathered.png /tmp/e2e-forage-shots/fv-03-axe.png /tmp/e2e-forage-shots/fv-04-water.png
+
+=== 13건 중 PASS 13 · FAIL 0 ===
+
+[hanbando] 🛏️ T1498 줄 셈 {"set":0,"del":0,"clr":0,"rebuild":1,"list":1,"at":0,"vchk":0,"vbad":0,"vwhy":{},"vex":[],"zfast":2402,"zfull":1,"zskip":0,"zwake":0,"zdrain":0,"sfast":2403,"sskip":0,"zv":0,"zvbad":0,"bskip":0,"bfull":0,"bv":0,"qskip":0,"qeval":0,"qmv":0,"qv":0}
