@@ -1475,7 +1475,8 @@ function onbGetStep(I, K, k, t, pre, tail, base) {
 //     뿌리(보고/T2353 §5): 칸이 「광맥에서 곡괭이로 캡니다」에서 가을 임업1 26.1분 · 어촌1 14.6분 · 겨울 임업1 13.1분 섰다.
 //     짐이 채굴 문턱(답의 `pack` — 서버 `mineOreCell` 과 같은 식)을 넘으면 E 가 안 캐므로 내려놓을 것을 먼저 말한다(가을 임업1 이 광맥 위에서 5분 헛누름).
 //     닿는 광맥이 없다고 답이 오면 다른 부탁으로 · 답 전이나 물음을 안 받는 들판(`out`)이면 null(종전 한 줄).
-// 광맥에서 캐려면 내려놓을 것 { k, n, kg, max } | null — 부탁 품목은 빼고 가장 무거운 더미부터 · 내려놓을 것이 없으면 k = null(캔 돌덩이만 남음)
+// 광맥에서 캐려면 내려놓을 것 { k, n, kg, max } | null — 부탁 품목 · 먹을 것은 빼고 연장 재료(잔가지 · 풀 · 자갈)는 셋씩 남기고 가장 무거운 더미부터 · 내려놓을 것이 없으면 k = null(캔 돌덩이만 남음)
+const ONB_PACK_KEEP = { twig: 3, fiber: 3, pebble: 3 };   // 낚싯대 · 돌연장 한 벌 몫 — 다 내려놓게 했더니 배고플 때 낚싯대를 못 만들었다(T2358 가을 임업1)
 function onbVeinPack(I, A, want) {
   const P = A && A.pack, bag = (I && I.bag) || {};
   if (!P || !P.w || !(P.max > 0)) return null;
@@ -1484,10 +1485,27 @@ function onbVeinPack(I, A, want) {
   for (const k of Object.keys(bag)) {
     const n = +bag[k] || 0, m = n * W(k); if (!(m > 0)) continue;
     kg += m;
-    if (k !== want && k !== 'ore_chunk' && Math.floor(n) > 0 && (!top || m > top.m)) top = { k, m, n: Math.floor(n) };
+    const c = Math.floor(n) - (ONB_PACK_KEEP[k] || 0), fx = (I.foodFx || {})[k];
+    if (k !== want && k !== 'ore_chunk' && !(fx && +fx.hunger > 0) && c > 0 && (!top || c * W(k) > top.m)) top = { k, m: c * W(k), n: c };
   }
   if (!(kg > P.max + 1e-6)) return null;
   return { k: top ? top.k : null, n: top ? Math.min(top.n, 99, Math.ceil((kg - P.max) / W(top.k) - 1e-9)) : 0, kg, max: P.max };
+}
+// 광맥 칸에서 곡괭이를 든 채 E 를 누르면 서버는 광맥을 먼저 캔다(`mineOreCell` 이 줍기보다 앞) — 그 칸에 덤불이 있으면 잔가지가 끝내 안 나온다(가을 임업1 18분 · 허기 0).
+//   클라는 광맥 자리를 모르므로 서버의 채굴 알림이 온 칸을 적어 두고, 그 칸에서 캐기가 아닌 [E] 걸음이 서면 손 비우기를 먼저 말한다.
+let onbMineAt = null;   // 채굴 알림이 온 칸 { x, y }(절대 칸)
+function onbMineNote(text) {
+  if (typeof text !== 'string' || !/(?:^|\s)(캐는 중|돌덩이|짐이 가득|이 자리는 다)/.test(text) || typeof myAbsPredicted === 'undefined' || !myAbsPredicted) return;
+  onbMineAt = { x: Math.floor(myAbsPredicted.x / 32), y: Math.floor(myAbsPredicted.y / 32) };
+}
+function onbMineHand(p, I) {
+  if (!p || p.veinStep || p.body === 'thirst' || !onbMineAt || !I || !I.me || !I.held || !Array.isArray(p.guide) || !p.guide.some((x) => x && x.k === 'E')) return p;
+  if (Math.floor(I.me.x / 32) !== onbMineAt.x || Math.floor(I.me.y / 32) !== onbMineAt.y) return p;
+  const t = (I.tools || []).find((q) => q && q.id === I.held);
+  if (!t || t.type !== 'pickaxe') return p;
+  if (p.target ? Math.hypot(p.target.x - I.me.x, p.target.y - I.me.y) > ONB_HELD_REACH : /\d+걸음입니다/.test(p.guide.map((x) => (typeof x === 'string' ? x : '')).join(''))) return p;   // 아직 걸어갈 데가 있음
+  const P = I.itemKo ? I.itemKo('pickaxe') : '곡괭이', jo = (typeof vvJosa === 'function') ? vvJosa(P, '을', '를') : '를';
+  return Object.assign({}, p, { mineHand: true, guide: [`여기는 광맥 위라 ${P}${jo} 든 채 `, { k: 'E' }, `를 누르면 광맥을 캡니다. 먼저 `, { k: '0' }, ' 키로 손을 비우고 누르십시오.'] });
 }
 function onbVeinStep(I, K, k, head, base) {
   const ko = (x) => (I.itemKo ? I.itemKo(x) : String(x));
@@ -2776,7 +2794,7 @@ function onbNextRender() {
   }
   const I = onbNextInputs();
   if (inGame) onbBoardPeek(I);   // ★[T2188] 마을 목소리 안(260px · `evNearVid`)이면 그 마을 판을 조용히 한 번 묻는다(판 창은 안 연다)
-  const p = inGame ? onbNextPlan(I) : null;
+  const p = inGame ? onbMineHand(onbNextPlan(I), I) : null;   // ★[T2358 ㉢] 광맥 위 덤불 — 손 비우기
   if (inGame) onbFoodCutNote(p, I);   // ★[T2346 ①]
   if (inGame) onbSelfLadderNote(p, I);   // ★[T2227] 시작한 사다리 기억
   const el = onbEnsureNext();

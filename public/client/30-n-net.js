@@ -1943,6 +1943,7 @@
     } else if (msg.type === 'look') {
       if (typeof verbsOnLook === 'function') verbsOnLook(msg);   // ★[T507] 살피기의 답 — 물 메뉴도 이 답으로 짓는다(`46-h-verbs`)
     } else if (msg.type === 'notice') {
+      if (typeof onbMineNote === 'function') onbMineNote(msg.text);   // ★[T2358 ㉢] 채굴 알림이 온 칸 — 「지금 할 일」이 광맥 위에서 손 비우기를 말하게(읽기만)
       // ★★[T110 2026-09-05] 외침 하나만 **자리**를 나른다 — 그 자리가 안개 위 방향 화살이 된다.
       //   새 메시지도 새 패널도 없다: `notice` 의 `kind` 와 `downed` 칸이 전부다(`server/rescue.js`).
       //   화살의 수명은 **구조창 자체**라 여기서 타이머를 걸지 않는다 — 렌더 루프가 `at + windowMs` 를 본다.

@@ -156,6 +156,9 @@ function clientRun(src) {
   r.vWait = Q(undefined); r.vOut = Q({ ok: false, out: true, item: 'ore_gold' }); r.vOther = Q(Object.assign({}, VN, { item: 'ore_silver' }));
   const PW = { max: 24.5, w: { ore_chunk: 1, stone: 3, wood: 2.5 } }, HV = Object.assign({ here: true, pack: PW }, VN);
   r.pHeavy = Q(HV, { bag: { stone: 10, wood: 2 } }); r.pFar = Q(Object.assign({ pack: PW }, VN), { bag: { stone: 10, wood: 2 } }); r.pFit = Q(HV, { bag: { stone: 6, wood: 2 } }); r.pRock = Q(HV, { bag: { ore_chunk: 26 } });
+  r.pTwig = Q(Object.assign({}, HV, { pack: { max: 24.5, w: { ore_chunk: 1, stone: 3, twig: 0.5 } } }), { bag: { twig: 18, stone: 1, ore_chunk: 20 } });
+  const HA = (x, y, h) => { const I = { me: { x: 100, y: 100 }, held: h === undefined ? 'p' : h, tools: PK.tools, itemKo: (k) => ko[k] || k }; const q = vm.runInContext('onbMineHand', Cx)({ stage: 'eat', item: '잔가지 모으기', target: { x, y }, guide: ['덤불 곁에서 ', { k: 'E' }, ' 키로 잔가지를 얻으십시오.'] }, I); return q.guide.map((g) => (g && g.k != null) ? `[${g.k}]` : g).join(''); };
+  vm.runInContext("onbMineAt = null", Cx); r.hNone = HA(100, 100); vm.runInContext("onbMineAt = { x: 3, y: 3 }", Cx); r.hOn = HA(100, 100); r.hFar = HA(400, 100); r.hBare = HA(100, 100, null); vm.runInContext("onbMineAt = { x: 9, y: 3 }", Cx); r.hOff = HA(100, 100); vm.runInContext("onbMineAt = null", Cx);
   sent.length = 0; try { vm.runInContext("onbNextPress('drop', { item: 'stone', n: 4 }); onbNextPress('drop', null)", Cx); } catch (e) { sent.push(String(e)); } r.pSent = JSON.stringify(sent);
   sent.length = 0; try { vm.runInContext("onbReachGet(conns.get('hanbando'), 'vein', 'ore_gold'); onbReachTake({ kind: 'vein', item: 'ore_gold', ok: true, x: 3216, y: 3216, gap: 0 }); onbReachGet(conns.get('hanbando'), 'vein', 'ore_gold'); onbReachGet(conns.get('hanbando'), 'vein', 'ore_silver'); onbReachGet(conns.get('hanbando'), 'rock')", Cx); } catch (e) { sent.push(String(e)); }
   r.sent = JSON.stringify(sent);
@@ -186,6 +189,9 @@ ok(R.vHold.item === '곡괭이 손에 들기' && /곡괭이를 손에 들어야 
 ok(T.c(R) && R.vAsk === '["vein","ore_gold"]', '③ 광맥 쪽 · 걸음 · 물음에 품목', `${R.vGo.t} ${R.vAsk}`);
 ok(/여기가 금 광맥입니다\. \[E\] 키로 캐십시오/.test(R.vHere.t) && /이 둘레에는 금 광맥이 없습니다\. 다른 부탁을 보십시오\.$/.test(R.vNo.t), '③ 광맥 위 → 여기서 · 닿는 광맥 없음 → 다른 부탁', `${R.vHere.t} | ${R.vNo.t}`);
 ok(R.pHeavy.p.btn === 'drop' && JSON.stringify(R.pHeavy.p.dropLot) === '{"item":"stone","n":4}' && /돌 4개를 내려놓으십시오\.$/.test(R.pHeavy.t) && R.pFar.t === R.pHeavy.t && /여기가 금 광맥입니다/.test(R.pFit.t) && /가려내고 돌은 내려놓으십시오\.$/.test(R.pRock.t), '③ 짐이 채굴 문턱을 넘으면 광맥 말 앞에 내려놓을 것 · 들면 종전', `${R.pHeavy.t} | ${R.pRock.t}`);
+ok(JSON.stringify(R.pTwig.p.dropLot) === '{"item":"twig","n":15}', '③ 연장 재료 잔가지는 셋을 남김', JSON.stringify(R.pTwig.p.dropLot));
+ok(/여기는 광맥 위라 곡괭이를 든 채 \[E\]를 누르면 광맥을 캡니다\. 먼저 \[0\] 키로 손을 비우고 누르십시오\.$/.test(R.hOn) && [R.hNone, R.hFar, R.hBare, R.hOff].every((q) => /^덤불 곁에서/.test(q)), '③ 캐던 칸의 덤불 · 곡괭이 → 손 비우기 · 알림 없음 · 덤불이 멂 · 빈손 · 다른 칸 → 종전', R.hOn);
+ok(/onbMineHand\(onbNextPlan\(I\), I\)/.test(LSRC) && /onbMineNote\(msg\.text\)/.test(fs.readFileSync(path.join(ROOT, 'public/client/30-n-net.js'), 'utf8')), '③ [이음] 채굴 알림 → 칸');
 ok(R.pSent === '[{"type":"drop_item","item":"stone","amount":4}]', '③ 내려놓기 단추 = 가방 창과 같은 쪽지', R.pSent);
 ok([R.vWait, R.vOut, R.vOther].every((q) => /금 광석은 광맥에서 곡괭이로 캡니다\.$/.test(q.t)), '③ 답 앞 · 둘레 밖 · 다른 품목의 답 → 종전 한 줄', R.vWait.t);
 ok(R.sent === '[{"type":"reach_ask","kind":"vein","item":"ore_gold"},{"type":"reach_ask","kind":"vein","item":"ore_silver"},{"type":"reach_ask","kind":"rock"}]', '③ 같은 칸 같은 품목은 한 번 · 품목이 바뀌면 다시 · 다른 물음의 쪽지는 종전 꼴', R.sent);
