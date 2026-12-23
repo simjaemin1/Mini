@@ -402,7 +402,7 @@
     // ★[물가 렉 A/B] 캐시를 식혀 **처음 보는 땅**의 비용을 다시 재게 한다. 같은 길을 두 번
     //   걸어 손잡이만 바꿔 비교하려면 이게 있어야 한다(안 그러면 두 번째 주행이 캐시로 공짜다).
     window.__wfReset = () => {
-      _flowCellCache.clear(); _flowCellOld.clear(); _wfPrev.wet = null; _wfCache.key = null; _wfCache.pending = false;
+      _flowCellCache.clear(); _flowCellOld.clear(); _wfPrev.wet = null; _wfCache.key = null; _wfCache.pending = false; _wfJob = null;
       _waterCellCache.clear(); _prismCell.clear();
       window.__wfBuildMs = 0; window.__wfBuildMax = 0; window.__wfBuildN = 0; window.__wfBuildSum = 0;
       window.__wfFirstMs = 0; window.__wfSteadyN = 0; window.__wfSteadySum = 0;
