@@ -1479,7 +1479,8 @@ function onbGetStep(I, K, k, t, pre, tail, base) {
 //     닿는 광맥이 없다고 답이 오면 다른 부탁으로 · 답 전이나 물음을 안 받는 들판(`out`)이면 null(종전 한 줄).
 // 광맥에서 캐려면 내려놓을 것 { k, n, kg, max } | null — 부탁 품목 · 먹을 것은 빼고 연장 재료(잔가지 · 풀 · 자갈)는 셋씩 남기고 가장 무거운 더미부터 · 내려놓을 것이 없으면 k = null(캔 돌덩이만 남음)
 const ONB_PACK_KEEP = { twig: 3, fiber: 3, pebble: 3 };   // 낚싯대 · 돌연장 한 벌 몫 — 다 내려놓게 했더니 배고플 때 낚싯대를 못 만들었다(T2358 가을 임업1)
-function onbVeinPack(I, A, want) {
+//   `also` = 그 부탁이 받는 다른 꼴(가려낸 금 · 은 — 서버 게시판 줄 `give` · T2364) — 캐 온 것을 내려놓으라고 하지 않는다
+function onbVeinPack(I, A, want, also) {
   const P = A && A.pack, bag = (I && I.bag) || {};
   if (!P || !P.w || !(P.max > 0)) return null;
   const W = (k) => (P.w[k] != null ? +P.w[k] : ((I.weights && +I.weights[k]) || 0));
@@ -1488,7 +1489,7 @@ function onbVeinPack(I, A, want) {
     const n = +bag[k] || 0, m = n * W(k); if (!(m > 0)) continue;
     kg += m;
     const c = Math.floor(n) - (ONB_PACK_KEEP[k] || 0), fx = (I.foodFx || {})[k];
-    if (k !== want && k !== 'ore_chunk' && !(fx && +fx.hunger > 0) && c > 0 && (!top || c * W(k) > top.m)) top = { k, m: c * W(k), n: c };
+    if (k !== want && !(also && also.indexOf(k) >= 0) && k !== 'ore_chunk' && !(fx && +fx.hunger > 0) && c > 0 && (!top || c * W(k) > top.m)) top = { k, m: c * W(k), n: c };
   }
   if (!(kg > P.max + 1e-6)) return null;
   return { k: top ? top.k : null, n: top ? Math.min(top.n, 99, Math.ceil((kg - P.max) / W(top.k) - 1e-9)) : 0, kg, max: P.max };
@@ -1509,7 +1510,7 @@ function onbMineHand(p, I) {
   const P = I.itemKo ? I.itemKo('pickaxe') : '곡괭이', jo = (typeof vvJosa === 'function') ? vvJosa(P, '을', '를') : '를';
   return Object.assign({}, p, { mineHand: true, guide: [`여기는 광맥 위라 ${P}${jo} 든 채 `, { k: 'E' }, `를 누르면 광맥을 캡니다. 먼저 `, { k: '0' }, ' 키로 손을 비우고 누르십시오.'] });
 }
-function onbVeinStep(I, K, k, head, base) {
+function onbVeinStep(I, K, k, head, base, also) {
   const ko = (x) => (I.itemKo ? I.itemKo(x) : String(x));
   const jo = (w, a, b) => (typeof vvJosa === 'function' ? vvJosa(w, a, b) : a);
   const L = ko(k), how = `${head}${L}${jo(L, '은', '는')} 광맥에서 곡괭이로 캡니다. `, noun = `${L.replace(/ (광석|원석)$/, '')} 광맥`;
@@ -1520,7 +1521,7 @@ function onbVeinStep(I, K, k, head, base) {
   const A = I.reach ? I.reach(ONB_REACH_VEIN, k) : null;
   if (!A || A.item !== k || A.out) return null;
   if (!A.ok) return Object.assign({}, base, { veinStep: 'none', noWay: true, guide: [`${head}이 둘레에는 ${noun}${jo(noun, '이', '가')} 없습니다. 다른 부탁을 보십시오.`] });
-  const D = onbVeinPack(I, A, k);
+  const D = onbVeinPack(I, A, k, also);
   if (D) {
     const why = `${head}짐이 무거워 ${L}${jo(L, '을', '를')} 캘 수 없습니다(지금 ${Math.ceil(D.kg)} kg · ${Math.floor(D.max)} kg까지). `;
     if (!D.k) return Object.assign({}, base, { veinStep: 'pack', guide: [`${why}캔 돌덩이를 `, K('O'), ' 키로 가려내고 돌은 내려놓으십시오.'] });
@@ -1579,7 +1580,7 @@ function onbQuestPlan(I, K, ctx) {
       tp.guide = [`${head}${L}${jo(L, '은', '는')} 광맥에서 곡괭이로 캡니다. `].concat(tp.guide); tp.qVid = vid; tp.qItem = k; tp.toolFor = 'ore';
       return tp;
     }
-    const vp = onbVeinStep(I, K, k, head, { stage: 'quest', item, target: null, qVid: vid, qItem: k });
+    const vp = onbVeinStep(I, K, k, head, { stage: 'quest', item, target: null, qVid: vid, qItem: k }, r.give);
     if (vp) return vp;
   }
   const atk = (T.verbs || {}).attack;
