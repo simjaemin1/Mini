@@ -9,7 +9,7 @@
 //   ① 느린 화면: 알림 700 ms → 붕어 · 메기 다 700 + 창 + 150 까지 낚음(종전은 창 + 150)
 //   ② 속임: 알림을 2초 · 3초(+ 그 사이 아무 때)로 늦춰도 문 때 + 1.5초 + 창 + 150 을 못 넘는다
 //   ③ 빠른 화면: 알림이 문 그 순간이면 종전과 1 ms 도 안 다르고 · 늦은 만큼(≤ 1.5초)만 늘어난다
-//   ④ 알림이 안 옴 · 알림을 모르는 화면 · 끔(`=0`) = 종전 · 모르는 화면의 줄은 틱이 종전 그때 거둔다
+//   ④ 알림이 안 옴 · 알림을 모르는 화면 · 끔(기본 · `=0`) = 종전 · 모르는 화면의 줄은 틱이 종전 그때 거둔다
 //   ⑤ 한 번만 · 표지가 다르면 · 물기 전이면 버림 ⑥ 화면 글자: 던질 때 `seen: 1` · 문 찌를 그리는 갈래 안에서 한 번
 // 미끼: ㉠ 위 끝을 뺌 → ② 빨강 · ㉡ 한 번 문을 뺌 → ⑤ 빨강
 'use strict';
@@ -30,7 +30,7 @@ function child(arm) {
   const TMP = path.join(require('./lib-tmp').dir('t2354'), `w-${arm}-${process.pid}.db`);
   Object.assign(process.env, { ZONE_ID: 'hanbando', PORT: String(require('./lib-port').port(39354)), DB_PATH: TMP, ENABLE_VILLAGES: '0', ENABLE_WILDLIFE: '0', ENABLE_BANDITS: '0', ENABLE_ROADS: '0', LATENCY_MS: '0' });
   delete process.env.T2354_BITE_SEEN; delete process.env.T2354_BITE_SEEN_MAX_MS; delete process.env.T609_BIG_WINDOW;
-  if (arm === 'off') process.env.T2354_BITE_SEEN = '0';
+  if (arm !== 'def') process.env.T2354_BITE_SEEN = arm === 'off' ? '0' : '1';   // def = 안 줌(기본)
   if (BAITS[arm]) {
     const [a, b] = BAITS[arm], Module = require('module'), _c = Module.prototype._compile;
     Module.prototype._compile = function (content, filename) {
@@ -98,7 +98,7 @@ function run(arm) {
   try { return JSON.parse(line.slice(2)); } catch (e) { return { err: `rc=${r.status} ${String(r.stderr || '').slice(-300)}` }; }
 }
 const S = (x) => JSON.stringify(x);
-const A = run('on'), O = run('off'), W = A.win || {}, MAX = 1500;
+const A = run('on'), O = run('off'), N = run('def'), W = A.win || {}, MAX = 1500;
 const both = (o, d) => !!o && o.cru === W.cru + d && o.cat === W.cat + d;   // 종전 끝 + d
 ok(!A.err && A.at && W.cru > W.cat, '[전제] 존 아이가 섰고 던져지는 물을 찾았다 · 붕어 창 > 메기 창', A.err || S(W));
 ok(both(A.slow, 700), '★★① 느린 화면(알림 문 뒤 700 ms) — 보인 때 + 창 + 150 까지 낚인다', S(A.slow));
@@ -114,7 +114,7 @@ ok(both(A.old, 0) && A.reelOld > W.cat && A.reelOld <= W.cat + 33, '★④ 알�
 ok(A.reelTells > W.cat + MAX && A.reelTells <= W.cat + MAX + 33, '④ 알리는 화면이 끝내 안 알리면 문 때 + 1.5초 + 창 + 150 에 거둔다(안 새어 남는다)', S(A.reelTells));
 ok(A.twice === W.cat + 100, '★⑤ 한 번만 — 둘째 · 셋째 알림은 창을 안 늘린다', S(A.twice));
 ok(A.early === W.cat && Array.isArray(A.mark) && A.mark.every((v) => v === W.cat), '★⑤ 물기 전 알림 · 표지가 다른 알림은 버린다', S({ early: A.early, mark: A.mark }));
-ok(!O.err && both(O.slow, 0) && both(O.cheat && O.cheat[3000], 0) && O.reelTells === A.reelOld, '★④ 끔(`T2354_BITE_SEEN=0`) = 종전', O.err || S({ slow: O.slow, reel: O.reelTells }));
+for (const [o, name] of [[N, '기본(손잡이 안 줌)'], [O, '끔(`T2354_BITE_SEEN=0`)']]) ok(!o.err && both(o.slow, 0) && both(o.cheat && o.cheat[3000], 0) && o.reelTells === A.reelOld, `★④ ${name} = 종전`, o.err || S({ slow: o.slow, reel: o.reelTells }));
 const RL = fs.readFileSync(path.join(ROOT, 'public/client/34-m-renderloop.js'), 'utf8'), MN = fs.readFileSync(path.join(ROOT, 'public/client/99-main.js'), 'utf8');
 const iArc = RL.indexOf('bite ? 4.5 : 3.5'), iSeen = RL.indexOf("type: 'fish_seen'"), iFx = RL.indexOf('if (fishFx)', iArc);
 ok(LB.count(RL, "type: 'fish_seen'") === 1 && iArc > 0 && iSeen > iArc && iSeen < iFx && /fishState\.state === 'bite' && !fishState\.told/.test(RL) && /type: 'fish_cast', seen: 1/.test(MN), '⑥ 화면 — 문 찌를 그린 바로 뒤 한 번 알리고 · 던질 때 알리는 화면이라 말한다');

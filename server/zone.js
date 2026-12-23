@@ -13658,12 +13658,13 @@ function _t2344LatePress(player, now) {
   send(player.ws, { type: 'notice', text: '🎣 놓쳤습니다.' });
   return true;
 }
-// ★★[T2354 2026-12-23 · 재민 판정 134] **채는 창은 찌가 화면에 보인 때부터 잰다** — 손잡이 `T2354_BITE_SEEN`(켬 기본 · `=0` 끔 = 종전) · 위 끝 `T2354_BITE_SEEN_MAX_MS`(기본 1500).
+// ★★[T2354 2026-12-23 · 재민 판정 134] **채는 창은 찌가 화면에 보인 때부터 잰다** — 손잡이 `T2354_BITE_SEEN`(**끔 기본** = 종전 · `=1` 켬) · 위 끝 `T2354_BITE_SEEN_MAX_MS`(기본 1500).
 //   종전엔 창이 문 때(`biteAt`)부터 서버 시계로만 닫혀, 그리기가 늦은 화면은 찌를 보고 채도 이미 끝나 있었다(T2336: 4배 느린 화면 붕어 놓침 100 %).
 //   화면이 문 찌를 처음 그린 프레임에 `fish_seen`(문 것의 표지 = 서버가 준 `biteAt`)을 한 번 보내고, 서버는 **받은 시각**부터 창을 잰다(화면이 적은 시각은 안 읽는다).
 //   화면 말을 믿는 것이라 문 때 + 위 끝까지만 봐 준다 — 더 늦게 온 알림은 그 끝에서 센다. 문 것 하나에 한 번 · 표지가 다르거나 물기 전이면 버린다.
 //   알림을 보내는 화면(던질 때 `seen: 1`)의 줄만 알림을 기다려 늦게 거둔다. 안 보내는 화면 · 알림 없이 온 챔질은 종전(문 때부터). 창의 길이(고기마다) · 여유 150 ms 는 그대로다.
-const T2354_BITE_SEEN = process.env.T2354_BITE_SEEN !== '0';
+//   ⚠끔 기본인 까닭: 빠른 화면도 찌가 보이기까지의 몫만큼 창이 늘어 1배 화면 메기 낚음이 0 → 9 % 로 카드의 끊는 선(5 %p)을 넘었다 — 켤지는 재민 몫(보고/T2354_2026-12-23.md).
+const T2354_BITE_SEEN = process.env.T2354_BITE_SEEN === '1';
 const T2354_BITE_SEEN_MAX_MS = (() => { const v = parseFloat(process.env.T2354_BITE_SEEN_MAX_MS); return Number.isFinite(v) && v >= 0 ? v : 1500; })();
 function tryFishSeen(player, biteAt) {
   const f = player && player._fish;

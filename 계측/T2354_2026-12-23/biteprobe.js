@@ -61,7 +61,7 @@ function inPage(shift) {   // 재는 갈고리 — 제품 글자 무변
   const Z = path.join(OUT, 'z.db'), Cd = path.join(OUT, 'c.db'); for (const f of [Z, Cd]) for (const s of ['', '-wal', '-shm']) { try { fs.unlinkSync(f + s); } catch (e) {} }
   if (BASE !== 'none') fs.copyFileSync(BASE, Z); fs.writeFileSync(ONLY, 'crucian');
   const c = boot(ROOT + '/server/central.js', Object.assign({ PORT: '3010', DB_PATH: Cd, PUBLIC_HOST: 'localhost', ENABLED_ZONES: 'hanbando' }, PIN));
-  const z = boot(ROOT + '/server/zone.js', Object.assign({ PORT: '3020', ZONE_ID: 'hanbando', DB_PATH: Z, CENTRAL_URL: 'http://localhost:3010', ENABLE_BANDITS: '0', ENABLE_WILDLIFE: '0', E2E_GIVE: '1', VILLAGE_DAY_MS: '1440000', T1517_WAR_SNAP: '0', FISH_WAIT_BASE_MS: '1200', FISH_WAIT_MAX_MS: '2500', FISH_ONLY_FILE: ONLY }, PIN, { NODE_OPTIONS: PIN.NODE_OPTIONS + ' -r ' + path.join(__dirname, 'only-fish.js') }));
+  const z = boot(ROOT + '/server/zone.js', Object.assign({ PORT: '3020', ZONE_ID: 'hanbando', DB_PATH: Z, CENTRAL_URL: 'http://localhost:3010', ENABLE_BANDITS: '0', ENABLE_WILDLIFE: '0', E2E_GIVE: '1', VILLAGE_DAY_MS: '1440000', T1517_WAR_SNAP: '0', FISH_WAIT_BASE_MS: '1200', FISH_WAIT_MAX_MS: '2500', FISH_ONLY_FILE: ONLY, T2354_BITE_SEEN: '1' }, PIN, { NODE_OPTIONS: PIN.NODE_OPTIONS + ' -r ' + path.join(__dirname, 'only-fish.js') }));
   if (!(await FB.waitUp(c, /central server up on/, { name: 'central' })).ok || !(await FB.waitUp(z, /zone server up on/, { name: 'zone', capMs: 400000 })).ok) throw new Error('기동 실패');
   bridge(3120, 3020);
   const { chromium } = require('playwright'); const br = await chromium.launch({ headless: true, args: ['--mute-audio'] });
