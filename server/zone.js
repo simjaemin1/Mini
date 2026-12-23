@@ -11289,7 +11289,7 @@ function doEat(player, item, amount, who, pick) {
   //   `Lots.consume` 은 오래된 것부터(FIFO) 깎고 `ages:[{d,n}]` 를 돌려준다 — 로트를 다시 뒤지지
   //   않고 그걸 그대로 `Spoil.ofAges` 에 넘긴다(사본 금지). 신선한 몫과 상한 몫이 **따로** 나온다:
   //   회복은 신선한 몫에서만 나오고, 탈은 상한 몫에서 난다. 평균 하나로 뭉개면 둘 다 거짓말이다.
-  let fresh = 1, spoiledQty = 0;
+  let fresh = 1, spoiledQty = 0, _ages = null;
   if (isLot) {
     // ★[T2264 · PM 12-14] 플레이어가 묶음을 고르면 **그 묶음에서** 먹는다 — 내려놓기(`tryDropItem` ②)와 같은 `consumeFrom` 길.
     //   안 고르면 종전 그대로 오래된 것부터(`consume` · 마을 사람 · 곳간 길은 이 함수를 `pick` 없이 부른다 = 값 무변).
@@ -11300,7 +11300,7 @@ function doEat(player, item, amount, who, pick) {
     if (_pick && !(r.taken > 0)) { send(player.ws, { type: 'notice', text: '그 묶음은 비었습니다.' }); return; }
     ate = r.taken;
     const fr = Spoil.ofAges(item, r.ages, today);
-    fresh = fr.fresh; spoiledQty = fr.spoiled;
+    fresh = fr.fresh; spoiledQty = fr.spoiled; _ages = r.ages;
   } else {
     ate = Math.min(want, Math.floor(stock) || stock);
     if (ate < 1) { send(player.ws, { type: 'notice', text: `${item}이(가) 모자랍니다.` }); return; }
@@ -11332,11 +11332,12 @@ function doEat(player, item, amount, who, pick) {
   //   ⚠[T44] "아사 폐지" 폐기와 무관하다 — 극단 HP 감소는 허기·갈증·추위 셋이고 상한 음식은 그 목록 밖이다.
   //   부상 축이 이미 이속·작업 배율 곡선과 바닥(0.72)을 갖고 있어 죽음의 나선이 안 난다.
   let _ill = 0;
-  // ★★[T705 · 재민 10-12] 켬이면 즉시 부상 대신 **독을 몸에 얹는다** — 독 = 먹은 kg × (1 − f)(영양이 f 몫이면 독은 나머지 몫 ·
+  // ★★[T705 · 재민 10-12] 켬이면 즉시 부상 대신 **독을 몸에 얹는다** — 독 = 먹은 kg × 독 몫(「신선」이면 0 · 그 아래 차츰 · `sick.toxShare` · T2355 판정 135 ·
   //   `spoil.freshnessOf` 그대로 · 새 곡선 0) → 식중독 지수 P → 배탈 지수 B → θ 를 넘은 만큼 체력(`body.extremeHpRate` 한 줄).
-  //   잠복이 있다(먹은 그 자리에서는 아무 일도 없다). 갓 잡은 것(f = 1)은 독 0 · 상한 것(f = 0)은 먹은 kg 전부.
+  //   잠복이 있다(먹은 그 자리에서는 아무 일도 없다). 상한 것(f = 0)은 먹은 kg 전부. 묶음이 여럿이면 묶음마다 셈한다(끄면 종전 평균 f).
   if (T705_SICK) {
-    const _dose = _sickM().doseOf(Weights.kgOfOrDefault(item), ate, fresh);
+    const _S = _sickM(), _kg = Weights.kgOfOrDefault(item);
+    const _dose = (_S.T2355_ON && _ages) ? _S.doseOfLots(_kg, Spoil.carryOf(item, _ages, today)) : _S.doseOf(_kg, ate, fresh);
     if (_dose > 0) Body.sickIntake(target, _dose, Date.now());
   }
   if (spoiledQty > 0 && !T705_SICK) {
@@ -16782,7 +16783,7 @@ require('./fish-grill').install({ FOOD_EFFECTS, ITEM_LABEL_SERVER, COOK_RECIPES 
 //   `installCookRecipes` 는 조리식 유도(재료 열량 합 × econ 의 1.12)가 `COOK_RECIPES` 정본을 보게 한다 —
 //   `kcal.js` 가 레시피를 옮겨 적으면 그게 사본이다.
 // ★★[T705 · 재민 10-12 "날고기 −3 뺀다(①로 대체)"] 켬이면 먹는 즉시 체력을 깎는 칸(`hpDelta` 음수 — 날고기 `meat_raw` 와 그 사본
-//   `meat_game`·`meat_bear` 뿐)을 지운다 — 날것의 해는 이제 **상한 몫(1 − f)이 배탈 지수로** 온다(`doEat`). 끄면 이 줄은 아무것도 안 한다.
+//   `meat_game`·`meat_bear` 뿐)을 지운다 — 날것의 해는 이제 **상한 몫(`sick.toxShare`)이 배탈 지수로** 온다(`doEat`). 끄면 이 줄은 아무것도 안 한다.
 if (T705_SICK) for (const _v of Object.values(FOOD_EFFECTS)) if (_v && _v.hpDelta < 0) delete _v.hpDelta;
 // ★[T705] 배탈 지수는 **게임 시간**으로 흐른다 — 이 존의 하루 길이(정본 `_SEASON_DAY_MS` 하나)를 부팅 때 한 번 몸에 알린다.
 //   ⚠틱 글자(`_gaugeStep` 의 `Body.tick` 인자)에 안 넣는다 — 그 글자는 `test-move-soa` 가 떠서 그대로 돌린다(끄면 main 글자 그대로).

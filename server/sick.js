@@ -7,8 +7,11 @@
 //   ⇒ 두 단계라 **잠복기**가 저절로 생긴다(P 가 B 로 옮겨 가는 동안은 아무 일도 없다) · 많이 먹을수록 빨리·길게 앓는다.
 //   ★주사위 0 — 같은 것을 같은 양 먹으면 같은 탈이다(`spoil.js` 머리의 일관성 원칙 그대로).
 //
-// ★섭취(P 에 얹는 몫) = 먹은 kg × (1 − f) — f = `spoil.freshnessOf`(로트의 노출에서 · 새 곡선 0).
-//   영양은 f 몫(`spoil.nutritionMult`) · 독은 1 − f 몫 — 한 끼가 두 몫으로 갈린다. 갓 잡은 것(f = 1)은 독 0 이다.
+// ★섭취(P 에 얹는 몫) = 먹은 kg × 독 몫(f) — f = `spoil.freshnessOf`(로트의 노출에서 · 새 곡선 0).
+//   ★★[T2355 · 2026-12-23 · 재민 판정 135 "신선이면 독 없음" — 옛 판정 T705 의 독 몫 1 − f 를 고친다 · 손잡이 `T2355_FRESH_NO_TOXIN` 켬 기본 · 되돌림 `=0`]
+//   독 몫 = max(0, F − f) / F · F = 화면이 「신선」이라 부르는 문턱(`spoil.FRESH_AT` 그 값을 읽는다 — 수를 여기 또 안 적는다).
+//   「신선」(f ≥ F)은 0 · F 에서 0 으로 이어 시작해(튀는 자리 없음) 상함(f = 0)에서 1(종전 값)에 닿는 곧은 줄. 끄면 종전 1 − f.
+//   ★꺾인 줄이라 묶음 여럿을 섞어 먹으면 **묶음마다** 셈해 더한다(`doseOfLots`) — 평균 신선도 하나로 내면 시든 몫의 독이 신선한 몫에 묻힌다.
 // ★익힘 갈래(zone `doCook` — 요리 인스턴스 · T694 품목 굽기·삶기): **익히면 균 몫이 죽는다** — 시듦까지(f > 0)의 1 − f 는 사라지고
 //   갓 익힌 것은 f = 1 로 다시 시작한다. **상함(f = 0 · `spoil.stageOf` 의 이분)에서 생긴 독소는 열에 안 깨진다** — CDC:
 //   *"Even though cooking can kill Staph, it does not destroy the toxin in the food."* ⇒ 상한 몫으로 익힌 것은 **상한 채로** 태어난다
@@ -18,7 +21,7 @@
 //   출처 — CDC "About Staph Food Poisoning"(last reviewed 2024-04-16 · https://www.cdc.gov/staph-food-poisoning/about/index.html):
 //     잠복 *"Symptoms usually start suddenly within 30 minutes to 8 hours after eating contaminated food."*
 //     기간 *"They last 24 hours or less."*
-//   왜 포도상구균인가: 이 식의 섭취가 **상한 몫(1 − f)** 이고, 그 몫의 대표 탈이 상한 음식에서 자라는 독소형이다(살모넬라·선모충은
+//   왜 포도상구균인가: 이 식의 섭취가 **상한 몫** 이고, 그 몫의 대표 탈이 상한 음식에서 자라는 독소형이다(살모넬라·선모충은
 //     날것·덜 익힌 것의 감염형 — 갓 잡은 것도 품는다 · f 로 안 잡힌다 — 보고 표 · 재민 칸).
 //   ⓐ b = 1 / 앓는 기간 상한(24시간)                    — B 가 e 분의 1 로 주는 시간 = 앓는 기간
 //   ⓑ a: B 꼭대기 시각 ln(a/b)/(a − b) = 잠복 상한(8시간) — 문턱을 겨우 넘는 양은 꼭대기에서 앓기 시작한다(가장 늦은 시작)
@@ -35,6 +38,7 @@
 const _num = (k, d) => { const v = parseFloat(process.env[k]); return Number.isFinite(v) && v > 0 ? v : d; };
 
 const ON = typeof process !== 'undefined' && !!process.env && process.env.T705_FOOD_SICK !== '0';   // ★[PM 10-13] 켬 기본 · 되돌림 `=0`
+const T2355_ON = !(typeof process !== 'undefined' && process.env && process.env.T2355_FRESH_NO_TOXIN === '0');   // ★[T2355] 켬 기본 · 되돌림 `=0`
 const DAY_MS_DEFAULT = 24 * 60 * 1000;
 
 // ── 출처의 수(시간) — 이 셋 말고 새 수는 없다 ─────────────────────────────────
@@ -114,11 +118,25 @@ function intake(s, dose, nowMs) {
 /** 체력이 깎이는 빠르기 — HP/게임시간 · HP/게임분(몸 틱 단위). */
 function rateHpPerHour(s, prm) { const p = prm || PARAM; return s ? Math.max(0, (s.B || 0) - p.theta) : 0; }
 function rateHpPerMin(s, prm) { return rateHpPerHour(s, prm) / 60; }
-/** 한 번 먹은 독 — kg × 개수 × (1 − f). */
+/** 독 몫 — 신선도 f 인 것 1kg 의 독(kg). 켬 = 「신선」 문턱 위 0 · 그 아래 곧은 줄로 상함에서 1 · 끔 = 1 − f. */
+let _Sp = null;
+function toxShare(fresh) {
+  const f = Math.max(0, Math.min(1, Number(fresh)));
+  if (!T2355_ON) return 1 - f;
+  const F = (_Sp || (_Sp = require('./spoil'))).FRESH_AT;
+  return Math.max(0, F - f) / F;
+}
+/** 한 번 먹은 독 — kg × 개수 × 독 몫(f). */
 function doseOf(kgPerUnit, n, fresh) {
   const k = Number(kgPerUnit), q = Number(n), f = Math.max(0, Math.min(1, Number(fresh)));
   if (!(k > 0) || !(q > 0) || !Number.isFinite(f)) return 0;
-  return +(k * q * (1 - f)).toFixed(6);
+  return +(k * q * toxShare(f)).toFixed(6);
+}
+/** 묶음 여럿을 한 번에 먹은 독 — 묶음마다 셈해 더한다. `lots` = [{ n, f }](`spoil.carryOf` 가 내는 꼴). */
+function doseOfLots(kgPerUnit, lots) {
+  let d = 0;
+  for (const l of (lots || [])) d += doseOf(kgPerUnit, l.n, l.f);
+  return +d.toFixed(6);
 }
 
 // ── 보고·하네스용 — 한 끼의 곡선(게임 시간) ─────────────────────────────────
@@ -139,5 +157,5 @@ function course(D, hours, stepH, prm) {
   return { D, rows, onsetH: on, endH: off, illH: on === null ? 0 : +(off - on).toFixed(4), hp: +hp.toFixed(4) };
 }
 
-module.exports = { ON, SRC, PARAM, D0, DAY_MS_DEFAULT, derive, impulseB, peakT, solveA,
-  hoursOf, step, intake, rateHpPerHour, rateHpPerMin, doseOf, course };
+module.exports = { ON, T2355_ON, SRC, PARAM, D0, DAY_MS_DEFAULT, derive, impulseB, peakT, solveA,
+  hoursOf, step, intake, rateHpPerHour, rateHpPerMin, toxShare, doseOf, doseOfLots, course };

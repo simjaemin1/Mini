@@ -1090,7 +1090,7 @@ function onbBodyPlan(I, K) {
   const warn = bad.length ? (() => { const b = ko(bad[0]); return `가방의 ${b}${jo(b, '은', '는')} 시들어 먹으면 배탈이 납니다. `; })() : '';
   const wn = (p) => { if (warn && p && p.guide) p.guide = [warn].concat(p.guide); return p; };   // 성한 것이 없을 때 — 구하는 걸음 앞에 한 줄
   if (inBag.length) {
-    inBag.sort((p, q) => (((+FX[q].hpDelta || 0) >= 0) - ((+FX[p].hpDelta || 0) >= 0)) || (onbFreshF(I, q) - onbFreshF(I, p)) || ((+FX[q].hunger || 0) - (+FX[p].hunger || 0)) || (p < q ? -1 : 1));   // 해 없는 것 · ★[T2254] 더 싱싱한 것(배탈 몫 1 − f 가 작은 것) · 배가 더 차는 것 먼저
+    inBag.sort((p, q) => (((+FX[q].hpDelta || 0) >= 0) - ((+FX[p].hpDelta || 0) >= 0)) || (onbFreshF(I, q) - onbFreshF(I, p)) || ((+FX[q].hunger || 0) - (+FX[p].hunger || 0)) || (p < q ? -1 : 1));   // 해 없는 것 · ★[T2254] 더 싱싱한 것 · 배가 더 차는 것 먼저
     const n = ko(inBag[0]), L = onbFreshLot(I, inBag[0]);
     //   ★[T2264 · PM] 묶음이 있으면 칸 단추가 그 성한 묶음을 먹는다(서버 `eat` 의 `lotDay` · `lotK`) · 시든 묶음이 섞였으면 글 한 줄(버리라고는 안 시킴)
     const eatLot = L ? { item: inBag[0], lotDay: L.day, lotK: (L.k != null && isFinite(+L.k)) ? +L.k : undefined } : null;
@@ -2073,7 +2073,7 @@ const ONB_BODY_DRAIN = 3;   // ★[T2254] 서버가 체력을 깎는 무들 단�
 const ONB_SHELTER_IN = 3;
 // ★[T2163] 몸 상태 단계 → { thirst, hunger } (서버 무들 단계 · 0 ~ 3) — 무들 칸이 셋까지라 밀린 축도 깎는 중(T2118 `draining`)이면 3
 // ★[T2264 · PM 12-14] 먹을 묶음 — 플레이어가 묶음을 골라 먹을 수 있다(서버 `eat` 의 `lotDay` · `lotK`). 칸은 그 품목의 성한(신선) 묶음 가운데
-//   신선도 f 가 가장 큰 것(서버 `Lots.viewAll` 의 `stage` · `fresh` — 배탈 섭취 = 먹은 kg × (1 − f) · `sick.js` 머리)을 고른다. 로트가 없는 품목은 성함(묶음 없음 = null).
+//   신선도 f 가 가장 큰 것(서버 `Lots.viewAll` 의 `stage` · `fresh` — 「신선」은 배탈 독 0 · 그 아래는 묵을수록 큼 · `sick.toxShare` T2355)을 고른다. 로트가 없는 품목은 성함(묶음 없음 = null).
 function onbLotsOf(I, k) { const L = I && I.lots && I.lots[k]; return (Array.isArray(L) && L.length) ? L : null; }
 function onbFreshLot(I, k) {
   const L = onbLotsOf(I, k);
