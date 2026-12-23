@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 // @regress   ← 서버 0 · 자식 node 몇 개 · 수 초
 // @harness-only
-// @bait 1
+// @bait 2
 // === scripts/test-lib-port.js — 하네스 포트 할당기 `lib-port` [T1281] ==========
 //   ① 열여섯이 **동시에** 잡아도 범위가 안 겹친다 · 띠 안 · 나가면 장부가 빈다
 //   ② 같은 key = 같은 포트 · 다른 key = 다른 포트(옛 식 "프로세스마다 상수" 그대로)
 //   ③ 장부에 남이 쥔 범위는 피한다 · OS 에 이미 묶인 포트도 피한다
 //   ④ 주인이 죽은 범위 · 주인이 죽은 잠금은 치우고 간다(죽은 판이 띠를 영영 막지 않는다)
+//   ⑦ 죽은 주인의 잠금을 치우는 사이 남이 새로 잡아도 둘이 함께 들어가지 않는다 [T2363]
 //   ★[T2361] ① · ⑥ 은 모두가 받을 때까지 아무도 안 놓는다 — 놓은 뒤 다시 쓴 자리는 겹침이 아니다
 //   장부는 판마다 새 디렉터리(`LIB_PORT_DIR`) — 공용 장부(`/tmp/mini-lib-port`)를 건드리지 않는다.
 'use strict';
@@ -158,6 +159,61 @@ ok(clashes([[30000, 5], [30004, 1]]) === 1 && clashes([[30000, 5], [30005, 1]]) 
     const r = await kid(dir2, '(L) => L.displays(1, 1)');
     if (made) fs.unlinkSync(lockF);
     ok(made && r.v === L.DHI, '★⑥ⓒ `/tmp/.X<n>-lock` 이 있는 번호는 건너뛴다', `잠금 ${free1} · 받음 ${r.v}`);
+  }
+  console.log('\n⑦ 잠금 — 죽은 주인을 치우는 사이 새로 잡은 잠금을 안 지운다 [T2363]');
+  {
+    // 옛 `lock()` · `unlock()`(T1281 ~ T2361) 그대로 + 멈춤 자리 둘. 지금 lib 의 두 함수 자리만 이것으로 바꾼 사본이 미끼다.
+    const OLD_LOCK = `function lock() {
+  fs.mkdirSync(DIR, { recursive: true });
+  for (;;) {
+    try { fs.mkdirSync(MUTEX); fs.writeFileSync(path.join(MUTEX, 'pid'), String(process.pid)); return; } catch (e) { if (e.code !== 'EEXIST') throw e; }
+    let owner = 0, age = 0;
+    try { owner = parseInt(fs.readFileSync(path.join(MUTEX, 'pid'), 'utf8'), 10) || 0; } catch (e) { /* 아직 안 적었다 */ }
+    try { age = Date.now() - fs.statSync(MUTEX).mtimeMs; } catch (e) { continue; }
+    pauseAt('read');
+    if ((owner && !alive(owner)) || (!owner && age > 2000) || age > 15000) { pauseAt('break'); try { fs.rmSync(MUTEX, { recursive: true, force: true }); } catch (e) { /* 남이 먼저 */ } continue; }
+    sleepMs(5 + (process.pid & 7));
+  }
+}
+function unlock() { try { fs.rmSync(MUTEX, { recursive: true, force: true }); } catch (e) { /* 이미 없음 */ } }
+
+`;
+    const src = fs.readFileSync(LIB, 'utf8'), a = src.indexOf('function lock() {'), b = src.indexOf('function ledger(kind)');
+    const oldLib = path.join(fresh(), 'lib-port-oldlock.js');
+    fs.writeFileSync(oldLib, src.slice(0, a) + OLD_LOCK + src.slice(b));
+    const until = async (f, what) => { for (let i = 0; i < 2000; i++) { if (f()) return; await new Promise((r) => setTimeout(r, 10)); } throw new Error('⑦ 20초 기다려도 안 옴 — ' + what); };
+    // 차례(시계 안 봄): 가 쥠 → 나 가 가의 pid 를 읽고 `at` 자리에서 섬 → 가 나감(read) · 죽음(break) → 다 가 쥠 → 나 를 다시 보냄 → 나 가 들어갔나 · 다시 줄 섰나
+    const race = async (lib, at) => {
+      const dir = fresh(), P = path.join(dir, 'pause'), log = path.join(dir, 'inout');
+      const go = (name, env) => {
+        const c = spawn(process.execPath, ['-e', `const L=require(${JSON.stringify(lib)}),fs=require('fs'),say=(s)=>fs.appendFileSync(${JSON.stringify(log)},s+'${name}\\n');L._lock();say('+');process.stdin.on('end',()=>{say('-');L._unlock();}).resume();`],
+          { env: Object.assign({}, process.env, { LIB_PORT_DIR: dir }, env), stdio: ['pipe', 'ignore', 'inherit'] });
+        c.stdin.on('error', () => { /* 죽인 자식 */ });
+        c.gone = new Promise((r) => c.on('close', r)); return c;
+      };
+      const lines = (f) => { try { return fs.readFileSync(f, 'utf8').trim().split('\n'); } catch (e) { return []; } };
+      const seen = (s) => lines(log).includes(s), passes = () => lines(P + '.log').length;
+      const K = [];
+      try {
+        const A = go('A'); K.push(A); await until(() => seen('+A'), '가 쥠');
+        if (at === 'break') { A.kill('SIGKILL'); await A.gone; }
+        const B = go('B', { T2363_PAUSE: P, T2363_AT: at }); K.push(B); await until(() => lines(P + '.log').includes(at), '나 섬');
+        if (at === 'read') { A.stdin.end(); await A.gone; }
+        const C = go('C'); K.push(C); await until(() => seen('+C'), '다 쥠');
+        const n = passes(); fs.writeFileSync(P + '.go', '');
+        await until(() => seen('+B') || passes() > n, '나 다시 감');
+        const both = seen('+B');   // 다 가 아직 쥐고 있다
+        C.stdin.end(); await C.gone; await until(() => seen('+B'), '나 쥠');
+        B.stdin.end(); await B.gone;
+        return { both, order: lines(log).join(' '), left: fs.existsSync(path.join(dir, '.mutex')) };
+      } finally { for (const c of K) c.kill('SIGKILL'); }
+    };
+    for (const [at, how] of [['read', '주인을 읽은 뒤 그 주인이 풀고 나감'], ['break', '주인이 죽은 것을 안 뒤 남이 먼저 치우고 잡음']]) {
+      const now = await race(LIB, at), old = await race(oldLib, at);
+      ok(!now.both && !now.left, `★⑦ ${how} — 같은 때 잠금 안은 하나뿐 · 다 풀면 잠금 0`, now.order);
+      ok(old.both, `★⑦ 미끼 — 옛 \`lock()\` 사본은 같은 차례에서 **둘이 함께** 들어간다`, old.order);
+    }
+    ok(a > 0 && b > a && src.split('function lock() {').length === 2, '⑦ 미끼가 바꾼 자리 1곳');
   }
   console.log(`\n=== ${pass + fail}건 중 PASS ${pass} · FAIL ${fail} ===\n`);
   process.exit(fail ? 1 : 0);
