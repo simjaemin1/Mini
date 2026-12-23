@@ -1,0 +1,2 @@
+const R=t=>require("fs").readFileSync(`r/${t}/base-42.json.days.jsonl`,"utf8").trim().split("\n").map(JSON.parse);const a=R(process.argv[2]),b=R(process.argv[3]);
+for(let i=0;i<b.length&&i<a.length;i++){const o=[];for(const n in a[i].vs){const ks=Object.keys(a[i].vs[n]).filter(k=>!/_t312|_t325|_fieldC/.test(k)&&a[i].vs[n][k]!==b[i].vs[n][k]);if(ks.length)o.push(n+":"+ks.slice(0,6).join(","))}if(o.length)console.log("날",a[i].day,o.slice(0,9).join(" · "))}

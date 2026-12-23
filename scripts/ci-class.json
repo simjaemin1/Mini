@@ -28213,6 +28213,28 @@
    "core": true,
    "why": "core"
   },
+  "test-t2351-ret-defer.js": {
+   "cls0": "다",
+   "why0": "존 · central · listen · fixture-boot",
+   "cls": "나",
+   "maxSec": 214.4,
+   "same5": null,
+   "core": false,
+   "why": "214.4초 > 60초",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 214.4,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "나",
+   "child": [
+    "spawn node"
+   ],
+   "long": true
+  },
   "test-t2350-mt-warm.js": {
    "cls0": "다",
    "why0": "존 · central · listen · fixture-boot",
@@ -29002,12 +29024,25 @@
   "test-t986-bandit-day.js": {
    "cls0": "다",
    "why0": "존 · central · listen · fixture-boot",
-   "cls": "다",
-   "maxSec": null,
+   "cls": "나",
+   "maxSec": 476.9,
    "same5": null,
    "core": false,
-   "why": "서버(글자) — CI 밖(야간 · 전수)",
-   "logSec": 343
+   "why": "476.9초 > 60초",
+   "logSec": 343,
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 476.9,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "나",
+   "child": [
+    "spawn node"
+   ],
+   "long": true
   },
   "test-t988-trade-words.js": {
    "cls0": "나",
