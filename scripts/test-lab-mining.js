@@ -15,6 +15,11 @@
 //   ⚠[T684 ← T660 회부 ②] ③④ 는 **창 길이에 기댄다** — 이 씨(7)·시계에선 첫 광부가 41~50일에 선다(T660: 40일 0 → 50일 1) · `RUN_DAYS` 를 그보다 짧게 주면(종전 `RUN_DAYS=8` 판들) 광부 0 이라 ③④ 가 빨갛다 — 제품이 아니라 창이다.
 //   ⚠[T684 ← T660 회부 ③ · ★T830 2026-10-21 지금 판 실측으로 고침] ③ "2인 1조" 는 기본 판(60일 · dt 16.667 · T707 끔 세계)에서 **광부 2명 · 점유 셀 1개 · 셀당 분포 {"2":1} · 같은 조 1/1** — 짝 규칙을 한 조로 잰다(T799 판 넷 실측 같음 · 40일 광부 0 → 50일 2).
 //     (종전 이 줄: "광부 1명 · 셀 1개 · 0/0 이라 짝 규칙을 안 잰다" — T684 때 판. `③ⓜ` 미끼는 그대로 자가 살아 있음을 보인다 · 미끼 판 0/1)
+//   ★[T2352 2026-12-23] 광부 넷을 하네스가 세운다(`STAGE_MINERS` 기본 4 · `0` = 종전 — 저절로 서기를 기다림). 까닭: ③ ④ 는 광부가 있어야 재는데
+//     저절로 서는 광부는 날 20 ~ 40 에 늦게 온 몇 사람이 무엇을 고르나에 달려 있다 — 켬 기본 착지 몇 개가 겹치자 90날 내내 0 이 되어 ③ ④ 가 빨갰다(같은 씨 7 ·
+//     손잡이 묶음 둘 가운데 어느 쪽을 꺼도 다시 2 ~ 6명 · 보고 T2352). 광부가 저절로 서나(T1249 고침)는 `test-t1537-ore-fix-on`(core)이 엔진에서 잰다.
+//     세우는 꼴 = 처음 사냥꾼 넷의 직업만 바꾼다(econ 명부 · counts) — 조 짜기 · 셀 배정 · 캐기 · 재고 · 땅 값은 랩이 하는 그대로다.
+//   ★[T2352] 짧은 꼴 `T2352_SHORT=1` — 창 90 → 12날(광부가 첫날부터 있어 기다릴 날이 없다). 걸음(dt) · 씨 · 판정은 같다.
 //
 // 결정론: Math.random 시드 고정 + performance.now 가상시계 — ★[T660] 시계 정본 `fixture-lab-clock`(T649 꼴)
 //   · rAF 는 줄로 받고 프레임은 하네스가 민다 · ①② 를 재는 동안에도 프레임은 안 돈다(토글 전 0 프레임 = 시계 원점 0)
@@ -34,7 +39,8 @@ const LAB_QS = process.env.LAB_QS != null ? process.env.LAB_QS : '';
 const LAB = (process.env.LAB_URL || ('file://' + (process.env.LAB_FILE || path.resolve(__dirname, '..', 'lab', '전쟁실험실.html')))) + (LAB_QS ? '?' + LAB_QS : '');
 const SPEED = parseInt(process.env.SPEED || '119', 10);
 const NVIL = 3, POP = parseInt(process.env.POP || '40', 10), SEED = 7;
-const RUN_DAYS = parseInt(process.env.RUN_DAYS || '90', 10);
+const RUN_DAYS = parseInt(process.env.RUN_DAYS || (process.env.T2352_SHORT === '1' ? '12' : '90'), 10);
+const STAGE_MINERS = parseInt(process.env.STAGE_MINERS || '4', 10);   // ★[T2352] 머리말
 
 const INIT = LC.init;
 
@@ -142,6 +148,13 @@ const SNAP = () => {
   }, { nv: NVIL, pop: POP, seed: SEED, sp: SPEED });
 
   const miningIndex = await page.evaluate(() => Math.max(0, VILS.findIndex(q => q.role === 'mining')));
+  const staged = await page.evaluate((k) => {   // ★[T2352] 첫 프레임 앞 — 사냥꾼 k 명의 econ 직업만 광부로(다음 lifeSync 가 몸 · 조 · 셀을 스스로 맞춘다)
+    const e = (VILS.find((q) => q.role === 'mining') || VILS[0]).econ; let n = 0;
+    for (const p of e.npcs) if (n < k && p.currentJob === 'hunter') { p.currentJob = 'miner'; e.counts.hunter--; e.counts.miner = (e.counts.miner || 0) + 1; n++; }
+    return n;
+  }, STAGE_MINERS);
+  console.log('    [T2352] 하네스가 세운 광부 ' + staged + '명' + (STAGE_MINERS ? '' : '(종전 — 저절로 서기를 기다림)'));
+  ok(staged === STAGE_MINERS, '[상황] 광부 ' + STAGE_MINERS + '명을 세웠다');
   const take = () => page.evaluate(SNAP);
   const fps = [];   // ★[T799] 날마다 지문(첫 프레임 = 표본 프레임)
   const tWall = Date.now();
