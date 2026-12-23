@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // @regress
 // @harness-only
-// @bait 2
+// @bait 3
 // === scripts/test-ci-changes.js — CI `changes` 잡의 자(`scripts/ci-changes.sh`)가 문서만 판을 가르는가 (T1375 · main 보호 규칙 앞) ===============
 //
 // ★무엇: 임시 git 레포(가짜 `origin/main` 포함)에 커밋을 쌓고 진짜 `ci-changes.sh` 를 그대로 부른다(판정 사본 0). 지키는 것:
@@ -27,7 +27,7 @@ function run(script, ev, before, prbase) {
   const r = spawnSync('bash', [f, ev, before || '', prbase || ''], { cwd: R, encoding: 'utf8' });
   fs.unlinkSync(f);
   const code = (/^code=(\w+)/m.exec(r.stdout || '') || [])[1] || `rc${r.status}`;
-  return { code, why: ((/^why=(.*)$/m.exec(r.stdout || '') || [])[1] || (r.stderr || '').trim()).slice(0, 80) };
+  return { code, brow: (/^browser=(\w+)/m.exec(r.stdout || '') || [])[1] || '?', why: ((/^why=(.*)$/m.exec(r.stdout || '') || [])[1] || (r.stderr || '').trim()).slice(0, 80) };
 }
 const SRC = fs.readFileSync(SCRIPT, 'utf8');
 
@@ -40,6 +40,11 @@ const cDoc2 = commit({ '인계/회부.md': '회부\n', '회부/x.md': 'y\n' }, '
 const cCode = commit({ 'scripts/b.js': '2\n' }, 'code');
 const cMix = commit({ '보고/T3.md': '3\n', 'scripts/z.js': '3\n' }, 'mix');
 const cMeas = commit({ '계측/T3/표.md': '계측\n' }, 'meas');
+const PUB = 'public'; const SRV = 'server';   // 임시 레포 안 이름(제품 부름 0)
+const cCli = commit({ [`${PUB}/client/a.js`]: '1\n', '보고/T4.md': '4\n' }, 'client');   // ★[T2362] 화면을 만진 판 셋 · 안 만진 판 하나
+const cE2e = commit({ 'scripts/e2e-move.js': '1\n' }, 'e2e');
+const cTop = commit({ [`${PUB}/index.html`]: '1\n' }, 'top');
+const cAst = commit({ [`${PUB}/assets/a.png`]: '1\n', [`${SRV}/a.js`]: '1\n' }, 'asset');
 const ZERO = '0000000000000000000000000000000000000000';
 
 function cases(script) {
@@ -57,6 +62,10 @@ function cases(script) {
   at(cCode); out.prCode = run(script, 'pull_request', '', cDoc2);
   at(cDoc); out.manual = run(script, 'workflow_dispatch', c0);
   at(cDoc); out.empty = run(script, 'push', cDoc);                  // 바뀐 파일 0
+  at(cCli); out.cli = run(script, 'push', cMeas);
+  at(cE2e); out.e2e = run(script, 'push', cCli);
+  at(cTop); out.top = run(script, 'push', cE2e);
+  at(cAst); out.ast = run(script, 'push', cTop);
   G('checkout', '-q', 'batch/x');
   return out;
 }
@@ -71,6 +80,10 @@ ok(A.unknownBefore.code === 'false' && /문서만 2/.test(A.unknownBefore.why), 
 ok(A.pr.code === 'false' && A.prCode.code === 'true', '② PR = base sha 부터', `${A.pr.why} · ${A.prCode.why}`);
 ok(A.manual.code === 'true' && A.empty.code === 'true', '③ 수동 판 · 바뀐 파일 0 = true(보수 — 건너뜀은 확실할 때만)', `${A.manual.why} · ${A.empty.why}`);
 
+ok(A.cli.brow === 'true' && A.e2e.brow === 'true' && A.top.brow === 'true', '★★⑤ 화면을 만진 판(클라 조각 · e2e 하네스 · public 바로 밑) = browser=true', `${A.cli.why} · ${A.e2e.why} · ${A.top.why}`);
+ok(A.ast.code === 'true' && A.ast.brow === 'false' && A.code.brow === 'false' && A.docOnly.brow === 'false', '★⑤ 서버 · 그림 파일 · 다른 하네스 · 문서만 = browser=false(코드 잡은 그대로 돈다)', `${A.ast.code}/${A.ast.brow} · ${A.code.brow} · ${A.docOnly.brow}`);
+ok(A.manual.brow === 'true' && A.empty.brow === 'true', '⑤ 수동 판 · 바뀐 파일 0 = browser=true(보수)');
+
 console.log('\n④ 미끼 — 자 사본 둘(한 자리만 바꿈)');
 { const from = "DOCS='^(지시|보고|인계|회부)/'", n = SRC.split(from).length - 1;
   const B = cases(SRC.replace(from, "DOCS='^(지시|인계|회부)/'"));
@@ -78,6 +91,10 @@ console.log('\n④ 미끼 — 자 사본 둘(한 자리만 바꿈)');
 { const from = 'git -c core.quotepath=off diff', n = SRC.split(from).length - 1;
   const B = cases(SRC.replace(from, 'git -c core.quotepath=on diff'));
   ok(n === 1 && B.docOnly.code === 'true' && B.code.code === 'true', '★④ⓑ [미끼] 한글 경로를 따옴표로 내는 사본(quotepath 켬) — ① 문서만 판이 true 로 빨강', `바꾼 자리 ${n} · ${B.docOnly.code}(${B.docOnly.why})`); }
+
+{ const from = "BROW='^(public/client/|", n = SRC.split(from).length - 1;
+  const B = cases(SRC.replace(from, "BROW='^("));
+  ok(n === 1 && B.cli.brow === 'false' && B.e2e.brow === 'true' && B.cli.code === 'true', '★④ⓒ [미끼] 화면 자리에서 클라 조각을 뺀 사본 — ⑤ 첫 줄이 빨강(e2e 쪽은 그대로)', `바꾼 자리 ${n} · ${B.cli.brow}`); }
 
 fs.rmSync(R, { recursive: true, force: true });
 console.log(`\n=== test-ci-changes 결과: ${pass} 통과 / ${fail} 실패 ===`);

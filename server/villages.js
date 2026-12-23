@@ -21607,12 +21607,13 @@ function pvKindsText() {
 //   2kg 물고기 한 마리는 표준 0.9kg 짜리 2.2마리어치다 — 그게 게시판에서만 통하고 거래소에선 안 통하면
 //   그 순간 "같은 물건이 어디서 파느냐에 따라 다른 값"이 되고, 그게 보이지 않는 손이다.
 //   ⚠콜백이 없으면 **종전 그대로**(개수 × 환산율)다 — 이 배치 이전 경로는 한 줄도 안 달라진다.
-function playerVillageDeposit(vil, inventory, want, unitsOf) {
+//   ★[T2364] `asRes` { 품목: 재화 } — 부탁 납품이 가려낸 광물을 그 광석 칸에 넣을 때만 준다(없으면 넣기 표 그대로).
+function playerVillageDeposit(vil, inventory, want, unitsOf, asRes) {
   const v = vil && vil.econ;
   if (!v) return { ok: false, err: '마을을 찾지 못했습니다.' };
   const moved = {}, taken = {};
   for (const [item, q0] of Object.entries(want || {})) {
-    const res = PV_DEPOSIT_MAP[item];
+    const res = (asRes && asRes[item]) || PV_DEPOSIT_MAP[item];
     if (!res) continue;                                   // 곳간이 받는 물건이 아니다(조용히 삼키지 않음 — 아래서 err)
     const q = Math.floor(Number(q0));
     if (!(q > 0)) continue;
@@ -27100,7 +27101,7 @@ function villageBoard(vid, px, py) {
     //     ⇒ `events.js` 는 한 글자도 안 고쳤다. 문장(`line`)도 그대로다(두 표현 · 사본 0).
     item: r.item, remain: r.remain, qty: r.qty, filled: r.filled, rewItem: r.rewItem, rewQty: r.rewQty,
     line: Events.boardLine(r),
-    give: (state.ledger.deliverable.items.get(r.item) || []),   // 어떤 플레이어 아이템으로 낼 수 있나
+    give: Events.requestItems(state.ledger.deliverable, r.item),   // 어떤 플레이어 아이템으로 낼 수 있나
     take: state.ledger.deliverable.toEcon.get(r.rewItem) || null,
   }));
   //   ★[T1341] 켬 — 의뢰 갚음 0(`Events.T1341_OWN_HOUSE` 머리 주석): 갚을 것 칸을 비운다(장부의 약속 값은 거는 문으로만 남는다 · 화면 · 납품에 안 나간다).
@@ -27195,7 +27196,7 @@ function villageDeliver(vid, px, py, inventory, item, want, unitsOf) {
   //   순서: 가장 급한 의뢰(잔여 비율이 큰 것)부터, 내가 실제로 들고 있는 것 중에서.
   if (!item) {
     const rows = state.ledger.board(vid | 0)
-      .filter((r) => (state.ledger.deliverable.items.get(r.item) || []).some((it) => (Number(inventory[it]) || 0) >= 1))
+      .filter((r) => Events.requestItems(state.ledger.deliverable, r.item).some((it) => (Number(inventory[it]) || 0) >= 1))
       .sort((a, b) => (b.remain / Math.max(1, b.qty)) - (a.remain / Math.max(1, a.qty)));
     // ★[T779] 걸린 의뢰가 없으면 낼 것이 없다(겨울 몫 갈래는 걷었다 — 의뢰 없는 곳간 넣기는 기부 문이 받는다 · T769).
     item = rows.length ? rows[0].item : null;

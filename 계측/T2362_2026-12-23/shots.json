@@ -1,0 +1,220 @@
+{
+ "engines": {
+  "chromium": "153.0.8010.12",
+  "webkit": "26.6"
+ },
+ "shots": [
+  {
+   "name": "1-first",
+   "info": {
+    "chromium": null,
+    "webkit": null
+   },
+   "diff": {
+    "farPct": 4.35,
+    "meanA": 22.2,
+    "meanB": 25
+   }
+  },
+  {
+   "name": "2-water",
+   "info": {
+    "chromium": {
+     "at": [
+      13397,
+      3281
+     ],
+     "sky": "11:38",
+     "dark": 0,
+     "mtGl": true
+    },
+    "webkit": {
+     "at": [
+      13397,
+      3281
+     ],
+     "sky": "11:38",
+     "dark": 0,
+     "mtGl": true
+    }
+   },
+   "diff": {
+    "farPct": 2.14,
+    "meanA": 67.9,
+    "meanB": 68.7
+   }
+  },
+  {
+   "name": "3-mountain",
+   "info": {
+    "chromium": {
+     "at": [
+      13440,
+      4566
+     ],
+     "sky": "12:18",
+     "dark": 0,
+     "mtGl": true
+    },
+    "webkit": {
+     "at": [
+      13440,
+      4566
+     ],
+     "sky": "12:18",
+     "dark": 0,
+     "mtGl": true
+    }
+   },
+   "diff": {
+    "farPct": 2.8,
+    "meanA": 64.3,
+    "meanB": 68.4
+   }
+  },
+  {
+   "name": "3-mountain-late",
+   "info": {
+    "chromium": {
+     "at": [
+      13440,
+      4566
+     ],
+     "sky": "13:29",
+     "dark": 0,
+     "mtGl": true
+    },
+    "webkit": {
+     "at": [
+      13440,
+      4566
+     ],
+     "sky": "13:30",
+     "dark": 0,
+     "mtGl": true
+    }
+   },
+   "diff": {
+    "farPct": 1.07,
+    "meanA": 64.3,
+    "meanB": 65
+   }
+  },
+  {
+   "name": "4-nightfire",
+   "info": {
+    "chromium": {
+     "at": [
+      14935,
+      3722
+     ],
+     "sky": "00:52",
+     "dark": 1,
+     "mtGl": true
+    },
+    "webkit": {
+     "at": [
+      14935,
+      3722
+     ],
+     "sky": "00:53",
+     "dark": 1,
+     "mtGl": true
+    }
+   },
+   "diff": {
+    "farPct": 2.5,
+    "meanA": 48.5,
+    "meanB": 48.9
+   }
+  }
+ ],
+ "errs": [],
+ "sites": {
+  "mountain": [
+   628,
+   3004
+  ],
+  "water": [
+   585,
+   1719
+  ]
+ },
+ "mt": [
+  {
+   "tag": "첫 그림",
+   "st": {
+    "chromium": {
+     "fps": 17,
+     "chunks": 79,
+     "jobs": 1,
+     "gl": true,
+     "lost": false,
+     "glErr": 0,
+     "cvs": 40,
+     "opaque": 40
+    },
+    "webkit": {
+     "fps": 3.5,
+     "chunks": 45,
+     "jobs": 1,
+     "gl": true,
+     "lost": false,
+     "glErr": 0,
+     "cvs": 40,
+     "opaque": 40
+    }
+   }
+  },
+  {
+   "tag": "찍은 뒤",
+   "st": {
+    "chromium": {
+     "fps": 27.5,
+     "chunks": 80,
+     "jobs": 0,
+     "gl": true,
+     "lost": false,
+     "glErr": 0,
+     "cvs": 40,
+     "opaque": 40
+    },
+    "webkit": {
+     "fps": 3,
+     "chunks": 45,
+     "jobs": 1,
+     "gl": true,
+     "lost": false,
+     "glErr": 0,
+     "cvs": 40,
+     "opaque": 40
+    }
+   }
+  },
+  {
+   "tag": "1분 뒤",
+   "st": {
+    "chromium": {
+     "fps": 25,
+     "chunks": 80,
+     "jobs": 0,
+     "gl": true,
+     "lost": false,
+     "glErr": 0,
+     "cvs": 40,
+     "opaque": 40
+    },
+    "webkit": {
+     "fps": 2.5,
+     "chunks": 51,
+     "jobs": 0,
+     "gl": true,
+     "lost": false,
+     "glErr": 0,
+     "cvs": 40,
+     "opaque": 40
+    }
+   }
+  }
+ ]
+}
