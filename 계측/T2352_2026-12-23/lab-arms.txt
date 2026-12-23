@@ -1,0 +1,8 @@
+all "c":{"fisher":10,"hunter":40,"miner":4,"mason":2,"armorsmith":1,"tailor":2,"forager":12,"warrior":1}
+head "c":{"fisher":10,"hunter":40,"lumberjack":1,"mason":2,"tailor":3,"forager":14,"warrior":2}
+A "c":{"fisher":10,"hunter":40,"lumberjack":2,"mason":2,"tailor":3,"forager":13,"warrior":2}
+B "c":{"fisher":9,"hunter":40,"miner":6,"mason":2,"tailor":2,"forager":11,"warrior":2}
+C "c":{"fisher":9,"hunter":40,"lumberjack":1,"miner":2,"mason":2,"tailor":2,"forager":15,"warrior":1}
+씨8 "c":{"fisher":10,"hunter":40,"lumberjack":1,"mason":2,"tailor":3,"forager":14,"warrior":2}
+씨9 "c":{"fisher":8,"hunter":40,"lumberjack":1,"miner":3,"mason":2,"tailor":3,"forager":13,"warrior":2}
+씨10 "c":{"fisher":5,"hunter":40,"mason":2,"tailor":3,"forager":20,"warrior":2}

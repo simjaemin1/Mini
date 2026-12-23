@@ -80,7 +80,7 @@ function runOnce(name, capSec, grp) {
   const out = path.join(os.tmpdir(), `ci-probe-${process.pid}-${name}.jsonl`);
   try { fs.unlinkSync(out); } catch (e) {}
   const env = Object.assign({}, process.env, { CI_PROBE_OUT: out, NODE_OPTIONS: `${process.env.NODE_OPTIONS || ''} --require ${path.join(SCRIPTS, 'ci-probe.js')}`.trim(),
-    TIDE_FREEZE_MS: process.env.TIDE_FREEZE_MS || '372603' });   // CI 잡과 같은 env(물때 고정)
+    TIDE_FREEZE_MS: process.env.TIDE_FREEZE_MS || '372603', T2352_SHORT: process.env.T2352_SHORT || '1' });   // CI 잡과 같은 env(물때 고정 · ★[T2352] 긴 하네스의 짧은 꼴)
   const t0 = Date.now();
   //   grp(서버 판) — `setsid` 로 제 무리를 만들어 돌리고(pid 그대로 — 실행만 바꿈) 끝나면 무리째 내린다(러너 `run-regress.sh` 의 무리 내리기와 같은 꼴)
   const r = grp ? spawnSync('setsid', [process.execPath, path.join(SCRIPTS, name)], { cwd: ROOT, env, encoding: 'utf8', timeout: capSec * 1000, maxBuffer: 256 << 20, killSignal: 'SIGKILL' })
