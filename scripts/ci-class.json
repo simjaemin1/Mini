@@ -6895,14 +6895,14 @@
    "cls0": "다",
    "why0": "존 · central · listen · fixture-boot",
    "cls": "다",
-   "maxSec": 380.9,
+   "maxSec": 395.8,
    "same5": null,
    "core": false,
-   "why": "서버 380.9초 > 60초 — CI 밖(야간 · 전수)",
+   "why": "서버 395.8초 > 60초 — CI 밖(야간 · 전수)",
    "runs": [
     {
      "rc": 0,
-     "secs": 380.9,
+     "secs": 395.8,
      "green": true,
      "fails": []
     }
@@ -27980,69 +27980,6 @@
    ],
    "dyn": "가"
   },
-  "test-t2342-offseason-sites.js": {
-   "cls0": "다",
-   "runs": [
-    {
-     "rc": 0,
-     "secs": 83.2,
-     "green": true,
-     "fails": []
-    }
-   ],
-   "dyn": "다",
-   "child": [
-    "spawn node",
-    "spawnSync node"
-   ],
-   "cls": "다",
-   "maxSec": 83.2,
-   "same5": null,
-   "core": false,
-   "why": "서버 83.2초 > 60초 — CI 밖(야간 · 전수)",
-   "long": true
-  },
-  "test-t2346-reach-ladder.js": {
-   "cls0": "가",
-   "runs": [
-    {
-     "rc": 0,
-     "secs": 0.2,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 0.1,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 0.1,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 0.1,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 0.1,
-     "green": true,
-     "fails": []
-    }
-   ],
-   "dyn": "가",
-   "cls": "가",
-   "maxSec": 0.2,
-   "same5": true,
-   "core": true,
-   "why": "core"
-  },
   "test-t2337-sick-hands.js": {
    "cls0": "가",
    "why0": "",
@@ -28127,6 +28064,28 @@
    ],
    "dyn": "가"
   },
+  "test-t2342-offseason-sites.js": {
+   "cls0": "다",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 83.2,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "다",
+   "child": [
+    "spawn node",
+    "spawnSync node"
+   ],
+   "cls": "다",
+   "maxSec": 83.2,
+   "same5": null,
+   "core": false,
+   "why": "서버 83.2초 > 60초 — CI 밖(야간 · 전수)",
+   "long": true
+  },
   "test-t2344-miss-press.js": {
    "cls0": "다",
    "runs": [
@@ -28171,6 +28130,47 @@
    "srv": true,
    "core": false,
    "why": "srv"
+  },
+  "test-t2346-reach-ladder.js": {
+   "cls0": "가",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 0.2,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.1,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "가",
+   "cls": "가",
+   "maxSec": 0.2,
+   "same5": true,
+   "core": true,
+   "why": "core"
   },
   "test-t2348-chunk-stall.js": {
    "cls0": "다",
