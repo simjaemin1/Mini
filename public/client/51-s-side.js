@@ -788,7 +788,7 @@
               : '';
             return `<div class="craft-recipe ${canMake?'can-make':'cant-make'}">
               <div class="cr-icon">${r.icon}</div>
-              <div class="cr-info"><div class="cr-name">${r.name}${haveBadge}</div><div class="cr-cost">${costStr}${flags.length?' · '+flags.join(' · '):''}</div>${missStr ? `<div class="cr-need" style="color:var(--dim-2)">모자람 — ${missStr}</div>` : ''}</div>
+              <div class="cr-info"><div class="cr-name">${r.name}${haveBadge}</div><div class="cr-cost">${costStr}${flags.length?' · '+flags.join(' · '):''}</div>${missStr ? `<div class="cr-need" style="color:var(--dim-2)">모자람 — ${missStr}</div>` : ''}${r.msgType === 'cook' ? cookSpoiledHtml(r.cost) : ''}</div>
               <button data-craft="${r.id}" data-msg="${r.msgType}" ${canMake?'':'disabled'}>제작</button>
             </div>`;
           }).join(''))}

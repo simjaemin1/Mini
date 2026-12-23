@@ -1,0 +1,13 @@
+## 옛 하네스 · 60초 늦춤
+DIAG k 0 board  inv {"stone":5,"pebble":1,"twig":2} said ["마을이 하루 장부를 닫는 중입니다. 곧 처리됩니다."]
+DIAG k 1 board  inv {"stone":5,"pebble":1,"twig":2} said ["마을이 하루 장부를 닫는 중입니다. 곧 처리됩니다.","마을이 하루 장부를 닫는 중입니다. 곧 처리됩니다.","지금 낼 수 있는 부탁이 없습니다."]
+DIAG k 2 board  inv {"stone":5,"pebble":1,"twig":2} said ["마을이 하루 장부를 닫는 중입니다. 곧 처리됩니다.","마을이 하루 장부를 닫는 중입니다. 곧 처리됩니다.","지금 낼 수 있는 부탁이 없습니다."]
+DIAG Q2 false 노린 줄 stone×3 · 가방 차(낸 것)  {} · "마을이 하루 장부를 닫는 중입니다. 곧 처리됩니다."
+DIAG Q3 true 판 1줄 · 갚을 것 stone→없음
+DIAG Q4 false 받아들임 0 → 0 · 인정 false · 문턱 12
+DIAG err  {"boot":5510,"villages":44599,"gather":38253,"house":106775,"all":325905}
+## 고친 하네스 · 60초 늦춤
+DIAG Q2 true 노린 줄 stone×4 · 가방 차(낸 것)  {"stone":-4} · 세계 날 66 → 125(145초) · 다시 고른 줄 1 · "농촌1에 돌 4을(를) 바쳤습니다. 부탁을 다 채워 받아들임이 1 올랐습니다. 5개는 남은 몫을 넘어 돌려받았습니다."
+DIAG Q3 true 판 1줄 · 갚을 것 stone→없음
+DIAG Q4 true 받아들임 0 → 1 · 인정 false · 문턱 12
+DIAG err  {"boot":5788,"villages":44253,"gather":37949,"house":105225,"all":297016}

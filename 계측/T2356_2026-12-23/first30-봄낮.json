@@ -1,0 +1,8528 @@
+{
+ "tag": "spring-day",
+ "oldBot": false,
+ "panelBot": false,
+ "season": "spring",
+ "seasonDay": 46,
+ "start": "day",
+ "chief": false,
+ "questFixture": false,
+ "econDays": 0,
+ "warmDbSec": 0,
+ "pickVid": null,
+ "capMin": 30,
+ "gate": 260,
+ "keep": 324,
+ "consts": {
+  "BODY_R": 6,
+  "TRUNK_MAX": 9,
+  "ROCK_R": 14,
+  "GATHER": 48,
+  "SPEED": 64,
+  "GATE": 260
+ },
+ "milestones": {
+  "물": {
+   "t": 54.4,
+   "min": 0.91,
+   "thirst": "83→100",
+   "how": "map"
+  },
+  "첫 갈대": {
+   "t": 1093.7,
+   "min": 18.23,
+   "fiber": 1
+  },
+  "첫 섬유": {
+   "t": 1093.7,
+   "min": 18.23,
+   "how": "갈대"
+  },
+  "첫 도구": {
+   "t": 1100.8,
+   "min": 18.35,
+   "tool": "crude_axe",
+   "cost": {
+    "pebble": 2,
+    "twig": 1,
+    "fiber": 2
+   }
+  },
+  "첫 통나무": {
+   "t": 1109.8,
+   "min": 18.5,
+   "how": "tree",
+   "wood": 5
+  },
+  "첫 불": {
+   "t": 1110.2,
+   "min": 18.5,
+   "how": "J 모닥불(통나무 3)"
+  },
+  "조잡한 돌괭이(손 제작 · stone)": {
+   "t": 1119.5,
+   "min": 18.66
+  },
+  "첫 돌": {
+   "t": 1167.3,
+   "min": 19.45,
+   "how": "rock"
+  },
+  "곡괭이(손 제작)": {
+   "t": 1167.6,
+   "min": 19.46
+  },
+  "움집터(① 굴착)": {
+   "t": 1168,
+   "min": 19.47
+  },
+  "도끼(손 제작)": {
+   "t": 1169.5,
+   "min": 19.49
+  },
+  "움집 ② 단계": {
+   "t": 1234.6,
+   "min": 20.58
+  },
+  "움집 ③ 단계": {
+   "t": 1351.2,
+   "min": 22.52
+  },
+  "움집 완공": {
+   "t": 1511.7,
+   "min": 25.2
+  },
+  "첫 잠자리": {
+   "t": 1511.7,
+   "min": 25.2,
+   "how": "내 움집(완공)"
+  }
+ },
+ "blockers": [
+  {
+   "k": "열매|화면에 안 보여 탐색 누적 6분 — 못 찾음(berry)",
+   "need": "열매",
+   "reason": "화면에 안 보여 탐색 누적 6분 — 못 찾음(berry)",
+   "t": 1052.6
+  },
+  {
+   "k": "첫 밥|30분 안 미도달",
+   "need": "첫 밥",
+   "reason": "30분 안 미도달",
+   "t": 1802.7
+  }
+ ],
+ "breaches": [],
+ "samples": [
+  {
+   "t": 1.6,
+   "ph": 0.003,
+   "night": false,
+   "x": 14832,
+   "y": 78704,
+   "hunger": 56,
+   "thirst": 92,
+   "cold": 0.005,
+   "fatigue": 0,
+   "wet": 0.0257,
+   "mood": {},
+   "fps": null,
+   "mm": 1
+  },
+  {
+   "t": 6.6,
+   "ph": 0.006,
+   "night": false,
+   "x": 15007,
+   "y": 78674,
+   "hunger": 56,
+   "thirst": 91,
+   "cold": 0.0149,
+   "fatigue": 0,
+   "wet": 0.0225,
+   "mood": {},
+   "fps": 50.7,
+   "mm": 1
+  },
+  {
+   "t": 11.6,
+   "ph": 0.01,
+   "night": false,
+   "x": 15283,
+   "y": 78568,
+   "hunger": 55,
+   "thirst": 90,
+   "cold": 0.0318,
+   "fatigue": 0,
+   "wet": 0.0193,
+   "mood": {},
+   "fps": 59.6,
+   "mm": 1
+  },
+  {
+   "t": 16.6,
+   "ph": 0.013,
+   "night": false,
+   "x": 15430,
+   "y": 78362,
+   "hunger": 55,
+   "thirst": 89,
+   "cold": 0.0514,
+   "fatigue": 0,
+   "wet": 0.0161,
+   "mood": {},
+   "fps": 60,
+   "mm": 1
+  },
+  {
+   "t": 21.6,
+   "ph": 0.017,
+   "night": false,
+   "x": 15578,
+   "y": 78116,
+   "hunger": 55,
+   "thirst": 88,
+   "cold": 0.0705,
+   "fatigue": 0,
+   "wet": 0.0129,
+   "mood": {},
+   "fps": 60,
+   "mm": 1
+  },
+  {
+   "t": 26.6,
+   "ph": 0.02,
+   "night": false,
+   "x": 15754,
+   "y": 77869,
+   "hunger": 55,
+   "thirst": 88,
+   "cold": 0.0852,
+   "fatigue": 0,
+   "wet": 0.0103,
+   "mood": {},
+   "fps": 59.8,
+   "mm": 1
+  },
+  {
+   "t": 31.6,
+   "ph": 0.024,
+   "night": false,
+   "x": 15787,
+   "y": 77563,
+   "hunger": 55,
+   "thirst": 87,
+   "cold": 0.1028,
+   "fatigue": 0,
+   "wet": 0.0071,
+   "mood": {},
+   "fps": 60,
+   "mm": 1
+  },
+  {
+   "t": 36.6,
+   "ph": 0.027,
+   "night": false,
+   "x": 15854,
+   "y": 77271,
+   "hunger": 54,
+   "thirst": 86,
+   "cold": 0.1196,
+   "fatigue": 0,
+   "wet": 0.0039,
+   "mood": {},
+   "fps": 59.8,
+   "mm": 1
+  },
+  {
+   "t": 41.7,
+   "ph": 0.031,
+   "night": false,
+   "x": 15885,
+   "y": 76962,
+   "hunger": 54,
+   "thirst": 85,
+   "cold": 0.1358,
+   "fatigue": 0,
+   "wet": 0.0007,
+   "mood": {},
+   "fps": 60,
+   "mm": 1
+  },
+  {
+   "t": 46.6,
+   "ph": 0.034,
+   "night": false,
+   "x": 15936,
+   "y": 76691,
+   "hunger": 54,
+   "thirst": 84,
+   "cold": 0.1513,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {},
+   "fps": 59.8,
+   "mm": 1
+  },
+  {
+   "t": 51.7,
+   "ph": 0.037,
+   "night": false,
+   "x": 16086,
+   "y": 76486,
+   "hunger": 54,
+   "thirst": 84,
+   "cold": 0.1662,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {},
+   "fps": 56.2,
+   "mm": 1
+  },
+  {
+   "t": 56.6,
+   "ph": 0.041,
+   "night": false,
+   "x": 16077,
+   "y": 76484,
+   "hunger": 53,
+   "thirst": 99,
+   "cold": 0.1804,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {},
+   "fps": 58.4,
+   "mm": 1
+  },
+  {
+   "t": 61.6,
+   "ph": 0.044,
+   "night": false,
+   "x": 15804,
+   "y": 76598,
+   "hunger": 53,
+   "thirst": 99,
+   "cold": 0.1941,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {},
+   "fps": 60,
+   "mm": 1
+  },
+  {
+   "t": 66.6,
+   "ph": 0.048,
+   "night": false,
+   "x": 15543,
+   "y": 76664,
+   "hunger": 53,
+   "thirst": 98,
+   "cold": 0.2045,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {},
+   "fps": 59,
+   "mm": 1
+  },
+  {
+   "t": 71.7,
+   "ph": 0.051,
+   "night": false,
+   "x": 15257,
+   "y": 76747,
+   "hunger": 53,
+   "thirst": 97,
+   "cold": 0.217,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {},
+   "fps": 59.8,
+   "mm": 1
+  },
+  {
+   "t": 76.6,
+   "ph": 0.055,
+   "night": false,
+   "x": 15051,
+   "y": 76861,
+   "hunger": 52,
+   "thirst": 96,
+   "cold": 0.2291,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {},
+   "fps": 58.4,
+   "mm": 1
+  },
+  {
+   "t": 81.7,
+   "ph": 0.058,
+   "night": false,
+   "x": 14737,
+   "y": 76878,
+   "hunger": 52,
+   "thirst": 95,
+   "cold": 0.2406,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {},
+   "fps": 60,
+   "mm": 1
+  },
+  {
+   "t": 86.9,
+   "ph": 0.062,
+   "night": false,
+   "x": 14521,
+   "y": 77019,
+   "hunger": 52,
+   "thirst": 94,
+   "cold": 0.2492,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {},
+   "fps": 58.6,
+   "mm": 1
+  },
+  {
+   "t": 91.6,
+   "ph": 0.065,
+   "night": false,
+   "x": 14279,
+   "y": 77140,
+   "hunger": 52,
+   "thirst": 93,
+   "cold": 0.2496,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {},
+   "fps": 59.6,
+   "mm": 1
+  },
+  {
+   "t": 96.6,
+   "ph": 0.069,
+   "night": false,
+   "x": 14073,
+   "y": 77306,
+   "hunger": 51,
+   "thirst": 93,
+   "cold": 0.2466,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {},
+   "fps": 60,
+   "mm": 1
+  },
+  {
+   "t": 101.6,
+   "ph": 0.072,
+   "night": false,
+   "x": 14289,
+   "y": 77534,
+   "hunger": 51,
+   "thirst": 92,
+   "cold": 0.2436,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {},
+   "fps": 60,
+   "mm": 1
+  },
+  {
+   "t": 106.6,
+   "ph": 0.076,
+   "night": false,
+   "x": 14069,
+   "y": 77565,
+   "hunger": 51,
+   "thirst": 91,
+   "cold": 0.2414,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {},
+   "fps": 57.8,
+   "mm": 1
+  },
+  {
+   "t": 111.6,
+   "ph": 0.079,
+   "night": false,
+   "x": 13821,
+   "y": 77737,
+   "hunger": 51,
+   "thirst": 90,
+   "cold": 0.2387,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1
+   },
+   "fps": 59.8,
+   "mm": 1
+  },
+  {
+   "t": 116.7,
+   "ph": 0.083,
+   "night": false,
+   "x": 13688,
+   "y": 77955,
+   "hunger": 51,
+   "thirst": 89,
+   "cold": 0.2361,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1
+   },
+   "fps": 58.6,
+   "mm": 1
+  },
+  {
+   "t": 121.7,
+   "ph": 0.086,
+   "night": false,
+   "x": 13683,
+   "y": 78273,
+   "hunger": 50,
+   "thirst": 89,
+   "cold": 0.2336,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1
+   },
+   "fps": 59.6,
+   "mm": 1
+  },
+  {
+   "t": 126.6,
+   "ph": 0.09,
+   "night": false,
+   "x": 13513,
+   "y": 78377,
+   "hunger": 50,
+   "thirst": 88,
+   "cold": 0.228,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1
+   },
+   "fps": 58.6,
+   "mm": 1
+  },
+  {
+   "t": 131.6,
+   "ph": 0.093,
+   "night": false,
+   "x": 13193,
+   "y": 78377,
+   "hunger": 50,
+   "thirst": 87,
+   "cold": 0.225,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1
+   },
+   "fps": 59.8,
+   "mm": 1
+  },
+  {
+   "t": 136.9,
+   "ph": 0.097,
+   "night": false,
+   "x": 13047,
+   "y": 78323,
+   "hunger": 50,
+   "thirst": 86,
+   "cold": 0.224,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1
+   },
+   "fps": 59.5,
+   "mm": 1
+  },
+  {
+   "t": 141.7,
+   "ph": 0.1,
+   "night": false,
+   "x": 13298,
+   "y": 78445,
+   "hunger": 49,
+   "thirst": 85,
+   "cold": 0.2227,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1
+   },
+   "fps": 59.4,
+   "mm": 1
+  },
+  {
+   "t": 146.7,
+   "ph": 0.104,
+   "night": false,
+   "x": 13571,
+   "y": 78557,
+   "hunger": 49,
+   "thirst": 85,
+   "cold": 0.2212,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1
+   },
+   "fps": 60,
+   "mm": 1
+  },
+  {
+   "t": 151.7,
+   "ph": 0.107,
+   "night": false,
+   "x": 13845,
+   "y": 78673,
+   "hunger": 49,
+   "thirst": 84,
+   "cold": 0.2193,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1
+   },
+   "fps": 60,
+   "mm": 1
+  },
+  {
+   "t": 156.7,
+   "ph": 0.11,
+   "night": false,
+   "x": 13941,
+   "y": 78824,
+   "hunger": 49,
+   "thirst": 83,
+   "cold": 0.2176,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1
+   },
+   "fps": 60,
+   "mm": 1
+  },
+  {
+   "t": 161.7,
+   "ph": 0.114,
+   "night": false,
+   "x": 13619,
+   "y": 78824,
+   "hunger": 49,
+   "thirst": 82,
+   "cold": 0.2159,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1
+   },
+   "fps": 60,
+   "mm": 1
+  },
+  {
+   "t": 166.7,
+   "ph": 0.117,
+   "night": false,
+   "x": 13326,
+   "y": 78772,
+   "hunger": 48,
+   "thirst": 81,
+   "cold": 0.2145,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1
+   },
+   "fps": 57.8,
+   "mm": 1
+  },
+  {
+   "t": 171.8,
+   "ph": 0.121,
+   "night": false,
+   "x": 13084,
+   "y": 78867,
+   "hunger": 48,
+   "thirst": 81,
+   "cold": 0.2175,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1
+   },
+   "fps": 55.6,
+   "mm": 1
+  },
+  {
+   "t": 176.7,
+   "ph": 0.124,
+   "night": false,
+   "x": 12927,
+   "y": 79048,
+   "hunger": 48,
+   "thirst": 80,
+   "cold": 0.2283,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1
+   },
+   "fps": 57.2,
+   "mm": 1
+  },
+  {
+   "t": 181.7,
+   "ph": 0.128,
+   "night": false,
+   "x": 12718,
+   "y": 79244,
+   "hunger": 48,
+   "thirst": 79,
+   "cold": 0.2399,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1
+   },
+   "fps": 59.8,
+   "mm": 1
+  },
+  {
+   "t": 186.7,
+   "ph": 0.131,
+   "night": false,
+   "x": 12733,
+   "y": 79454,
+   "hunger": 47,
+   "thirst": 79,
+   "cold": 0.2488,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1
+   },
+   "fps": 58.6,
+   "mm": 1
+  },
+  {
+   "t": 191.7,
+   "ph": 0.135,
+   "night": false,
+   "x": 12812,
+   "y": 79743,
+   "hunger": 47,
+   "thirst": 78,
+   "cold": 0.2596,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1
+   },
+   "fps": 58.2,
+   "mm": 1
+  },
+  {
+   "t": 196.7,
+   "ph": 0.138,
+   "night": false,
+   "x": 12919,
+   "y": 79979,
+   "hunger": 47,
+   "thirst": 77,
+   "cold": 0.2699,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1
+   },
+   "fps": 57.6,
+   "mm": 1
+  },
+  {
+   "t": 201.7,
+   "ph": 0.142,
+   "night": false,
+   "x": 13007,
+   "y": 80262,
+   "hunger": 47,
+   "thirst": 76,
+   "cold": 0.2798,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1
+   },
+   "fps": 60,
+   "mm": 1
+  },
+  {
+   "t": 206.7,
+   "ph": 0.145,
+   "night": false,
+   "x": 12968,
+   "y": 80454,
+   "hunger": 46,
+   "thirst": 76,
+   "cold": 0.2892,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1
+   },
+   "fps": 58.6,
+   "mm": 1
+  },
+  {
+   "t": 211.8,
+   "ph": 0.149,
+   "night": false,
+   "x": 12686,
+   "y": 80523,
+   "hunger": 46,
+   "thirst": 75,
+   "cold": 0.2983,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1
+   },
+   "fps": 59.6,
+   "mm": 1
+  },
+  {
+   "t": 216.7,
+   "ph": 0.152,
+   "night": false,
+   "x": 12551,
+   "y": 80674,
+   "hunger": 46,
+   "thirst": 74,
+   "cold": 0.307,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1
+   },
+   "fps": 57,
+   "mm": 1
+  },
+  {
+   "t": 221.7,
+   "ph": 0.156,
+   "night": false,
+   "x": 12500,
+   "y": 80969,
+   "hunger": 46,
+   "thirst": 73,
+   "cold": 0.3154,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1
+   },
+   "fps": 59.6,
+   "mm": 1
+  },
+  {
+   "t": 226.7,
+   "ph": 0.159,
+   "night": false,
+   "x": 12540,
+   "y": 81233,
+   "hunger": 46,
+   "thirst": 73,
+   "cold": 0.3218,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1
+   },
+   "fps": 59.2,
+   "mm": 1
+  },
+  {
+   "t": 231.7,
+   "ph": 0.163,
+   "night": false,
+   "x": 12428,
+   "y": 81315,
+   "hunger": 45,
+   "thirst": 72,
+   "cold": 0.3295,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1
+   },
+   "fps": 59.2,
+   "mm": 1
+  },
+  {
+   "t": 236.7,
+   "ph": 0.166,
+   "night": false,
+   "x": 12276,
+   "y": 81422,
+   "hunger": 45,
+   "thirst": 71,
+   "cold": 0.3369,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1
+   },
+   "fps": 59.8,
+   "mm": 1
+  },
+  {
+   "t": 241.7,
+   "ph": 0.169,
+   "night": false,
+   "x": 12175,
+   "y": 81602,
+   "hunger": 45,
+   "thirst": 71,
+   "cold": 0.3439,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1
+   },
+   "fps": 59.4,
+   "mm": 1
+  },
+  {
+   "t": 246.7,
+   "ph": 0.173,
+   "night": false,
+   "x": 12086,
+   "y": 81874,
+   "hunger": 45,
+   "thirst": 70,
+   "cold": 0.3507,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1
+   },
+   "fps": 60,
+   "mm": 0.9999
+  },
+  {
+   "t": 251.7,
+   "ph": 0.176,
+   "night": false,
+   "x": 11863,
+   "y": 82012,
+   "hunger": 44,
+   "thirst": 69,
+   "cold": 0.3572,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1
+   },
+   "fps": 59.8,
+   "mm": 0.9988
+  },
+  {
+   "t": 256.7,
+   "ph": 0.18,
+   "night": false,
+   "x": 11590,
+   "y": 82125,
+   "hunger": 44,
+   "thirst": 69,
+   "cold": 0.3635,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1
+   },
+   "fps": 60,
+   "mm": 0.9978
+  },
+  {
+   "t": 261.7,
+   "ph": 0.183,
+   "night": false,
+   "x": 11457,
+   "y": 82352,
+   "hunger": 44,
+   "thirst": 68,
+   "cold": 0.3683,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1
+   },
+   "fps": 60,
+   "mm": 0.997
+  },
+  {
+   "t": 266.7,
+   "ph": 0.187,
+   "night": false,
+   "x": 11346,
+   "y": 82624,
+   "hunger": 44,
+   "thirst": 67,
+   "cold": 0.374,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1
+   },
+   "fps": 59.8,
+   "mm": 0.996
+  },
+  {
+   "t": 271.7,
+   "ph": 0.19,
+   "night": false,
+   "x": 11246,
+   "y": 82890,
+   "hunger": 44,
+   "thirst": 67,
+   "cold": 0.3795,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1
+   },
+   "fps": 59.8,
+   "mm": 0.9951
+  },
+  {
+   "t": 276.7,
+   "ph": 0.194,
+   "night": false,
+   "x": 11186,
+   "y": 83040,
+   "hunger": 43,
+   "thirst": 66,
+   "cold": 0.3848,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1
+   },
+   "fps": 60,
+   "mm": 0.9942
+  },
+  {
+   "t": 281.7,
+   "ph": 0.197,
+   "night": false,
+   "x": 11072,
+   "y": 83310,
+   "hunger": 43,
+   "thirst": 65,
+   "cold": 0.3899,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1
+   },
+   "fps": 60,
+   "mm": 0.9934
+  },
+  {
+   "t": 286.7,
+   "ph": 0.201,
+   "night": false,
+   "x": 10903,
+   "y": 83509,
+   "hunger": 43,
+   "thirst": 65,
+   "cold": 0.3948,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1
+   },
+   "fps": 60,
+   "mm": 0.9925
+  },
+  {
+   "t": 291.7,
+   "ph": 0.204,
+   "night": false,
+   "x": 10632,
+   "y": 83621,
+   "hunger": 43,
+   "thirst": 64,
+   "cold": 0.3994,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1
+   },
+   "fps": 60,
+   "mm": 0.9918
+  },
+  {
+   "t": 296.7,
+   "ph": 0.208,
+   "night": false,
+   "x": 10456,
+   "y": 83761,
+   "hunger": 42,
+   "thirst": 63,
+   "cold": 0.4039,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1
+   },
+   "fps": 60,
+   "mm": 0.991
+  },
+  {
+   "t": 301.7,
+   "ph": 0.211,
+   "night": false,
+   "x": 10341,
+   "y": 84030,
+   "hunger": 42,
+   "thirst": 63,
+   "cold": 0.4073,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1
+   },
+   "fps": 59.8,
+   "mm": 0.9904
+  },
+  {
+   "t": 306.7,
+   "ph": 0.215,
+   "night": false,
+   "x": 10281,
+   "y": 84302,
+   "hunger": 42,
+   "thirst": 62,
+   "cold": 0.4114,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1
+   },
+   "fps": 60,
+   "mm": 0.9898
+  },
+  {
+   "t": 311.7,
+   "ph": 0.218,
+   "night": false,
+   "x": 10367,
+   "y": 84512,
+   "hunger": 42,
+   "thirst": 61,
+   "cold": 0.4154,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1
+   },
+   "fps": 60,
+   "mm": 0.9891
+  },
+  {
+   "t": 316.7,
+   "ph": 0.222,
+   "night": false,
+   "x": 10472,
+   "y": 84773,
+   "hunger": 41,
+   "thirst": 61,
+   "cold": 0.4192,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1
+   },
+   "fps": 59.8,
+   "mm": 0.9885
+  },
+  {
+   "t": 321.7,
+   "ph": 0.225,
+   "night": false,
+   "x": 10372,
+   "y": 85048,
+   "hunger": 41,
+   "thirst": 60,
+   "cold": 0.4228,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1
+   },
+   "fps": 60,
+   "mm": 0.9879
+  },
+  {
+   "t": 326.7,
+   "ph": 0.229,
+   "night": false,
+   "x": 10259,
+   "y": 85313,
+   "hunger": 41,
+   "thirst": 60,
+   "cold": 0.4262,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1
+   },
+   "fps": 60,
+   "mm": 0.9873
+  },
+  {
+   "t": 331.7,
+   "ph": 0.232,
+   "night": false,
+   "x": 9982,
+   "y": 85406,
+   "hunger": 41,
+   "thirst": 59,
+   "cold": 0.4296,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1
+   },
+   "fps": 60,
+   "mm": 0.9867
+  },
+  {
+   "t": 336.7,
+   "ph": 0.235,
+   "night": false,
+   "x": 9732,
+   "y": 85526,
+   "hunger": 41,
+   "thirst": 58,
+   "cold": 0.4328,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1
+   },
+   "fps": 59.8,
+   "mm": 0.9862
+  },
+  {
+   "t": 341.7,
+   "ph": 0.239,
+   "night": false,
+   "x": 9628,
+   "y": 85799,
+   "hunger": 40,
+   "thirst": 58,
+   "cold": 0.4352,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1
+   },
+   "fps": 60,
+   "mm": 0.9858
+  },
+  {
+   "t": 346.7,
+   "ph": 0.242,
+   "night": false,
+   "x": 9504,
+   "y": 86045,
+   "hunger": 40,
+   "thirst": 57,
+   "cold": 0.4382,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1
+   },
+   "fps": 60.2,
+   "mm": 0.9853
+  },
+  {
+   "t": 351.7,
+   "ph": 0.246,
+   "night": false,
+   "x": 9232,
+   "y": 86149,
+   "hunger": 40,
+   "thirst": 57,
+   "cold": 0.441,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1,
+    "thirst": 1
+   },
+   "fps": 60,
+   "mm": 0.9848
+  },
+  {
+   "t": 356.7,
+   "ph": 0.249,
+   "night": false,
+   "x": 8995,
+   "y": 86278,
+   "hunger": 40,
+   "thirst": 56,
+   "cold": 0.4437,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1,
+    "thirst": 1
+   },
+   "fps": 60,
+   "mm": 0.9844
+  },
+  {
+   "t": 361.7,
+   "ph": 0.253,
+   "night": false,
+   "x": 8888,
+   "y": 86549,
+   "hunger": 39,
+   "thirst": 55,
+   "cold": 0.4463,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1,
+    "thirst": 1
+   },
+   "fps": 60,
+   "mm": 0.9839
+  },
+  {
+   "t": 366.7,
+   "ph": 0.256,
+   "night": false,
+   "x": 8792,
+   "y": 86817,
+   "hunger": 39,
+   "thirst": 55,
+   "cold": 0.4488,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1,
+    "thirst": 1
+   },
+   "fps": 60,
+   "mm": 0.9835
+  },
+  {
+   "t": 371.7,
+   "ph": 0.26,
+   "night": false,
+   "x": 8903,
+   "y": 87086,
+   "hunger": 39,
+   "thirst": 54,
+   "cold": 0.4512,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1,
+    "thirst": 1
+   },
+   "fps": 60,
+   "mm": 0.9831
+  },
+  {
+   "t": 376.7,
+   "ph": 0.263,
+   "night": false,
+   "x": 8973,
+   "y": 87326,
+   "hunger": 39,
+   "thirst": 54,
+   "cold": 0.453,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1,
+    "thirst": 1
+   },
+   "fps": 59.8,
+   "mm": 0.9828
+  },
+  {
+   "t": 381.7,
+   "ph": 0.267,
+   "night": false,
+   "x": 8700,
+   "y": 87426,
+   "hunger": 39,
+   "thirst": 53,
+   "cold": 0.4552,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1,
+    "thirst": 1
+   },
+   "fps": 60,
+   "mm": 0.9825
+  },
+  {
+   "t": 386.7,
+   "ph": 0.27,
+   "night": false,
+   "x": 8450,
+   "y": 87542,
+   "hunger": 38,
+   "thirst": 53,
+   "cold": 0.4574,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1,
+    "thirst": 1
+   },
+   "fps": 60,
+   "mm": 0.9821
+  },
+  {
+   "t": 391.7,
+   "ph": 0.274,
+   "night": false,
+   "x": 8351,
+   "y": 87815,
+   "hunger": 38,
+   "thirst": 52,
+   "cold": 0.4594,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1,
+    "thirst": 1
+   },
+   "fps": 59.6,
+   "mm": 0.9818
+  },
+  {
+   "t": 396.7,
+   "ph": 0.277,
+   "night": false,
+   "x": 8229,
+   "y": 88060,
+   "hunger": 38,
+   "thirst": 51,
+   "cold": 0.4613,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1,
+    "thirst": 1
+   },
+   "fps": 60,
+   "mm": 0.9814
+  },
+  {
+   "t": 401.7,
+   "ph": 0.281,
+   "night": false,
+   "x": 7958,
+   "y": 88165,
+   "hunger": 38,
+   "thirst": 51,
+   "cold": 0.4632,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1,
+    "thirst": 1
+   },
+   "fps": 60,
+   "mm": 0.9811
+  },
+  {
+   "t": 406.7,
+   "ph": 0.284,
+   "night": false,
+   "x": 7714,
+   "y": 88286,
+   "hunger": 37,
+   "thirst": 50,
+   "cold": 0.465,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1,
+    "thirst": 1
+   },
+   "fps": 60,
+   "mm": 0.9808
+  },
+  {
+   "t": 411.7,
+   "ph": 0.288,
+   "night": false,
+   "x": 7612,
+   "y": 88558,
+   "hunger": 37,
+   "thirst": 50,
+   "cold": 0.4667,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1,
+    "thirst": 1
+   },
+   "fps": 60,
+   "mm": 0.9805
+  },
+  {
+   "t": 416.7,
+   "ph": 0.291,
+   "night": false,
+   "x": 7515,
+   "y": 88821,
+   "hunger": 37,
+   "thirst": 49,
+   "cold": 0.468,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1,
+    "thirst": 1
+   },
+   "fps": 59.8,
+   "mm": 0.9803
+  },
+  {
+   "t": 421.7,
+   "ph": 0.294,
+   "night": false,
+   "x": 7615,
+   "y": 89093,
+   "hunger": 37,
+   "thirst": 49,
+   "cold": 0.4696,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1,
+    "thirst": 1
+   },
+   "fps": 60,
+   "mm": 0.9801
+  },
+  {
+   "t": 426.7,
+   "ph": 0.298,
+   "night": false,
+   "x": 7722,
+   "y": 89357,
+   "hunger": 37,
+   "thirst": 48,
+   "cold": 0.4711,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1,
+    "thirst": 1
+   },
+   "fps": 59.8,
+   "mm": 0.9798
+  },
+  {
+   "t": 431.7,
+   "ph": 0.301,
+   "night": false,
+   "x": 7810,
+   "y": 89633,
+   "hunger": 36,
+   "thirst": 48,
+   "cold": 0.4726,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1,
+    "thirst": 1
+   },
+   "fps": 60,
+   "mm": 0.9796
+  },
+  {
+   "t": 436.7,
+   "ph": 0.305,
+   "night": false,
+   "x": 7914,
+   "y": 89896,
+   "hunger": 36,
+   "thirst": 47,
+   "cold": 0.474,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1,
+    "thirst": 1
+   },
+   "fps": 60,
+   "mm": 0.9793
+  },
+  {
+   "t": 441.7,
+   "ph": 0.308,
+   "night": false,
+   "x": 7812,
+   "y": 90167,
+   "hunger": 36,
+   "thirst": 47,
+   "cold": 0.4753,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1,
+    "thirst": 1
+   },
+   "fps": 60,
+   "mm": 0.9791
+  },
+  {
+   "t": 446.7,
+   "ph": 0.312,
+   "night": false,
+   "x": 7705,
+   "y": 90428,
+   "hunger": 36,
+   "thirst": 46,
+   "cold": 0.4766,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1,
+    "thirst": 1
+   },
+   "fps": 60.2,
+   "mm": 0.9789
+  },
+  {
+   "t": 451.7,
+   "ph": 0.315,
+   "night": false,
+   "x": 7434,
+   "y": 90524,
+   "hunger": 36,
+   "thirst": 46,
+   "cold": 0.4776,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1,
+    "thirst": 1
+   },
+   "fps": 59.8,
+   "mm": 0.9787
+  },
+  {
+   "t": 456.7,
+   "ph": 0.319,
+   "night": false,
+   "x": 7174,
+   "y": 90633,
+   "hunger": 35,
+   "thirst": 45,
+   "cold": 0.4788,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1,
+    "thirst": 1
+   },
+   "fps": 60,
+   "mm": 0.9785
+  },
+  {
+   "t": 461.7,
+   "ph": 0.322,
+   "night": false,
+   "x": 7065,
+   "y": 90901,
+   "hunger": 35,
+   "thirst": 45,
+   "cold": 0.4799,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1,
+    "thirst": 1
+   },
+   "fps": 60,
+   "mm": 0.9784
+  },
+  {
+   "t": 466.7,
+   "ph": 0.326,
+   "night": false,
+   "x": 6963,
+   "y": 91162,
+   "hunger": 35,
+   "thirst": 44,
+   "cold": 0.481,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1,
+    "thirst": 1
+   },
+   "fps": 59.6,
+   "mm": 0.9782
+  },
+  {
+   "t": 471.7,
+   "ph": 0.329,
+   "night": false,
+   "x": 6691,
+   "y": 91262,
+   "hunger": 35,
+   "thirst": 43,
+   "cold": 0.482,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1,
+    "thirst": 1
+   },
+   "fps": 60,
+   "mm": 0.978
+  },
+  {
+   "t": 476.7,
+   "ph": 0.333,
+   "night": false,
+   "x": 6437,
+   "y": 91377,
+   "hunger": 34,
+   "thirst": 43,
+   "cold": 0.483,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1,
+    "thirst": 1
+   },
+   "fps": 60,
+   "mm": 0.9778
+  },
+  {
+   "t": 481.7,
+   "ph": 0.336,
+   "night": false,
+   "x": 6337,
+   "y": 91648,
+   "hunger": 34,
+   "thirst": 42,
+   "cold": 0.484,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1,
+    "thirst": 1
+   },
+   "fps": 60,
+   "mm": 0.9777
+  },
+  {
+   "t": 486.7,
+   "ph": 0.34,
+   "night": false,
+   "x": 6229,
+   "y": 91910,
+   "hunger": 34,
+   "thirst": 42,
+   "cold": 0.4849,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1,
+    "thirst": 1
+   },
+   "fps": 60,
+   "mm": 0.9775
+  },
+  {
+   "t": 491.7,
+   "ph": 0.343,
+   "night": false,
+   "x": 6329,
+   "y": 92181,
+   "hunger": 34,
+   "thirst": 42,
+   "cold": 0.4856,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1,
+    "thirst": 1
+   },
+   "fps": 60,
+   "mm": 0.9774
+  },
+  {
+   "t": 496.8,
+   "ph": 0.347,
+   "night": false,
+   "x": 6440,
+   "y": 92446,
+   "hunger": 34,
+   "thirst": 41,
+   "cold": 0.4864,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1,
+    "thirst": 1
+   },
+   "fps": 60,
+   "mm": 0.9773
+  },
+  {
+   "t": 501.7,
+   "ph": 0.35,
+   "night": false,
+   "x": 6167,
+   "y": 92533,
+   "hunger": 33,
+   "thirst": 41,
+   "cold": 0.4872,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1,
+    "thirst": 1
+   },
+   "fps": 59.8,
+   "mm": 0.9771
+  },
+  {
+   "t": 506.7,
+   "ph": 0.354,
+   "night": false,
+   "x": 5901,
+   "y": 92645,
+   "hunger": 33,
+   "thirst": 40,
+   "cold": 0.488,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1,
+    "thirst": 1
+   },
+   "fps": 60,
+   "mm": 0.977
+  },
+  {
+   "t": 511.7,
+   "ph": 0.357,
+   "night": false,
+   "x": 5826,
+   "y": 92920,
+   "hunger": 33,
+   "thirst": 40,
+   "cold": 0.4888,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1,
+    "thirst": 1
+   },
+   "fps": 60,
+   "mm": 0.9769
+  },
+  {
+   "t": 516.7,
+   "ph": 0.36,
+   "night": false,
+   "x": 5694,
+   "y": 93178,
+   "hunger": 33,
+   "thirst": 39,
+   "cold": 0.4895,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1,
+    "thirst": 1
+   },
+   "fps": 60,
+   "mm": 0.9768
+  },
+  {
+   "t": 521.7,
+   "ph": 0.364,
+   "night": false,
+   "x": 5424,
+   "y": 93272,
+   "hunger": 33,
+   "thirst": 39,
+   "cold": 0.4902,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1,
+    "thirst": 1
+   },
+   "fps": 60,
+   "mm": 0.9766
+  },
+  {
+   "t": 526.7,
+   "ph": 0.367,
+   "night": false,
+   "x": 5158,
+   "y": 93382,
+   "hunger": 32,
+   "thirst": 38,
+   "cold": 0.4907,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1,
+    "thirst": 1
+   },
+   "fps": 60.2,
+   "mm": 0.9766
+  },
+  {
+   "t": 531.7,
+   "ph": 0.371,
+   "night": false,
+   "x": 5063,
+   "y": 93650,
+   "hunger": 32,
+   "thirst": 38,
+   "cold": 0.4913,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1,
+    "thirst": 1
+   },
+   "fps": 59.8,
+   "mm": 0.9764
+  },
+  {
+   "t": 536.8,
+   "ph": 0.374,
+   "night": false,
+   "x": 4954,
+   "y": 93917,
+   "hunger": 32,
+   "thirst": 37,
+   "cold": 0.4919,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1,
+    "thirst": 1
+   },
+   "fps": 60.2,
+   "mm": 0.9763
+  },
+  {
+   "t": 541.7,
+   "ph": 0.378,
+   "night": false,
+   "x": 5047,
+   "y": 94185,
+   "hunger": 32,
+   "thirst": 37,
+   "cold": 0.4925,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1,
+    "thirst": 1
+   },
+   "fps": 59.8,
+   "mm": 0.9762
+  },
+  {
+   "t": 546.7,
+   "ph": 0.381,
+   "night": false,
+   "x": 5156,
+   "y": 94452,
+   "hunger": 32,
+   "thirst": 36,
+   "cold": 0.4931,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1,
+    "thirst": 1
+   },
+   "fps": 60,
+   "mm": 0.9762
+  },
+  {
+   "t": 551.7,
+   "ph": 0.385,
+   "night": false,
+   "x": 5237,
+   "y": 94726,
+   "hunger": 31,
+   "thirst": 36,
+   "cold": 0.4936,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1,
+    "thirst": 1
+   },
+   "fps": 59.4,
+   "mm": 0.9761
+  },
+  {
+   "t": 556.7,
+   "ph": 0.388,
+   "night": false,
+   "x": 5346,
+   "y": 94994,
+   "hunger": 31,
+   "thirst": 35,
+   "cold": 0.4941,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1,
+    "thirst": 1
+   },
+   "fps": 59.8,
+   "mm": 0.976
+  },
+  {
+   "t": 561.8,
+   "ph": 0.392,
+   "night": false,
+   "x": 5262,
+   "y": 95265,
+   "hunger": 31,
+   "thirst": 35,
+   "cold": 0.4946,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1,
+    "thirst": 1
+   },
+   "fps": 58.8,
+   "mm": 0.9759
+  },
+  {
+   "t": 566.7,
+   "ph": 0.395,
+   "night": false,
+   "x": 5152,
+   "y": 95530,
+   "hunger": 31,
+   "thirst": 35,
+   "cold": 0.495,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1,
+    "thirst": 1
+   },
+   "fps": 60,
+   "mm": 0.9758
+  },
+  {
+   "t": 571.7,
+   "ph": 0.399,
+   "night": false,
+   "x": 4897,
+   "y": 95635,
+   "hunger": 31,
+   "thirst": 34,
+   "cold": 0.4954,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1,
+    "thirst": 1
+   },
+   "fps": 58.6,
+   "mm": 0.9758
+  },
+  {
+   "t": 576.7,
+   "ph": 0.402,
+   "night": false,
+   "x": 4630,
+   "y": 95746,
+   "hunger": 30,
+   "thirst": 34,
+   "cold": 0.4959,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1,
+    "thirst": 1
+   },
+   "fps": 59.2,
+   "mm": 0.9757
+  },
+  {
+   "t": 581.7,
+   "ph": 0.406,
+   "night": false,
+   "x": 4525,
+   "y": 96001,
+   "hunger": 30,
+   "thirst": 33,
+   "cold": 0.4963,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1,
+    "thirst": 1
+   },
+   "fps": 60,
+   "mm": 0.9756
+  },
+  {
+   "t": 586.7,
+   "ph": 0.409,
+   "night": false,
+   "x": 4414,
+   "y": 96267,
+   "hunger": 30,
+   "thirst": 33,
+   "cold": 0.4968,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1,
+    "thirst": 1
+   },
+   "fps": 58.8,
+   "mm": 0.9755
+  },
+  {
+   "t": 591.7,
+   "ph": 0.413,
+   "night": false,
+   "x": 4157,
+   "y": 96370,
+   "hunger": 30,
+   "thirst": 32,
+   "cold": 0.4974,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1,
+    "thirst": 1
+   },
+   "fps": 59.6,
+   "mm": 0.9754
+  },
+  {
+   "t": 596.7,
+   "ph": 0.416,
+   "night": false,
+   "x": 3892,
+   "y": 96482,
+   "hunger": 30,
+   "thirst": 32,
+   "cold": 0.4979,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1,
+    "thirst": 1
+   },
+   "fps": 59.8,
+   "mm": 0.9753
+  },
+  {
+   "t": 601.7,
+   "ph": 0.42,
+   "night": false,
+   "x": 3789,
+   "y": 96738,
+   "hunger": 29,
+   "thirst": 32,
+   "cold": 0.4984,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1,
+    "thirst": 1
+   },
+   "fps": 60,
+   "mm": 0.9753
+  },
+  {
+   "t": 606.7,
+   "ph": 0.423,
+   "night": false,
+   "x": 3679,
+   "y": 97005,
+   "hunger": 29,
+   "thirst": 31,
+   "cold": 0.4991,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1,
+    "thirst": 1
+   },
+   "fps": 59,
+   "mm": 0.9752
+  },
+  {
+   "t": 611.7,
+   "ph": 0.426,
+   "night": false,
+   "x": 3600,
+   "y": 97277,
+   "hunger": 29,
+   "thirst": 31,
+   "cold": 0.4999,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1,
+    "thirst": 1
+   },
+   "fps": 58.4,
+   "mm": 0.975
+  },
+  {
+   "t": 616.7,
+   "ph": 0.43,
+   "night": false,
+   "x": 3489,
+   "y": 97544,
+   "hunger": 29,
+   "thirst": 30,
+   "cold": 0.501,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1,
+    "thirst": 1
+   },
+   "fps": 60,
+   "mm": 0.9748
+  },
+  {
+   "t": 621.7,
+   "ph": 0.433,
+   "night": false,
+   "x": 3633,
+   "y": 97412,
+   "hunger": 29,
+   "thirst": 30,
+   "cold": 0.5024,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 1,
+    "thirst": 1
+   },
+   "fps": 59.6,
+   "mm": 0.9746
+  },
+  {
+   "t": 626.7,
+   "ph": 0.437,
+   "night": false,
+   "x": 3862,
+   "y": 97212,
+   "hunger": 28,
+   "thirst": 29,
+   "cold": 0.5034,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "thirst": 2,
+    "hunger": 1
+   },
+   "fps": 60,
+   "mm": 0.9744
+  },
+  {
+   "t": 631.7,
+   "ph": 0.44,
+   "night": false,
+   "x": 4085,
+   "y": 96998,
+   "hunger": 28,
+   "thirst": 29,
+   "cold": 0.5042,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "thirst": 2,
+    "hunger": 1
+   },
+   "fps": 60,
+   "mm": 0.9743
+  },
+  {
+   "t": 636.7,
+   "ph": 0.444,
+   "night": false,
+   "x": 4337,
+   "y": 96852,
+   "hunger": 28,
+   "thirst": 29,
+   "cold": 0.5047,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "thirst": 2,
+    "hunger": 1
+   },
+   "fps": 60,
+   "mm": 0.9742
+  },
+  {
+   "t": 641.7,
+   "ph": 0.447,
+   "night": false,
+   "x": 4649,
+   "y": 96852,
+   "hunger": 28,
+   "thirst": 28,
+   "cold": 0.5053,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "thirst": 2,
+    "hunger": 1
+   },
+   "fps": 59.8,
+   "mm": 0.9741
+  },
+  {
+   "t": 646.7,
+   "ph": 0.451,
+   "night": false,
+   "x": 4960,
+   "y": 96852,
+   "hunger": 28,
+   "thirst": 28,
+   "cold": 0.506,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "thirst": 2,
+    "hunger": 1
+   },
+   "fps": 60,
+   "mm": 0.974
+  },
+  {
+   "t": 651.7,
+   "ph": 0.454,
+   "night": false,
+   "x": 5272,
+   "y": 96852,
+   "hunger": 27,
+   "thirst": 27,
+   "cold": 0.5067,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "thirst": 2,
+    "hunger": 1
+   },
+   "fps": 59.8,
+   "mm": 0.9739
+  },
+  {
+   "t": 656.7,
+   "ph": 0.458,
+   "night": false,
+   "x": 5586,
+   "y": 96852,
+   "hunger": 27,
+   "thirst": 27,
+   "cold": 0.5075,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "thirst": 2,
+    "hunger": 1
+   },
+   "fps": 60,
+   "mm": 0.9737
+  },
+  {
+   "t": 661.8,
+   "ph": 0.461,
+   "night": false,
+   "x": 5897,
+   "y": 96852,
+   "hunger": 27,
+   "thirst": 27,
+   "cold": 0.5087,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "thirst": 2,
+    "hunger": 1
+   },
+   "fps": 56.6,
+   "mm": 0.9736
+  },
+  {
+   "t": 666.7,
+   "ph": 0.465,
+   "night": false,
+   "x": 6075,
+   "y": 96841,
+   "hunger": 27,
+   "thirst": 26,
+   "cold": 0.5098,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "thirst": 2,
+    "hunger": 1
+   },
+   "fps": 58,
+   "mm": 0.9734
+  },
+  {
+   "t": 671.7,
+   "ph": 0.468,
+   "night": false,
+   "x": 6304,
+   "y": 96694,
+   "hunger": 27,
+   "thirst": 26,
+   "cold": 0.5108,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "thirst": 2,
+    "hunger": 1
+   },
+   "fps": 60,
+   "mm": 0.9732
+  },
+  {
+   "t": 676.7,
+   "ph": 0.472,
+   "night": false,
+   "x": 6601,
+   "y": 96659,
+   "hunger": 26,
+   "thirst": 25,
+   "cold": 0.5111,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "thirst": 2,
+    "hunger": 1
+   },
+   "fps": 60,
+   "mm": 0.9731
+  },
+  {
+   "t": 681.7,
+   "ph": 0.475,
+   "night": false,
+   "x": 6800,
+   "y": 96869,
+   "hunger": 26,
+   "thirst": 25,
+   "cold": 0.5111,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "thirst": 2,
+    "hunger": 1
+   },
+   "fps": 60,
+   "mm": 0.9732
+  },
+  {
+   "t": 686.7,
+   "ph": 0.479,
+   "night": false,
+   "x": 6913,
+   "y": 97133,
+   "hunger": 26,
+   "thirst": 25,
+   "cold": 0.5109,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "thirst": 2,
+    "hunger": 2
+   },
+   "fps": 60,
+   "mm": 0.9732
+  },
+  {
+   "t": 691.7,
+   "ph": 0.482,
+   "night": false,
+   "x": 6989,
+   "y": 97413,
+   "hunger": 26,
+   "thirst": 24,
+   "cold": 0.5107,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "thirst": 2,
+    "hunger": 2
+   },
+   "fps": 60,
+   "mm": 0.9732
+  },
+  {
+   "t": 696.7,
+   "ph": 0.485,
+   "night": false,
+   "x": 6941,
+   "y": 97661,
+   "hunger": 26,
+   "thirst": 24,
+   "cold": 0.5105,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "thirst": 2,
+    "hunger": 2
+   },
+   "fps": 59.8,
+   "mm": 0.9732
+  },
+  {
+   "t": 701.7,
+   "ph": 0.489,
+   "night": false,
+   "x": 6663,
+   "y": 97740,
+   "hunger": 26,
+   "thirst": 24,
+   "cold": 0.5103,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "thirst": 2,
+    "hunger": 2
+   },
+   "fps": 60,
+   "mm": 0.9733
+  },
+  {
+   "t": 706.7,
+   "ph": 0.492,
+   "night": false,
+   "x": 6379,
+   "y": 97806,
+   "hunger": 25,
+   "thirst": 23,
+   "cold": 0.5101,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "thirst": 2,
+    "hunger": 2
+   },
+   "fps": 60,
+   "mm": 0.9733
+  },
+  {
+   "t": 711.7,
+   "ph": 0.496,
+   "night": false,
+   "x": 6101,
+   "y": 97889,
+   "hunger": 25,
+   "thirst": 23,
+   "cold": 0.51,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "thirst": 2,
+    "hunger": 2
+   },
+   "fps": 60,
+   "mm": 0.9733
+  },
+  {
+   "t": 716.7,
+   "ph": 0.499,
+   "night": false,
+   "x": 5822,
+   "y": 97962,
+   "hunger": 25,
+   "thirst": 23,
+   "cold": 0.5098,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "thirst": 2,
+    "hunger": 2
+   },
+   "fps": 60.2,
+   "mm": 0.9734
+  },
+  {
+   "t": 721.7,
+   "ph": 0.503,
+   "night": false,
+   "x": 5537,
+   "y": 98030,
+   "hunger": 25,
+   "thirst": 22,
+   "cold": 0.5096,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "thirst": 2,
+    "hunger": 2
+   },
+   "fps": 60,
+   "mm": 0.9734
+  },
+  {
+   "t": 726.7,
+   "ph": 0.506,
+   "night": false,
+   "x": 5263,
+   "y": 98116,
+   "hunger": 25,
+   "thirst": 22,
+   "cold": 0.5095,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "thirst": 2,
+    "hunger": 2
+   },
+   "fps": 60,
+   "mm": 0.9734
+  },
+  {
+   "t": 731.7,
+   "ph": 0.51,
+   "night": false,
+   "x": 4984,
+   "y": 98194,
+   "hunger": 24,
+   "thirst": 21,
+   "cold": 0.5093,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "thirst": 2,
+    "hunger": 2
+   },
+   "fps": 60,
+   "mm": 0.9734
+  },
+  {
+   "t": 736.7,
+   "ph": 0.513,
+   "night": false,
+   "x": 4709,
+   "y": 98284,
+   "hunger": 24,
+   "thirst": 21,
+   "cold": 0.5092,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "thirst": 2,
+    "hunger": 2
+   },
+   "fps": 60,
+   "mm": 0.9735
+  },
+  {
+   "t": 741.7,
+   "ph": 0.517,
+   "night": false,
+   "x": 4434,
+   "y": 98372,
+   "hunger": 24,
+   "thirst": 21,
+   "cold": 0.509,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "thirst": 2,
+    "hunger": 2
+   },
+   "fps": 60,
+   "mm": 0.9735
+  },
+  {
+   "t": 746.7,
+   "ph": 0.52,
+   "night": false,
+   "x": 4164,
+   "y": 98472,
+   "hunger": 24,
+   "thirst": 20,
+   "cold": 0.5089,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "thirst": 2,
+    "hunger": 2
+   },
+   "fps": 60,
+   "mm": 0.9735
+  },
+  {
+   "t": 751.7,
+   "ph": 0.524,
+   "night": false,
+   "x": 3895,
+   "y": 98574,
+   "hunger": 24,
+   "thirst": 20,
+   "cold": 0.5088,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "thirst": 2,
+    "hunger": 2
+   },
+   "fps": 59.6,
+   "mm": 0.9735
+  },
+  {
+   "t": 756.7,
+   "ph": 0.527,
+   "night": false,
+   "x": 3629,
+   "y": 98683,
+   "hunger": 24,
+   "thirst": 20,
+   "cold": 0.5087,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "thirst": 2,
+    "hunger": 2
+   },
+   "fps": 60,
+   "mm": 0.9736
+  },
+  {
+   "t": 761.7,
+   "ph": 0.531,
+   "night": false,
+   "x": 3369,
+   "y": 98808,
+   "hunger": 23,
+   "thirst": 19,
+   "cold": 0.5085,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "thirst": 2,
+    "hunger": 2
+   },
+   "fps": 59.4,
+   "mm": 0.9736
+  },
+  {
+   "t": 766.7,
+   "ph": 0.534,
+   "night": false,
+   "x": 3113,
+   "y": 98942,
+   "hunger": 23,
+   "thirst": 19,
+   "cold": 0.5084,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "thirst": 2,
+    "hunger": 2
+   },
+   "fps": 60,
+   "mm": 0.9736
+  },
+  {
+   "t": 771.7,
+   "ph": 0.538,
+   "night": false,
+   "x": 2860,
+   "y": 99083,
+   "hunger": 23,
+   "thirst": 19,
+   "cold": 0.5083,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "thirst": 2,
+    "hunger": 2
+   },
+   "fps": 59.2,
+   "mm": 0.9736
+  },
+  {
+   "t": 776.7,
+   "ph": 0.541,
+   "night": false,
+   "x": 2599,
+   "y": 99205,
+   "hunger": 23,
+   "thirst": 18,
+   "cold": 0.5082,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "thirst": 2,
+    "hunger": 2
+   },
+   "fps": 60,
+   "mm": 0.9736
+  },
+  {
+   "t": 781.7,
+   "ph": 0.545,
+   "night": false,
+   "x": 2350,
+   "y": 99356,
+   "hunger": 23,
+   "thirst": 18,
+   "cold": 0.5081,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "thirst": 2,
+    "hunger": 2
+   },
+   "fps": 59.6,
+   "mm": 0.9736
+  },
+  {
+   "t": 786.7,
+   "ph": 0.548,
+   "night": false,
+   "x": 2090,
+   "y": 99481,
+   "hunger": 22,
+   "thirst": 18,
+   "cold": 0.508,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "thirst": 2,
+    "hunger": 2
+   },
+   "fps": 60,
+   "mm": 0.9737
+  },
+  {
+   "t": 791.7,
+   "ph": 0.551,
+   "night": false,
+   "x": 1842,
+   "y": 99635,
+   "hunger": 22,
+   "thirst": 17,
+   "cold": 0.5079,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "thirst": 2,
+    "hunger": 2
+   },
+   "fps": 59.4,
+   "mm": 0.9737
+  },
+  {
+   "t": 796.7,
+   "ph": 0.555,
+   "night": false,
+   "x": 1589,
+   "y": 99776,
+   "hunger": 22,
+   "thirst": 17,
+   "cold": 0.5078,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "thirst": 2,
+    "hunger": 2
+   },
+   "fps": 60,
+   "mm": 0.9737
+  },
+  {
+   "t": 801.7,
+   "ph": 0.558,
+   "night": false,
+   "x": 1346,
+   "y": 99942,
+   "hunger": 22,
+   "thirst": 17,
+   "cold": 0.5078,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "thirst": 2,
+    "hunger": 2
+   },
+   "fps": 59.4,
+   "mm": 0.9737
+  },
+  {
+   "t": 806.7,
+   "ph": 0.562,
+   "night": false,
+   "x": 1077,
+   "y": 100045,
+   "hunger": 22,
+   "thirst": 16,
+   "cold": 0.5077,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "thirst": 2,
+    "hunger": 2
+   },
+   "fps": 60,
+   "mm": 0.9737
+  },
+  {
+   "t": 811.7,
+   "ph": 0.565,
+   "night": false,
+   "x": 1176,
+   "y": 100018,
+   "hunger": 22,
+   "thirst": 100,
+   "cold": 0.5076,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 60,
+   "mm": 0.9737
+  },
+  {
+   "t": 816.7,
+   "ph": 0.569,
+   "night": false,
+   "x": 1443,
+   "y": 99911,
+   "hunger": 21,
+   "thirst": 99,
+   "cold": 0.5075,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 60,
+   "mm": 0.9737
+  },
+  {
+   "t": 821.7,
+   "ph": 0.572,
+   "night": false,
+   "x": 1717,
+   "y": 99830,
+   "hunger": 21,
+   "thirst": 98,
+   "cold": 0.5075,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 60,
+   "mm": 0.9738
+  },
+  {
+   "t": 826.7,
+   "ph": 0.576,
+   "night": false,
+   "x": 2029,
+   "y": 99830,
+   "hunger": 21,
+   "thirst": 97,
+   "cold": 0.5074,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 60,
+   "mm": 0.9738
+  },
+  {
+   "t": 831.7,
+   "ph": 0.579,
+   "night": false,
+   "x": 2217,
+   "y": 99958,
+   "hunger": 21,
+   "thirst": 96,
+   "cold": 0.5073,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 60,
+   "mm": 0.9738
+  },
+  {
+   "t": 836.8,
+   "ph": 0.583,
+   "night": false,
+   "x": 2275,
+   "y": 100250,
+   "hunger": 21,
+   "thirst": 95,
+   "cold": 0.5073,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 60,
+   "mm": 0.9738
+  },
+  {
+   "t": 841.7,
+   "ph": 0.586,
+   "night": false,
+   "x": 2348,
+   "y": 100424,
+   "hunger": 21,
+   "thirst": 94,
+   "cold": 0.5072,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 59.8,
+   "mm": 0.9738
+  },
+  {
+   "t": 846.7,
+   "ph": 0.59,
+   "night": false,
+   "x": 2593,
+   "y": 100498,
+   "hunger": 20,
+   "thirst": 93,
+   "cold": 0.5071,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 59.8,
+   "mm": 0.9738
+  },
+  {
+   "t": 851.7,
+   "ph": 0.593,
+   "night": false,
+   "x": 2859,
+   "y": 100610,
+   "hunger": 20,
+   "thirst": 93,
+   "cold": 0.5071,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 60,
+   "mm": 0.9738
+  },
+  {
+   "t": 856.7,
+   "ph": 0.597,
+   "night": false,
+   "x": 3079,
+   "y": 100418,
+   "hunger": 20,
+   "thirst": 92,
+   "cold": 0.507,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 60,
+   "mm": 0.9738
+  },
+  {
+   "t": 861.7,
+   "ph": 0.6,
+   "night": false,
+   "x": 3305,
+   "y": 100216,
+   "hunger": 20,
+   "thirst": 91,
+   "cold": 0.507,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 60,
+   "mm": 0.9738
+  },
+  {
+   "t": 866.7,
+   "ph": 0.604,
+   "night": false,
+   "x": 3581,
+   "y": 100130,
+   "hunger": 20,
+   "thirst": 90,
+   "cold": 0.5069,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 59.8,
+   "mm": 0.9738
+  },
+  {
+   "t": 871.7,
+   "ph": 0.607,
+   "night": false,
+   "x": 3836,
+   "y": 100032,
+   "hunger": 20,
+   "thirst": 89,
+   "cold": 0.5069,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 60,
+   "mm": 0.9739
+  },
+  {
+   "t": 876.7,
+   "ph": 0.61,
+   "night": false,
+   "x": 3854,
+   "y": 100015,
+   "hunger": 19,
+   "thirst": 89,
+   "cold": 0.5068,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 60,
+   "mm": 0.9739
+  },
+  {
+   "t": 881.7,
+   "ph": 0.614,
+   "night": false,
+   "x": 3951,
+   "y": 99766,
+   "hunger": 19,
+   "thirst": 88,
+   "cold": 0.5068,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 60,
+   "mm": 0.9739
+  },
+  {
+   "t": 886.7,
+   "ph": 0.617,
+   "night": false,
+   "x": 3969,
+   "y": 99716,
+   "hunger": 19,
+   "thirst": 87,
+   "cold": 0.5068,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 60,
+   "mm": 0.9739
+  },
+  {
+   "t": 891.7,
+   "ph": 0.621,
+   "night": false,
+   "x": 4189,
+   "y": 99496,
+   "hunger": 19,
+   "thirst": 86,
+   "cold": 0.5067,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 60,
+   "mm": 0.9739
+  },
+  {
+   "t": 896.7,
+   "ph": 0.624,
+   "night": false,
+   "x": 4327,
+   "y": 99273,
+   "hunger": 19,
+   "thirst": 85,
+   "cold": 0.5067,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 60,
+   "mm": 0.9739
+  },
+  {
+   "t": 901.7,
+   "ph": 0.628,
+   "night": false,
+   "x": 4387,
+   "y": 99141,
+   "hunger": 19,
+   "thirst": 85,
+   "cold": 0.5067,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 60,
+   "mm": 0.9739
+  },
+  {
+   "t": 906.7,
+   "ph": 0.631,
+   "night": false,
+   "x": 4608,
+   "y": 98920,
+   "hunger": 18,
+   "thirst": 84,
+   "cold": 0.5066,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 60,
+   "mm": 0.9739
+  },
+  {
+   "t": 911.7,
+   "ph": 0.635,
+   "night": false,
+   "x": 4803,
+   "y": 98942,
+   "hunger": 18,
+   "thirst": 83,
+   "cold": 0.5066,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 60,
+   "mm": 0.9739
+  },
+  {
+   "t": 916.7,
+   "ph": 0.638,
+   "night": false,
+   "x": 5031,
+   "y": 99085,
+   "hunger": 18,
+   "thirst": 82,
+   "cold": 0.5066,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 60,
+   "mm": 0.9739
+  },
+  {
+   "t": 921.7,
+   "ph": 0.642,
+   "night": false,
+   "x": 5172,
+   "y": 99226,
+   "hunger": 18,
+   "thirst": 81,
+   "cold": 0.5065,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 60,
+   "mm": 0.9739
+  },
+  {
+   "t": 926.7,
+   "ph": 0.645,
+   "night": false,
+   "x": 5296,
+   "y": 99342,
+   "hunger": 18,
+   "thirst": 81,
+   "cold": 0.5065,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 60,
+   "mm": 0.9739
+  },
+  {
+   "t": 931.7,
+   "ph": 0.649,
+   "night": false,
+   "x": 5608,
+   "y": 99342,
+   "hunger": 18,
+   "thirst": 80,
+   "cold": 0.5065,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 60,
+   "mm": 0.9739
+  },
+  {
+   "t": 936.7,
+   "ph": 0.652,
+   "night": false,
+   "x": 5906,
+   "y": 99364,
+   "hunger": 17,
+   "thirst": 79,
+   "cold": 0.5064,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 60,
+   "mm": 0.9739
+  },
+  {
+   "t": 941.7,
+   "ph": 0.656,
+   "night": false,
+   "x": 6142,
+   "y": 99546,
+   "hunger": 17,
+   "thirst": 79,
+   "cold": 0.5064,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 60,
+   "mm": 0.9739
+  },
+  {
+   "t": 946.7,
+   "ph": 0.659,
+   "night": false,
+   "x": 6343,
+   "y": 99628,
+   "hunger": 17,
+   "thirst": 78,
+   "cold": 0.5064,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 60,
+   "mm": 0.9739
+  },
+  {
+   "t": 951.7,
+   "ph": 0.663,
+   "night": false,
+   "x": 6554,
+   "y": 99713,
+   "hunger": 17,
+   "thirst": 77,
+   "cold": 0.5064,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 60,
+   "mm": 0.9739
+  },
+  {
+   "t": 956.7,
+   "ph": 0.666,
+   "night": false,
+   "x": 6812,
+   "y": 99823,
+   "hunger": 17,
+   "thirst": 76,
+   "cold": 0.5063,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 60,
+   "mm": 0.9739
+  },
+  {
+   "t": 961.7,
+   "ph": 0.67,
+   "night": false,
+   "x": 7048,
+   "y": 99704,
+   "hunger": 17,
+   "thirst": 76,
+   "cold": 0.5063,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 60,
+   "mm": 0.9739
+  },
+  {
+   "t": 966.7,
+   "ph": 0.673,
+   "night": false,
+   "x": 7314,
+   "y": 99594,
+   "hunger": 17,
+   "thirst": 75,
+   "cold": 0.5063,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 60,
+   "mm": 0.974
+  },
+  {
+   "t": 971.7,
+   "ph": 0.676,
+   "night": false,
+   "x": 7587,
+   "y": 99507,
+   "hunger": 16,
+   "thirst": 74,
+   "cold": 0.5063,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 60,
+   "mm": 0.974
+  },
+  {
+   "t": 976.7,
+   "ph": 0.68,
+   "night": false,
+   "x": 7853,
+   "y": 99398,
+   "hunger": 16,
+   "thirst": 73,
+   "cold": 0.5063,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 59.4,
+   "mm": 0.974
+  },
+  {
+   "t": 981.7,
+   "ph": 0.683,
+   "night": false,
+   "x": 8039,
+   "y": 99219,
+   "hunger": 16,
+   "thirst": 73,
+   "cold": 0.5062,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 60,
+   "mm": 0.974
+  },
+  {
+   "t": 986.7,
+   "ph": 0.687,
+   "night": false,
+   "x": 8082,
+   "y": 99023,
+   "hunger": 16,
+   "thirst": 72,
+   "cold": 0.5062,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 60.2,
+   "mm": 0.974
+  },
+  {
+   "t": 991.7,
+   "ph": 0.69,
+   "night": false,
+   "x": 8157,
+   "y": 98754,
+   "hunger": 16,
+   "thirst": 71,
+   "cold": 0.5062,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 59.8,
+   "mm": 0.974
+  },
+  {
+   "t": 996.7,
+   "ph": 0.694,
+   "night": false,
+   "x": 8055,
+   "y": 98507,
+   "hunger": 16,
+   "thirst": 71,
+   "cold": 0.5062,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 60,
+   "mm": 0.974
+  },
+  {
+   "t": 1001.7,
+   "ph": 0.697,
+   "night": false,
+   "x": 7959,
+   "y": 98253,
+   "hunger": 15,
+   "thirst": 70,
+   "cold": 0.5062,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 59.8,
+   "mm": 0.974
+  },
+  {
+   "t": 1006.7,
+   "ph": 0.701,
+   "night": true,
+   "x": 8065,
+   "y": 97985,
+   "hunger": 15,
+   "thirst": 69,
+   "cold": 0.5065,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 59.8,
+   "mm": 0.9739
+  },
+  {
+   "t": 1011.7,
+   "ph": 0.704,
+   "night": true,
+   "x": 8181,
+   "y": 97735,
+   "hunger": 15,
+   "thirst": 69,
+   "cold": 0.5128,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 59,
+   "mm": 0.9729
+  },
+  {
+   "t": 1016.7,
+   "ph": 0.708,
+   "night": true,
+   "x": 8263,
+   "y": 97773,
+   "hunger": 15,
+   "thirst": 68,
+   "cold": 0.5189,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 60,
+   "mm": 0.9718
+  },
+  {
+   "t": 1021.7,
+   "ph": 0.711,
+   "night": true,
+   "x": 7972,
+   "y": 97724,
+   "hunger": 15,
+   "thirst": 68,
+   "cold": 0.5248,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 60,
+   "mm": 0.9709
+  },
+  {
+   "t": 1026.7,
+   "ph": 0.715,
+   "night": true,
+   "x": 7796,
+   "y": 97650,
+   "hunger": 15,
+   "thirst": 67,
+   "cold": 0.5303,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 59.4,
+   "mm": 0.9699
+  },
+  {
+   "t": 1031.7,
+   "ph": 0.718,
+   "night": true,
+   "x": 7521,
+   "y": 97650,
+   "hunger": 15,
+   "thirst": 67,
+   "cold": 0.5357,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 60,
+   "mm": 0.9691
+  },
+  {
+   "t": 1036.7,
+   "ph": 0.722,
+   "night": true,
+   "x": 7211,
+   "y": 97650,
+   "hunger": 14,
+   "thirst": 66,
+   "cold": 0.5408,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 59.8,
+   "mm": 0.9682
+  },
+  {
+   "t": 1041.7,
+   "ph": 0.725,
+   "night": true,
+   "x": 7012,
+   "y": 97841,
+   "hunger": 14,
+   "thirst": 66,
+   "cold": 0.5448,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 59.4,
+   "mm": 0.9675
+  },
+  {
+   "t": 1046.7,
+   "ph": 0.729,
+   "night": true,
+   "x": 6791,
+   "y": 98055,
+   "hunger": 14,
+   "thirst": 65,
+   "cold": 0.5495,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 60,
+   "mm": 0.9667
+  },
+  {
+   "t": 1051.7,
+   "ph": 0.732,
+   "night": true,
+   "x": 6798,
+   "y": 97972,
+   "hunger": 14,
+   "thirst": 65,
+   "cold": 0.5541,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 60,
+   "mm": 0.966
+  },
+  {
+   "t": 1056.7,
+   "ph": 0.735,
+   "night": true,
+   "x": 6798,
+   "y": 97972,
+   "hunger": 14,
+   "thirst": 64,
+   "cold": 0.5584,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 49,
+   "mm": 0.9653
+  },
+  {
+   "t": 1061.7,
+   "ph": 0.739,
+   "night": true,
+   "x": 7072,
+   "y": 97972,
+   "hunger": 14,
+   "thirst": 64,
+   "cold": 0.5626,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 60,
+   "mm": 0.9646
+  },
+  {
+   "t": 1066.7,
+   "ph": 0.742,
+   "night": true,
+   "x": 7355,
+   "y": 97972,
+   "hunger": 14,
+   "thirst": 63,
+   "cold": 0.5666,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 60,
+   "mm": 0.9639
+  },
+  {
+   "t": 1071.7,
+   "ph": 0.746,
+   "night": true,
+   "x": 7658,
+   "y": 97972,
+   "hunger": 13,
+   "thirst": 63,
+   "cold": 0.5704,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 60,
+   "mm": 0.9633
+  },
+  {
+   "t": 1076.7,
+   "ph": 0.749,
+   "night": true,
+   "x": 7935,
+   "y": 98047,
+   "hunger": 13,
+   "thirst": 62,
+   "cold": 0.5741,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 60,
+   "mm": 0.9626
+  },
+  {
+   "t": 1081.7,
+   "ph": 0.753,
+   "night": true,
+   "x": 8197,
+   "y": 98158,
+   "hunger": 13,
+   "thirst": 62,
+   "cold": 0.5769,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 60,
+   "mm": 0.9622
+  },
+  {
+   "t": 1086.7,
+   "ph": 0.756,
+   "night": true,
+   "x": 8461,
+   "y": 98265,
+   "hunger": 13,
+   "thirst": 62,
+   "cold": 0.5804,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 60,
+   "mm": 0.9616
+  },
+  {
+   "t": 1091.7,
+   "ph": 0.76,
+   "night": true,
+   "x": 8586,
+   "y": 98317,
+   "hunger": 13,
+   "thirst": 91,
+   "cold": 0.5836,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 60,
+   "mm": 0.9611
+  },
+  {
+   "t": 1096.7,
+   "ph": 0.763,
+   "night": true,
+   "x": 8565,
+   "y": 98319,
+   "hunger": 13,
+   "thirst": 99,
+   "cold": 0.5867,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 60,
+   "mm": 0.9605
+  },
+  {
+   "t": 1101.7,
+   "ph": 0.767,
+   "night": true,
+   "x": 8583,
+   "y": 98301,
+   "hunger": 12,
+   "thirst": 99,
+   "cold": 0.5897,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 60,
+   "mm": 0.96
+  },
+  {
+   "t": 1106.7,
+   "ph": 0.77,
+   "night": true,
+   "x": 8753,
+   "y": 98101,
+   "hunger": 12,
+   "thirst": 98,
+   "cold": 0.5926,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 60,
+   "mm": 0.9596
+  },
+  {
+   "t": 1111.7,
+   "ph": 0.774,
+   "night": true,
+   "x": 8782,
+   "y": 98066,
+   "hunger": 12,
+   "thirst": 97,
+   "cold": 0.5863,
+   "fatigue": 0.0005,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 60,
+   "mm": 0.9606
+  },
+  {
+   "t": 1116.7,
+   "ph": 0.777,
+   "night": true,
+   "x": 8804,
+   "y": 98133,
+   "hunger": 12,
+   "thirst": 97,
+   "cold": 0.5683,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 60,
+   "mm": 0.9636
+  },
+  {
+   "t": 1121.7,
+   "ph": 0.781,
+   "night": true,
+   "x": 8908,
+   "y": 98061,
+   "hunger": 12,
+   "thirst": 96,
+   "cold": 0.5466,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 60,
+   "mm": 0.9672
+  },
+  {
+   "t": 1126.7,
+   "ph": 0.784,
+   "night": true,
+   "x": 9007,
+   "y": 97877,
+   "hunger": 12,
+   "thirst": 96,
+   "cold": 0.5501,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 60,
+   "mm": 0.9666
+  },
+  {
+   "t": 1131.7,
+   "ph": 0.788,
+   "night": true,
+   "x": 9007,
+   "y": 97709,
+   "hunger": 12,
+   "thirst": 95,
+   "cold": 0.5546,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 59.8,
+   "mm": 0.9659
+  },
+  {
+   "t": 1136.7,
+   "ph": 0.791,
+   "night": true,
+   "x": 9007,
+   "y": 97561,
+   "hunger": 11,
+   "thirst": 94,
+   "cold": 0.559,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 59.4,
+   "mm": 0.9652
+  },
+  {
+   "t": 1141.7,
+   "ph": 0.795,
+   "night": true,
+   "x": 9007,
+   "y": 97317,
+   "hunger": 11,
+   "thirst": 94,
+   "cold": 0.5631,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 60,
+   "mm": 0.9645
+  },
+  {
+   "t": 1146.7,
+   "ph": 0.798,
+   "night": true,
+   "x": 9183,
+   "y": 97225,
+   "hunger": 11,
+   "thirst": 93,
+   "cold": 0.5671,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 59.6,
+   "mm": 0.9638
+  },
+  {
+   "t": 1151.7,
+   "ph": 0.801,
+   "night": true,
+   "x": 9391,
+   "y": 97138,
+   "hunger": 11,
+   "thirst": 92,
+   "cold": 0.5709,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 58.8,
+   "mm": 0.9632
+  },
+  {
+   "t": 1156.7,
+   "ph": 0.805,
+   "night": true,
+   "x": 9606,
+   "y": 97081,
+   "hunger": 11,
+   "thirst": 92,
+   "cold": 0.5739,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 60,
+   "mm": 0.9627
+  },
+  {
+   "t": 1161.7,
+   "ph": 0.808,
+   "night": true,
+   "x": 9836,
+   "y": 97049,
+   "hunger": 11,
+   "thirst": 91,
+   "cold": 0.5774,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 58.8,
+   "mm": 0.9621
+  },
+  {
+   "t": 1166.7,
+   "ph": 0.812,
+   "night": true,
+   "x": 9931,
+   "y": 97011,
+   "hunger": 11,
+   "thirst": 91,
+   "cold": 0.5808,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 60,
+   "mm": 0.9615
+  },
+  {
+   "t": 1171.7,
+   "ph": 0.815,
+   "night": true,
+   "x": 9865,
+   "y": 97099,
+   "hunger": 10,
+   "thirst": 90,
+   "cold": 0.584,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 60,
+   "mm": 0.961
+  },
+  {
+   "t": 1176.7,
+   "ph": 0.819,
+   "night": true,
+   "x": 9785,
+   "y": 97229,
+   "hunger": 10,
+   "thirst": 89,
+   "cold": 0.5871,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 60,
+   "mm": 0.9605
+  },
+  {
+   "t": 1181.7,
+   "ph": 0.822,
+   "night": true,
+   "x": 9846,
+   "y": 97403,
+   "hunger": 10,
+   "thirst": 89,
+   "cold": 0.5901,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 59.8,
+   "mm": 0.96
+  },
+  {
+   "t": 1186.7,
+   "ph": 0.826,
+   "night": true,
+   "x": 9936,
+   "y": 97620,
+   "hunger": 10,
+   "thirst": 88,
+   "cold": 0.593,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 60,
+   "mm": 0.9595
+  },
+  {
+   "t": 1191.7,
+   "ph": 0.829,
+   "night": true,
+   "x": 10073,
+   "y": 97768,
+   "hunger": 10,
+   "thirst": 88,
+   "cold": 0.5952,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 60,
+   "mm": 0.9591
+  },
+  {
+   "t": 1196.7,
+   "ph": 0.833,
+   "night": true,
+   "x": 10088,
+   "y": 97824,
+   "hunger": 10,
+   "thirst": 87,
+   "cold": 0.5978,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 59.8,
+   "mm": 0.9587
+  },
+  {
+   "t": 1201.7,
+   "ph": 0.836,
+   "night": true,
+   "x": 10068,
+   "y": 97991,
+   "hunger": 10,
+   "thirst": 86,
+   "cold": 0.6003,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 60,
+   "mm": 0.9583
+  },
+  {
+   "t": 1206.7,
+   "ph": 0.84,
+   "night": true,
+   "x": 10068,
+   "y": 97905,
+   "hunger": 10,
+   "thirst": 86,
+   "cold": 0.6028,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 60,
+   "mm": 0.9579
+  },
+  {
+   "t": 1211.7,
+   "ph": 0.843,
+   "night": true,
+   "x": 10068,
+   "y": 97748,
+   "hunger": 9,
+   "thirst": 85,
+   "cold": 0.6051,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 60,
+   "mm": 0.9575
+  },
+  {
+   "t": 1216.7,
+   "ph": 0.847,
+   "night": true,
+   "x": 10068,
+   "y": 97591,
+   "hunger": 9,
+   "thirst": 85,
+   "cold": 0.6073,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 60,
+   "mm": 0.9571
+  },
+  {
+   "t": 1221.7,
+   "ph": 0.85,
+   "night": true,
+   "x": 10068,
+   "y": 97434,
+   "hunger": 9,
+   "thirst": 84,
+   "cold": 0.6094,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 60,
+   "mm": 0.9568
+  },
+  {
+   "t": 1226.7,
+   "ph": 0.854,
+   "night": true,
+   "x": 10055,
+   "y": 97283,
+   "hunger": 9,
+   "thirst": 83,
+   "cold": 0.6115,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 60,
+   "mm": 0.9564
+  },
+  {
+   "t": 1231.7,
+   "ph": 0.857,
+   "night": true,
+   "x": 9999,
+   "y": 97149,
+   "hunger": 9,
+   "thirst": 83,
+   "cold": 0.6131,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 60,
+   "mm": 0.9562
+  },
+  {
+   "t": 1236.7,
+   "ph": 0.86,
+   "night": true,
+   "x": 9868,
+   "y": 97028,
+   "hunger": 9,
+   "thirst": 82,
+   "cold": 0.615,
+   "fatigue": 0.0004,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 60,
+   "mm": 0.9558
+  },
+  {
+   "t": 1241.7,
+   "ph": 0.864,
+   "night": true,
+   "x": 9780,
+   "y": 96885,
+   "hunger": 9,
+   "thirst": 82,
+   "cold": 0.6168,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 60.2,
+   "mm": 0.9555
+  },
+  {
+   "t": 1246.7,
+   "ph": 0.867,
+   "night": true,
+   "x": 9903,
+   "y": 96873,
+   "hunger": 8,
+   "thirst": 81,
+   "cold": 0.6185,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 60,
+   "mm": 0.9552
+  },
+  {
+   "t": 1251.8,
+   "ph": 0.871,
+   "night": true,
+   "x": 10163,
+   "y": 96768,
+   "hunger": 8,
+   "thirst": 81,
+   "cold": 0.6202,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 60,
+   "mm": 0.955
+  },
+  {
+   "t": 1256.8,
+   "ph": 0.874,
+   "night": true,
+   "x": 10428,
+   "y": 96689,
+   "hunger": 8,
+   "thirst": 80,
+   "cold": 0.6218,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 58,
+   "mm": 0.9547
+  },
+  {
+   "t": 1261.7,
+   "ph": 0.878,
+   "night": true,
+   "x": 10688,
+   "y": 96582,
+   "hunger": 8,
+   "thirst": 79,
+   "cold": 0.6233,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 59.8,
+   "mm": 0.9545
+  },
+  {
+   "t": 1266.7,
+   "ph": 0.881,
+   "night": true,
+   "x": 10932,
+   "y": 96459,
+   "hunger": 8,
+   "thirst": 79,
+   "cold": 0.6245,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 59,
+   "mm": 0.9543
+  },
+  {
+   "t": 1271.7,
+   "ph": 0.885,
+   "night": true,
+   "x": 11146,
+   "y": 96368,
+   "hunger": 8,
+   "thirst": 78,
+   "cold": 0.6259,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 59.8,
+   "mm": 0.954
+  },
+  {
+   "t": 1276.7,
+   "ph": 0.888,
+   "night": true,
+   "x": 11288,
+   "y": 96368,
+   "hunger": 8,
+   "thirst": 78,
+   "cold": 0.6272,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 60,
+   "mm": 0.9538
+  },
+  {
+   "t": 1281.7,
+   "ph": 0.892,
+   "night": true,
+   "x": 11530,
+   "y": 96365,
+   "hunger": 7,
+   "thirst": 77,
+   "cold": 0.6285,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 60,
+   "mm": 0.9536
+  },
+  {
+   "t": 1286.7,
+   "ph": 0.895,
+   "night": true,
+   "x": 11668,
+   "y": 96342,
+   "hunger": 7,
+   "thirst": 77,
+   "cold": 0.6298,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 59.8,
+   "mm": 0.9534
+  },
+  {
+   "t": 1291.7,
+   "ph": 0.899,
+   "night": true,
+   "x": 11748,
+   "y": 96510,
+   "hunger": 7,
+   "thirst": 76,
+   "cold": 0.631,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 60,
+   "mm": 0.9532
+  },
+  {
+   "t": 1296.7,
+   "ph": 0.902,
+   "night": true,
+   "x": 11835,
+   "y": 96717,
+   "hunger": 7,
+   "thirst": 76,
+   "cold": 0.6321,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 2
+   },
+   "fps": 60,
+   "mm": 0.953
+  },
+  {
+   "t": 1301.7,
+   "ph": 0.906,
+   "night": true,
+   "x": 11887,
+   "y": 96842,
+   "hunger": 7,
+   "thirst": 100,
+   "cold": 0.6332,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 59.8,
+   "mm": 0.9528
+  },
+  {
+   "t": 1306.7,
+   "ph": 0.909,
+   "night": true,
+   "x": 11910,
+   "y": 96844,
+   "hunger": 7,
+   "thirst": 99,
+   "cold": 0.6341,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 60,
+   "mm": 0.9527
+  },
+  {
+   "t": 1311.7,
+   "ph": 0.913,
+   "night": true,
+   "x": 11799,
+   "y": 96846,
+   "hunger": 7,
+   "thirst": 99,
+   "cold": 0.6351,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 60,
+   "mm": 0.9525
+  },
+  {
+   "t": 1316.7,
+   "ph": 0.916,
+   "night": true,
+   "x": 11565,
+   "y": 96846,
+   "hunger": 7,
+   "thirst": 98,
+   "cold": 0.636,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 60,
+   "mm": 0.9523
+  },
+  {
+   "t": 1321.7,
+   "ph": 0.92,
+   "night": true,
+   "x": 11332,
+   "y": 96846,
+   "hunger": 6,
+   "thirst": 97,
+   "cold": 0.637,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 59.8,
+   "mm": 0.9522
+  },
+  {
+   "t": 1326.7,
+   "ph": 0.923,
+   "night": true,
+   "x": 11098,
+   "y": 96846,
+   "hunger": 6,
+   "thirst": 97,
+   "cold": 0.6379,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 60,
+   "mm": 0.952
+  },
+  {
+   "t": 1331.7,
+   "ph": 0.926,
+   "night": true,
+   "x": 10865,
+   "y": 96846,
+   "hunger": 6,
+   "thirst": 96,
+   "cold": 0.6387,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 60,
+   "mm": 0.9519
+  },
+  {
+   "t": 1336.7,
+   "ph": 0.93,
+   "night": true,
+   "x": 10632,
+   "y": 96846,
+   "hunger": 6,
+   "thirst": 95,
+   "cold": 0.6395,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 60,
+   "mm": 0.9517
+  },
+  {
+   "t": 1341.7,
+   "ph": 0.933,
+   "night": true,
+   "x": 10398,
+   "y": 96846,
+   "hunger": 6,
+   "thirst": 95,
+   "cold": 0.6402,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 60,
+   "mm": 0.9516
+  },
+  {
+   "t": 1346.7,
+   "ph": 0.937,
+   "night": true,
+   "x": 10175,
+   "y": 96871,
+   "hunger": 6,
+   "thirst": 94,
+   "cold": 0.6409,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 60,
+   "mm": 0.9515
+  },
+  {
+   "t": 1351.7,
+   "ph": 0.94,
+   "night": true,
+   "x": 10033,
+   "y": 96939,
+   "hunger": 6,
+   "thirst": 93,
+   "cold": 0.6416,
+   "fatigue": 0.001,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 60,
+   "mm": 0.9514
+  },
+  {
+   "t": 1356.7,
+   "ph": 0.944,
+   "night": true,
+   "x": 10334,
+   "y": 96939,
+   "hunger": 6,
+   "thirst": 93,
+   "cold": 0.6423,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 60,
+   "mm": 0.9513
+  },
+  {
+   "t": 1361.7,
+   "ph": 0.947,
+   "night": true,
+   "x": 10538,
+   "y": 96884,
+   "hunger": 5,
+   "thirst": 92,
+   "cold": 0.643,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 60,
+   "mm": 0.9512
+  },
+  {
+   "t": 1366.7,
+   "ph": 0.951,
+   "night": true,
+   "x": 10702,
+   "y": 97047,
+   "hunger": 5,
+   "thirst": 92,
+   "cold": 0.6436,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 60,
+   "mm": 0.9511
+  },
+  {
+   "t": 1371.7,
+   "ph": 0.954,
+   "night": true,
+   "x": 10913,
+   "y": 97259,
+   "hunger": 5,
+   "thirst": 91,
+   "cold": 0.6442,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 60,
+   "mm": 0.951
+  },
+  {
+   "t": 1376.7,
+   "ph": 0.958,
+   "night": true,
+   "x": 11016,
+   "y": 97248,
+   "hunger": 5,
+   "thirst": 90,
+   "cold": 0.6447,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 60,
+   "mm": 0.9509
+  },
+  {
+   "t": 1381.7,
+   "ph": 0.961,
+   "night": true,
+   "x": 11094,
+   "y": 97513,
+   "hunger": 5,
+   "thirst": 90,
+   "cold": 0.6453,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 60,
+   "mm": 0.9508
+  },
+  {
+   "t": 1386.7,
+   "ph": 0.965,
+   "night": true,
+   "x": 11200,
+   "y": 97767,
+   "hunger": 5,
+   "thirst": 89,
+   "cold": 0.6458,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 60,
+   "mm": 0.9507
+  },
+  {
+   "t": 1391.7,
+   "ph": 0.968,
+   "night": true,
+   "x": 11110,
+   "y": 98008,
+   "hunger": 5,
+   "thirst": 89,
+   "cold": 0.6463,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 60,
+   "mm": 0.9506
+  },
+  {
+   "t": 1396.7,
+   "ph": 0.972,
+   "night": true,
+   "x": 11193,
+   "y": 98056,
+   "hunger": 5,
+   "thirst": 88,
+   "cold": 0.6468,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 59.8,
+   "mm": 0.9505
+  },
+  {
+   "t": 1401.7,
+   "ph": 0.975,
+   "night": true,
+   "x": 11464,
+   "y": 98063,
+   "hunger": 4,
+   "thirst": 87,
+   "cold": 0.6473,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 60,
+   "mm": 0.9504
+  },
+  {
+   "t": 1406.7,
+   "ph": 0.979,
+   "night": true,
+   "x": 11639,
+   "y": 98063,
+   "hunger": 4,
+   "thirst": 87,
+   "cold": 0.6478,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 59.8,
+   "mm": 0.9504
+  },
+  {
+   "t": 1411.7,
+   "ph": 0.982,
+   "night": true,
+   "x": 11933,
+   "y": 98063,
+   "hunger": 4,
+   "thirst": 86,
+   "cold": 0.6482,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 59.8,
+   "mm": 0.9503
+  },
+  {
+   "t": 1416.7,
+   "ph": 0.985,
+   "night": true,
+   "x": 11978,
+   "y": 98063,
+   "hunger": 4,
+   "thirst": 100,
+   "cold": 0.6485,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 59.8,
+   "mm": 0.9502
+  },
+  {
+   "t": 1421.8,
+   "ph": 0.989,
+   "night": true,
+   "x": 11982,
+   "y": 98035,
+   "hunger": 4,
+   "thirst": 99,
+   "cold": 0.6489,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 60,
+   "mm": 0.9502
+  },
+  {
+   "t": 1426.8,
+   "ph": 0.992,
+   "night": true,
+   "x": 11982,
+   "y": 98035,
+   "hunger": 4,
+   "thirst": 98,
+   "cold": 0.6493,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 59.8,
+   "mm": 0.9501
+  },
+  {
+   "t": 1431.8,
+   "ph": 0.996,
+   "night": true,
+   "x": 11982,
+   "y": 98007,
+   "hunger": 4,
+   "thirst": 98,
+   "cold": 0.6497,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 60,
+   "mm": 0.95
+  },
+  {
+   "t": 1436.8,
+   "ph": 0.999,
+   "night": true,
+   "x": 11982,
+   "y": 97973,
+   "hunger": 4,
+   "thirst": 97,
+   "cold": 0.6501,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 59.8,
+   "mm": 0.95
+  },
+  {
+   "t": 1441.8,
+   "ph": 0.003,
+   "night": false,
+   "x": 11982,
+   "y": 97940,
+   "hunger": 3,
+   "thirst": 96,
+   "cold": 0.6455,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 60,
+   "mm": 0.9507
+  },
+  {
+   "t": 1446.8,
+   "ph": 0.006,
+   "night": false,
+   "x": 11982,
+   "y": 97940,
+   "hunger": 3,
+   "thirst": 95,
+   "cold": 0.6397,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 60,
+   "mm": 0.9517
+  },
+  {
+   "t": 1451.8,
+   "ph": 0.01,
+   "night": false,
+   "x": 11953,
+   "y": 97905,
+   "hunger": 3,
+   "thirst": 100,
+   "cold": 0.6351,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 60,
+   "mm": 0.9525
+  },
+  {
+   "t": 1456.8,
+   "ph": 0.013,
+   "night": false,
+   "x": 11953,
+   "y": 97879,
+   "hunger": 3,
+   "thirst": 99,
+   "cold": 0.6297,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 60,
+   "mm": 0.9534
+  },
+  {
+   "t": 1461.8,
+   "ph": 0.017,
+   "night": false,
+   "x": 11953,
+   "y": 97879,
+   "hunger": 3,
+   "thirst": 98,
+   "cold": 0.6245,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 60,
+   "mm": 0.9542
+  },
+  {
+   "t": 1466.8,
+   "ph": 0.02,
+   "night": false,
+   "x": 11953,
+   "y": 97847,
+   "hunger": 3,
+   "thirst": 97,
+   "cold": 0.6195,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 60.2,
+   "mm": 0.9551
+  },
+  {
+   "t": 1471.7,
+   "ph": 0.024,
+   "night": false,
+   "x": 11746,
+   "y": 97763,
+   "hunger": 3,
+   "thirst": 96,
+   "cold": 0.6148,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 59.8,
+   "mm": 0.9559
+  },
+  {
+   "t": 1476.7,
+   "ph": 0.027,
+   "night": false,
+   "x": 11528,
+   "y": 97673,
+   "hunger": 3,
+   "thirst": 95,
+   "cold": 0.6102,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 60,
+   "mm": 0.9566
+  },
+  {
+   "t": 1481.7,
+   "ph": 0.031,
+   "night": false,
+   "x": 11309,
+   "y": 97582,
+   "hunger": 2,
+   "thirst": 94,
+   "cold": 0.6058,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 60.2,
+   "mm": 0.9574
+  },
+  {
+   "t": 1486.7,
+   "ph": 0.034,
+   "night": false,
+   "x": 11091,
+   "y": 97492,
+   "hunger": 2,
+   "thirst": 94,
+   "cold": 0.6025,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 60,
+   "mm": 0.9579
+  },
+  {
+   "t": 1491.7,
+   "ph": 0.038,
+   "night": false,
+   "x": 10872,
+   "y": 97401,
+   "hunger": 2,
+   "thirst": 93,
+   "cold": 0.5984,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 60,
+   "mm": 0.9586
+  },
+  {
+   "t": 1496.8,
+   "ph": 0.041,
+   "night": false,
+   "x": 10653,
+   "y": 97310,
+   "hunger": 2,
+   "thirst": 92,
+   "cold": 0.5945,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 60,
+   "mm": 0.9592
+  },
+  {
+   "t": 1501.8,
+   "ph": 0.045,
+   "night": false,
+   "x": 10434,
+   "y": 97219,
+   "hunger": 2,
+   "thirst": 91,
+   "cold": 0.5908,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 60,
+   "mm": 0.9599
+  },
+  {
+   "t": 1506.7,
+   "ph": 0.048,
+   "night": false,
+   "x": 10214,
+   "y": 97129,
+   "hunger": 2,
+   "thirst": 90,
+   "cold": 0.5872,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 60,
+   "mm": 0.9605
+  },
+  {
+   "t": 1511.8,
+   "ph": 0.051,
+   "night": false,
+   "x": 10011,
+   "y": 97044,
+   "hunger": 2,
+   "thirst": 89,
+   "cold": 0.5837,
+   "fatigue": 0.0011,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 60,
+   "mm": 0.961
+  },
+  {
+   "t": 1516.7,
+   "ph": 0.055,
+   "night": false,
+   "x": 9861,
+   "y": 97112,
+   "hunger": 2,
+   "thirst": 89,
+   "cold": 0.5613,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 60,
+   "mm": 0.9648
+  },
+  {
+   "t": 1521.7,
+   "ph": 0.058,
+   "night": false,
+   "x": 9650,
+   "y": 97323,
+   "hunger": 2,
+   "thirst": 88,
+   "cold": 0.5566,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 60,
+   "mm": 0.9656
+  },
+  {
+   "t": 1526.7,
+   "ph": 0.062,
+   "night": false,
+   "x": 9439,
+   "y": 97534,
+   "hunger": 2,
+   "thirst": 87,
+   "cold": 0.5549,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 60,
+   "mm": 0.9659
+  },
+  {
+   "t": 1531.7,
+   "ph": 0.065,
+   "night": false,
+   "x": 9263,
+   "y": 97710,
+   "hunger": 1,
+   "thirst": 86,
+   "cold": 0.5528,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 60,
+   "mm": 0.9662
+  },
+  {
+   "t": 1536.7,
+   "ph": 0.069,
+   "night": false,
+   "x": 9114,
+   "y": 97859,
+   "hunger": 1,
+   "thirst": 86,
+   "cold": 0.5508,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 60,
+   "mm": 0.9665
+  },
+  {
+   "t": 1541.7,
+   "ph": 0.072,
+   "night": false,
+   "x": 8909,
+   "y": 97994,
+   "hunger": 1,
+   "thirst": 85,
+   "cold": 0.5489,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 60,
+   "mm": 0.9668
+  },
+  {
+   "t": 1546.7,
+   "ph": 0.076,
+   "night": false,
+   "x": 8821,
+   "y": 98032,
+   "hunger": 1,
+   "thirst": 84,
+   "cold": 0.5326,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 60,
+   "mm": 0.9696
+  },
+  {
+   "t": 1551.7,
+   "ph": 0.079,
+   "night": false,
+   "x": 8821,
+   "y": 98032,
+   "hunger": 1,
+   "thirst": 83,
+   "cold": 0.5124,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 60,
+   "mm": 0.9729
+  },
+  {
+   "t": 1556.7,
+   "ph": 0.083,
+   "night": false,
+   "x": 8821,
+   "y": 98032,
+   "hunger": 1,
+   "thirst": 82,
+   "cold": 0.493,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 60,
+   "mm": 0.9762
+  },
+  {
+   "t": 1561.7,
+   "ph": 0.086,
+   "night": false,
+   "x": 8821,
+   "y": 98032,
+   "hunger": 1,
+   "thirst": 82,
+   "cold": 0.4781,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 60,
+   "mm": 0.9786
+  },
+  {
+   "t": 1566.7,
+   "ph": 0.09,
+   "night": false,
+   "x": 8821,
+   "y": 98032,
+   "hunger": 1,
+   "thirst": 81,
+   "cold": 0.4602,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 60,
+   "mm": 0.9816
+  },
+  {
+   "t": 1571.7,
+   "ph": 0.093,
+   "night": false,
+   "x": 8821,
+   "y": 98032,
+   "hunger": 1,
+   "thirst": 80,
+   "cold": 0.4429,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 60,
+   "mm": 0.9845
+  },
+  {
+   "t": 1576.8,
+   "ph": 0.097,
+   "night": false,
+   "x": 8821,
+   "y": 98032,
+   "hunger": 0,
+   "thirst": 79,
+   "cold": 0.4265,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 60,
+   "mm": 0.9873
+  },
+  {
+   "t": 1581.7,
+   "ph": 0.1,
+   "night": false,
+   "x": 8821,
+   "y": 98032,
+   "hunger": 0,
+   "thirst": 79,
+   "cold": 0.4107,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 60,
+   "mm": 0.9899
+  },
+  {
+   "t": 1586.7,
+   "ph": 0.104,
+   "night": false,
+   "x": 8821,
+   "y": 98032,
+   "hunger": 0,
+   "thirst": 78,
+   "cold": 0.3956,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 60,
+   "mm": 0.9924
+  },
+  {
+   "t": 1591.7,
+   "ph": 0.107,
+   "night": false,
+   "x": 8821,
+   "y": 98032,
+   "hunger": 0,
+   "thirst": 77,
+   "cold": 0.3811,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 60,
+   "mm": 0.9948
+  },
+  {
+   "t": 1596.7,
+   "ph": 0.11,
+   "night": false,
+   "x": 8821,
+   "y": 98032,
+   "hunger": 0,
+   "thirst": 76,
+   "cold": 0.3699,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 60,
+   "mm": 0.9967
+  },
+  {
+   "t": 1601.7,
+   "ph": 0.114,
+   "night": false,
+   "x": 8821,
+   "y": 98032,
+   "hunger": 0,
+   "thirst": 76,
+   "cold": 0.3565,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 60,
+   "mm": 0.9989
+  },
+  {
+   "t": 1606.7,
+   "ph": 0.117,
+   "night": false,
+   "x": 8821,
+   "y": 98032,
+   "hunger": 0,
+   "thirst": 75,
+   "cold": 0.3437,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 59.8,
+   "mm": 1
+  },
+  {
+   "t": 1611.7,
+   "ph": 0.121,
+   "night": false,
+   "x": 8821,
+   "y": 98032,
+   "hunger": 0,
+   "thirst": 74,
+   "cold": 0.3314,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 60,
+   "mm": 1
+  },
+  {
+   "t": 1616.7,
+   "ph": 0.124,
+   "night": false,
+   "x": 8821,
+   "y": 98032,
+   "hunger": 0,
+   "thirst": 74,
+   "cold": 0.3196,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 60,
+   "mm": 1
+  },
+  {
+   "t": 1621.7,
+   "ph": 0.128,
+   "night": false,
+   "x": 8821,
+   "y": 98032,
+   "hunger": 0,
+   "thirst": 73,
+   "cold": 0.3083,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 60,
+   "mm": 1
+  },
+  {
+   "t": 1626.7,
+   "ph": 0.131,
+   "night": false,
+   "x": 8821,
+   "y": 98032,
+   "hunger": 0,
+   "thirst": 72,
+   "cold": 0.2975,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 60,
+   "mm": 1
+  },
+  {
+   "t": 1631.7,
+   "ph": 0.135,
+   "night": false,
+   "x": 8821,
+   "y": 98032,
+   "hunger": 0,
+   "thirst": 71,
+   "cold": 0.2871,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 60,
+   "mm": 1
+  },
+  {
+   "t": 1636.7,
+   "ph": 0.138,
+   "night": false,
+   "x": 8821,
+   "y": 98032,
+   "hunger": 0,
+   "thirst": 71,
+   "cold": 0.2791,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 60,
+   "mm": 1
+  },
+  {
+   "t": 1641.7,
+   "ph": 0.142,
+   "night": false,
+   "x": 8821,
+   "y": 98032,
+   "hunger": 0,
+   "thirst": 70,
+   "cold": 0.2695,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 60,
+   "mm": 1
+  },
+  {
+   "t": 1646.7,
+   "ph": 0.145,
+   "night": false,
+   "x": 8821,
+   "y": 98032,
+   "hunger": 0,
+   "thirst": 69,
+   "cold": 0.2603,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 60,
+   "mm": 1
+  },
+  {
+   "t": 1651.7,
+   "ph": 0.149,
+   "night": false,
+   "x": 8821,
+   "y": 98032,
+   "hunger": 0,
+   "thirst": 69,
+   "cold": 0.2515,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 59.8,
+   "mm": 1
+  },
+  {
+   "t": 1656.7,
+   "ph": 0.152,
+   "night": false,
+   "x": 8821,
+   "y": 98032,
+   "hunger": 0,
+   "thirst": 68,
+   "cold": 0.2431,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 60,
+   "mm": 1
+  },
+  {
+   "t": 1661.7,
+   "ph": 0.156,
+   "night": false,
+   "x": 8821,
+   "y": 98032,
+   "hunger": 0,
+   "thirst": 67,
+   "cold": 0.235,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 60,
+   "mm": 1
+  },
+  {
+   "t": 1666.7,
+   "ph": 0.159,
+   "night": false,
+   "x": 8821,
+   "y": 98032,
+   "hunger": 0,
+   "thirst": 67,
+   "cold": 0.2272,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 59.8,
+   "mm": 1
+  },
+  {
+   "t": 1671.7,
+   "ph": 0.163,
+   "night": false,
+   "x": 8821,
+   "y": 98032,
+   "hunger": 0,
+   "thirst": 66,
+   "cold": 0.2212,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 60,
+   "mm": 1
+  },
+  {
+   "t": 1676.7,
+   "ph": 0.166,
+   "night": false,
+   "x": 8821,
+   "y": 98032,
+   "hunger": 0,
+   "thirst": 65,
+   "cold": 0.214,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 60,
+   "mm": 1
+  },
+  {
+   "t": 1681.8,
+   "ph": 0.17,
+   "night": false,
+   "x": 8821,
+   "y": 98032,
+   "hunger": 0,
+   "thirst": 65,
+   "cold": 0.2072,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 60,
+   "mm": 1
+  },
+  {
+   "t": 1686.8,
+   "ph": 0.173,
+   "night": false,
+   "x": 8821,
+   "y": 98057,
+   "hunger": 0,
+   "thirst": 64,
+   "cold": 0.2006,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 60,
+   "mm": 1
+  },
+  {
+   "t": 1691.8,
+   "ph": 0.176,
+   "night": false,
+   "x": 8817,
+   "y": 98101,
+   "hunger": 0,
+   "thirst": 93,
+   "cold": 0.1943,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 60,
+   "mm": 1
+  },
+  {
+   "t": 1696.8,
+   "ph": 0.18,
+   "night": false,
+   "x": 8817,
+   "y": 98101,
+   "hunger": 0,
+   "thirst": 92,
+   "cold": 0.1882,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 60,
+   "mm": 1
+  },
+  {
+   "t": 1701.8,
+   "ph": 0.183,
+   "night": false,
+   "x": 8817,
+   "y": 98101,
+   "hunger": 0,
+   "thirst": 92,
+   "cold": 0.1824,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 60,
+   "mm": 1
+  },
+  {
+   "t": 1706.8,
+   "ph": 0.187,
+   "night": false,
+   "x": 8817,
+   "y": 98101,
+   "hunger": 0,
+   "thirst": 91,
+   "cold": 0.1769,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 60,
+   "mm": 1
+  },
+  {
+   "t": 1711.8,
+   "ph": 0.19,
+   "night": false,
+   "x": 8817,
+   "y": 98101,
+   "hunger": 0,
+   "thirst": 90,
+   "cold": 0.1726,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 60,
+   "mm": 1
+  },
+  {
+   "t": 1716.8,
+   "ph": 0.194,
+   "night": false,
+   "x": 8817,
+   "y": 98101,
+   "hunger": 0,
+   "thirst": 89,
+   "cold": 0.1675,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 60,
+   "mm": 1
+  },
+  {
+   "t": 1721.8,
+   "ph": 0.197,
+   "night": false,
+   "x": 8817,
+   "y": 98101,
+   "hunger": 0,
+   "thirst": 88,
+   "cold": 0.1626,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 60,
+   "mm": 1
+  },
+  {
+   "t": 1726.8,
+   "ph": 0.201,
+   "night": false,
+   "x": 8817,
+   "y": 98101,
+   "hunger": 0,
+   "thirst": 88,
+   "cold": 0.1579,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 60,
+   "mm": 1
+  },
+  {
+   "t": 1731.8,
+   "ph": 0.204,
+   "night": false,
+   "x": 8817,
+   "y": 98101,
+   "hunger": 0,
+   "thirst": 87,
+   "cold": 0.1534,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 59.8,
+   "mm": 1
+  },
+  {
+   "t": 1736.8,
+   "ph": 0.208,
+   "night": false,
+   "x": 8817,
+   "y": 98101,
+   "hunger": 0,
+   "thirst": 86,
+   "cold": 0.149,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 60,
+   "mm": 1
+  },
+  {
+   "t": 1741.8,
+   "ph": 0.211,
+   "night": false,
+   "x": 8817,
+   "y": 98101,
+   "hunger": 0,
+   "thirst": 85,
+   "cold": 0.1449,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 60,
+   "mm": 1
+  },
+  {
+   "t": 1746.8,
+   "ph": 0.215,
+   "night": false,
+   "x": 8817,
+   "y": 98101,
+   "hunger": 0,
+   "thirst": 84,
+   "cold": 0.1409,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 60,
+   "mm": 1
+  },
+  {
+   "t": 1751.8,
+   "ph": 0.218,
+   "night": false,
+   "x": 8817,
+   "y": 98101,
+   "hunger": 0,
+   "thirst": 84,
+   "cold": 0.1379,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 60,
+   "mm": 1
+  },
+  {
+   "t": 1756.8,
+   "ph": 0.222,
+   "night": false,
+   "x": 8817,
+   "y": 98101,
+   "hunger": 0,
+   "thirst": 83,
+   "cold": 0.1342,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 60,
+   "mm": 1
+  },
+  {
+   "t": 1761.8,
+   "ph": 0.225,
+   "night": false,
+   "x": 8817,
+   "y": 98101,
+   "hunger": 0,
+   "thirst": 82,
+   "cold": 0.1306,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 60.2,
+   "mm": 1
+  },
+  {
+   "t": 1766.8,
+   "ph": 0.229,
+   "night": false,
+   "x": 8817,
+   "y": 98101,
+   "hunger": 0,
+   "thirst": 81,
+   "cold": 0.1272,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 60,
+   "mm": 1
+  },
+  {
+   "t": 1771.8,
+   "ph": 0.232,
+   "night": false,
+   "x": 8817,
+   "y": 98101,
+   "hunger": 0,
+   "thirst": 81,
+   "cold": 0.124,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 60,
+   "mm": 1
+  },
+  {
+   "t": 1776.8,
+   "ph": 0.235,
+   "night": false,
+   "x": 8817,
+   "y": 98101,
+   "hunger": 0,
+   "thirst": 80,
+   "cold": 0.1209,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 60,
+   "mm": 1
+  },
+  {
+   "t": 1781.8,
+   "ph": 0.239,
+   "night": false,
+   "x": 8817,
+   "y": 98101,
+   "hunger": 0,
+   "thirst": 79,
+   "cold": 0.1179,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 60,
+   "mm": 1
+  },
+  {
+   "t": 1786.8,
+   "ph": 0.242,
+   "night": false,
+   "x": 8817,
+   "y": 98101,
+   "hunger": 0,
+   "thirst": 78,
+   "cold": 0.1156,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 60,
+   "mm": 1
+  },
+  {
+   "t": 1791.8,
+   "ph": 0.246,
+   "night": false,
+   "x": 8817,
+   "y": 98101,
+   "hunger": 0,
+   "thirst": 78,
+   "cold": 0.1129,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 60,
+   "mm": 1
+  },
+  {
+   "t": 1796.8,
+   "ph": 0.249,
+   "night": false,
+   "x": 8817,
+   "y": 98101,
+   "hunger": 0,
+   "thirst": 77,
+   "cold": 0.1103,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 60,
+   "mm": 1
+  },
+  {
+   "t": 1801.8,
+   "ph": 0.253,
+   "night": false,
+   "x": 8817,
+   "y": 98101,
+   "hunger": 0,
+   "thirst": 76,
+   "cold": 0.1077,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 60,
+   "mm": 1
+  },
+  {
+   "t": 1802.7,
+   "ph": 0.253,
+   "night": false,
+   "x": 8817,
+   "y": 98101,
+   "hunger": 0,
+   "thirst": 76,
+   "cold": 0.1072,
+   "fatigue": 0,
+   "wet": 0,
+   "mood": {
+    "hunger": 3
+   },
+   "fps": 59.1,
+   "mm": 1
+  }
+ ],
+ "stage1": {
+  "hunger": {
+   "first": 111.6,
+   "max": 3,
+   "maxAt": 1301.7,
+   "out": null
+  },
+  "thirst": {
+   "first": 351.7,
+   "max": 2,
+   "maxAt": 626.7,
+   "out": 811.7
+  },
+  "cold": {
+   "first": null,
+   "max": 0,
+   "maxAt": null,
+   "out": null
+  },
+  "fatigue": {
+   "first": null,
+   "max": 0,
+   "maxAt": null,
+   "out": null
+  },
+  "injury": {
+   "first": null,
+   "max": 0,
+   "maxAt": null,
+   "out": null
+  }
+ },
+ "legs": [
+  {
+   "t": 53.3,
+   "kind": "drink",
+   "how": "map",
+   "ok": true,
+   "reason": null,
+   "sec": 51
+  },
+  {
+   "t": 64.8,
+   "kind": "explore",
+   "need": "berry",
+   "ok": true,
+   "reason": null,
+   "sec": 10.2
+  },
+  {
+   "t": 75.6,
+   "kind": "explore",
+   "need": "berry",
+   "ok": true,
+   "reason": null,
+   "sec": 10.6
+  },
+  {
+   "t": 86.4,
+   "kind": "explore",
+   "need": "berry",
+   "ok": true,
+   "reason": null,
+   "sec": 10.5
+  },
+  {
+   "t": 102.3,
+   "kind": "explore",
+   "need": "berry",
+   "ok": true,
+   "reason": null,
+   "sec": 15.7
+  },
+  {
+   "t": 112.7,
+   "kind": "explore",
+   "need": "berry",
+   "ok": true,
+   "reason": null,
+   "sec": 10.2
+  },
+  {
+   "t": 125.2,
+   "kind": "explore",
+   "need": "berry",
+   "ok": true,
+   "reason": null,
+   "sec": 12.2
+  },
+  {
+   "t": 136.5,
+   "kind": "gather",
+   "item": "berry",
+   "res": "berry_bush",
+   "ok": true,
+   "d": {
+    "twig": 1
+   },
+   "reason": null,
+   "hits": 2,
+   "chip": 0,
+   "sec": 11
+  },
+  {
+   "t": 172.7,
+   "kind": "explore",
+   "need": "berry",
+   "ok": true,
+   "reason": null,
+   "sec": 36
+  },
+  {
+   "t": 183.6,
+   "kind": "explore",
+   "need": "berry",
+   "ok": true,
+   "reason": null,
+   "sec": 10.6
+  },
+  {
+   "t": 193.9,
+   "kind": "explore",
+   "need": "berry",
+   "ok": true,
+   "reason": null,
+   "sec": 10
+  },
+  {
+   "t": 204.5,
+   "kind": "explore",
+   "need": "berry",
+   "ok": true,
+   "reason": null,
+   "sec": 10.4
+  },
+  {
+   "t": 215,
+   "kind": "explore",
+   "need": "berry",
+   "ok": true,
+   "reason": null,
+   "sec": 10.3
+  },
+  {
+   "t": 225.8,
+   "kind": "explore",
+   "need": "berry",
+   "ok": true,
+   "reason": null,
+   "sec": 10.6
+  },
+  {
+   "t": 230.6,
+   "kind": "gather",
+   "item": "berry",
+   "res": "berry_bush",
+   "ok": true,
+   "d": {
+    "twig": 1
+   },
+   "reason": null,
+   "hits": 2,
+   "chip": 0,
+   "sec": 4.6
+  },
+  {
+   "t": 237.1,
+   "kind": "gather",
+   "item": "berry",
+   "res": "berry_bush",
+   "ok": true,
+   "d": {
+    "twig": 1
+   },
+   "reason": null,
+   "hits": 2,
+   "chip": 0,
+   "sec": 6.4
+  },
+  {
+   "t": 248.1,
+   "kind": "explore",
+   "need": "berry",
+   "ok": true,
+   "reason": null,
+   "sec": 10.8
+  },
+  {
+   "t": 258,
+   "kind": "explore",
+   "need": "berry",
+   "ok": true,
+   "reason": null,
+   "sec": 9.8
+  },
+  {
+   "t": 267.8,
+   "kind": "explore",
+   "need": "berry",
+   "ok": true,
+   "reason": null,
+   "sec": 9.7
+  },
+  {
+   "t": 275.1,
+   "kind": "gather",
+   "item": "berry",
+   "res": "berry_bush",
+   "ok": true,
+   "d": {
+    "twig": 1
+   },
+   "reason": null,
+   "hits": 2,
+   "chip": 0,
+   "sec": 7.2
+  },
+  {
+   "t": 284.9,
+   "kind": "explore",
+   "need": "berry",
+   "ok": true,
+   "reason": null,
+   "sec": 9.8
+  },
+  {
+   "t": 295.3,
+   "kind": "explore",
+   "need": "berry",
+   "ok": true,
+   "reason": null,
+   "sec": 10.3
+  },
+  {
+   "t": 305.2,
+   "kind": "explore",
+   "need": "물",
+   "ok": true,
+   "reason": null,
+   "sec": 9.8
+  },
+  {
+   "t": 316.5,
+   "kind": "explore",
+   "need": "물",
+   "ok": true,
+   "reason": null,
+   "sec": 11.2
+  },
+  {
+   "t": 326.6,
+   "kind": "explore",
+   "need": "물",
+   "ok": true,
+   "reason": null,
+   "sec": 10
+  },
+  {
+   "t": 336.4,
+   "kind": "explore",
+   "need": "물",
+   "ok": true,
+   "reason": null,
+   "sec": 9.8
+  },
+  {
+   "t": 346.3,
+   "kind": "explore",
+   "need": "물",
+   "ok": true,
+   "reason": null,
+   "sec": 9.8
+  },
+  {
+   "t": 356.1,
+   "kind": "explore",
+   "need": "물",
+   "ok": true,
+   "reason": null,
+   "sec": 9.8
+  },
+  {
+   "t": 366,
+   "kind": "explore",
+   "need": "물",
+   "ok": true,
+   "reason": null,
+   "sec": 9.8
+  },
+  {
+   "t": 376.2,
+   "kind": "explore",
+   "need": "물",
+   "ok": true,
+   "reason": null,
+   "sec": 10.1
+  },
+  {
+   "t": 386.4,
+   "kind": "explore",
+   "need": "물",
+   "ok": true,
+   "reason": null,
+   "sec": 10.2
+  },
+  {
+   "t": 396.3,
+   "kind": "explore",
+   "need": "물",
+   "ok": true,
+   "reason": null,
+   "sec": 9.8
+  },
+  {
+   "t": 406.2,
+   "kind": "explore",
+   "need": "물",
+   "ok": true,
+   "reason": null,
+   "sec": 9.9
+  },
+  {
+   "t": 416.2,
+   "kind": "explore",
+   "need": "물",
+   "ok": true,
+   "reason": null,
+   "sec": 9.9
+  },
+  {
+   "t": 426.4,
+   "kind": "explore",
+   "need": "물",
+   "ok": true,
+   "reason": null,
+   "sec": 10.1
+  },
+  {
+   "t": 436.4,
+   "kind": "explore",
+   "need": "물",
+   "ok": true,
+   "reason": null,
+   "sec": 9.9
+  },
+  {
+   "t": 446.6,
+   "kind": "explore",
+   "need": "물",
+   "ok": true,
+   "reason": null,
+   "sec": 10.1
+  },
+  {
+   "t": 456.6,
+   "kind": "explore",
+   "need": "물",
+   "ok": true,
+   "reason": null,
+   "sec": 9.9
+  },
+  {
+   "t": 466.6,
+   "kind": "explore",
+   "need": "물",
+   "ok": true,
+   "reason": null,
+   "sec": 9.9
+  },
+  {
+   "t": 476.5,
+   "kind": "explore",
+   "need": "물",
+   "ok": true,
+   "reason": null,
+   "sec": 9.9
+  },
+  {
+   "t": 486.5,
+   "kind": "explore",
+   "need": "물",
+   "ok": true,
+   "reason": null,
+   "sec": 9.9
+  },
+  {
+   "t": 496.7,
+   "kind": "explore",
+   "need": "물",
+   "ok": true,
+   "reason": null,
+   "sec": 10.2
+  },
+  {
+   "t": 506.9,
+   "kind": "explore",
+   "need": "물",
+   "ok": true,
+   "reason": null,
+   "sec": 10.1
+  },
+  {
+   "t": 516.8,
+   "kind": "explore",
+   "need": "물",
+   "ok": true,
+   "reason": null,
+   "sec": 9.9
+  },
+  {
+   "t": 526.8,
+   "kind": "explore",
+   "need": "물",
+   "ok": true,
+   "reason": null,
+   "sec": 9.9
+  },
+  {
+   "t": 536.7,
+   "kind": "explore",
+   "need": "물",
+   "ok": true,
+   "reason": null,
+   "sec": 9.9
+  },
+  {
+   "t": 546.8,
+   "kind": "explore",
+   "need": "물",
+   "ok": true,
+   "reason": null,
+   "sec": 10.1
+  },
+  {
+   "t": 556.9,
+   "kind": "explore",
+   "need": "물",
+   "ok": true,
+   "reason": null,
+   "sec": 10.1
+  },
+  {
+   "t": 567.1,
+   "kind": "explore",
+   "need": "물",
+   "ok": true,
+   "reason": null,
+   "sec": 10.1
+  },
+  {
+   "t": 577,
+   "kind": "explore",
+   "need": "물",
+   "ok": true,
+   "reason": null,
+   "sec": 9.9
+  },
+  {
+   "t": 587.1,
+   "kind": "explore",
+   "need": "물",
+   "ok": true,
+   "reason": null,
+   "sec": 10
+  },
+  {
+   "t": 597,
+   "kind": "explore",
+   "need": "물",
+   "ok": true,
+   "reason": null,
+   "sec": 9.9
+  },
+  {
+   "t": 607,
+   "kind": "explore",
+   "need": "물",
+   "ok": true,
+   "reason": null,
+   "sec": 9.9
+  },
+  {
+   "t": 617.1,
+   "kind": "explore",
+   "need": "물",
+   "ok": true,
+   "reason": null,
+   "sec": 10.1
+  },
+  {
+   "t": 806.8,
+   "kind": "drink",
+   "how": "map",
+   "ok": true,
+   "reason": null,
+   "sec": 189.6
+  },
+  {
+   "t": 820.2,
+   "kind": "explore",
+   "need": "berry",
+   "ok": true,
+   "reason": null,
+   "sec": 10.4
+  },
+  {
+   "t": 829.5,
+   "kind": "explore",
+   "need": "berry",
+   "ok": true,
+   "reason": null,
+   "sec": 9.3
+  },
+  {
+   "t": 842.2,
+   "kind": "gather",
+   "item": "berry",
+   "res": "berry_bush",
+   "ok": true,
+   "d": {
+    "twig": 1
+   },
+   "reason": null,
+   "hits": 2,
+   "chip": 0,
+   "sec": 12.7
+  },
+  {
+   "t": 852.1,
+   "kind": "explore",
+   "need": "berry",
+   "ok": true,
+   "reason": null,
+   "sec": 9.8
+  },
+  {
+   "t": 861.5,
+   "kind": "explore",
+   "need": "berry",
+   "ok": true,
+   "reason": null,
+   "sec": 9.4
+  },
+  {
+   "t": 871.5,
+   "kind": "explore",
+   "need": "berry",
+   "ok": true,
+   "reason": null,
+   "sec": 10
+  },
+  {
+   "t": 875.2,
+   "kind": "gather",
+   "item": "berry",
+   "res": "berry_bush",
+   "ok": true,
+   "d": {
+    "twig": 1
+   },
+   "reason": null,
+   "hits": 2,
+   "chip": 0,
+   "sec": 3.6
+  },
+  {
+   "t": 883.5,
+   "kind": "gather",
+   "item": "berry",
+   "res": "berry_bush",
+   "ok": true,
+   "d": {
+    "twig": 1
+   },
+   "reason": null,
+   "hits": 2,
+   "chip": 0,
+   "sec": 8.3
+  },
+  {
+   "t": 886.2,
+   "kind": "gather",
+   "item": "berry",
+   "res": "berry_bush",
+   "ok": true,
+   "d": {
+    "twig": 1
+   },
+   "reason": null,
+   "hits": 2,
+   "chip": 0,
+   "sec": 2.7
+  },
+  {
+   "t": 895.5,
+   "kind": "explore",
+   "need": "berry",
+   "ok": true,
+   "reason": null,
+   "sec": 9.3
+  },
+  {
+   "t": 899.9,
+   "kind": "gather",
+   "item": "berry",
+   "res": "berry_bush",
+   "ok": true,
+   "d": {
+    "twig": 1
+   },
+   "reason": null,
+   "hits": 2,
+   "chip": 0,
+   "sec": 4.2
+  },
+  {
+   "t": 909.1,
+   "kind": "explore",
+   "need": "berry",
+   "ok": true,
+   "reason": null,
+   "sec": 9.2
+  },
+  {
+   "t": 918.5,
+   "kind": "gather",
+   "item": "berry",
+   "res": "berry_bush",
+   "ok": true,
+   "d": {
+    "twig": 1
+   },
+   "reason": null,
+   "hits": 2,
+   "chip": 0,
+   "sec": 9.4
+  },
+  {
+   "t": 926.5,
+   "kind": "gather",
+   "item": "berry",
+   "res": "berry_bush",
+   "ok": true,
+   "d": {
+    "twig": 1
+   },
+   "reason": null,
+   "hits": 2,
+   "chip": 0,
+   "sec": 8
+  },
+  {
+   "t": 936.2,
+   "kind": "explore",
+   "need": "berry",
+   "ok": true,
+   "reason": null,
+   "sec": 9.6
+  },
+  {
+   "t": 947.7,
+   "kind": "gather",
+   "item": "berry",
+   "res": "berry_bush",
+   "ok": true,
+   "d": {
+    "twig": 1
+   },
+   "reason": null,
+   "hits": 2,
+   "chip": 0,
+   "sec": 11.5
+  },
+  {
+   "t": 958,
+   "kind": "explore",
+   "need": "berry",
+   "ok": true,
+   "reason": null,
+   "sec": 10.3
+  },
+  {
+   "t": 968.6,
+   "kind": "explore",
+   "need": "berry",
+   "ok": true,
+   "reason": null,
+   "sec": 10.6
+  },
+  {
+   "t": 978.8,
+   "kind": "explore",
+   "need": "berry",
+   "ok": true,
+   "reason": null,
+   "sec": 10.2
+  },
+  {
+   "t": 990.5,
+   "kind": "explore",
+   "need": "berry",
+   "ok": true,
+   "reason": null,
+   "sec": 11.7
+  },
+  {
+   "t": 1001.3,
+   "kind": "explore",
+   "need": "berry",
+   "ok": true,
+   "reason": null,
+   "sec": 10.7
+  },
+  {
+   "t": 1011.5,
+   "kind": "explore",
+   "need": "berry",
+   "ok": true,
+   "reason": null,
+   "sec": 10.2
+  },
+  {
+   "t": 1016.1,
+   "kind": "gather",
+   "item": "berry",
+   "res": "berry_bush",
+   "ok": true,
+   "d": {
+    "twig": 1
+   },
+   "reason": null,
+   "hits": 2,
+   "chip": 0,
+   "sec": 4.6
+  },
+  {
+   "t": 1027.2,
+   "kind": "gather",
+   "item": "berry",
+   "res": "berry_bush",
+   "ok": true,
+   "d": {
+    "twig": 1
+   },
+   "reason": null,
+   "hits": 2,
+   "chip": 0,
+   "sec": 11.1
+  },
+  {
+   "t": 1036.9,
+   "kind": "explore",
+   "need": "berry",
+   "ok": true,
+   "reason": null,
+   "sec": 9.6
+  },
+  {
+   "t": 1046.8,
+   "kind": "explore",
+   "need": "berry",
+   "ok": true,
+   "reason": null,
+   "sec": 9.9
+  },
+  {
+   "t": 1050.4,
+   "kind": "gather",
+   "item": "berry",
+   "res": "berry_bush",
+   "ok": true,
+   "d": {
+    "twig": 1
+   },
+   "reason": null,
+   "hits": 2,
+   "chip": 0,
+   "sec": 3.6
+  },
+  {
+   "t": 1052.6,
+   "kind": "gather",
+   "item": "berry",
+   "res": "berry_bush",
+   "ok": true,
+   "d": {
+    "twig": 1
+   },
+   "reason": null,
+   "hits": 2,
+   "chip": 0,
+   "sec": 2.2
+  },
+  {
+   "t": 1090.5,
+   "kind": "drink",
+   "how": "map",
+   "ok": true,
+   "reason": null,
+   "sec": 33.9
+  },
+  {
+   "t": 1109.8,
+   "kind": "gather",
+   "item": "wood",
+   "res": "tree",
+   "ok": true,
+   "d": {
+    "twig": 1,
+    "wood": 5
+   },
+   "reason": null,
+   "hits": 2,
+   "chip": 0,
+   "sec": 9
+  },
+  {
+   "t": 1127.6,
+   "kind": "gather",
+   "item": "wood",
+   "res": "tree",
+   "ok": true,
+   "d": {
+    "wood": 7,
+    "twig": 1
+   },
+   "reason": null,
+   "hits": 2,
+   "chip": 0,
+   "sec": 8
+  },
+  {
+   "t": 1142.4,
+   "kind": "explore",
+   "need": "stone",
+   "ok": true,
+   "reason": null,
+   "sec": 14.8
+  },
+  {
+   "t": 1155.1,
+   "kind": "explore",
+   "need": "stone",
+   "ok": true,
+   "reason": null,
+   "sec": 12.6
+  },
+  {
+   "t": 1167.3,
+   "kind": "gather",
+   "item": "stone",
+   "res": "rock",
+   "ok": true,
+   "d": {
+    "stone": 6
+   },
+   "reason": null,
+   "hits": 3,
+   "chip": 0,
+   "sec": 12.2
+  },
+  {
+   "t": 1169.2,
+   "kind": "gather",
+   "item": "stone",
+   "res": "rock",
+   "ok": true,
+   "d": {
+    "stone": 2
+   },
+   "reason": null,
+   "hits": 1,
+   "chip": 0,
+   "sec": 1.1
+  },
+  {
+   "t": 1177,
+   "kind": "gather",
+   "item": "wood",
+   "res": "tree",
+   "ok": true,
+   "d": {
+    "wood": 7,
+    "twig": 1
+   },
+   "reason": null,
+   "hits": 2,
+   "chip": 0,
+   "sec": 7.4
+  },
+  {
+   "t": 1189.9,
+   "kind": "explore",
+   "need": "wood",
+   "ok": true,
+   "reason": null,
+   "sec": 12.1
+  },
+  {
+   "t": 1194.3,
+   "kind": "gather",
+   "item": "wood",
+   "res": "tree",
+   "ok": true,
+   "d": {
+    "wood": 7,
+    "twig": 1,
+    "acorn": 1
+   },
+   "reason": null,
+   "hits": 2,
+   "chip": 0,
+   "sec": 4.3
+  },
+  {
+   "t": 1203.6,
+   "kind": "gather",
+   "item": "wood",
+   "res": "tree",
+   "ok": true,
+   "d": {
+    "twig": 1,
+    "wood": 5
+   },
+   "reason": null,
+   "hits": 2,
+   "chip": 0,
+   "sec": 8.2
+  },
+  {
+   "t": 1241.9,
+   "kind": "gather",
+   "item": "berry",
+   "res": "berry_bush",
+   "ok": true,
+   "d": {
+    "twig": 1
+   },
+   "reason": null,
+   "hits": 2,
+   "chip": 0,
+   "sec": 7.2
+  },
+  {
+   "t": 1255,
+   "kind": "explore",
+   "need": "wood",
+   "ok": true,
+   "reason": null,
+   "sec": 10.4
+  },
+  {
+   "t": 1265.4,
+   "kind": "explore",
+   "need": "wood",
+   "ok": true,
+   "reason": null,
+   "sec": 10.3
+  },
+  {
+   "t": 1273.1,
+   "kind": "gather",
+   "item": "wood",
+   "res": "tree",
+   "ok": true,
+   "d": {
+    "twig": 1,
+    "wood": 4
+   },
+   "reason": null,
+   "hits": 2,
+   "chip": 0,
+   "sec": 7.6
+  },
+  {
+   "t": 1288.4,
+   "kind": "explore",
+   "need": "fiber",
+   "ok": true,
+   "reason": null,
+   "sec": 14.7
+  },
+  {
+   "t": 1362.7,
+   "kind": "gather",
+   "item": "fiber",
+   "res": "berry_bush",
+   "ok": true,
+   "d": {
+    "twig": 1
+   },
+   "reason": null,
+   "hits": 2,
+   "chip": 0,
+   "sec": 11.4
+  },
+  {
+   "t": 1372.4,
+   "kind": "explore",
+   "need": "fiber",
+   "ok": true,
+   "reason": null,
+   "sec": 9.6
+  },
+  {
+   "t": 1376.4,
+   "kind": "gather",
+   "item": "fiber",
+   "res": "berry_bush",
+   "ok": true,
+   "d": {
+    "twig": 1
+   },
+   "reason": null,
+   "hits": 2,
+   "chip": 0,
+   "sec": 3.9
+  },
+  {
+   "t": 1387.2,
+   "kind": "explore",
+   "need": "fiber",
+   "ok": true,
+   "reason": null,
+   "sec": 10.7
+  },
+  {
+   "t": 1394.9,
+   "kind": "gather",
+   "item": "fiber",
+   "res": "berry_bush",
+   "ok": true,
+   "d": {
+    "twig": 1
+   },
+   "reason": null,
+   "hits": 2,
+   "chip": 0,
+   "sec": 7.6
+  },
+  {
+   "t": 1403.6,
+   "kind": "gather",
+   "item": "fiber",
+   "res": "berry_bush",
+   "ok": true,
+   "d": {
+    "twig": 1
+   },
+   "reason": null,
+   "hits": 2,
+   "chip": 0,
+   "sec": 8.6
+  },
+  {
+   "t": 1543.5,
+   "kind": "warm",
+   "sec": 31.7
+  },
+  {
+   "t": 1546.5,
+   "kind": "warm",
+   "sec": 0.1
+  },
+  {
+   "t": 1549.6,
+   "kind": "warm",
+   "sec": 0.1
+  },
+  {
+   "t": 1552.7,
+   "kind": "warm",
+   "sec": 0.1
+  },
+  {
+   "t": 1555.7,
+   "kind": "warm",
+   "sec": 0.1
+  },
+  {
+   "t": 1558.8,
+   "kind": "warm",
+   "sec": 0.1
+  },
+  {
+   "t": 1561.8,
+   "kind": "warm",
+   "sec": 0.1
+  },
+  {
+   "t": 1564.9,
+   "kind": "warm",
+   "sec": 0.1
+  },
+  {
+   "t": 1567.9,
+   "kind": "warm",
+   "sec": 0.1
+  },
+  {
+   "t": 1571,
+   "kind": "warm",
+   "sec": 0.1
+  },
+  {
+   "t": 1574.1,
+   "kind": "warm",
+   "sec": 0.1
+  },
+  {
+   "t": 1577.1,
+   "kind": "warm",
+   "sec": 0.1
+  },
+  {
+   "t": 1580.2,
+   "kind": "warm",
+   "sec": 0.1
+  },
+  {
+   "t": 1583.3,
+   "kind": "warm",
+   "sec": 0.1
+  },
+  {
+   "t": 1586.3,
+   "kind": "warm",
+   "sec": 0.1
+  },
+  {
+   "t": 1589.4,
+   "kind": "warm",
+   "sec": 0.1
+  },
+  {
+   "t": 1592.4,
+   "kind": "warm",
+   "sec": 0
+  },
+  {
+   "t": 1595.5,
+   "kind": "warm",
+   "sec": 0.1
+  },
+  {
+   "t": 1598.6,
+   "kind": "warm",
+   "sec": 0.1
+  },
+  {
+   "t": 1601.6,
+   "kind": "warm",
+   "sec": 0
+  },
+  {
+   "t": 1606.7,
+   "kind": "warm",
+   "sec": 0.1
+  },
+  {
+   "t": 1609.8,
+   "kind": "warm",
+   "sec": 0.1
+  },
+  {
+   "t": 1612.8,
+   "kind": "warm",
+   "sec": 0.1
+  },
+  {
+   "t": 1615.9,
+   "kind": "warm",
+   "sec": 0.1
+  },
+  {
+   "t": 1619,
+   "kind": "warm",
+   "sec": 0
+  },
+  {
+   "t": 1622,
+   "kind": "warm",
+   "sec": 0
+  },
+  {
+   "t": 1625.1,
+   "kind": "warm",
+   "sec": 0.1
+  },
+  {
+   "t": 1628.1,
+   "kind": "warm",
+   "sec": 0
+  },
+  {
+   "t": 1631.2,
+   "kind": "warm",
+   "sec": 0.1
+  },
+  {
+   "t": 1634.3,
+   "kind": "warm",
+   "sec": 0.1
+  },
+  {
+   "t": 1637.3,
+   "kind": "warm",
+   "sec": 0
+  },
+  {
+   "t": 1640.4,
+   "kind": "warm",
+   "sec": 0
+  },
+  {
+   "t": 1643.4,
+   "kind": "warm",
+   "sec": 0
+  },
+  {
+   "t": 1646.5,
+   "kind": "warm",
+   "sec": 0.1
+  },
+  {
+   "t": 1649.6,
+   "kind": "warm",
+   "sec": 0.1
+  },
+  {
+   "t": 1652.6,
+   "kind": "warm",
+   "sec": 0.1
+  },
+  {
+   "t": 1655.7,
+   "kind": "warm",
+   "sec": 0.1
+  },
+  {
+   "t": 1658.8,
+   "kind": "warm",
+   "sec": 0.1
+  },
+  {
+   "t": 1661.8,
+   "kind": "warm",
+   "sec": 0.1
+  },
+  {
+   "t": 1664.9,
+   "kind": "warm",
+   "sec": 0.1
+  },
+  {
+   "t": 1668,
+   "kind": "warm",
+   "sec": 0.1
+  },
+  {
+   "t": 1671,
+   "kind": "warm",
+   "sec": 0
+  },
+  {
+   "t": 1674.1,
+   "kind": "warm",
+   "sec": 0.1
+  },
+  {
+   "t": 1677.1,
+   "kind": "warm",
+   "sec": 0.1
+  },
+  {
+   "t": 1680.2,
+   "kind": "warm",
+   "sec": 0.1
+  },
+  {
+   "t": 1683.2,
+   "kind": "warm",
+   "sec": 0
+  },
+  {
+   "t": 1688.4,
+   "kind": "drink",
+   "how": "edge",
+   "ok": true,
+   "reason": null,
+   "sec": 2.1
+  },
+  {
+   "t": 1690.3,
+   "kind": "warm",
+   "sec": 0.9
+  },
+  {
+   "t": 1693.4,
+   "kind": "warm",
+   "sec": 0.1
+  },
+  {
+   "t": 1696.5,
+   "kind": "warm",
+   "sec": 0.1
+  },
+  {
+   "t": 1699.6,
+   "kind": "warm",
+   "sec": 0.1
+  },
+  {
+   "t": 1702.6,
+   "kind": "warm",
+   "sec": 0.1
+  },
+  {
+   "t": 1705.7,
+   "kind": "warm",
+   "sec": 0.1
+  },
+  {
+   "t": 1708.8,
+   "kind": "warm",
+   "sec": 0.1
+  },
+  {
+   "t": 1711.8,
+   "kind": "warm",
+   "sec": 0.1
+  },
+  {
+   "t": 1714.9,
+   "kind": "warm",
+   "sec": 0.1
+  },
+  {
+   "t": 1718,
+   "kind": "warm",
+   "sec": 0.1
+  },
+  {
+   "t": 1721,
+   "kind": "warm",
+   "sec": 0
+  },
+  {
+   "t": 1724.1,
+   "kind": "warm",
+   "sec": 0.1
+  },
+  {
+   "t": 1727.2,
+   "kind": "warm",
+   "sec": 0.1
+  },
+  {
+   "t": 1730.3,
+   "kind": "warm",
+   "sec": 0.1
+  },
+  {
+   "t": 1733.4,
+   "kind": "warm",
+   "sec": 0.1
+  },
+  {
+   "t": 1736.4,
+   "kind": "warm",
+   "sec": 0.1
+  },
+  {
+   "t": 1739.5,
+   "kind": "warm",
+   "sec": 0
+  },
+  {
+   "t": 1742.5,
+   "kind": "warm",
+   "sec": 0
+  },
+  {
+   "t": 1745.6,
+   "kind": "warm",
+   "sec": 0.1
+  },
+  {
+   "t": 1748.6,
+   "kind": "warm",
+   "sec": 0.1
+  },
+  {
+   "t": 1751.7,
+   "kind": "warm",
+   "sec": 0.1
+  },
+  {
+   "t": 1754.8,
+   "kind": "warm",
+   "sec": 0.1
+  },
+  {
+   "t": 1757.8,
+   "kind": "warm",
+   "sec": 0.1
+  },
+  {
+   "t": 1760.9,
+   "kind": "warm",
+   "sec": 0.1
+  },
+  {
+   "t": 1763.9,
+   "kind": "warm",
+   "sec": 0
+  },
+  {
+   "t": 1767,
+   "kind": "warm",
+   "sec": 0.1
+  },
+  {
+   "t": 1770,
+   "kind": "warm",
+   "sec": 0
+  },
+  {
+   "t": 1773.1,
+   "kind": "warm",
+   "sec": 0.1
+  },
+  {
+   "t": 1776.2,
+   "kind": "warm",
+   "sec": 0.1
+  },
+  {
+   "t": 1779.2,
+   "kind": "warm",
+   "sec": 0
+  },
+  {
+   "t": 1782.3,
+   "kind": "warm",
+   "sec": 0
+  },
+  {
+   "t": 1787.4,
+   "kind": "warm",
+   "sec": 0.1
+  },
+  {
+   "t": 1790.5,
+   "kind": "warm",
+   "sec": 0.1
+  },
+  {
+   "t": 1793.5,
+   "kind": "warm",
+   "sec": 0.1
+  },
+  {
+   "t": 1796.6,
+   "kind": "warm",
+   "sec": 0.1
+  },
+  {
+   "t": 1799.7,
+   "kind": "warm",
+   "sec": 0
+  }
+ ],
+ "notes": [
+  "2.3s 지도(M)로 물 — 2651px",
+  "617.2s 지도(M)로 물 — 3461px",
+  "1056.7s 지도(M)로 물 — 1827px",
+  "1167.3s [잠자리] 찾음(stone) — 탐색 누적 27초 → 0",
+  "1194.3s [잠자리] 찾음(wood) — 탐색 누적 12초 → 0",
+  "1273.1s [잠자리] 찾음(wood) — 탐색 누적 21초 → 0",
+  "1301.8s [잠자리] 찾음(fiber) — 탐색 누적 15초 → 0",
+  "1414.6s [잠자리] 찾음(fiber) — 탐색 누적 20초 → 0"
+ ],
+ "errors": [],
+ "explore": {
+  "legs": 73,
+  "sec": 782.7800000000002
+ },
+ "shots": [
+  {
+   "t": 1054.2,
+   "label": "막힘-열매",
+   "need": "열매",
+   "reason": "화면에 안 보여 탐색 누적 6분 — 못 찾음(berry)",
+   "file": "spring-day-01-막힘-열매.png",
+   "panel": {
+    "shown": true,
+    "place": "농촌1 마을 밖",
+    "item": "먹을 것 찾기",
+    "guide": "배가 고픕니다. 둘레에 보이는 먹을 것이 없습니다. 조금 걸어 보십시오."
+   },
+   "at": {
+    "x": 6798,
+    "y": 97972
+   },
+   "night": true,
+   "phase": 0.734
+  },
+  {
+   "t": 1804.4,
+   "label": "막힘-첫 밥",
+   "need": "첫 밥",
+   "reason": "30분 안 미도달",
+   "file": "spring-day-02-막힘-첫_밥.png",
+   "panel": {
+    "shown": true,
+    "place": "농촌1 마을 밖",
+    "item": "풀 모으기",
+    "guide": "배가 고픕니다. 물가에서 물고기를 낚아 구워 먹을 수 있습니다. 막대 낚싯대를 만들려면 잔가지 1개와 풀 2개가 있어야 합니다. 지금 잔가지 25개, 풀 0개가 있습니다. 갈대 물가가 바로 앞, 해 지는 남쪽으로 2걸음입니다. 풀은 물가 갈대에서도 얻습니다. 물가에 서서 E 키로 갈대를 베십시오(한 번에 풀 1개)."
+   },
+   "at": {
+    "x": 8817,
+    "y": 98101
+   },
+   "night": false,
+   "phase": 0.255
+  }
+ ],
+ "bootAt": 1798005977305,
+ "village": {
+  "vid": 1,
+  "name": "농촌1",
+  "ch": "mining",
+  "anchor": {
+   "x": 14032,
+   "y": 78032
+  },
+  "arrive": {
+   "x": 14832,
+   "y": 78704,
+   "kind": "road"
+  },
+  "arriveToAnchor": 1045
+ },
+ "villages": [
+  {
+   "vid": 1,
+   "name": "농촌1",
+   "ax": 14032,
+   "ay": 78032
+  },
+  {
+   "vid": 2,
+   "name": "어촌2",
+   "ax": 52976,
+   "ay": 12016
+  },
+  {
+   "vid": 3,
+   "name": "임업2",
+   "ax": 38032,
+   "ay": 99152
+  },
+  {
+   "vid": 4,
+   "name": "광산4",
+   "ax": 41136,
+   "ay": 42576
+  }
+ ],
+ "shelter": {
+  "x": 14640,
+  "y": 78384,
+  "toAnchor": 703,
+  "inTerr": true,
+  "wake": {
+   "x": 14640,
+   "y": 78384,
+   "kind": "shelter"
+  }
+ },
+ "arrival": {
+  "at": 1798006158488,
+  "phase": 0.0016,
+  "night": false,
+  "x": 14832,
+  "y": 78704,
+  "toArrive": 0,
+  "hunger": 56,
+  "thirst": 92,
+  "inv": {},
+  "cal": {
+   "day": 0,
+   "year": 1,
+   "month": 3,
+   "dom": 1,
+   "isLeap": false,
+   "dayOfYear": 59,
+   "yearDays": 365,
+   "yearStart": -59,
+   "yearEnd": 305,
+   "season": "spring",
+   "seasonKo": "봄",
+   "dayOfSeason": 1,
+   "seasonDays": 92,
+   "label": "1년 3월 1일 (봄)"
+  },
+  "wx": {
+   "cold": 0.5058,
+   "ko": "쌀쌀함",
+   "emo": "🌬",
+   "night": false,
+   "tempC": 16.6,
+   "snow": 0,
+   "snowCm": 0,
+   "shelter": 0.8289,
+   "cut": 0.5388,
+   "insC": 0,
+   "wind": 0.108,
+   "exp": 0,
+   "precip": 0,
+   "wet": 0.0257,
+   "cover": 0.4,
+   "indoor": false
+  }
+ },
+ "ditchCells": 809,
+ "view": {
+  "corners": [
+   {
+    "x": -720,
+    "y": -80
+   },
+   {
+    "x": -80,
+    "y": -720
+   },
+   {
+    "x": 720,
+    "y": 80
+   },
+   {
+    "x": 80,
+    "y": 720
+   }
+  ]
+ },
+ "gatedSeen": {
+  "berry": {
+   "legs": 33,
+   "legsWithGated": 0,
+   "maxGated": 0
+  },
+  "물": {
+   "legs": 32,
+   "legsWithGated": 0,
+   "maxGated": 0
+  },
+  "stone": {
+   "legs": 2,
+   "legsWithGated": 0,
+   "maxGated": 0
+  },
+  "wood": {
+   "legs": 3,
+   "legsWithGated": 0,
+   "maxGated": 0
+  },
+  "fiber": {
+   "legs": 3,
+   "legsWithGated": 0,
+   "maxGated": 0
+  }
+ },
+ "stucks": [
+  {
+   "t": 666.3,
+   "at": {
+    "x": 6079,
+    "y": 96852
+   },
+   "cell": {
+    "x": 190,
+    "y": 3026
+   },
+   "near": [],
+   "terr": true,
+   "wall": ""
+  },
+  {
+   "t": 1283.5,
+   "at": {
+    "x": 11533,
+    "y": 96367
+   },
+   "cell": {
+    "x": 361,
+    "y": 3011
+   },
+   "near": [
+    "tree@14,-6"
+   ],
+   "terr": false,
+   "wall": ""
+  }
+ ],
+ "walk": {
+  "px": 76528,
+  "sec": 1369.2,
+  "pxPerSec": 55.9
+ },
+ "notices": [
+  {
+   "t": 0.2,
+   "x": "시계 세움 — {\"day\":46,\"night\":null} · {\"cold\":0.5058,\"ko\":\"쌀쌀함\",\"emo\":\"\",\"night\":false,\"tempC\""
+  },
+  {
+   "t": 53.4,
+   "x": "물을 마셨습니다(갈증 +17). 낚시는 Shift+F로 합니다."
+  },
+  {
+   "t": 806.8,
+   "x": "물을 마셨습니다(갈증 +30)."
+  },
+  {
+   "t": 807.8,
+   "x": "물을 마셨습니다(갈증 +30)."
+  },
+  {
+   "t": 808.8,
+   "x": "물을 마셨습니다(갈증 +24)."
+  },
+  {
+   "t": 1090.5,
+   "x": "물을 마셨습니다(갈증 +30)."
+  },
+  {
+   "t": 1091.5,
+   "x": "물을 마셨습니다(갈증 +9)."
+  },
+  {
+   "t": 1092.7,
+   "x": "갈대 군락에서 풀 1을(를) 주웠습니다(남은 양 3.0)."
+  },
+  {
+   "t": 1093.7,
+   "x": "갈대 군락에서 풀 1을(를) 주웠습니다(남은 양 2.0)."
+  },
+  {
+   "t": 1095.5,
+   "x": "자갈 지형에서 자갈 1을(를) 주웠습니다(남은 양 3.0)."
+  },
+  {
+   "t": 1096.5,
+   "x": "자갈 지형에서 자갈 1을(를) 주웠습니다(남은 양 2.0)."
+  },
+  {
+   "t": 1097.5,
+   "x": "자갈 지형에서 자갈 1을(를) 주웠습니다(남은 양 1.0)."
+  },
+  {
+   "t": 1098.5,
+   "x": "자갈 지형에서 자갈 1을(를) 주웠습니다(남은 양 0.1)."
+  },
+  {
+   "t": 1099.5,
+   "x": "자갈 지형은(는) 다 훑었습니다. 잠시 뒤 다시 자라니 옆을 찾아보십시오."
+  },
+  {
+   "t": 1100.6,
+   "x": "조잡한 돌도끼을(를) 만들어 가방에 넣었습니다."
+  },
+  {
+   "t": 1110.4,
+   "x": "자갈 지형에서 자갈 1을(를) 주웠습니다(남은 양 3.0)."
+  },
+  {
+   "t": 1111.4,
+   "x": "자갈 지형에서 자갈 1을(를) 주웠습니다(남은 양 2.0)."
+  },
+  {
+   "t": 1112.4,
+   "x": "자갈 지형에서 자갈 1을(를) 주웠습니다(남은 양 1.0)."
+  },
+  {
+   "t": 1113.4,
+   "x": "자갈 지형에서 자갈 1을(를) 주웠습니다(남은 양 0.1)."
+  },
+  {
+   "t": 1114.4,
+   "x": "자갈 지형은(는) 다 훑었습니다. 잠시 뒤 다시 자라니 옆을 찾아보십시오."
+  },
+  {
+   "t": 1117.2,
+   "x": "갈대 군락에서 풀 1을(를) 주웠습니다(남은 양 3.0)."
+  },
+  {
+   "t": 1118.2,
+   "x": "갈대 군락에서 풀 1을(를) 주웠습니다(남은 양 2.0)."
+  },
+  {
+   "t": 1119.3,
+   "x": "조잡한 돌괭이을(를) 만들어 가방에 넣었습니다."
+  },
+  {
+   "t": 1167.3,
+   "x": "곡괭이을(를) 만들어 가방에 넣었습니다."
+  },
+  {
+   "t": 1167.7,
+   "x": "① 수혈 굴착(터파기)을(를) 마쳤습니다. 다음은 ② 굴립주 기둥 세우기(기둥 6)입니다. 움집터를 누르십시오."
+  },
+  {
+   "t": 1169.3,
+   "x": "도끼을(를) 만들어 가방에 넣었습니다."
+  },
+  {
+   "t": 1177.1,
+   "x": "기둥 (통나무 3 → 굴립주 기둥 1)을(를) 마쳤습니다."
+  },
+  {
+   "t": 1177.4,
+   "x": "기둥 (통나무 3 → 굴립주 기둥 1)을(를) 마쳤습니다."
+  },
+  {
+   "t": 1194.4,
+   "x": "기둥 (통나무 3 → 굴립주 기둥 1)을(를) 마쳤습니다."
+  },
+  {
+   "t": 1194.7,
+   "x": "기둥 (통나무 3 → 굴립주 기둥 1)을(를) 마쳤습니다."
+  },
+  {
+   "t": 1195,
+   "x": "기둥 (통나무 3 → 굴립주 기둥 1)을(를) 마쳤습니다."
+  },
+  {
+   "t": 1203.6,
+   "x": "기둥 (통나무 3 → 굴립주 기둥 1)을(를) 마쳤습니다."
+  },
+  {
+   "t": 1234.3,
+   "x": "② 굴립주 기둥 세우기(기둥 6)을(를) 마쳤습니다. 다음은 ③ 도리·서까래 골조(서까래 8·풀 6)입니다."
+  },
+  {
+   "t": 1244,
+   "x": "서까래 (통나무 1 → 서까래 2)을(를) 마쳤습니다."
+  },
+  {
+   "t": 1244.3,
+   "x": "서까래 (통나무 1 → 서까래 2)을(를) 마쳤습니다."
+  },
+  {
+   "t": 1273.1,
+   "x": "서까래 (통나무 1 → 서까래 2)을(를) 마쳤습니다."
+  },
+  {
+   "t": 1273.4,
+   "x": "서까래 (통나무 1 → 서까래 2)을(를) 마쳤습니다."
+  },
+  {
+   "t": 1299.8,
+   "x": "물을 마셨습니다(갈증 +25)."
+  },
+  {
+   "t": 1300.8,
+   "x": "갈대 군락에서 풀 1을(를) 주웠습니다(남은 양 3.0)."
+  },
+  {
+   "t": 1301.8,
+   "x": "갈대 군락에서 풀 1을(를) 주웠습니다(남은 양 2.0)."
+  },
+  {
+   "t": 1302.9,
+   "x": "갈대 군락에서 풀 1을(를) 주웠습니다(남은 양 1.0)."
+  },
+  {
+   "t": 1303.9,
+   "x": "갈대 군락에서 풀 1을(를) 주웠습니다(남은 양 0.1)."
+  },
+  {
+   "t": 1304.9,
+   "x": "갈대 군락은(는) 다 훑었습니다. 잠시 뒤 다시 자라니 옆을 찾아보십시오."
+  },
+  {
+   "t": 1306.9,
+   "x": "갈대 군락에서 풀 1을(를) 주웠습니다(남은 양 3.0)."
+  },
+  {
+   "t": 1308,
+   "x": "갈대 군락에서 풀 1을(를) 주웠습니다(남은 양 2.0)."
+  },
+  {
+   "t": 1338.8,
+   "x": "배가 고파 몸이 상하고 있습니다. 무엇이든 먹으십시오."
+  },
+  {
+   "t": 1350.9,
+   "x": "③ 도리·서까래 골조(서까래 8·풀 6)을(를) 마쳤습니다. 다음은 ④ 이엉 지붕 잇기(이엉 8)입니다."
+  },
+  {
+   "t": 1412.5,
+   "x": "물을 마셨습니다(갈증 +14)."
+  },
+  {
+   "t": 1413.6,
+   "x": "갈대 군락에서 풀 1을(를) 주웠습니다(남은 양 3.0)."
+  },
+  {
+   "t": 1414.6,
+   "x": "갈대 군락에서 풀 1을(를) 주웠습니다(남은 양 2.0)."
+  },
+  {
+   "t": 1415.6,
+   "x": "갈대 군락에서 풀 1을(를) 주웠습니다(남은 양 1.0)."
+  },
+  {
+   "t": 1416.6,
+   "x": "갈대 군락에서 풀 1을(를) 주웠습니다(남은 양 0.1)."
+  },
+  {
+   "t": 1417.7,
+   "x": "이엉 (풀 4 → 이엉 1 — 맨손 엮기)을(를) 마쳤습니다."
+  },
+  {
+   "t": 1418.2,
+   "x": "갈대 군락은(는) 다 훑었습니다. 잠시 뒤 다시 자라니 옆을 찾아보십시오."
+  },
+  {
+   "t": 1420,
+   "x": "갈대 군락에서 풀 1을(를) 주웠습니다(남은 양 3.0)."
+  },
+  {
+   "t": 1421,
+   "x": "갈대 군락에서 풀 1을(를) 주웠습니다(남은 양 2.0)."
+  },
+  {
+   "t": 1422.1,
+   "x": "갈대 군락에서 풀 1을(를) 주웠습니다(남은 양 1.0)."
+  },
+  {
+   "t": 1423.1,
+   "x": "갈대 군락에서 풀 1을(를) 주웠습니다(남은 양 0.1)."
+  },
+  {
+   "t": 1426.2,
+   "x": "이엉 (풀 4 → 이엉 1 — 맨손 엮기)을(를) 마쳤습니다."
+  },
+  {
+   "t": 1426.8,
+   "x": "갈대 군락은(는) 다 훑었습니다. 잠시 뒤 다시 자라니 옆을 찾아보십시오."
+  },
+  {
+   "t": 1428.6,
+   "x": "갈대 군락에서 풀 1을(를) 주웠습니다(남은 양 3.0)."
+  },
+  {
+   "t": 1429.6,
+   "x": "갈대 군락에서 풀 1을(를) 주웠습니다(남은 양 2.0)."
+  },
+  {
+   "t": 1430.6,
+   "x": "갈대 군락에서 풀 1을(를) 주웠습니다(남은 양 1.0)."
+  },
+  {
+   "t": 1431.6,
+   "x": "갈대 군락에서 풀 1을(를) 주웠습니다(남은 양 0.1)."
+  },
+  {
+   "t": 1432.7,
+   "x": "이엉 (풀 4 → 이엉 1 — 맨손 엮기)을(를) 마쳤습니다."
+  },
+  {
+   "t": 1433.2,
+   "x": "갈대 군락은(는) 다 훑었습니다. 잠시 뒤 다시 자라니 옆을 찾아보십시오."
+  },
+  {
+   "t": 1435.1,
+   "x": "갈대 군락에서 풀 1을(를) 주웠습니다(남은 양 3.0)."
+  },
+  {
+   "t": 1436.1,
+   "x": "갈대 군락에서 풀 1을(를) 주웠습니다(남은 양 2.0)."
+  },
+  {
+   "t": 1437.1,
+   "x": "갈대 군락에서 풀 1을(를) 주웠습니다(남은 양 1.0)."
+  },
+  {
+   "t": 1438.1,
+   "x": "갈대 군락에서 풀 1을(를) 주웠습니다(남은 양 0.1)."
+  },
+  {
+   "t": 1439.2,
+   "x": "이엉 (풀 4 → 이엉 1 — 맨손 엮기)을(를) 마쳤습니다."
+  },
+  {
+   "t": 1439.7,
+   "x": "갈대 군락은(는) 다 훑었습니다. 잠시 뒤 다시 자라니 옆을 찾아보십시오."
+  },
+  {
+   "t": 1441.5,
+   "x": "갈대 군락에서 풀 1을(를) 주웠습니다(남은 양 3.0)."
+  },
+  {
+   "t": 1442.6,
+   "x": "갈대 군락에서 풀 1을(를) 주웠습니다(남은 양 2.0)."
+  },
+  {
+   "t": 1443.6,
+   "x": "갈대 군락에서 풀 1을(를) 주웠습니다(남은 양 1.0)."
+  },
+  {
+   "t": 1444.6,
+   "x": "갈대 군락에서 풀 1을(를) 주웠습니다(남은 양 0.1)."
+  },
+  {
+   "t": 1445.7,
+   "x": "이엉 (풀 4 → 이엉 1 — 맨손 엮기)을(를) 마쳤습니다."
+  },
+  {
+   "t": 1446.1,
+   "x": "갈대 군락은(는) 다 훑었습니다. 잠시 뒤 다시 자라니 옆을 찾아보십시오."
+  },
+  {
+   "t": 1448.5,
+   "x": "물을 마셨습니다(갈증 +5)."
+  },
+  {
+   "t": 1449.5,
+   "x": "갈대 군락에서 풀 1을(를) 주웠습니다(남은 양 3.0)."
+  },
+  {
+   "t": 1450.5,
+   "x": "갈대 군락에서 풀 1을(를) 주웠습니다(남은 양 2.0)."
+  },
+  {
+   "t": 1451.6,
+   "x": "갈대 군락에서 풀 1을(를) 주웠습니다(남은 양 1.0)."
+  },
+  {
+   "t": 1452.6,
+   "x": "갈대 군락에서 풀 1을(를) 주웠습니다(남은 양 0.1)."
+  },
+  {
+   "t": 1453.6,
+   "x": "이엉 (풀 4 → 이엉 1 — 맨손 엮기)을(를) 마쳤습니다."
+  },
+  {
+   "t": 1454.2,
+   "x": "갈대 군락은(는) 다 훑었습니다. 잠시 뒤 다시 자라니 옆을 찾아보십시오."
+  },
+  {
+   "t": 1456,
+   "x": "갈대 군락에서 풀 1을(를) 주웠습니다(남은 양 3.0)."
+  },
+  {
+   "t": 1457,
+   "x": "갈대 군락에서 풀 1을(를) 주웠습니다(남은 양 2.0)."
+  },
+  {
+   "t": 1458,
+   "x": "갈대 군락에서 풀 1을(를) 주웠습니다(남은 양 1.0)."
+  },
+  {
+   "t": 1459,
+   "x": "갈대 군락에서 풀 1을(를) 주웠습니다(남은 양 0.1)."
+  },
+  {
+   "t": 1460.1,
+   "x": "이엉 (풀 4 → 이엉 1 — 맨손 엮기)을(를) 마쳤습니다."
+  },
+  {
+   "t": 1460.6,
+   "x": "갈대 군락은(는) 다 훑었습니다. 잠시 뒤 다시 자라니 옆을 찾아보십시오."
+  },
+  {
+   "t": 1462.5,
+   "x": "갈대 군락에서 풀 1을(를) 주웠습니다(남은 양 3.0)."
+  },
+  {
+   "t": 1463.5,
+   "x": "갈대 군락에서 풀 1을(를) 주웠습니다(남은 양 2.0)."
+  },
+  {
+   "t": 1464.5,
+   "x": "갈대 군락에서 풀 1을(를) 주웠습니다(남은 양 1.0)."
+  },
+  {
+   "t": 1465.6,
+   "x": "갈대 군락에서 풀 1을(를) 주웠습니다(남은 양 0.1)."
+  },
+  {
+   "t": 1466.6,
+   "x": "이엉 (풀 4 → 이엉 1 — 맨손 엮기)을(를) 마쳤습니다."
+  },
+  {
+   "t": 1511.4,
+   "x": "움집이 다 지어졌습니다. 구덩이를 파고 기둥을 세우고 뼈대를 엮고 이엉을 덮었습니다."
+  },
+  {
+   "t": 1688.4,
+   "x": "물을 마셨습니다(갈증 +30)."
+  }
+ ],
+ "final": {
+  "inv": {
+   "wood": 2,
+   "stone": 1,
+   "twig": 25,
+   "pebble": 3,
+   "acorn": 1
+  },
+  "tools": [
+   {
+    "id": "tmxzr3k411",
+    "type": "crude_axe",
+    "d": 3,
+    "max": 25
+   },
+   {
+    "id": "tmxzr3yjn2",
+    "type": "crude_pick",
+    "d": 21,
+    "max": 25
+   },
+   {
+    "id": "tmxzr4znh3",
+    "type": "pickaxe",
+    "d": 97,
+    "max": 100
+   },
+   {
+    "id": "tmxzr51504",
+    "type": "axe",
+    "d": 90,
+    "max": 100
+   }
+  ],
+  "eq": "tmxzr3k411",
+  "g": {
+   "hunger": 0,
+   "thirst": 76,
+   "vp": 0,
+   "stam": 1,
+   "stamLock": false,
+   "canSprint": true,
+   "recover": 0
+  },
+  "body": {
+   "hunger": 0,
+   "thirst": 75.73,
+   "cold": 0.1063,
+   "fatigue": 0,
+   "wet": 0,
+   "injury": 0,
+   "morale": 0,
+   "stam": 1,
+   "stamLock": false,
+   "canSprint": true,
+   "recover": 0,
+   "recoverParts": [
+    {
+     "axis": "hunger",
+     "ko": "배고픔",
+     "emo": "🍖",
+     "sev": 1,
+     "recover": 0
+    }
+   ],
+   "herb": false,
+   "moveMult": 1,
+   "workMult": 1,
+   "floored": false,
+   "parts": [],
+   "moodles": [
+    {
+     "axis": "hunger",
+     "ko": "배고픔",
+     "emo": "🍖",
+     "stage": 3,
+     "sev": 1
+    }
+   ],
+   "aftermath": null
+  },
+  "near": null,
+  "greet": null,
+  "quest": null
+ },
+ "perf": {
+  "loop": {
+   "p50": 10.18,
+   "p95": 10.94,
+   "p99": 12.49,
+   "max": 367.79,
+   "n": 192871
+  },
+  "clock": null
+ },
+ "keepMin": 353,
+ "fps": {
+  "min": 49,
+  "p10": 59.4,
+  "med": 60,
+  "under20": 0,
+  "n": 361
+ }
+}

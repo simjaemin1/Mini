@@ -404,10 +404,11 @@ console.log('── 미끼(제품 글자를 한 자리 바꿔 빨강이 나야 �
 const PANEL = rd('public/client/50-i-panel.js');
 function cookRows(src) {
   const i0 = src.indexOf('  function renderCookPanel() {'), i1 = src.indexOf('\n  }\n', i0);
-  const fn = src.slice(i0, i1 + 4);
+  const one = (n) => { const j = src.indexOf(`  function ${n}(`); return j < 0 ? '' : src.slice(j, src.indexOf('\n  }\n', j) + 5); };
+  const fn = one('cookSpoiled') + one('cookSpoiledHtml') + src.slice(i0, i1 + 4);   // ★[T2359] 요리 줄이 부르는 상한 재료 경고(원문)
   const list = { innerHTML: '', kids: [], appendChild(c) { this.kids.push(c); return c; }, querySelectorAll: () => [] };
   const C = { Object, document: { getElementById: (id) => (id === 'cookList' ? list : null), createElement: () => ({ className: '', innerHTML: '' }) },
-    inventory: { fish_mandarin: 1, berry: 3 }, dishes: [], itemIconHtml: () => '', itemKo: (k) => k, sendPrimary() {},
+    inventory: { fish_mandarin: 1, berry: 3 }, myLots: {}, dishes: [], itemIconHtml: () => '', itemKo: (k) => k, sendPrimary() {},
     cookRecipes: { meat_cooked: { cost: { meat_raw: 1 }, produces: { meat_cooked: 1 }, label: '구운 고기' }, clam_soup: { cost: { clam: 3 }, label: '조개탕' },
       grilled_mandarin: { cost: { fish_mandarin: 1 }, produces: { grilled_mandarin: 1 }, label: '구운 쏘가리', item: true, forItem: 'fish_mandarin' },
       grilled_carp: { cost: { fish_carp: 1 }, produces: { grilled_carp: 1 }, label: '구운 잉어', item: true, forItem: 'fish_carp' } } };
