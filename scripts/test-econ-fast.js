@@ -14,10 +14,11 @@
 //   ③ 전쟁 판 — 새 세계 400날(시드 1020 — 첫 전쟁 날 ≈370) 끔 · 켬 나란히: 끔은 전쟁 뒤 사전 모드로 내려간다 · 켬은 끝까지 빠른 꼴 · 400날 지문 · 여덟 수 같음
 //   판 조건 = 서버 기준선 자(`VILLAGE_CARAVAN_MAX=0` · `T400_BUILD_ACT=0` — T650 econ 바이트 결정론이 선 판). 전체 ≈9분.
 // ★[T2352 2026-12-23] 짧은 꼴 `T2352_SHORT=1`(기본 = 종전 400날) — ③ 이 400날인 까닭은 첫 전쟁이 개전 보호기(`WAR_MIN_DAY` 365) 뒤에야 서기 때문이다.
-//   짧은 꼴은 있는 손잡이 `WAR_MINDAY` 를 두 팔에 똑같이 당겨(날 40) 100날만 돈다 — 재는 것(전쟁 뒤 객체 꼴 · 날 지문 · 여덟 수)은 같다.
+//   짧은 꼴은 있는 시험 훅 `WAR_FIXTURE`(날 3 에 가까운 쌍 셋이 선포 — 그 뒤 행군 · 교전 · 위협은 제품 길 그대로)를 두 팔에 똑같이 주고 40날만 돈다 —
+//   재는 것(전쟁 뒤 객체 꼴 · 날 지문 · 여덟 수)은 같다. (`WAR_MINDAY` 를 날 40 으로 당기는 길은 100날 안에 전쟁이 한 번도 안 서서 버렸다.)
 // 실행: node scripts/test-econ-fast.js   ·   T2352_SHORT=1 node scripts/test-econ-fast.js
 'use strict';
-const SHORT = process.env.T2352_SHORT === '1', WAR_DAYS = SHORT ? 100 : 400, WAR_ENV = SHORT ? { WAR_MINDAY: '40' } : {};   // ★[T2352]
+const SHORT = process.env.T2352_SHORT === '1', WAR_DAYS = SHORT ? 40 : 400, WAR_ENV = SHORT ? { WAR_FIXTURE: 'assault*3', WAR_FIXTURE_DAY: '3' } : {};   // ★[T2352]
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
@@ -161,7 +162,7 @@ const sameDays = (A, B) => { const i = A.probe.days.findIndex((d, k) => !B.probe
   ok(R1.probe.dictMax === 0 && R0.probe.dictLast > 0, '켬 판은 날 40 까지 빠른 꼴 · 끔 판은 사전 모드 그대로', `켬 최대 ${R1.probe.dictMax} · 끔 끝 날 ${R0.probe.dictLast}`);
   ok(R0.run.eight && JSON.stringify(R1.run.eight) === JSON.stringify(R0.run.eight), '여덟 수 같음', JSON.stringify(R1.run.eight));
 
-  console.log(`\n③ 전쟁 판 — 새 세계 ${WAR_DAYS}날(시드 1020${SHORT ? ' · 짧은 꼴 WAR_MINDAY=' + WAR_ENV.WAR_MINDAY : ''}) 끔 · 켬 나란히`);
+  console.log(`\n③ 전쟁 판 — 새 세계 ${WAR_DAYS}날(시드 1020${SHORT ? ' · 짧은 꼴 WAR_FIXTURE=' + WAR_ENV.WAR_FIXTURE : ''}) 끔 · 켬 나란히`);
   const [OFF, ON] = await Promise.all([fresh('war-off', WAR_DAYS, false, true, WAR_ENV), fresh('war-on', WAR_DAYS, true, true, WAR_ENV)]);
   ok(OFF.probe.days.length >= WAR_DAYS - 10 && ON.probe.days.length === OFF.probe.days.length && !OFF.probe.err && !ON.probe.err, '[상황] 두 판이 다 돌았다(econ 날 지문 · 관측 실패 0)', `날 ${OFF.probe.days.length} · ${ON.probe.days.length}`);
   ok(OFF.probe.warDays > 0 && OFF.probe.threatDays > 0, '[상황] 전쟁이 섰고 위협 자국이 마을에 붙었다(지우기 줄이 실제로 돈다)', `전쟁 날 ${OFF.probe.warDays} · 자국 날 ${OFF.probe.threatDays}`);
