@@ -13907,7 +13907,7 @@ function mineOreCell(player) {
   //   (덩이 자체는 문턱을 넘긴 사람이 갖는다 — 매 타격이 막타가 될 확률이 같으므로
   //    장기적으로는 타수에 비례해 분배된다. 무게만 기여도대로 정해지면 된다.)
   rec.w = (rec.w || 0) + 1;                                          // 기여는 누구나 1타 = 1
-  if (player.playerId != null) _t2365Dig.set(player.playerId, key);   // ★[T2365 ㉯] 캐던 칸(칸 물음 `vein` 만 읽음)
+  if (player.playerId != null) _t2365Dig.set(player.playerId, (_t2365Dig.get(player.playerId) || []).filter((k) => k !== key).concat([key]).slice(-T2365_DIG_KEEP));   // ★[T2365 ㉯] 캐던 칸(칸 물음 `vein` 만 읽음)
   rec.kg = (rec.kg || 0) + Specialty.mineChunkKg(lvlF);              // ★이 타격이 실어 나른 무게
   let msg, _chunk = false;
   if (rec.w >= need) {
@@ -21901,9 +21901,14 @@ function _t2304FishGoal() {
 const T2358_VEIN_IN = 0.5;
 // ★★[T2365 ㉯ 2026-12-24 · PM 카드] 캐다 만 칸 — 플레이어가 마지막으로 친 광맥 칸을 적어 두고(`mineOreCell` · 플레이어 채굴만), 광맥 물음은 그 칸에 타 수가 남았고 부탁 광물이 나며 걸어서 닿으면 그 칸을 먼저 답한다.
 //   타 수(`minedCells` 의 `w`)는 칸에 쌓여 DB 까지 남는데, 칸 안내는 늘 "가장 가까운 칸"이라 57/60 에서 배고파 떠난 손님이 딴 칸에서 1/60 부터 다시 캤다(보고/T2358 4절). 존이 꺼지면 이 적바림만 잊는다(타 수는 그대로).
-const _t2365Dig = new Map();   // playerId → 'tx_ty'
+const T2365_DIG_KEEP = 4;   // 적어 두는 칸 수(손님마다 마지막에 친 네 칸)
+const _t2365Dig = new Map();   // playerId → ['tx_ty' …](마지막에 친 차례)
 function _t2365DigCell(p, item) {   // { tx, ty, w, need } | null — 길이 상한(155걸음) 밖이면 안 찾는다
-  const key = _t2365Dig.get(p.playerId), r = key && minedCells.get(key);
+  let best = null; for (const k of _t2365Dig.get(p.playerId) || []) { const q = _t2365DigOne(p, item, k); if (q && (!best || q.w > best.w)) best = q; }   // 가장 많이 캔 칸 — 마지막 칸이면 옆 칸을 한 번 친 것만으로 답이 옮겨가 두 칸을 오간다(가을 어촌1 · 임업1 판)
+  return best;
+}
+function _t2365DigOne(p, item, key) {
+  const r = minedCells.get(key);
   if (!r || !(r.w > 0) || r.s < 1) return null;
   const [tx, ty] = key.split('_').map(Number);
   if (Math.max(Math.abs(tx - Math.floor(p.x / 32)), Math.abs(ty - Math.floor(p.y / 32))) > T2190_FAR_STEPS) return null;

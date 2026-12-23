@@ -1118,13 +1118,14 @@ function onbBodyPlan(I, K) {
     const W = I.water ? I.water() : null;
     if (W && W.adj) return { stage: 'drink', item: '물 마시기', body: 'thirst', target: null, where: null,
       guide: ['목이 마릅니다. 물가에서 ', K('E'), '를 누르면 마실 수 있습니다.'] };
-    if (W && W.x != null) {
+    const cw = (W && W.cut) ? onbReachTxt(I, 'water', '마실 물') : null;   // ★[T2365 덧] 가장 가까운 본 물이 절벽 너머 — 서버가 답한 걸어서 닿는 물이 있으면 그 말(가을 광산4: 나무 길 끝 골짜기에서 절벽 너머 9걸음 물만 24분 가리켜 목마름 0)
+    if (W && W.x != null && !cw) {
       const noun = W.kind === 'stream' ? '개울' : (W.kind === 'well' ? '우물' : '마실 물');
       const t = { x: W.x, y: W.y }, a = at(noun, t);
       return { stage: 'drink', item: '물 마시기', body: 'thirst', noun, target: t, where: a.where,
         guide: [`목이 마릅니다. ${a.txt}물 바로 옆에 서서 `, K('E'), '를 누르면 마실 수 있습니다.'] };
     }
-    const rw = onbReachTxt(I, 'water', '마실 물');   // ★[T2262] 본 물이 없으면 서버가 답한 걸어서 닿는 민물(쪽 · 걸음) — 없으면 종전 글
+    const rw = cw || onbReachTxt(I, 'water', '마실 물');   // ★[T2262] 본 물이 없으면 서버가 답한 걸어서 닿는 민물(쪽 · 걸음) — 없으면 종전 글
     if (rw) return { stage: 'drink', item: '물 찾기', body: 'thirst', target: null, where: null, reach: 'water',
       guide: [`목이 마릅니다. ${rw} 물 바로 옆에 서서 `, K('E'), '를 누르면 마실 수 있습니다.'] };
     const dock = !!(I.arrive && I.arrive.kind === 'dock' && I.state && I.arrive.vid === I.state.vid);
@@ -2446,6 +2447,10 @@ function onbWaterNear(c) {
       }
     }
   }
+  if (r && !r.adj && typeof isTerrainBlockedAtAbs === 'function') for (let s = 32; s < r.d - 32; s += 32) {   // ★[T2365 덧] 곧게 걸어 닿나(`onbReedNear` 와 같은 한 칸씩 · 물 칸은 마실 물이라 막힘이 아님)
+    const x = me.x + (r.x - me.x) * s / r.d, y = me.y + (r.y - me.y) * s / r.d;
+    if (isTerrainBlockedAtAbs(x, y) && !kindAt(x, y)) { r.cut = true; break; }
+  }
   onbWaterMemo = { qx, qy, t: now, r };
   return r;
 }
@@ -2840,6 +2845,7 @@ function onbReachGet(c, kind, item) {
     onbReachAsk[kind] = { t: now, wait: true };
     try { sendPrimary(item ? { type: 'reach_ask', kind, item } : { type: 'reach_ask', kind }); } catch (e) {}
   }
+  if (A && A.ok && !A.here && A.ex != null && Math.floor(A.ex / 32) + ',' + Math.floor(A.ey / 32) === cell) return Object.assign({}, A, { here: true });   // ★[T2365] 답의 끝 칸에 이미 섰음 — 새 답이 오기 전에 "1걸음"을 또 걷게 하지 않는다
   return A || null;
 }
 // 그리기 — `onbHudLine()`(HUD 틱 100ms)이 부른다. 글자는 바뀔 때만 다시 쓰고, 화살 돌림만 틱마다 맞춘다.

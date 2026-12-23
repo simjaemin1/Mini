@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @regress
-// @bait 8
+// @bait 9
 // === scripts/test-t2365-guest-stalls2.js — 손님 남은 멈춤 넷: 나무 길 · 캐던 칸 · 움집 뒤 다음 걸음 · 먼 버섯밭 (T2365) ===
 // ★왜 [지시 T2365 · T2358 · T2360 표] 보이는 나무가 물 건너면 칸이 "조금 걸어 보십시오"만 3분 · 57/60 에서 떠난 손님이 딴 칸에서 1/60 부터 다시 캠 ·
 //   "간이 움집을 다 지었습니다"에서 4.8분 · 1,191걸음 밖 버섯밭이 "보이는 먹을 것".
@@ -9,12 +9,13 @@
 //      없다고 옴 → 나무가 안 드는 다음 부탁(앞에 한 줄) · 부탁이 그것뿐이면 "다른 부탁을 보십시오" · 터 값은 돌 먼저 · 불은 그 뒤 차례
 //   ② 캐던 칸 답(`dig`) → 쪽 · 걸음 뒤에 "전에 캐던 자리"
 //   ③ 움집 완공 글 — 30초 동안 · 뒤엔 다음 할 일(다시 터파기 · 빈터 말 0) · 새로 들어와도 다시 안 섬 · 딴 사람은 섬 · 멀리 가 건물이 내려져도 지은 집으로 앎 · 헐리면 잊음
+//   ⑦ 물 — 가장 가까운 본 물이 절벽 너머면 서버가 답한 걸어서 닿는 물 · 곧게 닿거나 답이 없으면 종전 | 답의 끝 칸에 이미 섰으면 새 답 앞에도 "여기"
 //   ④ 먹을 것 — 그리기 상자(`__resViewR`) 안 것만 "보이는 것" · 밖이면 서버 길로만 · 답이 없으면 안 이끎 · 나무 같은 딴 자연물은 종전
 // 존 아이(새 세계):
 //   ⑤ 나무 물음 — 마을 여덟: 답의 끝 칸에 서면 E 가 고르는 것이 나무 · 그 칸에서 다시 물으면 `here` · 마을 사람은 물음 안 듦
 //      잠든 청크 — 손님 둘레 5×5 만 켠 채 물은 답 = 넓게 켠 뒤 물은 답(가을 손님이 "없습니다"라는 틀린 말로 2분 선 두 자리)
 //   ⑥ 캐다 만 칸 — 가장 가까운 칸이 아니어도 그 칸 · 타 수 실림 | 딴 광물 · 타 수 0 · 딴 손님 · 길 없음 → 종전 답
-// 미끼: ㉠ 나무 길 글을 뺌 → ① · ㉡ 다음 부탁으로 넘기기를 뺌 → ① 없음 · ㉢ 움집 글을 늘 냄 → ③ · ㉣ 그리기 상자 가름을 뺌 → ④ · ㉤ E 가 고르는 것을 안 봄 → ⑤ · ㉥ 캐다 만 칸을 안 봄 → ⑥ · ㉦ 못 가는 칸에서 안 물러남 → ⑥ 길 없음 · ㉧ 잠든 청크 나무를 안 봄 → ⑤
+// 미끼: ㉠ 나무 길 글을 뺌 → ① · ㉡ 다음 부탁으로 넘기기를 뺌 → ① 없음 · ㉢ 움집 글을 늘 냄 → ③ · ㉣ 그리기 상자 가름을 뺌 → ④ · ㉤ E 가 고르는 것을 안 봄 → ⑤ · ㉥ 캐다 만 칸을 안 봄 → ⑥ · ㉦ 못 가는 칸에서 안 물러남 → ⑥ 길 없음 · ㉧ 잠든 청크 나무를 안 봄 → ⑤ · ㉨ 절벽 가름을 뺌 → ⑦
 'use strict';
 if (require.main === module) require('./lib-port').noCentral();
 const path = require('path'), fs = require('fs'), vm = require('vm');
@@ -79,6 +80,8 @@ async function child(arm) {
       const key = Math.floor(B.ex / 32) + '_' + Math.floor(B.ey / 32), at = (q) => (q && q.ok ? Math.floor(q.ex / 32) + '_' + Math.floor(q.ey / 32) : null);
       hold(g, 'pickaxe'); g.x = B.ex; g.y = B.ey; for (let i = 0; i < 5; i++) { g._mineT = 0; H.mineOreCell(g); }
       const d = ask(g, 'vein', 'ore_gold', x0, y0).a; out.dig = { same: at(d) === key, dig: d && d.dig, steps: d && d.steps };
+      g.x = B.ex + 32; g._mineT = 0; H.mineOreCell(g); g.x = B.ex; out.near1 = at(ask(g, 'vein', 'ore_gold', x0, y0).a) === key;   // 옆 칸을 한 번 쳐도 많이 캔 칸
+      H._t2365Dig.set('t2365', [key]);
       out.other = at(ask(g2, 'vein', 'ore_gold', x0, y0).a) === at(A);                       // 딴 손님
       const t = ask(g, 'vein', 'ore_tin', x0, y0).a; out.mineral = !(t && t.dig);              // 딴 광물
       const rec = H.minedCells.get(key), w = rec.w; rec.w = 0; out.zero = at(ask(g, 'vein', 'ore_gold', x0, y0).a) === at(A); rec.w = w;   // 타 수 0(덩이가 나온 칸)
@@ -91,7 +94,7 @@ async function child(arm) {
       for (let r = 2; r <= 100 && !bad; r += 2) for (let k = -r; k <= r && !bad; k += 2) for (const [p, q] of [[k, -r], [k, r], [-r, k], [r, k]]) if (H.isTerrainBlockedLocal(C(X + p), C(Y + q)) && vg(X + p, Y + q)) { bad = (X + p) + '_' + (Y + q); break; }
       if (!bad) continue;
       H._t2182Wake(C(X), C(Y)); H._t2365Dig.delete('t2365'); const a0 = ask(g, 'vein', m, C(X), C(Y)).a; if (!a0 || !a0.ok) continue;
-      H.minedCells.set(bad, { s: 900, t: Date.now(), w: 30, kg: 10 }); H._t2365Dig.set('t2365', bad);
+      H.minedCells.set(bad, { s: 900, t: Date.now(), w: 30, kg: 10 }); H._t2365Dig.set('t2365', [bad]);
       const a1 = ask(g, 'vein', m, C(X), C(Y)).a; out.no = { v: v.name, m, bad, ok: !!(a1 && a1.ok), same: !!(a1 && a1.ex === a0.ex && a1.ey === a0.ey), dig: (a1 && a1.dig) || null };
     }
   } catch (e) { out.err = String(e && e.stack || e).slice(0, 700); }
@@ -152,6 +155,13 @@ function clientRun(src) {
   MB.delete('h1'); r.hFar = hut(); vm.runInContext("onbHomeGone('h1')", Cx); r.hGone = vm.runInContext('onbMyHut(__c)', Cx); MB.set('h1', { type: 'hut', ownerId: 'me' });
   // 새로 들어옴(같은 브라우저) · 딴 사람
   { const Cy = clientSecond(src, Cx.localStorage, CLK); r.again = Cy('me'); r.other = Cy('you'); }
+  // ⑦ 진짜 `onbWaterNear` — 열 칸 동쪽 물 · 네 칸 동쪽 절벽
+  const W7 = (cliff, reach) => { vm.runInContext('onbWaterMemo = null', Cx); Cx.isWaterAtAbs = (x) => Math.floor(x / CELL) === 110; Cx.isTerrainBlockedAtAbs = (x) => cliff && Math.floor(x / CELL) === 104; Cx.__cw = { meta: { worldOffsetX: 0, worldOffsetY: 0 } };
+    const w = vm.runInContext('onbWaterNear(__cw)', Cx); Cx.isWaterAtAbs = () => false; Cx.isTerrainBlockedAtAbs = () => false; return plan(base({ bodyNeed: { thirst: 2, hunger: 0, cold: 0 }, water: () => w, reach: RH(reach) })); };
+  const WT = { water: { ok: true, dir: '남쪽', steps: 22, around: false } };
+  r.wCut = W7(true, WT); r.wNo = W7(true, {}); r.wOk = W7(false, WT);
+  Cx.sendPrimary = () => {}; Cx.__m = { type: 'reach_hint', kind: 'tree', ok: true, x: me.x - CELL, y: me.y, ex: me.x, ey: me.y, dir: '동쪽', steps: 1 };
+  r.end = vm.runInContext("onbReachTake(__m); onbReachGet({ meta: {} }, 'tree')", Cx);
   // ④ 보이는 먹을 것 — 진짜 `onbNearRes`
   const RS = new Map([['m', { type: 'berry_bush', hp: 5, x: me.x + 60 * CELL, y: me.y, r: 10 }], ['t', { type: 'tree', hp: 5, x: me.x + 60 * CELL, y: me.y + 64, r: 10 }]]);
   const c4 = { resources: RS, meta: { worldOffsetX: 0, worldOffsetY: 0 }, claims: new Map(), buildings: new Map() }; Cx.__c4 = c4; Cx.window.__resViewR = 1500;
@@ -165,6 +175,7 @@ function clientRun(src) {
 function clientSecond(src, ls, CLK) { return (who) => { const Cx = { console, Math, JSON, Map, Set, WeakMap, Date: class extends Date { static now() { return CLK.t; } }, document: { getElementById: () => null }, window: {}, conns: new Map(), localStorage: ls, myPlayerId: who, uiCfg: {} }; vm.createContext(Cx); vm.runInContext(src, Cx); return vm.runInContext('onbHutSaid(true)', Cx); }; }
 const WALK = /조금 걸어 보십시오/, DONE = /간이 움집을 다 지었습니다/, NONE = /이 둘레에는 걸어서 닿는 나무가 없습니다\./;
 const T = {
+  i: (r) => /걸어서 닿는 마실 물은 남쪽으로 22걸음입니다/.test(r.wCut.t) && !r.wCut.tgt,
   a: (r) => /걸어서 닿는 나무는 북쪽으로 돌아 41걸음입니다\.$/.test(r.cut.t) && /걸어서 닿는 나무는 북쪽으로/.test(r.unseen.t) && !WALK.test(r.cut.t),
   b: (r) => /이 둘레에는 걸어서 닿는 나무가 없습니다\. 부탁입니다/.test(r.noNext.t) && r.noNext.p.qItem === 'stone' && !!r.noNext.tgt,
   c: (r) => DONE.test(r.h0.t) && DONE.test(r.h29.t) && !DONE.test(r.h31.t),
@@ -200,10 +211,13 @@ function run(arm) {
 const O = {}; await Promise.all(['on', 'ef', 'gh'].map(async (a) => { O[a] = await run(a); }));   // 'ef' = 서로 안 겹치는 두 미끼를 한 아이에('gh' 도)
 const S = O.on, t = S.tree || {};
 const TS = { e: (o) => { const q = o.tree || {}; return q.ok >= 5 && q.pick === q.ok; }, f: (o) => !!(o.dig && o.dig.same && o.dig.dig && o.dig.dig.w === 5), g: (o) => !!(o.no && o.no.ok && o.no.same), h: (o) => Array.isArray(o.sleep) && o.sleep.length === 2 && o.sleep.every(([a, b]) => a && a[0] === true && JSON.stringify(a) === JSON.stringify(b)) };
+ok(T.i(R) && R.wNo.tgt && R.wOk.tgt && !/걸어서 닿는/.test(R.wOk.t), '⑦ 절벽 너머 물 → 서버 길 · 답이 없거나 곧게 닿으면 종전', R.wCut.t);
+ok(!!(R.end && R.end.here), '⑦ 답의 끝 칸에 이미 섰으면 "여기"', JSON.stringify(R.end && R.end.here));
 ok(!S.err, '[전제] 존 아이가 다 돌았다', S.err);
 ok(TS.e(S) && t.here === t.ok && S.npc === 0, '⑤ 답의 끝 칸에 서면 E 가 나무를 고름 · 다시 물으면 "여기" · 마을 사람은 물음 안 듦', JSON.stringify(t));
 ok(TS.h(S), '⑤ 잠든 청크의 나무도 앎 — 둘레만 켠 답 = 넓게 켠 답', JSON.stringify(S.sleep));
 ok(S.near && S.near.ok && !S.near.dig && TS.f(S), '⑥ 캐다 만 칸을 먼저 답함 · 타 수', JSON.stringify([S.near, S.dig]));
+ok(S.near1 === true, '⑥ 옆 칸을 한 번 쳐도 많이 캔 칸을 답함(두 칸을 안 오감)', S.near1);
 ok(S.other === true && S.mineral === true && S.zero === true, '⑥ 딴 손님 · 딴 광물 · 덩이가 나온 칸 → 종전 답', JSON.stringify([S.other, S.mineral, S.zero]));
 ok(TS.g(S) && !S.no.dig, '⑥ 캐다 만 칸에 못 가면 가장 가까운 칸', JSON.stringify(S.no));
 
@@ -212,11 +226,12 @@ const CB = {
   a: ['const tt = onbReachTxt(I, ONB_REACH_TREE, noun); if (tt) return tt;', ''],
   b: ['  if (q && !q.noTree && !q.noWay) return ctx.skip', '  if (false) return ctx.skip'],
   c: ['    if (I.hutSaid) return null;', ''],
+  i: ['{ r.cut = true; break; }', '{ break; }'],
   d: ['    if (vr > 0 && (Math.abs(x - me.x)', '    if (false && (Math.abs(x - me.x)'],
 };
 const bait = (k) => { const n = LB.count(LSRC, CB[k][0]); let red = false; if (n === 1) { try { red = !T[k](clientRun(LSRC.split(CB[k][0]).join(CB[k][1]))); } catch (e) { red = false; } } return { n, red }; };
 const ZSRC = rd('server/zone.js'), zb = (k) => { const n = LB.count(ZSRC, ZB[k][0]), o = n === 1 ? ((k === 'g' || k === 'h') ? O.gh : O.ef) : { err: 'n' }; return { n, red: !o.err && !TS[k](o), e: o.err || '' }; };
-const ba = bait('a'), bb = bait('b'), bc = bait('c'), bd = bait('d'), be = zb('e'), bf = zb('f'), bg = zb('g'), bh = zb('h');
+const ba = bait('a'), bb = bait('b'), bc = bait('c'), bd = bait('d'), be = zb('e'), bf = zb('f'), bg = zb('g'), bh = zb('h'), bi = bait('i');
 ok(ba.n === 1 && ba.red, '미끼 ㉠ 나무 길 글을 뺌 → ① 빨강 — 바꾼 자리 1곳', `${ba.n}`);
 ok(bb.n === 1 && bb.red, '미끼 ㉡ 다음 부탁으로 안 넘김 → ① 빨강 — 바꾼 자리 1곳', `${bb.n}`);
 ok(bc.n === 1 && bc.red, '미끼 ㉢ 완공 글을 늘 냄 → ③ 빨강 — 바꾼 자리 1곳', `${bc.n}`);
@@ -225,6 +240,7 @@ ok(be.n === 1 && be.red, '미끼 ㉤ E 가 고르는 것을 안 봄 → ⑤ 빨�
 ok(bf.n === 1 && bf.red, '미끼 ㉥ 캐다 만 칸을 안 봄 → ⑥ 빨강 — 바꾼 자리 1곳', `${bf.n} ${bf.e}`);
 ok(bg.n === 1 && bg.red, '미끼 ㉦ 못 가는 칸에서 안 물러남 → ⑥ 빨강 — 바꾼 자리 1곳', `${bg.n} ${bg.e}`);
 ok(bh.n === 1 && bh.red, '미끼 ㉧ 잠든 청크 나무를 안 봄 → ⑤ 빨강 — 바꾼 자리 1곳', `${bh.n} ${bh.e}`);
+ok(bi.n === 1 && bi.red, '미끼 ㉨ 절벽 가름을 뺌 → ⑦ 빨강 — 바꾼 자리 1곳', `${bi.n}`);
 console.log(`\n${fail ? '✗' : '✓'} ${pass} 통과 · ${fail} 실패`);
 process.exit(fail ? 1 : 0);
 })();
