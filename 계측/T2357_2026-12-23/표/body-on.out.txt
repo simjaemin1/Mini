@@ -1,0 +1,4 @@
+  ✓ 마디 10 → 20 · 1178초
+  ✓ 마디 20 → 30 · 1646초
+  끝 — 판 JSON /home/user/t2357/body-on/run/body-on-1020.json · 묶은 관찰 json.t740.json
+rc=0
