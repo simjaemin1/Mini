@@ -204,11 +204,11 @@ function giveAged(p, item, n, ageDays) {
       sickP.push(+(((Body.ensure(p).sick || {}).P) || 0).toFixed(6));
     }
     ok(hun.every((h) => h === 0), '★★②ⓒ 상한 걸 먹으면 **회복 0**', `허기 ${hun[0]}`);
-    // ★[T716 ⑥ · 켬 세계] 탈은 즉시 부상이 아니라 **배탈 지수 P**(독 = 먹은 kg × (1 − f))로 몸에 얹힌다 — 주사위 0
+    // ★[T716 ⑥ · 켬 세계] 탈은 즉시 부상이 아니라 **배탈 지수 P**(독 = 먹은 kg × 독 몫)로 몸에 얹힌다 — 주사위 0
     ok(new Set(sickP).size === 1 && sickP[0] > 0 && inj.every((x) => x === 0),
       '★★②ⓒ 그리고 **확정적으로** 탈이 몸에 얹힌다 — 20회 전부 같은 배탈 지수 P(확률 0/100 아님) · 즉시 부상 0', `P +${sickP[0]} ×20회 · 부상 ${inj[0]}`);
     const dose = Sick.doseOf(Weights.kgOfOrDefault(SPOIL_ITEM), 1, 0);
-    ok(Math.abs(sickP[0] - dose) < 1e-6, '★②ⓒ 탈의 크기 = 독 = 먹은 kg × (1 − f)(상함 f = 0 · 한 단위 기준 · `sick.doseOf`)', `${sickP[0]} = ${dose}`);
+    ok(Math.abs(sickP[0] - dose) < 1e-6, '★②ⓒ 탈의 크기 = 독 = 먹은 kg × 독 몫(상함 f = 0 · 한 단위 기준 · `sick.doseOf`)', `${sickP[0]} = ${dose}`);
   }
   // ★[T716 ⑥ · 켬 세계] 탈은 **잠복이 있는 배탈 지수**다 — 먹는 자리에선 HP·부상·걸음이 그대로고, 잠복 뒤 B 가 θ 를 넘으면
   //   극단 합산기에 배탈 줄(축 `sick`)이 선다(체력은 그 줄이 정본 피해 경로로 깎는다 — `test-food-sick` ④ · `test-downed` ⑧).
@@ -245,7 +245,7 @@ function giveAged(p, item, n, ageDays) {
     const b = Body.ensure(p);
     ok(p.hunger > 0 && p.hunger < H.FOOD_EFFECTS.fish_cooked.hunger * 2,
       '★★②ⓔ 섞어 먹으면 **신선한 몫만큼만** 찬다', p.hunger.toFixed(3));
-    // ★[T716 ⑥ · 켬 세계] 독은 상한 몫만큼만 — 로트마다 kg × n × (1 − f) 의 합(선형이라 먹은 몫의 평균 f 로 내도 같은 값 · 뭉개지지 않는다)
+    // ★[T716 ⑥ · 켬 세계] 독은 상한 몫만큼만 — 로트마다 kg × n × 독 몫 의 합(T2355 — 「신선」에서 꺾인 줄이라 묶음마다 셈한다)
     const kgFc = Weights.kgOfOrDefault('fish_cooked');
     const want = Sick.doseOf(kgFc, 1, 0) + Sick.doseOf(kgFc, 1, 1);
     ok(!!b.sick && Math.abs(b.sick.P - want) < 1e-6 && b.injury === 0,
