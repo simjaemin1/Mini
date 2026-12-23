@@ -24,10 +24,23 @@ const MB = process.env.E2E_WEBKIT_BIN || '/usr/lib/x86_64-linux-gnu/webkit2gtk-4
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const freePort = () => new Promise((res) => { const s = net.createServer(); s.listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => res(p)); }); });
 
+// [T2367] `E2E_CPU=<배>` — 크로미움 화면의 CPU 를 그만큼 조인다(CDP `Emulation.setCPUThrottlingRate`). 러너의 웹킷(초당 3 ~ 11장)에서만 빨강인 줄이
+//   엔진 탓인지 느린 화면 탓인지 가르는 손잡이다. env 가 없으면 아무것도 안 한다(종전 그 브라우저 그대로).
+const CPU = +(process.env.E2E_CPU || 0);
+function slow(br) {
+  if (!(CPU > 1)) return br;
+  const tie = async (pg) => { const s = await pg.context().newCDPSession(pg); await s.send('Emulation.setCPUThrottlingRate', { rate: CPU }); return pg; };
+  const wrapCtx = (ctx) => { const np = ctx.newPage.bind(ctx); ctx.newPage = async () => tie(await np()); return ctx; };
+  const nc = br.newContext.bind(br), np = br.newPage.bind(br);
+  br.newContext = async (o) => wrapCtx(await nc(o));
+  br.newPage = async (o) => tie(await np(o));
+  return br;
+}
+
 async function launch(opts) {
   opts = opts || {};
   const pw = require('playwright');
-  if (WHICH === 'chromium') return pw.chromium.launch({ headless: opts.headless, executablePath: pw.chromium.executablePath() });
+  if (WHICH === 'chromium') return slow(await pw.chromium.launch({ headless: opts.headless, executablePath: pw.chromium.executablePath() }));
   if (WHICH !== 'webkit') throw new Error(`E2E_BROWSER=${WHICH} — chromium | webkit 만 안다`);
   let pwWk = null; try { pwWk = pw.webkit.executablePath(); } catch (e) {}
   if (pwWk && fs.existsSync(pwWk)) return pw.webkit.launch({ headless: opts.headless });

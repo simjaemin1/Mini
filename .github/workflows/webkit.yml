@@ -7,6 +7,15 @@ name: webkit
 
 on:
   workflow_dispatch:
+    inputs:
+      what:
+        description: '무엇을 — all(e2e · 그림) · soak(가만히 둔 화면이 죽나 · 조건마다 두 판 · T2367)'
+        type: choice
+        options: [all, soak]
+        default: all
+      conds:
+        description: 'soak 조건(JSON 목록) — base · half · nomt · nowater · nosound · nogl'
+        default: '["base","half","nomt","nowater","nosound"]'
   pull_request:
     paths:
       - 'public/client/**'
@@ -20,6 +29,7 @@ concurrency:
 
 jobs:
   e2e:
+    if: ${{ inputs.what != 'soak' }}
     name: 웹킷 e2e ${{ matrix.brow }} (문을 안 막음)
     runs-on: ubuntu-latest
     timeout-minutes: 60
@@ -74,6 +84,7 @@ jobs:
           retention-days: 14
 
   shots:
+    if: ${{ inputs.what != 'soak' }}
     name: 그림 넷 크로미움 ↔ 웹킷 (문을 안 막음)
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -93,4 +104,37 @@ jobs:
         with:
           name: shots-engines
           path: /tmp/shots
+          retention-days: 14
+
+  # [T2367] 가만히 둔 웹킷 화면이 죽나 — 조건 하나씩 끄고 10분씩(손으로만)
+  soak:
+    if: ${{ inputs.what == 'soak' }}
+    name: 가만히 ${{ matrix.cond }} ${{ matrix.n }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        cond: ${{ fromJSON(inputs.conds || '["base"]') }}
+        n: [1, 2]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+      - run: npm ci --no-audit --no-fund
+      - run: bash scripts/ci-playwright.sh webkit
+      - run: sudo apt-get install -y -q gdb >/dev/null && mkdir -p /tmp/cores /tmp/soak && chmod 777 /tmp/cores && sudo sysctl -w kernel.core_pattern=/tmp/cores/core.%e.%p.%s
+      - name: 가만히 10분 (${{ matrix.cond }})
+        env:
+          DEBUG: pw:browser
+          SOAK_GDB: '1'
+          SOAK_OUT: /tmp/soak
+        run: ulimit -c unlimited; node 계측/T2367_2026-12-24/soak.js ${{ matrix.cond }} 600 | tee /tmp/soak/soak.log; tail -1 /tmp/soak/soak.log >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: soak-${{ strategy.job-index }}
+          path: /tmp/soak
           retention-days: 14
