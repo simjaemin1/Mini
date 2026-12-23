@@ -1,5 +1,5 @@
 #!/bin/bash
-# T2358 철 손님 판 — T2353 run.sh 사본(판 폴더만 다름 · guest46.js 글자 무변)
+# T2358 철 손님 판 — T2353 run.sh 사본(판 폴더만 다름 · guest46.js 는 "은 광맥은" 읽는 줄 하나만 고침)
 # 쓰는 법: CAP=<분> bash run.sh <이름> <세계 db | none> <날> [guest46 인자 …]
 set -u
 ENVS="-u T2261_BERRY_SEASON -u T2316_WINTER_TWIG"; [ "${OFF:-0}" = 1 ] && ENVS="T2261_BERRY_SEASON=0 T2316_WINTER_TWIG=0"
