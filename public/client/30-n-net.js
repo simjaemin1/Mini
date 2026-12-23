@@ -1754,6 +1754,7 @@
     } else if (msg.type === 'fish_catch') {
       fishFx = { kg: msg.kg, n: msg.n, item: msg.item, big: !!msg.big, record: !!msg.record, until: performance.now() + 2200 };
       window.__fishLast = { kg: msg.kg, n: msg.n, item: msg.item, big: !!msg.big, record: !!msg.record };
+      if (typeof onbFishSpotNote === 'function') onbFishSpotNote();   // ★[T2353 ㉠] 낚은 자리 — 「지금 할 일」이 다시 배고플 때 가리킨다
       needsRedraw = true;
     } else if (msg.type === 'village_chronicle') {
       chronOnMessage(msg.chron);   // ★[T18] 연대기 — 본체는 65-s-chronicle.js(여기선 넘기기만)
