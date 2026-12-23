@@ -21810,9 +21810,27 @@ function _t2262Known(x, y) {
 function _t2262RockGoal(p) { return _t2262ResGoal(p, (r) => r.type === 'rock'); }
 // ★★[T2365 ㉮ 2026-12-24 · PM 카드] tree = 나무 — 바위와 같은 색인 · 같은 땅 가름 · 같은 155걸음 · 같은 둘레. 그 칸에 서면 E 가 고르는 것(`_t2208Pick`)이 나무인 칸만(물가 칸 · 덤불이 더 가까운 칸은 뺌).
 //   벌목 연장을 아직 안 든 몸에는 도구 문에 걸린 것(`refused`)으로 잡히므로 그것도 센다. 플레이어 물음에서만 돈다.
+//   ★잠든 청크(손님 둘레 5×5 밖)의 나무는 `resources` 에 없다 — 켜진 것만 보면 98걸음 북쪽에 나무가 있는데 "없음"이라 답한다(가을 광산4 · 어촌1 첫 2분 · `계측/T2365_2026-12-24/treeprobe.js`).
+//     그 청크는 원경 나무(T380 `_farPtsOfChunk` — 청크를 켤 때 쓰는 그 두 함수 · 읽기만 · 켜지 않음 · 청크마다 하루 한 번 셈)로 본다. 찾기가 그 청크에 닿을 때만 셈한다.
 function _t2365TreeGoal(p) {
-  const G = _t2262ResGoal(p, (r) => r.type === 'tree'), C = (t) => t * 32 + 16;
+  const G = _t2262ResGoal(p, (r) => r.type === 'tree'), C = (t) => t * 32 + 16, FAR = new Map(), cs = chunkManager.chunkSize;
+  let myVid = null; try { const J = Membership.joinOf(p); myVid = J && J.member ? J.member.vid : null; } catch (e) { myVid = null; }
+  const farOf = (cx, cy, k) => {   // 잠든 청크의 "그 칸에서 손이 닿는 나무" 칸 표
+    const M = new Map(), P = _farPtsOfChunk(cx, cy);
+    for (let i = 0; i + 4 < P.length; i += 5) {
+      const rx = Math.floor(P[i] / 32), ry = Math.floor(P[i + 1] / 32);
+      let own = null; try { own = SimVillages.villageOfCell ? SimVillages.villageOfCell(rx, ry) : null; } catch (e) { own = null; }
+      if (own && (myVid == null || (own.dbId | 0) !== (myVid | 0))) continue;   // 남의 마을 땅(`_t2262ResGoal` 과 같은 결)
+      for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) if (Math.hypot(C(rx + dx) - P[i], C(ry + dy) - P[i + 1]) < GATHER_RANGE) M.set((rx + dx) * 131072 + (ry + dy), [rx, ry]);
+    }
+    FAR.set(k, M); return M;
+  };
   return (tx, ty) => {
+    const cx = Math.floor(C(tx) / cs), cy = Math.floor(C(ty) / cs), ck = chunkManager.keyOf(cx, cy);
+    if (!activeChunkKeys.has(ck)) {
+      const g = (FAR.get(ck) || farOf(cx, cy, ck)).get(tx * 131072 + ty);
+      return g && _t2262Known(C(tx), C(ty)) != null && !_t2304WetAdj(C(tx), C(ty)) ? g : null;
+    }
     if (!G.has(tx * 131072 + ty)) return null;
     const x = C(tx), y = C(ty), q = _t2208Pick(p, x, y), r = q.best || (q.refused && q.refused.r);
     if (!r || r.type !== 'tree' || _t2262Known(x, y) == null || _t2304WetAdj(x, y)) return null;

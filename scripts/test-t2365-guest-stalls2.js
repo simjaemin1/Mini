@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @regress
-// @bait 7
+// @bait 8
 // === scripts/test-t2365-guest-stalls2.js — 손님 남은 멈춤 넷: 나무 길 · 캐던 칸 · 움집 뒤 다음 걸음 · 먼 버섯밭 (T2365) ===
 // ★왜 [지시 T2365 · T2358 · T2360 표] 보이는 나무가 물 건너면 칸이 "조금 걸어 보십시오"만 3분 · 57/60 에서 떠난 손님이 딴 칸에서 1/60 부터 다시 캠 ·
 //   "간이 움집을 다 지었습니다"에서 4.8분 · 1,191걸음 밖 버섯밭이 "보이는 먹을 것".
@@ -12,8 +12,9 @@
 //   ④ 먹을 것 — 그리기 상자(`__resViewR`) 안 것만 "보이는 것" · 밖이면 서버 길로만 · 답이 없으면 안 이끎 · 나무 같은 딴 자연물은 종전
 // 존 아이(새 세계):
 //   ⑤ 나무 물음 — 마을 여덟: 답의 끝 칸에 서면 E 가 고르는 것이 나무 · 그 칸에서 다시 물으면 `here` · 마을 사람은 물음 안 듦
+//      잠든 청크 — 손님 둘레 5×5 만 켠 채 물은 답 = 넓게 켠 뒤 물은 답(가을 손님이 "없습니다"라는 틀린 말로 2분 선 두 자리)
 //   ⑥ 캐다 만 칸 — 가장 가까운 칸이 아니어도 그 칸 · 타 수 실림 | 딴 광물 · 타 수 0 · 딴 손님 · 길 없음 → 종전 답
-// 미끼: ㉠ 나무 길 글을 뺌 → ① · ㉡ 다음 부탁으로 넘기기를 뺌 → ① 없음 · ㉢ 움집 글을 늘 냄 → ③ · ㉣ 그리기 상자 가름을 뺌 → ④ · ㉤ E 가 고르는 것을 안 봄 → ⑤ · ㉥ 캐다 만 칸을 안 봄 → ⑥ · ㉦ 못 가는 칸에서 안 물러남 → ⑥ 길 없음
+// 미끼: ㉠ 나무 길 글을 뺌 → ① · ㉡ 다음 부탁으로 넘기기를 뺌 → ① 없음 · ㉢ 움집 글을 늘 냄 → ③ · ㉣ 그리기 상자 가름을 뺌 → ④ · ㉤ E 가 고르는 것을 안 봄 → ⑤ · ㉥ 캐다 만 칸을 안 봄 → ⑥ · ㉦ 못 가는 칸에서 안 물러남 → ⑥ 길 없음 · ㉧ 잠든 청크 나무를 안 봄 → ⑤
 'use strict';
 if (require.main === module) require('./lib-port').noCentral();
 const path = require('path'), fs = require('fs'), vm = require('vm');
@@ -25,6 +26,7 @@ const ZB = {
   e: ["if (!r || r.type !== 'tree' || _t2262Known(x, y) == null || _t2304WetAdj(x, y)) return null;", 'if (!r) return [tx, ty];'],
   f: ["const dig = kind === 'vein' ? _t2365DigCell(p, item) : null;", 'const dig = null;'],
   g: ['if (!q.S.res && q.dig) {', 'if (false) {'],
+  h: ['    if (!activeChunkKeys.has(ck)) {\n      const g =', '    if (false) {\n      const g ='],
 };
 
 // ── 존 아이 ─────────────────────────────────────────────────────────────────
@@ -48,6 +50,15 @@ async function child(arm) {
   try {
     const V = SV.clientVillages() || [], pick = [V.find((v) => v.name === '어촌1'), V.find((v) => v.name === '광산4')].concat(V.slice(0, 8)).filter((v, i, a) => v && a.indexOf(v) === i).slice(0, 8);
     hold(g, 'crude_axe');
+    // ⑤ 잠든 청크 — 다른 자리를 켜기 전에 먼저(광산4 · 어촌1 에서 손님이 섰던 자리)
+    out.sleep = [[41161, 41847], [41514, 75511]].map(([x, y]) => {
+      const at = (a) => a && [a.ok, a.ex, a.ey, a.steps];
+      H._t2182Wake(x, y); const cut = [...H.resources.values()].filter((r) => r.type === 'tree' && r.hp > 0).map((r) => [r, r.hp]); for (const [r] of cut) r.hp = 0;   // 산 세계처럼 켜진 둘레의 나무를 다 벤 셈
+      const a = at(ask(g, 'tree', null, x, y).a);
+      for (let dx = -5120; dx <= 5120; dx += 1024) for (let dy = -5120; dy <= 5120; dy += 1024) H._t2182Wake(x + dx, y + dy);
+      const b = at(ask(g, 'tree', null, x, y).a); for (const [r, h] of cut) r.hp = h;
+      return [a, b];
+    });
     // ⑤ 나무
     const tr = out.tree = { n: 0, ok: 0, pick: 0, here: 0, rows: [] };
     for (const v of pick) {
@@ -186,11 +197,12 @@ function run(arm) {
   });
 }
 (async () => {
-const O = {}; await Promise.all(['on', 'ef', 'g'].map(async (a) => { O[a] = await run(a); }));   // 'ef' = 서로 안 겹치는 두 미끼를 한 아이에
+const O = {}; await Promise.all(['on', 'ef', 'gh'].map(async (a) => { O[a] = await run(a); }));   // 'ef' = 서로 안 겹치는 두 미끼를 한 아이에('gh' 도)
 const S = O.on, t = S.tree || {};
-const TS = { e: (o) => { const q = o.tree || {}; return q.ok >= 5 && q.pick === q.ok; }, f: (o) => !!(o.dig && o.dig.same && o.dig.dig && o.dig.dig.w === 5), g: (o) => !!(o.no && o.no.ok && o.no.same) };
+const TS = { e: (o) => { const q = o.tree || {}; return q.ok >= 5 && q.pick === q.ok; }, f: (o) => !!(o.dig && o.dig.same && o.dig.dig && o.dig.dig.w === 5), g: (o) => !!(o.no && o.no.ok && o.no.same), h: (o) => Array.isArray(o.sleep) && o.sleep.length === 2 && o.sleep.every(([a, b]) => a && a[0] === true && JSON.stringify(a) === JSON.stringify(b)) };
 ok(!S.err, '[전제] 존 아이가 다 돌았다', S.err);
 ok(TS.e(S) && t.here === t.ok && S.npc === 0, '⑤ 답의 끝 칸에 서면 E 가 나무를 고름 · 다시 물으면 "여기" · 마을 사람은 물음 안 듦', JSON.stringify(t));
+ok(TS.h(S), '⑤ 잠든 청크의 나무도 앎 — 둘레만 켠 답 = 넓게 켠 답', JSON.stringify(S.sleep));
 ok(S.near && S.near.ok && !S.near.dig && TS.f(S), '⑥ 캐다 만 칸을 먼저 답함 · 타 수', JSON.stringify([S.near, S.dig]));
 ok(S.other === true && S.mineral === true && S.zero === true, '⑥ 딴 손님 · 딴 광물 · 덩이가 나온 칸 → 종전 답', JSON.stringify([S.other, S.mineral, S.zero]));
 ok(TS.g(S) && !S.no.dig, '⑥ 캐다 만 칸에 못 가면 가장 가까운 칸', JSON.stringify(S.no));
@@ -203,8 +215,8 @@ const CB = {
   d: ['    if (vr > 0 && (Math.abs(x - me.x)', '    if (false && (Math.abs(x - me.x)'],
 };
 const bait = (k) => { const n = LB.count(LSRC, CB[k][0]); let red = false; if (n === 1) { try { red = !T[k](clientRun(LSRC.split(CB[k][0]).join(CB[k][1]))); } catch (e) { red = false; } } return { n, red }; };
-const ZSRC = rd('server/zone.js'), zb = (k) => { const n = LB.count(ZSRC, ZB[k][0]), o = n === 1 ? (O[k] || O.ef) : { err: 'n' }; return { n, red: !o.err && !TS[k](o), e: o.err || '' }; };
-const ba = bait('a'), bb = bait('b'), bc = bait('c'), bd = bait('d'), be = zb('e'), bf = zb('f'), bg = zb('g');
+const ZSRC = rd('server/zone.js'), zb = (k) => { const n = LB.count(ZSRC, ZB[k][0]), o = n === 1 ? ((k === 'g' || k === 'h') ? O.gh : O.ef) : { err: 'n' }; return { n, red: !o.err && !TS[k](o), e: o.err || '' }; };
+const ba = bait('a'), bb = bait('b'), bc = bait('c'), bd = bait('d'), be = zb('e'), bf = zb('f'), bg = zb('g'), bh = zb('h');
 ok(ba.n === 1 && ba.red, '미끼 ㉠ 나무 길 글을 뺌 → ① 빨강 — 바꾼 자리 1곳', `${ba.n}`);
 ok(bb.n === 1 && bb.red, '미끼 ㉡ 다음 부탁으로 안 넘김 → ① 빨강 — 바꾼 자리 1곳', `${bb.n}`);
 ok(bc.n === 1 && bc.red, '미끼 ㉢ 완공 글을 늘 냄 → ③ 빨강 — 바꾼 자리 1곳', `${bc.n}`);
@@ -212,6 +224,7 @@ ok(bd.n === 1 && bd.red, '미끼 ㉣ 그리기 상자 가름을 뺌 → ④ 빨�
 ok(be.n === 1 && be.red, '미끼 ㉤ E 가 고르는 것을 안 봄 → ⑤ 빨강 — 바꾼 자리 1곳', `${be.n} ${be.e}`);
 ok(bf.n === 1 && bf.red, '미끼 ㉥ 캐다 만 칸을 안 봄 → ⑥ 빨강 — 바꾼 자리 1곳', `${bf.n} ${bf.e}`);
 ok(bg.n === 1 && bg.red, '미끼 ㉦ 못 가는 칸에서 안 물러남 → ⑥ 빨강 — 바꾼 자리 1곳', `${bg.n} ${bg.e}`);
+ok(bh.n === 1 && bh.red, '미끼 ㉧ 잠든 청크 나무를 안 봄 → ⑤ 빨강 — 바꾼 자리 1곳', `${bh.n} ${bh.e}`);
 console.log(`\n${fail ? '✗' : '✓'} ${pass} 통과 · ${fail} 실패`);
 process.exit(fail ? 1 : 0);
 })();
