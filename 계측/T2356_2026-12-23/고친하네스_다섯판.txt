@@ -1,0 +1,5 @@
+na-1 rc=0 374s load 5.54 === 23건 중 PASS 23 · FAIL 0 ===
+ns-1 rc=0 846s load 4.29 === 23건 중 PASS 23 · FAIL 0 ===
+na-2 rc=0 548s load 4.94 === 23건 중 PASS 23 · FAIL 0 ===
+na-3 rc=0 370s load 3.49 === 23건 중 PASS 23 · FAIL 0 ===
+ns-2 rc=0 764s load 2.94 === 23건 중 PASS 23 · FAIL 0 ===

@@ -272,7 +272,9 @@ function quest(src) {
   const b = P(I0({ boards: B({ 1: [row('herb', 1, 3)] }) }));
   r.herb = !!(b && b.noun === '약초' && b.target && b.target.x === px(-7, 3).x && b.where && b.where.steps > 0 && b.txt.indexOf('약초는 약초 곁에서 [E] 키로 얻습니다.') >= 0); r.herbTxt = b ? b.txt : '';
   const c = P(I0({ boards: B({ 1: [row('ore_gold', 1, 7)] }) }));
-  r.ore = !!(c && !c.target && c.noWay && c.txt.indexOf('금 광석은 광맥에서 곡괭이로 캡니다 — 곡괭이는 나무 3 · 돌 5.') >= 0); r.oreTxt = c ? c.txt : '';
+  r.ore = !!(c && c.stage === 'tool' && c.qItem === 'ore_gold' && c.txt.indexOf('금 광석은 광맥에서 곡괭이로 캡니다. 곡괭이에 나무가 듭니다. 조잡한 돌도끼') >= 0 && c.txt.indexOf('광맥은 ') < 0); r.oreTxt = c ? c.txt : '';   // ★[T2353 ㉣ · PM] 값 한 줄(걸음 없음) → 곡괭이 도구 사다리
+  const cHv = P(I0({ boards: B({ 1: [row('ore_gold', 1, 7)] }), tools: [{ id: 'p1', type: 'pickaxe', d: 50 }], held: 'p1' }));   // 곡괭이가 있으면 종전 사실 한 줄
+  r.oreHave = !!(cHv && !cHv.target && cHv.noWay && cHv.txt.indexOf('금 광석은 광맥에서 곡괭이로 캡니다.') >= 0); r.oreHaveTxt = cHv ? cHv.txt : '';
   const d = P(I0({ boards: B({ 1: [row('ore_gold', 1, 7), row('wood', 5, 59), row('herb', 1, 1)] }) }));
   const d2 = P(I0({ boards: B({ 1: [row('ore_gold', 1, 70), row('wood', 5, 59), row('stone', 1, 23)] }) }));
   r.order = !!(d && d.qItem === 'herb' && d2 && d2.qItem === 'wood'); r.orderTxt = `${d && d.qItem} · ${d2 && d2.qItem}`;
@@ -444,7 +446,8 @@ const QZ = quest(LOB);
 ok(QZ.wood, '★⑩ 나무 부탁 + 빈 가방 → 막혀 보기 전에 돌도끼 사다리(재료 "어디서" + 본 바위 목표)가 바로', QZ.woodTxt);
 ok(QZ.woodTree, '⑩ 도끼를 들었으면 본 나무 쪽 + [E]', QZ.woodTreeTxt);
 ok(QZ.herb, '★⑩ 약초 부탁 → 약초 쪽 + 걸음 + [E]', QZ.herbTxt);
-ok(QZ.ore, '★⑩ 광석만 남으면 표에 있는 사실 한 줄(곡괭이 값 = 레시피 · 광맥 쪽은 안 말함)', QZ.oreTxt);
+ok(QZ.ore, '★⑩ 광석만 남으면 곡괭이 도구 사다리 첫 걸음(T2353 · 광맥 쪽은 안 말함)', QZ.oreTxt);
+ok(QZ.oreHave, '★⑩ 곡괭이를 가졌으면 사실 한 줄(광맥 쪽은 안 말함)', QZ.oreHaveTxt);
 ok(QZ.order, '★⑩ 여럿이면 빈손에서 가까운 것 먼저(맨손 약초 < 도구 나무 · 같은 갈래면 갚는 수 큰 것 · 광석은 갚음이 커도 뒤)', QZ.orderTxt);
 ok(QZ.here, '⑩ 서 있는 마을 판이 먼저(인사한 마을 부탁보다)');
 ok(QZ.far, '⑩ 내는 마을이 300걸음 넘게 멀면 "다 모으면" 줄은 다 모은 뒤에만 · 다 모으면 그 마을로', QZ.farTxt);
