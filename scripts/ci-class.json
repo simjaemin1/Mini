@@ -25344,7 +25344,8 @@
    "same5": true,
    "core": false,
    "why": "srv",
-   "srv": true
+   "srv": true,
+   "why0": "존 · central · listen · fixture-boot"
   },
   "test-t2139-tick-slice.js": {
    "cls0": "나",
@@ -26007,7 +26008,8 @@
    "same5": true,
    "core": false,
    "why": "srv",
-   "srv": true
+   "srv": true,
+   "why0": "존 · central · listen · fixture-boot"
   },
   "test-t2182-water-legs.js": {
    "cls0": "다",
@@ -27142,7 +27144,8 @@
    "same5": null,
    "core": false,
    "why": "서버 170초 > 60초 — CI 밖(야간 · 전수)",
-   "long": true
+   "long": true,
+   "why0": "존 · central · listen · fixture-boot"
   },
   "test-t2284-tree-kg.js": {
    "cls0": "다",
@@ -27468,7 +27471,8 @@
    "same5": null,
    "core": false,
    "why": "서버 1010초 > 60초 — CI 밖(야간 · 전수)",
-   "long": true
+   "long": true,
+   "why0": "존 · central · listen · fixture-boot"
   },
   "test-t2308-xzone-road.js": {
    "cls0": "나",
@@ -27604,7 +27608,8 @@
    "same5": null,
    "core": false,
    "why": "서버 525초 > 60초 — CI 밖(야간 · 전수)",
-   "long": true
+   "long": true,
+   "why0": "존 · central · listen · fixture-boot"
   },
   "test-t2316-winter-twig.js": {
    "cls0": "다",
@@ -27625,7 +27630,8 @@
    "same5": null,
    "core": false,
    "why": "서버 314.1초 > 60초 — CI 밖(야간 · 전수)",
-   "long": true
+   "long": true,
+   "why0": "존 · central · listen · fixture-boot"
   },
   "test-t2317-winter-reed.js": {
    "cls0": "다",
@@ -27646,7 +27652,8 @@
    "same5": null,
    "core": false,
    "why": "서버 147.7초 > 60초 — CI 밖(야간 · 전수)",
-   "long": true
+   "long": true,
+   "why0": "존 · central · listen · fixture-boot"
   },
   "test-t2319-key-hands.js": {
    "cls0": "가",
@@ -27709,7 +27716,8 @@
    "same5": null,
    "core": false,
    "why": "서버 167.2초 > 60초 — CI 밖(야간 · 전수)",
-   "long": true
+   "long": true,
+   "why0": "존 · central · listen · fixture-boot"
   },
   "test-t2322-ladder-take.js": {
    "cls0": "다",
@@ -27796,7 +27804,8 @@
    "same5": null,
    "core": false,
    "why": "서버 121.3초 > 60초 — CI 밖(야간 · 전수)",
-   "long": true
+   "long": true,
+   "why0": "존 · central · listen · fixture-boot"
   },
   "test-t2329-ghost-hand.js": {
    "cls0": "다",
@@ -27928,6 +27937,111 @@
     }
    ],
    "dyn": "가"
+  },
+  "test-t2334-reed-words.js": {
+   "cls0": "가",
+   "why0": "",
+   "cls": "가",
+   "maxSec": 0.1,
+   "same5": true,
+   "core": true,
+   "why": "core",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 0.1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.1,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "가"
+  },
+  "test-t2342-offseason-sites.js": {
+   "cls0": "다",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 83.2,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "다",
+   "child": [
+    "spawn node",
+    "spawnSync node"
+   ],
+   "cls": "다",
+   "maxSec": 83.2,
+   "same5": null,
+   "core": false,
+   "why": "서버 83.2초 > 60초 — CI 밖(야간 · 전수)",
+   "long": true
+  },
+  "test-t2346-reach-ladder.js": {
+   "cls0": "가",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 0.2,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.1,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "가",
+   "cls": "가",
+   "maxSec": 0.2,
+   "same5": true,
+   "core": true,
+   "why": "core"
   },
   "test-t2337-sick-hands.js": {
    "cls0": "가",

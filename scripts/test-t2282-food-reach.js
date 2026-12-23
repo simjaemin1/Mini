@@ -38,7 +38,7 @@ const CAP = 155;   // = 서버 T2190_FAR_STEPS(아래 [전제]에서 글자로 �
 
 async function child(arm) {
   const TMP = path.join(require('./lib-tmp').dir('t2282'), `w-${arm}-${process.pid}.db`);
-  Object.assign(process.env, { ZONE_ID: 'hanbando', PORT: String(require('./lib-port').port(39980)), DB_PATH: TMP, ENABLE_VILLAGES: '1', ENABLE_WILDLIFE: '0', ENABLE_BANDITS: '0', ENABLE_ROADS: '0' });
+  Object.assign(process.env, { ZONE_ID: 'hanbando', PORT: String(require('./lib-port').port(39980)), DB_PATH: TMP, ENABLE_VILLAGES: '1', ENABLE_WILDLIFE: '0', ENABLE_BANDITS: '0', ENABLE_ROADS: '0', T2261_BERRY_SEASON: '0' });   // ★[T2333] 새 세계 날 0(3월) 덤불을 먹을 것으로 세어 길 찾기를 잰다 — 열매 철(켬 기본)은 끈다
   const pairs = BAITS[arm];
   if (pairs) {
     const Module = require('module'), _c = Module.prototype._compile;
