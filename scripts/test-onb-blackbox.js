@@ -33,6 +33,7 @@ const ROOT = path.join(__dirname, '..');
 const CPORT = 3010, ZPORT = 3020;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const KNOB = 'T1341_OWN_HOUSE';
+const SLOW_MS = +(process.env.T2356_SLOW_MS || 0);   // [T2356] 흉내 — 첫 줄 재료를 모은 뒤 이만큼 늦게 돌아온다(그 사이 줄이 걷히는 판을 일부러 세움 · 끔 기본)
 
 // ── 결과 질문(코드보다 먼저 적었다 · 보고/T1354 §1) — id → 글 ─────────────────────────────────────────────
 const Q = {
@@ -88,10 +89,11 @@ function connect(user, startVid) {
     const q = new URLSearchParams({ username: user, password: 'pw-' + user, name: user, color: '#5a9ae0' });
     if (startVid != null) q.set('start_vid', String(startVid));
     const ws = new WebSocket(`ws://localhost:${ZPORT}/?${q}`);
-    const B = { ws, user, W: null, inv: {}, toolItems: [], equipped: null, res: new Map(), claims: new Map(), blds: new Map(), notices: [], onbMsgs: [], log: [], pos: null };
+    const B = { ws, user, W: null, inv: {}, toolItems: [], equipped: null, res: new Map(), claims: new Map(), blds: new Map(), day: null, notices: [], onbMsgs: [], log: [], pos: null };
     const to = setTimeout(() => reject(new Error(user + ' 접속 시간초과')), 90000);
     ws.on('message', (raw) => {
       let m; try { m = JSON.parse(String(raw)); } catch (e) { return; }
+      if (m.type === 'sim_village_day' && Number.isFinite(m.day)) B.day = m.day;   // ★[T2356] 세계 날 — 부탁판을 벽시계가 아니라 세계 날로 기다린다
       switch (m.type) {
         case 'welcome': B.W = m; B.inv = m.inventory || {}; B.toolItems = m.toolItems || []; B.equipped = m.equipped || null;
           for (const r of m.resources || []) B.res.set(r.id, r); for (const c of m.claims || []) B.claims.set(c.id, c); for (const b of m.buildings || []) B.blds.set(b.id, b);
@@ -325,33 +327,49 @@ async function oneRun(knob, tag) {
     }
     T.house = Date.now() - t0;
     put('Q1', !!hut && !!got, hut ? `내 움집터 ${hut.type} 단계 ${hut.data && hut.data.stage} · 도착부터 ${Math.round((T.house - T.villages) / 1000)}초(순간이동 · 걷기 0)` : `움집터 없음 — 집터 ${got ? '섰다' : '안 섰다'}`);
-    // Q3 · Q2 · Q4 — 의뢰판 · 납품(낼 수 있는 줄이 뜰 때까지 판을 다시 묻는다 · 상한 90초)
+    // Q3 · Q2 · Q4 — 의뢰판 · 납품(낼 수 있는 줄이 뜰 때까지 판을 다시 묻는다)
+    //   ★[T2356] 가끔 빨강의 뿌리 = 부탁은 **세계 날**에 걸리고 걷히는데 하네스가 벽시계로 한 번만 봤다(하루 0.5초로 띄워도 마감 일이 겹쳐 실제 박자는 짐에 따라 갈린다):
+    //     ① 이 마을(첫 줄은 돌)의 부탁이 걸리는 세계 날이 90초 안에 안 오면 "못 잼" → 끔 판 미끼 Q2 빨강(T2349) ② 걸린 줄의 재료를 모으는 20 ~ 60초 사이 그 줄이 걷히면 낼 것이 없어 가방 차 0
+    //     → 켬 판이면 Q2 · Q4 빨강 · 끔 판이면 "안 내서 빨강"인 미끼(T2356 열 판 가운데 둘).
+    //     ⇒ 기다림의 끝은 세계 날(`BOARD_DAYS`) · 벽시계는 멎음 막이(`BOARD_CAP_MS`)뿐 · 모으는 사이 줄이 걷혔으면 다음 줄로 다시. 묻는 것(Q2 · Q3 · Q4)과 판정은 그대로.
     await warp(A, st.arrive.centerX, st.arrive.centerY);
-    let bd = await board(A, VID), row = null; const tb = Date.now();
+    const BOARD_DAYS = 150, BOARD_CAP_MS = 600000, tb = Date.now(), day0 = A.day;
+    const left = () => Date.now() - tb < BOARD_CAP_MS && !(A.day != null && day0 != null && A.day - day0 >= BOARD_DAYS);
     const pickRow = (b) => ((b && b.rows) || []).find((r) => GATHERABLE.has(r.item) && (r.remain | 0) > 0);
-    while (!(row = pickRow(bd)) && Date.now() - tb < 90000) { await sleep(3000); bd = await board(A, VID); }
-    const rowsNow = (bd && bd.rows) || [];
-    put('Q3', rowsNow.length > 0 && rowsNow.every((r) => !r.rewItem && !(r.rewQty | 0)), `판 ${rowsNow.length}줄 · 갚을 것 ${rowsNow.map((r) => r.item + '→' + (r.rewItem ? r.rewItem + '×' + r.rewQty : '없음')).join(' ')}`);
-    if (row) {
+    let bd = null, row = null, rowsNow = [], tries = 0, q24 = null;
+    const span = () => `세계 날 ${day0} → ${A.day}(${Math.round((Date.now() - tb) / 1000)}초) · 다시 고른 줄 ${Math.max(0, tries - 1)}`;
+    do {
+      bd = await board(A, VID); row = null;
+      while (!(row = pickRow(bd)) && left()) { await sleep(3000); bd = await board(A, VID); }
+      if (((bd && bd.rows) || []).length || !tries) rowsNow = (bd && bd.rows) || [];
+      if (!tries) put('Q3', rowsNow.length > 0 && rowsNow.every((r) => !r.rewItem && !(r.rewQty | 0)), `판 ${rowsNow.length}줄 · 갚을 것 ${rowsNow.map((r) => r.item + '→' + (r.rewItem ? r.rewItem + '×' + r.rewQty : '없음')).join(' ')}`);
+      if (!row) break;
+      tries++;
       const need = row.remain | 0;
       if (row.item === 'wood') await getWood(A, inv(A, 'wood') + need, null);
       else if (row.item === 'stone') await getStone(A, inv(A, 'stone') + need, null);
       else if (row.item === 'pebble') await getPebbles(A, inv(A, 'pebble') + need, null);
       else await getBush(A, row.item === 'fiber' ? inv(A, 'fiber') + need : 0, row.item === 'twig' ? inv(A, 'twig') + need : 0);
+      if (SLOW_MS && tries === 1) await sleep(SLOW_MS);
       await warp(A, st.arrive.centerX, st.arrive.centerY);
       //   판은 하루(판 시계 0.5초)마다 갈린다 — 내기 바로 앞에 판을 다시 보고 그 줄이 있으면 그 품목으로 · 없으면 Shift+N(서버가 낼 수 있는 첫 의뢰를 고른다)
       const s0 = await onbState(A), c0 = s0.state.contrib | 0, i0 = Object.assign({}, A.inv), n0 = A.notices.length;
-      for (let k = 0; k < 30 && (A.inv[row.item] | 0) > (i0[row.item] | 0) - need; k++) {
+      let gone = 0;
+      for (let k = 0; k < 30 && gone < 3 && (A.inv[row.item] | 0) > (i0[row.item] | 0) - need; k++) {
         const b2 = await board(A, VID); const r2 = ((b2 && b2.rows) || []).find((r) => r.item === row.item && (r.remain | 0) > 0);
+        gone = b2 && !r2 ? gone + 1 : 0;   // 세 번 잇달아 판에 없으면 걷힌 것 — 다음 줄을 기다린다
         send(A, r2 ? { type: 'village_deliver', vid: VID, item: row.item } : { type: 'village_deliver', vid: VID }); await sleep(1200);
       }
       await sleep(1000);
       const s1 = await onbState(A), d = diff(i0, A.inv);
-      const gainedD = Object.entries(d).filter(([, x]) => x > 0);
-      put('Q2', (d[row.item] | 0) < 0 && gainedD.length === 0, `노린 줄 ${row.item}×${need} · 가방 차(낸 것)  ${JSON.stringify(d)} · "${(said(A, n0)[0] || '').slice(0, 70)}"`);
-      put('Q4', (s1.state.contrib | 0) > c0, `받아들임 ${c0} → ${s1.state.contrib | 0}${s1.state.own ? ` · 인정 ${s1.state.own.recog}` : ''} · 문턱 ${s1.state.need}`);
+      q24 = { need, item: row.item, d, c0, c1: s1.state.contrib | 0, s1, said: said(A, n0) };
+    } while (Object.values(q24.d).every((x) => x >= 0) && left());   // 아무것도 안 냈으면(줄이 걷힘) 다시
+    if (q24) {
+      const { need, item, d, c0, c1, s1 } = q24, gainedD = Object.entries(d).filter(([, x]) => x > 0);
+      put('Q2', Object.values(d).some((x) => x < 0) && gainedD.length === 0, `노린 줄 ${item}×${need} · 가방 차(낸 것)  ${JSON.stringify(d)} · ${span()} · "${(q24.said.find((t) => !/장부를 닫는 중/.test(t)) || q24.said[0] || '').slice(0, 70)}"`);
+      put('Q4', c1 > c0, `받아들임 ${c0} → ${c1}${s1.state.own ? ` · 인정 ${s1.state.own.recog}` : ''} · 문턱 ${s1.state.need}`);
     } else {
-      put('Q2', null, `90초 동안 맨손 · 조잡한 도구로 낼 수 있는 의뢰가 판에 안 떴다 — 판 [${rowsNow.map((r) => r.item).join(',')}]`);
+      put('Q2', null, `맨손 · 조잡한 도구로 낼 수 있는 의뢰가 판에 안 떴다(${span()}) — 판 [${rowsNow.map((r) => r.item).join(',')}]`);
       put('Q4', null, '위와 같음(못 냄)');
     }
     // Q9 — 받아들여진 뒤 영토 안 집터: 문턱(의뢰 n 건)을 판 안에서 못 채운다
@@ -414,7 +432,7 @@ const ok = (c, m, x) => { c ? pass++ : fail++; console.log((c ? '  ✓ ' : '  �
     if (off.R.__err) ok(false, '[미끼 전제] 끔 판이 끝까지 돌았다', off.R.__err);
     for (const id of ONLY_ON) {
       const r = off.R[id];
-      ok(!!r && r.ok === false, `★미끼 ${id} — 끔 판에서 빨강(켬 전용 줄이 손잡이를 잰다)`, r ? `${r.ok === null ? '못 잼' : r.ok ? '초록' : '빨강'} · ${r.detail.slice(0, 140)}` : '안 쟀다');
+      ok(!!r && r.ok === false && (id !== 'Q2' || /"[a-z_]+":[1-9]/.test(r.detail)), `★미끼 ${id} — 끔 판에서 빨강(켬 전용 줄이 손잡이를 잰다)`, r ? `${r.ok === null ? '못 잼' : r.ok ? '초록' : '빨강'} · ${r.detail.slice(0, 140)}` : '안 쟀다');
     }
     //   끔 판 줄마다 — 참고(판정 아님): 초록 · 빨강 · 못 잼 · 안 잼(판이 거기까지 못 갔다)
     const st = (r) => (!r ? '안잼' : r.ok === null ? '못잼' : r.ok ? '초록' : '빨강');

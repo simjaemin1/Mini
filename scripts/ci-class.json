@@ -6909,14 +6909,14 @@
    "cls0": "다",
    "why0": "존 · central · listen · fixture-boot",
    "cls": "다",
-   "maxSec": 380.9,
+   "maxSec": 395.8,
    "same5": null,
    "core": false,
-   "why": "서버 380.9초 > 60초 — CI 밖(야간 · 전수)",
+   "why": "서버 395.8초 > 60초 — CI 밖(야간 · 전수)",
    "runs": [
     {
      "rc": 0,
-     "secs": 380.9,
+     "secs": 395.8,
      "green": true,
      "fails": []
     }
