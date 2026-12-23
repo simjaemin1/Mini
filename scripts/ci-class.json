@@ -28341,14 +28341,38 @@
    "cls0": "다",
    "why0": "존 · central · listen · fixture-boot",
    "cls": "다",
-   "maxSec": 15.4,
-   "same5": null,
+   "maxSec": 14.4,
+   "same5": true,
    "core": false,
-   "why": "서버 1판만 잼",
+   "why": "srv",
    "runs": [
     {
      "rc": 0,
-     "secs": 15.4,
+     "secs": 14.1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 14.4,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 14.4,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 14,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 14,
      "green": true,
      "fails": []
     }
@@ -28357,7 +28381,8 @@
    "child": [
     "execFileSync node",
     "spawnSync node"
-   ]
+   ],
+   "srv": true
   },
   "test-t721-apply.js": {
    "cls0": "나",

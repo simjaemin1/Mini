@@ -232,7 +232,7 @@ function itemKo(k) {
         <div class="cr-icon"></div>
         <div class="cr-info">
           <div class="cr-name">${d.label} <span style="color:var(--dim-2);font-weight:normal">품질 ${Math.round((d.q || 0) * 100)}%</span></div>
-          <div class="cr-cost">영양 ${d.nutrition} · 버프 ${Math.round((d.buff || 0) * 100)}% · ${d.stale ? '<span class="dish-stale" style="color:var(--hp)">상한 재료로 지음</span>' : `<span style="color:${fcol}">신선도 ${fresh}</span>`}</div>
+          <div class="cr-cost">영양 ${d.nutrition} · 버프 ${Math.round((d.buff || 0) * 100)}% · ${d.stale ? '<span class="dish-stale" style="color:var(--hp);display:inline-block">상한 재료로 지음</span>' : `<span style="color:${fcol}">신선도 ${fresh}</span>`}</div>
         </div>
         <button data-eatdish="${d.id}">먹기</button>
       </div>`;
