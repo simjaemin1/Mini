@@ -10768,7 +10768,8 @@ function handlePlayerInput(player, raw) {
   // ★[작물 층 2026-08-31] 파종 — 씨앗이 곧 작물이라 고르는 창이 따로 없다(새 패널 0)
   else if (msg.type === 'plant') doPlant(player, msg.crop);
   else if (msg.type === 'plant_menu_ask') send(player.ws, { type: 'plant_menu', menu: plantMenuPayload(player) });
-  else if (msg.type === 'fish_cast') tryFishCast(player);      // ★[낚시 v2] 던지기 — 이미 던져 뒀으면 챔질로 넘어간다
+  else if (msg.type === 'fish_cast') tryFishCast(player, msg.seen === 1);      // ★[낚시 v2] 던지기 — 이미 던져 뒀으면 챔질로 넘어간다
+  else if (msg.type === 'fish_seen') tryFishSeen(player, msg.biteAt);   // ★[T2354] 화면이 문 찌를 처음 그렸다
   else if (msg.type === 'fish_strike') tryFishStrike(player);  // ★[낚시 v2] 챔질(서버 시각으로만 판정)
   else if (msg.type === 'fish_reel') { if (player._fish) { player._fish = null; send(player.ws, { type: 'fish_state', state: 'idle' }); send(player.ws, { type: 'notice', text: '🎣 낚싯줄을 거두었습니다.' }); } }
   else if (msg.type === 'harvest') tryHarvest(player, msg.confirm);   // ★[T1238] `confirm` = 남의 작물 "벌점 ○" 에 예(끔이면 안 읽는다)
@@ -13439,6 +13440,7 @@ function _veinTick(now) {
 //   던짐 예약 → 입질 알림 → 챔질 판정 → 어획 → 어장 감소 → 마을 econ 반영 → 기록.
 //   ★서버 권위: 입질 시각도 챔질 창도 **서버가 정하고 서버가 잰다.** 클라는 "지금 챘다"만 보낸다
 //     (클라가 보낸 시각은 **안 믿는다** — `test-fishing ②` 가 조작을 시도해 거절을 확인한다).
+//   ★[T2354 · 판정 134] 하나만 화면 말을 듣는다: "문 찌를 그렸다"(`fish_seen`) — 그 때도 서버가 받은 시각으로 재고 1.5초까지만 봐 준다.
 const Body = require('./body');   // ★[신체 상태 §7] 5축·연속 효과 곡선의 정본. 아래 생존 틱이 이걸 부른다.
 // ★★[무게 배치 2026-08-27] 재민: "모든 아이템은 좀보이드처럼 무게를 가져야 해."
 //   `weights` = kg 정본(specialty 를 읽고, 없는 것만 스스로 정한다) · `carry` = 합산·용량·과적 ·
@@ -13656,8 +13658,23 @@ function _t2344LatePress(player, now) {
   send(player.ws, { type: 'notice', text: '🎣 놓쳤습니다.' });
   return true;
 }
+// ★★[T2354 2026-12-23 · 재민 판정 134] **채는 창은 찌가 화면에 보인 때부터 잰다** — 손잡이 `T2354_BITE_SEEN`(켬 기본 · `=0` 끔 = 종전) · 위 끝 `T2354_BITE_SEEN_MAX_MS`(기본 1500).
+//   종전엔 창이 문 때(`biteAt`)부터 서버 시계로만 닫혀, 그리기가 늦은 화면은 찌를 보고 채도 이미 끝나 있었다(T2336: 4배 느린 화면 붕어 놓침 100 %).
+//   화면이 문 찌를 처음 그린 프레임에 `fish_seen`(문 것의 표지 = 서버가 준 `biteAt`)을 한 번 보내고, 서버는 **받은 시각**부터 창을 잰다(화면이 적은 시각은 안 읽는다).
+//   화면 말을 믿는 것이라 문 때 + 위 끝까지만 봐 준다 — 더 늦게 온 알림은 그 끝에서 센다. 문 것 하나에 한 번 · 표지가 다르거나 물기 전이면 버린다.
+//   알림을 보내는 화면(던질 때 `seen: 1`)의 줄만 알림을 기다려 늦게 거둔다. 안 보내는 화면 · 알림 없이 온 챔질은 종전(문 때부터). 창의 길이(고기마다) · 여유 150 ms 는 그대로다.
+const T2354_BITE_SEEN = process.env.T2354_BITE_SEEN !== '0';
+const T2354_BITE_SEEN_MAX_MS = (() => { const v = parseFloat(process.env.T2354_BITE_SEEN_MAX_MS); return Number.isFinite(v) && v >= 0 ? v : 1500; })();
+function tryFishSeen(player, biteAt) {
+  const f = player && player._fish;
+  if (!T2354_BITE_SEEN || !f || !f.tells || f.state !== 'wait' || !f.bit || f.seenAt != null || biteAt !== f.biteAt) return;
+  f.seenAt = Math.max(f.biteAt, Math.min(Date.now(), f.biteAt + T2354_BITE_SEEN_MAX_MS));
+}
+// 창을 재기 시작하는 때 — 챔질은 알림이 없으면 문 때부터, 거두기(`_fishPollOne`)는 알림이 올 수 있는 끝까지 기다린다.
+function _fishWindowFrom(f) { return f.seenAt != null ? f.seenAt : f.biteAt; }
+function _fishReelFrom(f) { return f.tells && f.seenAt == null ? f.biteAt + T2354_BITE_SEEN_MAX_MS : _fishWindowFrom(f); }
 // ① 던지기 / 챔질 — 같은 키 하나로 상태 기계를 돈다(새 패널 없음).
-function tryFishCast(player) {
+function tryFishCast(player, tells) {
   if (!player || player.isDown) return;
   const now = Date.now();
   const cur = player._fish;
@@ -13691,6 +13708,7 @@ function tryFishCast(player) {
     state: 'wait', x: tgt.x, y: tgt.y, cx, cy, sp: tgt.sp,
     biteAt: pl.biteAt, kg: pl.kg, windowMs: pl.windowMs, castAt: now, stock01,
   };
+  if (T2354_BITE_SEEN && tells) player._fish.tells = true;   // ★[T2354] 이 화면은 문 찌를 그리면 알린다
   if (_spc) { player._fish.day = _day; player._fish.species = _spc.id; }   // ★[T593] 던질 때 정한 그 종 · 그날(철)
   if (pl.fightMs > 0) player._fish.fightMs = pl.fightMs;   // ★[T609 ②] 싸움 길이(켬만 — 끔이면 `plan` 이 이 칸을 안 낸다)
   _fishStats(player).casts++;
@@ -13716,7 +13734,7 @@ function tryFishStrike(player) {
     send(player.ws, { type: 'notice', text: '🎣 너무 일찍 챘습니다. 아직 물지 않았습니다.' });
     return;
   }
-  const late = now - f.biteAt;
+  const late = now - _fishWindowFrom(f);   // ★[T2354] 보인 때부터(알림 없으면 문 때부터)
   if (late > f.windowMs + Fishing.CFG.WIN_LAT_MS) {   // 창을 놓쳤다
     player._fish = null; player._fishMissAt = now;   // ★[T2344] 놓침이 정해진 때
     st.missed++;
@@ -20014,7 +20032,7 @@ function __testBind() {
     chunkManager,   // ★[T989] 청크 한 변 — 하네스(`test-t989-chunk-save`)가 경계를 세계에 묻는다
     _t916Stats: () => ({ on: T916_SAVE_RETRY, ..._t916.stat, pending: _t916.pending, queue: (() => { try { return db.saveQueueAll().length; } catch (e) { return -1; } })() }), _t916Flush,   // ★[T916] 못 닿은 저장 줄
     // ── 낚시 v2 E2E(2026-08-26) ── **정본 함수를 그대로 내준다**(하네스가 물리를 다시 짜면 사본이다).
-    Fishing, tryFishCast, tryFishStrike, _fishPoll, _castTargetFor, _fishSave, _fishSpeciesFor,
+    Fishing, tryFishCast, tryFishSeen, tryFishStrike, _fishPoll, _castTargetFor, _fishSave, _fishSpeciesFor,
     _t593Pick, _t593Pool, _fishSea,   // ★[T593] 물이 고르는 종 · 그 물·그 철의 풀 · 바다 술어 — 하네스가 같은 함수를 부른다
     _fishStats, _fishPollStats: () => ({ ..._fishStats2 }),
     isWaterTileLocal, terrain: _terrain, ZONE_ID, ZONE,
@@ -24491,7 +24509,7 @@ function _fishPollOne(p, now) {   // 종전 `_fishPoll` 고리 몸통 글자 그
       // ★손맛 — 찌가 흔들린다. 클라가 이 상태로 찌 애니메이션을 바꾼다(HUD 아니라 세계 안).
       send(p.ws, { type: 'fish_state', state: 'bite', x: f.x, y: f.y, windowMs: f.windowMs, biteAt: f.biteAt, srvNow: now });
     }
-    if (f.bit && now - f.biteAt > f.windowMs + Fishing.CFG.WIN_LAT_MS) {
+    if (f.bit && now - _fishReelFrom(f) > f.windowMs + Fishing.CFG.WIN_LAT_MS) {
       const st = _fishStats(p);
       st.missed++;
       if (f.kg > st.maxMissedKg) st.maxMissedKg = +f.kg.toFixed(2);
