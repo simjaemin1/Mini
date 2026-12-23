@@ -65,6 +65,20 @@ async function shoot(name, pages) {
   const s = { name, info }; if (bufs.chromium && bufs.webkit) s.diff = diff(bufs.chromium, bufs.webkit);
   R.shots.push(s); console.log(name, JSON.stringify(s));
 }
+//   산 굽기 상태 — 구운 청크 · 굽던 청크 · 2초 동안의 프레임 수 · GL 잃음 · 구운 그림 가운데 불투명 화소가 있는 것. 엔진 사이 구운 청크가 다르거나 굽던 것이 남았으면 true
+async function mtState(pages, tag) {
+  const st = {};
+  for (const { eng, pg } of pages) st[eng] = await pg.evaluate(async () => {
+    let n = 0, on = true; const f = () => { n++; if (on) requestAnimationFrame(f); }; requestAnimationFrame(f); await new Promise((r) => setTimeout(r, 2000)); on = false;
+    let cvs = 0, opaque = 0; const seen = new Set(), look = (v, d) => { if (!v || typeof v !== 'object' || seen.has(v) || d > 3) return; seen.add(v);
+      if (v instanceof HTMLCanvasElement) { cvs++; try { const D = v.getContext('2d').getImageData(0, 0, v.width, v.height).data; for (let i = 3; i < D.length; i += 4 * 37) if (D[i] > 200) { opaque++; break; } } catch (e) {} return; }
+      if (cvs < 40) for (const x of (Array.isArray(v) ? v : Object.values(v))) look(x, d + 1); };
+    for (const c of _mt3Chunk.values()) { if (cvs >= 40) break; look(c, 0); }
+    return { fps: n / 2, chunks: _mt3Chunk.size, jobs: _mt3Jobs.size, gl: _mgl.ok, lost: _mgl.gl ? _mgl.gl.isContextLost() : null, glErr: _mgl.gl ? _mgl.gl.getError() : null, cvs, opaque };
+  }).catch((e) => ({ err: String(e.message).slice(0, 160) }));
+  (R.mt = R.mt || []).push({ tag, st }); console.log('산', tag, JSON.stringify(st));
+  const v = Object.values(st); return v.some((x) => x.err || x.jobs > 0 || x.chunks !== v[0].chunks);
+}
 async function open(tag) {
   const pw = require('playwright'), pages = [];
   for (const eng of ENG) {
@@ -103,7 +117,9 @@ async function go(pages, cx, cy, settle) {
   await enter(P, '낮');
   const S = await P[0].pg.evaluate(sites); R.sites = S; console.log('자리', JSON.stringify(S));
   await go(P, ...S.water); await shoot('2-water', P);
-  await go(P, ...S.mountain); await shoot('3-mountain', P);
+  await go(P, ...S.mountain); await mtState(P, '첫 그림'); await shoot('3-mountain', P);
+  //   산이 다 안 구워진 엔진이 있으면 1분 더 기다려 한 장 더 — "늦음"과 "끝내 안 나옴"을 가른다
+  if (await mtState(P, '찍은 뒤')) { await sleep(60000); await mtState(P, '1분 뒤'); await shoot('3-mountain-late', P); }
   for (const p of P) await p.br.close();
   killAll(); await sleep(3000);
   // ── 밤 불 — 같은 DB · 현지 23:30 쯤(어둠이 다 덮은 뒤) ──

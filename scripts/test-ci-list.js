@@ -202,7 +202,7 @@ function browBreak(T) {
   //   ⓘ 표 사본 — brow 줄 하나의 첫 판을 빨강으로
   const Ti = JSON.parse(JSON.stringify(T)), run0 = (Ti.rows[v].runs || [])[0]; if (run0) run0.green = false;
   const ri = browBreak(Ti);
-  ok(!!run0 && ri.length === 1 && ri[0] === `${v}: 빨강 판`, '★④ⓘ [미끼] 표 사본의 brow 줄 하나를 한 판 빨강 — ⑧ 규칙이 그 줄로 빨강', ri.join(' | ')); }
+  ok(!!run0 && ri.length === 1 && ri[0] === `${v}: 빨강 판`, '★④ⓘ [미끼] 표 사본의 brow 줄 하나를 한 판 빨강 — ⑧ 규칙이 그 줄로 빨강', `바꾼 자리 ${run0 ? 1 : 0} · ${ri.join(' | ')}`); }
 
 console.log('\n④ 미끼 — 한 자리만 바꾼 사본 셋');
 if (R.L && core.length) {

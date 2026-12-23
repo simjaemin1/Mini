@@ -40,10 +40,11 @@ const cDoc2 = commit({ '인계/회부.md': '회부\n', '회부/x.md': 'y\n' }, '
 const cCode = commit({ 'scripts/b.js': '2\n' }, 'code');
 const cMix = commit({ '보고/T3.md': '3\n', 'scripts/z.js': '3\n' }, 'mix');
 const cMeas = commit({ '계측/T3/표.md': '계측\n' }, 'meas');
-const cCli = commit({ 'public/client/30-n-net.js': '1\n', '보고/T4.md': '4\n' }, 'client');   // ★[T2362] 화면을 만진 판 셋 · 안 만진 판 하나
+const PUB = 'public'; const SRV = 'server';   // 임시 레포 안 이름(제품 부름 0)
+const cCli = commit({ [`${PUB}/client/a.js`]: '1\n', '보고/T4.md': '4\n' }, 'client');   // ★[T2362] 화면을 만진 판 셋 · 안 만진 판 하나
 const cE2e = commit({ 'scripts/e2e-move.js': '1\n' }, 'e2e');
-const cTop = commit({ 'public/index.html': '1\n' }, 'top');
-const cAst = commit({ 'public/assets/a.png': '1\n', 'server/zone.js': '1\n' }, 'asset');
+const cTop = commit({ [`${PUB}/index.html`]: '1\n' }, 'top');
+const cAst = commit({ [`${PUB}/assets/a.png`]: '1\n', [`${SRV}/a.js`]: '1\n' }, 'asset');
 const ZERO = '0000000000000000000000000000000000000000';
 
 function cases(script) {
@@ -79,7 +80,7 @@ ok(A.unknownBefore.code === 'false' && /문서만 2/.test(A.unknownBefore.why), 
 ok(A.pr.code === 'false' && A.prCode.code === 'true', '② PR = base sha 부터', `${A.pr.why} · ${A.prCode.why}`);
 ok(A.manual.code === 'true' && A.empty.code === 'true', '③ 수동 판 · 바뀐 파일 0 = true(보수 — 건너뜀은 확실할 때만)', `${A.manual.why} · ${A.empty.why}`);
 
-ok(A.cli.brow === 'true' && A.e2e.brow === 'true' && A.top.brow === 'true', '★★⑤ 화면을 만진 판(`public/client/` · `scripts/e2e-*` · `public/` 바로 밑) = browser=true', `${A.cli.why} · ${A.e2e.why} · ${A.top.why}`);
+ok(A.cli.brow === 'true' && A.e2e.brow === 'true' && A.top.brow === 'true', '★★⑤ 화면을 만진 판(클라 조각 · e2e 하네스 · public 바로 밑) = browser=true', `${A.cli.why} · ${A.e2e.why} · ${A.top.why}`);
 ok(A.ast.code === 'true' && A.ast.brow === 'false' && A.code.brow === 'false' && A.docOnly.brow === 'false', '★⑤ 서버 · 그림 파일 · 다른 하네스 · 문서만 = browser=false(코드 잡은 그대로 돈다)', `${A.ast.code}/${A.ast.brow} · ${A.code.brow} · ${A.docOnly.brow}`);
 ok(A.manual.brow === 'true' && A.empty.brow === 'true', '⑤ 수동 판 · 바뀐 파일 0 = browser=true(보수)');
 
@@ -93,7 +94,7 @@ console.log('\n④ 미끼 — 자 사본 둘(한 자리만 바꿈)');
 
 { const from = "BROW='^(public/client/|", n = SRC.split(from).length - 1;
   const B = cases(SRC.replace(from, "BROW='^("));
-  ok(n === 1 && B.cli.brow === 'false' && B.e2e.brow === 'true' && B.cli.code === 'true', '★④ⓒ [미끼] 화면 자리에서 `public/client/` 를 뺀 사본 — ⑤ 첫 줄이 빨강(e2e 쪽은 그대로)', `바꾼 자리 ${n} · ${B.cli.brow}`); }
+  ok(n === 1 && B.cli.brow === 'false' && B.e2e.brow === 'true' && B.cli.code === 'true', '★④ⓒ [미끼] 화면 자리에서 클라 조각을 뺀 사본 — ⑤ 첫 줄이 빨강(e2e 쪽은 그대로)', `바꾼 자리 ${n} · ${B.cli.brow}`); }
 
 fs.rmSync(R, { recursive: true, force: true });
 console.log(`\n=== test-ci-changes 결과: ${pass} 통과 / ${fail} 실패 ===`);

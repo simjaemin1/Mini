@@ -1,0 +1,19 @@
+# 임시(T2362) — 웹킷 화면이 가만히 있다 죽는 까닭(메모리)을 잰다. 표를 얻으면 지운다.
+name: soak-trial
+on:
+  push:
+    branches: ['batch/ci-browser-job-1223']
+    paths: ['.github/workflows/soak-trial.yml', '계측/T2362_2026-12-23/soak.js']
+jobs:
+  soak:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22', cache: 'npm' }
+      - run: npm ci --no-audit --no-fund
+      - run: bash scripts/ci-playwright.sh chromium webkit
+      - run: free -m; node 계측/T2362_2026-12-23/soak.js 420 webkit,chromium
+      - if: always()
+        run: sudo dmesg | grep -iE "oom|killed|segfault|traps" | tail -20 || true
