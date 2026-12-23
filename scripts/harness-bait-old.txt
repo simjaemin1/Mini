@@ -203,7 +203,6 @@ test-lab-trees.js
 test-lab-wood.js
 test-land-elev.js
 test-ledger.js
-test-lib-port.js
 test-lint-harness-words.js
 test-live-lag-net.js
 test-local-clocks.js
