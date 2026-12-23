@@ -66,7 +66,8 @@ function run(tag, env) {
     for (const k of ['T745_VCLOCK', 'T2351_TIGHT', 'T2351_RET_DEFER_SAME_DAY', 'T1299_PHASE_OFF', 'T1299_PHASE_HOUR']) delete E[k];
     Object.assign(E, { VILLAGE_CARAVAN_MAX: '0', T400_BUILD_ACT: '0', T1422_LEISURE: 'idle', T577_DIR: dir, T577_TAG: 'base', T577_PAR: '1' }, V ? {} : { T1299_PHASE_HOUR: '0' }, env);
     E.NODE_OPTIONS = `--require ${__filename} --require ${path.join(__dirname, V ? 't745-vclock.js' : 'phase-pin.js')}`;
-    spawn(process.execPath, [path.join(__dirname, 't577-server-run.js'), String(DAYS), String(SEED)], { cwd: ROOT, env: E, stdio: 'ignore' }).on('exit', () => {
+    const ch = spawn(process.execPath, [path.join(__dirname, 't577-server-run.js'), String(DAYS), String(SEED)], { cwd: ROOT, env: E, stdio: 'ignore' });
+    ch.on('exit', () => {
       const rd = (x) => { try { return fs.readFileSync(path.join(dir, `base-${SEED}${x}`)); } catch (e) { return null; } };
       const w = rd('.json.t2351.json') || rd('.t2351.json'); let W = null; try { W = JSON.parse(w); } catch (e) {}
       resolve({ json: rd('.json'), days: (W && W.days) || [], st: (W && W.st) || {} });
@@ -93,7 +94,7 @@ function firstDiff(a, b) {   // 첫 갈림 — 날 · 마을 · 칸(없으면 nu
   ok(full(on) && full(vc) && on.days.length === vc.days.length && !dOn, '★① 켬 — 날마다 마을 칸 지문이 가상 시계 판과 같다', dOn || `${on.days.length}날`);
   ok(!!(on.json && vc.json) && Buffer.compare(on.json, vc.json) === 0, '★② 켬 — 판 JSON 바이트 같음', on.json ? `${on.json.length} B` : '판 JSON 없음');
   ok(on.st.hold > 0, '③ 켬 — 미룬 몸이 남은 틱엔 다음 날을 안 열었다', `붙든 틱 ${on.st.hold | 0} · 아무도 못 떠나 놓아준 틱 ${on.st.stuck | 0}`);
-  ok(full(off) && full(vc) && !!dOff, '[미끼 ④] 끔(`=0` · 종전 줄) — 같은 견줌이 갈린다(하루 늦게 떠난다)', dOff || '안 갈림');
+  ok(full(off) && full(vc) && !!dOff, '[미끼 ④] 끔(바꾼 자리 = 손잡이 하나 `=0` · 종전 줄) — 같은 견줌이 갈린다(하루 늦게 떠난다)', dOff || '안 갈림');
   if (KEEP) console.log(`판 폴더 ${TMP}`); else fs.rmSync(TMP, { recursive: true, force: true });
   console.log(`\n=== PASS ${pass} / FAIL ${fail} ===`);
   process.exit(fail ? 1 : 0);
