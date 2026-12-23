@@ -67,7 +67,7 @@ const loadEvents = (src) => { const m = new Module(EF, module); m.filename = EF;
   // ④
   const dep = SV.playerVillageDeposit(vil, { gold: 3 }, { gold: 3 }), q = SV.villageTradeQuote(v.id, C(v.cx), C(v.cy), 'gold', 'stone', 1, null, {}), D = L.deliverable, M = SV.playerVillageDepositMap();
   ok(!dep.ok && !!(q && q.err) && !D.fromEcon.has('gold') && !M.gold && J(D.items.get('ore_gold')) === '["ore_gold"]' && D.toEcon.get('ore_gold') === 'ore_gold', '④ 거래소 · 기부는 가려낸 금을 여전히 안 받음 · 거래 품목 표 무변', J([dep.err, q && q.err]));
-  const saltOk = (E) => { const d = E.buildDeliverable(M); return J(E.requestItems(d, 'ore_salt')) === '["ore_salt"]' && !!M.salt && E.requestItems(d, 'ore_iron').includes('iron_ore'); };
+  const saltOk = (E) => { if (!E.requestItems) return false; const d = E.buildDeliverable(M); return J(E.requestItems(d, 'ore_salt')) === '["ore_salt"]' && !!M.salt && E.requestItems(d, 'ore_iron').includes('iron_ore'); };
   ok(saltOk(Ev), '④ 곳간이 제 이름으로 받는 소금은 「소금 광석」 부탁에 안 쳐 줌(철 정광만 예외)');
   // 정산 함수 하나로 옛 · 미끼 사본을 같은 자로 잰다
   const deal = (E) => {
