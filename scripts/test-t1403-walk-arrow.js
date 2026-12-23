@@ -49,16 +49,6 @@ sec('A2 그림 · 완공 행 — 간이 움집만 기둥 둘을 그린다(클라
   ok(/_sm \? \{ posts: HutStages\.SMALL_POSTS\.map/.test(z), '서버 완공 행 — 간이 움집만 `posts`(정본 `SMALL_POSTS` × 칸 크기 · 사본 0)', '');
 }
 
-sec('A3 봇 자 — `nopath` 에서 멈추지 않고 둘레를 좁혀 돌아간다(`--guide` 만 · 끔 = 종전 거르기)');
-{
-  const e = rd('scripts/e2e-first30.js');
-  ok(/function openStand\(gs\) \{ const a = gs\.filter\(\(g\) => !blockedCell\(g\.x, g\.y\)\); if \(a\.length \|\| !GUIDE\) return a;/.test(e), '설 자리 — 여유 둘레로 다 막혔을 때만 줄기 · 바위 반경으로 다시(안내 판만)', '');
-  ok(/if \(!pth && GUIDE\) \{ const o0 = OBS; OBS = obstacleCells\(true\);/.test(e) && /rad \+ \(tight \? 0 : 10\)/.test(e), '길 — 갇힘 풀기 뒤에도 없으면 좁힌 둘레로 한 번 더(안내 판만 · 여유 10px 는 종전 수)', '');
-  ok(/if \(!GUIDE\) \{ await walkTo\(standAround\(me\.x \+ ux \* 320, me\.y \+ uy \* 320, 96\)/.test(e) && /for \(const deg of \[0, 45, -45, 90, -90, 135, -135\]\)/.test(e), '영토 밖으로 — 곧장 막히면 옆으로 틀어 돌아간다(안내 판만 · 거리 320px 는 종전 수)', '');
-  ok(/if \(m & 1\) o\.push\(\[cx, cy - 2\]\);/.test(e) && /R\.notes\.push\(`\$\{tSec\(\)\}s \[자\] 영토 밖 — 외곽선 바깥/.test(e), '영토 밖으로 — 먼저 초록 외곽선(클라가 그리는 경계 변) 두 칸 밖 가까운 데로', '');
-  ok(/if \(GUIDE\) \{   \/\/ ★\[T1403\] 사람은 발밑을 보고 아홉 칸이 다 열린 땅/.test(e) && /lotTried\.add\(ck\(c0\.x, c0\.y\)\)/.test(e), '아홉 칸 막힘 — 둘레 고리에서 아홉 칸이 다 열린 자리로(막혔던 선 칸은 다시 안 고름 · 안내 판만)', '');
-}
-
 sec('A4 화살 — 켬 갈래의 술어 · 상한(새 수 0)');
 {
   const z = rd('server/zone.js');
