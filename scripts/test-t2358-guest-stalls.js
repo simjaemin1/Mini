@@ -73,9 +73,12 @@ async function child(arm) {
     const sv = V.find((v) => v.name === '임업1'); H._t2182Wake(C(sv.cx), C(sv.cy)); const r2 = ask('ore_silver', C(sv.cx), C(sv.cy)); out.silver = { a: r2.a, mix: mix(r2.a) };
     if (arm === 'on') {
     if (a1 && a1.ok) {
-      H._t2182Wake(a1.ex, a1.ey); const h = ask('ore_gold', a1.ex, a1.ey).a; out.here = h && { ok: h.ok, here: h.here };
+      H._t2182Wake(a1.ex, a1.ey); const h = ask('ore_gold', a1.ex, a1.ey).a; out.here = h && { ok: h.ok, here: h.here, pack: h.pack };
       g.toolItems = [{ id: 'pk', type: 'pickaxe', d: 100, max: 100 }]; g.equippedTool = 'pk'; g.equipped = 'pk';
       const n0 = got.length; out.mine = H.mineOreCell(g); out.mineTxt = got.slice(n0).filter((m) => m.type === 'notice').map((m) => m.text).join(' | ');
+      //   짐 문턱 — 답의 `pack` 이 말한 kg 에서 돌 하나 안팎으로 서버 E 가 캐고 안 캐는 것이 갈림
+      { const P = (out.here || {}).pack || { max: 0, w: {} }, inv0 = g.inventory, tryAt = (st) => { g.inventory = { stone: st }; g._mineT = 0; const n1 = got.length; H.mineOreCell(g); return /캐는 중/.test(got.slice(n1).filter((m) => m.type === 'notice').map((m) => m.text).join(' ')); };
+        const w = require(path.join(ROOT, 'server/specialty.js')).itemWeight('stone'), k = Math.floor(P.max / w); out.pack = { max: P.max, k, fit: tryAt(k), over: tryAt(k + 1) }; g.inventory = inv0; }
     }
     out.no = null; for (const v of V) { for (const m of ['ore_gold', 'ore_tin', 'ore_jade_raw', 'ore_silver']) { const q = ask(m, C(v.cx), C(v.cy)); if (q.a && !q.a.ok && !q.a.out) { out.no = { v: v.name, m, a: q.a }; break; } } if (out.no) break; }
     out.bad = ask('berry', x, y).inQ; g.isNpc = true; out.npc = ask('ore_gold', x, y).inQ; g.isNpc = false;
@@ -151,6 +154,9 @@ function clientRun(src) {
   r.vHold = Q(VN, { held: null }); r.vGo = Q(VN); r.vAsk = JSON.stringify(asked.filter((q) => q[0] === 'vein')[0] || null);
   r.vHere = Q(Object.assign({ here: true }, VN)); r.vNo = Q({ ok: false, item: 'ore_gold' });
   r.vWait = Q(undefined); r.vOut = Q({ ok: false, out: true, item: 'ore_gold' }); r.vOther = Q(Object.assign({}, VN, { item: 'ore_silver' }));
+  const PW = { max: 24.5, w: { ore_chunk: 1, stone: 3, wood: 2.5 } }, HV = Object.assign({ here: true, pack: PW }, VN);
+  r.pHeavy = Q(HV, { bag: { stone: 10, wood: 2 } }); r.pFar = Q(Object.assign({ pack: PW }, VN), { bag: { stone: 10, wood: 2 } }); r.pFit = Q(HV, { bag: { stone: 6, wood: 2 } }); r.pRock = Q(HV, { bag: { ore_chunk: 26 } });
+  sent.length = 0; try { vm.runInContext("onbNextPress('drop', { item: 'stone', n: 4 }); onbNextPress('drop', null)", Cx); } catch (e) { sent.push(String(e)); } r.pSent = JSON.stringify(sent);
   sent.length = 0; try { vm.runInContext("onbReachGet(conns.get('hanbando'), 'vein', 'ore_gold'); onbReachTake({ kind: 'vein', item: 'ore_gold', ok: true, x: 3216, y: 3216, gap: 0 }); onbReachGet(conns.get('hanbando'), 'vein', 'ore_gold'); onbReachGet(conns.get('hanbando'), 'vein', 'ore_silver'); onbReachGet(conns.get('hanbando'), 'rock')", Cx); } catch (e) { sent.push(String(e)); }
   r.sent = JSON.stringify(sent);
   // ④ 낮 불 곁 — 새 세계(부탁 없음) · 내 불이 탐
@@ -179,6 +185,8 @@ ok(!!R.twSee.tgt && /곧게 걸어 닿지 않습니다/.test(R.twWait.t) && /곧
 ok(R.vHold.item === '곡괭이 손에 들기' && /곡괭이를 손에 들어야 캘 수 있습니다/.test(R.vHold.t), '③ 가졌지만 안 들었으면 손에 들기', R.vHold.t);
 ok(T.c(R) && R.vAsk === '["vein","ore_gold"]', '③ 광맥 쪽 · 걸음 · 물음에 품목', `${R.vGo.t} ${R.vAsk}`);
 ok(/여기가 금 광맥입니다\. \[E\] 키로 캐십시오/.test(R.vHere.t) && /이 둘레에는 금 광맥이 없습니다\. 다른 부탁을 보십시오\.$/.test(R.vNo.t), '③ 광맥 위 → 여기서 · 닿는 광맥 없음 → 다른 부탁', `${R.vHere.t} | ${R.vNo.t}`);
+ok(R.pHeavy.p.btn === 'drop' && JSON.stringify(R.pHeavy.p.dropLot) === '{"item":"stone","n":4}' && /돌 4개를 내려놓으십시오\.$/.test(R.pHeavy.t) && R.pFar.t === R.pHeavy.t && /여기가 금 광맥입니다/.test(R.pFit.t) && /가려내고 돌은 내려놓으십시오\.$/.test(R.pRock.t), '③ 짐이 채굴 문턱을 넘으면 광맥 말 앞에 내려놓을 것 · 들면 종전', `${R.pHeavy.t} | ${R.pRock.t}`);
+ok(R.pSent === '[{"type":"drop_item","item":"stone","amount":4}]', '③ 내려놓기 단추 = 가방 창과 같은 쪽지', R.pSent);
 ok([R.vWait, R.vOut, R.vOther].every((q) => /금 광석은 광맥에서 곡괭이로 캡니다\.$/.test(q.t)), '③ 답 앞 · 둘레 밖 · 다른 품목의 답 → 종전 한 줄', R.vWait.t);
 ok(R.sent === '[{"type":"reach_ask","kind":"vein","item":"ore_gold"},{"type":"reach_ask","kind":"vein","item":"ore_silver"},{"type":"reach_ask","kind":"rock"}]', '③ 같은 칸 같은 품목은 한 번 · 품목이 바뀌면 다시 · 다른 물음의 쪽지는 종전 꼴', R.sent);
 ok(T.d(R), '④ 낮 · 배고픔 1단계 → 낚시 · 보이는 덤불 · 가방 먹기가 불 곁보다 먼저', `${R.dFish.item} | ${R.dBush.item} | ${R.dEat.item}`);
@@ -202,6 +210,7 @@ ok(TS.e(S) && sm.walls > 0 && sm.bare > 0, '⑤ 벽 질의를 건너뛰어도 �
 ok(TS.f(S) && fr.steps > 155, '⑤ 농촌10 먼 갈대 찾기 — 조각의 절반 넘게 들판(벽 질의 0)', JSON.stringify(fr));
 ok(TS.g(S) && g0.item === 'ore_gold' && s0.item === 'ore_silver' && (g0.dir || g0.here) && g0.steps >= 1 && s0.dir, '⑥ 부탁받은 광물이 나는 광맥 위 칸으로 답 · 품목 되돌림', `금 ${g0.steps}걸음 ${JSON.stringify(gm)} · 은 ${s0.steps}걸음 ${JSON.stringify(smx)}`);
 ok(S.here && S.here.ok && S.here.here === true && S.mine === true && /캐는 중/.test(S.mineTxt || ''), '⑥ 그 칸에 서면 "여기" · 곡괭이 E 가 캠', S.mineTxt);
+ok(!!S.pack && S.pack.k > 0 && S.pack.fit === true && S.pack.over === false, '⑥ 답이 준 짐 문턱 안이면 E 가 캐고 돌 하나 더면 안 캠', JSON.stringify(S.pack));
 ok(!!S.no && S.no.a.item === S.no.m && S.bad === 0 && S.npc === 0, '⑥ 닿는 광맥 없음 → ok false · 모르는 품목 · 마을 사람은 물음 안 듦', JSON.stringify(S.no));
 
 console.log('\n미끼');

@@ -21869,6 +21869,12 @@ function _t2304FishGoal() {
 //   광맥 가장자리는 품위가 거의 0 이라 속(왜곡 반지름의 절반 안)만 센다 · 물 곁 칸은 뺀다(E 가 물을 먼저 고름) · 다 판 칸(재고 1 미만)도 뺀다.
 const T2358_VEIN_IN = 0.5;
 function _t2358Mineral(item) { const k = String(item || ''); return k === 'ore' ? '*' : k === 'iron_ore' ? 'iron' : require('./ore-goods').mineralOf(k); }
+// 채굴 짐 문턱(`mineOreCell` 의 짐 검사와 같은 식)을 광맥 답에 싣는다 — 칸이 "캐십시오" 앞에 내려놓을 것을 말하게. 채굴 무게 표는 걸음 무게 표(`itemWeights`)와 달라 서버가 준다. 읽기만
+function _t2358Pack(p) {
+  const w = { ore_chunk: Specialty.itemWeight('ore_chunk') };
+  for (const k in (p.inventory || {})) if (p.inventory[k] > 0) w[k] = Specialty.itemWeight(k);
+  return { max: +(Specialty.CARRY_MAX_KG - Specialty.mineChunkKg(Specialty.mineLevelF((p.craftSkill && p.craftSkill.mining) || 0))).toFixed(2), w };
+}
 function _t2358VeinGoal(item) {
   const m = _t2358Mineral(item), C = (t) => t * 32 + 16;
   if (!m || !_terrain.oreCandidatesAt) return () => null;
@@ -22033,7 +22039,7 @@ function _t2262Answer(q) {
   const dir = (vx || vy) ? Onboarding.dirWord(vx, vy) : null;
   _t2262Stat.answered++;
   if (q.kind === 'cook' && _t2261On() && r.goal && !(Math.floor(q.x / 32) === end[0] && Math.floor(q.y / 32) === end[1])) _t2315Hold.set(q.pid + '|cook', _t2320CookKeep(r));   // ★[T2315 켬] 고른 화덕을 닿을 때까지 붙듦(걸음 끝 칸이면 놓음) · ★[T2320] 그 길도
-  send(p.ws, Object.assign(base, q.far ? { far: true } : {}, { ok: true, dir, steps, around, gx: Math.round(gx), gy: Math.round(gy), gap: T2262_GAP_MS }, r.goal && q.kind === 'food' ? { res: r.goal[4] } : {}, r.goal && q.kind === 'cook' ? { bk: r.goal[4] } : {}, (_T2304_KINDS.has(q.kind) || q.kind === 'vein') ? { ex: C(end[0]), ey: C(end[1]), here: Math.floor(q.x / 32) === end[0] && Math.floor(q.y / 32) === end[1] } : {}));   // ★[T2304] 굽는 불 = 그 불의 화면 이름 · 낚시 사다리 넷은 걸음 끝 칸(선 자리 — 칸이 "여기서"를 가름)   // ★[T2282] 먹을 것 = 그 자연물 종류(칸이 이름 · 얻는 것을 말함)
+  send(p.ws, Object.assign(base, q.far ? { far: true } : {}, { ok: true, dir, steps, around, gx: Math.round(gx), gy: Math.round(gy), gap: T2262_GAP_MS }, r.goal && q.kind === 'food' ? { res: r.goal[4] } : {}, r.goal && q.kind === 'cook' ? { bk: r.goal[4] } : {}, (_T2304_KINDS.has(q.kind) || q.kind === 'vein') ? { ex: C(end[0]), ey: C(end[1]), here: Math.floor(q.x / 32) === end[0] && Math.floor(q.y / 32) === end[1] } : {}, q.kind === 'vein' ? { pack: _t2358Pack(p) } : {}));   // ★[T2304] 굽는 불 = 그 불의 화면 이름 · 낚시 사다리 넷은 걸음 끝 칸(선 자리 — 칸이 "여기서"를 가름)   // ★[T2282] 먹을 것 = 그 자연물 종류(칸이 이름 · 얻는 것을 말함)
 }
 function _t2262Ask(p, msg) {
   const kind = msg && msg.kind;

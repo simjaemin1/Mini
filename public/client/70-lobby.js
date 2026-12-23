@@ -633,6 +633,10 @@ function onbNextPress(act, lot) {
     if (lot.lotK != null && isFinite(+lot.lotK)) m.lotK = +lot.lotK;
     sendPrimary(m);
   }
+  else if (act === 'drop') {   // ★[T2358 ㉢] 칸이 고른 것을 바닥에 내려놓는다(가방 창의 내려놓기와 같은 쪽지)
+    if (!lot || !lot.item || !(lot.n > 0)) return false;
+    sendPrimary({ type: 'drop_item', item: lot.item, amount: lot.n | 0 });
+  }
   else if (act === 'claim') sendPrimary({ type: 'claim', kind: 'personal' });
   else if (act === 'small_hut' || act === 'hut') {   // ★[T1392] 간이 움집 터파기(선 자리 = 집터 가운데) · 올리기(내 움집터) — 있는 두 메시지 그대로
     const c = (typeof conns !== 'undefined' && typeof primaryZoneId !== 'undefined') ? conns.get(primaryZoneId) : null;
@@ -1469,7 +1473,22 @@ function onbGetStep(I, K, k, t, pre, tail, base) {
 }
 // ★★[T2358 ㉢ · PM 카드] 곡괭이를 가진 뒤 광석 부탁의 다음 걸음 — 손에 들기 → 그 광물이 나는 걸어서 닿는 가장 가까운 광맥의 쪽 · 걸음(서버 칸 물음 `vein` · 클라는 광맥 자리를 모른다) → 광맥 위에서 [E].
 //     뿌리(보고/T2353 §5): 칸이 「광맥에서 곡괭이로 캡니다」에서 가을 임업1 26.1분 · 어촌1 14.6분 · 겨울 임업1 13.1분 섰다.
+//     짐이 채굴 문턱(답의 `pack` — 서버 `mineOreCell` 과 같은 식)을 넘으면 E 가 안 캐므로 내려놓을 것을 먼저 말한다(가을 임업1 이 광맥 위에서 5분 헛누름).
 //     닿는 광맥이 없다고 답이 오면 다른 부탁으로 · 답 전이나 물음을 안 받는 들판(`out`)이면 null(종전 한 줄).
+// 광맥에서 캐려면 내려놓을 것 { k, n, kg, max } | null — 부탁 품목은 빼고 가장 무거운 더미부터 · 내려놓을 것이 없으면 k = null(캔 돌덩이만 남음)
+function onbVeinPack(I, A, want) {
+  const P = A && A.pack, bag = (I && I.bag) || {};
+  if (!P || !P.w || !(P.max > 0)) return null;
+  const W = (k) => (P.w[k] != null ? +P.w[k] : ((I.weights && +I.weights[k]) || 0));
+  let kg = 0, top = null;
+  for (const k of Object.keys(bag)) {
+    const n = +bag[k] || 0, m = n * W(k); if (!(m > 0)) continue;
+    kg += m;
+    if (k !== want && k !== 'ore_chunk' && Math.floor(n) > 0 && (!top || m > top.m)) top = { k, m, n: Math.floor(n) };
+  }
+  if (!(kg > P.max + 1e-6)) return null;
+  return { k: top ? top.k : null, n: top ? Math.min(top.n, 99, Math.ceil((kg - P.max) / W(top.k) - 1e-9)) : 0, kg, max: P.max };
+}
 function onbVeinStep(I, K, k, head, base) {
   const ko = (x) => (I.itemKo ? I.itemKo(x) : String(x));
   const jo = (w, a, b) => (typeof vvJosa === 'function' ? vvJosa(w, a, b) : a);
@@ -1481,6 +1500,13 @@ function onbVeinStep(I, K, k, head, base) {
   const A = I.reach ? I.reach(ONB_REACH_VEIN, k) : null;
   if (!A || A.item !== k || A.out) return null;
   if (!A.ok) return Object.assign({}, base, { veinStep: 'none', noWay: true, guide: [`${head}이 둘레에는 ${noun}${jo(noun, '이', '가')} 없습니다. 다른 부탁을 보십시오.`] });
+  const D = onbVeinPack(I, A, k);
+  if (D) {
+    const why = `${head}짐이 무거워 ${L}${jo(L, '을', '를')} 캘 수 없습니다(지금 ${Math.ceil(D.kg)} kg · ${Math.floor(D.max)} kg까지). `;
+    if (!D.k) return Object.assign({}, base, { veinStep: 'pack', guide: [`${why}캔 돌덩이를 `, K('O'), ' 키로 가려내고 돌은 내려놓으십시오.'] });
+    const what = `${ko(D.k)} ${D.n}개`;
+    return Object.assign({}, base, { veinStep: 'pack', btn: 'drop', btnLabel: `${what} 내려놓기`, dropLot: { item: D.k, n: D.n }, guide: [`${why}${what}를 내려놓으십시오.`] });
+  }
   if (A.here) return Object.assign({}, base, { reach: ONB_REACH_VEIN, veinStep: 'dig', guide: [`${head}여기가 ${noun}입니다. `, K('E'), ' 키로 캐십시오. 캔 돌덩이는 ', K('O'), ' 키로 가려냅니다.'] });
   const t = onbReachTxt(I, ONB_REACH_VEIN, noun);
   return t ? Object.assign({}, base, { reach: ONB_REACH_VEIN, veinStep: 'go', guide: [`${how}${t} 광맥 위에 서서 `, K('E'), ' 키로 캐십시오.'] }) : null;
@@ -2789,7 +2815,7 @@ function onbNextRender() {
     }
   } else { el.style.top = ''; el.style.right = ''; el.style.width = ''; }
   if (over) el.classList.add('over'); else el.classList.remove('over');
-  const sig = `${p.stage}|${p.place}|${p.item}|${JSON.stringify(p.guide)}|${p.btn || ''}|${p.eatLot ? JSON.stringify(p.eatLot) : ''}`;
+  const sig = `${p.stage}|${p.place}|${p.item}|${JSON.stringify(p.guide)}|${p.btn || ''}|${p.eatLot ? JSON.stringify(p.eatLot) : ''}${p.dropLot ? JSON.stringify(p.dropLot) : ''}`;
   if (el.dataset.sig !== sig) {
     el.dataset.sig = sig;
     el.dataset.stage = p.stage;
@@ -2798,9 +2824,9 @@ function onbNextRender() {
     document.getElementById('onbNextGuide').innerHTML = p.guide.map((x) => (x && x.k != null) ? `<span class="key">${onbNextEsc(x.k)}</span>` : onbNextEsc(x)).join('');
     const bt = document.getElementById('onbNextBtn');   // ★[T1086] 단추 — 명사형 이름 · 이 단계에서 누를 수 있을 때만 보인다
     if (bt) {
-      const lab = p.btn === 'join' ? '마을 가입' : (p.btn === 'claim' ? '터 잡기' : (p.btn === 'small_hut' ? '간이 움집 터파기' : (p.btn === 'hut' ? '움집 올리기' : (p.btn === 'eat' && p.eatLot ? (p.btnLabel || '먹기') : ''))));   // ★[T1392] 두 단추(켬만 · 끔 = 이 갈래가 안 선다) · ★[T2264] 성한 묶음 먹기
+      const lab = p.btn === 'join' ? '마을 가입' : (p.btn === 'claim' ? '터 잡기' : (p.btn === 'small_hut' ? '간이 움집 터파기' : (p.btn === 'hut' ? '움집 올리기' : (p.btn === 'eat' && p.eatLot ? (p.btnLabel || '먹기') : (p.btn === 'drop' && p.dropLot ? p.btnLabel : '')))));   // ★[T1392] 두 단추(켬만 · 끔 = 이 갈래가 안 선다) · ★[T2264] 성한 묶음 먹기
       bt.textContent = lab; bt.dataset.act = lab ? p.btn : '';
-      bt.dataset.lot = (lab && p.btn === 'eat' && p.eatLot) ? JSON.stringify(p.eatLot) : '';
+      bt.dataset.lot = (lab && p.btn === 'eat' && p.eatLot) ? JSON.stringify(p.eatLot) : (lab && p.btn === 'drop' ? JSON.stringify(p.dropLot) : '');
       if (lab) bt.classList.remove('hidden'); else bt.classList.add('hidden');
     }
   }
