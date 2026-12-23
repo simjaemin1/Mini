@@ -1131,7 +1131,7 @@ console.log('\n⑲ [T495] 부분 수확 — 개체가 아니라 단위로 딴다
   rm();
   const ZP = JSON.stringify(path.join(ROOT, 'server', 'zone.js'));
   const zenv = (on) => ({ ZONE_ID: 'hanbando', DB_PATH: TMP, ENABLE_VILLAGES: '0', ENABLE_WILDLIFE: '0', ENABLE_BANDITS: '0', ENABLE_ROADS: '0',
-    PORT: String(require('./lib-port').port(39300)), T495_PARTIAL_PICK: on ? undefined : '0' });   // ★[T510] 켬 = 기본(안 줌) · 끔 = `0`
+    PORT: String(require('./lib-port').port(39300)), T495_PARTIAL_PICK: on ? undefined : '0', T2261_BERRY_SEASON: '0' });   // ★[T510] 켬 = 기본(안 줌) · 끔 = `0` · ★[T2333] 새 세계 날 0(3월) 덤불로 장부를 재므로 열매 철은 끈다(철은 ㉕ 가 잰다)
   //   존은 부팅 말을 stdout 에 쓴다 — 답은 표지(`@@T495@@`) 뒤 한 줄만 읽는다
   const zprobe = (env, js) => { const o = execFileSync(process.execPath, ['-e', js], { env: Object.assign({}, process.env, env), stdio: 'pipe' }).toString(); const i = o.lastIndexOf('@@T495@@'); return JSON.parse(o.slice(i + 8).split('\n')[0]); };
   const zboot = `const _l=console.log; console.log=()=>{}; console.warn=()=>{}; const Z=require(${ZP}); const H=Z.__testBind(); console.log=_l;
@@ -1254,7 +1254,7 @@ console.log('\n⑳ [T544] 넘침의 행방 — 곳간이 안 받은 몫은 짐�
       let F=null; for (let y=1000; y<1400 && !F; y++) for (let x=500; x<900 && !F; x++) { const a=H._t347GrovesAtCell(x,y); if (a && a.length && a[0].type==='berry_bush') F={x,y,k:a[0].seedKey}; }
       const O=['berry','twig','herb']; const full=H.lootOfResource(H._t347GrovesAtCell(F.x,F.y)[0],{day:0}); const p=H._t495PickAt(F.x,F.y,O,9,O);
       process.stdout.write('\\n@@T544@@'+JSON.stringify({ full, took:p.took, extra:p.extra||null, emptied:p.emptied })+'\\n'); process.exit(0);`],
-      { env: Object.assign({}, process.env, { ZONE_ID: 'hanbando', DB_PATH: TMP, ENABLE_VILLAGES: '0', ENABLE_WILDLIFE: '0', ENABLE_BANDITS: '0', ENABLE_ROADS: '0', PORT: String(require('./lib-port').port(39700)), T495_PARTIAL_PICK: undefined }), stdio: 'pipe' }).toString();
+      { env: Object.assign({}, process.env, { ZONE_ID: 'hanbando', DB_PATH: TMP, ENABLE_VILLAGES: '0', ENABLE_WILDLIFE: '0', ENABLE_BANDITS: '0', ENABLE_ROADS: '0', T2261_BERRY_SEASON: '0', PORT: String(require('./lib-port').port(39700)), T495_PARTIAL_PICK: undefined }), stdio: 'pipe' }).toString();
     const i = o.lastIndexOf('@@T544@@'); rz = JSON.parse(o.slice(i + 8).split('\n')[0]);
   } catch (e) { console.log('  · [상황] 존 자식 프로세스 실패: ' + String(e.message || e).slice(0, 200)); }
   rm();
@@ -1404,7 +1404,7 @@ console.log('\n⑫ 접점 심볼');
   ok(MO.join(',') === '6,7' && jun1 > 0 && !inS(jun1 - 1) && inS(jun1) && inS(aug1 - 1) && !inS(aug1),
     `㉕ ★[T2261] 산딸기 철 = 6 ~ 7월 — 5월 31일(날 ${jun1 - 1}) 닫힘 · 6월 1일(${jun1}) 열림 · 7월 31일(${aug1 - 1}) 열림 · 8월 1일(${aug1}) 닫힘`, MO.join(','));
   const anc = [
-    /function _t2261On\(\) \{ return process\.env\.T2261_BERRY_SEASON === '1'; \}/.test(ZS),   // 끔 기본('1' 만 켬)
+    /function _t2261On\(\) \{ return process\.env\.T2261_BERRY_SEASON !== '0'; \}/.test(ZS),   // ★[T2333] 켬 기본(되돌림 `=0`)
     /if \(!\(ctx && ctx\.anySeason\) && _t2261Off\(r\)\) delete l\.berry;/.test(ZS),   // 친 몸은 열매 없이
     /function gatherResource\(player, best\) \{\n[^\n]*\n(\s*const _t2316W = [^\n]*\n)?\s*if \(best && best\.bsOff && _t2261Off\(best\)( && !_t2316W)?\) \{ send\(player\.ws, \{ type: 'notice', text: _T2261_WHY/.test(ZS),   // 땅 문 앞 거절(★[T2316] 끔 기본 손잡이 켬이면 남은 몫에 잔가지가 있는 덤불만 비켜 감 — `_t2316W` 는 끔이면 늘 거짓)
     /!\(b && _t2261Off\(r\)\)/.test(ZS),   // 몸 따기 거름

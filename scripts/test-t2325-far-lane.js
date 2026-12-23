@@ -10,7 +10,7 @@
 //   ① 켬: 갈대 먼 찾기 한 손님 + 먹을 것 "없음"(긴 찾기) 세 손님(답 받으면 30틱 뒤 또 물음)을 함께 → 갈대 물음이 받은 조각 ÷ 줄에 있던 틱 ≥ 0.45(두 줄 번갈아 = ½)
 //   ② 켬: 그 갈대 답 = 혼자 물은 답(ok · far · 걸음 · 끝 칸 · 쪽)
 //   ③ 켬: 먹을 것 답이 다 혼자 물은 답과 같음 · 갈대 물음이 줄에 있는 동안 세 손님 다 먹을 것 답을 받음(굶김 0)
-//   ④ 끔(`T2261_BERRY_SEASON` 미설정): 먼 줄 물음 0(`farLane` · `far` 둘 다) — 줄 차례 종전 그대로
+//   ④ 끔(`T2261_BERRY_SEASON=0`): 먼 줄 물음 0(`farLane` · `far` 둘 다) — 줄 차례 종전 그대로
 // 미끼: ㉠ `_t2325Front()` 부름을 뺌(T2322 꼴 — 물음마다 번갈아) → ① 빨강
 'use strict';
 if (require.main === module) require('./lib-port').noCentral();
@@ -25,7 +25,7 @@ const BAITS = { b1: [['    _t2325Front();\n', '']] };
 async function child(arm) {
   const TMP = path.join(require('./lib-tmp').dir('t2325'), `w-${arm}-${process.pid}.db`);
   Object.assign(process.env, { ZONE_ID: 'hanbando', PORT: String(require('./lib-port').port(39993)), DB_PATH: TMP, ENABLE_VILLAGES: '1', ENABLE_WILDLIFE: '0', ENABLE_BANDITS: '0', ENABLE_ROADS: '0', T2261_BERRY_SEASON: '1' });
-  if (arm === 'off') delete process.env.T2261_BERRY_SEASON;
+  if (arm === 'off') process.env.T2261_BERRY_SEASON = '0';
   const pairs = BAITS[arm];
   if (pairs) {
     const Module = require('module'), _c = Module.prototype._compile;

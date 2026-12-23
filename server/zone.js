@@ -780,7 +780,10 @@ function _t347GrovesAtCell(cellX, cellY, raw) { return _actEntitiesAtCell(cellX,
 //   예외는 종전처럼 그 칸만 "없음" + 같은 경고 한 번.
 function _t2285SiteProbe(kind, x0, y0, x1, y1) {
   const types = kind === 'tree' ? _T325_TYPES : _t347Types();
-  const qs = new Set();
+  //   ★[T2342] 군락은 **지금 딸 수 있는 종**만 현장이다(`go` — 따는 문과 한 술어 · 열매 철 끔 · 나무면 `types` 그 객체라 종전과 같은 답).
+  //     산 개체가 그 칸에 하나라도 있으면(`qs`) 색인을 안 묻는 규칙은 그대로다 — 그때 답은 그 산 개체 가운데 딸 것이 있나(`qg`).
+  const go = kind === 'tree' ? types : _t2342GoTypes(types);
+  const qs = new Set(), qg = go === types ? qs : new Set();
   if (qtResources) {
     const rx0 = x0 * 32 - 24, ry0 = y0 * 32 - 24, rx1 = (x1 + 1) * 32 + 24, ry1 = (y1 + 1) * 32 + 24;
     const walk = (n) => {
@@ -791,7 +794,7 @@ function _t2285SiteProbe(kind, x0, y0, x1, y1) {
         const cx = Math.floor(r.x / 32), cy = Math.floor(r.y / 32), px = cx * 32 + 16, py = cy * 32 + 16;
         if (!(e.x >= px - 24 && e.x < px + 24 && e.y >= py - 24 && e.y < py + 24)) continue;
         const dx = r.x - px, dy = r.y - py; if (dx * dx + dy * dy > 576) continue;
-        qs.add(_cellNum(cx, cy));
+        const cn = _cellNum(cx, cy); qs.add(cn); if (go[r.type]) qg.add(cn);
       }
       if (n.divided) { walk(n.nw); walk(n.ne); walk(n.sw); walk(n.se); }
     };
@@ -804,7 +807,7 @@ function _t2285SiteProbe(kind, x0, y0, x1, y1) {
   function has(cellX, cellY) {
     cellX |= 0; cellY |= 0;
     const c = _cellNum(cellX, cellY);
-    if (qs.has(c)) return true;
+    if (qs.has(c)) return qg.has(c);
     let hit = false;
     try {
       const day = gameDayNow(), q = cellChunksOf(cellX, cellY, cs);
@@ -818,7 +821,7 @@ function _t2285SiteProbe(kind, x0, y0, x1, y1) {
           if (V) V.set(k, day);
         }
         const a = M.t.get(c);
-        if (a && !hit) for (let j = 0; j < a.length; j++) if (types[a[j].type]) { hit = true; break; }
+        if (a && !hit) for (let j = 0; j < a.length; j++) if (go[a[j].type]) { hit = true; break; }
       }
     } catch (e) { hit = false; _idxWarnOnce('자원 셀 질의', e, '이 판은 서 있는 개체만 본다'); }
     return hit;
@@ -912,6 +915,17 @@ function _t325CutTreeAt(cellX, cellY) {
 function _t347PickAt(cellX, cellY) {
   return _actTakeAtCell(cellX, cellY, (x, y) => _t2222Pickable(_t347GrovesAtCell(x, y)), { day: zoneGameDay() });
 }
+// ★★[T2342 2026-12-23 · PM 카드 · 켬만(`T2261_BERRY_SEASON` — 끔이면 셋 다 종전 답)] **갈 칸 고르기 = 따는 문과 한 술어(`_t2222Pickable`).**
+//   왜: 갈 칸 목록은 철을 안 보고 따는 문만 걸러, 마을 몸이 철 밖 덤불 앞에 서서 하루 내내 빈손으로 당겼다(T2334 — 가을 30날 86,088번). 칸이 안 비니 다음 칸으로도 안 갔다.
+//   ⓐ `_t347GoAtCell` = 그 칸에서 지금 딸 수 있는 개체(생활층에 주는 `t347GrovesAtCell`) · ⓑ `_t2342GoTypes` = 같은 술어를 종에 물은 표(곁일 현장 훑기 `_t2285SiteProbe` 가 읽는다) ·
+//   ⓒ "거기 무엇이 서 있나"(로지스틱 N · 종 판 · 채집 게이트)는 종전 `_t347GrovesAtCell`(`t347StandAtCell`) — 철은 덤불을 없애지 않는다.
+function _t347GoAtCell(cellX, cellY) { const a = _t347GrovesAtCell(cellX, cellY); return _t2261On() && a.length ? _t2222Pickable(a) : a; }
+function _t2342GoTypes(types) {   // 철 술어는 개체의 종 · 오늘만 읽는다 → 종마다 한 번 묻는다 · 거를 것이 없으면 받은 표 그대로
+  if (!_t2261On()) return types;
+  const go = {}; let cut = false;
+  for (const k in types) { if (_t2222Pickable([{ type: k }]).length) go[k] = 1; else cut = true; }
+  return cut ? go : types;
+}
 // ★★[T2222 끔 기본] 야생 군락 철 — 철 밖 군락은 몸도 못 딴다(따는 두 문만 거른다 · 색인 · 마을 훑기 `_t347Scan` 은 무접촉).
 //   끔이면 목록을 그대로 돌려준다(종전과 한 바이트도 다르지 않다).
 const { WILD: _T2222W, WILD_SEASON_OF: _T2222S } = require('./chunk');
@@ -924,13 +938,13 @@ function _t2222Off(r) {
   return Trees.seasonOfDay(day) !== W.se;
 }
 function _t2222Pickable(list) { const a = _T2222W.SEASON(), b = _t2261On(); return (a || b) ? list.filter((r) => !(a && _t2222Off(r)) && !(b && _t2261Off(r))) : list; }
-// ★★[T2261 끔 기본] **덤불 열매(산딸기) 철** — 손잡이 `T2261_BERRY_SEASON`('1' 만 켬 · 끔 = 아래 셋이 다 무동작 · 종전 바이트).
+// ★★[T2261 · ★T2333 켬 기본(재민 판정 130 · 132)] **덤불 열매(산딸기) 철** — 손잡이 `T2261_BERRY_SEASON`(되돌림 `=0` · 끔 = 아래 셋이 다 무동작 · 종전 바이트).
 //   고증: 산딸기(Rubus crataegifolius) "열매는 둥글고 6~7월에 붉게 익는다" — 최은영 외, 한국임학회지 105(2):193 (2016) · DOI 10.14578/jkfs.2016.105.2.193.
 //   달은 군락 버섯(T2242)과 같은 자(`events.calendarOf` 의 달 · 화면 달력). 철 밖 덤불은 그대로 서 있고(빈 덤불 그림 없음) ·
 //   E 는 한 줄로 거절 · 몸(NPC)도 못 딴다(`_t2222Pickable`) · 직접 친 몸은 열매 없이 풀 · 잔가지만(`lootOfResource`).
 //   개체 칸은 `bsOff`(군락 `wsOff` 와 따로 — 군락 칸은 "안 보임"으로 읽히는 클라 자리가 여럿이라 섞지 않는다).
 const T2261_BERRY_MO = [6, 7];
-function _t2261On() { return process.env.T2261_BERRY_SEASON === '1'; }
+function _t2261On() { return process.env.T2261_BERRY_SEASON !== '0'; }
 function _t2261Off(r) {
   if (!r || r.type !== 'berry_bush' || !_t2261On()) return false;
   const m = _t2222MonthOf(gameDayNow()); return m != null && T2261_BERRY_MO.indexOf(m) < 0;
@@ -943,14 +957,14 @@ function _t2261Stamp(r) {
   if (tw) r.bsTwig = 1; else delete r.bsTwig;
   return true;
 }
-// ★★[T2316 끔 기본 시안 · PM 카드 — 재민 물음(12-21 "겨울 새 손님이 낚싯대 재료 잔가지를 어디서 얻을까?") 답 전이라 끔 기본] **철 밖 덤불도 잔가지(마른 가지)를 준다.**
-//   손잡이 `T2316_WINTER_TWIG`('1' 만 켬 · `T2261_BERRY_SEASON=1` 일 때만 뜻이 있다 — 철 밖 덤불은 그 손잡이에서만 선다). 끔 = 아래 둘이 늘 거짓 · 종전 바이트.
+// ★★[T2316 · ★T2333 켬 기본 — 재민 판정 132(12-22 "겨울 덤불도 잔가지를 준다")] **철 밖 덤불도 잔가지(마른 가지)를 준다.**
+//   손잡이 `T2316_WINTER_TWIG`(되돌림 `=0` · `T2261_BERRY_SEASON` 이 켬일 때만 뜻이 있다 — 철 밖 덤불은 그 손잡이에서만 선다). 끔 = 아래 둘이 늘 거짓 · 종전 바이트.
 //   켬: 산딸기 철 밖 덤불에 E → 열매 없이 잔가지만. 양 = 철 안 덤불이 주던 잔가지 줄 그대로(`lootOfResource` twig 1 · T495 부분 수확 장부를 뺀 남은 몫 — 새 수 0) ·
 //     되돋는 때 = 철 안 덤불을 다 거뒀을 때의 그 길 그대로(개체가 빠지고 종전 되살이 · 새 수 0). 풀(섬유) · 씨는 안 준다(카드 "잔가지만").
 //     남은 몫에 잔가지가 없으면(마을 사람이 여름에 먼저 거둠) 종전처럼 한 줄 거절. 칸 물음(twig)도 이 덤불을 자리로 센다(`_t2304TwigGoal`).
 //   마을 사람(econ) 쪽 무접촉 — 몸 채집은 `_t2222Pickable` 이 철 밖 덤불을 그대로 거른다(이 손잡이를 안 읽는다).
 function _t2316ReachIn() { return GATHER_RANGE - BUILDING_SIZE / Math.SQRT2; }   // 칸 가운데에서 이만큼 안 = 그 칸 어느 점에서도 줍기 거리(48 px) 안(칸 반 대각 22.6 px)
-function _t2316On() { return process.env.T2316_WINTER_TWIG === '1' && _t2261On(); }
+function _t2316On() { return process.env.T2316_WINTER_TWIG !== '0' && _t2261On(); }
 function _t2316Twig(r) { return !!(r && r.type === 'berry_bush' && _t2316On() && (+(_t495RestOf(r) || {}).twig || 0) >= 1); }
 const _T2261_WHY = `산딸기는 아직 열리지 않았습니다(${T2261_BERRY_MO[0]} ~ ${T2261_BERRY_MO[T2261_BERRY_MO.length - 1]}월에 익습니다).`;
 let _t2261Mo = null; const _t2261Z = { sweeps: 0, rows: 0, changed: 0, ms: 0, last: null };
@@ -8159,7 +8173,8 @@ SimVillages.init({ spawnNpc, players, npcs, broadcast, isTerrainBlockedLocal, is
   t312FishSpotAt: (x,y) => Fishing.spotAt(_terrain,ZONE_ID,x,y,_fishSea()),
   // ★[T347] 채집 행위 — 문 둘 + 전리품 표 하나. 재생 문(`t341Unharvest`)은 **위 그것을 그대로 쓴다**(사본 0).
   //   ⚠`t347LootOf` 는 `{ day }` 를 넘긴다 — 야생 채종이 계절 정본을 지나게(주사위 0 · `_t347PickAt` 과 같은 ctx).
-  t347GrovesAtCell: (cx, cy, raw) => _t347GrovesAtCell(cx, cy, raw),
+  t347GrovesAtCell: (cx, cy, raw) => (raw ? _t347GrovesAtCell(cx, cy, raw) : _t347GoAtCell(cx, cy)),   // ★[T2342] 갈 칸 = 지금 딸 수 있는 개체(열매 철 끔 = 종전)
+  t347StandAtCell: (cx, cy) => _t347GrovesAtCell(cx, cy),   // ★[T2342] 서 있는 개체(철 무관)
   t347PickAt: (cx, cy) => _t347PickAt(cx, cy),
   //   ★[T495] 부분 수확 문 둘 — 단위로 딴다 · 남은 전리품(생활층은 손잡이가 켜져 있을 때만 부른다)
   t495PickAt: (cx, cy, order, want, worth) => _t495PickAt(cx, cy, order, want, worth),
@@ -20060,7 +20075,7 @@ function __testBind() {
     T696, _t696Blocked, _t696Prebuild, _t696Pre, _ringCacheRaw, _ringBuild,   // ★[T696] 술어 차례 · 원시 판 미리 짓기(하네스가 같은 값을 잰다)
     T1500_HEAP_TRIM, _t1500, _t1500Sweep, _ringTable,   // ★[T1500] 판 버리기(하네스가 그 문 · 그 판을 그대로 본다)
     // ★[T495] 부분 수확 — 하네스가 **문 그대로** 두드린다(단위로 따기 · 남은 전리품 · 장부 · 군락 색인 · 통째 따기 · 플레이어 채집)
-    _t495PickAt, _t495RestOf, _t495Rest, pickedSeeds, _t347GrovesAtCell, _t347PickAt, gatherResource,
+    _t495PickAt, _t495RestOf, _t495Rest, pickedSeeds, _t347GrovesAtCell, _t347GoAtCell, _t2285SiteProbe, _t347PickAt, gatherResource,
     // ★[T978] 덜 벤 시드 자연물 장부 — 하네스(`test-seed-hp`)가 **문 그대로** 본다
     seedHp, _t978On, activateChunk,
     // ── 빈손 시작(2026-08-28) ── 줍기·제작·도구 표를 **정본 그대로** 내준다

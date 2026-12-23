@@ -46,6 +46,7 @@ if (ARM) {
   process.env.PORT = String(require('./lib-port').port(38420 + ({ new: 0, old: 1, bait2: 2 }[ARM] | 0)));
   process.env.DB_PATH = LT.file('t2181_' + ARM, '.db');
   process.env.ENABLE_VILLAGES = '0'; process.env.ENABLE_WILDLIFE = '0'; process.env.ENABLE_BANDITS = '0'; process.env.ENABLE_ROADS = '0';
+  process.env.T2261_BERRY_SEASON = '0';   // ★[T2333] 새 세계 날 0(3월) 덤불에 열매가 있어야 차례를 잰다 — 열매 철(켬 기본)은 끈다
   const _l = console.log, _w = console.warn, _e = console.error;
   console.log = () => {}; console.warn = () => {}; console.error = () => {};
   const Zone = require(ZP);
