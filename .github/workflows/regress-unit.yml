@@ -849,6 +849,7 @@ jobs:
         # </ci-class long>
     env:
       TIDE_FREEZE_MS: '372603'
+      T2352_SHORT: '1'   # ★[T2352] 긴 하네스의 짧은 꼴(손잡이를 읽는 하네스만 · 분류표 초도 이 꼴로 잼)
       TIMEOUT_SEC: '1500'
       DRAIN_SEC: '2'
     steps:
