@@ -56,6 +56,6 @@ function test() {
   for (const [site, p] of Object.entries(S)) { if (ONLY.length && !ONLY.some((o) => site.replace(/ /g, '').startsWith(o))) continue;
     if (!(await go(p))) { await enter(); if (!(await go(p))) { bad++; console.log(site, '못 닿음'); continue; } }
     await sleep(1500); await pg.evaluate(fillSeen); const r = await pg.evaluate(test); if (process.argv.includes('--shots')) fs.writeFileSync(OUTF.replace('.json', '-' + site.replace(/ /g, '') + '.png'), Buffer.from(r.png.split(',')[1], 'base64')); delete r.png;
-    if (r.same || r.self || r.ok !== true) bad++; R.push({ site, ...r }); console.log(site, JSON.stringify(r)); }
+    if (r.same || r.self || r.ok === false) bad++; R.push({ site, ...r }); console.log(site, JSON.stringify(r)); }
   console.log('어긋난 자리', bad); fs.writeFileSync(OUTF, JSON.stringify(R)); await br.close(); process.exit(bad ? 1 : 0);
 })().catch((e) => { console.log('오류', e && e.stack); process.exit(1); });

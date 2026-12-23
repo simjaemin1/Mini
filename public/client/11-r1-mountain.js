@@ -84,6 +84,9 @@
     gl.viewport(0, 0, 8, 8);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+    //   ★`flush` 만으로는 안 선다 — 그리던 판이 끝나야 일이 넘어간다(재어 봄: 접속 화면에서 1.5초를 기다려도 첫 읽기가 130 ~ 180 ms). 화면을 텍스처로 한 번 옮기면 판이 끝난다(1 ms 안팎 · 안 기다림).
+    //     옮길 곳은 높이 텍스처 — 첫 청크가 어차피 통째로 새로 올린다(남는 텍스처 0).
+    gl.copyTexImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 0, 0, 8, 8, 0);
     gl.flush();
     return true;
   }
