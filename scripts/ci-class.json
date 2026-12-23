@@ -16,6 +16,12 @@
      "secs": 67,
      "green": true,
      "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 67,
+     "green": true,
+     "fails": []
     }
    ],
    "cls": "라",
@@ -41,10 +47,16 @@
      "secs": 349,
      "green": true,
      "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 362,
+     "green": true,
+     "fails": []
     }
    ],
    "cls": "라",
-   "maxSec": 349,
+   "maxSec": 362,
    "same5": null,
    "core": false,
    "why": "brow",
@@ -64,6 +76,12 @@
     {
      "rc": 0,
      "secs": 40,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 44,
      "green": true,
      "fails": []
     }
@@ -91,10 +109,16 @@
      "secs": 157,
      "green": true,
      "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 166,
+     "green": true,
+     "fails": []
     }
    ],
    "cls": "라",
-   "maxSec": 158,
+   "maxSec": 166,
    "same5": null,
    "core": false,
    "why": "brow",
@@ -114,6 +138,12 @@
     {
      "rc": 0,
      "secs": 715,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 699,
      "green": true,
      "fails": []
     }
@@ -141,10 +171,16 @@
      "secs": 147,
      "green": true,
      "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 153,
+     "green": true,
+     "fails": []
     }
    ],
    "cls": "라",
-   "maxSec": 147,
+   "maxSec": 153,
    "same5": null,
    "core": false,
    "why": "brow",

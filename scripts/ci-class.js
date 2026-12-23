@@ -44,7 +44,7 @@ const CORE_MAX_SEC = 60, RUNS_DEFAULT = 5;
 //   조각마다 "긴 판 전부를 만졌을 때" 45분 밑: 표의 가장 긴 판 초 × CI 배(land1161 긴 판 18종에서 CI ÷ 이 상자 가장 큰 값 1.59) + 설치 3분.
 const LONG_BUDGET_SEC = 45 * 60, LONG_CI_FACTOR = 1.6, LONG_SETUP_SEC = 180;
 //   ★[T2362] 브라우저 잡 — 조각 하나의 하네스 합 초(가장 긴 판) 상한: 잡 15분에서 설치(npm · 브라우저) 2분을 뺀 13분. 판 규칙: 세 판 넘게 · 다 초록.
-const BROW_BUDGET_SEC = 13 * 60, BROW_RUNS_MIN = 3, YML_WK = path.join(ROOT, '.github', 'workflows', 'webkit.yml');
+const BROW_BUDGET_SEC = 12.5 * 60, BROW_RUNS_MIN = 3, YML_WK = path.join(ROOT, '.github', 'workflows', 'webkit.yml');
 const CLS = ['가', '나', '다', '라'];
 const argv = process.argv.slice(2);
 const has = (k) => argv.includes(k);
