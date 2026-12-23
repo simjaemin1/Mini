@@ -803,6 +803,28 @@
     }
   }
   let _mt3Budget = 0, _mt3Skip = 0, _mt3SkipMax = 0;
+  // ★★[T2338 2026-12-22] 산 높이장(`_mt3Field`)이 프레임을 멎게 하던 몫은 셈이 아니라 **처음 보는 칸의 바위 물음**(정본 술어)이다 — 걷다 새 덩이가 창에 들 때
+  //   한 프레임에 천여 칸을 몰아 물었다. 이 판에 굽는 산이 없으면 창 **바로 밖 한 겹** 덩이가 곧 물을 칸을 `T2338_WARM_MS` 만큼씩 미리 물어 칸 캐시에 둔다.
+  //   값은 자리의 순수 함수(원본 바위)라 언제 물어도 같다 · 굽는 차례 · 덩이가 뜨는 판 · 그림은 안 바뀐다. 순간이동 도착은 미리 볼 수 없어 그대로다.
+  const T2338_WARM_MS = 2;
+  const _t2338W = { z: '', done: new Set(), key: '', n: 0, left: 0 };   // done = 다 물은 덩이 · key · n = 묻다 만 덩이와 칸 차례
+  function _t2338Warm(zid, iLo, iHi, jLo, jHi, dLo, dHi, sLo, sHi) {
+    const S = _t2338W, sig = zid + '_' + MT3_PAD, N = MT3_CH + MT3_PAD * 2, C = MT3_CH;
+    if (S.z !== sig || S.done.size > 2000 || _mt3Rock0C.size < S.left) { S.z = sig; S.done.clear(); S.key = ''; }   // 존 · 여유가 바뀌었거나 칸 캐시가 비워졌으면 처음부터
+    const tEnd = performance.now() + T2338_WARM_MS;
+    for (let gy = Math.floor(jLo / C) - 1; gy <= Math.floor(jHi / C) + 1; gy++) for (let gx = Math.floor(iLo / C) - 1; gx <= Math.floor(iHi / C) + 1; gx++) {
+      const i0 = gx * C, j0 = gy * C, k = gx + '_' + gy;
+      if (i0 - j0 - C > dHi + 2 * C || i0 + C - j0 < dLo - 2 * C || i0 + j0 > sHi + 2 * C || i0 + j0 + 2 * C < sLo - 2 * C) continue;
+      if (S.done.has(k)) continue;
+      if (S.key !== k) { S.key = k; S.n = 0; }
+      for (; S.n < N * N; S.n++) {
+        if ((S.n & 15) === 0 && performance.now() > tEnd) { S.left = _mt3Rock0C.size; return; }
+        _mt3RockCell0(zid, i0 - MT3_PAD + S.n % N, j0 - MT3_PAD + ((S.n / N) | 0));
+      }
+      S.done.add(k);
+    }
+    S.left = _mt3Rock0C.size;
+  }
   function _mt3Collect(out, cx0, cy0) {
     const zid = primaryZoneId; if (!zid) return 0;
     if (zid !== _mt3Sig) { _mt3Sig = zid; _mt3Chunk.clear(); _mt3Jobs.clear(); }   // ★[T870] 굽던 청크도 같이 버린다
@@ -852,6 +874,7 @@
                       sx: Math.round(l + W * 0.5), sy: Math.round(t + H * 0.5) });
         }
       }
+    if (_mt3Budget === MT3_BUDGET && !_mt3Jobs.size && MT3_DUAL && !_t19.t2338Off) _t2338Warm(zid, iLo, iHi, jLo, jHi, dLo, dHi, sLo, sHi);
     if (_cnOn) _mtCutHoldSweep(_cnK);   // ★[T970] 켬 — 창 밖 · 낡은 띠의 가르기 조각을 놓는다(아래 `_mtCutHold` 머리말)
     if (_t981) _mtNearSweep(_cnK);      // ★[T981] 켬 — 창 밖 굽다 만 청크를 버리고 · 붙듦이 비었으면 가르기 판 둘을 처음 크기로(아래 머리말)
     n = _mt3Cull(out, cand);

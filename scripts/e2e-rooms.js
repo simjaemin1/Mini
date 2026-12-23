@@ -31,6 +31,7 @@ const fs = require('fs');
 const { spawn, execSync } = require('child_process');
 const FB = require('./fixture-boot');   // ★T344 기동 기다리기 정본(사본 0)
 const { PNG } = require('pngjs');
+const SH = require('./lib-shot');   // ★[T2335] 그림과 몸 자리를 한 틱에 · 흉내 짐승(`T2335_RUNNER=<m/s>` · 종전 꼴 `T2335_OLD=1`)
 const ROOT = path.join(__dirname, '..');
 const CPORT = 3010, ZPORT = 3020;
 const ZDB = process.env.ZDB || `/tmp/e2e-rooms-${process.pid}.db`;
@@ -646,7 +647,8 @@ const rget = async (q) => (await (await fetch(`http://localhost:${ZPORT}/roomdbg
       const inDoor = CAM.cy === D.doorY && D.doorXs.indexOf(CAM.cx) >= 0;
       ok(!inRect && !inDoor, `★★검사 전제 — 카메라가 **밖**이다(발자국·문칸 밖이라 컷어웨이가 안 걸린다) 카메라(${CAM.cx},${CAM.cy})`);
       const b4 = await chromium.launch({ headless: true, executablePath: require('playwright').chromium.executablePath() });
-      const p4 = await (await b4.newContext({ viewport: { width: 1400, height: 900 } })).newPage();
+      const _c4 = await b4.newContext({ viewport: { width: 1400, height: 900 } }); await SH.runner(_c4, SH.RUNNER);   // [T2335] 흉내 짐승(기본 없음)
+      const p4 = await _c4.newPage();
       await p4.goto(`http://localhost:${CPORT}/`); await sleep(2500);
       // ★[T84] 로비 버튼은 글자가 아니라 **id**(`#enter`) 로 집는다 — 라벨이 바뀌어도 안 죽는다.
       //   ⚠옛 사다리(`#startBtn`·"시작"·"입장"·게스트) 네 칸 중 실제로 문 것은 **"입장" 한 칸**이었다.
@@ -706,9 +708,9 @@ const rget = async (q) => (await (await fetch(`http://localhost:${ZPORT}/roomdbg
 
       // ── ⓑ 화면 — 그 자리 픽셀이 실제로 바뀐다(생물은 가리고, 잡음 바닥을 먼저 잰다) ──
       const ENT_DX = 80, ENT_UP = 120, ENT_DN = 48;
-      const ents = () => p4.evaluate(() => (window.__entBoxes ? window.__entBoxes() : [])).catch(() => []);
-      const shot = async (n) => { const e0 = await ents(); await p4.screenshot({ path: `${SHOTS}/${n}.png` }); const e1 = await ents();
-        const img = PNG.sync.read(fs.readFileSync(`${SHOTS}/${n}.png`)); img._ents = [...e0, ...e1]; return img; };
+      //   ★[T2335] 그림과 몸 자리를 한 틱에 읽는다(`lib-shot` · 뿌리는 T2332). 흉내 짐승은 첫 문칸을 지나는 원을 돈다.
+      if (SH.RUNNER) { await p4.evaluate(([x, y]) => { window.__t2335 = { x: x + 200, y, r: 200 }; }, [geo.ox + D.doorXs[0] * SZ + SZ / 2, geo.oy + D.rect[3] * SZ + SZ / 2]); await sleep(300); }
+      const shot = (n) => (SH.OLD ? SH.grabOld : SH.grab)(p4, `${SHOTS}/${n}.png`);
       const patch = (a, b, cx, cy, r) => { let c = 0, tot = 0, mk = 0;
         const es = [...(a._ents || []), ...(b._ents || [])];
         for (let y = Math.max(0, cy - r); y < Math.min(a.height, cy + r); y++) for (let x = Math.max(0, cx - r); x < Math.min(a.width, cx + r); x++) {

@@ -407,7 +407,7 @@ function itemKo(k) {
     const panel = document.getElementById('cookPanel');
     if (!panel) return;
     panel.classList.toggle('hidden', !cookOpen);
-    if (cookOpen) renderCookPanel();
+    if (cookOpen) { escOpened('cook', () => cookOpen, toggleCookPanel); renderCookPanel(); }
   }
   function renderCookPanel() {
     const list = document.getElementById('cookList');
@@ -852,6 +852,7 @@ function itemKo(k) {
   let invOpen = false;
 
   function openSide(name) {
+    if (activeSide !== name) escOpened('side', () => !!activeSide, closeSide);   // ★[T2339] 다른 판으로 갈아 열어도 "방금 연 판"이다
     activeSide = name;
     document.getElementById('sidePanel').classList.add('open');
     document.querySelectorAll('.sb-icon').forEach(t => t.classList.toggle('active', t.dataset.side === name));
@@ -896,6 +897,7 @@ function itemKo(k) {
   function openInv() {
     if (invOpen) return;
     invOpen = true;
+    escOpened('inv', () => invOpen, closeInv);
     document.getElementById('invDropdown').classList.add('open');
     renderInvPanel(document.getElementById('invBody'));
   }
@@ -938,15 +940,50 @@ function itemKo(k) {
 
   document.getElementById('spClose').addEventListener('click', closeSide);
 
-  // Esc 처리
-  document.addEventListener('keydown', (e) => {
-    if (isTypingTarget(e)) return;   // [T61 ] 규약 하나 — 글자를 치는 중이면 게임 키는 없다
-    if (e.key === 'Escape') {
-      if (placementMode) { placementMode = null; showNotice('배치를 그만두었습니다.'); e.stopPropagation(); return; }
-      if (invOpen) { closeInv(); e.stopPropagation(); }
-      else if (activeSide) { closeSide(); e.stopPropagation(); }
+  // ★★[T2339 · 판정 133] **Esc 를 듣는 손은 여기 하나** — Esc 한 번 = 가장 나중에 연 판 하나만 닫는다.
+  //   종전엔 판마다 제 손이 따로 들어(짐 · 왼쪽 판 · 지도 · 게시판 · 시세 · 마을 화면) 한 번에 열린 판이 다 닫혔다.
+  //   판을 여는 함수는 `escOpened(이름, 열렸나, 닫기)` 를 부른다 — 닫힌 채였다가 열릴 때만(다시 그리기 · 갱신은 차례를 안 바꾼다).
+  //   닫는 쪽은 아무것도 안 부른다: 줄은 `열렸나` 로 거르므로 단추 · 같은 글자쇠 · 시설 곁을 떠남 · 빈 곳 누름 — 어느 길로 닫혀도 빠진다.
+  //   ⚠글을 치는 칸은 제가 Esc 를 먹는다(`isTypingTarget`). 판이 아닌 것(끌어 고르기 · 배치)이 걸려 있으면 판보다 먼저 한 번을 먹는다.
+  //   ⚠누르고 있으면 오는 되풀이(`e.repeat`)는 세지 않는다 — 세면 길게 누른 한 번이 여럿을 닫는다.
+  let _escStack = [];   // 연 차례 [{ id, isOpen, close }] — 끝이 가장 나중
+  // ★[T2340] 화면에 보이는 맨 위 = 줄의 맨 위. 온 화면을 덮는 판(지도 · 마을 화면)이 떠 있는데 그보다 낮은 층에 열린 판은 **안 보이므로 줄에서도 그 밑**에 선다
+  //   (지도를 편 채 시설 곁을 지나면 시설 창이 지도 밑에 저절로 열린다 — 종전엔 Esc 첫 번이 그 안 보이는 창을 닫아 헛돌았다).
+  //   층 = 그려지는 차례(style.css · 판 CSS 의 z): `#game` 안 짐 28 · 왼쪽 판 29 < 요리 · 마을 시세(`.modal` 100 · 뒤에 적힌 것이 위) < 지도(`#game` 밖 100) < 게시판 · 회관 판 900 < 마을 화면 9000. 표에 없는 판(소리 칸)은 늘 맨 위다.
+  //   ★[T2341] 요리 · 마을 시세도 덮는 판이다 — 화면 전체에 반투명 막을 깔아 밑의 판이 어둡고 눌리지 않는다. 게시판 · 회관 판은 화면 일부만 덮는다.
+  const ESC_LAYER = { side: 0, inv: 0, cook: 1, villageMarket: 2, map: 3, board: 4, villageInv: 4, villageView: 5 };
+  const ESC_COVER = { cook: 1, villageMarket: 1, map: 1, villageView: 1 };
+  function escOpened(id, isOpen, close) {
+    _escStack = _escStack.filter((p) => p.id !== id && p.isOpen());
+    const at = _escStack.findIndex((p) => ESC_COVER[p.id] && ESC_LAYER[p.id] > ESC_LAYER[id]);
+    _escStack.splice(at < 0 ? _escStack.length : at, 0, { id, isOpen, close });
+  }
+  // ★[T2340 · T2341] 덮는 판(지도 · 마을 화면 · 요리 · 마을 시세) 밑에 그려지는 판의 글자쇠 — **그 판을 가리는 것을 닫고 그 판을 보인다**(밑에 이미 열려 있던 판이면 닫지 않고 그대로 드러낸다). 가리는 것이 없으면 종전 여닫기.
+  function panelKey(id, isOpen, toggle) {
+    const over = _escStack.filter((p) => ESC_COVER[p.id] && ESC_LAYER[p.id] > ESC_LAYER[id] && p.isOpen());
+    if (over.length) {
+      for (const p of over) p.close();
+      const me = _escStack.find((p) => p.id === id);
+      if (me && isOpen()) { escOpened(me.id, me.isOpen, me.close); return; }   // 방금 부른 판이니 줄의 맨 위로
     }
-  });
+    toggle();
+  }
+  function sideKey(name) { panelKey('side', () => activeSide === name, () => toggleSide(name)); }
+  function escCloseTop() {
+    _escStack = _escStack.filter((p) => p.isOpen());
+    const top = _escStack.pop();
+    if (top) top.close();
+    return !!top;
+  }
+  window.addEventListener('keydown', (e) => {   // 캡처 — 종전 지도 · 끌어 고르기 손의 자리(앞에서 먼저 받는다)
+    if (isTypingTarget(e)) return;   // [T61 ⓪] 규약 하나 — 글자를 치는 중이면 게임 키는 없다
+    if (!(e.key === 'Escape' || e.code === 'Escape') || e.repeat) return;   // e.code — 한글 입력 상태에서 key 가 'Process' 로 와도 듣는다
+    let took = true;
+    if (t1238DragLive()) { t1238DragEnd(); showNotice('끌어 고르기를 그만두었습니다.'); }
+    else if (placementMode) { placementMode = null; showNotice('배치를 그만두었습니다.'); }
+    else took = escCloseTop();
+    if (took) { e.preventDefault(); e.stopPropagation(); }
+  }, true);
   // 단축키 (I=인벤 / K=제작 / Shift+B=건축) — 채팅 input focused 아닐 때만
   document.addEventListener('keydown', (e) => {
     // ★[T61 ⓪] 종전엔 **채팅칸 하나만** 봤다(`activeElement === chatInput`) — 로그인 칸에서
@@ -959,18 +996,18 @@ function itemKo(k) {
     //   종전엔 `Shift+I`·`Shift+Y`·`Shift+P`·`Shift+Q` 가 맨손 분기를 그대로 밟았다
     //   (그리고 그 순간 99-main 의 맨손 체인도 같이 밟혀 **패널이 열리면서 밭이 갈렸다**).
     if (e.shiftKey) {
-      if (k === 'k') { toggleSide('facility'); e.preventDefault(); }   // [시설 제작창] 시설의 창(자동으로도 열린다)
-      else if (k === 'h') { toggleSide('body'); e.preventDefault(); }  // [신체 상태] 상태 패널
-      else if (k === 't') { toggleSide('trade'); e.preventDefault(); } // [거래소] 마을 시세표
-      else if (k === 'b') { toggleSide('build'); e.preventDefault(); }
-      else if (k === 'j') { toggleSide('chronicle'); e.preventDefault(); }   // [T18] 연대기()
+      if (k === 'k') { sideKey('facility'); e.preventDefault(); }   // [시설 제작창] 시설의 창(자동으로도 열린다)
+      else if (k === 'h') { sideKey('body'); e.preventDefault(); }  // [신체 상태] 상태 패널
+      else if (k === 't') { sideKey('trade'); e.preventDefault(); } // [거래소] 마을 시세표
+      else if (k === 'b') { sideKey('build'); e.preventDefault(); }
+      else if (k === 'j') { sideKey('chronicle'); e.preventDefault(); }   // [T18] 연대기()
       return;
     }
-    if (k === 'i') { toggleInv(); e.preventDefault(); }
-    else if (k === 'k') { toggleSide('craft'); e.preventDefault(); }
-    else if (k === 'y') { toggleSide('claims'); e.preventDefault(); }
-    else if (k === 'p') { toggleSide('skills'); e.preventDefault(); }
-    else if (k === 'q') { toggleSide('market'); e.preventDefault(); }
+    if (k === 'i') { panelKey('inv', () => invOpen, toggleInv); e.preventDefault(); }
+    else if (k === 'k') { sideKey('craft'); e.preventDefault(); }
+    else if (k === 'y') { sideKey('claims'); e.preventDefault(); }
+    else if (k === 'p') { sideKey('skills'); e.preventDefault(); }
+    else if (k === 'q') { sideKey('market'); e.preventDefault(); }
   });
 
   // ★★[신체 상태 §8.3] 무들 — **서버가 매긴 단계만** 그린다. 3단계에서만 가장자리 한 겹.
@@ -987,6 +1024,7 @@ function itemKo(k) {
     cold: '추워서 몸이 상하고 있습니다. 불 곁으로 가거나 옷을 입으십시오.',
     hunger: '배가 고파 몸이 상하고 있습니다. 무엇이든 먹으십시오.',
     thirst: '목이 말라 몸이 상하고 있습니다. 물을 마시십시오.',
+    sick: '배탈로 몸이 상하고 있습니다. 나을 때까지 쉬고, 갓 얻은 것만 드십시오.',
   };
   const T2118_HOLD_MS = 15000, T2118_RESET_MS = 12 * 60000;
   const _t2118 = { at: 0, axes: [], last: {}, said: {}, half: {} };
@@ -995,6 +1033,9 @@ function itemKo(k) {
   function t2118DrainAxes() {
     const ms = ((myBody && myBody.moodles) || []).filter((m) => T2118_KO[m.axis]);
     const s3 = ms.filter((m) => (m.stage | 0) >= 3);
+    //   ★[T2337] 배탈은 무들에 없다(서버 몸 칸 `sick.hpPerH` > 0 = 배탈이 지금 체력을 깎음) — 종전엔 3단계 축이 없으면 가장 센 무들(배고픔 1단계 따위)을 깎는 축으로 읽어
+    //     「지금 할 일」이 허기 46 · 목마름 57 에서도 "배가 고픕니다 · 목이 마릅니다"로 묵은 베리를 거듭 먹이고 배탈 쉬기를 막았다(여름 임업1 두 번 쓰러짐)
+    if (myBody && myBody.sick && +myBody.sick.hpPerH > 0) return s3.sort((a, b) => (b.sev || 0) - (a.sev || 0)).map((m) => m.axis).concat(['sick']);
     const pick = (s3.length ? s3 : ms.slice(0, 1)).slice().sort((a, b) => (b.sev || 0) - (a.sev || 0));
     return pick.map((m) => m.axis);
   }

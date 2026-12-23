@@ -139,6 +139,7 @@ function openVillageView(vid) {
   if (vid !== vvVid) { vvRaw = null; vvData = null; vvSeq = 0; for (const k of VV_ALL) vvDirty.add(k); }   // 다른 마을 — 지난 마을 자료를 안 보인다
   vvVid = vid;
   vvTab = 'dash'; vvMemAll = false;
+  if (!villageViewOpen()) escOpened('villageView', villageViewOpen, closeVillageView);   // ★[T2339] Esc 는 `50-i-panel` 한 손
   vvPaneEl().classList.remove('hidden');
   vvSend(vvNum ? { type: 'village_view', vid, numeraire: vvNum } : { type: 'village_view', vid });   // ★[T1103] 자료 요청(T1072 문) · 고른 시세 기준이 있으면 그것으로
   vvRender();
@@ -159,7 +160,6 @@ function vvPaneEl() {
   document.body.appendChild(p);
   if (!vvWired) {
     vvWired = true;
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && villageViewOpen()) closeVillageView(); });
     p.addEventListener('click', vvOnClick);
     p.addEventListener('change', (e) => { const sel = e.target.closest && e.target.closest('[data-vv-job]'); if (sel) vvAsgPick[sel.dataset.vvJob] = sel.value; });   // ★[T1169] 고른 일을 쥔다
   }

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @regress   ← 통합 러너가 이 표를 보고 자기 목록을 만든다(scripts/run-regress.sh · 표 없으면 안 돈다)
-// @bait 1
+// @bait 2
 // === scripts/test-t2319-key-hands.js — 글자쇠 하나는 손 하나만 받는다(정적 · 소스에서 읽음 · 망 0 · 1초) (T2319) ==========
 // ★왜 [지시 T2319 · T2312 열린 것 ③]: 클라에 keydown 을 받는 손이 여럿이다(`99-main` 맨손 체인 · `50-i-panel` 단축키 줄 · 소리 칸 · 지도 · 판들의 Esc …).
 //   같은 쇠를 두 손이 받으면 한 번 누름에 일이 둘 일어난다 — [K] 는 제작 창이 열리자마자 닫혔고(T2312) · [P] 는 기술 판을 열면 밭이 지어졌다(T2319).
@@ -8,12 +8,11 @@
 //   그 안의 쇠 견줌(`k === 'p'` · `e.key === 'Escape'` · `e.code === 'KeyY'` …)을 Shift 갈래(`if (e.shiftKey) { … }` · `e.shiftKey && …`)와 함께 모은다.
 //   쇠(Shift 여부 + 글자) 하나를 전역 손(window · document) 둘 넘게 받으면 빨강.
 //   ⚠입력칸에 직접 건 손(채팅칸 Enter · Esc)은 그 칸에 글자를 치는 동안만 돌고 전역 손은 그때 `isTypingTarget` 로 비키므로 따로 센다.
-//   ⚠Esc 는 판마다 제 판을 닫는 손이 여럿이다(인벤 · 왼쪽 판 · 지도 · 게시판 · 시세 · 마을 화면 · 끌어 고르기) — 열린 판이 여럿이면 한 번에 다 닫힌다.
-//     임자를 화면이 못 가르므로(판마다 「Esc」를 가르침) 고치지 않고 PM 에 올렸다(보고/T2319) — 여기선 "PM 대기"로 적고 초록에서 뺀다(새 손이 붙어도 이 줄은 안 문다).
-// 잴 것: ① [전제] 클라 조각 · 전역 손 · 쇠 견줌을 다 읽었다 · ② ★겹친 쇠 0(Esc 뺌) · ③ [P] · [K] 는 `50-i-panel` 한 손 · ④ 전역 손은 글자 칠 때 비킨다
+//   ★[T2339 · 판정 133] Esc 도 한 손이다(`50-i-panel` — 맨 위 판 하나만). T2319 때는 판마다 제 손이 있어 "PM 대기"로 뺐었다 — 이제 다른 쇠와 같이 ② 가 문다.
+// 잴 것: ① [전제] 클라 조각 · 전역 손 · 쇠 견줌을 다 읽었다 · ② ★겹친 쇠 0(Esc 도) · ③ [P] · [K] · [Esc] 는 `50-i-panel` 한 손 · ④ 전역 손은 글자 칠 때 비킨다
 //   ⑥ `normalizeKey` 로 읽는 손의 글자는 다 `CODE_TO_KEY` 에 있다(한글 입력 상태 — 종전 Q 빠짐)
 //   ⑤ 자명 통과 금지(가짜 소스: 겹침 · Shift 와 맨손 · 주석 속 견줌 · 입력칸 손)
-// 미끼(파일 안): ㉠ `99-main` 에 옛 `'p'` 밭 짓기 줄을 다시 넣은 소스 → ② 빨강([P] 두 손).
+// 미끼(파일 안): ㉠ `99-main` 에 옛 `'p'` 밭 짓기 줄을 다시 넣은 소스 → ② 빨강([P] 두 손) · ㉡ 게시판 조각에 옛 Esc 손을 다시 붙인 소스 → ② 빨강([Esc] 두 손).
 // 실행: node scripts/test-t2319-key-hands.js
 'use strict';
 const path = require('path');
@@ -131,8 +130,7 @@ function table(hands) {
   }
   return T;
 }
-const PM_WAIT = new Set(['escape']);   // 보고/T2319 — 임자를 화면이 못 가름(판마다 「Esc」) · 재민 몫
-const overlaps = (T) => [...T].filter(([id, w]) => w.length >= 2 && !PM_WAIT.has(id));
+const overlaps = (T) => [...T].filter(([, w]) => w.length >= 2);
 
 // ── 실제 클라 ──────────────────────────────────────────────────────────────
 console.log('\n=== 글자쇠 하나 = 손 하나 (T2319 · 정적) ===');
@@ -145,18 +143,17 @@ const G = H.filter((h) => h.scope === 'global');
 const T = table(H);
 const nKeys = G.reduce((a, h) => a + h.keys.length, 0);
 const unread = H.filter((h) => h.scope === '?');
-ok(files.length >= 30 && G.length >= 9 && nKeys >= 40 && unread.length === 0,
+ok(files.length >= 30 && G.length >= 5 && nKeys >= 40 && unread.length === 0,
   '① [전제] 클라 조각 · 전역 keydown 손 · 쇠 견줌을 다 읽었다(몸을 못 찾은 손 0)',
   `조각 ${files.length} · 손 ${H.length}(전역 ${G.length} · 입력칸 ${H.length - G.length}) · 견줌 ${nKeys} · 쇠 ${T.size}${unread.length ? ' · 못 읽음 ' + unread.map((h) => h.file + ':' + h.line).join(' ') : ''}`);
 for (const h of G) console.log(`     · ${h.file}:${h.line} ${h.target} — ${[...new Set(h.keys.map((k) => k.mod + k.key))].join(' ') || '(쇠 없음)'}`);
 const OV = overlaps(T);
-ok(OV.length === 0, '★★② 둘 넘는 전역 손이 받는 쇠 0(Esc 는 PM 대기)', OV.map(([id, w]) => `[${id}] ${w.join(' · ')}`).join(' / ') || `쇠 ${T.size}개 모두 한 손`);
-for (const id of PM_WAIT) if (T.has(id) && T.get(id).length >= 2) console.log(`  … PM 대기 [${id}] 손 ${T.get(id).length}: ${T.get(id).join(' · ')}`);
+ok(OV.length === 0, '★★② 둘 넘는 전역 손이 받는 쇠 0(Esc 도)', OV.map(([id, w]) => `[${id}] ${w.join(' · ')}`).join(' / ') || `쇠 ${T.size}개 모두 한 손`);
 const own = (id) => (T.get(id) || []).map((w) => w.split(':')[0]);
-ok(JSON.stringify(own('p')) === '["client/50-i-panel.js"]' && JSON.stringify(own('k')) === '["client/50-i-panel.js"]',
-  '★③ [P] 기술 판 · [K] 제작 창은 `50-i-panel` 한 손만 받는다', `P ${own('p').join(',') || '0'} · K ${own('k').join(',') || '0'}`);
-const noGuard = G.filter((h) => h.keys.some((k) => !PM_WAIT.has(k.mod + k.key)) && !h.typingGuard).map((h) => `${h.file}:${h.line}`);
-ok(noGuard.length === 0, '④ 쇠를 받는 전역 손은 글자를 칠 때 비킨다(`isTypingTarget` · 입력칸 검사 · Esc 만 받는 손은 PM 대기)', noGuard.join(' ') || `${G.filter((h) => h.keys.some((k) => !PM_WAIT.has(k.mod + k.key))).length} 손 다`);
+ok(JSON.stringify(own('p')) === '["client/50-i-panel.js"]' && JSON.stringify(own('k')) === '["client/50-i-panel.js"]' && JSON.stringify(own('escape')) === '["client/50-i-panel.js"]',
+  '★③ [P] 기술 판 · [K] 제작 창 · [Esc] 맨 위 판 닫기는 `50-i-panel` 한 손만 받는다', `P ${own('p').join(',') || '0'} · K ${own('k').join(',') || '0'} · Esc ${own('escape').join(',') || '0'}`);
+const noGuard = G.filter((h) => h.keys.length && !h.typingGuard).map((h) => `${h.file}:${h.line}`);
+ok(noGuard.length === 0, '④ 쇠를 받는 전역 손은 글자를 칠 때 비킨다(`isTypingTarget` · 입력칸 검사)', noGuard.join(' ') || `${G.filter((h) => h.keys.length).length} 손 다`);
 
 // ⑥ `normalizeKey` 로 읽는 손의 글자 쇠는 다 `CODE_TO_KEY` 에 자리(e.code)가 있다 — 없으면 한글 입력 상태에서 e.key(자모)로 떨어져 안 듣는다
 {
@@ -188,6 +185,14 @@ ok(noGuard.length === 0, '④ 쇠를 받는 전역 손은 글자를 칠 때 비�
   const TB = table(analyze(Object.assign({}, SRC, { [MAIN]: B1.src })));
   const ovB = overlaps(TB).map(([id, w]) => `[${id}] ${w.join(' · ')}`);
   ok(B1.n === 1 && ovB.length === 1 && /^\[p\]/.test(ovB[0]), '미끼 ㉠ 옛 [P] 밭 짓기 줄을 99-main 에 되살림 → ② 빨강([P] 두 손)', `바꾼 자리 ${B1.n} · ${ovB.join(' / ') || '겹침 0'}`);
+}
+
+// ── 미끼 ㉡ — 게시판 조각에 옛 Esc 손을 되살림 ──────────────────────────────
+{
+  const BD = 'client/47-s-board.js', anchor = '  return p;\n}\n\nfunction closeBoardPane() {';
+  const B2 = LB.swap(SRC[BD], anchor, "  document.addEventListener('keydown', (e) => { if (isTypingTarget(e)) return; if (e.key === 'Escape' && boardPaneOpen()) closeBoardPane(); });\n" + anchor);
+  const ovB = overlaps(table(analyze(Object.assign({}, SRC, { [BD]: B2.src })))).map(([id, w]) => `[${id}] ${w.join(' · ')}`);
+  ok(B2.n === 1 && ovB.length === 1 && /^\[escape\]/.test(ovB[0]), '미끼 ㉡ 게시판의 옛 Esc 손을 되살림 → ② 빨강([Esc] 두 손)', `바꾼 자리 ${B2.n} · ${ovB.join(' / ') || '겹침 0'}`);
 }
 
 console.log(`\n결과 ${pass}/${fail}`);

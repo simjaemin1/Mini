@@ -1,0 +1,44 @@
+0 lo up
+0 
+0 === T1827 원자 모드 스냅 · 날 넘김 — 다시 떠도 마지막 원자 저장 순간(`T1827_SNAP_BOUNDARY`) ===
+0 
+0 ① 글자
+0   ✓ 손잡이 `'0'` 만 끔 · 켬 기본(T1837)
+0   ✓ 끔 = 종전 날 뜀 그대로(같은 몸통 `_t1827JumpNow`) · 켬도 스냅 없는 부팅은 그 자리
+0   ✓ 거절 검사(스냅 날 ≠ 세계 날)는 그대로
+100   ✓ [상황] 날 2 까지(마을 6 · 하루 60초 · 캐러밴이 떠났다)  2
+101 
+101 ② ㉠ 원자 모드 · econ 날이 바뀐 직후(그 마감 원자 저장 전) SIGKILL
+287   ✓ ★★켬 — 뜬다 · 곳간 합 · 금고 · 명부 · 캐러밴 · 도적 칸 = 마지막 원자 저장 순간 · 날 뜀은 스냅 뒤  {"want":3,"cutDay":4,"saves":1,"rows":0,"atom":true,"rday":5,"jump":2,"t1827":"after-snap","refused":false,"snapErr":null,"vOk":true,"cOk":true,"bOk":tru
+466   ✓ ★끔 — 거절(`WAR_SNAP: inconsistent world boundary` · 옛 코드의 꼴 = 옛 코드 빨강)  {"want":6,"cutDay":7,"saves":1,"rows":0,"atom":true,"rday":null,"jump":null,"t1827":null,"refused":true,"snapErr":"WAR_SNAP: inconsistent world boundary","vOk":null,"cOk":null,"bOk":null}
+466 
+466 ③ ㉡ 원자 모드 · 날 머리에서 끊고 자정을 넘겨 다시 뜸
+587   ✓ ★★켬 — 뜬다 · 같음(꺼진 동안 자정이 지남)  {"want":9,"cutDay":9,"saves":1,"rows":0,"atom":true,"rday":10,"jump":1,"t1827":"after-snap","refused":false,"snapErr":null,"vOk":true,"cOk":true,"bOk":true}
+707   ✓ 끔 — 거절(꺼진 동안 자정이 지나기만 해도 · 회부 표의 꼴)  {"want":11,"cutDay":11,"saves":1,"rows":0,"atom":true,"rday":null,"jump":null,"t1827":null,"refused":true,"snapErr":"WAR_SNAP: inconsistent world boundary","vOk":null,"cOk":null,"bOk":null}
+707 
+707 ④ ㉢ 평시(원자 모드 아님) · 끊고 자정을 넘겨 다시 뜸
+830   ✓ ★켬 · 끔 — 같은 디스크에서 둘 다 뜨고 값 · 날이 같다(평시 = 종전 길 · 날 뜀 그 자리)  {"on":{"day":14,"jump":1,"t1827":null},"off":{"day":14,"jump":1},"atom":false}
+830 
+830 ⑤ ㉣ 정말 어긋난 세계(스냅 날 D · 마을 행 · 메타 앵커 D + 1) → 켬에서도 거절
+887   ✓ ★★켬 — 거절(스냅 검사가 살아 있다 · 어긋난 세계는 안 받는다 · 먼저 걸리는 검사는 몸 · 할당 경계)  {"want":15,"cutDay":15,"saves":1,"rows":0,"atom":true,"rday":null,"jump":null,"t1827":null,"refused":false,"snapErr":"WAR_SNAP: unsupported boot body/al
+887 
+887 ⑥ 미끼(훅이 villages.js 글자 한 자리만 바꿔 싣는다)
+1067   ✓ 미끼 B1 B1 켬인데 날 뜀을 미루지 않음 ⇒ ㉠ 켬 빨강(거절 · 바꾼 자리 villages.js `_t728Restore` 날 뜀 한 곳)  {"want":16,"cutDay":17,"saves":1,"rows":0,"atom":true,"rday":null,"jump":null,"t1827":null,"refused":true,"snapErr":"WAR_SNAP: inconsistent world boundary"
+1067 
+1067 ⑦ ㉤ 평시 디스크(스냅 없음) · k ≈ 1 — 그 자리 날 뜀 ↔ 부팅 끝으로 미룬 날 뜀(하네스 글자) · 부팅 직후 저장에 실리는 것 전부
+1074   ✓ ★★k 1 — 날 뜀 16 · 두 팔 DB(마을 행 전부 · 메타 · 캐러밴 · 도적 · 그 밖 표 전부) 같음(벽시계 도장 1634칸 뺌)  {"here":{"phase":"cap","err":null,"day":18,"jump":16,"due":6,"t1827":null,"meta":true},"defer":{"phase":"cap","err":null,"day":18,"jump":16,"du
+1075   ✓ 미끼 B2 사이 줄 하나가 세계 날을 읽어 금고를 바꿈 ⇒ ㉤ 빨강(바꾼 자리 villages.js 부팅 `_t833Boot` 줄 뒤)  {"diff":["villages.0.econ_state.treasury._cash 18 ≠ 2","villages.1.econ_state.treasury._cash 18 ≠ 2","villages.2.econ_state.treasury._cash 18 ≠ 2"],"
+1075 
+1075 ⑦ ㉤ 평시 디스크(스냅 없음) · k ≈ 5 — 그 자리 날 뜀 ↔ 부팅 끝으로 미룬 날 뜀(하네스 글자) · 부팅 직후 저장에 실리는 것 전부
+1081   ✓ ★★k 5 — 날 뜀 16 · 두 팔 DB(마을 행 전부 · 메타 · 캐러밴 · 도적 · 그 밖 표 전부) 같음(벽시계 도장 1634칸 뺌)  {"here":{"phase":"cap","err":null,"day":18,"jump":16,"due":6,"t1827":null,"meta":true},"defer":{"phase":"cap","err":null,"day":18,"jump":16,"du
+1082   ✓ 미끼 B2 사이 줄 하나가 세계 날을 읽어 금고를 바꿈 ⇒ ㉤ 빨강(바꾼 자리 villages.js 부팅 `_t833Boot` 줄 뒤)  {"diff":["villages.0.econ_state.treasury._cash 18 ≠ 2","villages.1.econ_state.treasury._cash 18 ≠ 2","villages.2.econ_state.treasury._cash 18 ≠ 2"],"
+1082 
+1082 ⑧ ㉥ 원자 모드 · 날 머리에서 끊고 꺼 둠(k = 0 · 1 · 5) → 켬으로 뜬 뒤 econ 3날 더
+1124   ✓ [상황] 원자 저장 뒤 날 머리에서 끊음  {"day":19,"left":55443}
+1600     k 0 {"R":{"phase":"run3","d0":19,"d1":22,"jump":0,"rdue":0,"t1827":null,"due":6,"dueLeft":0,"atom0":true,"atomOffDay":20,"atomEnd":false,"saves":1,"atomSaves":1,"wars":0,"warBodies":0,"bandNeed":false,"p0":54,"p1":58,"f0":0,"f1":0,"leftC":[],"dueC":[{"id":1,"s":"inbound","dep":1,"arr":2,"ret":3}
+1600     k 1 {"R":{"phase":"run3","d0":20,"d1":23,"jump":1,"rdue":12,"t1827":"after-snap","due":12,"dueLeft":0,"atom0":true,"atomOffDay":21,"atomEnd":false,"saves":1,"atomSaves":1,"wars":0,"warBodies":0,"bandNeed":false,"p0":54,"p1":58,"f0":0,"f1":0,"leftC":[],"dueC":[{"id":1,"s":"inbound","dep":1,"arr":
+1600     k 5 {"R":{"phase":"run3","d0":24,"d1":27,"jump":5,"rdue":12,"t1827":"after-snap","due":12,"dueLeft":0,"atom0":true,"atomOffDay":25,"atomEnd":false,"saves":1,"atomSaves":1,"wars":0,"warBodies":0,"bandNeed":false,"p0":54,"p1":58,"f0":0,"f1":0,"leftC":[],"dueC":[{"id":1,"s":"inbound","dep":1,"arr":
+1600   ✓ ★★k 1 — 오류 줄 0 · 원자 모드가 마감 저장으로 풀림 · 교전 0 · 날 뜀 때 닿을 캐러밴 12 다 닿음 · 3날 사람 · 굶어 죽음이 k 0 이음과 같은 자리 수  {"jump":1,"atomOffDay":21,"d0":20,"dueLeft":0,"dP":4,"dF":0,"dP0":4,"dF0":0}
+1600   ✓ ★★k 5 — 오류 줄 0 · 원자 모드가 마감 저장으로 풀림 · 교전 0 · 날 뜀 때 닿을 캐러밴 12 다 닿음 · 3날 사람 · 굶어 죽음이 k 0 이음과 같은 자리 수  {"jump":5,"atomOffDay":25,"d0":24,"dueLeft":0,"dP":4,"dF":0,"dP0":4,"dF0":0}
+1600 
+1600 === T1827: 통과 18 · 실패 0 ===

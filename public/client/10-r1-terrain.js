@@ -1353,7 +1353,7 @@
     _flowCellCache.set(k, v);
     return v;
   }
-  const _wfPrev = { ox: 0, oy: 0, wet: null };
+  const _wfPrev = { ox: 0, oy: 0, wet: null, flow: null };
   const _ZERO2 = [0, 0, 99, 0];
   const _WF_NB = [[1, 0], [-1, 0], [0, 1], [0, -1]];   // 물 아닌 셀마다 배열을 새로 만들면 16,384개/장이 GC 로 간다
   function _buildFlowTex(gl, ocx, ocy) {
@@ -1375,6 +1375,7 @@
     //     ⇒ 한 프레임 400ms 정지 대신 몇 프레임에 나눠 진다.
     // wet 값: 0=뭍 · 1=물 · 2=아직 모름(다음 프레임에 다시 묻는다)
     const P = _t19.slowFlow ? null : _wfPrev.wet, dxp = ocx - _wfPrev.ox, dyp = ocy - _wfPrev.oy;
+    const PF = P && _wfPrev.flow && _wfPrev.flow.wet === P ? _wfPrev.flow : null;   // ★[T2338] 직전 창의 흐름(고르기 전 값) — 그 창의 물 판정과 짝일 때만
     let reused = 0, asked = 0, pending = 0;
     const _tw0 = performance.now();
     // ⓐ 겹치는 칸 베끼기 — 여기는 예산 밖이다(공짜).
@@ -1435,35 +1436,38 @@
       const p2 = j * N + i;
       if (wet[p2] !== 1) continue;
       _flowN++;
+      const pi = i + dxp, pj = j + dyp, po = pj * N + pi;   // ★[T2338] 직전 창에서 이미 물은 칸 = 그 값 그대로(칸의 순수 함수 · 32비트로 담은 같은 수)
+      if (PF && pi >= 0 && pj >= 0 && pi < N && pj < N && P[po] === 1) { fdx[p2] = PF.dx[po]; fdy[p2] = PF.dy[po]; phi[p2] = PF.ph[po]; continue; }
       const f = _flowAtCell(ocx + i, ocy + j);
       fdx[p2] = f[0]; fdy[p2] = f[1]; phi[p2] = f[3] || 0;
     }
+    _wfPrev.flow = { wet, dx: fdx.slice(), dy: fdy.slice(), ph: phi.slice() };
     // ★[계측] ⓐ+ⓑ 가 배치 21 이 **새로 더한** 비용이다. 따로 잰다(하네스가 장당 찍는다).
     const _tp0 = performance.now();
+    const fL = new Float64Array(N * N), fux = new Float64Array(N * N), fuy = new Float64Array(N * N);
     // ⓐ 방향 매끄럽게 — 세기는 그대로 두고 **단위 방향만** 3×3 평균(2패스)
     if (!_t19.dirRawCell) {
       let ax = fdx, ay = fdy;
       for (let pass = 0; pass < 2; pass++) {
         const bx2 = new Float32Array(N * N), by2 = new Float32Array(N * N);
+        // ★[T2338] 길이 · 단위 방향은 칸마다 한 번만 낸다(전엔 이웃 아홉이 저마다 다시 냈다). 식 · 더하는 차례 같음 = 비트 같음.
+        for (let p2 = 0; p2 < N * N; p2++) if (wet[p2] === 1) { const L = fL[p2] = Math.hypot(ax[p2], ay[p2]); fux[p2] = ax[p2] / L; fuy[p2] = ay[p2] / L; }
         for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
           const p2 = j * N + i; if (wet[p2] !== 1) continue;
           // ★전단선을 건너 평균하지 마라. 맞부딪치는 두 강(각차 179°)에서 단위벡터 둘을 더하면
           //   합이 0 근처가 되고, 그걸 원래 세기로 되돌리면 **방향이 난수**가 된다.
           //   내 방향과 90° 넘게 어긋나는 이웃은 남의 강이다 — 빼고 평균한다.
-          const cL = Math.hypot(ax[p2], ay[p2]);
-          const cux = cL > 1e-6 ? ax[p2] / cL : 0, cuy = cL > 1e-6 ? ay[p2] / cL : 0;
+          const cL = fL[p2], shear = !_t19.shearRaw && cL > 1e-6, cux = fux[p2], cuy = fuy[p2];
           let sx = 0, sy = 0, n2 = 0;
           for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
             const jj = j + dj, ii = i + di; if (jj < 0 || ii < 0 || jj >= N || ii >= N) continue;
-            const q = jj * N + ii; if (wet[q] !== 1) continue;
-            const L2 = Math.hypot(ax[q], ay[q]); if (L2 < 1e-6) continue;
-            const qux = ax[q] / L2, quy = ay[q] / L2;
-            if (!_t19.shearRaw && cL > 1e-6 && (qux * cux + quy * cuy) <= 0) continue;   // 남의 강
+            const q = jj * N + ii; if (wet[q] !== 1 || fL[q] < 1e-6) continue;
+            const qux = fux[q], quy = fuy[q];
+            if (shear && (qux * cux + quy * cuy) <= 0) continue;   // 남의 강
             sx += qux; sy += quy; n2++;
           }
           const L3 = Math.hypot(sx, sy);
-          const mag = Math.hypot(ax[p2], ay[p2]);
-          if (n2 && L3 > 1e-6) { bx2[p2] = sx / L3 * mag; by2[p2] = sy / L3 * mag; }
+          if (n2 && L3 > 1e-6) { bx2[p2] = sx / L3 * cL; by2[p2] = sy / L3 * cL; }
           else { bx2[p2] = ax[p2]; by2[p2] = ay[p2]; }
         }
         ax = bx2; ay = by2;
@@ -1472,39 +1476,53 @@
     }
     // ⓑ Φ 완화 — ∇Φ = 단위 흐름 방향. 물 셀만, 가우스-자이델(제자리 갱신이라 전파가 빠르다).
     const ITER = _t19.phaseRelax == null ? 36 : _t19.phaseRelax;
-    for (let it = 0; it < ITER; it++) {
+    // ★[T2338] 이웃과 더할 몫 `32·(변 방향의 흐름)` 은 도는 동안 안 바뀐다 — 칸마다 한 번만 내어 표로 두고 서른여섯 번은 더하기만 한다.
+    //   칸 차례 · 이웃 차례 · 더하는 차례가 종전과 같아 Φ 가 비트까지 같다(하네스 `test-t2338-water-cost` 가 옛 글과 맞댄다).
+    const rP = [], rQ = [], rC = [], rE = [];
+    if (ITER > 0) {
+      for (let p2 = 0; p2 < N * N; p2++) if (wet[p2] === 1) fL[p2] = Math.hypot(fdx[p2], fdy[p2]);
       for (let j = 1; j < N - 1; j++) for (let i = 1; i < N - 1; i++) {
         const p2 = j * N + i; if (wet[p2] !== 1) continue;
-        let acc2 = 0, n2 = 0;
         // 이웃 n 에서 본 나의 위상 = Φ_n + 32·(n→나 방향의 흐름 성분)
         // ★변의 방향은 **내 방향**으로 잰다(두 방향의 평균이 아니라). 맞부딪치는 자리에서
         //   평균은 0 근처가 되고 그 방향은 난수라 Φ 에 잡음을 주입한다.
         //   그리고 90° 넘게 어긋나는 이웃과는 **위상을 안 잇는다** — 남의 강이다.
-        const cL0 = Math.hypot(fdx[p2], fdy[p2]);
-        if (cL0 < 1e-6) continue;
-        const cux0 = fdx[p2] / cL0, cuy0 = fdy[p2] / cL0;
+        const cL0 = fL[p2]; if (cL0 < 1e-6) continue;
+        const cux0 = fdx[p2] / cL0, cuy0 = fdy[p2] / cL0, n0 = rQ.length;
         for (const [di, dj] of _WF_NB) {
           const q = (j + dj) * N + (i + di); if (wet[q] !== 1) continue;
-          const qL = Math.hypot(fdx[q], fdy[q]); if (qL < 1e-6) continue;
+          const qL = fL[q]; if (qL < 1e-6) continue;
           if (_t19.shearRaw) {
             const ux = (fdx[p2] + fdx[q]) * 0.5, uy = (fdy[p2] + fdy[q]) * 0.5;
             const L2 = Math.hypot(ux, uy); if (L2 < 1e-6) continue;
-            acc2 += phi[q] + 32 * (di * ux + dj * uy) / L2; n2++; continue;
+            rQ.push(q); rC.push(32 * (di * ux + dj * uy) / L2); continue;
           }
           if ((fdx[q] * cux0 + fdy[q] * cuy0) / qL <= 0) continue;   // 남의 강
-          acc2 += phi[q] + 32 * (di * cux0 + dj * cuy0); n2++;
+          rQ.push(q); rC.push(32 * (di * cux0 + dj * cuy0));
         }
-        if (n2) phi[p2] = acc2 / n2;
+        if (rQ.length > n0) { rP.push(p2); rE.push(rQ.length); }
+      }
+    }
+    const tP = Int32Array.from(rP), tE = Int32Array.from(rE), tQ = Int32Array.from(rQ), tC = Float64Array.from(rC);
+    for (let it = 0; it < ITER; it++) {
+      for (let c = 0, e = 0; c < tP.length; c++) {
+        const e0 = e, e1 = tE[c]; let acc2 = 0;
+        for (; e < e1; e++) acc2 += phi[tQ[e]] + tC[e];
+        phi[tP[c]] = acc2 / (e1 - e0);
       }
     }
     window.__wfPhiMs = performance.now() - _tp0;
+    // ★[T2338] 3×3 합을 가로 셋 · 세로 셋으로 나눠 낸다 — 더하는 수가 0 ~ 6 정수라 합이 정확히 같다.
+    const row3 = new Uint8Array(N * N);
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
       const p2 = j * N + i;
-      let sd = 0, n = 0;   // 3×3 평균 — 수심 계단을 없앤다
-      for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
-        const jj = j + dj, ii = i + di; if (jj < 0 || ii < 0 || jj >= N || ii >= N) continue;
-        sd += Math.min(WF_DEPTH_MAX, dep[jj * N + ii]); n++;
-      }
+      row3[p2] = (i > 0 ? Math.min(WF_DEPTH_MAX, dep[p2 - 1]) : 0) + Math.min(WF_DEPTH_MAX, dep[p2]) + (i < N - 1 ? Math.min(WF_DEPTH_MAX, dep[p2 + 1]) : 0);
+    }
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+      const p2 = j * N + i;
+      // 3×3 평균 — 수심 계단을 없앤다
+      const sd = (j > 0 ? row3[p2 - N] : 0) + row3[p2] + (j < N - 1 ? row3[p2 + N] : 0);
+      const n = (i > 0 && i < N - 1 ? 3 : 2) * (j > 0 && j < N - 1 ? 3 : 2);
       const d01 = (sd / n) / WF_DEPTH_MAX;
       lin[p2 * 4] = ((fdx[p2] * 0.5 + 0.5) * 255) | 0;
       lin[p2 * 4 + 1] = ((fdy[p2] * 0.5 + 0.5) * 255) | 0;
@@ -1540,6 +1558,7 @@
     //     그래서 CPU 가 주기를 512/스케일 로 계산해 넣는다. 스케일은 512 의 약수만 쓴다.
     'uniform vec3 uRip; uniform vec3 uRip1; uniform float uDith; uniform float uSnap; uniform float uDirLin; uniform vec2 uDirC; uniform float uPhLeg; uniform float uDirNear;',
     'uniform vec2 uOrig; uniform float uN; uniform float uDrop;',
+    'uniform float uAll;',   // ★[T2338] 1 = 속이 다 젖은 자리에서 피복률 탭 건너뛰기(0 = 종전 · 하네스 대조군 `_t19.t2338Off`)
     'uniform float uPre;',   // ★[T1052] 1 = 마른 자리 먼저 거르기(손잡이 `T1052_WATER_CHEAP` · 0 = 종전 그대로)
     // ★★값 노이즈는 **주기 노이즈**여야 한다. 이유가 두 개다:
     //   ⓐ 월드 좌표가 수만 px 이라 `fract(sin(dot(p,·)))` 의 인자가 1e7 급이 되면 float 정밀도가
@@ -1558,6 +1577,12 @@
     //   ⇒ 그 동일함이 단서였다. 이제 하네스가 `__waterDbg.ok` 를 함께 본다.
     'vec2 fuzzW(vec2 p){ if(uFuzz<0.01) return p;',
     '  return p + (vec2(vn(p/8.0,64.0), vn(p/8.0+vec2(37.3,11.9),64.0))-0.5)*uFuzz; }',
+    // ★★[T2338] 네 탭이 닿을 수 있는 네모(반 변 R — 아래 T1052 주석의 그 R)의 네 모서리 칸이 **다 젖었으면** 네 탭이 다 물이다
+    //   ⇒ 피복률은 셈하지 않아도 정확히 1 이다(T1052 의 "다 말랐으면 0" 과 같은 까닭의 반대쪽). 물 한가운데 화소마다
+    //   탭 여덟 · 값 노이즈 열여섯을 돌던 것을 텍스처 읽기 여덟로 줄인다. 물가(섞인 자리)는 종전 식 그대로.
+    'float allWet(vec2 p){ float R=1.6+0.5*uFuzz+1.0;',
+    '  return step(0.5,texture2D(uMsk,cellUV(p+vec2(-R,-R))).a)*step(0.5,texture2D(uMsk,cellUV(p+vec2(R,-R))).a)',
+    '        *step(0.5,texture2D(uMsk,cellUV(p+vec2(-R,R))).a)*step(0.5,texture2D(uMsk,cellUV(p+vec2(R,R))).a); }',
     'void main(){',
     '  float ix = gl_FragCoord.x*uPx - uRes.x*0.5 + uCam.x;',   // ★[T891] GL 칸 → 화면 픽셀(끔 = ×1 · 종전 식 그대로)
     '  float sy = (uRes.y-gl_FragCoord.y*uPx) - uRes.y*0.5 + uCam.y;',
@@ -1585,12 +1610,13 @@
     // ★굽이만으로는 부족했다 — **경계가 여전히 1px 만에 뚝 끊긴다**(딱딱한 discard).
     //   그래서 4탭으로 **피복률**을 낸다: 굽힌 자리 주변 네 점 중 몇 개가 물인가.
     //   ⇒ 경계가 0/0.25/0.5/0.75/1 로 부드러워진다 = 자로 그은 선이 아니라 젖어드는 가장자리.
-    '  float cov=0.0;',
+    '  float cov=0.0; bool fast = uAll>0.5 && uFuzz<26.0;',
+    '  if(fast && allWet(w)>0.5) cov=1.0; else {',
     '  cov += step(0.5, texture2D(uMsk, cellUV(fuzzW(w+vec2( 1.6, 0.6)))).a);',
     '  cov += step(0.5, texture2D(uMsk, cellUV(fuzzW(w+vec2(-1.6,-0.6)))).a);',
     '  cov += step(0.5, texture2D(uMsk, cellUV(fuzzW(w+vec2( 0.6,-1.6)))).a);',
     '  cov += step(0.5, texture2D(uMsk, cellUV(fuzzW(w+vec2(-0.6, 1.6)))).a);',
-    '  cov *= 0.25;',
+    '  cov *= 0.25; }',
     // ★★내 자리(지면 높이)가 뭍이면 그건 프리즘 면이 덮을 자리다 — 물을 그리지 않는다.
     //   ※배치 19 가 `uvg` 를 **계산만 하고 discard 를 안 걸었다**(주석은 있는데 코드가 없다).
     //     그 결과 수면이 uDrop 만큼 내려가 그려지면서 **남·동쪽 뭍 위로 흘러넘쳤고**,
@@ -1599,7 +1625,7 @@
     //   ⇒ 원래 의도대로 한 줄을 마저 건다. 그 자리는 프리즘 단면이 덮는다.
     '  vec2 wg = vec2((2.0*sy+ix)*0.5,(2.0*sy-ix)*0.5);',
     '  vec2 uvg = cellUV(wg);',
-    '  if(uvg.x>=0.0&&uvg.y>=0.0&&uvg.x<=1.0&&uvg.y<=1.0){ float cg=0.0;',
+    '  if(uvg.x>=0.0&&uvg.y>=0.0&&uvg.x<=1.0&&uvg.y<=1.0 && !(fast && allWet(wg)>0.5)){ float cg=0.0;',
     '    cg += step(0.5, texture2D(uMsk, cellUV(fuzzW(wg+vec2( 1.6, 0.6)))).a);',
     '    cg += step(0.5, texture2D(uMsk, cellUV(fuzzW(wg+vec2(-1.6,-0.6)))).a);',
     '    cg += step(0.5, texture2D(uMsk, cellUV(fuzzW(wg+vec2( 0.6,-1.6)))).a);',
@@ -1717,7 +1743,7 @@
       gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
       const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc);
       gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-      for (const u of ['uRes', 'uCam', 'uT', 'uPx', 'uLin', 'uMsk', 'uOrig', 'uN', 'uDrop', 'uFuzz', 'uDbg', 'uRip', 'uRip1', 'uDith', 'uSnap', 'uDirLin', 'uDirC', 'uPhLeg', 'uDirNear', 'uPre']) _wgl.uni[u] = gl.getUniformLocation(pr, u);
+      for (const u of ['uRes', 'uCam', 'uT', 'uPx', 'uLin', 'uMsk', 'uOrig', 'uN', 'uDrop', 'uFuzz', 'uDbg', 'uRip', 'uRip1', 'uDith', 'uSnap', 'uDirLin', 'uDirC', 'uPhLeg', 'uDirNear', 'uPre', 'uAll']) _wgl.uni[u] = gl.getUniformLocation(pr, u);
       const mkTex = (filt) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filt); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filt);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
@@ -1741,7 +1767,22 @@
   // ★★[T1052 2026-11-01] 손잡이 `T1052_WATER_CHEAP`(서버 env → welcome `uiCfg.waterCheap` · `'1'` 만 켬 · 끔 = 칸 없음 = 종전 그대로).
   //   물 층은 물 상자 화면만큼 판마다 셰이더를 돈다(T1045 — WebKit 첫 입력 뒤 긴 프레임의 40~44%). 상자 안 뭍 화소도 탭 여덟 · 값 노이즈 열여섯을 돌고서야 버린다.
   //   켜면 셰이더 머리에서 네 모서리 마스크만 보고 마른 화소를 먼저 버린다(같은 화소 — 위 WATER_FS ★T1052 주석). 그림 · 차례 · 새 수 0.
-  function _t1052Cheap() { return !!(typeof uiCfg !== 'undefined' && uiCfg && uiCfg.waterCheap === true); }
+  function _t1052Cheap() { return !_t19.t2338Off || !!(typeof uiCfg !== 'undefined' && uiCfg && uiCfg.waterCheap === true); }
+  // ★★[T2338 2026-12-22] 위 T1052 둘을 늘 켠다(같은 화소 — 하네스 `e2e-t2338-water-same` 이 옛 글과 화면째 맞댄다). 끄는 길은 하네스 대조군 `_t19.t2338Off` 뿐.
+  //   덧붙여 화면의 젖은 칸만 덮는 네모로 셰이더 · 옮기기를 좁힌다 — 종전 상자는 창(128칸) 물 전체의 상자라 물이 조금만 보여도 거의 화면 전체였다.
+  function _t2338WetRect(W2, H2, camX2, camY2) {   // 젖은 칸이 그릴 수 있는 화면 네모 [x0, y0, x1, y1] · 없으면 null
+    const M = _wfCache.msk, N = WF_N, ox = _wfCache.ox, oy = _wfCache.oy, fz = _t19.edgeFuzz == null ? WATER_EDGE_FUZZ : _t19.edgeFuzz;
+    const R = 1.6 + 0.5 * fz + 1, hx = 32 + 2 * R, hy = 16 + R;   // 칸 반폭(iso) + 탭 · 굽이가 닿는 반 변(iso 로 가로 2R · 세로 R)
+    const cx0 = camX2 - W2 / 2, cy0 = camY2 - H2 / 2;
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+      if (M[(j * N + i) * 4 + 3] < 128) continue;
+      const wx = (ox + i) * 32 + 16, wy = (oy + j) * 32 + 16, sx = wx - wy - cx0, sy = (wx + wy) / 2 + WATER_DROP - cy0;
+      if (sx + hx < 0 || sx - hx > W2 || sy + hy < 0 || sy - hy > H2) continue;
+      if (sx - hx < x0) x0 = sx - hx; if (sx + hx > x1) x1 = sx + hx; if (sy - hy < y0) y0 = sy - hy; if (sy + hy > y1) y1 = sy + hy;
+    }
+    return x1 < x0 ? null : [x0 - 4, y0 - 4, x1 + 4, y1 + 4];   // 4 = ½ 해상도 두 칸 — 늘릴 때 섞이는 가장자리 칸은 늘 투명
+  }
   function _t1052WetOnScreen(W2, H2, camX2, camY2) {   // 화면에 걸칠 수 있는 마스크 칸 중 젖은 칸이 있나(셰이더가 읽는 자리를 다 덮는 네모 + 한 칸 여유)
     const M = _wfCache.msk, N = WF_N, ox = _wfCache.ox, oy = _wfCache.oy;
     const ix0 = camX2 - W2 / 2, ix1 = camX2 + W2 / 2, sy0 = camY2 - H2 / 2, sy1 = camY2 + H2 / 2;
@@ -1807,11 +1848,20 @@
     const rx1 = Math.min(W2, Math.ceil(sx1)), ry1 = Math.min(H2, Math.ceil(sy1));
     if (rx1 <= rx0 || ry1 <= ry0) return false;   // 화면에 물이 없다 — 셰이더를 아예 안 돌린다
     //   ★[T891] 상자를 GL 칸으로 — 끔(S=1)이면 종전 값 그대로. 켬이면 바깥으로 둥글려 물 상자를 다 덮는다.
-    const gx0 = Math.floor(rx0 / S), gy0 = Math.floor(ry0 / S), gx1 = Math.ceil(rx1 / S), gy1 = Math.ceil(ry1 / S);
-    const rw = gx1 - gx0, rh = gy1 - gy0;
+    let gx0 = Math.floor(rx0 / S), gy0 = Math.floor(ry0 / S), gx1 = Math.ceil(rx1 / S), gy1 = Math.ceil(ry1 / S);
+    let rw = gx1 - gx0, rh = gy1 - gy0;
     // ★★[T1052] 손잡이 켬 — 화면(물 내림 · 지면 자리 · 탭 · 굽이 + 한 칸 여유)에 젖은 마스크 칸이 하나도 없으면 셰이더의 모든 화소가 discard 다
     //   ⇒ GL 캔버스는 투명뿐이고 2D 에 옮겨도 화소가 안 바뀐다(source-over · 미리 곱한 0). 그리기 · 옮기기를 건너뛰고 종전처럼 true(프리즘 · 물가 술은 그대로)를 낸다.
     if (_t1052Cheap() && _wfCache.msk && !_t1052WetOnScreen(W2, H2, camX2, camY2)) { _wfCache.rect = [gx0 * S, gy0 * S, rw * S, rh * S]; return true; }
+    if (!_t19.t2338Off && _wfCache.msk) {   // ★[T2338] 젖은 칸이 보이는 네모로 좁힌다 — 네모 밖 화소는 셰이더가 다 버리던 것
+      const wr = _t2338WetRect(W2, H2, camX2, camY2);
+      if (!wr) { _wfCache.rect = [gx0 * S, gy0 * S, rw * S, rh * S]; return true; }
+      gx0 = Math.max(gx0, Math.floor(wr[0] / S)); gy0 = Math.max(gy0, Math.floor(wr[1] / S)); gx1 = Math.min(gx1, Math.ceil(wr[2] / S)); gy1 = Math.min(gy1, Math.ceil(wr[3] / S));
+      rw = gx1 - gx0; rh = gy1 - gy0;
+      if (rw <= 0 || rh <= 0) return true;
+    }
+    // ★[T2338] 네모 밖도 비운다 — 늘려 옮길 때(½ 해상도) 네모 가장자리 줄이 바로 밖 칸과 섞인다. 안 비우면 앞 장면의 물이 거기 남아 한 줄이 비친다(강가에서 981 화소로 잡음).
+    if (!_t19.t2338Off) { gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); }
     gl.enable(gl.SCISSOR_TEST);
     gl.scissor(gx0, CH - gy1, rw, rh);   // GL 원점은 좌하단
     gl.uniform2f(_wgl.uni.uRes, W2, H2);
@@ -1821,6 +1871,7 @@
     gl.uniform1f(_wgl.uni.uT, tSec);
     //   ★물가선 굽이 폭(월드 px). 0 이면 셀 경계 그대로 = 옛 그림(대조군).
     gl.uniform1f(_wgl.uni.uFuzz, _t19.edgeFuzz == null ? WATER_EDGE_FUZZ : _t19.edgeFuzz);
+    gl.uniform1f(_wgl.uni.uAll, _t19.t2338Off ? 0 : 1);
     gl.uniform1f(_wgl.uni.uPre, _t1052Cheap() ? 1 : 0);   // ★[T1052] 마른 자리 먼저 거르기(같은 화소 · 끔 = 0 = 종전)
     gl.uniform4f(_wgl.uni.uDbg, _t19.specOff ? 0 : 1, _t19.foamOff ? 0 : 1,
                 (_t19.waveOff || _t19.sineOff) ? 0 : 1,
@@ -1847,44 +1898,49 @@
   // ★블록 프리즘 단면 — 물에 접한 뭍 셀의 남·동 변에서 WATER_DROP 만큼 수직면.
   //   벽 셰이드 문법(남면 어둡게·동면 밝게) + 상단 풀 넘김 립 + 하단 물 접촉선 그림자.
   //   북·서 변은 뭍이 가린다(면 없음). 픽셀 패스가 아니라 **벡터**로 그린다(재민 확정 ③).
+  // ★★[T2338] 칸마다 "단면이 서나 · 무슨 빛깔인가"는 자리만의 함수다 — 프레임마다 화면 칸 3,600여 개에 물을 세 번씩 다시 묻고 빛깔을 다시 짓던 것을
+  //   칸 표에 한 번만 적는다. 비우는 자리 = 물 칸 캐시(`_waterCellCache`)를 비우는 네 자리와 함께 · 물가 손잡이가 바뀔 때.
+  const _prismCell = new Map();   // cx·2^20 + cy → null(안 섬) | { s: [그늘, 립 빛깔, 립 높이] | null, e: 같은 꼴 | null }
+  let _prismSig = '';
+  function _prismAt(cx, cy) {
+    const px = cx * 32 + 16, py = cy * 32 + 16;
+    if (isWaterAtAbs(px, py)) return null;                    // 뭍 셀만
+    const sW = isWaterAtAbs(px, py + 32), eW = isWaterAtAbs(px + 32, py);
+    if (!sW && !eW) return null;
+    // ★[2026-08-06c] 상단 립 = **위에 있는 것의 색**이어야 한다. 물가 여백(모래)이 있는 면에
+    //   초록 립을 그으면 모래 위에 초록 선이 뜬다. 높이도 자리마다 흔든다 —
+    //   전 구간 **같은 두께 단색 선**은 그 자체로 윤곽선이다(실측 σ 24.9 = 프로파일 최솟값).
+    //   ※립 자체를 없애지는 않는다: 없애면 단면 그늘이 곧장 풀에 닿아 대비가 더 세진다.
+    const _lip = (k, sunny) => {
+      const m = _t19.shMarginOff ? 0 : _shoreMargin(cx, cy, k);
+      const h = 1.3 + 1.9 * _cellHash(cx, cy, 5170 + k);
+      return [m >= 1.2 ? (sunny ? '#9a8663' : '#8a7757') : (sunny ? '#526e44' : '#4e6b40'), h];
+    };
+    return {
+      s: sW ? ['rgba(15,25,35,' + (0.34 + 0.30 * _cellHash(cx, cy, 5190)).toFixed(3) + ')', ..._lip(2, false)] : null,
+      e: eW ? ['rgba(15,25,35,' + (0.30 + 0.28 * _cellHash(cx, cy, 5191)).toFixed(3) + ')', ..._lip(0, true)] : null,
+    };
+  }
   function _drawPrisms(g, toScr, cx0, cy0, cx1, cy1) {
-    const D = WATER_DROP;
+    const D = WATER_DROP, sig = (_t19.shMarginOff ? 'x' : '') + _t19.shMargin;
+    if (sig !== _prismSig || _prismCell.size > 60000) { _prismSig = sig; _prismCell.clear(); }
     let n = 0;
+    const face = (A, B, base, [sh, lc, lh]) => {
+      g.fillStyle = base;
+      g.beginPath(); g.moveTo(A.x, A.y); g.lineTo(B.x, B.y); g.lineTo(B.x, B.y + D); g.lineTo(A.x, A.y + D); g.closePath(); g.fill();
+      g.fillStyle = sh;
+      g.beginPath(); g.moveTo(A.x, A.y + D - 2); g.lineTo(B.x, B.y + D - 2); g.lineTo(B.x, B.y + D); g.lineTo(A.x, A.y + D); g.closePath(); g.fill();
+      g.fillStyle = lc;
+      g.beginPath(); g.moveTo(A.x, A.y); g.lineTo(B.x, B.y); g.lineTo(B.x, B.y + lh); g.lineTo(A.x, A.y + lh); g.closePath(); g.fill();
+    };
     for (let cy = cy0; cy <= cy1; cy++) for (let cx = cx0; cx <= cx1; cx++) {
-      const px = cx * 32 + 16, py = cy * 32 + 16;
-      if (isWaterAtAbs(px, py)) continue;                       // 뭍 셀만
-      const sW = isWaterAtAbs(px, py + 32), eW = isWaterAtAbs(px + 32, py);
-      if (!sW && !eW) continue;
+      const k = cx * 1048576 + cy;
+      let r = _prismCell.get(k); if (r === undefined) _prismCell.set(k, r = _prismAt(cx, cy));
+      if (!r) continue;
       n++;
-      // ★[2026-08-06c] 상단 립 = **위에 있는 것의 색**이어야 한다. 물가 여백(모래)이 있는 면에
-      //   초록 립을 그으면 모래 위에 초록 선이 뜬다. 높이도 자리마다 흔든다 —
-      //   전 구간 **같은 두께 단색 선**은 그 자체로 윤곽선이다(실측 σ 24.9 = 프로파일 최솟값).
-      //   ※립 자체를 없애지는 않는다: 없애면 단면 그늘이 곧장 풀에 닿아 대비가 더 세진다.
-      const _lip = (k, sunny) => {
-        const m = _t19.shMarginOff ? 0 : _shoreMargin(cx, cy, k);
-        const h = 1.3 + 1.9 * _cellHash(cx, cy, 5170 + k);
-        return [m >= 1.2 ? (sunny ? '#9a8663' : '#8a7757') : (sunny ? '#526e44' : '#4e6b40'), h];
-      };
-      if (sW) {   // 남면(물이 y+1) — 그늘
-        const a = w2i(cx * 32, (cy + 1) * 32), b = w2i((cx + 1) * 32, (cy + 1) * 32);
-        const A = toScr(a.x, a.y), B = toScr(b.x, b.y);
-        g.fillStyle = '#4a3a26';
-        g.beginPath(); g.moveTo(A.x, A.y); g.lineTo(B.x, B.y); g.lineTo(B.x, B.y + D); g.lineTo(A.x, A.y + D); g.closePath(); g.fill();
-        g.fillStyle = 'rgba(15,25,35,' + (0.34 + 0.30 * _cellHash(cx, cy, 5190)).toFixed(3) + ')';
-        g.beginPath(); g.moveTo(A.x, A.y + D - 2); g.lineTo(B.x, B.y + D - 2); g.lineTo(B.x, B.y + D); g.lineTo(A.x, A.y + D); g.closePath(); g.fill();
-        const [lc, lh] = _lip(2, false); g.fillStyle = lc;
-        g.beginPath(); g.moveTo(A.x, A.y); g.lineTo(B.x, B.y); g.lineTo(B.x, B.y + lh); g.lineTo(A.x, A.y + lh); g.closePath(); g.fill();
-      }
-      if (eW) {   // 동면(물이 x+1) — 볕
-        const a = w2i((cx + 1) * 32, cy * 32), b = w2i((cx + 1) * 32, (cy + 1) * 32);
-        const A = toScr(a.x, a.y), B = toScr(b.x, b.y);
-        g.fillStyle = '#61492f';
-        g.beginPath(); g.moveTo(A.x, A.y); g.lineTo(B.x, B.y); g.lineTo(B.x, B.y + D); g.lineTo(A.x, A.y + D); g.closePath(); g.fill();
-        g.fillStyle = 'rgba(15,25,35,' + (0.30 + 0.28 * _cellHash(cx, cy, 5191)).toFixed(3) + ')';
-        g.beginPath(); g.moveTo(A.x, A.y + D - 2); g.lineTo(B.x, B.y + D - 2); g.lineTo(B.x, B.y + D); g.lineTo(A.x, A.y + D); g.closePath(); g.fill();
-        const [lc, lh] = _lip(0, true); g.fillStyle = lc;
-        g.beginPath(); g.moveTo(A.x, A.y); g.lineTo(B.x, B.y); g.lineTo(B.x, B.y + lh); g.lineTo(A.x, A.y + lh); g.closePath(); g.fill();
-      }
+      const b = w2i((cx + 1) * 32, (cy + 1) * 32), B = toScr(b.x, b.y);
+      if (r.s) { const a = w2i(cx * 32, (cy + 1) * 32); face(toScr(a.x, a.y), B, '#4a3a26', r.s); }   // 남면(물이 y+1) — 그늘
+      if (r.e) { const a = w2i((cx + 1) * 32, cy * 32); face(toScr(a.x, a.y), B, '#61492f', r.e); }   // 동면(물이 x+1) — 볕
     }
     return n;
   }

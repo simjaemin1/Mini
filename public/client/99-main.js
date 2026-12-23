@@ -138,7 +138,7 @@
       _wfCache.key = null; _wfCache.pending = false; _wfPrev.wet = null;   // 지형이 갈렸으니 물 판정 재사용본도 버린다
       _waterCellCache.clear();
       _natChunk.clear();      // ★[배치 21] 자연물 청크 배치도 지형 파생 — 같은 지점에서 무효화
-      _shoreTiles.clear();
+      _shoreTiles.clear(); _prismCell.clear();   // ★[T2338]
       _rockCellCache.clear();
       _groundTiles.clear();   // ★[배치 19] 지면 베이크는 지형 파생물 — 같은 지점에서 함께 버린다
       if (typeof window.__invalidateMinimapCache === 'function') window.__invalidateMinimapCache();
@@ -390,7 +390,7 @@
     //   둘 다 같은 글자의 **앞 분기**(선광 `o` · 원거리 공격 `g`)에 가려 한 번도 닿은 적이 없다.
     //   지워도 동사는 산다: 수확·먹이기는 좌측 행동 버튼(`data-action="harvest"` · `"tame_feed"`)이 그대로 보낸다.
     //   ⇒ 단축키 표를 다시 짜지 않는다(버튼 라벨의 "(O)"·"(G)"만 걷었다 — 없는 단축키를 광고하지 않는다).
-    else if (k === 'n') toggleTribePanel();
+    else if (k === 'n') sideKey('tribe');   // ★[T2340] 지도가 덮고 있으면 지도를 닫고 연다(50-i-panel `panelKey`)
     else if (k === 'v') sendPrimary({ type: 'pvp_set', enabled: !myPvpEnabled });
     else if (k === 'z') { myBuildFloor = Math.min(5, myBuildFloor + 1); showNotice(`건축 층을 ${myBuildFloor}층으로 바꾸었습니다.`); updateHud(); }
     else if (k === 'x') { myBuildFloor = Math.max(0, myBuildFloor - 1); showNotice(`건축 층을 ${myBuildFloor}층으로 바꾸었습니다.`); updateHud(); }
@@ -403,14 +403,14 @@
       else if (fy !== 0) bdir = fy > 0 ? 'S' : 'N';
       sendPrimary({ type: 'build', buildType: 'stair', floor: myBuildFloor, dir: bdir });
     }
-    else if (k === 'm') { if (window.bigMap) window.bigMap.toggle(); }  // Phase 5-2-mini: M = 지도 (시장은 사이드바 클릭)
+    else if (k === 'm') { if (window.bigMap) panelKey('map', window.bigMap.isOpen, window.bigMap.toggle); }  // ★[T2341] 마을 화면이 덮고 있으면 그것을 닫고 연다 · Phase 5-2-mini: M = 지도 (시장은 사이드바 클릭)
     // ★[T2312] 여기 있던 `'k' toggleCraft()` 를 뺐다 — K 는 `50-i-panel.js` 단축키 줄(`toggleSide('craft')`)이 이미 받는다. 두 손이 한 키를 받아
     //   제작 판이 열리자마자 닫혔다(열기 → `togglePanel('craft')` 닫기 · 실클라에서 잼) — 「지금 할 일」의 "제작 창은 [K] 키로 엽니다"가 사람에겐 안 열렸다.
     else if (k === 'r') {
       // Phase 14.41: R = 우선 근처 다운 길드원 구조 시도, 없으면 요리 패널
       const target = findNearestDownedGuildmate();
       if (target) sendPrimary({ type: 'rescue_request', pid: target.pid });
-      else toggleCookPanel();
+      else panelKey('cook', () => cookOpen, toggleCookPanel);   // ★[T2340]
     }
     // ★[T61] 여기 있던 `'1' equip axe` 도 지웠다 — 체인 머리의 `k === '1'`(핫키 슬롯 토글)에 가린다.
     //   도끼 장착은 인벤·도구 목록 클릭이 정본 경로다(`50-i-panel` · `51-s-side`). 2·3·0 은 안 가리므로 그대로 둔다.

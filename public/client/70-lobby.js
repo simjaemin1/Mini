@@ -747,9 +747,11 @@ const ONB_HELD_REACH = 48;   // 서버 `GATHER_RANGE` 와 같은 닿는 거리(T
 const ONB_MINE_QUIET_MS = 2500, ONB_MINE_LONG_MS = 8000, ONB_MINE_MIN = 2;   // [T1310 클라 시계] 캔 것 알림 묶음 박자(조용한 틈 · 오래 누름) · 알림을 내는 가장 작은 개수
 function onbNeedNote(need, kind) {
   if (!need || typeof need !== 'object' || !(typeof uiCfg !== 'undefined' && uiCfg && uiCfg.nextTool)) return false;
-  const key = JSON.stringify(need);
-  onbNeeds = onbNeeds.filter((n) => JSON.stringify(n) !== key);
-  onbNeeds.push(need);
+  const key = JSON.stringify(need), had = onbNeeds.some((n) => JSON.stringify(n) === key);
+  //   ★[T2337] 줍기 갈래의 말(거절 아님)은 아직 안 풀린 막힘 위에 안 올라선다 — 맨 밑으로(이미 있으면 그 자리). 종전엔 돌도끼 자갈을 주우러 바위 곁 [E] 를 누르면
+  //     "돌괭이가 있어야"가 맨 위로 올라 그 자갈을 돌괭이에 쓰고, 돌괭이를 든 채 또 자갈을 주우러 가 돌만 캤다(여름 임업1 돌괭이 넷 · 돌 188개)
+  if (kind === 'gather') { if (!had) onbNeeds.unshift(need); }
+  else { onbNeeds = onbNeeds.filter((n) => JSON.stringify(n) !== key); onbNeeds.push(need); }
   if (kind === 'gather') onbNeedSoft.add(key); else onbNeedSoft.delete(key);   // ★[T2138] 줍기 갈래의 "왜 안 캐지나"(거절 아님) — 불 걸음 뒤로
   return true;
 }
@@ -890,14 +892,15 @@ function onbToolPlan(I) {
     else if (s) {
       const noun = s.reed ? ONB_REED_NOUN : ko(s.res);
       //   ★[T2188] hint 가 말하는 재료(자갈)일 때만 글을 뺀다 — 풀 · 잔가지가 모자라면 어디서 줄을 단다(T2188 판 광산4 · 임업2 돌괭이 칸 210 ~ 316초 · 풀 0)
-      if (!(v && v.hint && v.hint.indexOf(ko(s.item)) >= 0)) o.guide = o.guide.concat([` ${ko(s.item)}${jo(ko(s.item), '은', '는')} ${noun} 곁에서 `, K('E'), ` 키로 얻습니다.${s.at ? '' : ' ' + onbLookTxt(I, noun, s.cut, s.land, s.res)}`]);
+      //   ★[T2337] 손에 든 연장이 그 자연물을 캐면 [E] 줄 대신 손 비우기부터 — 종전 글은 "[E] 키로 얻습니다"가 앞이고 [0] 이 맨 끝이라 앞만 따르면 돌괭이가 부러질 때까지 돌만 들어왔다
+      const hh = s.at ? onbHeldHit(I, s, K) : null;   // ★[T2236] 연장을 든 채면 E 가 곁의 바위 · 나무를 캔다(서버 고르기 그대로)
+      if (hh) o.guide = o.guide.concat(hh);
+      else if (!(v && v.hint && v.hint.indexOf(ko(s.item)) >= 0)) o.guide = o.guide.concat([` ${ko(s.item)}${jo(ko(s.item), '은', '는')} ${noun} 곁에서 `, K('E'), ` 키로 얻습니다.${s.at ? '' : ' ' + onbLookTxt(I, noun, s.cut, s.land, s.res)}`]);
       //   ★[T2188] hint 재료라도 그 자연물이 보이면 누를 키는 단다(hint 에는 키가 없어 "바위가 바로 앞입니다"에서 멈춤 · T2188 판 광산4 돌 부탁 칸 296초)
       else if (s.at) o.guide = o.guide.concat([' ', K('E'), ' 키로 줍습니다.']);
       //   ★[T2202] hint 재료인데 그 자연물이 안 보이면 걸으라는 한 줄(hint 는 "어디서"만 말해 칸이 멈춤 · T2202 앞 판 어촌1 돌괭이 칸 1,400초 · 자갈 2/3)
       else if (I.nearRes) o.guide = o.guide.concat([' ' + onbLookTxt(I, noun, s.cut, s.land, s.res)]);   // 본 칸을 읽을 수 있을 때만(입력에 없으면 종전 글)
       if (s.at) { o.target = { x: s.at.x, y: s.at.y }; o.noun = noun; }
-      const hh = onbHeldHit(I, s, K);   // ★[T2236] 연장을 든 채면 E 가 곁의 바위 · 나무를 캔다 — 미리 말하고 손 비우는 키를 단다(서버 고르기 그대로)
-      if (hh) o.guide = o.guide.concat(hh);
     }
     return o;
   }
@@ -909,7 +912,7 @@ function onbToolPlan(I) {
 // ══ ★★[T2236 2026-12-14 · PM 카드] 연장을 든 채 E — 「지금 할 일」이 맨손 줍기(바위 곁 자갈 · 덤불 곁 잔가지)를 부를 때 =====
 //   서버 E(`tryGather` → `_t2208Pick`)는 손에 맞는 도구가 있으면 닿는 바위 · 나무를 먼저 캔다(줍기는 자연물이 없을 때만) — 규칙 · 고르기는 그대로.
 //   클라가 "그 가리킨 것을 먼저" 집게 할 길은 없다(줍기는 지목 메시지가 없음 · `gather` 의 `resId` 는 자연물만) → 끊는 규칙대로 글만:
-//   손에 든 도구가 이 출처(또는 닿는 거리 안 그 종류)를 캐면 "들고 누르면 ○○를 캐 △△가 들어옵니다 · [0] 키로 손을 비우고 누르십시오".
+//   손에 든 도구가 이 출처(또는 닿는 거리 안 그 종류)를 캐면 "들고 누르면 ○○를 캐 △△가 들어옵니다 · 먼저 [0] 키로 손을 비우십시오"(★[T2337] [E] 줄 대신 이 줄만).
 //   도구가 무엇을 캐나 = welcome `nextTool` 의 `via`(재료 → { 일 · 자연물 }) × `verbs[일].ok`(손에 맞는 도구) — 서버 표 그대로(클라 상수 0).
 function onbHeldHit(I, s, K) {
   const T = (I && I.toolCfg) || null;
@@ -926,7 +929,7 @@ function onbHeldHit(I, s, K) {
     if (!hit && s.at && I.nearRes) { const n = I.nearRes([r.res]); hit = !!(n && Math.hypot(n.x - s.at.x, n.y - s.at.y) <= ONB_HELD_REACH); }
     if (!hit) continue;
     const tk = ko(inst.type), rk = ko(r.res), mk = ko(k), ik = ko(s.item), w = I.weights && I.weights[k];
-    return [` 손에 ${tk}${jo(tk, '을', '를')} 든 채 `, K('E'), `를 누르면 ${rk}${jo(rk, '을', '를')} 캐 ${mk}${jo(mk, '이', '가')} 들어옵니다${w ? `(한 개 ${w} kg)` : ''}. ${ik}${jo(ik, '은', '는')} 맨손으로 줍습니다 — `, K('0'), ' 키로 손을 비우고 누르십시오.'];
+    return [` ${ik}${jo(ik, '은', '는')} ${ko(s.res)} 곁에서 맨손으로 줍습니다. 먼저 `, K('0'), ` 키로 손을 비우십시오. 손에 ${tk}${jo(tk, '을', '를')} 든 채 `, K('E'), `를 누르면 ${rk}${jo(rk, '을', '를')} 캐 ${mk}${jo(mk, '이', '가')} 들어옵니다${w ? `(한 개 ${w} kg)` : ''}.`];
   }
   return null;
 }
