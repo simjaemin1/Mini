@@ -3984,7 +3984,7 @@ function dishFreshness(inst) {
   return Math.max(0, Math.min(100, Math.round(100 * (1 - age / FRESH_WINDOW_MS))));
 }
 function sendDishes(player) {
-  const list = (player.dishes || []).map(d => ({ id: d.id, label: d.label, q: d.q, nutrition: d.attrs.nutrition, buff: d.attrs.buff, freshness: dishFreshness(d) }));
+  const list = (player.dishes || []).map(d => ({ id: d.id, label: d.label, q: d.q, nutrition: d.attrs.nutrition, buff: d.attrs.buff, freshness: dishFreshness(d), ...(T705_SICK && d.tox > 0 ? { stale: 1 } : null) }));   // ★[T2359] 독을 품은 요리(상한 재료 · `doCook` 의 `dish.tox`)만 표지 — 화면이 신선도 대신 그 까닭을 적는다
   send(player.ws, { type: 'dishes', dishes: list });
 }
 let _nextEquipId = 1;
@@ -10085,6 +10085,7 @@ async function _acceptConnection(ws, req, C) {
       ...(T1565_FIRE_FUEL ? { fire: { items: FireItems.feedableKeys(BUILDING_RECIPES) } } : null),
       ...(T487_SNOW ? { snowFire: { R: FireFuel.R_PX }, snowSurf: { h: require('./snow').SURF_H, ref: require('./snow').SURF_REF, foot: require('./snow-foot').FOOT } } : null),   // ★[T1648 ②] 면마다 거칠기 높이 h cm(덮인 몫 tanh(4d/h) — 클라 박은 수 0)   // ★[T1630 ③] 불 곁 눈 — 따뜻함 φ 의 R(서버 `fire-fuel.js R_PX` 하나 · 클라 박은 수 0 · 끔 = 칸 없음)   // ★[T1565] 클라가 불의 우클릭 "땔감 넣기 ▸ 품목" 을 연다(끔 = 칸 없음 · items = 넣을 수 있는 품목 키 — 표는 서버 것 하나)
       ...(_t2261On() ? { berryMo: T2261_BERRY_MO } : null),   // ★[T2316 ②] 켬(`T2261_BERRY_SEASON`)만 — 산딸기 철 달(클라 「지금 할 일」이 철 밖 겨울을 안다 · 끔 = 칸 없음 · welcome 바이트 동일)
+      ...(T705_SICK ? { cookTox: 1 } : null),   // ★[T2359] 상한 재료의 독이 지은 요리에 남는 규칙(T705)이 켜져 있다 — 요리 창이 그 줄을 띄운다(끔 = 칸 없음)
       vignetteTint: process.env.VIGNETTE_AXIS_TINT !== '0',
       t1310: process.env.T1310_CLOCK_SKEW !== '0',   // ★[T1310 ①] 클라가 서버가 찍은 시각(구조창 · 조업 · 만료)을 서버 시각 축(`worldNow`)으로 본다 · 켬 기본 · 되돌림 `=0`(클라 벽시계 · 종전)
       moodleShowMax: (Body.CFG && Body.CFG.SHOW_MAX) || 3,
