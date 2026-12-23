@@ -286,7 +286,6 @@ function diffCountNoEnts(a, b, ents) {
   //   ⇒ 증인은 **내가 띄운 아이의 입**이다(정본 `fixture-boot.waitUp` · 사본 0).
   const _up = await FB.waitUp(_central, /central server up on/, { name: 'central' });
   if (!_up.ok) { console.log(_up.why); process.exit(1); }
-  const { chromium } = require('playwright');
   const S = {};
   for (const [tag, site] of Object.entries(SITES)) {
     say(`\n── ${tag} 셀(${site.cx},${site.cy}) — ${site.why}`);
@@ -305,7 +304,7 @@ function diffCountNoEnts(a, b, ents) {
     const _zp = FB.waitUp(_zone, /zone server up on/, { name: 'zone', capMs: 300000 });
     ok(await (await _zp).ok, `zone 기동 (${tag})`);
     await sleep(4000);
-    const browser = await chromium.launch({ headless: true, executablePath: require('playwright').chromium.executablePath() });
+    const browser = await require('./e2e-browser').launch({ headless: true });   // [T2362] 브라우저 고르기 env 하나(`E2E_BROWSER`) — 기본 chromium = 종전 그 launch 그대로
     const page = await (await _ctx(browser)).newPage();
     const cerr = [];
     page.on('console', (m) => { if (m.type() === 'error') cerr.push(m.text().slice(0, 100) + ' @' + JSON.stringify(m.location()).slice(0, 140)); });
@@ -543,7 +542,7 @@ function diffCountNoEnts(a, b, ents) {
     const _zp2 = FB.waitUp(_zone2, /zone server up on/, { name: 'zone', capMs: 300000 });
     ok(await (await _zp2).ok, 'zone 기동 (논밭)');
     await sleep(4000);
-    const browser = await chromium.launch({ headless: true, executablePath: require('playwright').chromium.executablePath() });
+    const browser = await require('./e2e-browser').launch({ headless: true });   // [T2362] 브라우저 고르기 env 하나(`E2E_BROWSER`) — 기본 chromium = 종전 그 launch 그대로
     const page = await (await _ctx(browser)).newPage();
     await page.goto(`http://localhost:${CPORT}/`); await sleep(2500);
     // ★[T84] 로비 버튼은 글자가 아니라 **id**(`#enter`) 로 집는다 — 라벨이 바뀌어도 안 죽는다.
@@ -904,7 +903,7 @@ function diffCountNoEnts(a, b, ents) {
         }
 
         // ── 화면 — 그 비트를 **그리는 함수**에 그대로 먹인다(T148-B 의 `__treeSpriteFor`) ──
-        const browser = await chromium.launch({ headless: true, executablePath: require('playwright').chromium.executablePath() });
+        const browser = await require('./e2e-browser').launch({ headless: true });   // [T2362] 브라우저 고르기 env 하나(`E2E_BROWSER`) — 기본 chromium = 종전 그 launch 그대로
         const page = await (await _ctx(browser)).newPage();
         const GOT = new Set();   // ★[T178] 화면이 실제로 받아 간 것 — 소스 문자열이 아니라 네트워크가 증인
         page.on('request', (rq) => { try { GOT.add(rq.url()); } catch (e) {} });

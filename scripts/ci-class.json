@@ -1,5 +1,191 @@
 {
  "rows": {
+  "e2e-move.js": {
+   "cls0": "라",
+   "why0": "playwright · browser-driver",
+   "brow": true,
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 65,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 67,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 67,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "cls": "라",
+   "maxSec": 67,
+   "same5": null,
+   "core": false,
+   "why": "brow",
+   "logSec": 75
+  },
+  "e2e-nature.js": {
+   "cls0": "라",
+   "why0": "playwright · browser-driver",
+   "brow": true,
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 334,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 349,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 362,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "cls": "라",
+   "maxSec": 362,
+   "same5": null,
+   "core": false,
+   "why": "brow",
+   "logSec": 364
+  },
+  "e2e-next-step.js": {
+   "cls0": "라",
+   "why0": "playwright · browser-driver",
+   "brow": true,
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 46,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 40,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 44,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "cls": "라",
+   "maxSec": 46,
+   "same5": null,
+   "core": false,
+   "why": "brow",
+   "logSec": 52
+  },
+  "e2e-onboarding.js": {
+   "cls0": "라",
+   "why0": "playwright · browser-driver",
+   "brow": true,
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 158,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 157,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 166,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "cls": "라",
+   "maxSec": 166,
+   "same5": null,
+   "core": false,
+   "why": "brow",
+   "logSec": 179
+  },
+  "e2e-thirst.js": {
+   "cls0": "라",
+   "why0": "playwright · browser-driver",
+   "brow": true,
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 712,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 715,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 699,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "cls": "라",
+   "maxSec": 715,
+   "same5": null,
+   "core": false,
+   "why": "brow",
+   "logSec": 716
+  },
+  "e2e-verbs.js": {
+   "cls0": "라",
+   "why0": "playwright · browser-driver",
+   "brow": true,
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 147,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 147,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 153,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "cls": "라",
+   "maxSec": 153,
+   "same5": null,
+   "core": false,
+   "why": "brow",
+   "logSec": 234
+  },
   "test-alloy.js": {
    "cls0": "가",
    "why0": "",

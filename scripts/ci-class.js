@@ -27,6 +27,9 @@
 //   node scripts/ci-class.js --long                         # ★[T1400] 긴 판 목록 — 잰 판 다 초록 · 60초 넘음(CI 잡 `long` 이 만진 것만 돈다)
 //   node scripts/ci-class.js --long-pick 2/5 a.js b.js …   # ★[T2266] 긴 판 조각 — 주어진 이름(만진 긴 판)을 가장 긴 판 차례로 K 조각에 나눠 I 번째 몫만(줄마다 하나)
 //   node scripts/ci-class.js --long-k                       # ★[T2266] 긴 판 조각 수 — 긴 판 전부를 만졌을 때 조각마다 45분 밑이 되는 가장 작은 K
+//   node scripts/ci-class.js --brow-add e2e-a.js,e2e-b.js   # ★[T2362] 브라우저 잡(brow)에 e2e 를 올린다(표 줄 · `brow: true`) — 판은 CI 로그에서만 받는다
+//   node scripts/ci-class.js --brow-log <CI 잡 로그…>       # ★[T2362] 브라우저 잡 로그의 하네스마다 초 · RC 를 표의 판(runs)에 더한다(CI 러너에서 잰 수가 정본)
+//   node scripts/ci-class.js --brow                         # ★[T2362] 브라우저 잡 목록(줄마다 하나) · 조각 수는 `--write-yml` 이 표에서 정한다(조각마다 BROW_BUDGET_SEC 밑)
 //   node scripts/ci-class.js --core                         # core 목록(줄마다 하나) — 다른 자가 부를 때
 //   node scripts/ci-class.js --table                        # 사람이 읽는 표(마크다운)
 'use strict';
@@ -40,6 +43,8 @@ const CORE_MAX_SEC = 60, RUNS_DEFAULT = 5;
 //   ★[T2266] 긴 판 조각 — 착지(만진 것 30종)에서 한 잡이 60분 상한에 잘렸다(land1160 · land1161: 30종 중 18종 · 57.6분).
 //   조각마다 "긴 판 전부를 만졌을 때" 45분 밑: 표의 가장 긴 판 초 × CI 배(land1161 긴 판 18종에서 CI ÷ 이 상자 가장 큰 값 1.59) + 설치 3분.
 const LONG_BUDGET_SEC = 45 * 60, LONG_CI_FACTOR = 1.6, LONG_SETUP_SEC = 180;
+//   ★[T2362] 브라우저 잡 — 조각 하나의 하네스 합 초(가장 긴 판) 상한: 잡 15분에서 설치(npm · 브라우저) 2분을 뺀 13분. 판 규칙: 세 판 넘게 · 다 초록.
+const BROW_BUDGET_SEC = 12.5 * 60, BROW_RUNS_MIN = 3, YML_WK = path.join(ROOT, '.github', 'workflows', 'webkit.yml');
 const CLS = ['가', '나', '다', '라'];
 const argv = process.argv.slice(2);
 const has = (k) => argv.includes(k);
@@ -129,6 +134,7 @@ function decide(row) {
   else if (runs.length < RUNS_DEFAULT) why = `${runs.length}판만 잼`;
   else if (!same) why = `다섯 판 갈림(초록 ${runs.filter((r) => r.green).length}/${runs.length})`;
   else if (!allGreen) why = `다섯 판 다 빨강 — ${(runs[0].fails[0] || 'RC ' + runs[0].rc)}`;
+  if (row.brow) why = 'brow';   // ★[T2362] 브라우저 잡(e2e) — 표에 손으로 고른 것(`--brow-add`) · 초록 · 초 규칙은 `test-ci-list` ⑧ 이 본다
   row.core = !why;
   row.why = why || 'core';
   if (!row.srv) delete row.srv;
@@ -153,7 +159,7 @@ function changedTests(base) {
 if (has('--static')) {
   const T = load(); const all = listTests();
   const names = has('--all') ? all : changedTests(arg('--base', 'origin/main'));
-  if (has('--all')) for (const n of Object.keys(T.rows)) if (!all.includes(n)) delete T.rows[n];
+  if (has('--all')) for (const n of Object.keys(T.rows)) if (!all.includes(n) && !T.rows[n].brow) delete T.rows[n];
   if (!has('--all')) console.log(`--static — 이 가지가 바꾼 하네스 ${names.length}종만(${names.join(' ') || '없음'}) · 전부는 --all`);
   for (const n of names) { const s = staticClass(n); const r = T.rows[n] || {}; r.cls0 = s.cls; r.why0 = s.why.join(' · '); T.rows[n] = decide(r); }
   T.at = T.at || null; save(T);
@@ -190,9 +196,36 @@ if (has('--times')) {
   }
   save(T);
 }
+if (has('--brow-add')) {   // ★[T2362]
+  const T = load();
+  for (const n of arg('--brow-add', '').split(',').filter(Boolean)) {
+    if (!fs.existsSync(path.join(SCRIPTS, n))) { console.error(`--brow-add ${n} — scripts/ 에 없다`); process.exit(2); }
+    const s = staticClass(n); if (s.cls !== '라') { console.error(`--brow-add ${n} — 브라우저 하네스가 아니다(${s.cls})`); process.exit(2); }
+    const r = T.rows[n] || {}; r.cls0 = s.cls; r.why0 = s.why.join(' · '); r.brow = true; r.runs = r.runs || []; T.rows[n] = decide(r);
+  }
+  save(T); console.log(`브라우저 잡 ${browOf(T).length}종: ${browOf(T).join(' ')}`);
+}
+//   러너(`run-regress.sh`) 로그 → [{ name, secs, rc }] — CI 로그는 줄 앞에 시각이 붙는다
+function parseRunLog(txt) {
+  const out = []; let cur = null, secs = null;
+  for (const l0 of txt.split('\n')) {
+    const l = l0.replace(/^\uFEFF?\d{4}-\d\d-\d\dT[\d:.]+Z /, '').trim();
+    const o = /^##### (\S+) #####$/.exec(l); if (o) { cur = o[1]; secs = null; continue; }
+    const s = /^\[소요\] (\d+)초/.exec(l); if (s) { secs = +s[1]; continue; }
+    const r = /^(?:✓ RC=(0)$|✗ RC=(\d+) |⚠ RC=(75) )/.exec(l);
+    if (r && cur && secs != null) { out.push({ name: cur, secs, rc: +(r[1] || r[2] || r[3]) }); cur = null; }
+  }
+  return out;
+}
+if (has('--brow-log')) {   // ★[T2362]
+  const T = load(); let k = 0;
+  for (const lg of argv.slice(argv.indexOf('--brow-log') + 1).filter((x) => !x.startsWith('--')))
+    for (const x of parseRunLog(fs.readFileSync(lg, 'utf8'))) { const r = T.rows[x.name]; if (!r || !r.brow) continue; r.runs.push({ rc: x.rc, secs: x.secs, green: x.rc === 0, fails: [] }); decide(r); k++; }
+  save(T); console.log(`브라우저 판 ${k} 더함 · ${browOf(T).map((n) => `${n} ${T.rows[n].runs.map((r) => (r.green ? '초' : '빨') + r.secs).join(' ')}`).join(' · ')}`);
+}
 function shardsOf(T, K, key) {
   key = key || 'core';
-  const core = Object.entries(T.rows).filter(([, r]) => r[key]).map(([n, r]) => [n, r.maxSec || 1]).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1));
+  const core = Object.entries(T.rows).filter(([, r]) => r[key]).map(([n, r]) => [n, r.maxSec || r.logSec || 1]).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1));
   const bins = Array.from({ length: K }, () => ({ s: 0, l: [] }));
   for (const [n, s] of core) { const b = bins.slice().sort((x, y) => x.s - y.s)[0]; b.s += s; b.l.push(n); }
   return bins.map((b) => ({ secs: +b.s.toFixed(1), list: b.l.sort() }));
@@ -211,6 +244,21 @@ const MARK_LA = '# <ci-class long — scripts/ci-class.js --write-yml 이 쓴다
 function longBlock(T, K) {
   const lines = [MARK_LA, `        # 분류표 ${T.at || '?'} · 긴 판 ${longNames(T).length}종 · 조각 ${K}개(다 만졌을 때 조각마다 가장 긴 판 합 × ${LONG_CI_FACTOR} + 설치 ${LONG_SETUP_SEC / 60}분 = 가장 긴 조각 ${longWorstMin(T, K).toFixed(1)}분 ≤ ${LONG_BUDGET_SEC / 60}분)`, `        long: [${Array.from({ length: K }, (_, i) => `'${i + 1}/${K}'`).join(', ')}]`, `        ${MARK_LB}`];
   return lines.map((l, i) => (i === 0 ? '        ' + l : l)).join('\n');
+}
+//   ★[T2362] 브라우저 잡 — 조각마다 다른 러너 기계(고정 포트 3010 · 3020 이라 한 기계에서는 차례로). 조각 수 = 조각마다 BROW_BUDGET_SEC 밑이 되는 가장 작은 K.
+const MARK_BA = '# <ci-class brow — scripts/ci-class.js --write-yml 이 쓴다 · 손으로 고치지 않는다>', MARK_BB = '# </ci-class brow>';
+function browOf(T) { return Object.keys(T.rows).filter((n) => T.rows[n].brow).sort(); }
+function browK(T) { const N = Math.max(1, browOf(T).length); for (let K = 1; K <= N; K++) if (shardsOf(T, K, 'brow').every((b) => b.secs <= BROW_BUDGET_SEC)) return K; return N; }
+function browBlock(T) {
+  const K = browK(T), S = shardsOf(T, K, 'brow');
+  const lines = [MARK_BA, `        # 분류표 ${T.at || '?'} · e2e ${browOf(T).length}종 · 조각 ${K}개(합 초 ${S.map((b) => Math.round(b.secs)).join(' · ')} — CI 에서 잰 가장 긴 판 · 조각마다 ${BROW_BUDGET_SEC}초 밑)`, '        include:'];
+  S.forEach((b, i) => { lines.push(`          - brow: '${i + 1}/${K}'`); lines.push(`            list: >-`); for (const n of b.list) lines.push(`              ${n}`); });
+  lines.push(`        ${MARK_BB}`);
+  return lines.map((l, i) => (i === 0 ? '        ' + l : l)).join('\n');
+}
+function putBrow(y, T) {
+  const a = y.indexOf(MARK_BA), b = y.indexOf(MARK_BB); if (a < 0 || b < 0) return y;
+  return y.slice(0, y.lastIndexOf('\n', a) + 1) + browBlock(T) + y.slice(b + MARK_BB.length);
 }
 const MARK_A = '# <ci-class core — scripts/ci-class.js --write-yml 이 쓴다 · 손으로 고치지 않는다>', MARK_B = '# </ci-class core>';
 const MARK_SA = '# <ci-class srv — scripts/ci-class.js --write-yml 이 쓴다 · 손으로 고치지 않는다>', MARK_SB = '# </ci-class srv>';
@@ -242,11 +290,14 @@ if (has('--write-yml')) {
   if (sa >= 0 && sb >= 0) { const s2 = y2.lastIndexOf('\n', sa) + 1, e2 = sb + MARK_SB.length; y2 = y2.slice(0, s2) + srvBlock(T, KS) + y2.slice(e2); }
   const la = y2.indexOf(MARK_LA), lb = y2.indexOf(MARK_LB), KL = +arg('--long-shards', longK(T));   // ★[T2266]
   if (la >= 0 && lb >= 0) { const s3 = y2.lastIndexOf('\n', la) + 1, e3 = lb + MARK_LB.length; y2 = y2.slice(0, s3) + longBlock(T, KL) + y2.slice(e3); }
+  y2 = putBrow(y2, T);   // ★[T2362] 브라우저 잡 · 웹킷 판(따로 선 yml)도 같은 조각
   fs.writeFileSync(YML, y2);
+  if (fs.existsSync(YML_WK)) fs.writeFileSync(YML_WK, putBrow(fs.readFileSync(YML_WK, 'utf8'), T));
   console.log(`yml core 블록 — ${shardsOf(T, K).map((x) => `${x.list.length}종 ${Math.round(x.secs)}초`).join(' · ')}${sa >= 0 ? ` · 서버 ${shardsOf(T, KS, 'srv').map((x) => `${x.list.length}종 ${Math.round(x.secs)}초`).join(' · ')}` : ''}`);
 }
 if (has('--srv')) { console.log(srvOf(load()).join('\n')); }
 if (has('--long')) { const T = load(); console.log(Object.keys(T.rows).filter((n) => T.rows[n].long).sort().join('\n')); }   // ★[T1400] 긴 판 목록
+if (has('--brow')) console.log(browOf(load()).join('\n'));   // ★[T2362]
 if (has('--long-k')) console.log(longK(load()));   // ★[T2266]
 if (has('--long-pick')) {   // ★[T2266] 긴 판 조각 몫 — 뒤 이름들(또는 stdin)을 K 조각에 나눠 I 번째
   const [I, K] = arg('--long-pick', '1/1').split('/').map(Number), T = load();
@@ -262,4 +313,4 @@ if (has('--table')) {
   console.log('| 하네스 | 분류(글자 → 판) | 판마다 초 · 초록 | 다섯 판 같음 | CI | 까닭 |'); console.log('|---|---|---|---|---|---|');
   for (const [n, r] of Object.entries(T.rows)) console.log(`| ${n} | ${r.cls0}${r.dyn && r.dyn !== r.cls0 ? ' → ' + r.dyn : ''} | ${(r.runs || []).map((x) => `${x.secs}${x.green ? '' : '✗'}`).join(' ') || (r.logSec != null ? `러너 ${r.logSec}` : '—')} | ${r.same5 == null ? '—' : r.same5 ? '같음' : '갈림'} | ${r.core ? 'core' : r.srv ? '서버' : ''} | ${r.why} |`);
 }
-module.exports = { staticClass, decide, shardsOf, ymlBlock, srvOf, srvBlock, load, longNames, longShardsOf, longK, longWorstMin, longBlock, MARK_LA, MARK_LB, LONG_BUDGET_SEC, LONG_CI_FACTOR, LONG_SETUP_SEC, MARK_A, MARK_B, MARK_SA, MARK_SB, CORE_MAX_SEC };
+module.exports = { browOf, browK, browBlock, parseRunLog, MARK_BA, MARK_BB, BROW_BUDGET_SEC, BROW_RUNS_MIN, YML_WK, staticClass, decide, shardsOf, ymlBlock, srvOf, srvBlock, load, longNames, longShardsOf, longK, longWorstMin, longBlock, MARK_LA, MARK_LB, LONG_BUDGET_SEC, LONG_CI_FACTOR, LONG_SETUP_SEC, MARK_A, MARK_B, MARK_SA, MARK_SB, CORE_MAX_SEC };
