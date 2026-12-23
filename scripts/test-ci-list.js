@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // @regress
 // @harness-only
-// @bait 6
+// @bait 8
 // === scripts/test-ci-list.js — CI core 목록 = 분류표 (T1350 · 재민 11-17 "CI 체크 표시를 믿을 수 있게") =======================================
 //
 // ★무엇: `.github/workflows/regress-unit.yml` 의 core 잡 목록(표지 사이 블록 — `ci-class.js --write-yml` 이 쓴다)이 분류표(`scripts/ci-class.json`)의
@@ -11,6 +11,8 @@
 //   셋 다 정확히 한 자리만 바꿨는지 세고, 어느 단언이 빨강이 되는지 단언한다.
 // ★[T1367] 서버 잡: yml 의 `SRV_LIST`(표지 `ci-class srv` 사이)가 표의 srv 줄과 같은지 · srv 줄이 올림 규칙(다 · 다섯 판 다 초록 · 60초 이하)을
 //   지키는지 · core 와 겹침 0 · 차례로 도는 합 초가 창 안인지. 미끼 ⓓ 서버 목록 한 줄 뺌 · ⓔ 표 사본의 srv 줄 하나를 한 판 빨강.
+// ★[T2362] ⑧ 브라우저 잡: `regress-unit.yml` · `webkit.yml` 두 블록(표지 `ci-class brow`)이 표의 brow 줄과 같은지 · brow 줄이 규칙(라 · CI 에서 잰 세 판 넘게 ·
+//   다 초록)을 지키는지 · 조각마다 합 초가 13분 안인지 · 문(`gate`)이 브라우저 잡을 보고 웹킷은 안 보는지. 미끼 ⓗ 목록 한 줄 뺌 · ⓘ 표 사본의 한 판 빨강.
 // ★[T2326] ⑦ 분류표 밖 test-* 는 얼린 옛 목록(7 · 줄일 수만)에만 — 새 하네스가 표 밖이면 빨강. 미끼 ⓖ 표 사본에서 줄 하나 지움.
 // ★제품 부름 0(`@harness-only` — 옛 코드 빨강 단계 건너뜀 · `test-harness-lint` ⑳ 가 확인).
 'use strict';
@@ -157,6 +159,50 @@ if (LC.M) {
   const Lf = longCheck(Y.slice(0, a) + blk2 + Y.slice(b), T);
   ok(blk2 !== blk && Lf.M && Lf.K === K1 && !Lf.kOk, '★④ⓕ [미끼] 조각 하나 뺀 yml 사본 — ⑥ "조각 수 = K" 가 빨강', `사본 조각 ${Lf.M ? Lf.K : '?'}`);
 }
+
+console.log('\n⑧ 브라우저 잡(e2e · 크로미움 필수 · 웹킷은 문 밖 · T2362)');
+function browJobs(ymlText) {
+  const a = ymlText.indexOf(C.MARK_BA), b = ymlText.indexOf(C.MARK_BB);
+  if (a < 0 || b < 0 || b < a) return null;
+  const out = []; let cur = null, inList = false;
+  for (const l of ymlText.slice(a, b).split('\n')) {
+    const s = /^\s*-\s*brow:\s*'([^']+)'/.exec(l); if (s) { cur = { brow: s[1], list: [] }; out.push(cur); inList = false; continue; }
+    if (/^\s*list:\s*>-\s*$/.test(l)) { inList = true; continue; }
+    const n = /^\s+(e2e-[\w.-]+\.js)\s*$/.exec(l); if (inList && cur && n) cur.list.push(n[1]);
+  }
+  return out;
+}
+function compareBrow(ymlText, T) {
+  const J = browJobs(ymlText); if (!J) return { J: null, miss: ['표지 없음'], extra: [], dup: [] };
+  const want = C.browOf(T), seen = new Set(), dup = [];
+  for (const n of J.flatMap((x) => x.list)) { if (seen.has(n)) dup.push(n); seen.add(n); }
+  return { J, miss: want.filter((n) => !seen.has(n)), extra: [...seen].filter((n) => !want.includes(n)), dup };
+}
+function browBreak(T) {
+  const bad = [];
+  for (const n of C.browOf(T)) { const r = T.rows[n], runs = r.runs || [];
+    if (r.cls !== '라') bad.push(`${n}: 분류 ${r.cls}`);
+    else if (r.core || r.srv) bad.push(`${n}: core · 서버 잡과 겹침`);
+    else if (runs.length < C.BROW_RUNS_MIN) bad.push(`${n}: ${runs.length}판`);
+    else if (!runs.every((x) => x.green)) bad.push(`${n}: 빨강 판`); }
+  return bad;
+}
+{ const Yw = fs.readFileSync(C.YML_WK, 'utf8'), brow = C.browOf(T), RB = compareBrow(Y, T), RW = compareBrow(Yw, T);
+  ok(!!RB.J && brow.length >= 6, '⑧ [전제] yml 에 브라우저 잡 블록이 있고 표의 brow 가 착지 게이트 여섯 이상이다', RB.J ? `조각 ${RB.J.length} · e2e ${brow.length}종` : '표지 없음');
+  for (const [nm, r] of [['regress-unit.yml', RB], ['webkit.yml', RW]]) ok(r.miss.length + r.extra.length + r.dup.length === 0, `★★⑧ ${nm} 브라우저 목록 = 표의 brow 줄(빠짐 · 더함 · 겹침 0)`, [...r.miss, ...r.extra, ...r.dup].join(' ') || `${brow.length}/${brow.length}`);
+  const bb = browBreak(T); ok(bb.length === 0, `★⑧ 표의 brow 줄은 규칙을 지킨다(라 · CI 에서 잰 ${C.BROW_RUNS_MIN}판 넘게 · 다 초록)`, bb.join(' | ') || `${brow.length}/${brow.length}`);
+  const sums = (RB.J || []).map((x) => x.list.reduce((a, n) => a + ((T.rows[n] && T.rows[n].maxSec) || 0), 0));
+  ok(sums.length === C.browK(T) && sums.every((s) => s <= C.BROW_BUDGET_SEC), `★⑧ 조각 수 = 표에서 정한 K · 조각마다 합 초 ≤ ${C.BROW_BUDGET_SEC}(설치 2분을 더해 15분)`, sums.map((s) => Math.round(s)).join(' · '));
+  const gate = Y.slice(Y.indexOf('\n  gate:'), Y.indexOf('\n  watch:'));
+  ok(/needs: \[[^\]]*\bbrowser\b[^\]]*\]/.test(gate) && /case "\$R_BROW" in success\|skipped\)/.test(gate) && !/webkit/.test(gate), '★⑧ `CI 문` 이 브라우저 잡(크로미움)을 보고 웹킷 판은 안 본다');
+  //   ⓗ 브라우저 목록 한 줄 뺌
+  const v = brow[0], a = Y.indexOf(C.MARK_BA), b = Y.indexOf(C.MARK_BB), blk = Y.slice(a, b), re = new RegExp(`^\\s+${v.replace(/[.]/g, '\\.')}\\s*$\\n`, 'm');
+  const hits = (blk.match(new RegExp(re.source, 'gm')) || []).length, rh = compareBrow(Y.slice(0, a) + blk.replace(re, '') + Y.slice(b), T);
+  ok(hits === 1 && rh.miss.length === 1 && rh.miss[0] === v && rh.extra.length === 0, '★④ⓗ [미끼] 브라우저 목록 한 줄 뺀 yml 사본 — ⑧ "빠짐 0" 이 그 이름 하나로 빨강', `바꾼 자리 ${hits} · 빠짐 ${rh.miss.join(' ')}`);
+  //   ⓘ 표 사본 — brow 줄 하나의 첫 판을 빨강으로
+  const Ti = JSON.parse(JSON.stringify(T)), run0 = (Ti.rows[v].runs || [])[0]; if (run0) run0.green = false;
+  const ri = browBreak(Ti);
+  ok(!!run0 && ri.length === 1 && ri[0] === `${v}: 빨강 판`, '★④ⓘ [미끼] 표 사본의 brow 줄 하나를 한 판 빨강 — ⑧ 규칙이 그 줄로 빨강', `바꾼 자리 ${run0 ? 1 : 0} · ${ri.join(' | ')}`); }
 
 console.log('\n④ 미끼 — 한 자리만 바꾼 사본 셋');
 if (R.L && core.length) {

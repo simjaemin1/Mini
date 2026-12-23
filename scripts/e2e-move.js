@@ -109,8 +109,7 @@ async function runPhase(model, SPOT, deep) {
   ok(_up.ok, `[${model}] central 기동`, _up.ok ? `${_up.ms}ms · 아이가 제 입으로 말했다` : _up.why);
   ok(await (await _zp).ok, `[${model}] zone 기동`);
 
-  const { chromium } = require('playwright');
-  const browser = await chromium.launch({ headless: !HEADED, executablePath: require('playwright').chromium.executablePath() });
+  const browser = await require('./e2e-browser').launch({ headless: !HEADED });   // [T2362] 브라우저 고르기 env 하나(`E2E_BROWSER`) — 기본 chromium = 종전 그 launch 그대로
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
   const errs = [];
   page.on('pageerror', (e) => errs.push(String(e.message).slice(0, 160)));

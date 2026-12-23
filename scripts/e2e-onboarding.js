@@ -261,8 +261,7 @@ async function waitHttp(url, tries = 900) {
     await sleep(1500);
   }
 
-  const { chromium } = require('playwright');
-  const browser = await chromium.launch({ headless: !HEADED, executablePath: require('playwright').chromium.executablePath() });
+  const browser = await require('./e2e-browser').launch({ headless: !HEADED });   // [T2362] 브라우저 고르기 env 하나(`E2E_BROWSER`) — 기본 chromium = 종전 그 launch 그대로
 
   // ── 한 사람의 30분을 통째로 도는 함수 — 두 유형 마을에 **같은 대본**을 먹인다 ──
   async function runScript(label, wantVid, full) {
