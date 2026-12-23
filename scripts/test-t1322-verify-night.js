@@ -11,6 +11,7 @@
 //   ★[T1348] `T1348_WALK=verify` · `T1348_WORK=verify` 도 같이 — ⑥ 일터 깨움(농부)이 건너려던 결정을 실제로 돌려 견줌 어긋남 0 · ⑤ 걷는 몸 커널이 낼 값 ↔ 진짜 걸음 어긋남 0 · 고리 거울의 'gone' 표 ↔ players 술어 어긋남 0.
 //   ① 판이 끝까지 돌았다(가상 시계 오류 0 · 30날)  ② 견줌이 탔다(자명 통과 아님)  ③ **어긋남 0** — 아니면 빨강 + 어긋난 칸 · 몸 · 시각 + 그 칸을 걸음 문 밖에서 쓰는 자리(정적 후보) 한 줄씩.
 //   판 하나 ≈ 30 ~ 35분(혼자). 짧게: `T1323_NIGHT_DAYS=2`.
+//   ★[T2352 2026-12-23] 짧은 꼴 `T2352_SHORT=1` — 본판 10날(T2305 의 어긋남이 날 8 뒤에 섰다 — 그 날을 넘긴다 · T2308 고침을 다 되돌린 사본은 날 8 에 ⑥ 이 빨개진다. ⑦ 은 그 사본에서 16날까지도 0 이라 짧은 꼴로는 못 본다 → 일터 깨움을 만지면 30날) · 미끼 판을 본판과 나란히(제 포트 띠). 기본 = 종전 30날 · 차례로.
 //   ★미끼 [T1356] — 존 사본 한 곳: 거름(`_t1322Skip`)의 결정 시각 문 `!(now < A.NDA[s])` 를 `false` 로(결정 시각이 지나도 건넌다) → 짧은 판(`T1356_BAIT_DAYS` · 기본 2날)에서
 //     ③ 어긋남 > 0 이 빨강이어야 한다. 존은 판 자의 아이라 이 파일을 프리로드(`T1294_PRELOAD`)로 싣고 `__T1322_BAIT=1` 일 때만 `server/zone.js` 를 읽을 때 바꾼다
 //     (프로세스마다 바꾼 자리 수를 `__T1322_BAIT_LOG` 에 한 줄 — 판정이 센다).
@@ -29,15 +30,22 @@ if (require.main !== module) {   // ★[T1356] 프리로드로 실렸을 때 —
   return;
 }
 if (require.main === module) require('./lib-port').noCentral();   // [T1288] central 없이 존을 띄운다 — 존이 기본 localhost:3010(나란히 돌면 남의 central)에 붙지 않게 닿지 않는 주소를 준다
-const path = require('path'), fs = require('fs'), os = require('os'), { spawnSync } = require('child_process');
+const path = require('path'), fs = require('fs'), os = require('os'), { spawn, spawnSync } = require('child_process');
 const ROOT = path.join(__dirname, '..');
-const DAYS = +(process.env.T1323_NIGHT_DAYS || 30), SEED = String(process.env.T1323_NIGHT_SEED || 1020);
+const SHORT = process.env.T2352_SHORT === '1';   // ★[T2352]
+const DAYS = +(process.env.T1323_NIGHT_DAYS || (SHORT ? 10 : 30)), SEED = String(process.env.T1323_NIGHT_SEED || 1020);
 let pass = 0, fail = 0;
 const ok = (c, m, d) => { if (c) { pass++; console.log('  ✓ ' + m + (d !== undefined ? '  ' + d : '')); } else { fail++; console.log('  ✗ ' + m + (d !== undefined ? '  ' + d : '')); } };
 const out = fs.mkdtempSync(path.join(os.tmpdir(), 't1323-night-'));
 console.log(`\n=== 첫 거름 견줌 판 — 시드 ${SEED} · ${DAYS}날 · ${out} ===`);
 const t0 = Date.now();
 const runEnv = (dir, extra) => ({ ...process.env, T1278_ROOT: ROOT, T1294_SEED: SEED, T577_PORT_BASE: process.env.T577_PORT_BASE || '47900', T1322_PREFILTER: 'verify', T1337_WAKE: 'verify', T1348_WALK: 'verify', T1348_WORK: 'verify', T1365_WORK: 'verify', T1322_STAT: path.join(dir, 'st-%p.json'), ...(extra || {}) });   // ★[PM land1083] T1348 견줌 둘(S4) + T1356 `runEnv` · `stats`(S12) 합침
+// 미끼 판(아래 [T1356]) — 짧은 꼴은 본판과 나란히 먼저 띄워 두고 · 기본은 본판 뒤에 띄운다
+const BD = +(process.env.T1356_BAIT_DAYS || 2), bout = fs.mkdtempSync(path.join(os.tmpdir(), 't1356-bait-')), blog = path.join(bout, 'bait.log');
+const baitRun = () => new Promise((res) => { const c = spawn(process.execPath, [path.join(ROOT, 'scripts', 't1294', 'run.cjs'), path.join(bout, 'run'), String(BD)], {
+  cwd: ROOT, stdio: ['ignore', 'ignore', 'ignore'], env: runEnv(bout, { T577_PORT_BASE: String(+(process.env.T577_PORT_BASE || 47900) + (SHORT ? 1000 : 0)), T1294_PRELOAD: __filename, __T1322_BAIT: '1', __T1322_BAIT_LOG: blog }) });
+  c.on('error', () => res({ status: null })); c.on('exit', (status) => res({ status })); });
+const baitEarly = SHORT ? baitRun() : null;
 const r = spawnSync(process.execPath, [path.join(ROOT, 'scripts', 't1294', 'run.cjs'), path.join(out, 'run'), String(DAYS)], {
   cwd: ROOT, stdio: ['ignore', 'inherit', 'inherit'], env: runEnv(out) });
 const st = fs.existsSync(path.join(out, 'run', 'status.json')) ? JSON.parse(fs.readFileSync(path.join(out, 'run', 'status.json'), 'utf8')) : null;
@@ -88,16 +96,14 @@ if (S.bad) {
 }
 try { fs.rmSync(out, { recursive: true, force: true }); } catch (e) {}
 // ★미끼 [T1356] — 서 있는 몸 조건 한 줄을 뺀 존 사본으로 짧은 판 → ③ 어긋남 > 0(빨강)이어야 한다 · 판은 끝까지 돌아야 한다(죽은 빨강이 아님)
-{
-  const BD = +(process.env.T1356_BAIT_DAYS || 2), bout = fs.mkdtempSync(path.join(os.tmpdir(), 't1356-bait-')), blog = path.join(bout, 'bait.log');
-  const br = spawnSync(process.execPath, [path.join(ROOT, 'scripts', 't1294', 'run.cjs'), path.join(bout, 'run'), String(BD)], {
-    cwd: ROOT, stdio: ['ignore', 'ignore', 'ignore'], env: runEnv(bout, { T1294_PRELOAD: __filename, __T1322_BAIT: '1', __T1322_BAIT_LOG: blog }) });
+(async () => {
+  const br = await (baitEarly || baitRun());
   const bst = fs.existsSync(path.join(bout, 'run', 'status.json')) ? JSON.parse(fs.readFileSync(path.join(bout, 'run', 'status.json'), 'utf8')) : null;
   const BS = stats(bout), ns = fs.existsSync(blog) ? fs.readFileSync(blog, 'utf8').trim().split('\n').filter(Boolean).map((l) => +l.split(' ')[1]) : [];
   const nOk = ns.length > 0 && ns.every((x) => x === 1);
   ok(nOk && br.status === 0 && !!bst && bst.valid && BS.vchecks > 0 && BS.bad > 0, '미끼 — 결정 시각이 지나도 건너는 존 사본(거름 결정 시각 문 한 곳) → ③ 어긋남 > 0 빨강(판은 끝까지 돌았다)',
     `바꾼 자리 ${nOk ? 1 : JSON.stringify(ns)}(존 프로세스 ${ns.length}) · ${BD}날 · rc ${br.status} · 견줌 ${BS.vchecks} · 어긋남 ${BS.bad}${Object.keys(BS.why).length ? ' · ' + JSON.stringify(BS.why) : ''}`);
   try { fs.rmSync(bout, { recursive: true, force: true }); } catch (e) {}
-}
 console.log(`\n=== T1322 첫 거름 견줌 판 ${pass} 통과 · ${fail} 실패 ===`);
 process.exit(fail ? 1 : 0);
+})();

@@ -846,6 +846,7 @@ const WAR_BC_MS = 500;                     // war_battle 집계 broadcast thrott
 
 const state = {
   ready: false,
+  _t2351Off: process.env.T2351_RET_DEFER_SAME_DAY === '0',   // ★[T2351] 켬 기본 — 미룬 귀로도 그날 떠난다(`tickCaravanBodies` 머리 주석 · 칸을 state 에 두는 까닭 = 그 함수 글자를 따로 평가하는 자)
   zoneId: null,
   deps: null,      // zone.js 주입: { spawnNpc, players, npcs, broadcast, isTerrainBlockedLocal, isWaterTileLocal }
   db: null,        // zone-local-db (require 캐시 = zone.js와 동일 인스턴스)
@@ -8339,9 +8340,13 @@ function _t1182Escort(body,dtMs,players) {
 // ★★[T2132 덧 · T2121 덧 표 · 손잡이 없음] **머묾 끝 귀로 출발은 한 틱에 몫 50 ms 까지** — 넘으면 남은 몸은 다음 틱에(같은 날 · 같은 차례 · 몸 차례 그대로).
 //   왜: 다시 뜬 판은 꺼져 있던 동안 머묾 끝이 다 지나 머묾 몸이 첫 틱에 한꺼번에 귀로에 선다(live-d100b 마감 창 +30초 = 12대 · 길 사슬 `_t1320Chain` 이 한 대 1.5초 · 한 틱 18.6초).
 //   몫 50 ms 는 이 줄의 상수(새 손잡이 0). 가상 시계 판은 한 콜백 안에서 시계가 안 흘러 몫이 바닥나지 않는다(기준선 판 바이트 같음). 실제 시계 판은 미룬 몸이 몇 틱 늦게 선다(날 · 차례는 그대로).
+// ★★[T2351 2026-12-23 · 손잡이 `T2351_RET_DEFER_SAME_DAY`(켬 기본 · 되돌림 `=0` = 종전 줄)] **미룬 몸도 그날 떠난다.**
+//   결함(T2347 §1): econ 이 밀린 판에선 다음 틱에 다음 날 마감이 바로 열려 미룬 몸이 하루 늦게 떠났다(정산 하루 밀림 → 온 세계 갈림) — 위 "날은 그대로"가 안 섰다.
+//   ⇒ ㉠ 미룬 몸은 걸음 셈(`_t1182At` · `_t1253N`)을 떠날 알갱이 앞에 두고 멈춘다 — 다음 틱이 그 알갱이부터 잇는다(걸음 잃음 0).
+//      ㉡ 미룬 몸이 남은 틱엔 `_dayEdge` 가 다음 날(현지 자정 창)을 안 연다. 한 틱에 적어도 한 대는 떠난 틱만 붙든다 — 못 떠나는 몸(장 정산 기다림)이 몫을 다 써도 날이 멎지 않는다.
 function tickCaravanBodies(now) {
   const bodies = state.caravanBodies;
-  state._t2132RetMs = 0;   // ★[T2132 덧] 이 틱 귀로 출발 몫(ms) — 셈 칸은 state 에(함수 글자를 따로 평가하는 자도 그대로 돈다)
+  state._t2132RetMs = 0; state._t2351Left = false; state._t2351Go = 0;   // ★[T2132 덧] 이 틱 귀로 출발 몫(ms) — 셈 칸은 state 에(함수 글자를 따로 평가하는 자도 그대로 돈다)
   const frameDtMs = Math.min(500, Math.max(1, now - (state._carTickAt || now)));
   state._carTickAt = now;
   if (T775_RESUME && T661_ON && state.ready) _t775Resume(now);   // ★[T775] 다시 뜬 판 — 첫 경계를 기다리지 않는다(끔 = 이 줄 무동작)
@@ -8373,7 +8378,7 @@ function tickCaravanBodies(now) {
     if (body.phase === 'linger') {
       p.vx = 0; p.vy = 0;
       _escortMarch(body, dtMs, players);   // ★[convoy] 머묾 중에도 호위는 후미 정위치로 수렴·정지
-      if (_st >= body.lingerUntil) { const _rs = state._t2132RetSt || (state._t2132RetSt = { defer: 0, maxOne: 0 }); if (state._t2132RetMs >= 50) { _rs.defer++; continue; } const _r0 = Date.now(); startReturnLeg(body, now); const _rd = Date.now() - _r0; state._t2132RetMs += _rd; if (_rd > _rs.maxOne) _rs.maxOne = _rd; }   // ★[T2132 덧] 틱 몫 · ★[T1253] 켬 = 머묾 끝도 econ 날 시계 · 알갱이 시각(끔 = `_st` 가 `now`)
+      if (_st >= body.lingerUntil) { const _rs = state._t2132RetSt || (state._t2132RetSt = { defer: 0, maxOne: 0 }); if (state._t2132RetMs >= 50) { _rs.defer++; if (state._t2351Off) continue; state._t2351Left = true; if (_tk) { body._t1182At = _o; body._t1253N = _n0 + _si; _t1698.gr -= _sn - _si; } break; } const _r0 = Date.now(); startReturnLeg(body, now); if (body.phase !== 'linger') state._t2351Go++; const _rd = Date.now() - _r0; state._t2132RetMs += _rd; if (_rd > _rs.maxOne) _rs.maxOne = _rd; }   // ★[T2132 덧] 틱 몫 · ★[T1253] 켬 = 머묾 끝도 econ 날 시계 · 알갱이 시각(끔 = `_st` 가 `now`)
       continue;
     }
     const c = body.c;
@@ -15907,6 +15912,7 @@ function _dayEdge(now) {
   if (T1503_CLOSE_SLICE && _t1503DueForce(now)) return;   // ★[T1503 ⓓ] 다음 날이 왔다 — 남은 마감을 이 틱에 다 닫는다(센다)
   if (state.tickJobs) { const _due = T714_DUE_FIRST && TB.DEC_FIRST && (T731_ON ? _t731Due(now) : gameDayOf(now) > state.lastGameDay); if (_due) { TB.lateBegin(); _probe.t714Due = (_probe.t714Due || 0) + 1; }
     if (!_due && T695_LATE()) { state._t695C = true; return; } state._t695Starved = false; if (!TB.out(TICK_SLICE_MS, 'close')) _drainTickJobs(now); return; }
+  if (state._t2351Left && !state.dayFreeze) { const S = state._t2132RetSt; if (state._t2351Go) { S.hold = (S.hold | 0) + 1; return; } S.stuck = (S.stuck | 0) + 1; }   // ★[T2351 ㉡] 미룬 귀로가 남았다 — 이 틱엔 다음 날을 안 연다(얼림 = 종료 저장은 안 붙든다)
   if (T731_ON) { _t731Tick(now); return; }   // ★[T731] 켬 = 마을마다 현지 00:00 정산(동 → 서 · 아래 `_t731Tick`) · 끔 = 아래 종전 그대로
   if (state.dayFreeze) return;
   if (T690_DAY_PHASE) { const n = _t690Due(now); if (n) { _t690Open(n, gameDayOf(now) > state.lastGameDay); _drainTickJobs(now); return; } }   // ★[T690] 위상이 온 마을의 생활층(다음 경계 전엔 남은 전부)

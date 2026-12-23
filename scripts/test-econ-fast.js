@@ -13,8 +13,12 @@
 //      이어 날 40 까지 econ 날 지문(곳간 · 사람 · 집 · 금고) · 여덟 수가 한 글자 같다 · 켬 판은 끝까지 빠른 꼴
 //   ③ 전쟁 판 — 새 세계 400날(시드 1020 — 첫 전쟁 날 ≈370) 끔 · 켬 나란히: 끔은 전쟁 뒤 사전 모드로 내려간다 · 켬은 끝까지 빠른 꼴 · 400날 지문 · 여덟 수 같음
 //   판 조건 = 서버 기준선 자(`VILLAGE_CARAVAN_MAX=0` · `T400_BUILD_ACT=0` — T650 econ 바이트 결정론이 선 판). 전체 ≈9분.
-// 실행: node scripts/test-econ-fast.js
+// ★[T2352 2026-12-23] 짧은 꼴 `T2352_SHORT=1`(기본 = 종전 400날) — ③ 이 400날인 까닭은 첫 전쟁이 개전 보호기(`WAR_MIN_DAY` 365) 뒤에야 서기 때문이다.
+//   짧은 꼴은 있는 시험 훅 `WAR_FIXTURE`(날 3 에 가까운 쌍 셋이 선포 — 그 뒤 행군 · 교전 · 위협은 제품 길 그대로)를 두 팔에 똑같이 주고 40날만 돈다 —
+//   재는 것(전쟁 뒤 객체 꼴 · 날 지문 · 여덟 수)은 같다. (`WAR_MINDAY` 를 날 40 으로 당기는 길은 100날 안에 전쟁이 한 번도 안 서서 버렸다.)
+// 실행: node scripts/test-econ-fast.js   ·   T2352_SHORT=1 node scripts/test-econ-fast.js
 'use strict';
+const SHORT = process.env.T2352_SHORT === '1', WAR_DAYS = SHORT ? 40 : 400, WAR_ENV = SHORT ? { WAR_FIXTURE: 'assault*3', WAR_FIXTURE_DAY: '3' } : {};   // ★[T2352]
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
@@ -122,11 +126,13 @@ const knob = (env, on) => { if (on) delete env.T862_ECON_FAST; else env.T862_ECO
 const wait = (c, ms) => new Promise((res) => { const k = setTimeout(() => { try { c.kill('SIGKILL'); } catch (e) {} }, ms); c.on('exit', (code) => { clearTimeout(k); res(code); }); });
 const readJ = (f) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return null; } };
 // 새 세계 판(t577 자) — 끝에 DB 가 남는다
-async function fresh(tag, days, on, probe) {
+async function fresh(tag, days, on, probe, extra) {
   const dir = path.join(TMP, tag), out = path.join(TMP, tag + '.json');
-  const env = knob(Object.assign({}, process.env, BASE, { T577_DIR: dir, T577_PAR: '1', T577_TAG: 'run', T745_VCLOCK: '1', NODE_OPTIONS: VCLOCK + (probe ? ` --require ${PROBE}` : '') }, probe ? { T862_PROBE_OUT: out } : {}), on);
+  const env = knob(Object.assign({}, process.env, BASE, extra || {}, { T577_DIR: dir, T577_PAR: '1', T577_TAG: 'run', T745_VCLOCK: '1', NODE_OPTIONS: VCLOCK + (probe ? ` --require ${PROBE}` : '') }, probe ? { T862_PROBE_OUT: out } : {}), on);
   const c = spawn(process.execPath, [path.join(ROOT, 'scripts', 't577-server-run.js'), String(days), '1020'], { cwd: ROOT, env, stdio: 'ignore' });
-  await wait(c, 1800000);
+  // ★[T2352] 시한 — 400날 판은 지금 세계에서 30분을 넘는다(재 본 판이 날 360 즈음에서 잘려 지문 0날 = 빨강 다섯). 날 수가 많으면 90분.
+  const cut = days > 100 ? 90 * 60000 : 30 * 60000, rc = await wait(c, cut);
+  if (rc === null) console.log(`    ${tag}: 시한 ${cut / 60000}분에 끊김`);
   return { dir, probe: readJ(out) || { days: [], err: 'probe 없음' }, run: readJ(path.join(dir, 'run-1020.json')) || {}, db: path.join(dir, 'run-1020.db') };
 }
 // 다시 뜬 판 — 저장된 DB 사본으로 존을 띄운다(t577 자와 같은 아이 조건 · 같은 훅 · 날 `T577_DAYS` 에 닿으면 닫힌다)
@@ -158,14 +164,14 @@ const sameDays = (A, B) => { const i = A.probe.days.findIndex((d, k) => !B.probe
   ok(R1.probe.dictMax === 0 && R0.probe.dictLast > 0, '켬 판은 날 40 까지 빠른 꼴 · 끔 판은 사전 모드 그대로', `켬 최대 ${R1.probe.dictMax} · 끔 끝 날 ${R0.probe.dictLast}`);
   ok(R0.run.eight && JSON.stringify(R1.run.eight) === JSON.stringify(R0.run.eight), '여덟 수 같음', JSON.stringify(R1.run.eight));
 
-  console.log('\n③ 전쟁 판 — 새 세계 400날(시드 1020) 끔 · 켬 나란히');
-  const [OFF, ON] = await Promise.all([fresh('war-off', 400, false, true), fresh('war-on', 400, true, true)]);
-  ok(OFF.probe.days.length >= 390 && ON.probe.days.length === OFF.probe.days.length && !OFF.probe.err && !ON.probe.err, '[상황] 두 판이 다 돌았다(econ 날 지문 · 관측 실패 0)', `날 ${OFF.probe.days.length} · ${ON.probe.days.length}`);
+  console.log(`\n③ 전쟁 판 — 새 세계 ${WAR_DAYS}날(시드 1020${SHORT ? ' · 짧은 꼴 WAR_FIXTURE=' + WAR_ENV.WAR_FIXTURE : ''}) 끔 · 켬 나란히`);
+  const [OFF, ON] = await Promise.all([fresh('war-off', WAR_DAYS, false, true, WAR_ENV), fresh('war-on', WAR_DAYS, true, true, WAR_ENV)]);
+  ok(OFF.probe.days.length >= WAR_DAYS - 10 && ON.probe.days.length === OFF.probe.days.length && !OFF.probe.err && !ON.probe.err, '[상황] 두 판이 다 돌았다(econ 날 지문 · 관측 실패 0)', `날 ${OFF.probe.days.length} · ${ON.probe.days.length}`);
   ok(OFF.probe.warDays > 0 && OFF.probe.threatDays > 0, '[상황] 전쟁이 섰고 위협 자국이 마을에 붙었다(지우기 줄이 실제로 돈다)', `전쟁 날 ${OFF.probe.warDays} · 자국 날 ${OFF.probe.threatDays}`);
   ok(OFF.probe.dictMax > 0, '★자명 통과 금지 — 끔 판 econ 객체는 전쟁 뒤 사전 모드로 내려간다(종전)', `최대 ${OFF.probe.dictMax}/${OFF.probe.n} · 끝 날 ${OFF.probe.dictLast}`);
-  ok(ON.probe.dictMax === 0 && ON.probe.threatDays > 0, '★★켬 판 econ 객체는 400날 내내 전부 빠른 꼴(자국이 붙었다 지워진 판에서)', `최대 ${ON.probe.dictMax} · 자국 날 ${ON.probe.threatDays}`);
+  ok(ON.probe.dictMax === 0 && ON.probe.threatDays > 0, '★★켬 판 econ 객체는 판 내내 전부 빠른 꼴(자국이 붙었다 지워진 판에서)', `최대 ${ON.probe.dictMax} · 자국 날 ${ON.probe.threatDays}`);
   const bad3 = sameDays(OFF, ON);
-  ok(bad3 === null, '★★econ 날 지문 같음(곳간 · 사람 · 집 · 금고 · 400날)', bad3 === null ? `${ON.probe.days.length}날` : `첫 갈림 날 ${bad3}`);
+  ok(bad3 === null, '★★econ 날 지문 같음(곳간 · 사람 · 집 · 금고 · 전쟁 판)', bad3 === null ? `${ON.probe.days.length}날` : `첫 갈림 날 ${bad3}`);
   ok(OFF.run.eight && JSON.stringify(ON.run.eight) === JSON.stringify(OFF.run.eight), '여덟 수 같음', JSON.stringify(ON.run.eight));
   try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (e) {}
   console.log(`\n=== ${pass} 통과 / ${fail} 실패 ===\n`);
