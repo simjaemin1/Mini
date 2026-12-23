@@ -142,7 +142,7 @@ console.log('\n미끼');
 const B = {
   a: ['  if (sp && I.me && RW && !RW.ok && ', '  if (false && sp && I.me && RW && !RW.ok && '],
   b: ['const cutF = !!(I.myFire && I.lineCut && I.lineCut(I.myFire))', 'const cutF = false'],
-  c: ['{ const ff = onbFireFood(I, K); if (ff) {', '{ const ff = null; if (ff) {'],
+  c: ['{ const ff = onbDayFood(I, K) || onbFireFood(I, K); if (ff) {', '{ const ff = null; if (ff) {'],
   d: ['  if (pk.t === 3 && pc) {', '  if (false && pc) {'],
   e: ['const ff = onbFireFood(I, K, true);', 'const ff = null;'],
 };

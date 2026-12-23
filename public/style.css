@@ -840,6 +840,7 @@ html, body { margin: 0; padding: 0; height: 100%; font-family: var(--font); back
      지도 판이 없으면 이 줄의 오른쪽 위 자리다. 눌림을 먹지 않는다(세계를 누르는 손을 막지 않는다). */
 #onbNext { position: fixed; top: 12px; right: 12px; width: 320px; margin-top: 8px; z-index: 10;
   background: var(--pane); border: 1px solid var(--line); color: var(--fg); pointer-events: none; }
+#onbNext.over { z-index: 30; }   /* ★[T2358 ㉠] 게시판에 밀려 왼쪽 창(#sidePanel 29) 자리에 설 때 — 단추가 그 창에 안 덮이게 */
 #onbNext .pane-head { font-size: 13px; padding: 6px 10px; }
 .onb-next-body { display: flex; align-items: flex-start; gap: 8px; padding: 8px 10px 10px; }
 .onb-next-arrow { flex: 0 0 auto; width: 20px; height: 20px; color: var(--accent);
