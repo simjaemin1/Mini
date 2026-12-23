@@ -130,7 +130,9 @@ async function fresh(tag, days, on, probe, extra) {
   const dir = path.join(TMP, tag), out = path.join(TMP, tag + '.json');
   const env = knob(Object.assign({}, process.env, BASE, extra || {}, { T577_DIR: dir, T577_PAR: '1', T577_TAG: 'run', T745_VCLOCK: '1', NODE_OPTIONS: VCLOCK + (probe ? ` --require ${PROBE}` : '') }, probe ? { T862_PROBE_OUT: out } : {}), on);
   const c = spawn(process.execPath, [path.join(ROOT, 'scripts', 't577-server-run.js'), String(days), '1020'], { cwd: ROOT, env, stdio: 'ignore' });
-  await wait(c, 1800000);
+  // ★[T2352] 시한 — 400날 판은 지금 세계에서 30분을 넘는다(재 본 판이 날 360 즈음에서 잘려 지문 0날 = 빨강 다섯). 날 수가 많으면 90분.
+  const cut = days > 100 ? 90 * 60000 : 30 * 60000, rc = await wait(c, cut);
+  if (rc === null) console.log(`    ${tag}: 시한 ${cut / 60000}분에 끊김`);
   return { dir, probe: readJ(out) || { days: [], err: 'probe 없음' }, run: readJ(path.join(dir, 'run-1020.json')) || {}, db: path.join(dir, 'run-1020.db') };
 }
 // 다시 뜬 판 — 저장된 DB 사본으로 존을 띄운다(t577 자와 같은 아이 조건 · 같은 훅 · 날 `T577_DAYS` 에 닿으면 닫힌다)
