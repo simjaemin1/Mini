@@ -57,9 +57,9 @@ console.log('\n⑤ 미끼');
 {
   const cut = (a, b) => { const n = SRC.split(a).length - 1; return { n, s: SRC.replace(a, () => b) }; };
   const A = cut('w.name === x.name && ', ''), ra = run({ 'e2e-b.js': [1, CAM] }, ['e2e-b.js'], { src: A.s });
-  ok(A.n === 1 && ra.rc === 0, 'ⓐ 하네스 이름을 안 보는 사본은 남의 줄을 덮는다(바꾼 자리 1)', ra.out.split('\n')[0]);
+  ok(A.n === 1 && ra.rc === 0, '미끼 ⓐ 하네스 이름을 안 보는 사본은 남의 줄을 덮는다(바꾼 자리 1)', ra.out.split('\n')[0]);
   const B = cut('r.length ? r : [`까닭 줄 없음(rc ${rc})`]', 'r'), rb = run({ 'e2e-a.js': [124, '  ✓ 하나'] }, ['e2e-a.js'], { src: B.s });
-  ok(B.n === 1 && rb.rc === 0, 'ⓑ 까닭 줄 없는 실패를 빈 목록으로 내는 사본은 시한을 초록으로 읽는다(바꾼 자리 1)', rb.out.split('\n')[0]);
+  ok(B.n === 1 && rb.rc === 0, '미끼 ⓑ 까닭 줄 없는 실패를 빈 목록으로 내는 사본은 시한을 초록으로 읽는다(바꾼 자리 1)', rb.out.split('\n')[0]);
 }
 console.log(`\n=== test-webkit-known 결과: 통과 ${pass} · 실패 ${fail} ===`);
 process.exit(fail ? 1 : 0);

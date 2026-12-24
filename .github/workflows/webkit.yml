@@ -15,7 +15,7 @@ on:
         options: [all, soak]
         default: all
       conds:
-        description: 'soak 조건(JSON 목록) — base · half · nomt · nowater · nosound · nobgm · nogl'
+        description: 'soak 조건(JSON 목록) — base · half · nomt · nowater · nosound · nobgm · nogl · tap(우클릭 누른 ms · 카메라 — 가만히 대신)'
         default: '["base","half","nomt","nowater","nosound"]'
   pull_request:
     paths:
@@ -130,7 +130,10 @@ jobs:
           DEBUG: pw:browser
           SOAK_GDB: '1'
           SOAK_OUT: /tmp/soak
-        run: ulimit -c unlimited; node 계측/T2367_2026-12-24/soak.js ${{ matrix.cond }} 600 | tee /tmp/soak/soak.log; tail -1 /tmp/soak/soak.log >> "$GITHUB_STEP_SUMMARY"
+        run: |
+          ulimit -c unlimited
+          if [ "${{ matrix.cond }}" = tap ]; then TAP_ENGINE=webkit DEBUG= node 계측/T2367_2026-12-24/tap-probe.js; else node 계측/T2367_2026-12-24/soak.js ${{ matrix.cond }} 600; fi | tee /tmp/soak/soak.log
+          tail -1 /tmp/soak/soak.log >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
