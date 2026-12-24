@@ -94,8 +94,8 @@ function clientRun(src) {
   const hun = (h, x) => Object.assign({ bodyNeed: { thirst: 0, hunger: 2, cold: 0 }, hunger: h, bag: { ore_gold: 1, berry: 3 } }, x || {});
   const D = (o) => plan([G], o), dl = (q) => q.stage === 'quest' && /납품하십시오/.test(q.t);
   r.d = { near: dl(D({ at: 31, I: hun(21) })), at200: dl(D({ at: 200, I: hun(21) })), in: dl(D({ I: hun(40) })), home: dl(H([G], { at: 31, I: hun(21) })), sorted: dl(D({ at: 31, I: hun(21, { bag: { gold: 1 } }) })) };
-  const MN = { fiber: 2, minnow: 19, pebble: 1, berry: 3 }, st1 = { bodyNeed: { thirst: 0, hunger: 1, cold: 0 }, winterOff: true, tools: ROD, held: null, cookRecipes: {}, bag: MN };
-  r.win = [40, 20].map((h) => plan([F], { at: 57, I: Object.assign({ hunger: h }, st1) })); r.wfar = plan([F], { at: 201, I: Object.assign({ hunger: 40 }, st1) }).stage;
+  const MN = { fiber: 2, minnow: 19, pebble: 1, berry: 3 }, st1 = { bodyNeed: { thirst: 0, hunger: 1, cold: 0 }, fed: true, winterOff: true, tools: ROD, held: null, cookRecipes: {}, bag: MN };
+  r.win = [40, 20].map((h) => plan([F], { at: 57, I: Object.assign({ hunger: h }, st1) })); r.unfed = plan([F], { at: 57, I: Object.assign({ hunger: 40 }, st1, { fed: false }) }).stage; r.fn = [56, 40, 40, 43, 30].map((h) => vm.runInContext(`onbFedNote(${h})`, Cx)).join(); r.wfar = plan([F], { at: 201, I: Object.assign({ hunger: 40 }, st1) }).stage;
   r.hfood = [40, 20].map((h) => H([F], { at: 57, I: { bodyNeed: { thirst: 0, hunger: 0, cold: 0 }, hunger: h, bag: { minnow: 19, food: 0 }, tools: ROD, held: null, nearRes: (t) => (t.includes('berry_bush') ? { x: me.x + 320, y: me.y, d: 320, type: 'berry_bush' } : null) } }));
   r.nd = { h20: D({ at: 31, I: hun(20) }).stage, h5: D({ at: 31, I: hun(5) }).stage, at201: D({ at: 201, I: hun(21) }).stage, less: plan([R('ore_gold', 2)], { at: 31, I: hun(21) }).stage };
   r.th = D({ at: 31, I: hun(21, { bodyNeed: { thirst: 2, hunger: 2, cold: 0 } }) }).stage; r.build = plan([R('wood')], { I: hun(21, { bag: { wood: 9, berry: 1 }, need: { verb: 'chop' }, tools: [], held: null }) }).stage; r.dtxt = D({ at: 31, I: hun(21) }).t;
@@ -134,6 +134,7 @@ ok(R.hide.stage === 'rest', '① 가죽 · 고기만이면 종전', R.hide.t);
 ok(R.d.near && R.d.at200 && R.d.in && R.d.home && R.d.sorted, '② 허기 20 위 · 200걸음 안 → 납품 먼저(집 선 사람 · 가려낸 꼴도)', R.dtxt);
 ok(T.c(R) && T.d(R) && R.nd.less === 'eat', '② 허기 20 이하 · 201걸음 · 덜 모음 → 먹기 먼저', JSON.stringify(R.nd));
 ok(dlv(R.win[0]) && R.win[1].stage === 'eat' && R.wfar === 'eat', '② 산딸기 철 밖(배고픔 1단계 · 낚시 사다리가 부탁 앞)에도 납품 먼저 · 허기 20 · 201걸음이면 낚시', `${R.win[0].t} | ${R.win[1].stage} · ${R.wfar}`);
+ok(R.unfed === 'eat' && R.fn === 'false,false,false,true,true', '② 배고픔 1단계에서 첫 끼 전이면 먹기 먼저 · 허기 수가 오르면 먹은 것', `${R.unfed} · ${R.fn}`);
 ok(dlv(R.hfood[0]) && !dlv(R.hfood[1]), '② 집 선 사람 — 하루치 먹을 것이 없어도 다 모았으면 납품 먼저 · 허기 20이면 종전', `${R.hfood[0].t} | ${R.hfood[1].t}`);
 ok(R.th === 'drink' && R.build === 'eat', '② 목마름이 급하면 물 먼저 · 칸이 납품을 안 낼 때는 끼어들지 않음', `${R.th} · ${R.build}`);
 ok(T.e(R), '③ 물고기 부탁 — 낚싯대 사다리 다섯 걸음', R.f.map((q) => q.p.item).join(' → '));
@@ -169,7 +170,7 @@ const CB = {
   a: ['&& M[c.k] <= ONB_HOME_ORE_MIN)', ')'],
   b: ['  for (const c of ore.concat(more', '  for (const c of [].concat(more'],
   c: ['  if (!p || !p.deliver || !(I.hunger > ONB_DELIVER_HUNGER)) return false;', '  if (!p || !p.deliver) return false;'],
-  g: ['&& !onbDeliverNear(I, p)) { const wf', ') { const wf'],
+  g: ['&& !(I.fed && onbDeliverNear(I, p))) { const wf', ') { const wf'],
   d: ['/ cell <= ONB_DELIVER_STEPS)', '/ cell <= 1e9)'],
   e: ['  if (onbIsFishAsk(k, give)) {', '  if (false) {'],
   f: ['  if (k !== ONB_SALT) return null;', '  if (k) return null;'],

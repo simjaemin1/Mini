@@ -2121,6 +2121,9 @@ function onbBoardKeyTxt() {
 //     뿌리(보고/T2366): 가을 임업1 이 납을 들고 마을 31걸음 앞에서 배고파 돌아갔다 온 사이 날이 바뀌어 마을이 그 부탁을 거뒀다.
 //     납품을 새로 고르지 않는다 — 몸이 안 급했다면 칸이 냈을 걸음이 납품일 때 그 칸 그대로(집 지을 나무를 부탁에 쓰라고 하지 않게).
 const ONB_DELIVER_HUNGER = 20, ONB_DELIVER_STEPS = 200;   // PM
+// 배고픔 1단계의 납품 먼저는 첫 끼를 먹은 뒤부터 — 납품이 가입 · 터 잡기를 열어 첫 먹기가 3.8 → 13.2분으로 늦었다(가을 광산4 판). 허기 수가 오르면 먹은 것(서버 계기는 먹을 때만 오른다).
+let onbFedAt = NaN, onbFed = false;
+function onbFedNote(h) { if (h > onbFedAt) onbFed = true; onbFedAt = h; return onbFed; }
 function onbHasAsk(I, s) {   // 싼 거르기 — 다 모은 부탁이 하나라도 있나(없으면 부탁 셈을 안 한다)
   if (!I.bag) return false;
   const all = [I.nearVid, I.greet && I.greet.vid, s.vid].filter((v) => v != null && I.boards).map((v) => I.boards(v)).concat([I.vvReq]).reduce((a, b) => a.concat((b && b.rows) || []), (I.greet && I.greet.quest) ? [I.greet.quest] : []);
@@ -2221,7 +2224,7 @@ function onbNextPlan(I) {
       guide: [`${homeName} 마을이 화살표 쪽에 있습니다. `, K('WASD'), ' 키로 걸어 들어가면 촌장이 맞아 줍니다.'],
       target: home, gate: s.vid };
   }
-  if ((p.stage === 'quest' || p.questStep) && !onbDeliverNear(I, p)) { const wf = onbWinterFish(I, K); if (wf) { wf.place = place; return onbSickNote(I, wf); } }   // ★[T2316 ②] 켠 철 밖 겨울 — 먹을 것이 없고 배고픔이 섰으면 부탁 말보다 낚시 사다리(끔 · 철 안 = null → 종전)
+  if ((p.stage === 'quest' || p.questStep) && !(I.fed && onbDeliverNear(I, p))) { const wf = onbWinterFish(I, K); if (wf) { wf.place = place; return onbSickNote(I, wf); } }   // ★[T2316 ②] 켠 철 밖 겨울 — 먹을 것이 없고 배고픔이 섰으면 부탁 말보다 낚시 사다리(끔 · 철 안 = null → 종전)
   if (p.fireStep && I.myFire && I.myFire.lit !== false) { const ff = onbDayFood(I, K) || onbFireFood(I, K); if (ff) { ff.place = place; return onbSickNote(I, ff); } }   // ★[T2353 ㉢] 불 곁에서 할 수 있는 먹을 것 걸음이 "불 곁에 머무르십시오"보다 먼저 · ★[T2358 ㉣] 낮에는 먹을 것 사다리 전부
   if (p.gate != null && near === p.gate) p.target = null;   // 그 마을 게이트 안이면 화살 없음(닿았다)
   if (I.needSoft && tp0 && !p.fireStep && !p.questStep && !p.claimStep && !p.homeStep) p = tp0;   // ★[T2188] 부탁 걸음이 섰으면 그 걸음이 먼저(바위 곁 맨손 줍기의 돌괭이 말에 끌려 자갈을 돌괭이에 써 버림 · T2188 판)   // ★[T2138] 불 걸음이 안 섰으면 줍기 갈래 막힘도 종전처럼 맨 먼저
@@ -2338,6 +2341,7 @@ function onbNextInputs() {
     landWarn: () => onbLandWarn(c),   // ★[T2158] 줍기 앞 한 줄
     // ★[T2163] 몸이 급한 걸음 — 몸 상태 단계(서버가 매긴 무들 · 깎는 축) · 본 칸의 마실 물 · 음식 표(서버 `foodEffects`) · 받은 게시판의 갚을 것(전부 이미 받은 것 · 읽기만)
     bodyNeed: onbBodyNeed(),
+    fed: (typeof myHunger !== 'undefined') && onbFedNote(+myHunger),   // ★[T2374 ㉡] 이 자리에서 첫 끼를 먹었나
     hunger: (typeof myHunger !== 'undefined') ? +myHunger : NaN,   // ★[T2374 ㉡] 허기 수(계기 — 납품 먼저의 문)
     day: (typeof worldClock !== 'undefined' && !!worldClock && typeof darknessLevel === 'function') ? !(darknessLevel() > 0) : false,   // ★[T2358 ㉣] 해가 떠 있나(화면 어둠과 같은 자 · 어스름부터 밤으로 봄)
     winterOff: onbWinterOff(),   // ★[T2316 ②] 켬(welcome `uiCfg.berryMo`)이고 오늘 달(서버 달력 `myCalendar`)이 산딸기 철 밖 — 끔 = false
