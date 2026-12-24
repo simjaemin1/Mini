@@ -1,0 +1,101 @@
+######## == base webkit 죽음 440초 · 멎음 0번 · 글 {"브라우저":17,"콘솔 log":11,"답":1}
+10초 fps 7.8 {"pid":4925,"name":"WPEWebProcess","rss":1092,"thr":45,"fd":40,"maps":4311,"vsz":75252} {"n":78,"cv":{"water":1,"mt":1,"denied":0},"au":"running"}
+70초 fps 8.0 {"pid":4925,"name":"WPEWebProcess","rss":1086,"thr":45,"fd":40,"maps":4235,"vsz":75250} 
+131초 fps 8.2 {"pid":4925,"name":"WPEWebProcess","rss":1088,"thr":44,"fd":40,"maps":4141,"vsz":75313} 
+191초 fps 7.4 {"pid":4925,"name":"WPEWebProcess","rss":1079,"thr":43,"fd":40,"maps":4212,"vsz":75295} 
+252초 fps 3.6 {"pid":4925,"name":"WPEWebProcess","rss":1614,"thr":43,"fd":40,"maps":4271,"vsz":75871} 
+312초 fps 6.6 {"pid":4925,"name":"WPEWebProcess","rss":1165,"thr":45,"fd":40,"maps":4674,"vsz":75602} 
+373초 fps 6.8 {"pid":4925,"name":"WPEWebProcess","rss":1167,"thr":45,"fd":40,"maps":4460,"vsz":75634} 
+433초 fps 6.7 {"pid":4925,"name":"WPEWebProcess","rss":1192,"thr":45,"fd":40,"maps":4377,"vsz":75725} 
+443초 답 못 받음
+439.1초 브라우저 2026-12-23T23:56:53.849Z pw:browser [pid=4899][err] pure virtual method called
+443.3초 답 page.evaluate: Target crashed 
+코어 core.webaudioSrcTask.4925.6 -rw------- 1 runner runner 7870242816 Dec 23 23:56 /tmp/cores/core.webaudioSrcTask.4925.6
+######## == base webkit 죽음 305초 · 멎음 0번 · 글 {"브라우저":17,"콘솔 log":11,"답":1}
+10초 fps 11.1 {"pid":5221,"name":"WPEWebProcess","rss":1061,"thr":44,"fd":40,"maps":3986,"vsz":75190} {"n":111,"cv":{"water":1,"mt":1,"denied":0},"au":"running"}
+70초 fps 11.6 {"pid":5221,"name":"WPEWebProcess","rss":1078,"thr":43,"fd":40,"maps":4220,"vsz":75243} 
+130초 fps 11.2 {"pid":5221,"name":"WPEWebProcess","rss":1073,"thr":42,"fd":40,"maps":3969,"vsz":75337} 
+191초 fps 10.2 {"pid":5221,"name":"WPEWebProcess","rss":1025,"thr":42,"fd":40,"maps":4196,"vsz":75298} 
+251초 fps 6.4 {"pid":5221,"name":"WPEWebProcess","rss":1610,"thr":44,"fd":40,"maps":4203,"vsz":75855} 
+311초 답 못 받음
+304.4초 브라우저 2026-12-23T23:54:32.344Z pw:browser [pid=5195][err] pure virtual method called
+311.0초 답 page.evaluate: Target crashed 
+코어 core.webaudioSrcTask.5221.6 -rw------- 1 runner runner 7880585216 Dec 23 23:54 /tmp/cores/core.webaudioSrcTask.5221.6
+######## == half webkit 죽음 308초 · 멎음 0번 · 글 {"브라우저":17,"콘솔 log":11,"답":1}
+10초 fps 24.6 {"pid":4727,"name":"WPEWebProcess","rss":886,"thr":42,"fd":40,"maps":4400,"vsz":74961} {"n":246,"cv":{"water":1,"mt":1,"denied":0},"au":"running"}
+70초 fps 26.3 {"pid":4727,"name":"WPEWebProcess","rss":888,"thr":41,"fd":40,"maps":4511,"vsz":74963} 
+130초 fps 26.6 {"pid":4727,"name":"WPEWebProcess","rss":895,"thr":42,"fd":40,"maps":4586,"vsz":74994} 
+191초 fps 25.0 {"pid":4727,"name":"WPEWebProcess","rss":898,"thr":41,"fd":40,"maps":4561,"vsz":75001} 
+251초 fps 17.5 {"pid":4727,"name":"WPEWebProcess","rss":1557,"thr":43,"fd":40,"maps":4966,"vsz":75668} 
+311초 답 못 받음
+307.2초 브라우저 2026-12-23T23:54:47.921Z pw:browser [pid=4701][err] pure virtual method called
+311.1초 답 page.evaluate: Target crashed 
+코어 core.webaudioSrcTask.4727.6 -rw------- 1 runner runner 7829237760 Dec 23 23:54 /tmp/cores/core.webaudioSrcTask.4727.6
+######## == half webkit 죽음 508초 · 멎음 0번 · 글 {"브라우저":17,"콘솔 log":11,"답":1}
+10초 fps 26.0 {"pid":4744,"name":"WPEWebProcess","rss":871,"thr":44,"fd":40,"maps":4877,"vsz":74995} {"n":260,"cv":{"water":1,"mt":1,"denied":0},"au":"running"}
+70초 fps 28.9 {"pid":4744,"name":"WPEWebProcess","rss":875,"thr":42,"fd":40,"maps":4273,"vsz":75001} 
+130초 fps 28.4 {"pid":4744,"name":"WPEWebProcess","rss":873,"thr":44,"fd":40,"maps":4619,"vsz":75002} 
+190초 fps 27.2 {"pid":4744,"name":"WPEWebProcess","rss":890,"thr":44,"fd":40,"maps":4046,"vsz":75005} 
+251초 fps 23.3 {"pid":4744,"name":"WPEWebProcess","rss":955,"thr":44,"fd":40,"maps":4760,"vsz":75334} 
+311초 fps 23.4 {"pid":4744,"name":"WPEWebProcess","rss":987,"thr":42,"fd":40,"maps":4663,"vsz":75338} 
+371초 fps 23.8 {"pid":4744,"name":"WPEWebProcess","rss":1140,"thr":42,"fd":40,"maps":4984,"vsz":75354} 
+431초 fps 25.3 {"pid":4744,"name":"WPEWebProcess","rss":995,"thr":43,"fd":40,"maps":4246,"vsz":75430} 
+491초 fps 24.8 {"pid":4744,"name":"WPEWebProcess","rss":993,"thr":42,"fd":40,"maps":4756,"vsz":75430} 
+511초 답 못 받음
+507.3초 브라우저 2026-12-23T23:58:28.800Z pw:browser [pid=4718][err] pure virtual method called
+511.2초 답 page.evaluate: Target crashed 
+코어 core.webaudioSrcTask.4744.6 -rw------- 1 runner runner 7523622912 Dec 23 23:58 /tmp/cores/core.webaudioSrcTask.4744.6
+######## == nomt webkit 죽음 356초 · 멎음 0번 · 글 {"브라우저":17,"콘솔 log":10,"콘솔 warning":1,"답":1}
+10초 fps 7.9 {"pid":4955,"name":"WPEWebProcess","rss":1087,"thr":43,"fd":40,"maps":3969,"vsz":75187} {"n":79,"cv":{"water":1,"mt":0,"denied":1},"au":"running"}
+70초 fps 7.9 {"pid":4955,"name":"WPEWebProcess","rss":1104,"thr":43,"fd":40,"maps":3914,"vsz":75194} 
+131초 fps 8.2 {"pid":4955,"name":"WPEWebProcess","rss":1070,"thr":41,"fd":40,"maps":3912,"vsz":75176} 
+191초 fps 7.3 {"pid":4955,"name":"WPEWebProcess","rss":1055,"thr":41,"fd":40,"maps":3959,"vsz":75221} 
+252초 fps 7.3 {"pid":4955,"name":"WPEWebProcess","rss":1544,"thr":43,"fd":40,"maps":3720,"vsz":75706} 
+312초 fps 7.3 {"pid":4955,"name":"WPEWebProcess","rss":1202,"thr":43,"fd":40,"maps":4224,"vsz":75613} 
+363초 답 못 받음
+354.9초 브라우저 2026-12-23T23:55:39.428Z pw:browser [pid=4929][err] pure virtual method called
+362.8초 답 page.evaluate: Target crashed 
+코어 core.webaudioSrcTask.4955.6 -rw------- 1 runner runner 7813251072 Dec 23 23:55 /tmp/cores/core.webaudioSrcTask.4955.6
+########     at async /home/runner/work/Mini/Mini/계측/T2367_2026-12-24/soak.js:46:162 [[1798069633237,"브라우저","2026-12-23T23:47:13.237Z pw:browser [pid=4907][err] ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory"],[1798069633237,"브라우저","2026-12-23T23:47:13.237Z pw:browser [pid=4907][err] ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory"],[1798069633237,"브라우저","2026-12-23T23:47:13.237Z pw:browser [pid=4907][err] ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default"],[1798069633572,"콘솔 log","[welcome] 312 KB 받는 중 · primary"],[1798069633643,"콘솔 log","[welcome] 312 KB 받음 — 머리 뒤 0.1초 · primary"],[1798069633742,"콘솔 log","[handoff] welcome 처리 = 121 ms"],[1798069633879,"콘솔 log","[water] WebGL 물 레이어 준비"],[1798069640171,"콘솔 log","[props] 가구 스프라이트 21 종 로드 시작"],[1798069681981,"브라우저","2026-12-23T23:48:01.981Z pw:browser [pid=4907][err] pure virtual method called"],[1798069681981,"브라우저","2026-12-23T23:48:01.981Z pw:browser [pid=4907][err] terminate called without an active exception"]]
+    at async /home/runner/work/Mini/Mini/계측/T2367_2026-12-24/soak.js:46:162 [[1798069633237,"브라우저","2026-12-23T23:47:13.237Z pw:browser [pid=4907][err] ALSA lib conf.c:5211:(_snd_config_ev
+######## == nowater webkit 죽음 140초 · 멎음 0번 · 글 {"브라우저":17,"콘솔 log":10,"콘솔 warning":1,"답":1}
+10초 fps 10.8 {"pid":4725,"name":"WPEWebProcess","rss":1100,"thr":42,"fd":40,"maps":4348,"vsz":75236} {"n":108,"cv":{"water":0,"mt":1,"denied":1},"au":"running"}
+70초 fps 10.0 {"pid":4725,"name":"WPEWebProcess","rss":1213,"thr":42,"fd":40,"maps":4301,"vsz":75370} 
+131초 fps 10.8 {"pid":4725,"name":"WPEWebProcess","rss":1143,"thr":40,"fd":40,"maps":4658,"vsz":75361} 
+141초 답 못 받음
+138.9초 브라우저 2026-12-23T23:52:15.014Z pw:browser [pid=4698][err] pure virtual method called
+140.5초 답 page.evaluate: Target crashed 
+코어 core.webaudioSrcTask.4725.6 -rw------- 1 runner runner 7533342720 Dec 23 23:52 /tmp/cores/core.webaudioSrcTask.4725.6
+######## == nowater webkit 안 죽음 605초 · 멎음 0번 · 글 {"브라우저":15,"콘솔 log":10,"콘솔 warning":1}
+10초 fps 7.6 {"pid":4946,"name":"WPEWebProcess","rss":1001,"thr":43,"fd":40,"maps":4429,"vsz":75143} {"n":76,"cv":{"water":0,"mt":1,"denied":1},"au":"running"}
+71초 fps 7.6 {"pid":4946,"name":"WPEWebProcess","rss":1040,"thr":41,"fd":40,"maps":3738,"vsz":75171} 
+131초 fps 7.9 {"pid":4946,"name":"WPEWebProcess","rss":1049,"thr":43,"fd":40,"maps":4179,"vsz":75237} 
+191초 fps 8.0 {"pid":4946,"name":"WPEWebProcess","rss":1086,"thr":43,"fd":40,"maps":4340,"vsz":75309} 
+252초 fps 8.0 {"pid":4946,"name":"WPEWebProcess","rss":1158,"thr":43,"fd":40,"maps":4262,"vsz":75395} 
+313초 fps 5.3 {"pid":4946,"name":"WPEWebProcess","rss":1314,"thr":43,"fd":40,"maps":4415,"vsz":75535} 
+374초 fps 7.6 {"pid":4946,"name":"WPEWebProcess","rss":1185,"thr":43,"fd":40,"maps":5020,"vsz":75632} 
+434초 fps 7.5 {"pid":4946,"name":"WPEWebProcess","rss":1159,"thr":43,"fd":40,"maps":4804,"vsz":75665} 
+495초 fps 6.8 {"pid":4946,"name":"WPEWebProcess","rss":1179,"thr":43,"fd":40,"maps":4900,"vsz":75549} 
+555초 fps 7.1 {"pid":4946,"name":"WPEWebProcess","rss":1126,"thr":41,"fd":40,"maps":4810,"vsz":75596} 
+######## == nosound webkit 안 죽음 603초 · 멎음 0번 · 글 {"브라우저":4,"콘솔 log":11}
+10초 fps 9.7 {"pid":4725,"name":"WPEWebProcess","rss":965,"thr":36,"fd":31,"maps":3462,"vsz":74574} {"n":97,"cv":{"water":1,"mt":1,"denied":0},"au":null}
+70초 fps 10.5 {"pid":4725,"name":"WPEWebProcess","rss":1019,"thr":36,"fd":31,"maps":3646,"vsz":74644} 
+131초 fps 10.4 {"pid":4725,"name":"WPEWebProcess","rss":995,"thr":35,"fd":31,"maps":3937,"vsz":74676} 
+191초 fps 10.4 {"pid":4725,"name":"WPEWebProcess","rss":969,"thr":34,"fd":31,"maps":3938,"vsz":74618} 
+251초 fps 10.4 {"pid":4725,"name":"WPEWebProcess","rss":1042,"thr":35,"fd":31,"maps":3860,"vsz":74703} 
+311초 fps 7.4 {"pid":4725,"name":"WPEWebProcess","rss":1393,"thr":36,"fd":31,"maps":3755,"vsz":75097} 
+372초 fps 8.2 {"pid":4725,"name":"WPEWebProcess","rss":1199,"thr":36,"fd":31,"maps":4081,"vsz":75121} 
+432초 fps 8.8 {"pid":4725,"name":"WPEWebProcess","rss":1145,"thr":34,"fd":31,"maps":4152,"vsz":75193} 
+492초 fps 8.9 {"pid":4725,"name":"WPEWebProcess","rss":1104,"thr":36,"fd":31,"maps":4091,"vsz":75185} 
+553초 fps 9.0 {"pid":4725,"name":"WPEWebProcess","rss":1134,"thr":34,"fd":31,"maps":4257,"vsz":75217} 
+######## == nosound webkit 안 죽음 604초 · 멎음 0번 · 글 {"브라우저":4,"콘솔 log":11}
+10초 fps 9.3 {"pid":5193,"name":"WPEWebProcess","rss":993,"thr":36,"fd":31,"maps":3873,"vsz":74613} {"n":93,"cv":{"water":1,"mt":1,"denied":0},"au":null}
+70초 fps 9.6 {"pid":5193,"name":"WPEWebProcess","rss":997,"thr":36,"fd":31,"maps":3664,"vsz":74573} 
+131초 fps 9.5 {"pid":5193,"name":"WPEWebProcess","rss":991,"thr":36,"fd":31,"maps":3881,"vsz":74579} 
+191초 fps 9.5 {"pid":5193,"name":"WPEWebProcess","rss":1002,"thr":34,"fd":31,"maps":3809,"vsz":74611} 
+251초 fps 9.4 {"pid":5193,"name":"WPEWebProcess","rss":1041,"thr":36,"fd":31,"maps":3909,"vsz":74667} 
+312초 fps 6.9 {"pid":5193,"name":"WPEWebProcess","rss":1209,"thr":36,"fd":31,"maps":3940,"vsz":74880} 
+373초 fps 8.4 {"pid":5193,"name":"WPEWebProcess","rss":1181,"thr":34,"fd":31,"maps":3981,"vsz":75080} 
+433초 fps 8.1 {"pid":5193,"name":"WPEWebProcess","rss":1209,"thr":36,"fd":31,"maps":4095,"vsz":75143} 
+493초 fps 7.1 {"pid":5193,"name":"WPEWebProcess","rss":1273,"thr":34,"fd":31,"maps":3861,"vsz":75085} 
+553초 fps 7.8 {"pid":5193,"name":"WPEWebProcess","rss":1132,"thr":35,"fd":31,"maps":3855,"vsz":75086} 

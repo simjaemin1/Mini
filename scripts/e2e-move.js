@@ -278,8 +278,12 @@ async function runPhase(model, SPOT, deep) {
     R.attackDelta = (await metric('durango_attacks_total')) - a0;
 
     // 놓으면 복귀
+    //   ★[T2367] 0.9초를 **카메라의 시계**로 잰다 — 클라 루프는 한 프레임의 dt 를 0.1초에서 자르므로(34-m-renderloop `_adt`) 초당 10장 밑인 화면에선
+    //     벽시계 0.9초가 카메라에겐 0.4 ~ 0.5초다(러너 웹킷 2.791 · 1.213px = 0.1초짜리 네댓 장 몫). 벽시계 0.9초 **그리고** 프레임 9장(9 × 0.1초) 뒤에 읽는다.
+    //     빠른 화면은 종전 그대로 0.9초다. 안 돌아오는 카메라는 몇 장을 더 줘도 빨강이다(뜻 무변).
+    const frames = page.evaluate((n) => new Promise((r) => { const f = () => (n-- > 0 ? requestAnimationFrame(f) : r()); f(); }), 9);
     await page.mouse.up({ button: 'right' });
-    await sleep(900);
+    await Promise.all([sleep(900), frames]);
     const relD = await dbg();
     R.relAiming = relD.aiming;
     R.relLook = Math.hypot(relD.aimLook[0], relD.aimLook[1]);

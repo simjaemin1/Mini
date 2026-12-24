@@ -2,6 +2,7 @@
 #
 # ★무엇: 착지 게이트 e2e(크로미움 잡과 같은 목록 · 같은 조각)를 Playwright 웹킷으로 돌리고, 같은 자리 그림 넷을 크로미움 · 웹킷으로 찍어 산출물로 남긴다.
 # ★필수 체크가 아니다 — `CI 문`(regress-unit.yml)이 이 판을 안 본다. 빨강이어도 착지를 안 막는다(잡은 빨강으로 보이고 표는 잡 요약에).
+# ★빨강의 뜻 [T2367]: 러너 탓으로 남는 줄은 `scripts/webkit-known.txt`(줄 · 까닭 · 날짜)에 적는다 — 그 줄만 빨강이면 잡은 초록(요약에 "알려진 줄 N"), 새 줄이면 빨강.
 # ★언제: 손으로(Actions → webkit → Run workflow) · PR 이 `public/client/**` 를 만질 때 · 이 판 자신(yml · 그림 자)을 만질 때.
 name: webkit
 
@@ -14,7 +15,7 @@ on:
         options: [all, soak]
         default: all
       conds:
-        description: 'soak 조건(JSON 목록) — base · half · nomt · nowater · nosound · nogl'
+        description: 'soak 조건(JSON 목록) — base · half · nomt · nowater · nosound · nobgm · nogl'
         default: '["base","half","nomt","nowater","nosound"]'
   pull_request:
     paths:
@@ -22,6 +23,7 @@ on:
       - '.github/workflows/webkit.yml'
       - 'scripts/e2e-browser.js'
       - 'scripts/shot-engines.js'
+      - 'scripts/webkit-known.*'
 
 concurrency:
   group: webkit-${{ github.ref }}
@@ -67,15 +69,9 @@ jobs:
       - name: 웹킷
         run: bash scripts/ci-playwright.sh webkit
       - name: e2e 차례로 (${{ matrix.brow }})
-        run: bash scripts/run-regress.sh ${{ matrix.list }}
-      - name: 빨강 줄 전부
-        if: always()
-        run: |
-          cd /tmp/e2e-out 2>/dev/null || exit 0
-          for f in *.out; do
-            echo "== $f · ✓ $(grep -cE '^\s*✓' "$f" || true) · ✗ $(grep -cE '^\s*✗' "$f" || true)"
-            grep -E '^\s*✗|Error:|PAGEERROR' "$f" | cut -c1-400 || true
-          done | tee -a "$GITHUB_STEP_SUMMARY"
+        run: mkdir -p /tmp/e2e-out; set +e; bash scripts/run-regress.sh ${{ matrix.list }} 2>&1 | tee /tmp/e2e-out/run.log; exit 0
+      - name: 빨강 줄 — 알려진 줄(webkit-known.txt)뿐이면 초록 · 새 줄이면 빨강
+        run: node scripts/webkit-known.js /tmp/e2e-out/run.log /tmp/e2e-out ${{ matrix.list }} | tee -a "$GITHUB_STEP_SUMMARY"; exit ${PIPESTATUS[0]}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -98,7 +94,10 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: bash scripts/ci-playwright.sh chromium webkit
       - name: 한 세계 · 같은 자리에서 두 엔진으로 찍기
-        run: node scripts/shot-engines.js --out /tmp/shots
+        run: |
+          mkdir -p /tmp/shots; set +e
+          node scripts/shot-engines.js --out /tmp/shots 2>&1 | tee /tmp/shots/run.log; rc=${PIPESTATUS[0]}
+          node scripts/webkit-known.js --one shot-engines.js "$rc" /tmp/shots/run.log | tee -a "$GITHUB_STEP_SUMMARY"; exit ${PIPESTATUS[0]}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
