@@ -33,7 +33,7 @@ const BAITS = {
   b2: [['    if (_t2316On()) { const q = _t2208Pick(p, x, y); if (q.best && T.has(q.best.type)', '    if (false) { const q = _t2208Pick(p, x, y); if (q.best && T.has(q.best.type)']],
   b3: [[' && _t2316Twig(q.best) && q.bestDist <= _t2316ReachIn()) return', ' && _t2316Twig(q.best)) return']],
 };
-const CBAIT = ["  if (p.stage === 'quest' || p.questStep) { const wf = onbWinterFish(I, K); if (wf) { wf.place = place; return onbSickNote(I, wf); } }", ''];
+const CBAIT = ["  if ((p.stage === 'quest' || p.questStep) && !(I.fed && onbDeliverNear(I, p))) { const wf = onbWinterFish(I, K); if (wf) { wf.place = place; return onbSickNote(I, wf); } }", ''];
 
 async function child(arm) {
   const TMP = path.join(require('./lib-tmp').dir('t2316'), `w-${arm}-${process.pid}.db`);
