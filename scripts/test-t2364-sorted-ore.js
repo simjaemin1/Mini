@@ -85,7 +85,7 @@ const loadEvents = (src) => { const m = new Module(EF, module); m.filename = EF;
 
   console.log('\n미끼');
   const eb = (a, b, f) => { const s = LB.swap(ESRC, a, b); let red = false; if (s.n === 1) try { red = !f(loadEvents(s.src)); } catch (e) { red = false; } return { n: s.n, red }; };   // 사본이 죽은 빨강은 안 셈
-  const b1 = eb('  return s ? base.concat(s) : base;', '  return base;', (E) => deal(E).ok), b2 = eb('give, a.unitsOf, { [_srt]: item })', 'give, a.unitsOf)', (E) => deal(E).ok), b3 = eb("(it === 'iron_ore' || !depositMap[it])", 'true', saltOk);
+  const b1 = eb('(s ? base.concat(s) : base)', 'base', (E) => deal(E).ok), b2 = eb('if (it === _srt || (', 'if ((', (E) => deal(E).ok), b3 = eb("(it === 'iron_ore' || !depositMap[it])", 'true', saltOk);
   const s4 = LB.swap(LSRC, ' && !(also && also.indexOf(k) >= 0)', ''), p4 = s4.n === 1 ? pack(s4.src) : '';
   ok(b1.n === 1 && b1.red, '미끼 ㉠ 옛 문(넣기 표만) → ① 빨강 — 바꾼 자리 1곳', `${b1.n}`);
   ok(b2.n === 1 && b2.red, '미끼 ㉡ 광석 칸으로 넣기를 뺌 → ① 빨강 — 바꾼 자리 1곳', `${b2.n}`);

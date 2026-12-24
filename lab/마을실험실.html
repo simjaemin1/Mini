@@ -4527,7 +4527,7 @@ function buildDeliverable(depositMap) {
     items.get(res).push(item);
     if (!toEcon.has(res)) toEcon.set(res, item);   // 첫 항목이 대표
   }
-  return { items, toEcon, fromEcon, sorted: _sortedForms(depositMap, items) };
+  return { items, toEcon, fromEcon, sorted: _sortedForms(depositMap, items), hunt: _huntForms(items) };
 }
 // ★★[T2364 2026-12-24 · PM 카드 · 손잡이 `T2364_SORTED_ORE` 켬 기본 · `=0` = 빈 표 = 종전] **광석 부탁은 플레이어가 그 광맥에서 실제로 얻는 꼴도 받는다.**
 //   플레이어가 캔 돌덩이는 가려내야 손에 들어오고(`zone.js trySortOre`) 그때 이름은 「금」 · 「은」 · 「철 정광」이다 — 부탁이 구하는 「금 광석」(`ore_gold`)은 캐서는 안 나왔다.
@@ -4544,10 +4544,35 @@ function _sortedForms(depositMap, items) {
   }
   return out;
 }
-// 부탁 `res` 에 낼 수 있는 플레이어 품목(넣기 표 + 가려낸 꼴) — 게시판 · 품목 안 고른 납품 · 정산이 같은 이 함수를 읽는다.
+// ★★[T2378 2026-12-25 · PM 카드 · 손잡이 `T2378_HUNT_PAY` 켬 기본 · `=0` = 빈 표 = 종전] **가죽 · 고기 부탁은 짐승을 잡아 얻는 꼴도 받는다.**
+//   짐승이 내주는 것은 무두질 가죽 · 모피 · 사슴·들짐승고기(`animals.js` drops)인데 부탁은 가죽(`hide`) · 날고기(`meat_raw`)만 받아 사냥으로는 못 채웠다.
+//   값 = 그 하나가 부탁 몇 개 몫인가. 가죽 붙이 1 = 1. 고기는 열량 몫(`kcal.js` 낱개 열량의 비) — 10 퍼센트 안이면 1, 아니면 그 비(사슴 1,200 ÷ 날고기 1,500 = 0.8).
+//   ⚠**부탁 납품만** 읽는 표다(위 `sorted` 와 같은 까닭으로 `items` · `toEcon` · `fromEcon` 에 안 넣는다). 곳간에는 그 부탁의 칸(가죽 · 고기)으로 든다.
+const HUNT_SAME = 0.10;   // 이 안이면 같은 열량으로 친다(PM)
+function _huntForms(items) {
+  const out = new Map();
+  if (process.env.T2378_HUNT_PAY === '0') return out;
+  if (items.has('hide')) out.set('hide', { leather: 1, fur: 1 });
+  const K = items.has('meat') ? _kcal() : null, a = K ? K.kcalOf('meat_raw') : 0, b = K ? K.kcalOf('meat_game') : 0;
+  if (a > 0 && b > 0) out.set('meat', { meat_game: Math.abs(b / a - 1) <= HUNT_SAME ? 1 : +(b / a).toFixed(4) });
+  return out;
+}
+// 부탁 `res` 에 낼 수 있는 플레이어 품목(넣기 표 + 가려낸 꼴 + 사냥 꼴) — 게시판 · 품목 안 고른 납품 · 정산이 같은 이 함수를 읽는다.
 function requestItems(D, res) {
-  const base = D.items.get(res) || [], s = D.sorted && D.sorted.get(res);
-  return s ? base.concat(s) : base;
+  const base = D.items.get(res) || [], s = D.sorted && D.sorted.get(res), h = D.hunt && D.hunt.get(res);
+  return h ? base.concat(Object.keys(h)) : (s ? base.concat(s) : base);
+}
+// ★[T2378] 낼 물건 고르기 — 차례대로 `pieces` 개까지 · 부탁 몫 `room` 까지. `per(it)` = 낱개 하나의 몫(1 이 아니면 합을 올림 — 끝수는 내는 사람 편).
+//   → { give:{품목:낱개}, n(낱개 합), acc(몫 합), credit(부탁에 세는 수) }. 몫이 다 1 이면 "남은 몫까지 앞에서부터" 그대로다.
+function _pickGive(items, inventory, per, pieces, room) {
+  const give = {}; let left = pieces, acc = 0, n = 0;
+  for (const it of items) {
+    if (left <= 0) break;
+    const k = per(it), cap = room === Infinity ? Infinity : Math.floor((room - 1 - acc) / k + 1e-9) + 1;   // 올림한 합이 `room` 이 되는 가장 적은 낱개
+    const q = Math.min(left, Math.floor(Number(inventory[it]) || 0), cap);
+    if (q > 0) { give[it] = q; left -= q; n += q; acc += q * k; }
+  }
+  return { give, n, acc, credit: Math.ceil(acc - 1e-9) };
 }
 
 // ★★[거래소 배치 2026-08-27] **물리 상한 부품 — 여기가 정본이다.**
@@ -5948,27 +5973,32 @@ function deliverToVillage(a) {
   const v = vil && vil.econ;
   if (!v) return { ok: false, err: '마을을 찾지 못했습니다.' };
   const D = ledger.deliverable;
-  const playerItems = requestItems(D, item);   // ★[T2364] 광석 부탁은 가려낸 꼴도
+  const _hunt = (D.hunt && D.hunt.get(item)) || null, per = (it) => (_hunt && _hunt[it]) || 1;   // ★[T2378] 사냥 꼴의 몫
+  //   ★[T2378] 상한 사냥 고기는 안 받는다 — 가장 오래된 것이 0 단위면 그 품목을 뺀다(거래소 · 게시판의 상한 것 거절과 같은 판정).
+  const _bad = (it) => !!(_hunt && _hunt[it] && Math.floor(Number(inventory[it]) || 0) > 0 && typeof a.unitsOf === 'function' && !(Number(a.unitsOf(it, 1)) > 0));
+  const allItems = requestItems(D, item), playerItems = _hunt ? allItems.filter((it) => !_bad(it)) : allItems;   // ★[T2364] 광석 부탁은 가려낸 꼴도
   if (!playerItems.length) return { ok: false, err: '곳간이 받는 물건이 아니다' };
 
   // 이 의뢰에 낼 수 있는 내 물건을 센다(여러 아이템이 한 재화로 갈 수 있다 — 익힌 음식 등)
   let have = 0;
   for (const it of playerItems) have += Math.floor(Number(inventory[it]) || 0);
   const want = (a.want != null) ? Math.floor(Number(a.want) || 0) : have;
-  if (!(want > 0)) return { ok: false, err: '낼 물건이 없습니다.' };
+  if (!(want > 0)) return { ok: false, err: playerItems.length < allItems.length ? '가방에 상한 고기가 있습니다. 마을은 상한 것을 받지 않습니다. 먼저 버리십시오.' : '낼 물건이 없습니다.' };
   if (want > have) return { ok: false, err: '그만큼 갖고 있지 않습니다.' };
 
   // ① 몫 확정 — 여기서 초과분이 거절된다(동시 납품 경쟁의 유일한 관문)
-  let c = ledger.claim(vid, item, want);
+  const offer = _pickGive(playerItems, inventory, per, want, Infinity);
+  let c = ledger.claim(vid, item, offer.credit);
   if (!c.ok) return c;
+  const pick = c.take < offer.credit ? _pickGive(playerItems, inventory, per, want, c.take) : offer;   // 남은 몫을 넘으면 그 몫만큼만
   //   ★[T2276] 켬 + 호스트가 넘기면 — 삯을 낸 낱개의 열량으로(아래 ② 고르기와 같은 차례로 미리 골라 잰다 · 끔 = 이 덩이 무동작)
   if (a.t2276 && T2276_REQ() && c.rew > 0 && !T1341_OWN_HOUSE) {
     const K = _kcal(), GI = _t2276GI(), rewIt = D.toEcon.get(c.rewItem);
     if (K && GI.size && rewIt && K.kcalOf(rewIt) > 0) {
-      let left = c.take, gU = 0, nG = 0;
-      for (const it of playerItems) { if (left <= 0) break; const q = Math.min(left, Math.floor(Number(inventory[it]) || 0)); if (q > 0) { left -= q;
-        if (GI.has(it)) { const u = (typeof a.unitsOf === 'function') ? (Number(a.unitsOf(it, q)) || 0) : K.econUnitsOf(it, q); const pr = (typeof a.t2276.per === 'function') ? (Number(a.t2276.per(it)) || 1) : 1; gU += u * pr; nG += q; } } }
-      if (nG > 0) c = Object.assign({}, c, { rew: +(gU + c.rew * ((c.take - nG) / c.take)).toFixed(6), rew0: c.rew });
+      let gU = 0, nG = 0;
+      for (const it of Object.keys(pick.give)) { const q = pick.give[it];
+        if (GI.has(it)) { const u = (typeof a.unitsOf === 'function') ? (Number(a.unitsOf(it, q)) || 0) : K.econUnitsOf(it, q); const pr = (typeof a.t2276.per === 'function') ? (Number(a.t2276.per(it)) || 1) : 1; gU += u * pr; nG += q * per(it); } }
+      if (nG > 0) c = Object.assign({}, c, { rew: +(gU + c.rew * ((pick.acc - nG) / pick.acc)).toFixed(6), rew0: c.rew });
     }
   }
 
@@ -5984,26 +6014,23 @@ function deliverToVillage(a) {
       return { ok: false, err: '마을이 지금 갚을 것이 없습니다. 촌장이 면목없어 합니다.' };
     }
   }
-  // ② 실물 이동 — 정본 함수. 내가 가진 아이템에서 c.take 개만큼 골라 낸다.
-  const give = {};
-  let left = c.take;
-  for (const it of playerItems) {
-    if (left <= 0) break;
-    const q = Math.min(left, Math.floor(Number(inventory[it]) || 0));
-    if (q > 0) { give[it] = q; left -= q; }
-  }
+  // ② 실물 이동 — 정본 함수. 위에서 고른 것(`pick`)을 낸다.
+  const give = pick.give;
   // ★[무게 배치 2026-08-27] 개체 무게 환산을 **게시판 납품에도** 그대로 태운다 —
   //   같은 물고기가 거래소에선 2.2단위, 게시판에선 1단위면 그게 보이지 않는 손이다.
   //   ★[T2364] 가려낸 꼴은 그 광석으로 곳간에 든다(마을 광부가 넣는 것과 같은 칸 · 새 물건 이름 0).
   const _srt = D.sorted && D.sorted.get(item);
-  const dep = (_srt && give[_srt] > 0) ? deposit(vil, inventory, give, a.unitsOf, { [_srt]: item }) : deposit(vil, inventory, give, a.unitsOf);
+  //   ★[T2378] 사냥 꼴도 같은 길 — 그 부탁의 칸(가죽 · 고기)으로 든다.
+  let asRes = null;
+  for (const it of Object.keys(give)) if (it === _srt || (_hunt && _hunt[it])) (asRes || (asRes = {}))[it] = item;
+  const dep = asRes ? deposit(vil, inventory, give, a.unitsOf, asRes) : deposit(vil, inventory, give, a.unitsOf);
   if (!dep || !dep.ok) { ledger.unclaim(vid, item, c.take); return { ok: false, err: (dep && dep.err) || '곳간이 받지 않았습니다.' }; }
 
   // ③ 보상 — 마을 잉여를 실제로 덜어 준다(물물. `_cash` 는 쓰지 않는다 — 재민 세금 캐논).
   //   ★**전액 아니면 0**. 위 ①b 가 이미 보장하므로 여기서 깎이는 일은 없다.
   //   ★[T1341] 켬 — 갚음 0: 곳간에서 덜지 않고 짐에 안 넣는다(마을이 그냥 받는다). 돌려주는 칸도 비운다(받은 것 없음).
   if (T1341_OWN_HOUSE) {
-    return { ok: true, take: c.take, refused: c.refused, taken: dep.taken, moved: dep.moved,
+    return { ok: true, take: c.take, refused: want - pick.n, taken: dep.taken, moved: dep.moved, ...(asRes ? { asRes } : {}),
       rew: 0, rewRes: null, rewItem: null, done: c.done, req: c.req, noRepay: true };
   }
   const rewRes = _rewRes, rewPlayerItem = _rewItem0;
@@ -6022,7 +6049,7 @@ function deliverToVillage(a) {
       inventory[rewPlayerItem] = (inventory[rewPlayerItem] || 0) + give; rewN = give;
     } else { rewPaid = 0; }
   }
-  return { ok: true, take: c.take, refused: c.refused, taken: dep.taken, moved: dep.moved,
+  return { ok: true, take: c.take, refused: want - pick.n, taken: dep.taken, moved: dep.moved, ...(asRes ? { asRes } : {}),
     rew: rewPaid, rewN, rewRes, rewItem: rewPlayerItem, done: c.done, req: c.req };
 }
 

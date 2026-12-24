@@ -27102,6 +27102,7 @@ function villageBoard(vid, px, py) {
     item: r.item, remain: r.remain, qty: r.qty, filled: r.filled, rewItem: r.rewItem, rewQty: r.rewQty,
     line: Events.boardLine(r),
     give: Events.requestItems(state.ledger.deliverable, r.item),   // 어떤 플레이어 아이템으로 낼 수 있나
+    ...(state.ledger.deliverable.hunt.has(r.item) ? { part: state.ledger.deliverable.hunt.get(r.item) } : {}),   // ★[T2378] 사냥 꼴 하나가 부탁 몇 개 몫인가 { 품목: 몫 } — 칸이 같은 셈을 한다(끔 = 칸 없음)
     take: state.ledger.deliverable.toEcon.get(r.rewItem) || null,
   }));
   //   ★[T1341] 켬 — 의뢰 갚음 0(`Events.T1341_OWN_HOUSE` 머리 주석): 갚을 것 칸을 비운다(장부의 약속 값은 거는 문으로만 남는다 · 화면 · 납품에 안 나간다).
