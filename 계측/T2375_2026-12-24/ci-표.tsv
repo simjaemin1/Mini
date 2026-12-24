@@ -1,0 +1,40 @@
+12-18T10:45	6a97380d	batch/ci-long-split-1218	1	t2077-resum	1392	초록
+12-18T11:42	494b09a4	batch/ci-long-split-1218	1	t2077-resum	1467	초록
+12-18T12:19	041f4e52	batch/resume-on-1213	1	t2077-resum	1393	[미끼] 바꾼 자리 1 — 쉼터 백필 시계 묶음(`zone.t2077Shelter`)을 안 거는 사본은
+12-18T13:48	79394636	batch/land1169	1	t2077-resum	1114	초록
+12-18T13:52	1d8034ec	batch/resume-on-1213	1	t2077-resum	1307	[미끼] 바꾼 자리 1 — 쉼터 백필 시계 묶음(`zone.t2077Shelter`)을 안 거는 사본은
+12-18T15:14	42f1a086	batch/us-knobs-off-1208	1	t2077-resum	1501	시한
+12-18T15:23	42f1a086	batch/us-knobs-off-1208	1	t2077-resum	1209	[미끼] 바꾼 자리 1 — 쉼터 백필 시계 묶음(`zone.t2077Shelter`)을 안 거는 사본은
+12-18T15:50	4258a027	batch/land1169	1	t2077-resum	1120	초록
+12-18T16:26	3fb00097	batch/us-knobs-off-1208	1	t2077-resum	1099	초록
+12-18T16:27	3fb00097	batch/us-knobs-off-1208	1	t2077-resum	1500	시한
+12-18T17:48	d6481df8	batch/us-knobs-off-1208	1	t2077-resum	1500	시한
+12-18T20:43	04b704b6	batch/land1171	1	t2077-resum	1438	초록
+12-20T09:39	16659eb2	batch/meat-kcal-price-1218	1	t2077-resum	1169	초록
+12-20T09:45	16659eb2	batch/meat-kcal-price-1218	1	t2077-resum	1083	초록
+12-20T10:46	90cfbedc	batch/meat-kcal-price-1218	1	t2077-resum	1387	초록
+12-20T11:09	90cfbedc	batch/meat-kcal-price-1218	1	t2077-resum	1039	초록
+12-20T11:32	753824a8	batch/meat-kcal-price-1218	1	t2077-resum	1454	초록
+12-20T11:43	a8e4a63e	batch/land1174	1	t2077-resum	1311	초록
+12-20T13:39	fdeb720d	batch/land1175	1	t2077-resum	1500	시한
+12-20T21:47	b4fbcc78	batch/seed-on-1220	1	t2077-resum	1458	초록
+12-20T23:10	822e0c7e	batch/seed-on-1220	1	t2077-resum	1500	시한
+12-20T23:24	075d1063	batch/land1178	2	t2077-resum	970	초록
+12-20T23:24	075d1063	batch/land1178	1	t2077-resum	970	초록
+12-20T23:37	822e0c7e	batch/seed-on-1220	2	t2077-resum	1500	시한
+12-23T01:27	b6746c2f	batch/land1203	1	tick-slicer	389	초록
+12-24T07:45	d6b8f090	claude/project-thread-fbdxe0	1	tick-slicer	356	⑧ ★★끈 뽑음 ↔ 조각내기 — 곳간 식량 · 인구 · 마을 최대가 **2B 안**(바닥에서 삼각 부등식 ; ⑨ ★★되돌림 ↔ 켬 — 곳간 식량 · 인구 · 마을 최대가 **2B 안**(⑧ 과 같은 자)  식량 차 ; ⑩ ★★되돌림 ↔ 켬 — 곳간 식량 · 인구 · 마을 최대가 **2B 안**(⑧ 과 같은 자)  식량 차
+12-24T07:57	d6b8f090	claude/project-thread-fbdxe0	1	tick-slicer	423	초록
+12-24T07:57	d6b8f090	claude/project-thread-fbdxe0	1	t2077-resum	1061	초록
+12-24T08:02	d6b8f090	claude/project-thread-fbdxe0	1	t2077-resum	1370	초록
+12-24T08:47	6d936e9d	claude/project-thread-fbdxe0	1	t2077-resum	1500	시한
+12-24T08:54	6d936e9d	claude/project-thread-fbdxe0	1	tick-slicer	434	⑩ ★쉼표 조각 최대 ≤ 되돌림 한 마을 생활층 최대(창 전체)  22ms ≤ 21ms 22ms ≤ 21ms
+12-24T09:04	6d936e9d	claude/project-thread-fbdxe0	1	tick-slicer	422	초록
+12-24T09:45	29f2f10f	claude/project-thread-fbdxe0	1	t2077-resum	1062	초록
+12-24T09:45	29f2f10f	claude/project-thread-fbdxe0	1	tick-slicer	398	⑧ ★★끈 뽑음 ↔ 조각내기 — 곳간 식량 · 인구 · 마을 최대가 **2B 안**(바닥에서 삼각 부등식 ; ⑨ ★★되돌림 ↔ 켬 — 곳간 식량 · 인구 · 마을 최대가 **2B 안**(⑧ 과 같은 자)  식량 차 ; ⑩ ★★되돌림 ↔ 켬 — 곳간 식량 · 인구 · 마을 최대가 **2B 안**(⑧ 과 같은 자)  식량 차
+12-24T09:48	29f2f10f	claude/project-thread-fbdxe0	1	t2077-resum	1500	시한
+12-24T09:49	29f2f10f	claude/project-thread-fbdxe0	1	tick-slicer	348	초록
+12-24T10:20	29f2f10f	claude/project-thread-fbdxe0	2	t2077-resum	1420	초록
+12-24T10:20	29f2f10f	claude/project-thread-fbdxe0	2	tick-slicer	334	초록
+12-24T11:53	ca6918e5	claude/project-thread-fbdxe0	1	t2077-resum	1500	시한
+12-24T11:54	ca6918e5	claude/project-thread-fbdxe0	1	tick-slicer	334	⑩ ★쉼표 조각 최대 ≤ 되돌림 한 마을 생활층 최대(창 전체)  16ms ≤ 14ms 16ms ≤ 14ms
