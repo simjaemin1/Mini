@@ -11,14 +11,14 @@
 //   ㉡ 5.4초 뒤 다시 뜬 판: 되살린 표의 시각 열(다음 결정 · 막힘 자리 · 길 · 미룬 도장)이 다 꺼진 동안만큼 밀렸다 · 다음 결정 시각 = 그 몸 칸의 것
 //   ㉢ 다시 뜬 판(꺼 둔 시간 0 · 5.4초) ↔ 거름 없는 판(칸 없음 · 미룬 도장은 제 시각으로 몸에)의 마을 · 몸 자리 · 0.5초마다의 자취가 econ 1날(적어도 30초) 같다
 //   미끼 1 `T2373_SS_AT_SAVE=0` ⇒ ㉠ 빨강 · 미끼 2 `T2373_SS_TIME_SHIFT=0` ⇒ ㉡ 빨강(둘 다 종전 글자 · 자취가 갈리나는 끈 순간에 달려 정보로만 적는다)
-// 실행: node scripts/test-t2373-resume-ss.js   (존 일곱 · 셋씩까지 나란히 · 약 2 ~ 3분) · `T2373_SAVE_DELAY=<ms>` 끄는 때(날이 넘어간 뒤) · `T2373_JSON=<파일>` 판 셈
+// 실행: node scripts/test-t2373-resume-ss.js   (존 일곱 · 셋씩까지 나란히 · 약 2 ~ 3분) · `T2373_SAVE_DELAY=<ms>` 끄는 때(날이 넘어가 마감이 돌기 시작한 뒤) · `T2373_JSON=<파일>` 판 셈
 const path = require('path'), fs = require('fs'), http = require('http');
 const { spawn } = require('child_process');
 const ROOT = path.join(__dirname, '..');
 let pass = 0, fail = 0;
 const ok = (c, m, d) => { if (c) pass++; else fail++; console.log(`  ${c ? '✓' : '✗'} ${m}${d !== undefined ? '  ' + d : ''}`); };
 const J = (o) => JSON.stringify(o);
-const DAY = 60000, OFF = 5400, DELAY = process.env.T2373_SAVE_DELAY != null ? Number(process.env.T2373_SAVE_DELAY) || 0 : 9000;
+const DAY = 60000, OFF = 5400, DELAY = process.env.T2373_SAVE_DELAY != null ? Number(process.env.T2373_SAVE_DELAY) || 0 : 500;   // 마감이 막 돌기 시작한 때 — 늦게(9초) 끄면 빠른 상자(CI)에선 마감이 이미 끝나 있다
 // 거름 없는 판(t1908 의 견줌 판 꼴) — 되살림 길이 칸을 안 주고, 버리는 표 행의 미룬 도장은 `_t1322Wake` 가 쓸 칸 그대로 몸에 쓴다. 시각은 **이 하네스가** 몸 칸과 같은 두 수(저장한 시각 → 되살린 시각)로 민다 — 제품의 밀기를 안 빌린다.
 const NOSLOT = [
   ['war-snapshot-host', '{ playerMap.set(p.pid, p); ensureBodySlot(p); BC.w(p, p.x, p.y);', '{ playerMap.set(p.pid, p); BC.w(p, p.x, p.y);'],
@@ -100,11 +100,11 @@ const up = async (db, port, extra, pre) => {
   await Promise.race([until(() => health(port), 300000, 500), x]); return { c, x, log }; };
 
 const meta = (db) => { const D = new (require('node:sqlite').DatabaseSync)(db); try { return JSON.parse(D.prepare("SELECT data FROM world_meta WHERE zone = 'hanbando'").get().data); } finally { D.close(); } };
-// 첫 판 — 날 1 이 열리고 `DELAY` 뒤, 하루 마감이 도는 중에 끈다. 저장본의 표 행과 저장 순간의 표를 맞댄다.
+// 첫 판 — 날 1 이 열려 마감이 돌기 시작하고 `DELAY` 뒤, 하루 마감이 도는 중에 끈다. 저장본의 표 행과 저장 순간의 표를 맞댄다.
 async function first(tag, i, env, delay = DELAY) {
   const db = path.join(TMP, tag + '.db'), out = path.join(TMP, tag + '.json'), z = await up(db, BASE + i, Object.assign({ T2373_OUT: out, T2373_SCN: 'first' }, env));
   const d = await until(async () => { const v = readJ(out); return v && v.day >= 1 && v.npcs > 0 ? v : null; }, 300000, 100);
-  await sleep(delay); const busy = !!(readJ(out) || {}).busy;
+  await until(async () => (readJ(out) || {}).busy, 20000, 50); await sleep(delay); const busy = !!(readJ(out) || {}).busy;
   try { z.c.kill('SIGTERM'); } catch (e) {} await Promise.race([z.x, sleep(120000)]); try { z.c.kill('SIGKILL'); } catch (e) {} await z.x;
   const wm = /마감 기다림 (\d+)ms/.exec(fs.readFileSync(z.log, 'utf8')), pk = readJ(out + '.pack');
   let rows = null; try { rows = meta(db).t742['zone.t1372SS']; } catch (e) { console.log('  · 저장본 못 읽음 ' + e.message); }
