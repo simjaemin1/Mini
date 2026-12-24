@@ -19512,7 +19512,7 @@ function _t732Cut(recs, n) {   // 미리 본 레코드(오래된 것부터)에�
   for (const r of (recs || [])) { if (left <= 1e-9) break; const t = Math.min(left, +r.n || 0); if (t > 1e-9) { out.push(Object.assign({}, r, { n: +t.toFixed(6) })); left -= t; } }
   return out;
 }
-function _t732DoorEnd(ctx, player, ok, vil, unitsOf) {
+function _t732DoorEnd(ctx, player, ok, vil, unitsOf, asRes) {   // ★[T2378] `asRes` { 품목: 재화 } — 부탁 납품이 넣기 표와 다른 칸에 넣은 품목(사냥 고기 → 고기 칸 · 없으면 표 그대로)
   if (!ctx) return null;
   const d = GL.doorEnd(!!ok);
   if (!ok || !d) return null;
@@ -19526,7 +19526,8 @@ function _t732DoorEnd(ctx, player, ok, vil, unitsOf) {
     const recs = _t732Cut(ctx.snap[it], gone);
     const byUnits = typeof unitsOf === 'function';
     const U = byUnits ? (Number(unitsOf(it, Math.round(gone))) || gone) : gone;
-    (byRes[map[it]] || (byRes[map[it]] = [])).push(...GL.recsFromPlayer(recs, it, U, byUnits, today));
+    const _res = (asRes && asRes[it]) || map[it];
+    (byRes[_res] || (byRes[_res] = [])).push(...GL.recsFromPlayer(recs, it, U, byUnits, today));
     out.put[it] = gone;
   }
   for (const [res, recs] of Object.entries(byRes)) {
@@ -19841,7 +19842,7 @@ function tryVillageDeliver(player, vid, item, want) {
   const _d732 = _t732DoorBegin(player, null);   // ★[T732] 곳간 문(끄면 null)
   let r = null, _g732 = null;
   try { r = SimVillages.villageDeliver(vid | 0, player.x, player.y, player.inventory, item, want, _uo); }
-  finally { _g732 = _t732DoorEnd(_d732, player, !!(r && !r.err), _d732 && SimVillages.villageByDbId ? SimVillages.villageByDbId(vid | 0) : null, _uo); }   // ★[T732] 낸 것 · 보상의 로트
+  finally { _g732 = _t732DoorEnd(_d732, player, !!(r && !r.err), _d732 && SimVillages.villageByDbId ? SimVillages.villageByDbId(vid | 0) : null, _uo, r && r.asRes); }   // ★[T732] 낸 것 · 보상의 로트
   if (r.err) { send(player.ws, { type: 'notice', text: `📋 ${r.err}` }); return; }
   for (const [it, n] of Object.entries(r.taken || {})) Carry.takeKg(player, it, n);   // ★납품한 개체를 장부에서 뺀다
   Carry.reconcile(player, player.inventory);
