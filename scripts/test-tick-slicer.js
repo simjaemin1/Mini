@@ -190,7 +190,7 @@ async function arm(label, sliceMs, extraEnv) {
   //   밖에서 한 번 돌려 빨간 걸 보일 수 있어야 한다. 기본 부팅엔 이 분기가 없다.
   const SLICE_MS = process.env.SLICER_SABOTAGE === '1' ? 0 : 16;
   if (SLICE_MS === 0) console.log('  ★사보타주 — 조각내기 팔도 끈을 뽑는다(효과비가 1 로 떨어져야 한다)');
-  const B = await arm('head', SLICE_MS, process.env.SLICER_BAIT ? { SLICER_BAIT: process.env.SLICER_BAIT } : null);   // 조각내기 · ★[T665] 미끼는 이 팔에만
+  const B = await arm('head', SLICE_MS, process.env.SLICER_BAIT ? { SLICER_BAIT: process.env.SLICER_BAIT } : null);   // 조각내기 · ★[T665] 미끼는 이 팔과 `aa` 에만(★[T2375 덧] 같은 손잡이 두 팔이 둘 다 판정 받는다)
   // ★★[T49 2026-09-02] **대조군을 한 번 더 돈다 — 잡음 바닥을 재기 위해서다**(족보 80).
   //   ⑥ 은 "최대 막힘이 대조군의 1/3 이하"였는데, `max` 는 꼬리가 두꺼운 통계다.
   //   2026-09-01 전수에서 2183.14 ≤ 2118.1 로 **3%** 차이로 떨어졌다 — 그건 회귀가 아니라
@@ -351,7 +351,7 @@ async function arm(label, sliceMs, extraEnv) {
   //   ⇒ 그래서 판정은 **A/B ≤ A/A** 다: 같은 설정 두 판(A/A)이 이 층의 바닥 잡음이고,
   //     조각내기가 그보다 더 갈리게 만들면 안 된다. (econ 엔진 자체의 비트 동일은
   //     `sim/` 무수정 + 번들 8/8 + 3시드 800일이 따로 증명한다 — 여긴 **서버 층**을 잰다.)
-  const C2 = await arm('aa', 16);
+  const C2 = await arm('aa', SLICE_MS, process.env.SLICER_BAIT ? { SLICER_BAIT: process.env.SLICER_BAIT } : null);   // ★[T2375 덧] head 와 같은 손잡이 · 미끼도 같이
   // ★★[T513 2026-09-29 · T523 뒤집음] 다섯째 팔 — **되돌림 팔**(`T513_DAY_SLICE=0` = econ 한 조각). 같은 스냅샷 · 같은 날 수.
   //   T523 이 econ 조각을 **기본 켬**으로 올려 위 네 팔이 이미 켬이다 ⇒ 이 팔이 끔(종전)이다.
   const D2 = await arm('day0', 16, { T513_DAY_SLICE: '0' });
@@ -412,13 +412,17 @@ async function arm(label, sliceMs, extraEnv) {
     const MA = cmpMass('/tmp/slicer-head-z.db', '/tmp/slicer-aa-z.db');
     // ★★[T665 2026-10-05] **문턱 = 이 판의 잡음 바닥에서 유도**(T411 꼴 · 새 수 0). 종전 문턱(인구 0.5% · 식량 2% · 마을 3명)은 손으로 적은 수였고,
     //   대조군 줄은 식량 바닥을 **인구 문턱(0.5%)** 에 대고 있었다 — main 도 같은 판 두 번이 0.3~1.1% 라 그 줄은 늘 반쯤 빨갰다(T655 회부 ③ · T645 회부 ②).
-    //   ★바닥 B = **판정 받는 팔(`head`)이 안 낀** 다섯 팔(base · base2 · aa · day0 · life0 — 전부 같은 경제여야 하는 제품 판들) 사이 열 쌍의 차 중 큰 쪽
+    //   ★바닥 B = **판정 받는 두 팔(`head` · `aa`)이 안 낀** 네 팔(base · base2 · day0 · life0 — 전부 같은 경제여야 하는 제품 판들) 사이 여섯 쌍의 차 중 큰 쪽
     //     (곳간 식량 합 · 인구 합 · 마을별 최대 — 셋 따로). 미끼가 바닥을 부풀려 제 몸을 숨기지 못하게 head 는 바닥에 안 넣는다.
-    //   ★문턱 = 2B — **삼각 부등식**에서 나온다: head 가 그 다섯과 같은 경제라면 어느 팔 Y 를 거쳐도 |head − R| ≤ |head − Y| + |Y − R| 이고
+    //   ★문턱 = 2B — **삼각 부등식**에서 나온다: 판정 받는 팔이 그 넷과 같은 경제라면 어느 팔 Y 를 거쳐도 |head − R| ≤ |head − Y| + |Y − R| 이고
     //     두 다리 다 바닥 안이다(⇒ ≤ 2B). "같은 판 한 번 더"를 바닥 그 자체(최댓값 한 표본)에 대면 같은 분포의 표본끼리라 동전이다(T411 §ⓐ ·
     //     T665 실측: 바닥 = 최댓값이면 10판 중 3판 빨강) — T411 ⑧ 이 ⑦ 의 바닥을 쓴 그 까닭처럼 구조로 넉넉한 자를 댄다.
-    //   미끼(`SLICER_BAIT=skip-trade` — head 의 econ 이 교역을 빼먹는다)는 그 문턱 밖으로 나가 빨갛다(보고 T665 §③).
-    const BEN = ['base', 'base2', 'aa', 'day0', 'life0'];
+    //   미끼(`SLICER_BAIT=skip-trade` — head · aa 의 econ 이 교역을 빼먹는다)는 그 문턱 밖으로 나가 빨갛다(보고 T665 §③).
+    //   ★★[T2375 덧 · PM 12-24] **판정 받는 팔 = 같은 손잡이 두 팔(head · aa) · 둘 다 벗어날 때만 빨강.** 종전엔 head 하나였다: 어느 팔에서나 가끔 사람 하나가 갈리는데
+    //     (사람 1명 · 식량 300 ~ 480), 그것이 head 에만 생기고 나머지 다섯이 똑같으면 바닥이 0 이라 빨강이었다(CI 러너 30판 가운데 8).
+    //     조각내기가 정말 경제를 바꾸면(미끼 `skip-trade`) 같은 손잡이 두 팔이 다 벗어난다. 그래서 aa 도 바닥에서 뺀다(미끼가 바닥을 부풀려 숨지 못하게).
+    const SUBJ = ['head', 'aa'];
+    const BEN = ['base', 'base2', 'day0', 'life0'];
     const PM = {};
     const pm = (x, y) => { const k = x < y ? `${x}/${y}` : `${y}/${x}`; if (!PM[k]) PM[k] = cmpMass(`/tmp/slicer-${x}-z.db`, `/tmp/slicer-${y}-z.db`); return PM[k]; };
     const met = (m) => ({ food: Math.abs(m.f1 - m.f2), pop: m.dPop, max: m.dPopMax, n: m.n });
@@ -430,9 +434,13 @@ async function arm(label, sliceMs, extraEnv) {
       if (e.max > BF.max) { BF.max = e.max; BF.at.max = tag; }
     }
     const judge = (m) => { const e = met(m); return { ok: e.n >= 10 && e.food <= 2 * BF.food && e.pop <= 2 * BF.pop && e.max <= 2 * BF.max, e }; };
+    //   기준 팔 ref ↔ 판정 받는 두 팔 — 하나라도 안이면 초록(둘 다 벗어나야 빨강)
+    const judge2 = (ref) => { const J = SUBJ.map((x) => judge(cmpMass(`/tmp/slicer-${ref}-z.db`, `/tmp/slicer-${x}-z.db`))); return { ok: J.some((j) => j.ok), J }; };
+    const fmtJ2 = (r) => r.J.map((j, i) => `${SUBJ[i]} ${j.ok ? '안' : '벗어남'}(${fmtJ(j)})`).join(' / ');
     const fmtJ = (j) => `식량 차 ${j.e.food.toFixed(0)} ≤ ${(2 * BF.food).toFixed(0)} · 인구 차 ${j.e.pop} ≤ ${2 * BF.pop} · 마을 최대 ${j.e.max} ≤ ${2 * BF.max}명`;
     if (process.env.T665_DUMP) { const AL = ['base', 'head', 'base2', 'aa', 'day0', 'life0']; for (let i = 0; i < AL.length; i++) for (let k = i + 1; k < AL.length; k++) pm(AL[i], AL[k]); }   // 자 밖 판: 쌍 전부(바닥 재기)
     _t665.BF = BF; _t665.PM = PM;
+    if (process.env.T665_DUMP) { _t665.mass = {}; for (const x of ['base', 'head', 'base2', 'aa', 'day0', 'life0', 'again']) _t665.mass[x] = [...mass(`/tmp/slicer-${x}-z.db`)].map(([id, v]) => [id, v.day, v.pop, +v.food.toFixed(1)]); }   // ★[T2375 덧] 팔마다 마을 크기(자 밖 판)
     const MA0 = cmpMass('/tmp/slicer-base-z.db', '/tmp/slicer-base2-z.db');   // ★[T665] 같은 판 둘째 쌍(끈 뽑음 두 판)
     _t665.AA = cnt('/tmp/slicer-head-z.db', '/tmp/slicer-aa-z.db'); _t665.AB = cnt('/tmp/slicer-base-z.db', '/tmp/slicer-head-z.db');
     _t665.AA0 = cnt('/tmp/slicer-base-z.db', '/tmp/slicer-base2-z.db');
@@ -446,10 +454,10 @@ async function arm(label, sliceMs, extraEnv) {
     //     순서가 크게 뒤틀리면(예: 단계 하나를 빠뜨리면) 이 문턱을 훌쩍 넘는다.
     console.log(`  · A/A(같은 일정 두 판) — 인구 차 ${MA.dPop} · 식량 차 ${(MA.fRel * 100).toFixed(3)}%   ← 이 층의 **잡음 바닥**`);
     console.log(`  · A/B(끈 뽑음 ↔ 조각내기) — 인구 ${MB.pop1} vs ${MB.pop2} · 식량 ${MB.f1.toFixed(0)} vs ${MB.f2.toFixed(0)} (${(MB.fRel * 100).toFixed(2)}%)  ★회부 §A-5`);
-    ok(BF.pairs === 10, '⑧ [대조군] 잡음 바닥 B 가 섰다 — 판정 받는 팔이 안 낀 다섯 팔의 열 쌍(같은 날 마을 ≥10)',
+    ok(BF.pairs === 6, '⑧ [대조군] 잡음 바닥 B 가 섰다 — 판정 받는 두 팔이 안 낀 네 팔의 여섯 쌍(같은 날 마을 ≥10)',
       `쌍 ${BF.pairs} · B = 식량 ${BF.food.toFixed(0)}(${BF.at.food || '-'}) · 인구 ${BF.pop}(${BF.at.pop || '-'}) · 마을 최대 ${BF.max}명(${BF.at.max || '-'})`);
-    { const j = judge(MB); _t665.J8 = j;
-      ok(j.ok, '⑧ ★★끈 뽑음 ↔ 조각내기 — 곳간 식량 · 인구 · 마을 최대가 **2B 안**(바닥에서 삼각 부등식으로 유도)', `${fmtJ(j)} (식량 ${(MB.fRel * 100).toFixed(2)}%)`); }
+    { const j = judge2('base'); _t665.J8 = j;
+      ok(j.ok, '⑧ ★★끈 뽑음 ↔ 조각내기 — 곳간 식량 · 인구 · 마을 최대가 **2B 안**(바닥에서 삼각 부등식으로 유도 · 두 팔 다 벗어나야 빨강)', fmtJ2(j)); }
 
     // ⑨ ★★[T513 · T523] **econ 하루 틱 조각**(기본 켬) ↔ 되돌림(`T513_DAY_SLICE=0` · econ 한 조각) — ⑧ 과 같은 자(경제의 크기).
     //   econ 정본 조각(`tickWorldV2Parts`)은 `tickWorldV2` 가 부르는 그 한 벌이라 조각 사이에 아무 일도 없으면 계산이 같다 —
@@ -483,8 +491,8 @@ async function arm(label, sliceMs, extraEnv) {
       ok(pmax < bEcon, '⑨ ★econ 의 가장 큰 조각(켬)이 되돌림의 econ 한 조각보다 작다', `${pmax}ms(${pmaxAt}) < ${bEcon}ms`);
       const M9 = cmpMass('/tmp/slicer-day0-z.db', '/tmp/slicer-head-z.db'); _t665.M9 = M9;
       console.log(`  · 되돌림 ↔ 켬 — 인구 ${M9.pop1} vs ${M9.pop2} · 식량 ${M9.f1.toFixed(0)} vs ${M9.f2.toFixed(0)} (${(M9.fRel * 100).toFixed(2)}%) · ${M9.n}곳`);
-      { const j = judge(M9); _t665.J9 = j;
-        ok(j.ok, '⑨ ★★되돌림 ↔ 켬 — 곳간 식량 · 인구 · 마을 최대가 **2B 안**(⑧ 과 같은 자)', `${fmtJ(j)} (식량 ${(M9.fRel * 100).toFixed(2)}%)`); }
+      { const j = judge2('day0'); _t665.J9 = j;
+        ok(j.ok, '⑨ ★★되돌림 ↔ 켬 — 곳간 식량 · 인구 · 마을 최대가 **2B 안**(⑧ 과 같은 자 · 두 팔 다 벗어나야 빨강)', fmtJ2(j)); }
       const B9 = cnt('/tmp/slicer-day0-z.db', '/tmp/slicer-head-z.db');
       console.log(`  · 바이트 일치(정보) — 되돌림 ↔ 켬 동일 ${B9.same}·다름 ${B9.diff}(건너뜀 ${B9.skip})`);
     }
@@ -513,8 +521,8 @@ async function arm(label, sliceMs, extraEnv) {
       ok(JB.n > 0 && !JB.a.ok && !JB.b.ok, '⑩ ★미끼 — 마지막 조각이 그 하루를 여섯 번 더 하는 팔은 두 줄 다 빨강', JB.n ? fmtLife(JB) : '');
       const M10 = cmpMass('/tmp/slicer-life0-z.db', '/tmp/slicer-head-z.db'); _t665.M10 = M10;
       console.log(`  · 되돌림 ↔ 켬 — 인구 ${M10.pop1} vs ${M10.pop2} · 식량 ${M10.f1.toFixed(0)} vs ${M10.f2.toFixed(0)} (${(M10.fRel * 100).toFixed(2)}%) · ${M10.n}곳`);
-      { const j = judge(M10); _t665.J10 = j;
-        ok(j.ok, '⑩ ★★되돌림 ↔ 켬 — 곳간 식량 · 인구 · 마을 최대가 **2B 안**(⑧ 과 같은 자)', `${fmtJ(j)} (식량 ${(M10.fRel * 100).toFixed(2)}%)`); }
+      { const j = judge2('life0'); _t665.J10 = j;
+        ok(j.ok, '⑩ ★★되돌림 ↔ 켬 — 곳간 식량 · 인구 · 마을 최대가 **2B 안**(⑧ 과 같은 자 · 두 팔 다 벗어나야 빨강)', fmtJ2(j)); }
       const B10 = cnt('/tmp/slicer-life0-z.db', '/tmp/slicer-head-z.db');
       console.log(`  · 바이트 일치(정보) — 되돌림 ↔ 켬 동일 ${B10.same}·다름 ${B10.diff}(건너뜀 ${B10.skip})`);
     }
