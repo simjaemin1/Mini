@@ -34,21 +34,22 @@ async function child(arm) {
   }
   const _l = console.log; console.log = () => {}; console.warn = () => {}; console.error = () => {};
   const Zone = require(ZFILE); console.log = _l;
-  const H = Zone.__testBind(), Salt = require(path.join(ROOT, 'server/salt.js')), C = (t) => t * 32 + 16, out = {}, got = [];
+  const T0 = Date.now(), H = Zone.__testBind(), Salt = require(path.join(ROOT, 'server/salt.js')), C = (t) => t * 32 + 16, out = {}, got = [];
   const g = { playerId: 't2374', id: 't2374', name: 't2374', x: 0, y: 0, isNpc: false, hunger: 50, thirst: 60, hp: 100, maxHp: 100, inventory: {}, toolItems: [], ws: { readyState: 1, send: (s) => got.push(JSON.parse(s)) } };
   H.players.set('s1', g);
   const flat = (x, y) => Salt.isTidalFlat(x, y, { isSea: H.isSeaTileLocal });
   const ask = (x, y) => { g.x = x; g.y = y; H._t2262Last.clear(); H._t2262Stat.sliceMax = 0; const n0 = got.length; H._t2262Ask(g, { kind: 'tidal' }); const inQ = H._t2262Q.length; for (let t = 0; t < 400000 && H._t2262Q.length; t++) H._t2262Tick(2); return { a: got.slice(n0).filter((m) => m.type === 'reach_hint').pop(), inQ }; };
   try {
-    const V = H.SimVillages.clientVillages() || [], R = 60, near = (v) => { let d = Infinity; for (let dx = -R; dx <= R; dx++) for (let dy = -R; dy <= R; dy++) if (flat(C(v.cx + dx), C(v.cy + dy))) d = Math.min(d, Math.hypot(dx, dy)); return d; };
-    const by = V.map((v) => ({ v, d: near(v) })).sort((a, b) => a.d - b.d); out.coast = by.filter((q) => q.d < Infinity).length;
+    // 바다까지 거리 — 다섯 칸 걸러 바다 칸만 훑는다(다 훑으면 존 아이가 4분 · 갯벌은 바다 곁 칸)
+    const V = H.SimVillages.clientVillages() || [], R = 170, near = (v) => { let d = Infinity; for (let dx = -R; dx <= R; dx += 5) for (let dy = -R; dy <= R; dy += 5) if (H.isSeaTileLocal(C(v.cx + dx), C(v.cy + dy))) d = Math.min(d, Math.hypot(dx, dy)); return d; };
+    const by = V.map((v) => ({ v, d: near(v) })).sort((a, b) => a.d - b.d); out.coast = by.filter((q) => q.d <= 60).length; out.ms = [Date.now() - T0];
     out.sea = [];
-    for (const q of by.filter((z) => z.d < Infinity).slice(0, 3)) {
+    for (const q of by.filter((z) => z.d <= 60).slice(0, 3)) {
       const x = C(q.v.cx), y = C(q.v.cy); H._t2182Wake(x, y); const a = ask(x, y).a, r = { nm: q.v.name, ok: !!(a && a.ok), steps: a && a.steps, dir: a && a.dir };
       if (r.ok) { r.flat = flat(a.ex, a.ey); const b = ask(a.ex, a.ey).a; r.here = !!(b && b.ok && b.here); g.x = a.ex; g.y = a.ey; g._forageAt = 0; g.inventory = { water_bottle: 1 }; H.tryForage ? H.tryForage(g) : H.tryGather(g); r.brine = g.inventory.brine || 0; g.inventory = {}; }
       out.sea.push(r);
     }
-    const inland = (v) => { for (let dx = -170; dx <= 170; dx += 1) for (let dy = -170; dy <= 170; dy += 1) if (flat(C(v.cx + dx), C(v.cy + dy))) return false; return true; }, far = []; for (const v of V) { if (far.length < 2 && inland(v)) far.push(v); } out.land = far.map((v) => { const a = ask(C(v.cx), C(v.cy)).a; return { nm: v.name, ok: a ? a.ok : null, out: !!(a && a.out) }; });
+    const far = by.filter((q) => q.d === Infinity).slice(0, 3).map((q) => q.v); out.land = far.map((v) => { const a = ask(C(v.cx), C(v.cy)).a; return { nm: v.name, ok: a ? a.ok : null, out: !!(a && a.out) }; });
     if (by[0]) { g.isNpc = true; out.npc = ask(C(by[0].v.cx), C(by[0].v.cy)).inQ; g.isNpc = false; }
   } catch (e) { out.err = String(e && e.stack || e).slice(0, 700); }
   for (const s of ['', '-wal', '-shm']) { try { fs.unlinkSync(TMP + s); } catch (e) {} }
