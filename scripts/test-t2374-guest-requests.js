@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @regress
-// @bait 7
+// @bait 8
 // === scripts/test-t2374-guest-requests.js — 「지금 할 일」의 부탁 칸 셋: 집 선 사람에게도 빨리 캘 광석 · 다 모았으면 먹기보다 납품 · 물고기와 소금의 첫 걸음 (T2374) ===
 // ★왜 [지시 T2374 · 보고/T2366] 가을 광산4 가 움집을 지은 뒤 11분짜리 흑요석 부탁을 두고 "채울 수 있는 부탁이 없습니다"에 12.4분 섰고 ·
 //   임업1 이 납을 들고 마을 31걸음 앞에서 배고파 돌아갔다 온 사이 부탁이 거둬졌고 · 피라미 · 소금 부탁은 이름만 말했다.
@@ -12,7 +12,7 @@
 //   ④ 소금 부탁 = 걸어서 닿는 갯벌 쪽 걸음 · 없으면 "이 마을 둘레에서는 얻기 어렵습니다" · "없음" 답은 칸을 옮겨도 60초 동안 다시 안 묻는다
 // 존 아이(새 세계):
 //   ⑤ 갯벌 물음 — 바닷가 마을에서 답한 칸에 물병을 들고 서면 줍기가 짠물 · 그 칸에서 물으면 here · 뭍 마을은 "없음" · 마을 사람은 안 듦
-// 미끼: ㉠ 15분 문을 뺌 → ① · ㉡ 집 선 사람 광석을 뺌 → ① · ㉢ 허기 문을 뺌 → ② · ㉣ 걸음 문을 뺌 → ② · ㉤ 물고기 걸음을 뺌 → ③ · ㉥ 갯벌 걸음을 뺌 → ④ · ㉦ 서버가 갯벌 대신 아무 물가 → ⑤ (자리마다 1곳)
+// 미끼: ㉠ 15분 문을 뺌 → ① · ㉡ 집 선 사람 광석을 뺌 → ① · ㉢ 허기 문을 뺌 → ② · ㉣ 걸음 문을 뺌 → ② · ㉤ 물고기 걸음을 뺌 → ③ · ㉥ 갯벌 걸음을 뺌 → ④ · ㉦ 서버가 갯벌 대신 아무 물가 → ⑤ · ㉧ 철 밖 낚시 사다리 앞 납품을 뺌 → ② (자리마다 1곳)
 'use strict';
 if (require.main === module) require('./lib-port').noCentral();
 const path = require('path'), fs = require('fs'), vm = require('vm');
@@ -94,6 +94,9 @@ function clientRun(src) {
   const hun = (h, x) => Object.assign({ bodyNeed: { thirst: 0, hunger: 2, cold: 0 }, hunger: h, bag: { ore_gold: 1, berry: 3 } }, x || {});
   const D = (o) => plan([G], o), dl = (q) => q.stage === 'quest' && /납품하십시오/.test(q.t);
   r.d = { near: dl(D({ at: 31, I: hun(21) })), at200: dl(D({ at: 200, I: hun(21) })), in: dl(D({ I: hun(40) })), home: dl(H([G], { at: 31, I: hun(21) })), sorted: dl(D({ at: 31, I: hun(21, { bag: { gold: 1 } }) })) };
+  const MN = { fiber: 2, minnow: 19, pebble: 1, berry: 3 }, st1 = { bodyNeed: { thirst: 0, hunger: 1, cold: 0 }, winterOff: true, tools: ROD, held: null, cookRecipes: {}, bag: MN };
+  r.win = [40, 20].map((h) => plan([F], { at: 57, I: Object.assign({ hunger: h }, st1) })); r.wfar = plan([F], { at: 201, I: Object.assign({ hunger: 40 }, st1) }).stage;
+  r.hfood = [40, 20].map((h) => H([F], { at: 57, I: { bodyNeed: { thirst: 0, hunger: 0, cold: 0 }, hunger: h, bag: { minnow: 19, food: 0 }, tools: ROD, held: null, nearRes: (t) => (t.includes('berry_bush') ? { x: me.x + 320, y: me.y, d: 320, type: 'berry_bush' } : null) } }));
   r.nd = { h20: D({ at: 31, I: hun(20) }).stage, h5: D({ at: 31, I: hun(5) }).stage, at201: D({ at: 201, I: hun(21) }).stage, less: plan([R('ore_gold', 2)], { at: 31, I: hun(21) }).stage };
   r.th = D({ at: 31, I: hun(21, { bodyNeed: { thirst: 2, hunger: 2, cold: 0 } }) }).stage; r.build = plan([R('wood')], { I: hun(21, { bag: { wood: 9, berry: 1 }, need: { verb: 'chop' }, tools: [], held: null }) }).stage; r.dtxt = D({ at: 31, I: hun(21) }).t;
   // ③
@@ -110,7 +113,9 @@ function clientRun(src) {
   r.g = [get(0)]; take({ ok: false }); CLK.t += 5000; r.g.push(get(3)); CLK.t += 61000; r.g.push(get(4)); take({ ok: true, dir: '남쪽', steps: 9 }); CLK.t += 5000; r.g.push(get(6));
   return r;
 }
+const dlv = (q) => q.stage === 'quest' && /납품하십시오/.test(q.t);
 const T = {
+  g: (r) => dlv(r.win[0]),
   a: (r) => r.h11.k === 'ore_obsidian' && r.h15.k === 'ore_obsidian' && r.h16.stage === 'rest',
   b: (r) => r.h11.k === 'ore_obsidian' && /흑요석 광맥은 남쪽으로 12걸음/.test(r.h11.t),
   c: (r) => r.nd.h20 === 'eat' && r.nd.h5 === 'eat',
@@ -128,6 +133,8 @@ ok(R.wood === 'wood' && !R.woodAsk && R.notree === 'ore_obsidian', '① 나무 �
 ok(R.hide.stage === 'rest', '① 가죽 · 고기만이면 종전', R.hide.t);
 ok(R.d.near && R.d.at200 && R.d.in && R.d.home && R.d.sorted, '② 허기 20 위 · 200걸음 안 → 납품 먼저(집 선 사람 · 가려낸 꼴도)', R.dtxt);
 ok(T.c(R) && T.d(R) && R.nd.less === 'eat', '② 허기 20 이하 · 201걸음 · 덜 모음 → 먹기 먼저', JSON.stringify(R.nd));
+ok(dlv(R.win[0]) && R.win[1].stage === 'eat' && R.wfar === 'eat', '② 산딸기 철 밖(배고픔 1단계 · 낚시 사다리가 부탁 앞)에도 납품 먼저 · 허기 20 · 201걸음이면 낚시', `${R.win[0].t} | ${R.win[1].stage} · ${R.wfar}`);
+ok(dlv(R.hfood[0]) && !dlv(R.hfood[1]), '② 집 선 사람 — 하루치 먹을 것이 없어도 다 모았으면 납품 먼저 · 허기 20이면 종전', `${R.hfood[0].t} | ${R.hfood[1].t}`);
 ok(R.th === 'drink' && R.build === 'eat', '② 목마름이 급하면 물 먼저 · 칸이 납품을 안 낼 때는 끼어들지 않음', `${R.th} · ${R.build}`);
 ok(T.e(R), '③ 물고기 부탁 — 낚싯대 사다리 다섯 걸음', R.f.map((q) => q.p.item).join(' → '));
 ok(R.f.concat([R.fh, R.fsee]).every((q) => q.k === 'fish' && q.stage === 'quest' && !q.body && /부탁/.test(q.t) && !/배가 고픕|구워/.test(q.t)), '③ 부탁 머리 · 배고픔 · 굽기 말 없음(집 선 사람도)', R.f[4].t);
@@ -161,19 +168,21 @@ console.log('\n미끼');
 const CB = {
   a: ['&& M[c.k] <= ONB_HOME_ORE_MIN)', ')'],
   b: ['  for (const c of ore.concat(more', '  for (const c of [].concat(more'],
-  c: ["|| !(I.hunger > ONB_DELIVER_HUNGER) ||", '||'],
+  c: ['  if (!p || !p.deliver || !(I.hunger > ONB_DELIVER_HUNGER)) return false;', '  if (!p || !p.deliver) return false;'],
+  g: ['&& !onbDeliverNear(I, p)) { const wf', ') { const wf'],
   d: ['/ cell <= ONB_DELIVER_STEPS)', '/ cell <= 1e9)'],
   e: ['  if (onbIsFishAsk(k, give)) {', '  if (false) {'],
   f: ['  if (k !== ONB_SALT) return null;', '  if (k) return null;'],
 };
 const bait = (k) => { const n = LB.count(LSRC, CB[k][0]); let red = false; if (n === 1) { try { red = !T[k](clientRun(LSRC.split(CB[k][0]).join(CB[k][1]))); } catch (e) { red = false; } } return { n, red }; };
-const ba = bait('a'), bb = bait('b'), bc = bait('c'), bd = bait('d'), be = bait('e'), bf = bait('f'), bz = LB.count(rd('server/zone.js'), ZB[0]);
+const ba = bait('a'), bb = bait('b'), bc = bait('c'), bd = bait('d'), be = bait('e'), bf = bait('f'), bg = bait('g'), bz = LB.count(rd('server/zone.js'), ZB[0]);
 ok(ba.n === 1 && ba.red, '미끼 ㉠ 15분 문을 뺌 → ① 빨강 — 바꾼 자리 1곳', `${ba.n}`);
 ok(bb.n === 1 && bb.red, '미끼 ㉡ 집 선 사람 광석을 뺌 → ① 빨강 — 바꾼 자리 1곳', `${bb.n}`);
 ok(bc.n === 1 && bc.red, '미끼 ㉢ 허기 문을 뺌 → ② 빨강 — 바꾼 자리 1곳', `${bc.n}`);
 ok(bd.n === 1 && bd.red, '미끼 ㉣ 걸음 문을 뺌 → ② 빨강 — 바꾼 자리 1곳', `${bd.n}`);
 ok(be.n === 1 && be.red, '미끼 ㉤ 물고기 걸음을 뺌 → ③ 빨강 — 바꾼 자리 1곳', `${be.n}`);
 ok(bf.n === 1 && bf.red, '미끼 ㉥ 갯벌 걸음을 뺌 → ④ 빨강 — 바꾼 자리 1곳', `${bf.n}`);
+ok(bg.n === 1 && bg.red, '미끼 ㉧ 철 밖 낚시 사다리 앞 납품을 뺌 → ② 빨강 — 바꾼 자리 1곳', `${bg.n}`);
 ok(bz === 1 && !B.err && !(TS(B) && TL(B)), '미끼 ㉦ 갯벌 대신 아무 물가 → ⑤ 빨강 — 바꾼 자리 1곳', `${bz} ${B.err || JSON.stringify([B.sea, B.land])}`);
 console.log(`\n${fail ? '✗' : '✓'} ${pass} 통과 · ${fail} 실패`);
 process.exit(fail ? 1 : 0);
