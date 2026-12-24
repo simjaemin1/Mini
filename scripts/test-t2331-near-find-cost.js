@@ -96,8 +96,9 @@ const P = load(SRC);
 }
 {
   const bait = (from, to) => { const n = SRC.split(from).length - 1; return { n, X: load(SRC.replace(from, () => to)) }; };
+  // ★[T2374] 같은 칸은 1초에 한 번만 묻게 되어(`onbCellAsk`) 이 미끼의 물음도 2만 → 2천 번으로 줄었다 — 문턱 15000 → 1000(제품은 백 번 밑)
   const a = bait('  for (const t of cand) {\n    if (cell > 0) { const L', '  if (wetAt) for (const t of cand) wetAt(t);\n  for (const t of cand) {\n    if (cell > 0) { const L'), fa = forestAsk(a.X);
-  ok(a.n === 1 && fa.r && fa.n > 15000, '★미끼 ㉠ 뒤 나무까지 물가를 다 물으면(바꾼 자리 1) ① 빨강', `바꾼 자리 ${a.n} · ${fa.n}번`);
+  ok(a.n === 1 && fa.r && fa.n > 1000, '★미끼 ㉠ 뒤 나무까지 물가를 다 물으면(바꾼 자리 1) ① 빨강', `바꾼 자리 ${a.n} · ${fa.n}번`);
   const b = bait('    if (wetAt && wetAt(t)) wet.push(t);\n    else if (clear(t))', '    if (clear(t))'), fb = nearEq(b.X);
   ok(b.n === 1 && fb.bad > 0, '★미끼 ㉡ 물가 것을 뒤로 안 미루면(바꾼 자리 1) ② 빨강', `바꾼 자리 ${b.n} · 어긋남 ${fb.bad}`);
   const c = bait('      if (isWaterAtAbs(x, y)) continue;\n', '      if (isWaterAtAbs(x, y) || blocked(x, y)) continue;\n'), fc = reedDry(c.X);

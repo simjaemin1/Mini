@@ -21839,7 +21839,7 @@ function _t2161WaterLine(x, y) {
 //   바위 = 받은 자원 색인(`qtResources` · 켠 청크)의 `rock`(캘 것이 남은 hp > 0) 가운데 제 마을 밖 남의 마을 땅(`villageOfCell`)이 아닌 것 · 그 칸과 여덟 이웃에 서면 닿음(맨손 줍기 거리 `GATHER_RANGE` 48 px 안).
 //   같은 손님 · 같은 물음은 `T2262_GAP_MS`(쓰러짐 틱 박자 1초) 에 한 번 · 길 찾기는 틱 꼬리 남는 시간에 조각(T719 와 같은 꼴 · 한 조각 2 ms 밑)으로. 값 무변(읽기만 · 몸 · 세계 안 바꿈).
 const T2262_GAP_MS = 1000;   // = tickDowned 박자("1초에 한 번")
-const _T2262_KINDS = new Set(['water', 'rock', 'food', 'twig', 'reed', 'fish', 'cook', 'vein', 'tree', 'ores']);   // ★[T2282] 먹을 것 더함 · ★[T2304] 낚시 사다리 넷(잔가지 · 갈대 · 낚을 물 · 굽는 불)
+const _T2262_KINDS = new Set(['water', 'rock', 'food', 'twig', 'reed', 'fish', 'cook', 'vein', 'tree', 'ores', 'tidal']);   // ★[T2282] 먹을 것 더함 · ★[T2304] 낚시 사다리 넷(잔가지 · 갈대 · 낚을 물 · 굽는 불)
 const _t2262Q = [];           // [{ p(몸), pid(playerId), kind, S, x, y, ms, slices }]
 const _t2262Last = new Map(); // 'pid|kind' → 물은 때
 const _t2262Stat = { asks: 0, gated: 0, out: 0, answered: 0, none: 0, ms: [], sliceMax: 0, slicesMax: 0, resent: 0, slice: 0 };
@@ -22035,6 +22035,11 @@ function _t2366OresGoal(p, items, S) {   // 다 찾을 때까지 null(못 찾은
     return left > 0 ? null : [tx, ty];
   };
 }
+// ★★[T2374 ㉢ 2026-12-24 · PM 카드] tidal = 물병을 들고 E 를 누르면 짠물이 떠지는 칸(`salt.js isTidalFlat` 그 술어 — 바다에 접한 뭍) — 같은 길 찾기 · 같은 155걸음 · 같은 둘레. 읽기만 · 플레이어 물음에서만 돈다.
+function _t2374TidalGoal() {
+  const ctx = { isSea: isSeaTileLocal };
+  return (tx, ty) => { const x = tx * 32 + 16, y = ty * 32 + 16; return Salt.isTidalFlat(x, y, ctx) && _t2262Known(x, y) != null ? [tx, ty] : null; };   // 둘레 마을 셈은 바닷가 칸에서만
+}
 function _t2304CookGoal(p) {
   const out = new Map(), R = T2190_FAR_STEPS * 32, now = T1565_FIRE_FUEL ? _ffNowFn() : 0;
   for (const b of _bldNearScan(_facilities(), p.x, p.y, R)) {
@@ -22188,7 +22193,7 @@ function _t2262Answer(q) {
   const dir = (vx || vy) ? Onboarding.dirWord(vx, vy) : null;
   _t2262Stat.answered++;
   if (q.kind === 'cook' && _t2261On() && r.goal && !(Math.floor(q.x / 32) === end[0] && Math.floor(q.y / 32) === end[1])) _t2315Hold.set(q.pid + '|cook', _t2320CookKeep(r));   // ★[T2315 켬] 고른 화덕을 닿을 때까지 붙듦(걸음 끝 칸이면 놓음) · ★[T2320] 그 길도
-  send(p.ws, Object.assign(base, q.far ? { far: true } : {}, { ok: true, dir, steps, around, gx: Math.round(gx), gy: Math.round(gy), gap: T2262_GAP_MS }, r.goal && q.kind === 'food' ? { res: r.goal[4] } : {}, r.goal && q.kind === 'cook' ? { bk: r.goal[4] } : {}, (_T2304_KINDS.has(q.kind) || q.kind === 'vein' || q.kind === 'tree') ? { ex: C(end[0]), ey: C(end[1]), here: Math.floor(q.x / 32) === end[0] && Math.floor(q.y / 32) === end[1] } : {}, q.kind === 'vein' ? { pack: _t2358Pack(p) } : {}, q.dig ? { dig: { w: q.dig.w, need: q.dig.need } } : {}));   // ★[T2304] 굽는 불 = 그 불의 화면 이름 · 낚시 사다리 넷은 걸음 끝 칸(선 자리 — 칸이 "여기서"를 가름)   // ★[T2282] 먹을 것 = 그 자연물 종류(칸이 이름 · 얻는 것을 말함)
+  send(p.ws, Object.assign(base, q.far ? { far: true } : {}, { ok: true, dir, steps, around, gx: Math.round(gx), gy: Math.round(gy), gap: T2262_GAP_MS }, r.goal && q.kind === 'food' ? { res: r.goal[4] } : {}, r.goal && q.kind === 'cook' ? { bk: r.goal[4] } : {}, (_T2304_KINDS.has(q.kind) || q.kind === 'vein' || q.kind === 'tree' || q.kind === 'tidal') ? { ex: C(end[0]), ey: C(end[1]), here: Math.floor(q.x / 32) === end[0] && Math.floor(q.y / 32) === end[1] } : {}, q.kind === 'vein' ? { pack: _t2358Pack(p) } : {}, q.dig ? { dig: { w: q.dig.w, need: q.dig.need } } : {}));   // ★[T2304] 굽는 불 = 그 불의 화면 이름 · 낚시 사다리 넷은 걸음 끝 칸(선 자리 — 칸이 "여기서"를 가름)   // ★[T2282] 먹을 것 = 그 자연물 종류(칸이 이름 · 얻는 것을 말함)
 }
 function _t2262Ask(p, msg) {
   const kind = msg && msg.kind;
@@ -22214,6 +22219,7 @@ function _t2262Ask(p, msg) {
   else if (kind === 'twig') S.goal = _t2304TwigGoal(p);   // ★[T2304] 그 칸에 서면 맨손 E 가 잔가지를 줌
   else if (kind === 'reed') S.goal = _t2304ReedGoal(p);   // ★[T2304] 그 칸에서 E 가 갈대를 벰
   else if (kind === 'fish') S.goal = _t2304FishGoal();     // ★[T2304] 낚을 물 바로 옆 칸
+  else if (kind === 'tidal') S.goal = _t2374TidalGoal();   // ★[T2374] 짠물을 뜨는 갯벌 칸(소금 부탁)
   else if (kind === 'tree') S.goal = _t2365TreeGoal(p);   // ★[T2365 ㉮] 그 칸에서 E 가 나무를 고름
   const dig = kind === 'vein' ? _t2365DigCell(p, item) : null;   // ★[T2365 ㉯] 캐다 만 칸 — 가장 가까운 칸을 찾은 뒤 `_t2262Tick` 이 이 칸까지 이어 찾아 견준다(T2366)
   if (kind === 'vein') S.goal = _t2358VeinGoal(item);   // ★[T2358 ㉢] 부탁받은 광석이 나는 광맥 위 칸
