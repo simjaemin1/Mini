@@ -8672,7 +8672,11 @@ Rescue.init({ players, send, ZONE_ID,
 //   ⚠유저 마을은 안 한다: 창설자가 지어야 "이방인 받기"가 실질을 갖는다(T19 자격이 자명 통과가 되지 않게).
 const SHELTER_BACKFILL_MS = Math.max(10 * 1000, (parseFloat(process.env.SHELTER_BACKFILL_MS) || 60 * 1000));
 let _shBackfillTries = 0;
-function _shelterBackfill() {
+// ★[T2377 2026-12-25 · 손잡이 `T2377_SHELTER_SLICE`(켬 기본 · `=0` = 종전 한 덩이)] 마을 50곳 남짓의 쉼터를 한 번에 세우느라 새 세계 첫날 마감의 한 틱이
+//   0.2 ~ 0.9초 섰다(T2376). 몸통을 발생기로 두고 마을 하나를 세울 때마다 쉰다 — `_shelterBackfill()` 은 같은 발생기를 끝까지 돌린 것이라 자리 · 차례가 같다.
+const T2377_SHELTER_SLICE = process.env.T2377_SHELTER_SLICE !== '0';
+function _shelterBackfill() { const g = _shelterBackfillSteps(); for (;;) { const r = g.next(); if (r.done) return r.value; } }
+function* _shelterBackfillSteps() {
   if (process.env.SHELTER_BACKFILL === '0') return { made: 0, left: 0, off: 1 };
   let made = 0, left = 0;
   try {
@@ -8684,6 +8688,7 @@ function _shelterBackfill() {
       if (!a) { left++; continue; }                                     // 아직 안 구워졌다 — 다음 판에
       const r = SimVillages.ensureShelter(v.id, a);
       if (r && r.ok && !r.already) made++; else if (!r || !r.ok) left++;
+      yield;                                                            // ★[T2377] 마을 하나 = 한 걸음(이미 있는 마을은 위에서 건너뛰어 안 쉰다)
     }
   } catch (e) { console.warn(`[${ZONE_ID}] 🛖 쉼터 백필 실패:`, e.message); }
   if (made) console.log(`[${ZONE_ID}] 🛖 공용 쉼터 백필 — ${made}곳에 세웠다 (남은 후보 ${left})`);
@@ -8700,12 +8705,18 @@ function _shelterBackfill() {
 //   다음 판 = `SHELTER_BACKFILL_MS` 를 하루 길이로 나눈 날마다(올림) · 판 수 상한 20(종전 그대로). 새 수 0 — 같은 두 시간 · 같은 상한을 하루 길이로 옮긴 것.
 //   ★[T974 2026-10-28] 켬 기본(PM · 열일곱째 판 — 벽시계 판 = 가상 시계 판) · 되돌림 `T969_SHELTER_DAY=0`(= 종전 글자 · 위 init `dayShelter` 줄도 같은 글자).
 const T969_SHELTER_DAY = process.env.T969_SHELTER_DAY !== '0';   // ★[T974 10-28] 켬 기본 · 되돌림 `=0`
-const _t969Sh = { next: null };
+const _t969Sh = { next: null, g: null };   // g = 세우는 중인 백필(T2377 켬 · 다 세우면 null)
 function _t969ShelterDay(day) {
   const dms = parseInt(process.env.VILLAGE_DAY_MS || '', 10) || WORLD.dayLengthMs;
   if (_t969Sh.next === null) _t969Sh.next = Math.ceil(Math.max(3000, Math.round(SHELTER_BACKFILL_MS / 4)) / dms);
   if (_t969Sh.next < 0 || day < _t969Sh.next) return;
-  const r = _shelterBackfill();
+  let r;
+  if (T2377_SHELTER_SLICE) {   // ★[T2377] 한 걸음만 가고 `'retry'` — 하루 마감 드레인이 같은 자리 맨 앞에 도로 넣는다(같은 하루 안 · 뒤 단계를 안 앞지른다 · T85 계약)
+    if (!_t969Sh.g) _t969Sh.g = _shelterBackfillSteps();
+    const st = _t969Sh.g.next();
+    if (!st.done) return 'retry';
+    _t969Sh.g = null; r = st.value;
+  } else r = _shelterBackfill();
   _shBackfillTries++;
   _t969Sh.next = ((r.left | 0) > 0 && _shBackfillTries < 20) ? day + Math.max(1, Math.ceil(SHELTER_BACKFILL_MS / dms)) : -1;
 }
@@ -20130,7 +20141,7 @@ function __testBind() {
     Newcomers, tryVillageWelcome, tryVillageInventory, _welcomeLine,
     // ★[T62 공용 쉼터 2026-09-03] 쉼터 경로를 **정본 그대로** 내준다 —
     //   하네스가 자리·재료·이송 좌표를 다시 짜면 그게 사본이다.
-    tryShelterStart, tryShelterAdvance, SHELTER_SPEC, SHELTER_STAGES, _shelterBackfill,
+    tryShelterStart, tryShelterAdvance, SHELTER_SPEC, SHELTER_STAGES, _shelterBackfill, _t969ShelterDay,
     _streamWalkMul, _streamDrinkAt, _streamCost, isStreamLocal, _t585Http, _BM_Q, MOVE_PARAMS, tryGather,   // ★[T585] 개울 — 걸음 배율 · 마시기 문 · 길 비용 · 술어 · 클라 래스터 · 지도 술어 · 이동 모델
     tryWellStart, tryWellAdvance, WELL_SPEC, _wellCellAt, T509_WELL, _wellGroundAt, tryLook, _waterVerb,   // ★[T557] 지하수 가용도 · 살피기 · 물 동사   // ★[T509] 우물 — 하네스가 문 그대로 두드린다
     nearestVillageWake, resolveDowned, buildings, _liveBuildRow, isTerrainBlockedLocal,
