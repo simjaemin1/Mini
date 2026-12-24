@@ -910,6 +910,7 @@
       // 끊김 측정: promote 보낸 뒤 welcome 도착까지 걸린 시간 + welcome 처리 시간
       const _wStart = performance.now();
       if (msg.weather && typeof msg.weather.snow === 'number') { c.snowV = msg.weather.snow; if (typeof msg.weather.snowCm === 'number') c.snowCm = msg.weather.snowCm; }   /* ★[T1648 ②] 깊이 cm 도(켬만 · 끔 = 칸 없음) */   // ★[T1630 ④] 그 존 적설(관측 소켓도 — 이음매 섞기 · 끔 = 칸 없음)
+      if (!msg.observer) npcAskReset();   // ★[T2368] 옛 소켓에 물은 말은 답이 안 온다 — "…" 를 걷고 다시 물을 수 있게
       if (!msg.observer) evBriefedDay.clear();   // ★[T1503 · T1489 회부 3 · T1495 회부 3] 새 몸(다시 접속 · 존 넘김)이면 "오늘 brief 한 마을" 표를 비운다 — 마을 번호는 존마다 1 부터라(닛폰 1 ~ 36 ⊂ 한반도) 옛 존 번호가 새 존 마을 brief 를 막았다
       if (c._t1125W) {   // ★[T1125 ③] 받는 중이 끝났다 — 걸린 때 · 바이트 한 줄(실기 콘솔) · 주 소켓이면 감시 기준을 지금으로(틱 · pong 은 이 welcome 바로 뒤에 줄 서 있다 — T439 승격 규칙과 같은 꼴)
         const w = c._t1125W; c._t1125W = null;
@@ -1717,12 +1718,13 @@
       //   §0-ⓐ 실측: 이 세계엔 촌장이라는 **개체가 없다** — 촌장은 마을이 내는 **목소리**이고
       //   그 목소리의 정본이 이 메시지다. 그래서 새 메시지도 새 문장도 안 만들었다:
       //   메뉴에서 물으면 같은 메시지를 보내고, **답을 그 NPC 의 말풍선**(채팅이 쓰는 그 통로)에 건다.
-      //   ⚠짝짓기는 `vid` + 6초 창이다(`npcAskTake` — 46-h-verbs 가 갖고 있고 가져가며 지운다).
-      //     근접 브리핑이 그 사이 끼면 창 밖이라 종전 길로 간다.
-      const _ask = (b.lines && b.lines.length) ? npcAskTake(b.vid) : null;
-      if (_ask) {
-        speechBubbles.set(_ask.pid, { text: b.lines[0], until: performance.now() + 6000 });
-        showNotice(`${_ask.name} — ${b.lines[0]}`, 5000, 'village');
+      //   ★[T2368] 짝짓기는 답에 실린 `pid`(물은 그 사람)다 — 얼마나 늦게 왔든 그 사람 말로 뜬다.
+      //     근접 브리핑의 답에는 `pid` 가 없어 종전 길(촌장)로 간다.
+      const _ask = msg.pid != null ? npcAskTake(msg.pid) : null;
+      const _who = msg.pid != null ? npcAnswerName(msg.pid, _ask) : null;
+      if (_who != null && b.lines && b.lines.length) {
+        speechBubbles.set(msg.pid, { text: b.lines[0], until: performance.now() + 6000 });
+        showNotice(npcOnScreen(msg.pid) ? `${_who} — ${b.lines[0]}` : `${_who}: ${b.lines[0]}`, 5000, 'village');   // 화면 밖이면 알림 줄이 그 사람 말이다
         needsRedraw = true;
       } else if (b.lines && b.lines.length) {
         villageBubbles.set(b.vid, { lines: b.lines.slice(0, 3), until: performance.now() + 9000 });
@@ -1754,6 +1756,7 @@
     } else if (msg.type === 'fish_catch') {
       fishFx = { kg: msg.kg, n: msg.n, item: msg.item, big: !!msg.big, record: !!msg.record, until: performance.now() + 2200 };
       window.__fishLast = { kg: msg.kg, n: msg.n, item: msg.item, big: !!msg.big, record: !!msg.record };
+      if (typeof onbFishSpotNote === 'function') onbFishSpotNote();   // ★[T2353 ㉠] 낚은 자리 — 「지금 할 일」이 다시 배고플 때 가리킨다
       needsRedraw = true;
     } else if (msg.type === 'village_chronicle') {
       chronOnMessage(msg.chron);   // ★[T18] 연대기 — 본체는 65-s-chronicle.js(여기선 넘기기만)
@@ -1942,6 +1945,8 @@
     } else if (msg.type === 'look') {
       if (typeof verbsOnLook === 'function') verbsOnLook(msg);   // ★[T507] 살피기의 답 — 물 메뉴도 이 답으로 짓는다(`46-h-verbs`)
     } else if (msg.type === 'notice') {
+      if (msg.pid != null) npcAskTake(msg.pid);   // ★[T2368] 말 걸기 거절(너무 멀다 …) — 그 사람은 더 기다리지 않는다
+      if (typeof onbMineNote === 'function') onbMineNote(msg.text);   // ★[T2358 ㉢] 채굴 알림이 온 칸 — 「지금 할 일」이 광맥 위에서 손 비우기를 말하게(읽기만)
       // ★★[T110 2026-09-05] 외침 하나만 **자리**를 나른다 — 그 자리가 안개 위 방향 화살이 된다.
       //   새 메시지도 새 패널도 없다: `notice` 의 `kind` 와 `downed` 칸이 전부다(`server/rescue.js`).
       //   화살의 수명은 **구조창 자체**라 여기서 타이머를 걸지 않는다 — 렌더 루프가 `at + windowMs` 를 본다.

@@ -762,7 +762,7 @@ function cropSprite(stage, crop) {
   //   합금 물성은 **서버(server/specialty.js)가 단독 계산**한다. 클라에 복제하지 않는다 —
   //   복제본은 반드시 어긋나고, 어긋나면 미리보기와 실제 제작품이 달라진다.
   let castMix = {}, castOn = {}, castPv = {};
-  let dishes = []; // 요리 인스턴스(신선도·버프) — [{id,label,q,nutrition,buff,freshness}]
+  let dishes = []; // 요리 인스턴스(신선도·버프) — [{id,label,q,nutrition,buff,freshness,stale?}] · stale = 상한 재료로 지어 독을 품음(T2359)
   let shopVillage = null; // 거래: 가까운 마을 품질 EMA(shop_info 응답)
   let myHunger = 100, myThirst = 100, myVp = 0;
   // ★★[신체 3층 재배선 2026-08-30] 스태미나 — **달리기 관문의 정본은 서버**다.

@@ -320,7 +320,15 @@ async function waitHttp(url, tries = 600) {
       return { x: r.left + s.px * (r.width / cv.width), y: r.top + s.py * (r.height / cv.height) };
     }, [t.x + OFF.x, t.y + OFF.y]);
   };
+  //   ★[T2367] 움직임 · 누름 · 뗌을 **한 번에** 보낸다(`mouse.click` — Playwright 가 셋을 기다리지 않고 잇달아 보낸다). 종전엔 하나씩 답을 기다려
+  //     초당 3 ~ 11장(러너 웹킷)에선 누름 → 뗌 사이에 프레임 한두 장이 끼어 제품의 400ms 문턱(`RMB_TAP_MS`)을 넘겼다 — 사람의 짧은 탭은 화면의 답을 기다리지 않는다.
+  //     누른 시간(제품이 재는 그 두 사건 사이)은 적어 두고, 안 눌린 판의 `[상황]` 에 찍는다. `T2367_OLDTAP=1` = 종전 꼴.
+  const OLDTAP = process.env.T2367_OLDTAP === '1';
+  await R.evaluate(() => { window.__t2367 = []; let at = 0; const cv = document.getElementById('canvas');
+    cv.addEventListener('mousedown', (e) => { if (e.button === 2) at = performance.now(); }, true);
+    cv.addEventListener('auxclick', (e) => { if (e.button === 2) window.__t2367.push(Math.round(performance.now() - at)); }, true); });
   const rightTap = async (pt) => {
+    if (!OLDTAP) return R.mouse.click(pt.x, pt.y, { button: 'right' });
     await R.mouse.move(pt.x, pt.y);
     await R.mouse.down({ button: 'right' });
     await R.mouse.up({ button: 'right' });
@@ -1238,7 +1246,7 @@ async function waitHttp(url, tries = 600) {
       //   아래 동사 · 말 단정은 **고른 사람을 두드린 판**에서 잰다(위 `pre(!!npc)` · `if (npc)` 와 같은 꼴 · `[상황]` 은 그대로 빨강으로 센다).
       //   ⚠두드렸는데 메뉴가 안 뜬 판은 **제품 쪽 단정이 그대로 빨갛다**(가린다면 느슨함 — 예: 손잡이를 `=0` 으로 되돌린 판의 빗김).
       pre(!!lastPt, '화면 안의 그 사람에게 메뉴가 열렸다',
-          lastPt ? `${lastPt.name} · ${Math.round(lastPt.d)}px` : (_r13.taps ? `아무도 안 눌렸다(${_r13.taps}번 두드림)` : '아무도 안 눌렸다(화면에 고를 사람이 없었다 · 0번)'));
+          lastPt ? `${lastPt.name} · ${Math.round(lastPt.d)}px` : (_r13.taps ? `아무도 안 눌렸다(${_r13.taps}번 두드림 · 누른 ms ${JSON.stringify(await R.evaluate((n) => window.__t2367.slice(-n), _r13.taps))})` : '아무도 안 눌렸다(화면에 고를 사람이 없었다 · 0번)'));
       if (lastPt) npc = { ...npc, pid: lastPt.pid, name: lastPt.name };
       // ★라벨은 **서버 표**에서 온다 — 클라에 사본이 없다(T90 규약).
       const SRV = require(path.join(ROOT, 'server', 'itemlabel.js')).NPC_VERBS;
@@ -1250,21 +1258,36 @@ async function waitHttp(url, tries = 600) {
 
         // ── 말 걸기 → 그 사람 입에서 **마을이 아는 소식**이 나온다
         await clearNotices(R);
-        const tgTalk = await NM.mark(R);   // [T1367] 말 걸기 뒤에 온 알림만
         // ★★[T1035 2026-11-01] **메뉴가 연 그 사람**을 제품이 적어 둔 그대로 읽는다 — 누르는 그 틱에(`talkToNpc` 가 `_npcAsk` 를 놓고 · 답이 오면 `npcAskTake` 가 가져가며 지운다 · 46-h-verbs.js:315 · 331).
         //   제품 `pickAt`(46-h-verbs.js:32 · 42)은 짚은 자리 상자(±`PICK_PLAYER_HALF`) 안의 **첫** 사람을 낸다(가장 가까운 사람이 아니다) — 몰려 걷는 사람들
         //   (어부 다섯이 191 ~ 202px 에 붙어 걸었다) 가운데 하나를 짚으면 메뉴는 다른 사람 것으로 열리고 그 말은 그 사람 머리 위로 간다.
         //   종전 글자는 짚은 사람(아래 `lastPt` — 하네스가 고른 가장 가까운 이)의 말풍선을 찾아 `null` 이었다(보고/T1035 §1 · 야간 10-31 같은 줄).
         //   ⇒ "그 사람" = 메뉴가 연 사람(위 `[상황] 화면 안의 그 사람에게 메뉴가 열렸다` 의 그 메뉴) · 아래 말풍선 · 첫 줄 · 알림 판정은 그대로 그 사람에게 잰다.
-        const _ask = await R.evaluate(() => { const m = document.getElementById('ctxMenu'); if (m) m.children[0].click();
-          return (typeof _npcAsk !== 'undefined' && _npcAsk) ? { pid: _npcAsk.pid, name: _npcAsk.name } : null; });
-        if (_ask && _ask.pid !== npc.pid) {
-          console.log(`  · [상황] ⑬ 짚은 사람(${npc.name})과 메뉴가 연 사람(${_ask.name})이 다르다 — 제품 pickAt 은 상자 안 첫 사람 · 말 · 말풍선 · 알림은 메뉴가 연 그 사람으로 잰다`);
-          npc = { ...npc, pid: _ask.pid, name: _ask.name };
+        // ★[T2367] 하루 마감 창에 말을 걸면 서버는 "장부를 닫는 중 … 곧 처리됩니다"만 먼저 말하고 답은 마감 뒤에 온다(웹킷 판 하나에서 이 세 줄이 빨강).
+        //   클라는 되묻기를 6초만 기억하므로(`npcAskTake`) 마감이 그보다 길면 말풍선이 안 뜬다 — 제품 쪽은 보고/T2367 ★. 여기선 답(`__evLastBrief`)이 온 뒤 **다시 말을 건다**(판정 그대로).
+        let tgTalk = null;
+        for (let round = 0; round < 3; round++) {
+          if (round) {
+            const again = await tapUntilMenu(_nearNpc);
+            if (!again.labels) break;
+            npc = { ...npc, pid: again.pt.pid, name: again.pt.name };
+          }
+          tgTalk = await NM.mark(R);   // [T1367] 말 걸기 뒤에 온 알림만
+          await R.evaluate(() => { window.__evLastBrief = null; });
+          const _ask = await R.evaluate(() => { const m = document.getElementById('ctxMenu'); if (m) m.children[0].click();
+            return (typeof _npcAsk !== 'undefined' && _npcAsk) ? { pid: _npcAsk.pid, name: _npcAsk.name } : null; });
+          if (_ask && _ask.pid !== npc.pid) {
+            console.log(`  · [상황] ⑬ 짚은 사람(${npc.name})과 메뉴가 연 사람(${_ask.name})이 다르다 — 제품 pickAt 은 상자 안 첫 사람 · 말 · 말풍선 · 알림은 메뉴가 연 그 사람으로 잰다`);
+            npc = { ...npc, pid: _ask.pid, name: _ask.name };
+          }
+          await sleep(2500);
+          //   [T1367] 종전 2.5초 뒤 마지막 세 줄 — 그 사람 이름이 든 알림이 표지 뒤에 올 때까지 더(상한 15초 · 판정 그대로)
+          await NM.waitSince(R, tgTalk, (l) => l.some((t2) => t2.includes(npc.name)), { capMs: 15000 });
+          const _l = await NM.since(R, tgTalk);
+          if (_l.some((t2) => t2.includes(npc.name)) || !_l.some((t2) => /장부를 닫는 중/.test(t2))) break;
+          console.log(`  · [상황] ⑬ 하루 마감 창에 말을 걸었다 — 답이 온 뒤 다시 건다(${round + 1})`);
+          for (let t1 = Date.now(); Date.now() - t1 < 60000 && !(await R.evaluate(() => !!window.__evLastBrief)); ) await sleep(500);
         }
-        await sleep(2500);
-        //   [T1367] 종전 2.5초 뒤 마지막 세 줄 — 그 사람 이름이 든 알림이 표지 뒤에 올 때까지 더(상한 15초 · 판정 그대로)
-        await NM.waitSince(R, tgTalk, (l) => l.some((t2) => t2.includes(npc.name)), { capMs: 15000 });
         const said = await R.evaluate((pid) => {
           const b = speechBubbles.get(pid);
           return { bubble: b ? b.text : null, brief: window.__evLastBrief || null };

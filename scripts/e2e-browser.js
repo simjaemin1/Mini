@@ -24,13 +24,33 @@ const MB = process.env.E2E_WEBKIT_BIN || '/usr/lib/x86_64-linux-gnu/webkit2gtk-4
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const freePort = () => new Promise((res) => { const s = net.createServer(); s.listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => res(p)); }); });
 
+// [T2367] `E2E_CPU=<배>` — 크로미움 화면의 CPU 를 그만큼 조인다(CDP `Emulation.setCPUThrottlingRate`). 러너의 웹킷(초당 3 ~ 11장)에서만 빨강인 줄이
+//   엔진 탓인지 느린 화면 탓인지 가르는 손잡이다. env 가 없으면 아무것도 안 한다(종전 그 브라우저 그대로).
+const CPU = +(process.env.E2E_CPU || 0);
+//   새 페이지마다 한 번 `f(page)` — context · browser 두 길 다
+function eachPage(br, f) {
+  const wrapCtx = (ctx) => { const np = ctx.newPage.bind(ctx); ctx.newPage = async () => f(await np()); return ctx; };
+  const nc = br.newContext.bind(br), np = br.newPage.bind(br);
+  br.newContext = async (o) => wrapCtx(await nc(o));
+  br.newPage = async (o) => f(await np(o));
+  return br;
+}
+const slow = (br) => (CPU > 1 ? eachPage(br, async (pg) => { const s = await pg.context().newCDPSession(pg); await s.send('Emulation.setCPUThrottlingRate', { rate: CPU }); return pg; }) : br);
+// [T2367] 리눅스 웹킷(Playwright 판)은 소리를 켠 화면을 1 ~ 6분 안에 스스로 죽인다 — 코어의 죽은 스레드가 `webaudioSrcTask`(GStreamer 소리 재생) ·
+//   "pure virtual method called". 소리를 뺀 판은 안 죽는다(보고/T2367 2절). e2e 여섯은 소리를 안 재므로 웹킷 판에서만 Web Audio 를 없앤다
+//   (`sfxWake` 는 없으면 조용한 층이 된다). 다시 보려면 `E2E_WEBKIT_SOUND=1`.
+async function hush(pg) {
+  if (process.env.E2E_WEBKIT_SOUND !== '1') await pg.addInitScript(() => { window.AudioContext = window.webkitAudioContext = undefined; });
+  return pg;
+}
+
 async function launch(opts) {
   opts = opts || {};
   const pw = require('playwright');
-  if (WHICH === 'chromium') return pw.chromium.launch({ headless: opts.headless, executablePath: pw.chromium.executablePath() });
+  if (WHICH === 'chromium') return slow(await pw.chromium.launch({ headless: opts.headless, executablePath: pw.chromium.executablePath() }));
   if (WHICH !== 'webkit') throw new Error(`E2E_BROWSER=${WHICH} — chromium | webkit 만 안다`);
   let pwWk = null; try { pwWk = pw.webkit.executablePath(); } catch (e) {}
-  if (pwWk && fs.existsSync(pwWk)) return pw.webkit.launch({ headless: opts.headless });
+  if (pwWk && fs.existsSync(pwWk)) return eachPage(await pw.webkit.launch({ headless: opts.headless }), hush);
   return launchWebKitGTK();
 }
 
@@ -185,4 +205,4 @@ async function launchWebKitGTK() {
   };
 }
 
-module.exports = { launch, which: () => WHICH };
+module.exports = { launch, hush, which: () => WHICH };

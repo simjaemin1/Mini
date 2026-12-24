@@ -3,13 +3,13 @@
 // === scripts/test-food-sick.js — T705 식중독 지수 P · 배탈 지수 B · 문턱 θ (손잡이 T705_FOOD_SICK=1 · 없음 = 끔 = main 바이트) ===
 //
 // ★왜 [재민 10-12 · 족보 617] 날고기·상한 음식은 먹는 즉시 체력이 까이는 게 아니다 — P(먹은 만큼 오르고 준다) → B(P 가 쌓이고 준다) →
-//   B 가 θ 를 넘은 만큼 체력. 두 단계라 잠복기가 생긴다 · 주사위 0. 섭취 = kg × (1 − f) · 익히면 균 몫은 죽고 독소 몫(상함)은 남는다.
+//   B 가 θ 를 넘은 만큼 체력. 두 단계라 잠복기가 생긴다 · 주사위 0. 섭취 = kg × 독 몫(f)(T2355 · 「신선」 0 → 상함 1) · 익히면 균 몫은 죽고 독소 몫(상함)은 남는다.
 //   이 하네스가 지키는 것:
 //
 //  ① 끔 = 종전 — 손잡이 없음·빈 값·0·true = 끔 · 끔이면 `sick.js` 를 부르지도 않는다 · 날고기 −3 · 상한 것 즉시 부상 그대로
 //  ② 수 = 출처 — `sick.js` 의 출처 수 셋(30분 · 8시간 · 24시간)이 `설계/고증_식중독_배탈.md` S1 글자 · a·b·θ 가 규칙 ⓐⓑⓒ 를 맞춘다 · 코드에 지은 수 0
 //  ③ 식 — 닫힌 해 한 걸음 = 잘게 나눈 걸음(dt 에 안 흔들린다) = 충격 응답 · 꼭대기 시각은 양과 무관(8시간) · 근거표 §3 곡선 표와 같은 수
-//  ④ 실기(켬) — 존을 띄워 먹기: 갓 잡은 날것 독 0 · 시든 날것 독 = kg × (1 − f) · 즉시 체력·부상 0(잠복) → 몸 틱이 B 를 올리고 θ 를 넘으면
+//  ④ 실기(켬) — 존을 띄워 먹기: 갓 잡은 날것 독 0 · 시든 날것 독 = kg × 독 몫(T2355) · 즉시 체력·부상 0(잠복) → 몸 틱이 B 를 올리고 θ 를 넘으면
 //     극단 합산기에 '배탈' 한 줄 → 빚 → 정본 피해 경로 · 자연 회복 멈춤 · 곡선이 ③ 의 식과 같다
 //  ⑤ 익힘(켬) — 상한 날고기로 지은 요리 = 독소(그릇 무게 × 상한 몫) · 시든 것으로 지은 요리 = 독 0 · T694 굽기도 상한 몫은 상한 채로 태어난다
 //  ⑥ 저장 — 앓는 중이면 [P, B] 가 실리고 다시 붙으면 그 자리부터(오프라인 따라잡기 0) · 끔이면 그 칸이 없다
@@ -79,8 +79,12 @@ if (process.env.T705_SUB === 'zone') {
     const a = mkP('a'); give(a, 'meat_raw', 1, 1);
     H.doEat(a, 'meat_raw', 1);
     out.A = { hp: a.hp, injury: H.Body.ensure(a).injury, sick: sick(a) };
-    // B — 시든 날것(f = 0.6 · 독 0.4) → 몸 틱 60시간
-    const b = mkP('b'); give(b, 'meat_raw', 1, 0.6);
+    // A2 — [T2355 · 판정 135] 「신선」 문턱에 딱 선 것(f = 0.6) = 독 0 · 신선 1 + 시든 1(f = 0.3) 을 한 번에 = 시든 몫의 독만(평균 f 0.65 로 뭉개면 0)
+    const a2 = mkP('a2'); give(a2, 'meat_raw', 1, 0.6); H.doEat(a2, 'meat_raw', 1);
+    const a3 = mkP('a3'); give(a3, 'meat_raw', 1, 1); give(a3, 'meat_raw', 1, 0.3); H.doEat(a3, 'meat_raw', 2);
+    out.A2 = { edge: sick(a2), mix: sick(a3), left: a3.inventory.meat_raw || 0 };
+    // B — 시든 날것(f = 0.36 · 독 0.4 = (0.6 − 0.36) ÷ 0.6) → 몸 틱 60시간
+    const b = mkP('b'); give(b, 'meat_raw', 1, 0.36);
     H.doEat(b, 'meat_raw', 1);
     out.B0 = { hp: b.hp, injury: H.Body.ensure(b).injury, sick: sick(b) };
     const rec = []; tickFor(b, 60, 0.25, rec);
@@ -120,7 +124,7 @@ if (process.env.T705_SUB === 'zone') {
     out.E = null;
     if (H.COOK_RECIPES.meat_game_cooked) {
       const e = mkP('e'); e.playerId = 'anon_t705_d'; e.pid = 'p_e';
-      give(e, 'meat_game', 1, 0); give(e, 'meat_game', 1, 0.6);
+      give(e, 'meat_game', 1, 0); give(e, 'meat_game', 1, 0.36);
       H.doCook(e, 'meat_game_cooked'); H.doCook(e, 'meat_game_cooked');
       await new Promise((r) => setTimeout(r, 3 * H.Facility.CRAFT_MS.cook + 500));
       H.doCraftCollect(e, fire.id);
@@ -210,7 +214,7 @@ say('\n③ 식 — 닫힌 해 · 걸음 쪼개기 무관 · 꼭대기 시각 · 
   const many = { P: 0, B: 0 }; S.intake(many, 1, 0); for (let i = 0; i < 8 * 3600; i++) S.step(many, 8 / (8 * 3600));
   ok(near(one.B, S.impulseB(8, 1, P.a, P.b), 1e-12) && near(many.B, one.B, 1e-9) && near(many.P, one.P, 1e-12), '★★③ 한 걸음 = 28,800 걸음 = 충격 응답(dt 에 안 흔들린다)', `B(8h) ${one.B.toFixed(6)}`);
   ok([0.2, 0.5, 1, 3].every((D) => near(S.peakT(P.a, P.b), 8, 1e-9) && S.impulseB(8, D, P.a, P.b) > S.impulseB(7.9, D, P.a, P.b) && S.impulseB(8, D, P.a, P.b) > S.impulseB(8.1, D, P.a, P.b)), '③ 꼭대기 시각은 양과 무관 — 8시간(잠복 상한)');
-  ok(S.doseOf(1, 1, 1) === 0 && S.doseOf(1, 1, 0.6) === 0.4 && S.doseOf(0.7495716914285837, 1, 0) === 0.749572 && S.doseOf(1, 2, 0.5) === 1, '③ 독 = kg × 개수 × (1 − f) — 갓 잡은 것 0');
+  ok(S.doseOf(1, 1, 1) === 0 && S.doseOf(1, 1, 0.6) === 0 && S.doseOf(1, 1, 0.36) === 0.4 && S.doseOf(0.7495716914285837, 1, 0) === 0.749572 && S.doseOf(1, 2, 0.3) === 1, '③ 독 = kg × 개수 × 독 몫 — 「신선」 0 · 상함 1(T2355)');
   const rows = [[0.2, 4.6, 8.7, 0.3, '0.2'], [0.4, 1.45, 29.5, 9.2, '0.4'], [0.6, 0.9, 39.8, 21.8, '0.6'], [0.75, 0.7, 45.4, 32.1, '0.75'], [1.0, 0.52, 52.5, 50.4, '1.0']];
   const bad = [];
   for (const [D, on, ill, hp, lab] of rows) {
@@ -229,9 +233,10 @@ say('\n④ 실기(켬) — 먹기 → 잠복 → 몸 틱 → 극단 합산기 ·
   const z = zOn;
   ok(z.eff.meat_raw && !('hpDelta' in z.eff.meat_raw) && z.eff.meat_game && !('hpDelta' in z.eff.meat_game), '★★④ 날고기 −3 을 뺐다(⑤ T694 닫힘 · 먹기 표에 hpDelta 0)');
   ok(z.A.hp === 100 && z.A.sick === null && z.A.injury === 0, '★④ 갓 잡은 날것(f = 1) — 독 0 · 몸에 배탈 칸도 안 선다', JSON.stringify(z.A));
+  ok(z.A2.edge === null && z.A2.left === 0 && z.A2.mix && near(z.A2.mix.P, 0.5, 1e-6), '★★④ [T2355] 「신선」 문턱(f = 0.6) 독 0 · 신선 1 + 시든 1(f = 0.3) 을 함께 먹으면 시든 몫의 독 0.5 만', JSON.stringify(z.A2));
   ok(!zLot0.err && JSON.stringify(zLot0.A) === JSON.stringify(z.A) && zLot0.B0.sick && near(zLot0.B0.sick.P, z.B0.sick.P, 1e-9) && near(zLot0.C0.sick.P, z.C0.sick.P, 1e-9),
     '④ [T778 끔 탐침] 순간 로트 끔(`T732_MOMENT_LOT=0` · 날 로트)에서도 같은 값 — 갓 잡은 독 0 · 시든 P 0.4 · 상한 P 1', JSON.stringify({ A: zLot0.A, P: [zLot0.B0.sick && zLot0.B0.sick.P, zLot0.C0.sick && zLot0.C0.sick.P] }));
-  ok(z.B0.hp === 100 && z.B0.injury === 0 && z.B0.sick && near(z.B0.sick.P, 0.4, 1e-6) && z.B0.sick.B === 0, '★★④ 시든 날것(f = 0.6) — 즉시 체력·부상 0 · P = 1kg × 0.4(잠복)', JSON.stringify(z.B0.sick));
+  ok(z.B0.hp === 100 && z.B0.injury === 0 && z.B0.sick && near(z.B0.sick.P, 0.4, 1e-6) && z.B0.sick.B === 0, '★★④ 시든 날것(f = 0.36) — 즉시 체력·부상 0 · P = 1kg × 0.4(잠복)', JSON.stringify(z.B0.sick));
   const pts = z.Bcurve;
   const at = (h) => pts.find((r) => near(r.h, h, 1e-6));
   const prm = S.PARAM, Bth = (h) => S.impulseB(h, 0.4, prm.a, prm.b);

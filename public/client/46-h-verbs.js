@@ -499,11 +499,34 @@
   //     ('마을 중심에서 너무 멀다'). 클라가 "너무 멀다"를 지어 쓰면 그게 곧 사본이다.
   //   ⚠답을 이 사람 것으로 알아보려면 물어본 사실을 기억해야 한다. **창에 안 건다** —
   //     `window.X` 를 두 파일이 대입하면 `test-client-globals ⑤c` 가 (옳게) 빨개진다.
-  //     여기 `let` 하나를 두고, 받는 쪽은 `npcAskTake(vid)` 로 **가져가며 지운다**(대입은 이 파일 하나).
-  let _npcAsk = null;   // { pid, name, vid, at }
-  function npcAskTake(vid) {
-    if (!_npcAsk || _npcAsk.vid !== vid || Date.now() - _npcAsk.at > 6000) return null;  // [T1310 클라 시계] 클라가 찍은 되묻기 시각과 견줌
-    const a = _npcAsk; _npcAsk = null; return a;
+  //     여기 `let` 하나를 두고, 받는 쪽은 `npcAskTake(pid)` 로 **가져가며 지운다**(대입은 이 파일 하나).
+  //   ★★[T2368] **누구의 답인가는 답에 실린 `pid` 가 말한다**(물을 때 실어 보낸 것을 서버가 그대로 돌려준다).
+  //     종전엔 `vid` + 6초 창으로 짝지어서, 하루 마감(장부 닫는 중)에 걸려 6초 넘게 늦은 답이 촌장 말로 떴다.
+  //     시간(`NPC_WAIT_MS`)은 "…" 표시와 되묻기 막음에만 쓴다 — 물은 기록은 답 · 거절 · 새 접속까지 남는다(이름을 말하려고).
+  const NPC_WAIT_MS = 60000;    // 답이 끝내 안 오는 판(그 사이 쓰러짐 등)에 "…" 가 영영 남지 않게 하는 안전망
+  const _npcAsks = new Map();   // pid → { pid, name, vid, at, dots } — 묻고 아직 답을 못 받은 사람들
+  let _npcAsk = null;           // 그 가운데 마지막에 누른 사람
+  function npcAskTake(pid) {
+    const a = _npcAsks.get(pid);
+    if (!a) return null;
+    _npcAsks.delete(pid);
+    if (_npcAsk === a) _npcAsk = null;
+    if (speechBubbles.get(pid) === a.dots) { speechBubbles.delete(pid); needsRedraw = true; }   // 그 사이 다른 말을 했으면 그 말은 둔다
+    return a;
+  }
+  function npcAskReset() { for (const pid of [..._npcAsks.keys()]) npcAskTake(pid); }   // 새 접속 — 옛 소켓에 물은 답은 안 온다
+  // 답의 임자 이름 — 물은 기록이 먼저, 없으면 지금 보이는 명부. 둘 다 없으면 null(촌장 말로 뜬다).
+  function npcAnswerName(pid, ask) {
+    if (ask) return ask.name;
+    for (const c of conns.values()) { const o = c.others && c.others.get(pid); if (o) return o.name || ''; }
+    return null;
+  }
+  // 그 사람이 지금 화면에 그려져 있나(안개 · 지붕 뒤 · 화면 밖이면 아니다) — 말풍선이 보일 자리인지 가른다.
+  function npcOnScreen(pid) {
+    const e = (_lastPeopleDrawn || []).find((p) => p.pid === pid);
+    if (!e) return false;
+    const s = worldAbsToScreen(e.wx, e.wy);
+    return s.px >= 0 && s.py >= 0 && s.px <= cvW() && s.py <= cvH();
   }
   function talkToNpc(t) {
     let vid = window.__evNearVid;
@@ -516,8 +539,14 @@
       }
     }
     if (vid == null) return;                       // 마을을 모르는 사람 — 물을 데가 없다(메뉴는 떴다)
-    _npcAsk = { pid: t.id, name: (t.obj && t.obj.name) || '', vid, at: Date.now() };  // [T1310 클라 시계] 클라가 찍는 되묻기 시각
-    sendPrimary({ type: 'village_brief', vid });
+    const was = _npcAsks.get(t.id);
+    if (was && Date.now() - was.at < NPC_WAIT_MS) { _npcAsk = was; return; }   // ★[T2368] 답을 기다리는 사람 — 다시 묻지 않는다 · [T1310 클라 시계] 클라가 찍은 되묻기 시각과 견줌
+    _npcAsk = { pid: t.id, name: (t.obj && t.obj.name) || '', vid, at: Date.now(),  // [T1310 클라 시계] 클라가 찍는 되묻기 시각
+      dots: { text: '…', until: performance.now() + NPC_WAIT_MS } };
+    _npcAsks.set(t.id, _npcAsk);
+    speechBubbles.set(t.id, _npcAsk.dots);
+    needsRedraw = true;
+    sendPrimary({ type: 'village_brief', vid, pid: t.id });
   }
 
   // ── 우클릭 배선 ───────────────────────────────────────────────────────────

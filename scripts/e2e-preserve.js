@@ -297,10 +297,10 @@ async function waitHttp(u, n = 900) { for (let i = 0; i < n; i++) { try { const 
   const tRead = Date.now();
   const said = await page.evaluate((k) => (window.__notices || []).slice(k), n0);
   const kgB = Wt.kgOfOrDefault('berry'), hMax = Sick.hoursOf((tRead - tEat) / 1000, DAY_MS), P1 = sickP(b1);
-  //   얹은 독 = 무게 × 1 개 × (1 − f_먹을 때) ∈ [무게 × (1 − f0), 무게] · 읽을 때까지 틱 감쇠 ≤ e^(−a·h) — 그 사이에 있어야 한다(느슨함 0 · 몸 칸은 소수 넷째 자리).
-  const lo = kgB * (1 - f0) * Math.exp(-Sick.PARAM.a * hMax), hi = kgB;
+  //   얹은 독 = 무게 × 1 개 × 독 몫(f_먹을 때) ∈ [무게 × 독 몫(f0), 무게](T2355) · 읽을 때까지 틱 감쇠 ≤ e^(−a·h) — 그 사이에 있어야 한다(느슨함 0 · 몸 칸은 소수 넷째 자리).
+  const lo = kgB * Sick.toxShare(f0) * Math.exp(-Sick.PARAM.a * hMax), hi = kgB;
   ok(P1 > 0 && P1 >= lo - 1e-4 && P1 <= hi + 1e-4,
-    '★★④ **식중독 지수 P 가 올랐다** — 상한 과실 1 개의 독(무게 × (1 − f))이 몸에 얹혔다', `${sickP(b0)} → ${P1} ∈ [${lo.toFixed(4)}, ${hi}](f0 ${f0.toFixed(4)} · 흐른 ${hMax.toFixed(3)} 게임시간)`);
+    '★★④ **식중독 지수 P 가 올랐다** — 상한 과실 1 개의 독(무게 × 독 몫)이 몸에 얹혔다', `${sickP(b0)} → ${P1} ∈ [${lo.toFixed(4)}, ${hi}](f0 ${f0.toFixed(4)} · 흐른 ${hMax.toFixed(3)} 게임시간)`);
   ok(!!b1 && ((b1.injury || 0) === ((b0 && b0.injury) || 0)),
     '★★④ 먹은 자리에서 **부상은 없다**(T705 — 잠복이 있다 · 즉시 부상 줄은 끔 판에만)', `${(b0 && b0.injury) || 0} → ${b1 && b1.injury}`);
   ok(said.some((t) => /상함/.test(t)), '★★④ 그리고 화면이 **상한 걸 먹었다**고 말한다', (said.find((t) => /상함/.test(t)) || '').slice(0, 50));

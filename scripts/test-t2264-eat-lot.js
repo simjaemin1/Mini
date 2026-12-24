@@ -20,6 +20,7 @@ const path = require('path');
 const fs = require('fs');
 const { execFileSync } = require('child_process');
 const ROOT = path.resolve(__dirname, '..');
+const SICK = require('../server/sick');
 const SV = (p) => path.join(ROOT, 'server', p);
 
 if (process.env.T2264_SUB) {
@@ -103,8 +104,8 @@ const checks = (R, M) => {
     const gain = P.post.hunger - P.pre.hunger, want = Math.min(100, P.pre.hunger + R.eff.hunger * R.nutr.f95) - P.pre.hunger;
     r.pickHunger = Math.abs(gain - want) < 0.02 && Math.abs(fNew - 0.95) < 1e-6;
     const dose = P.post.sick ? P.post.sick.P - (P.pre.sick ? P.pre.sick.P : 0) : 0;
-    r.pickDose = Math.abs(dose - R.kg * (1 - fNew)) < 1e-3;
-    r.pickTxt = JSON.stringify({ pre: P.pre.lots, post: P.post.lots, gain, want, dose, need: R.kg * (1 - fNew), notes: P.notes });
+    r.pickDose = Math.abs(dose - R.kg * SICK.toxShare(fNew)) < 1e-3;
+    r.pickTxt = JSON.stringify({ pre: P.pre.lots, post: P.post.lots, gain, want, dose, need: R.kg * SICK.toxShare(fNew), notes: P.notes });
     r.none = JSON.stringify(R.none.pre) === JSON.stringify(R.none.post) && R.none.notes.indexOf('그 묶음은 비었습니다.') >= 0;
     r.noneTxt = JSON.stringify(R.none.notes);
   }
@@ -124,7 +125,7 @@ const R = run('cur');
 const C = checks(R, M);
 ok(C.pickOnly, '① 묶음 골라 먹기 — 고른 묶음만 1 줄고 다른 묶음 · 가방 수는 맞게', C.pickTxt);
 ok(C.pickHunger, '① 허기 = 표 허기 × 고른 묶음 f(0.95)의 영양 배율', C.pickTxt);
-ok(C.pickDose, '① 배탈 양 = kg × (1 − 고른 묶음 f)', C.pickTxt);
+ok(C.pickDose, '① 배탈 양 = kg × 고른 묶음의 독 몫(`sick.toxShare` · T2355 — 신선한 묶음 0)', C.pickTxt);
 ok(C.plainSame, '② 묶음을 안 고른 먹기 — main 존과 상태 · 알림 바이트 같음(오래된 것부터)', C.plainTxt);
 ok(C.none, '③ 없는 묶음 — "그 묶음은 비었습니다." · 아무것도 안 바뀜', C.noneTxt);
 ok(C.fromAny, '④ 말리기 표 dry_fish 에 fromAny = PRESERVE.dry_fish.from 전부', C.menuTxt);

@@ -9,7 +9,7 @@
 // ★어떻게: 같은 기계의 하네스끼리 **한 장부**를 쓴다.
 //   · 장부 = 디렉터리 하나(`LIB_PORT_DIR` · 기본 `/tmp/mini-lib-port` — `TMPDIR` 을 따르지 않는다:
 //     하네스마다 TMPDIR 이 달라도 같은 장부여야 겹침을 막는다).
-//   · 범위 하나 = 파일 하나 `r-<시작>-<개수>-<pid>-<순번>`. 고르기 · 적기는 **잠금 하나**(`mkdir` 원자) 안에서.
+//   · 범위 하나 = 파일 하나 `r-<시작>-<개수>-<pid>-<순번>`. 고르기 · 적기는 **잠금 하나**(`rename` 원자 · [T2363]) 안에서.
 //   · 고른 범위는 **OS 에 실제로 묶어 본다**(자식 하나가 `listen` 해 보고 닫는다) — 장부 밖 프로세스(남은 서버 ·
 //     손으로 띄운 판)가 쥔 포트도 피한다.
 //   · 주인이 죽은 범위(pid 없음)는 다음 고르기에서 치운다 · 주인이 살아 있으면 **나갈 때**(`exit`) 지운다.
@@ -39,27 +39,60 @@ function alive(pid) {
   try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; }
 }
 
+// ── 잠금 [T2363] — 주인마다 **이름이 다른 표 하나**(`<pid>-<난수>-<차례>`)를 담은 디렉터리.
+//   · 잡기: 제 표를 담은 제 디렉터리를 `.mutex` 로 `rename` 한다. 표가 든 디렉터리 위로는 OS 가 막고(ENOTEMPTY), 비었거나 없으면 한 번에 바뀐다
+//     → 표 없는 잠금을 쥔 때가 없다.
+//   · 치우기 · 풀기: **그 이름의 표만** `unlink` 하고 빈 디렉터리만 `rmdir` 한다 → 죽었는지 묻는 사이 주인이 바뀌었어도 새 주인의 표는 못 지운다.
+//   옛 꼴(`mkdir` + `pid` 파일 + 통째 `rmSync`)은 그 사이 새로 잡은 잠금을 지워 둘이 함께 들어갔다(`test-lib-port` ⑦ 미끼).
+let lockMark = '', nth = 0;   // 지금(또는 마지막으로) 쥔 제 표 — 잡을 때마다 새 이름
+// 시험 손잡이(기본 꺼짐): `T2363_PAUSE=<파일>` 이면 지난 자리를 `<파일>.log` 에 적고, `T2363_AT` 자리에서 한 번 `<파일>.go` 가 생길 때까지 선다.
+const PAUSE = process.env.T2363_PAUSE || '';
+let paused = false;
+function pauseAt(where) {
+  if (!PAUSE) return;
+  fs.appendFileSync(PAUSE + '.log', where + '\n');
+  if (paused || where !== process.env.T2363_AT) return;
+  paused = true;
+  while (!fs.existsSync(PAUSE + '.go')) sleepMs(5);
+}
+
 function lock() {
-  fs.mkdirSync(DIR, { recursive: true });
   const t0 = Date.now();
+  lockMark = `${process.pid}-${require('crypto').randomBytes(4).toString('hex')}-${nth++}`;
+  const wait = path.join(DIR, '.mutex-' + lockMark), mine = path.join(wait, lockMark);   // 기다리는 동안 쥔 제 디렉터리
+  fs.mkdirSync(wait, { recursive: true });
+  fs.writeFileSync(mine, '');
   for (;;) {
-    try { fs.mkdirSync(MUTEX); fs.writeFileSync(path.join(MUTEX, 'pid'), String(process.pid)); return; } catch (e) { if (e.code !== 'EEXIST') throw e; }
-    // 잠금 주인이 죽었거나(pid 없음) 너무 오래 쥐었으면(15초 — 고르기 한 번은 1초 안) 치운다
-    let owner = 0, age = 0;
-    try { owner = parseInt(fs.readFileSync(path.join(MUTEX, 'pid'), 'utf8'), 10) || 0; } catch (e) { /* 아직 안 적었다 */ }
-    try { age = Date.now() - fs.statSync(MUTEX).mtimeMs; } catch (e) { continue; }
-    if ((owner && !alive(owner)) || (!owner && age > 2000) || age > 15000) { try { fs.rmSync(MUTEX, { recursive: true, force: true }); } catch (e) { /* 남이 먼저 */ } continue; }
-    if (Date.now() - t0 > 60000) throw new Error('lib-port: 장부 잠금을 60초 동안 못 잡았다 — ' + MUTEX);
+    const now = new Date();
+    fs.utimesSync(mine, now, now);   // 나이는 기다린 때가 아니라 잡은 때부터
+    try { fs.renameSync(wait, MUTEX); return; } catch (e) { if (e.code !== 'ENOTEMPTY' && e.code !== 'EEXIST') throw e; }
+    // 잠금 주인이 죽었거나(pid 없음) 너무 오래 쥐었으면(15초 — 고르기 한 번은 1초 안) 그 주인의 표를 치운다
+    let mark, owner, age;
+    try {
+      mark = fs.readdirSync(MUTEX)[0];
+      if (!mark) continue;   // 막 풀렸다
+      const f = path.join(MUTEX, mark);
+      owner = parseInt(mark === 'pid' ? fs.readFileSync(f, 'utf8') : mark, 10) || 0;   // `pid` = 옛 꼴이 남긴 잠금
+      age = Date.now() - fs.statSync(f).mtimeMs;
+    } catch (e) { if (e.code !== 'ENOENT') throw e; continue; }
+    pauseAt('read');
+    if ((owner && !alive(owner)) || (!owner && age > 2000) || age > 15000) { pauseAt('break'); dropMark(mark); continue; }
+    if (Date.now() - t0 > 60000) { fs.rmSync(wait, { recursive: true, force: true }); throw new Error('lib-port: 장부 잠금을 60초 동안 못 잡았다 — ' + MUTEX); }
     sleepMs(5 + (process.pid & 7));
   }
 }
-function unlock() { try { fs.rmSync(MUTEX, { recursive: true, force: true }); } catch (e) { /* 이미 없음 */ } }
+function dropMark(mark) {
+  try { fs.unlinkSync(path.join(MUTEX, mark)); } catch (e) { /* 남이 먼저 */ }
+  try { fs.rmdirSync(MUTEX); } catch (e) { /* 이미 없음 · 새 주인이 들어왔다 */ }
+}
+function unlock() { dropMark(lockMark); }
 
 function ledger(kind) {
   const out = [];
   const re = kind === 'd' ? /^d-(\d+)-(\d+)-(\d+)-\d+$/ : /^r-(\d+)-(\d+)-(\d+)-\d+$/;   // r = 포트 · d = X 화면 번호(섞이지 않는다)
   for (const f of fs.readdirSync(DIR)) {
-    const m = re.exec(f);
+    const m = re.exec(f), w = /^\.mutex-(\d+)-/.exec(f);
+    if (w && !alive(+w[1])) { try { fs.rmSync(path.join(DIR, f), { recursive: true, force: true }); } catch (e) { /* 남이 먼저 */ } }   // 기다리다 죽은 판의 디렉터리
     if (!m) continue;
     const r = { f, lo: +m[1], n: +m[2], pid: +m[3] };
     if (r.pid !== process.pid && !alive(r.pid)) { try { fs.unlinkSync(path.join(DIR, f)); } catch (e) { /* 남이 먼저 */ } continue; }
@@ -186,4 +219,4 @@ function ports(n, key) {
 }
 const port = (key) => ports(1, key);
 
-module.exports = { port, ports, hold, displays, noCentral, release, DIR, LO, HI, DLO, DHI, _ledger: (kind) => { fs.mkdirSync(DIR, { recursive: true }); return ledger(kind); }, _busy: busy };
+module.exports = { port, ports, hold, displays, noCentral, release, DIR, LO, HI, DLO, DHI, _ledger: (kind) => { fs.mkdirSync(DIR, { recursive: true }); return ledger(kind); }, _busy: busy, _lock: lock, _unlock: unlock };

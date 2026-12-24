@@ -43,7 +43,7 @@ function makeWorld(src) {
   const listeners = {};
   const ctx = {
     console, Math, Map, Set, Array, Object, JSON, Number, String, Date,
-    conns: new Map(), downStates: new Map(), myPid: 'p-me', myAbsPredicted: { x: C.x + 400, y: C.y + 400 },
+    conns: new Map(), speechBubbles: new Map(), downStates: new Map(), myPid: 'p-me', myAbsPredicted: { x: C.x + 400, y: C.y + 400 },
     uiCfg: {}, _lastPeopleDrawn: null, _lastCamIso: { x: 0, y: 0 },
     placementMode: null, buildMode: false, buildAction: null, inventory: {}, foodEffects: {}, plantSeeds: [],
     resourceVerbs: { tree: '벌목' }, resourceVerbsAlt: {}, treeFruitKo: {}, npcVerbs: { talk: '말 걸기', trade: '거래' },
@@ -209,7 +209,7 @@ const press = (w, frameAtDown, frameAtUp) => {
   const labels = m.items.map((i) => i.label);
   const talk = m.items.find((i) => i.label === '말 걸기');
   if (talk) talk.onClick();
-  const ask = vm.runInContext(`npcAskTake(${VID})`, w);
+  const ask = vm.runInContext('_npcAsk', w);   // [T2368] 누른 그 사람(답의 임자는 이제 pid 로 가른다)
   return { menu: labels, ask: ask ? ask.pid : null, brief: w.sent.filter((s) => s.type === 'village_brief').length };
 };
 {

@@ -229,7 +229,7 @@ sec('⑤ 먹선 · 정본 — CSS 는 토큰만 · 조각 색 리터럴 0 · 서
 sec('⑥ 돌연변이 — 고침의 뼈를 걷어 낸 글자면 위 판정이 빨갛다(자명 통과 금지)');
 try {
   const M1 = SRC.replace('if (p.gate != null && near === p.gate) p.target = null;', '');
-  const M2 = SRC.replace('if (s.lotOk) {', 'if (false) {');
+  const M2 = SRC.replace('if (s.lotOk && !(I.myHut && I.hutSaid)) {', 'if (false) {');
   const c1 = load(M1, { nextStep: true }).ctx, c2 = load(M2, { nextStep: true }).ctx;
   ok(M1 !== SRC && M2 !== SRC, '돌연변이 글자를 세웠다(두 자리 다 제품 글자에 있다)');
   const a = c1.onbNextPlan(I0({ greet: GREETQ, nearVid: 1 })), b = c2.onbNextPlan(I0({ state: Object.assign({}, ST0, { firstDone: true, contrib: 3, lotOk: true }) }));
