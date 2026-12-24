@@ -2,7 +2,7 @@
 name: t2375-probe
 on:
   push:
-    branches: ['batch/long-flake-1224']
+    branches: ['claude/project-thread-n4zvmr']
     paths: ['.github/workflows/t2375-probe.yml']
 concurrency: { group: 't2375-${{ github.sha }}' }
 jobs:
@@ -17,4 +17,10 @@ jobs:
         with: { node-version: '22', cache: 'npm' }
       - run: npm ci --no-audit --no-fund
       - run: |
-          for k in 1 2 3; do node scripts/test-tick-slicer.js > /tmp/t.log 2>&1; echo "PROBE rc=$?"; grep -E "✗|⑩|잡음 바닥 B|결과|통과 /" /tmp/t.log | sed 's/^/P /' | cut -c1-420; done
+          set +e
+          for k in 1 2 3; do
+            node scripts/test-tick-slicer.js > /tmp/t.log 2>&1; echo "PROBE rc=$?"
+            grep -E "✗|⑩|⑧|⑨|통과 /" /tmp/t.log | sed 's/^/P /' | cut -c1-420
+            tar cz -C /tmp $(cd /tmp; ls slicer-*-life.jsonl) | base64 -w 4000 | sed "s/^/RAW$k /"
+          done
+          true
