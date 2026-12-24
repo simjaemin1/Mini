@@ -1,5 +1,191 @@
 {
  "rows": {
+  "e2e-move.js": {
+   "cls0": "라",
+   "why0": "playwright · browser-driver",
+   "brow": true,
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 65,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 67,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 67,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "cls": "라",
+   "maxSec": 67,
+   "same5": null,
+   "core": false,
+   "why": "brow",
+   "logSec": 75
+  },
+  "e2e-nature.js": {
+   "cls0": "라",
+   "why0": "playwright · browser-driver",
+   "brow": true,
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 334,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 349,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 362,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "cls": "라",
+   "maxSec": 362,
+   "same5": null,
+   "core": false,
+   "why": "brow",
+   "logSec": 364
+  },
+  "e2e-next-step.js": {
+   "cls0": "라",
+   "why0": "playwright · browser-driver",
+   "brow": true,
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 46,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 40,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 44,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "cls": "라",
+   "maxSec": 46,
+   "same5": null,
+   "core": false,
+   "why": "brow",
+   "logSec": 52
+  },
+  "e2e-onboarding.js": {
+   "cls0": "라",
+   "why0": "playwright · browser-driver",
+   "brow": true,
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 158,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 157,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 166,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "cls": "라",
+   "maxSec": 166,
+   "same5": null,
+   "core": false,
+   "why": "brow",
+   "logSec": 179
+  },
+  "e2e-thirst.js": {
+   "cls0": "라",
+   "why0": "playwright · browser-driver",
+   "brow": true,
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 712,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 715,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 699,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "cls": "라",
+   "maxSec": 715,
+   "same5": null,
+   "core": false,
+   "why": "brow",
+   "logSec": 716
+  },
+  "e2e-verbs.js": {
+   "cls0": "라",
+   "why0": "playwright · browser-driver",
+   "brow": true,
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 147,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 147,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 153,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "cls": "라",
+   "maxSec": 153,
+   "same5": null,
+   "core": false,
+   "why": "brow",
+   "logSec": 234
+  },
   "test-alloy.js": {
    "cls0": "가",
    "why0": "",
@@ -24370,14 +24556,14 @@
    "cls0": "다",
    "why0": "존 · central · listen · fixture-boot",
    "cls": "나",
-   "maxSec": 854.9,
+   "maxSec": 1251.3,
    "same5": null,
    "core": false,
-   "why": "854.9초 > 60초",
+   "why": "1251.3초 > 60초",
    "runs": [
     {
      "rc": 0,
-     "secs": 854.9,
+     "secs": 1251.3,
      "green": true,
      "fails": []
     }
@@ -28337,6 +28523,331 @@
    ],
    "dyn": "가"
   },
+  "test-t2354-bite-seen.js": {
+   "cls0": "다",
+   "why0": "존 · central · listen · fixture-boot",
+   "cls": "다",
+   "maxSec": 15.4,
+   "same5": true,
+   "core": false,
+   "why": "srv",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 13.7,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 15.4,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 13.1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 14.1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 14.4,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "다",
+   "child": [
+    "spawnSync node"
+   ],
+   "srv": true
+  },
+  "test-t2355-fresh-no-toxin.js": {
+   "cls0": "나",
+   "why0": "child_process",
+   "cls": "나",
+   "maxSec": 0.3,
+   "same5": true,
+   "core": true,
+   "why": "core",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 0.3,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.3,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.3,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.3,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.3,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "나",
+   "child": [
+    "execFileSync node"
+   ]
+  },
+  "test-t2358-guest-stalls.js": {
+   "cls0": "다",
+   "why0": "존 · central · listen · fixture-boot",
+   "cls": "다",
+   "maxSec": 40.6,
+   "same5": true,
+   "core": false,
+   "why": "srv",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 36.6,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 37,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 36.6,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 38.3,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 40.6,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "다",
+   "child": [
+    "spawn node",
+    "spawnSync node"
+   ],
+   "srv": true
+  },
+  "test-t2359-dish-stale.js": {
+   "cls0": "다",
+   "why0": "존 · central · listen · fixture-boot",
+   "cls": "다",
+   "maxSec": 14.4,
+   "same5": true,
+   "core": false,
+   "why": "srv",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 14.1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 14.4,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 14.4,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 14,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 14,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "다",
+   "child": [
+    "execFileSync node",
+    "spawnSync node"
+   ],
+   "srv": true
+  },
+  "test-t2364-sorted-ore.js": {
+   "cls0": "다",
+   "why0": "존 · central · listen · fixture-boot",
+   "cls": "나",
+   "maxSec": 52.2,
+   "same5": true,
+   "core": true,
+   "why": "core",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 41.5,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 43.6,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 52.2,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 43.7,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 40.9,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "나",
+   "child": [
+    "spawnSync node"
+   ],
+   "inproc": true
+  },
+  "test-t2365-guest-stalls2.js": {
+   "cls0": "다",
+   "why0": "존 · central · listen · fixture-boot",
+   "cls": "다",
+   "maxSec": 45,
+   "same5": true,
+   "core": false,
+   "why": "srv",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 45,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 41.4,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 43.5,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 43.9,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 37.3,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "다",
+   "child": [
+    "spawn node",
+    "spawnSync node"
+   ],
+   "srv": true
+  },
+  "test-t2366-ore-pick.js": {
+   "cls0": "다",
+   "why0": "존 · central · listen · fixture-boot",
+   "cls": "다",
+   "maxSec": 46,
+   "same5": true,
+   "core": false,
+   "why": "srv",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 42,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 40.8,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 45.5,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 41.7,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 46,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "다",
+   "child": [
+    "spawn node",
+    "spawnSync node"
+   ],
+   "srv": true
+  },
   "test-t2368-npc-ask-late.js": {
    "cls0": "가",
    "why0": "",
@@ -29595,15 +30106,15 @@
    "cls0": "다",
    "why0": "존 · central · listen · fixture-boot",
    "cls": "다",
-   "maxSec": 340.7,
+   "maxSec": 560.2,
    "same5": null,
    "core": false,
-   "why": "서버 340.7초 > 60초 — CI 밖(야간 · 전수)",
+   "why": "서버 560.2초 > 60초 — CI 밖(야간 · 전수)",
    "logSec": 335,
    "runs": [
     {
      "rc": 0,
-     "secs": 340.7,
+     "secs": 560.2,
      "green": true,
      "fails": []
     }
@@ -30550,6 +31061,50 @@
     "spawnSync node"
    ]
   },
+  "test-webkit-known.js": {
+   "cls0": "나",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 0.6,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.6,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.6,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.8,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.8,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "나",
+   "child": [
+    "spawnSync node"
+   ],
+   "cls": "나",
+   "maxSec": 0.8,
+   "same5": true,
+   "core": true,
+   "why": "core"
+  },
   "test-weight.js": {
    "cls0": "다",
    "why0": "존 · central · listen · fixture-boot",
@@ -31063,561 +31618,6 @@
    "dyn": "다",
    "child": [
     "execFileSync node",
-    "spawn node",
-    "spawnSync node"
-   ],
-   "srv": true
-  },
-  "test-t2355-fresh-no-toxin.js": {
-   "cls0": "나",
-   "why0": "child_process",
-   "cls": "나",
-   "maxSec": 0.3,
-   "same5": true,
-   "core": true,
-   "why": "core",
-   "runs": [
-    {
-     "rc": 0,
-     "secs": 0.3,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 0.3,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 0.3,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 0.3,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 0.3,
-     "green": true,
-     "fails": []
-    }
-   ],
-   "dyn": "나",
-   "child": [
-    "execFileSync node"
-   ]
-  },
-  "test-t2359-dish-stale.js": {
-   "cls0": "다",
-   "why0": "존 · central · listen · fixture-boot",
-   "cls": "다",
-   "maxSec": 14.4,
-   "same5": true,
-   "core": false,
-   "why": "srv",
-   "runs": [
-    {
-     "rc": 0,
-     "secs": 14.1,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 14.4,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 14.4,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 14,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 14,
-     "green": true,
-     "fails": []
-    }
-   ],
-   "dyn": "다",
-   "child": [
-    "execFileSync node",
-    "spawnSync node"
-   ],
-   "srv": true
-  },
-  "test-t2358-guest-stalls.js": {
-   "cls0": "다",
-   "why0": "존 · central · listen · fixture-boot",
-   "cls": "다",
-   "maxSec": 40.6,
-   "same5": true,
-   "core": false,
-   "why": "srv",
-   "runs": [
-    {
-     "rc": 0,
-     "secs": 36.6,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 37,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 36.6,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 38.3,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 40.6,
-     "green": true,
-     "fails": []
-    }
-   ],
-   "dyn": "다",
-   "child": [
-    "spawn node",
-    "spawnSync node"
-   ],
-   "srv": true
-  },
-  "e2e-move.js": {
-   "cls0": "라",
-   "why0": "playwright · browser-driver",
-   "brow": true,
-   "runs": [
-    {
-     "rc": 0,
-     "secs": 65,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 67,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 67,
-     "green": true,
-     "fails": []
-    }
-   ],
-   "cls": "라",
-   "maxSec": 67,
-   "same5": null,
-   "core": false,
-   "why": "brow",
-   "logSec": 75
-  },
-  "e2e-nature.js": {
-   "cls0": "라",
-   "why0": "playwright · browser-driver",
-   "brow": true,
-   "runs": [
-    {
-     "rc": 0,
-     "secs": 334,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 349,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 362,
-     "green": true,
-     "fails": []
-    }
-   ],
-   "cls": "라",
-   "maxSec": 362,
-   "same5": null,
-   "core": false,
-   "why": "brow",
-   "logSec": 364
-  },
-  "e2e-next-step.js": {
-   "cls0": "라",
-   "why0": "playwright · browser-driver",
-   "brow": true,
-   "runs": [
-    {
-     "rc": 0,
-     "secs": 46,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 40,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 44,
-     "green": true,
-     "fails": []
-    }
-   ],
-   "cls": "라",
-   "maxSec": 46,
-   "same5": null,
-   "core": false,
-   "why": "brow",
-   "logSec": 52
-  },
-  "e2e-onboarding.js": {
-   "cls0": "라",
-   "why0": "playwright · browser-driver",
-   "brow": true,
-   "runs": [
-    {
-     "rc": 0,
-     "secs": 158,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 157,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 166,
-     "green": true,
-     "fails": []
-    }
-   ],
-   "cls": "라",
-   "maxSec": 166,
-   "same5": null,
-   "core": false,
-   "why": "brow",
-   "logSec": 179
-  },
-  "e2e-thirst.js": {
-   "cls0": "라",
-   "why0": "playwright · browser-driver",
-   "brow": true,
-   "runs": [
-    {
-     "rc": 0,
-     "secs": 712,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 715,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 699,
-     "green": true,
-     "fails": []
-    }
-   ],
-   "cls": "라",
-   "maxSec": 715,
-   "same5": null,
-   "core": false,
-   "why": "brow",
-   "logSec": 716
-  },
-  "e2e-verbs.js": {
-   "cls0": "라",
-   "why0": "playwright · browser-driver",
-   "brow": true,
-   "runs": [
-    {
-     "rc": 0,
-     "secs": 147,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 147,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 153,
-     "green": true,
-     "fails": []
-    }
-   ],
-   "cls": "라",
-   "maxSec": 153,
-   "same5": null,
-   "core": false,
-   "why": "brow",
-   "logSec": 234
-  },
-  "test-t2364-sorted-ore.js": {
-   "cls0": "다",
-   "why0": "존 · central · listen · fixture-boot",
-   "cls": "나",
-   "maxSec": 52.2,
-   "same5": true,
-   "core": true,
-   "why": "core",
-   "runs": [
-    {
-     "rc": 0,
-     "secs": 41.5,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 43.6,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 52.2,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 43.7,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 40.9,
-     "green": true,
-     "fails": []
-    }
-   ],
-   "dyn": "나",
-   "child": [
-    "spawnSync node"
-   ],
-   "inproc": true
-  },
-  "test-t2365-guest-stalls2.js": {
-   "cls0": "다",
-   "why0": "존 · central · listen · fixture-boot",
-   "cls": "다",
-   "maxSec": 45,
-   "same5": true,
-   "core": false,
-   "why": "srv",
-   "runs": [
-    {
-     "rc": 0,
-     "secs": 45,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 41.4,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 43.5,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 43.9,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 37.3,
-     "green": true,
-     "fails": []
-    }
-   ],
-   "dyn": "다",
-   "child": [
-    "spawn node",
-    "spawnSync node"
-   ],
-   "srv": true
-  },
-  "test-webkit-known.js": {
-   "cls0": "나",
-   "runs": [
-    {
-     "rc": 0,
-     "secs": 0.6,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 0.6,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 0.6,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 0.8,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 0.8,
-     "green": true,
-     "fails": []
-    }
-   ],
-   "dyn": "나",
-   "child": [
-    "spawnSync node"
-   ],
-   "cls": "나",
-   "maxSec": 0.8,
-   "same5": true,
-   "core": true,
-   "why": "core"
-  },
-  "test-t2354-bite-seen.js": {
-   "cls0": "다",
-   "why0": "존 · central · listen · fixture-boot",
-   "cls": "다",
-   "maxSec": 15.4,
-   "same5": true,
-   "core": false,
-   "why": "srv",
-   "runs": [
-    {
-     "rc": 0,
-     "secs": 13.7,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 15.4,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 13.1,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 14.1,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 14.4,
-     "green": true,
-     "fails": []
-    }
-   ],
-   "dyn": "다",
-   "child": [
-    "spawnSync node"
-   ],
-   "srv": true
-  },
-  "test-t2366-ore-pick.js": {
-   "cls0": "다",
-   "why0": "존 · central · listen · fixture-boot",
-   "cls": "다",
-   "maxSec": 46,
-   "same5": true,
-   "core": false,
-   "why": "srv",
-   "runs": [
-    {
-     "rc": 0,
-     "secs": 42,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 40.8,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 45.5,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 41.7,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 46,
-     "green": true,
-     "fails": []
-    }
-   ],
-   "dyn": "다",
-   "child": [
     "spawn node",
     "spawnSync node"
    ],
