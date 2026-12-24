@@ -84,6 +84,7 @@ async function open(tag) {
   for (const eng of ENG) {
     const br = await pw[eng].launch({ headless: true }); R.engines[eng] = br.version();
     const pg = await (await br.newContext({ viewport: { width: 1200, height: 800 }, deviceScaleFactor: DPR })).newPage(); pg.setDefaultTimeout(180000);
+    if (eng === 'webkit') await require('./e2e-browser').hush(pg);   // [T2367] 소리를 켠 리눅스 웹킷은 스스로 죽는다
     pg.on('pageerror', (e) => R.errs.push(`${tag} ${eng} PAGEERROR ${String(e.message).slice(0, 200)}`));
     await pg.goto('http://localhost:3010/', { waitUntil: 'load' }); pages.push({ eng, br, pg });
   }

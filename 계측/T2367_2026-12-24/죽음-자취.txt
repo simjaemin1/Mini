@@ -1,0 +1,23 @@
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/usr/lib/x86_64-linux-gnu/libthread_db.so.1".
+#0  __pthread_kill_implementation (threadid=<optimized out>, signo=6, no_tid=0) at ./nptl/pthread_kill.c:44
+#1  __pthread_kill_internal (threadid=<optimized out>, signo=6) at ./nptl/pthread_kill.c:89
+#2  __GI___pthread_kill (threadid=<optimized out>, signo=signo@entry=6) at ./nptl/pthread_kill.c:100
+#3  0x00007f62c6847c9e in __GI_raise (sig=sig@entry=6) at ../sysdeps/posix/raise.c:26
+#4  0x00007f62c68288ec in __GI_abort () at ./stdlib/abort.c:77
+#5  0x00007f62c6cac2dd in ?? () from /usr/lib/x86_64-linux-gnu/libstdc++.so.6
+#6  0x00007f62c6cc468a in ?? () from /usr/lib/x86_64-linux-gnu/libstdc++.so.6
+#7  0x00007f62c6cabc8c in std::terminate() () from /usr/lib/x86_64-linux-gnu/libstdc++.so.6
+#8  0x00007f62c6cc5573 in __cxa_pure_virtual () from /usr/lib/x86_64-linux-gnu/libstdc++.so.6
+#9  0x00007f62ca93177b in ?? () from /home/runner/.cache/ms-playwright/webkit-2359/minibrowser-wpe/lib/libWPEWebKit-2.0.so.1
+#10 0x00007f62ca942482 in ?? () from /home/runner/.cache/ms-playwright/webkit-2359/minibrowser-wpe/lib/libWPEWebKit-2.0.so.1
+#11 0x00007f62ca942a6d in ?? () from /home/runner/.cache/ms-playwright/webkit-2359/minibrowser-wpe/lib/libWPEWebKit-2.0.so.1
+#12 0x00007f62ca91c49e in ?? () from /home/runner/.cache/ms-playwright/webkit-2359/minibrowser-wpe/lib/libWPEWebKit-2.0.so.1
+#13 0x00007f62ca94d540 in ?? () from /home/runner/.cache/ms-playwright/webkit-2359/minibrowser-wpe/lib/libWPEWebKit-2.0.so.1
+#14 0x00007f62cab3cf60 in ?? () from /home/runner/.cache/ms-playwright/webkit-2359/minibrowser-wpe/lib/libWPEWebKit-2.0.so.1
+#15 0x00007f62cab3c9b2 in ?? () from /home/runner/.cache/ms-playwright/webkit-2359/minibrowser-wpe/lib/libWPEWebKit-2.0.so.1
+#16 0x00007f62c70bc01e in ?? () from /usr/lib/x86_64-linux-gnu/libgstreamer-1.0.so.0
+#17 0x00007f62c7286a22 in ?? () from /usr/lib/x86_64-linux-gnu/libglib-2.0.so.0
+#18 0x00007f62c72857c9 in ?? () from /usr/lib/x86_64-linux-gnu/libglib-2.0.so.0
+#19 0x00007f62c68abf2b in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:454
+#20 0x00007f62c693f65c in __GI___clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:78
