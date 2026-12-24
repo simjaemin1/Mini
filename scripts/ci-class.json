@@ -31729,6 +31729,51 @@
     "spawnSync node"
    ],
    "srv": true
+  },
+  "test-t2378-hunt-pay.js": {
+   "cls0": "다",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 40,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 48.8,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 44.3,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 38,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 42.6,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "나",
+   "child": [
+    "spawnSync node"
+   ],
+   "inproc": true,
+   "cls": "나",
+   "maxSec": 48.8,
+   "same5": true,
+   "core": true,
+   "why": "core"
   }
  },
  "at": "2026-12-24"

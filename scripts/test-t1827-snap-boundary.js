@@ -190,7 +190,8 @@ const sameB = (a, b) => J(a) === J(b);
     return { c1, c0 }; };
   const runE = async (kk) => {
     if (!pick('e' + kk) && !pick('e' + kk + '-bait')) return null;
-    const g0 = readJ(path.join(TMP, 'day.json')); const sAt = fs.statSync(S).mtimeMs; const wantAt = sAt + kk * DAY + 3000; if (Date.now() < wantAt) await sleep(wantAt - Date.now());
+    const g0 = readJ(path.join(TMP, 'day.json')); const sAt = fs.statSync(S).mtimeMs; let wantAt = sAt + kk * DAY + 3000; while (wantAt < Date.now()) wantAt += DAY;   // [T2378] 앞 것이 늦게 끝났어도 저장 +3초 자리에서 띄운다 — 두 팔 부팅 사이에 날 경계(하루 60초)가 끼면 한 팔만 하루 더 뛴다(CI 두 판 날 11 ≠ 12)
+    if (Date.now() < wantAt) await sleep(wantAt - Date.now());
     const arms = [{ n: 'here', p: [CAP] }, { n: 'defer', p: [CAP, DEFER] }];
     if (pick('e' + kk + '-bait')) arms.push({ n: 'here-b2', p: [CAP, B2] }, { n: 'defer-b2', p: [CAP, DEFER, B2] });
     const r = await capArms('e' + kk, S, arms), by = Object.fromEntries(r.map((x) => [x.n, x]));
