@@ -1947,6 +1947,8 @@
         ctx.fillStyle = bite ? '#ff5a3c' : '#e04a2f';
         ctx.beginPath(); ctx.arc(sp.x, by - 14, bite ? 4.5 : 3.5, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
+        // ★[T2354] 문 찌를 처음 그린 프레임 — 서버가 채는 창을 여기서부터 잰다(문 것마다 한 번 · 표지 = 서버가 준 `biteAt`)
+        if (fishState.state === 'bite' && !fishState.told) { fishState.told = true; sendPrimary({ type: 'fish_seen', biteAt: fishState.biteAt }); }
       }
     }
     // 잡은 직후 — **크기가 눈에 보인다**(대어는 크게). 숫자를 읽게 하지 않는다.

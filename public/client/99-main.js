@@ -309,7 +309,7 @@
     //     `Shift+G`(게시판)만 **닿지 못하던 것이 닿게** 됐다(그게 이 항목의 뜻이다).
     if (e.shiftKey) {
       if (k === 'c') sendPrimary({ type: 'claim', kind: 'guild' });          // Shift+C 마을 땅
-      else if (k === 'f') sendPrimary({ type: 'fish_cast' });                // Shift+F 낚시 던지기/챔질(서버가 상태로 가른다)
+      else if (k === 'f') sendPrimary({ type: 'fish_cast', seen: 1 });       // Shift+F 낚시 던지기/챔질(서버가 상태로 가른다)
       else if (k === 'r') sendPrimary({ type: 'repair_building' });          // Shift+R 수리
       else if (k === 'n') {                                                  // Shift+N 납품
         // ★납품 — 품목을 안 보낸다. **서버가** 낼 수 있는 첫 의뢰를 고른다(권위는 서버에 있다).
