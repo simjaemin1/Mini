@@ -250,8 +250,8 @@ async function arm(label, sliceMs, extraEnv) {
   // ★★[T513 2026-09-29] **"잴 만큼 무거운 하루"의 문턱을 유도한다**(새 수 0). 종전 `≥300ms` 는 지은 수였고
   //   컨테이너가 빨라지자 야간 3밤 상시 빨강이 됐다(하루 131~213ms — 제품이 아니라 **자가 못 잰 것**).
   //   조각내기가 벌 수 있는 몫 = 대조군 한 프레임(≈ 하루 전부) ÷ 조각내기 팔의 가장 큰 조각(더는 못 자른다).
-  //   ③·⑥ 이 "줄었다"를 가르려면 그 몫이 **FK × NMAX**(이 파일의 두 문턱 · 효과비 > 잡음비 × FK · 잡음비 < NMAX)를 넘어야 한다.
-  //   ⇒ 못 넘으면 이 판은 **잴 수 없는 판**이다 — 그 사실을 적고 초록으로 둔다(효과 판정 ③·⑥ 은 '나빠지지 않았다'만 · ③ 의 1/3 줄은 건너뛴다).
+  //   ③ 이 "줄었다"를 가르려면 그 몫이 **FK × NMAX**(이 파일의 두 문턱 · 효과비 > 잡음비 × FK · 잡음비 < NMAX)를 넘어야 한다.
+  //   ⇒ 못 넘으면 이 판은 **잴 수 없는 판**이다 — 그 사실을 적고 초록으로 둔다(효과 판정 ③ 은 '나빠지지 않았다'만 · ③ 의 1/3 줄은 건너뛴다 · ⑥ 은 [T2376] 뒤로 이것을 안 본다).
   const _FK0 = parseFloat(process.env.SLICER_FRAME_K || '1.8') || 1.8, _NM0 = parseFloat(process.env.SLICER_NOISE_MAX || '1.5') || 1.5;
   const _room = a.total / Math.max(1, b.maxChunk || 1), _need = _FK0 * _NM0;
   const MEASURABLE = _room >= _need;
@@ -344,12 +344,13 @@ async function arm(label, sliceMs, extraEnv) {
   console.log(`  날마다 가장 긴 막힘(대조군 둘 → 조각내기 둘 · ms) ${J6.text}`);
   ok(J6.n >= Math.ceil(DAYS / 2), '⑥ [전제] 네 팔에 다 있는 날이 절반을 넘는다(자명 통과 금지)', `${J6.n}/${DAYS}일`);
   ok(noiseR < 3, '⑥ 전제 — 자가 믿을 만하다(같은 조건 두 번이 3배 안)', `잡음비 ${noiseR.toFixed(3)}`);
-  if (MEASURABLE && noiseR < NMAX) {
+  //   ★[T2376] ① 의 `MEASURABLE` 은 여기서 안 본다 — 그 몫은 조각내기 팔의 조각으로 셈해서, 끈을 뽑은 판(`SLICER_SABOTAGE=1`)이 스스로 "잴 수 없는 판"이 돼 이 줄이 초록으로 샜다(러너 4/4).
+  if (noiseR < NMAX) {
     ok(effectR > noiseR * K,
        `⑥ 이벤트 루프 **날마다 가장 긴 막힘**이 줄었다 — 비율의 비율 ${(effectR / Math.max(0.01, noiseR)).toFixed(2)} > ${K}`,
        `효과비 ${effectR.toFixed(2)} vs 잡음비 ${noiseR.toFixed(3)}`);
   } else {
-    console.log(MEASURABLE ? `  ★이 판은 잡음이 커서(${noiseR.toFixed(3)} ≥ ${NMAX}) ⑥ 을 가를 수 없다 — 판정하지 않는다.` : '  ★잴 수 없는 판(①) — ⑥ 효과는 가르지 않는다.');
+    console.log(`  ★이 판은 잡음이 커서(${noiseR.toFixed(3)} ≥ ${NMAX}) ⑥ 을 가를 수 없다 — 판정하지 않는다.`);
     ok(effectR > 1, '⑥ [잡음 큼] 최소한 **나빠지지는 않았다**(이것만 잰다)', `효과비 ${effectR.toFixed(2)}`);
   }
   { const X = loopJudge(LW, LW);   // 미끼 — 조각내기 팔 자리에 끈 뽑은 팔 둘(안 쪼갠 꼴)

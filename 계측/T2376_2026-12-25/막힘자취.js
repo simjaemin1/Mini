@@ -8,7 +8,7 @@ if (/server[\\/]zone\.js$/.test(process.argv[1] || '') && process.env.TR_DIR) {
   const steal = () => +fs.readFileSync('/proc/stat', 'utf8').split('\n')[0].split(/\s+/)[8] * 10;
   let marks = [], gcs = []; globalThis.__pm = (k, ms, x) => { if (k !== 'tick_debt_drop') marks.push([k, +ms.toFixed(0), x && x.at || undefined, x && x.maxChunk || undefined]); };
   const c0 = M.prototype._compile;
-  M.prototype._compile = function (s, f) { if (/server[\\/]zone\.js$/.test(f)) s = s.replace('function perfMark(kind, ms, extra) {', (m) => m + ' globalThis.__pm(kind, ms, extra);').replace('const out = { p50: ms(_loopMon', (m) => 'if (reset) globalThis.__rst(); else globalThis.__lp(ms(_loopMon.max)); ' + m); return c0.call(this, s, f); };
+  M.prototype._compile = function (s, f) { if (/server[\\/]zone\.js$/.test(f)) s = s.replace('function perfMark(kind, ms, extra) {', (m) => m + ' globalThis.__pm(kind, ms, extra);').replace('const out = { p50: ms(_loopMon', (m) => 'if (reset) globalThis.__rst(); else globalThis.__lp(ms(_loopMon.max)); ' + m); if (/server[\\/]zone\.js$/.test(f)) s = s.replace('  const r = _shelterBackfill();\n  _shBackfillTries++;\n  _t969Sh', (m) => '  const __a = Date.now(); ' + m.replace('_shBackfillTries++;', 'globalThis.__pm("shelter:" + r.made, Date.now() - __a); _shBackfillTries++;')); return c0.call(this, s, f); };
   new PerformanceObserver((l) => { for (const e of l.getEntries()) gcs.push([e.startTime, e.duration, e.detail && e.detail.kind]); }).observe({ entryTypes: ['gc'] });
   let out = []; let lp = null; globalThis.__lp = (v) => { if (v !== lp) { lp = v; out.push({ loop: v, t: Date.now() }); } }; globalThis.__rst = () => out.push({ reset: 1, t: Date.now() });
   let t0 = now(), s0 = ss(), st0 = steal(), p0 = performance.now();
