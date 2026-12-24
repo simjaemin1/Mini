@@ -31374,6 +31374,53 @@
     "spawnSync node"
    ],
    "inproc": true
+  },
+  "test-t2365-guest-stalls2.js": {
+   "cls0": "다",
+   "why0": "존 · central · listen · fixture-boot",
+   "cls": "다",
+   "maxSec": 45,
+   "same5": true,
+   "core": false,
+   "why": "srv",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 45,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 41.4,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 43.5,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 43.9,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 37.3,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "다",
+   "child": [
+    "spawn node",
+    "spawnSync node"
+   ],
+   "srv": true
   }
  },
  "at": "2026-12-23"

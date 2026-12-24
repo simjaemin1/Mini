@@ -68,7 +68,10 @@ const worldTxt = (s) => worldOf(s) ? '산 세계' : SEASONS[s].lived ? `★빈 �
 
 // 미끼 ㉠ — T2346 앞 줄: 물 건너 것이라도 먹을 것이 "보이면" 낚시 길을 안 세운다
 const LOBBY = fs.readFileSync(path.join(ROOT, 'public', 'client', '70-lobby.js'), 'utf8');
-const BAIT = LB.swap(LOBBY, 'if (RF && !RF.ok) { const fl = onbFishLadder(I, K, at);', 'if (RF && !RF.ok && !r) { const fl = onbFishLadder(I, K, at);');
+//   ★[T2365] 먹을 것 칸이 화면에 그려지는 것만 보게 되어(`ONB_VIEW`) 먼 버섯밭이 더는 "보이지" 않는다 — 옛 결함을 되살리려면 그 거르기도 함께 뺀다(두 자리)
+const BAIT0 = LB.swap(LOBBY, 'if (RF && !RF.ok) { const fl = onbFishLadder(I, K, at);', 'if (RF && !RF.ok && !r) { const fl = onbFishLadder(I, K, at);');
+const BAIT1 = LB.swap(BAIT0.src, 'const ONB_VIEW = { view: true };', 'const ONB_VIEW = {};');
+const BAIT = { n: BAIT0.n === 1 && BAIT1.n === 1 ? 1 : 0, src: BAIT1.src };
 
 let pass = 0, fail = 0;
 const ok = (c, m, x) => { c ? pass++ : fail++; console.log((c ? '  ✓ ' : '  ✗ ') + m + (x !== undefined && x !== '' ? `  ${x}` : '')); return !!c; };
