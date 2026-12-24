@@ -2,17 +2,28 @@
 #
 # ★무엇: 착지 게이트 e2e(크로미움 잡과 같은 목록 · 같은 조각)를 Playwright 웹킷으로 돌리고, 같은 자리 그림 넷을 크로미움 · 웹킷으로 찍어 산출물로 남긴다.
 # ★필수 체크가 아니다 — `CI 문`(regress-unit.yml)이 이 판을 안 본다. 빨강이어도 착지를 안 막는다(잡은 빨강으로 보이고 표는 잡 요약에).
+# ★빨강의 뜻 [T2367]: 러너 탓으로 남는 줄은 `scripts/webkit-known.txt`(줄 · 까닭 · 날짜)에 적는다 — 그 줄만 빨강이면 잡은 초록(요약에 "알려진 줄 N"), 새 줄이면 빨강.
 # ★언제: 손으로(Actions → webkit → Run workflow) · PR 이 `public/client/**` 를 만질 때 · 이 판 자신(yml · 그림 자)을 만질 때.
 name: webkit
 
 on:
   workflow_dispatch:
+    inputs:
+      what:
+        description: '무엇을 — all(e2e · 그림) · soak(가만히 둔 화면이 죽나 · 조건마다 두 판 · T2367)'
+        type: choice
+        options: [all, soak]
+        default: all
+      conds:
+        description: 'soak 조건(JSON 목록) — base · half · nomt · nowater · nosound · nobgm · nogl · tap(우클릭 누른 ms · 카메라 — 가만히 대신)'
+        default: '["base","half","nomt","nowater","nosound"]'
   pull_request:
     paths:
       - 'public/client/**'
       - '.github/workflows/webkit.yml'
       - 'scripts/e2e-browser.js'
       - 'scripts/shot-engines.js'
+      - 'scripts/webkit-known.*'
 
 concurrency:
   group: webkit-${{ github.ref }}
@@ -20,6 +31,7 @@ concurrency:
 
 jobs:
   e2e:
+    if: ${{ inputs.what != 'soak' }}
     name: 웹킷 e2e ${{ matrix.brow }} (문을 안 막음)
     runs-on: ubuntu-latest
     timeout-minutes: 60
@@ -57,15 +69,9 @@ jobs:
       - name: 웹킷
         run: bash scripts/ci-playwright.sh webkit
       - name: e2e 차례로 (${{ matrix.brow }})
-        run: bash scripts/run-regress.sh ${{ matrix.list }}
-      - name: 빨강 줄 전부
-        if: always()
-        run: |
-          cd /tmp/e2e-out 2>/dev/null || exit 0
-          for f in *.out; do
-            echo "== $f · ✓ $(grep -cE '^\s*✓' "$f" || true) · ✗ $(grep -cE '^\s*✗' "$f" || true)"
-            grep -E '^\s*✗|Error:|PAGEERROR' "$f" | cut -c1-400 || true
-          done | tee -a "$GITHUB_STEP_SUMMARY"
+        run: mkdir -p /tmp/e2e-out; set +e; bash scripts/run-regress.sh ${{ matrix.list }} 2>&1 | tee /tmp/e2e-out/run.log; exit 0
+      - name: 빨강 줄 — 알려진 줄(webkit-known.txt)뿐이면 초록 · 새 줄이면 빨강
+        run: node scripts/webkit-known.js /tmp/e2e-out/run.log /tmp/e2e-out ${{ matrix.list }} | tee -a "$GITHUB_STEP_SUMMARY"; exit ${PIPESTATUS[0]}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -74,6 +80,7 @@ jobs:
           retention-days: 14
 
   shots:
+    if: ${{ inputs.what != 'soak' }}
     name: 그림 넷 크로미움 ↔ 웹킷 (문을 안 막음)
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -87,10 +94,49 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: bash scripts/ci-playwright.sh chromium webkit
       - name: 한 세계 · 같은 자리에서 두 엔진으로 찍기
-        run: node scripts/shot-engines.js --out /tmp/shots
+        run: |
+          mkdir -p /tmp/shots; set +e
+          node scripts/shot-engines.js --out /tmp/shots 2>&1 | tee /tmp/shots/run.log; rc=${PIPESTATUS[0]}
+          node scripts/webkit-known.js --one shot-engines.js "$rc" /tmp/shots/run.log | tee -a "$GITHUB_STEP_SUMMARY"; exit ${PIPESTATUS[0]}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: shots-engines
           path: /tmp/shots
+          retention-days: 14
+
+  # [T2367] 가만히 둔 웹킷 화면이 죽나 — 조건 하나씩 끄고 10분씩(손으로만)
+  soak:
+    if: ${{ inputs.what == 'soak' }}
+    name: 가만히 ${{ matrix.cond }} ${{ matrix.n }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        cond: ${{ fromJSON(inputs.conds || '["base"]') }}
+        n: [1, 2]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+      - run: npm ci --no-audit --no-fund
+      - run: bash scripts/ci-playwright.sh webkit
+      - run: sudo apt-get install -y -q gdb >/dev/null && mkdir -p /tmp/cores /tmp/soak && chmod 777 /tmp/cores && sudo sysctl -w kernel.core_pattern=/tmp/cores/core.%e.%p.%s
+      - name: 가만히 10분 (${{ matrix.cond }})
+        env:
+          DEBUG: pw:browser
+          SOAK_GDB: '1'
+          SOAK_OUT: /tmp/soak
+        run: |
+          ulimit -c unlimited
+          if [ "${{ matrix.cond }}" = tap ]; then TAP_ENGINE=webkit DEBUG= node 계측/T2367_2026-12-24/tap-probe.js; else node 계측/T2367_2026-12-24/soak.js ${{ matrix.cond }} 600; fi | tee /tmp/soak/soak.log
+          tail -1 /tmp/soak/soak.log >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: soak-${{ strategy.job-index }}
+          path: /tmp/soak
           retention-days: 14
