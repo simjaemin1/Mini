@@ -223,7 +223,7 @@ console.log('\n미끼');
 const CB = {
   a: ['          if (y != null) { el.style.top', '          if (false) { el.style.top'],
   b: ['    else if (onbTwigFar(I, K, s)) {', '    else if (false) {'],
-  c: ['    if (vp) return vp;', ''],
+  c: ['  return onbVeinStep(I, K, k, head, Object.assign({ target: null }, base), also);', '  return null;'],
   d: ['const ff = onbDayFood(I, K) || onbFireFood(I, K);', 'const ff = onbFireFood(I, K);'],
 };
 const bait = (k) => { const n = LB.count(LSRC, CB[k][0]); let red = false; if (n === 1) { try { red = !T[k](clientRun(LSRC.split(CB[k][0]).join(CB[k][1]))); } catch (e) { red = false; } } return { n, red }; };   // 사본이 죽은 빨강은 안 셈
