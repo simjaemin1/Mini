@@ -28379,6 +28379,28 @@
    ],
    "dyn": "가"
   },
+  "test-t2373-resume-ss.js": {
+   "cls0": "다",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 181.1,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "다",
+   "child": [
+    "spawnSync node",
+    "spawn node"
+   ],
+   "cls": "다",
+   "maxSec": 181.1,
+   "same5": null,
+   "core": false,
+   "why": "서버 181.1초 > 60초 — CI 밖(야간 · 전수)",
+   "long": true
+  },
   "test-t721-apply.js": {
    "cls0": "나",
    "why0": "child_process",

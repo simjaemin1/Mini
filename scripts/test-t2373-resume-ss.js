@@ -9,7 +9,7 @@
 // 지키는 것(마을 6 · 몸 상한 3 · 하루 60초 · 원자 모드 — t1908 판틀):
 //   ㉠ 저장본의 표 행 = 저장하는 순간 존의 표(몸 · 열 전부 같음)
 //   ㉡ 5.4초 뒤 다시 뜬 판: 되살린 표의 시각 열(다음 결정 · 막힘 자리 · 길 · 미룬 도장)이 다 꺼진 동안만큼 밀렸다 · 다음 결정 시각 = 그 몸 칸의 것
-//   ㉢ 다시 뜬 판(꺼 둔 시간 0 · 5.4초) ↔ 거름 없는 판(칸 없음 · 미룬 도장은 제 시각으로 몸에)의 마을 · 몸 자리 · 0.5초마다의 자취가 econ 1날 같다
+//   ㉢ 다시 뜬 판(꺼 둔 시간 0 · 5.4초) ↔ 거름 없는 판(칸 없음 · 미룬 도장은 제 시각으로 몸에)의 마을 · 몸 자리 · 0.5초마다의 자취가 econ 1날(적어도 30초) 같다
 //   미끼 1 `T2373_SS_AT_SAVE=0` ⇒ ㉠ 빨강 · 미끼 2 `T2373_SS_TIME_SHIFT=0` ⇒ ㉡ 빨강(둘 다 종전 글자 · 자취가 갈리나는 끈 순간에 달려 정보로만 적는다)
 // 실행: node scripts/test-t2373-resume-ss.js   (존 일곱 · 셋씩까지 나란히 · 약 2 ~ 3분) · `T2373_SAVE_DELAY=<ms>` 끄는 때(날이 넘어간 뒤) · `T2373_JSON=<파일>` 판 셈
 const path = require('path'), fs = require('fs'), http = require('http');
@@ -78,7 +78,7 @@ const t = setInterval(() => {
   const at = () => { const q = []; for (const pid of st.deps.npcs) { const p = P.get(pid); if (p && p.simVillageId) q.push([pid, Math.round(p.x * 100), Math.round(p.y * 100)]); } q.sort((a, c) => (a[0] < c[0] ? -1 : 1)); return q; };
   const iv = setInterval(() => {
     const h = Math.floor(Date.now() / 500); if (h !== last) { last = h; tr.push(at()); }
-    if ((st.world.day | 0) < d0 + 1 || st.tickJobs) return;
+    if ((st.world.day | 0) < d0 + 1 || st.tickJobs || tr.length < 60) return;   // econ 1날 · 적어도 30초(느린 상자에선 마감 저장이 하루 끝에 가까워 남은 하루가 짧다)
     clearInterval(iv);
     const v = {}; for (const x of st.villages) if (x.econ && Number.isFinite(x.dbId)) v[x.dbId] = [sum(x.econ.storage), +((x.econ.treasury && x.econ.treasury._cash) || 0), x.econ.npcs.length];
     w({ d0, d1: st.world.day | 0, skip: SS.stat.skip, peek, v, b: at(), tr });
@@ -119,7 +119,7 @@ async function read(tag, i, S, off, noslot, env) {
   return Object.assign({ rest: m ? m.slice(1).map(Number) : null }, r); }
 const diff = (a, b) => { if (!a.tr || !b.tr) return { bad: -1 }; let n = Math.abs(a.tr.length - b.tr.length), far = 0; const who = new Set(); for (let i = 0; i < Math.min(a.tr.length, b.tr.length); i++) { const M = new Map(b.tr[i].map((q) => [q[0], q])); for (const q of a.tr[i]) { const o = M.get(q[0]); const e = o ? Math.hypot(q[1] - o[1], q[2] - o[2]) / 100 : 1e9; if (e > 0) { n++; who.add(q[0]); if (e > far) far = e; } } }
   return { bad: n, who: [...who], far: +far.toFixed(1), end: J(a.b) === J(b.b), vil: J(a.v) === J(b.v), day: a.d1 === b.d1, len: a.tr.length }; };
-const same = (d) => d.bad === 0 && d.end && d.vil && d.day && d.len > 20;
+const same = (d) => d.bad === 0 && d.end && d.vil && d.day && d.len >= 60;
 
 module.exports = { first, read, diff, same, meta, TMP, OFF };   // 여러 짝을 재는 판(계측/T2373_2026-12-24/pairs.js)
 if (require.main === module) (async () => {
