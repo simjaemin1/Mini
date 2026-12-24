@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @regress
-// @bait 6
+// @bait 7
 // === scripts/test-t2366-ore-pick.js — 「지금 할 일」이 광석 부탁을 고를 때 빨리 캘 수 있는 것부터 · 바위 답은 잠든 땅까지 (T2366) ===
 // ★왜 [지시 T2366 · T2364 표] 칸이 광석 부탁끼리는 삯이 큰 것을 골라 어촌1 은 금(54분)을 구리(3분)보다, 임업1 은 은(512분)을 납(33분)보다 먼저 권했다 ·
 //   바위 칸 물음은 켜진 땅(손님 둘레 5×5 청크)만 봐 121걸음 앞 바위를 두고 "없음"이라 답했다.
@@ -11,9 +11,9 @@
 //   ③ 다시 묻기 — 칸을 옮겨도 60초 안에는 안 묻고 · 60초 뒤나 부탁이 바뀌면 묻는다 · 둘레 밖 답이 와도 앞 답을 둔다
 // 존 아이(새 세계):
 //   ④ 광석 물음의 걸음 = 광물마다 따로 물은 광맥 답의 걸음 · 하나 캐는 분 = 그 칸의 품위 · 몫으로 따로 셈한 값 · 닿는 광맥 없음 = null · 마을 사람은 안 듦 · 모르는 품목만이면 안 듦
-//   ⑤ 캐다 만 칸이 있으면 그 칸까지 · 캔 분이 실림
+//   ⑤ 캐다 만 칸이 있으면 그 칸까지 · 캔 분이 실림 · 다시 칠 타 수보다 걸음이 더 들면 가장 가까운 칸(광맥 두 걸음 앞에서 152걸음 밖 38/60 칸으로 돌려보내던 것)
 //   ⑥ 바위 — 둘레만 켠 답 = 넓게 켠 답 · 셈한 뒤 거둔 바위는 빠짐 · 찾기가 청크를 켜지 않음
-// 미끼: ㉠ 분을 안 봄 → ① · ㉡ 한 마디를 뺌 → ② · ㉢ 다시 묻기 박자를 뺌 → ③ · ㉣ 캐다 만 칸을 안 봄 → ⑤ · ㉤ 잠든 청크 바위를 안 봄 → ⑥ · ㉥ 광물 몫을 안 봄 → ④
+// 미끼: ㉠ 분을 안 봄 → ① · ㉡ 한 마디를 뺌 → ② · ㉢ 다시 묻기 박자를 뺌 → ③ · ㉣ 캐다 만 칸을 안 봄 → ⑤ · ㉤ 잠든 청크 바위를 안 봄 → ⑥ · ㉥ 광물 몫을 안 봄 → ④ · ㉦ 걸음을 안 견주고 늘 캐다 만 칸 → ⑤
 'use strict';
 if (require.main === module) require('./lib-port').noCentral();
 const path = require('path'), fs = require('fs'), vm = require('vm');
@@ -24,6 +24,7 @@ const rd = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const ZB = {
   d: ['({ item, dig: _t2365DigCell(p, item), goal:', '({ item, dig: null, goal:'],
   e: ['for (const [x, y, sk, cut] of _farOfChunk(cx, cy).rk) {', 'for (const [x, y, sk, cut] of []) {'],
+  g: ['return w * Specialty.MINE_SWING_MS / 1000 * MOVE_SPEED / 32;', 'return 1e6;'],
   f: ["share = m === '*' ? 1 : (+mix[m] || 0)", 'share = 1'],
 };
 const ORES = ['ore_copper', 'ore_gold', 'ore_lead', 'ore_obsidian', 'ore_silver', 'ore_tin'];
@@ -81,6 +82,8 @@ async function child(arm) {
     if (B) {
       g.toolItems = [{ id: 'q', type: 'pickaxe', d: 1000, max: 1000 }]; g.equippedTool = g.equipped = 'q'; g.x = B.ex; g.y = B.ey; for (let i = 0; i < 6; i++) { g._mineT = 0; H.mineOreCell(g); }
       const d = ask('vein', 'ore_gold', x0, y0).a, L = ask('ores', 'ore_gold,ore_tin', x0, y0).a.list.ore_gold; out.dig = { vein: d.steps, dig: d.dig, near: n.steps, L };
+      const rec = H.minedCells.get(Math.floor(B.ex / 32) + '_' + Math.floor(B.ey / 32)), w = rec.w; rec.w = 2; const d2 = ask('vein', 'ore_gold', x0, y0).a, L2 = ask('ores', 'ore_gold,ore_tin', x0, y0).a.list.ore_gold; rec.w = w;
+      out.few = { steps: d2.steps, dig: d2.dig || null, L: L2.steps, dug: L2.dug };   // 두 타 = 네 걸음 몫
     }
   } catch (e) { out.err = String(e && e.stack || e).slice(0, 700); }
   for (const s of ['', '-wal', '-shm']) { try { fs.unlinkSync(TMP + s); } catch (e) {} }
@@ -149,10 +152,11 @@ function run(arm) {
   });
 }
 (async () => {
-const O = {}; await Promise.all(['on', 'def'].map(async (a) => { O[a] = await run(a); }));   // 'def' = 서로 안 겹치는 세 미끼를 한 아이에
+const O = {}; await Promise.all(['on', 'def', 'g'].map(async (a) => { O[a] = await run(a); }));   // 'def' = 서로 안 겹치는 세 미끼를 한 아이에
 const S = O.on;
 const TS = {
   d: (o) => !!(o.dig && o.dig.dig && o.dig.L && o.dig.vein !== o.dig.near && o.dig.L.steps === o.dig.vein && o.dig.L.dug === 0.1),
+  g: (o) => !!(o.few && o.few.steps === o.dig.near && !o.few.dig && o.few.L === o.dig.near && o.few.dug === 0),
   e: (o) => Array.isArray(o.rock) && o.rock.length === 2 && o.rock.every((q) => q.a && q.a[0] === true && JSON.stringify(q.a) === JSON.stringify(q.b)),
   f: (o) => Array.isArray(o.ores) && o.ores.length === 3 && o.ores.every((q) => q.item && !q.bad.length) && o.ores.reduce((a, q) => a + q.ok, 0) >= 6,
 };
@@ -160,6 +164,7 @@ ok(!S.err, '[전제] 존 아이가 다 돌았다', S.err);
 ok(TS.f(S) && S.ores.some((q) => q.none > 0), '④ 광물마다 걸음 = 광맥 답 · 캐는 분 = 품위 · 몫으로 따로 셈한 값 · 없으면 null', JSON.stringify(S.ores));
 ok(S.npc === 0 && S.junk === 0, '④ 마을 사람 · 광석 아닌 품목은 줄에 안 듦');
 ok(TS.d(S), '⑤ 캐다 만 칸까지의 걸음 · 캔 분(6타 = 0.1분)', JSON.stringify(S.dig));
+ok(TS.g(S), '⑤ 두 타만 친 먼 칸이면 가장 가까운 칸(광맥 답 · 광석 답 둘 다)', JSON.stringify(S.few));
 ok(TS.e(S), '⑥ 바위 — 둘레만 켠 답 = 넓게 켠 답', JSON.stringify(S.rock));
 ok((S.rock || []).length === 2 && S.rock.every((q) => q.still && q.gone === true), '⑥ 찾기가 청크를 안 켬 · 셈한 뒤 거둔 바위는 빠짐');
 
@@ -170,14 +175,15 @@ const CB = {
   c: ['  if (!old && (!A || A.cell', '  if ((!A || A.cell'],
 };
 const bait = (k) => { const n = LB.count(LSRC, CB[k][0]); let red = false; if (n === 1) { try { red = !T[k](clientRun(LSRC.split(CB[k][0]).join(CB[k][1]))); } catch (e) { red = false; } } return { n, red }; };
-const ZSRC = rd('server/zone.js'), zb = (k) => { const n = LB.count(ZSRC, ZB[k][0]), o = n === 1 ? O.def : { err: 'n' }; return { n, red: !o.err && !TS[k](o), e: o.err || '' }; };
-const ba = bait('a'), bb = bait('b'), bc = bait('c'), bd = zb('d'), be = zb('e'), bf = zb('f');
+const ZSRC = rd('server/zone.js'), zb = (k) => { const n = LB.count(ZSRC, ZB[k][0]), o = n === 1 ? (k === 'g' ? O.g : O.def) : { err: 'n' }; return { n, red: !o.err && !TS[k](o), e: o.err || '' }; };
+const ba = bait('a'), bb = bait('b'), bc = bait('c'), bd = zb('d'), be = zb('e'), bf = zb('f'), bg = zb('g');
 ok(ba.n === 1 && ba.red, '미끼 ㉠ 분을 안 보고 삯만 → ① 빨강 — 바꾼 자리 1곳', `${ba.n}`);
 ok(bb.n === 1 && bb.red, '미끼 ㉡ 한 마디를 뺌 → ② 빨강 — 바꾼 자리 1곳', `${bb.n}`);
 ok(bc.n === 1 && bc.red, '미끼 ㉢ 다시 묻기 박자를 뺌 → ③ 빨강 — 바꾼 자리 1곳', `${bc.n}`);
 ok(bd.n === 1 && bd.red, '미끼 ㉣ 캐다 만 칸을 안 봄 → ⑤ 빨강 — 바꾼 자리 1곳', `${bd.n} ${bd.e}`);
 ok(be.n === 1 && be.red, '미끼 ㉤ 잠든 청크 바위를 안 봄 → ⑥ 빨강 — 바꾼 자리 1곳', `${be.n} ${be.e}`);
 ok(bf.n === 1 && bf.red, '미끼 ㉥ 광물 몫을 안 봄 → ④ 빨강 — 바꾼 자리 1곳', `${bf.n} ${bf.e}`);
+ok(bg.n === 1 && bg.red, '미끼 ㉦ 걸음을 안 견줌 → ⑤ 빨강 — 바꾼 자리 1곳', `${bg.n} ${bg.e}`);
 console.log(`\n${fail ? '✗' : '✓'} ${pass} 통과 · ${fail} 실패`);
 process.exit(fail ? 1 : 0);
 })();

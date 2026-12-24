@@ -26,7 +26,7 @@ const rd = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const ZB = {
   e: ["if (!r || r.type !== 'tree' || _t2262Known(x, y) == null || _t2304WetAdj(x, y)) return null;", 'if (!r) return [tx, ty];'],
   f: ["const dig = kind === 'vein' ? _t2365DigCell(p, item) : null;", 'const dig = null;'],
-  g: ['if (!q.S.res && q.dig) {', 'if (false) {'],
+  g: ['if (q.near && !q.S.res) {', 'if (false) {'],   // ★[T2366] 물러나는 줄이 옮겨감
   h: ['    if (!activeChunkKeys.has(ck)) {\n      const g =', '    if (false) {\n      const g ='],
 };
 
@@ -78,7 +78,7 @@ async function child(arm) {
     out.far = !!B;
     if (B) {
       const key = Math.floor(B.ex / 32) + '_' + Math.floor(B.ey / 32), at = (q) => (q && q.ok ? Math.floor(q.ex / 32) + '_' + Math.floor(q.ey / 32) : null);
-      hold(g, 'pickaxe'); g.x = B.ex; g.y = B.ey; for (let i = 0; i < 5; i++) { g._mineT = 0; H.mineOreCell(g); }
+      hold(g, 'pickaxe'); g.x = B.ex; g.y = B.ey; for (let i = 0; i < 20; i++) { g._mineT = 0; H.mineOreCell(g); }   // ★[T2366] 다섯 타면 다시 치는 편이 빨라 가장 가까운 칸이 답(상한은 test-t2366 ⑤)
       const d = ask(g, 'vein', 'ore_gold', x0, y0).a; out.dig = { same: at(d) === key, dig: d && d.dig, steps: d && d.steps };
       g.x = B.ex + 32; g._mineT = 0; H.mineOreCell(g); g.x = B.ex; out.near1 = at(ask(g, 'vein', 'ore_gold', x0, y0).a) === key;   // 옆 칸을 한 번 쳐도 많이 캔 칸
       H._t2365Dig.set('t2365', [key]);
@@ -210,7 +210,7 @@ function run(arm) {
 (async () => {
 const O = {}; await Promise.all(['on', 'ef', 'gh'].map(async (a) => { O[a] = await run(a); }));   // 'ef' = 서로 안 겹치는 두 미끼를 한 아이에('gh' 도)
 const S = O.on, t = S.tree || {};
-const TS = { e: (o) => { const q = o.tree || {}; return q.ok >= 5 && q.pick === q.ok; }, f: (o) => !!(o.dig && o.dig.same && o.dig.dig && o.dig.dig.w === 5), g: (o) => !!(o.no && o.no.ok && o.no.same), h: (o) => Array.isArray(o.sleep) && o.sleep.length === 2 && o.sleep.every(([a, b]) => a && a[0] === true && JSON.stringify(a) === JSON.stringify(b)) };
+const TS = { e: (o) => { const q = o.tree || {}; return q.ok >= 5 && q.pick === q.ok; }, f: (o) => !!(o.dig && o.dig.same && o.dig.dig && o.dig.dig.w === 20), g: (o) => !!(o.no && o.no.ok && o.no.same), h: (o) => Array.isArray(o.sleep) && o.sleep.length === 2 && o.sleep.every(([a, b]) => a && a[0] === true && JSON.stringify(a) === JSON.stringify(b)) };
 ok(T.i(R) && R.wNo.tgt && R.wOk.tgt && !/걸어서 닿는/.test(R.wOk.t), '⑦ 절벽 너머 물 → 서버 길 · 답이 없거나 곧게 닿으면 종전', R.wCut.t);
 ok(!!(R.end && R.end.here), '⑦ 답의 끝 칸에 이미 섰으면 "여기"', JSON.stringify(R.end && R.end.here));
 ok(!S.err, '[전제] 존 아이가 다 돌았다', S.err);

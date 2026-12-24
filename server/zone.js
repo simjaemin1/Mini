@@ -21962,10 +21962,12 @@ function _t2358VeinGoal(item, inMax = T2358_VEIN_IN) {   // ★[T2365 ㉯] 캐�
     return [tx, ty];
   };
 }
-// ★★[T2366 2026-12-24 · PM 카드] ores = 광석 부탁 여럿(`item` = 품목을 쉼표로 이은 글)을 한 번의 길 찾기로 — 광물마다 광맥 물음(`vein`)이 고를 그 칸(캐다 만 칸 먼저 · 없으면 가장 가까운 칸)까지의 걸음과 하나 캐는 기대 분.
+// ★★[T2366 2026-12-24 · PM 카드] ores = 광석 부탁 여럿(`item` = 품목을 쉼표로 이은 글)을 한 번의 길 찾기로 — 광물마다 광맥 물음(`vein`)이 고를 그 칸(가장 가까운 칸 · 더 걸을 만하면 캐다 만 칸)까지의 걸음과 하나 캐는 기대 분.
 //   칸이 광석 부탁끼리는 빨리 캘 수 있는 것부터 권하게(종전 = 삯 큰 것 → 어촌1 금 54분을 구리 3분보다 · 임업1 은 512분을 납 33분보다 먼저). 읽기만 · 플레이어 물음에서만 돈다.
 //   기대 분 = 문턱 타수(그 칸 깊이) ÷ (덩이 무게 × 품위 × 깊이 보정 × 그 광물 몫 ÷ 하나 무게) — `mineOreCell` 이 굴리는 그 값들의 기댓값(새 수 0). 걸음 분 = 걸음 ÷ 걷는 빠르기.
 const T2366_ORES_MAX = 8;   // 물음 하나의 품목 수 상한(광종 여덟)
+// 캐다 만 칸으로 더 걸을 만한 걸음 = 거기 쌓인 타 수를 다시 치는 동안 걸을 수 있는 걸음. 종전(T2365)은 155걸음 안이면 늘 캐다 만 칸이라, 광맥 두 걸음 앞에서 152걸음 밖 38/60 칸으로 돌려보냈다(가을 어촌1 46분).
+function _t2366DigSteps(w) { return w * Specialty.MINE_SWING_MS / 1000 * MOVE_SPEED / 32; }
 function _t2366Items(s) { const out = []; for (const k of String(s || '').slice(0, 400).split(',')) if (k && out.length < T2366_ORES_MAX && !out.includes(k) && _t2358Mineral(k)) out.push(k); return out; }
 function _t2366One(p, item, tx, ty) {   // 그 칸에서 하나 캐는 기대 분
   const m = _t2358Mineral(item), x = tx * 32 + 16, y = ty * 32 + 16, rec = minedCells.get(tx + '_' + ty), f = (rec && rec.s >= 1) ? Math.min(1, rec.s / Specialty.ORE_K) : 1;
@@ -21974,15 +21976,17 @@ function _t2366One(p, item, tx, ty) {   // 그 칸에서 하나 캐는 기대 �
   return Specialty.mineSwingsNeeded(f) / (kg * pp * share / Specialty.CHUNK_KG) * Specialty.MINE_SWING_MS / 60000;
 }
 function _t2366OresGoal(p, items, S) {   // 다 찾을 때까지 null(못 찾은 광물이 있으면 끝까지 돈다) · 찾은 것은 S.ores 에
-  const Q = items.map((item) => ({ item, dig: _t2365DigCell(p, item), goal: _t2358VeinGoal(item), at: null, dug: null })), R = S.ores = {};
+  const Q = items.map((item) => ({ item, dig: _t2365DigCell(p, item), goal: _t2358VeinGoal(item), lim: Infinity, end: false })), R = S.ores = {};
   let left = Q.length; const spd = MOVE_SPEED * 60;
-  const put = (q, tx, ty, w) => { const d = S.dist[(ty - S.oy) * S.N + (tx - S.ox)], one = _t2366One(p, q.item, tx, ty); if (Number.isFinite(one)) R[q.item] = { steps: Math.max(1, Math.round(d)), walk: +(d * 32 / spd).toFixed(2), one: +one.toFixed(2), dug: +(w * Specialty.MINE_SWING_MS / 60000).toFixed(2) }; };
+  const put = (q, tx, ty, d, w) => { const one = _t2366One(p, q.item, tx, ty); if (Number.isFinite(one)) R[q.item] = { steps: Math.max(1, Math.round(d)), walk: +(d * 32 / spd).toFixed(2), one: +one.toFixed(2), dug: +(w * Specialty.MINE_SWING_MS / 60000).toFixed(2) }; };
   return (tx, ty) => {
-    if (!_terrain.oreCandidatesAt(ZONE_ID, tx * 32 + 16, ty * 32 + 16).length) return null;
+    const d = S.dist[(ty - S.oy) * S.N + (tx - S.ox)];
+    for (const q of Q) if (!q.end && d > q.lim) { q.end = true; left--; }   // 캐다 만 칸이 광맥 물음의 상한(`_t2366DigSteps`) 밖 — 가장 가까운 칸이 답
+    if (left > 0 && !_terrain.oreCandidatesAt(ZONE_ID, tx * 32 + 16, ty * 32 + 16).length) return null;
     for (const q of Q) {
-      if (q.dug) continue;
-      if (q.dig && tx === q.dig.tx && ty === q.dig.ty) { q.dug = true; put(q, tx, ty, q.dig.w); left--; continue; }
-      if (!q.at && q.goal(tx, ty)) { q.at = true; put(q, tx, ty, 0); if (!q.dig) { q.dug = true; left--; } }   // 캐다 만 칸이 있으면 그 칸에 닿을 때까지 이 답은 물러날 자리
+      if (q.end) continue;
+      if (q.dig && tx === q.dig.tx && ty === q.dig.ty) { q.end = true; put(q, tx, ty, d, q.dig.w); left--; continue; }
+      if (q.lim === Infinity && q.goal(tx, ty)) { put(q, tx, ty, d, 0); if (q.dig) q.lim = d + _t2366DigSteps(q.dig.w); else { q.end = true; left--; } }
     }
     return left > 0 ? null : [tx, ty];
   };
@@ -22167,8 +22171,8 @@ function _t2262Ask(p, msg) {
   else if (kind === 'reed') S.goal = _t2304ReedGoal(p);   // ★[T2304] 그 칸에서 E 가 갈대를 벰
   else if (kind === 'fish') S.goal = _t2304FishGoal();     // ★[T2304] 낚을 물 바로 옆 칸
   else if (kind === 'tree') S.goal = _t2365TreeGoal(p);   // ★[T2365 ㉮] 그 칸에서 E 가 나무를 고름
-  const dig = kind === 'vein' ? _t2365DigCell(p, item) : null;   // ★[T2365 ㉯] 캐다 만 칸 먼저 — 길이 없으면 `_t2262Tick` 이 종전 찾기로 다시 돎
-  if (kind === 'vein') S.goal = dig ? (tx, ty) => (tx === dig.tx && ty === dig.ty ? [tx, ty] : null) : _t2358VeinGoal(item);   // ★[T2358 ㉢] 부탁받은 광석이 나는 광맥 위 칸
+  const dig = kind === 'vein' ? _t2365DigCell(p, item) : null;   // ★[T2365 ㉯] 캐다 만 칸 — 가장 가까운 칸을 찾은 뒤 `_t2262Tick` 이 이 칸까지 이어 찾아 견준다(T2366)
+  if (kind === 'vein') S.goal = _t2358VeinGoal(item);   // ★[T2358 ㉢] 부탁받은 광석이 나는 광맥 위 칸
   if (ores) S.goal = _t2366OresGoal(p, ores, S);   // ★[T2366] 광석 부탁 여럿 — 광물마다 걸음 · 캐는 분
   _t2262Q.push({ p, pid: p.playerId, kind, item, dig, ores, S, x: p.x, y: p.y, ms: 0, slices: 0, farLane: _T2315_FAR_KINDS.has(kind) && _t2315Far() && _t2315FarKind(kind, p) });   // ★[T2325] 먼 찾기가 걸린 물음(켠 겨울 잔가지 · 갈대) — 두 줄 번갈아의 먼 줄(155걸음 앞 찾기부터)
 }
@@ -22197,7 +22201,11 @@ function _t2262Tick(budgetMs) {
     //     먹을 것 "없음" 찾기(물음마다 121 ~ 248 조각) 뒤에서 cook · water · fish 답(1 ~ 45 조각)이 약 20초 묵었다(T2320). 같은 S · 같은 길 찾기 · 틱 몫 그대로 — 차례만.
     if (!q.S.done) { if (_t2262Q.length > 1) _t2262Q.push(_t2262Q.shift()); return; }
     if (q.S.res && q.S.hit) q.S.res.goal = q.S.hit;
-    if (!q.S.res && q.dig) { q.dig = null; q.S = _t2262Open(q.x, q.y, true, T2190_FAR_STEPS, null); q.S.goal = _t2358VeinGoal(q.item); continue; }   // ★[T2365 ㉯] 캐다 만 칸에 걸어서 못 감 — 가장 가까운 칸
+    if (q.dig && !q.near) {   // ★[T2365 ㉯ · T2366] 가장 가까운 칸을 알았음 — 캐다 만 칸이 그보다 더 걷는 몫만큼 남는 장사일 때만 그 칸(상한 안에서 못 닿으면 가장 가까운 칸)
+      const r = q.S.res;
+      if (!(r && r.w[0] === q.dig.tx && r.w[1] === q.dig.ty)) { const dg = q.dig; q.near = q.S; q.S = _t2262Open(q.x, q.y, true, r ? Math.min(T2190_FAR_STEPS, r.d + _t2366DigSteps(dg.w)) : T2190_FAR_STEPS, null); q.S.goal = (tx, ty) => (tx === dg.tx && ty === dg.ty ? [tx, ty] : null); continue; }
+    }
+    if (q.near && !q.S.res) { q.S = q.near; q.dig = null; }
     if (!q.S.res && _t2315FarNext(q)) continue;   // ★[T2315 켬] 155걸음 안에 잔가지 없음 — 붙든 먼 길로 답하거나 먼 찾기를 이어 돎(같은 물음 · 큐 머리 그대로)
     _t2262Q.shift(); _t2262Answer(q);
   }
