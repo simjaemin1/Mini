@@ -64,7 +64,8 @@ const sum = (o) => { let s = 0; for (const k of Object.keys(o || {})) { const x 
 const t = setInterval(() => {
   if (done) return;
   if (!V) V = find(/[\\\\/]server[\\\\/]villages\\.js$/); if (!Bd) Bd = find(/[\\\\/]server[\\\\/]bandits\\.js$/); if (!SS) SS = find(/[\\\\/]server[\\\\/]stand-skip\\.js$/);
-  if (SCN === 'first' && !packed) { const Hs = find(/[\\\\/]server[\\\\/]war-snapshot-host\\.js$/); if (Hs) { packed = true; const pk = Hs.pack; Hs.pack = function (a, b, now, c) { fs.writeFileSync(OUT + '.pack', String(now)); return pk.apply(this, arguments); }; } }   // [T2369] 정확 저장이 쓴 시각(마지막 것 = 종료 저장)
+  if (SCN === 'first' && !packed && V && Bd) { packed = true; const vk = Object.keys(require.cache).find((k) => /[\\\\/]server[\\\\/]villages\\.js$/.test(k)), Hs = require(vk.replace(/villages\\.js$/, 'war-snapshot-host.js')), pk = Hs.pack;   // 제품은 첫 저장 때에야 싣는다 — 먼저 실어 감싼다
+    Hs.pack = function (a, b, now, c) { fs.writeFileSync(OUT + '.pack', String(now)); return pk.apply(this, arguments); }; }   // [T2369] 정확 저장이 쓴 시각(마지막 것 = 종료 저장)
   if (Bd && !forced) { Bd.t1544NeedsCheckpoint = () => true; forced = true; }
   if (!V || !V.__t1551 || !SS) return; const st = V.__t1551.st();
   if (!st.ready || !st.world || !st.deps) return;
