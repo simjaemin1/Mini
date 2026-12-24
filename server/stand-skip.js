@@ -59,6 +59,9 @@ const own = [];          // 칸 → 몸(빈 칸 = null)
 const WPA = [];
 const WQS = [];         // ★[T1415 ③] 칸 → 장인 일감 줄 지문(표가 그 줄을 읽었으면 글자 · 아니면 null)          // ★[T1348 ⓑ] 칸 → 걷는 몸의 길 배열(표 종류 3 · 짓고 나면 안 바뀌는 배열)
 const slotOf = new Map();   // pid → 칸
+// ★[T2373] 되살린 몸의 시계 — 몸 → [저장한 시각, 되살린 시각]. 몸 칸의 시각을 되살린 쪽(마을 T1340 · 캐러밴 T1372 · 전쟁 스냅 T1517)이 적고 존이 표 행의 시각 열을 같은 두 수로 민다.
+const bodyClock = new WeakMap();
+function setBodyClock(p, from, to) { if (Number.isFinite(from) && Number.isFinite(to)) bodyClock.set(p, [from, to]); }
 let cap = 0, n = 0;
 const stat = { installed: 0, grant: 0, skip: 0, wake: 0, stamp: 0, touch: 0, flushAll: 0, gap: 0, due: 0, dusk: 0, gone: 0, vchecks: 0, bad: 0, why: {}, ex: [],
   compact: 0, gnbad: 0,   // ★[T1348 ⓐ]
@@ -174,4 +177,4 @@ function release(s) {
 }
 // 고리 끝 — 끊겼으면(예산) 주차 몸 전부 꺼냄(끊긴 자리 앞 = 이번 틱 거름 · 뒤 = 못 거름 → 다음 첫 거름이 '빠짐'으로 깨운다 = 종전)
 function qEnd(tn, now, cutAt) { if (cutAt >= 0 && Q.parked) { Q.at = cutAt; qAll('brk'); } Q.at = -1; Q.lastN = tn; Q.lastNow = now; }
-module.exports = { AW_ON, ON, VERIFY, MODE, WAKE_ON, WAKE_VERIFY, WMODE, LOOP, LMODE, WALK_ON, WALK_VERIFY, KMODE, WORK_ON, WORK_VERIFY, FMODE, WORK2_ON, WORK2_VERIFY, XMODE, TOK_ON, TOK_VERIFY, TMODE, QMODE, WQ_ON, WQ_VERIFY, Q, qPark, qWake, qAll, qBegin, qEnd, qMat, qDrop, A, own, WPA, WQS, install, release, slot, count, stat, OrdSet, PMap, newPlayers, newNpcs };
+module.exports = { AW_ON, ON, VERIFY, MODE, WAKE_ON, WAKE_VERIFY, WMODE, LOOP, LMODE, WALK_ON, WALK_VERIFY, KMODE, WORK_ON, WORK_VERIFY, FMODE, WORK2_ON, WORK2_VERIFY, XMODE, TOK_ON, TOK_VERIFY, TMODE, QMODE, WQ_ON, WQ_VERIFY, Q, qPark, qWake, qAll, qBegin, qEnd, qMat, qDrop, A, own, WPA, WQS, install, release, slot, count, stat, bodyClock, setBodyClock, OrdSet, PMap, newPlayers, newNpcs };

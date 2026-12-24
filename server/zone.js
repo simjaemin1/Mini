@@ -6904,6 +6904,15 @@ function _t1322FlushAll() { const A = SS.A, n = SS.count(); for (let s = 0; s < 
 //   켜면 도장을 내리기 **바로 앞** 표 행(표 든 몸 — pid · 열 전부)을 떠서 T742 모듈 메모리 줄(`zone.t1372SS`)에 싣고, 다시 뜬 판의 첫 틱 머리에 같은 pid 몸의 칸에 그대로 건다.
 //     걷는 몸 표(표 종류 3)의 길 배열은 그 몸의 `path`(T1340 ② 가 `_t791P` 와 같은 배열로 되살린다 — 표를 줄 때 술어가 같은 것을 본다)로.
 //   도장은 그대로 몸에 내린다(종전 T1340 ⑦) — 표가 산 동안 몸 칸은 안 읽힌다는 것이 거름의 전제이고, 깨울 때 표가 같은 값을 다시 쓴다.
+// ★★[T2373 2026-12-24 · T2369 회부 1 · 2] 껐다 켤 때 표 행의 흠 둘 — 손잡이 둘 다 켬 기본(`=0` = 종전 글자) · 저장본 꼴 무변(칸 이름 · 판 그대로 — 옛 저장본도 같은 길로 읽는다).
+//   `T2373_SS_AT_SAVE` — 표 행을 끄라는 신호 때가 아니라 **저장하는 순간**에 뜬다(곁 줄 `zone.t1382Ord` · `zone.t1382Tick` 꼴). 종전엔 하루 마감 중에 끄면 저장이 마감 끝을 기다리는 동안(10 ~ 24초)
+//     세계가 더 돌아, 그새 걷기 시작한 몸에 '서 있음' 표가 실렸다(다시 뜬 몸이 목표를 지나쳐 걸었다).
+//   `T2373_SS_TIME_SHIFT` — 다시 뜰 때 표 행의 시각 열도 그 몸 칸과 **같은 두 수**(저장한 시각 → 되살린 시각 · `SS.bodyClock`)로 민다. 종전엔 몸 칸만 밀려 다음 결정 시각이 꺼진 동안만큼 갈렸고,
+//     걷는 몸의 막힘 자리 시각(`SPA`)이 옛 시각이라 1.5초 넘게 꺼 두면 첫 틱에 막힌 몸으로 봤다.
+const T2373_SS_AT_SAVE = process.env.T2373_SS_AT_SAVE !== '0', T2373_SS_TIME_SHIFT = process.env.T2373_SS_TIME_SHIFT !== '0';
+const _T2373_TIME = new Set(['NDA', 'SK', 'PAT', 'SPA', 'DK', 'LAT']);   // 벽시계 시각을 쥔 열(`ST` 는 길이 · 판정 표 `WT` · `WT2` 는 `WK = 0` 이라 안 읽힌다)
+// 몸 칸의 식 그대로(`_t1340Enc` · 전쟁 스냅 `atom` — 벽시계 크기이고 저장한 시각에서 1년 안인 수만 · 되살린 시각 + 저장한 시각에서 잰 차)
+function _t2373Time(v, ck) { return v > 1e12 && Math.abs(v - ck[0]) < 3.2e10 ? ck[1] + (v - ck[0]) : v; }
 let _t1372SSSnap = null, _t1372SSPend = null;
 const _t1372SSStat = { snap: 0, rows: 0, applied: 0, miss: 0, path: 0, stale: 0 };
 function _t1372SSTake() {
@@ -6995,7 +7004,8 @@ function _t1372SSApply() {
     if (!p || p.pid !== pid || players.get(pid) !== p || (!r.w && !p.simCaravan)) { _t1372SSStat.miss++; continue; }
     if (r.w && SimVillages.t2063Exact && !SimVillages.t2063Exact(p)) { _t1372SSStat.stale++; continue; }   // ★[T2063] 앞 종료 저장의 표 행 — 이 몸은 그 뒤(강제 종료 전) 하루 중 쓴 마을 행으로 섰다(몸 칸 `$all` 없음 · `_stuckPos` 없음) → 표 없이(종전 걸음 문)
     if (+r.TK === 3 && !(Array.isArray(p.path) && p.path === p._t791P && p.path.length === +r.PN)) { _t1372SSStat.path++; continue; }   // 길이 같은 길이 아니면 표 없이(종전 길)
-    for (const k of Object.keys(r)) { if (k === 'pid' || k === 'w' || !(k in A)) continue; const v = r[k]; A[k][s] = typeof v === 'number' ? v : Number(v); }
+    const ck = T2373_SS_TIME_SHIFT ? SS.bodyClock.get(p) : null;   // ★[T2373]
+    for (const k of Object.keys(r)) { if (k === 'pid' || k === 'w' || !(k in A)) continue; const v = r[k], x = typeof v === 'number' ? v : Number(v); A[k][s] = ck && _T2373_TIME.has(k) ? _t2373Time(x, ck) : x; }
     //   ★[T1382] 틱 번호(VT) — 종전엔 옛 프로세스 틱 번호 그대로라 둘째 틱에 모든 표가 '빠짐'(`gap`)으로 깨어 몸 칸이 한꺼번에 찍혔다(한 번에 돈 판은 계속 미룸).
     //     저장 틱에서 잰 차(`VTd`)를 이 틱 앞 틱(`_tick.n - 1` = 한 번에 돈 판의 저장 틱)에 건다 · 차 없는 옛 저장 = 종전 그대로
     if (r.VTd != null && Number.isFinite(+r.VTd)) A.VT[s] = (_tick.n - 1) + (+r.VTd);
@@ -23328,7 +23338,7 @@ function _t1372CgApply() {
   if (SimVillages.t1372NoRestamp) SimVillages.t1372NoRestamp();
   console.log(`[${ZONE_ID}] 🧱 [T1372] 벽 세대 되돌림 — 청크 ${v.g.length} · 합 ${_collGenAll} · 다리 ${_bridgeGen}`);
 }
-if (process.env.T1340_RESUME_EXACT !== '0' && T1322_PF) SimVillages.t742Bind('zone.t1372SS', () => _t1372SSSnap, (v) => { if (Array.isArray(v)) _t1372SSPend = v; });   // ★[T1372 ⓑ] 종료 저장에만 값(그 밖 null)
+if (process.env.T1340_RESUME_EXACT !== '0' && T1322_PF) SimVillages.t742Bind('zone.t1372SS', () => (T2373_SS_AT_SAVE ? (shuttingDown ? _t1372SSTake() : null) : _t1372SSSnap), (v) => { if (Array.isArray(v)) _t1372SSPend = v; });   // ★[T1372 ⓑ] 종료 저장에만 값(그 밖 null)
 if (process.env.T1340_RESUME_EXACT !== '0') SimVillages.t742Bind('zone.tickN', () => _tick.n, (n) => { if (Number.isFinite(n) && n > _tick.n) _tick.n = n; });
 // ★[T284 ④ · 관측자] 틱 본문 소요(ms) 고리 — `/perf` 의 tick.ms(p50/p95/max). idle 존 조기 반환 틱은 안 든다(본문이 없다).
 const _tickMs = { ring: new Float64Array(3000), i: 0, n: 0 };
@@ -25152,7 +25162,7 @@ function gracefulShutdown(signal) {
   console.log(`[${ZONE_ID}] ${signal} 받음 — 상태 flush 후 종료...`);
   //   ★[T1382] 표를 뜬 판은 도장을 몸에 **안 내린다** — 한 번에 돈 판의 몸은 그 순간 미룬 채(옛 도장 · 표가 참값)다. 내리면 몸 칸(`_pathAt` · `_t540StepAt` · `nextDecisionAt` …)이
   //     저장 순간 값으로 바뀌어 다시 뜬 몸이 다른 틱에 결정했다(몸 세계 8날 · 4날 끊음: econ 첫 갈림 5날 · 몸 자리 4/8). 표를 못 뜬 판(거름 끔 · 실패)은 종전처럼 내린다.
-  if (process.env.T1340_RESUME_EXACT !== '0') { try { if (T1322_PF) _t1372SSTake(); } catch (e) {} try { if (!(T1322_PF && _t1372SSSnap)) _t1322FlushAll(); } catch (e) {} }   // ★[T1372 ⓑ] 내리기 앞 표 행을 뜬다(T742 줄 `zone.t1372SS`)   // ★[T1340] 미룬 걸음 도장(T1322)을 몸에 내려 둔 채 저장한다(다시 뜬 몸은 미룸 표가 없다)
+  if (process.env.T1340_RESUME_EXACT !== '0') { try { if (T1322_PF) _t1372SSTake(); } catch (e) {} try { if (!(T1322_PF && _t1372SSSnap)) _t1322FlushAll(); } catch (e) {} }   // ★[T1372 ⓑ] 내리기 앞 표 행을 뜬다(T742 줄 `zone.t1372SS`) · ★[T2373] 켬 = 저장 줄이 저장 순간에 다시 뜬다(여기 것은 표를 뜰 수 있나만 — 못 뜨면 종전처럼 도장을 내린다)   // ★[T1340] 미룬 걸음 도장(T1322)을 몸에 내려 둔 채 저장한다(다시 뜬 몸은 미룸 표가 없다)
   if (SimVillages.t728On && SimVillages.t728On() && SimVillages.t728Shutdown) {
     SimVillages.t728Shutdown(T728_SHUTDOWN_CAP_MS, (r) => {
       console.log(`[${ZONE_ID}] 🏘️ [T728] 종료 저장 — ${r.why} · 마감 기다림 ${r.waitMs | 0}ms · 저장 ${r.saveMs | 0}ms · 마을 ${r.villages | 0} · econ 날 ${r.day}${r.err ? ' · 실패 ' + r.err : ''}`);

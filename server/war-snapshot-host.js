@@ -219,6 +219,7 @@ function restore(snapshot, state, bindings, now) {
     for (const k of Object.keys(data)) p[k] = data[k];
     BC.w(p, data.x, data.y);
     ensureBodySlot(p);
+    SS.setBodyClock(p, root.at, now);   // ★[T2373] 이 몸 칸의 시각을 민 두 수(위 `time`)
     if (npc) state.deps.npcs.add(p.pid); else state.deps.npcs.delete(p.pid);
     Home.bindWarBody(p, resident); Granary.restoreBodySnapshot(p, bag); Lots.restoreNpcSnapshot(p, lots);
   }
