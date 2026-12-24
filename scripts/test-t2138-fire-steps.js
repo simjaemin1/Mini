@@ -173,7 +173,7 @@ function clientChecks(src) {
     r.cut2 = !!p && p.target == null && /물이나 바위 건너에 있어 곧게 걸어 닿지 않습니다\. 조금 걸어 보십시오\./.test(txt.cut2);
     p = plan({ nearRes: nr(['tree']), tools: [{ id: 'a1', type: 'crude_axe', d: 10 }], held: 'a1' }); txt.cut3 = flat(p);
     r.cut3 = !!p && p.target == null && /보이는 나무는 물이나 바위 건너에/.test(txt.cut3);
-    //   ★[T2262] 바위 cut · 없음 자리 — 서버 칸 물음 답(걸어서 닿는 바위 쪽 · 걸음 · 돌아감)이 있으면 그 말 · 없다고 왔으면 종전 글 · 나무는 묻지 않음
+    //   ★[T2262] 바위 cut · 없음 자리 — 서버 칸 물음 답(걸어서 닿는 바위 쪽 · 걸음 · 돌아감)이 있으면 그 말 · 없다고 왔으면 종전 글 · 나무 답이 아직 없으면 나무도 종전 글(T2365)
     const asked = [];
     const RH = (ans) => (k) => { asked.push(k); return k === 'rock' ? ans : null; };
     p = plan({ bag: { twig: 1, fiber: 2 }, nearRes: nr(['rock', 'berry_bush']), reach: RH({ ok: true, dir: '남쪽', steps: 38, around: true }) }); txt.reach1 = flat(p);
@@ -184,7 +184,7 @@ function clientChecks(src) {
     r.reach = /자갈은 바위 곁에서 \[E\] 키로 얻습니다\. 걸어서 닿는 바위는 남쪽으로 돌아 38걸음입니다\./.test(txt.reach1) && !/조금 걸어 보십시오/.test(txt.reach1)
       && /걸어서 닿는 바위는 해 뜨는 쪽으로 12걸음입니다\./.test(txt.reach2) && !/돌아/.test(txt.reach2)
       && /물이나 바위 건너에 있어 곧게 걸어 닿지 않습니다\. 조금 걸어 보십시오\./.test(txt.reach3)
-      && /보이는 나무는 물이나 바위 건너에/.test(txt.reach4) && asked.length === n0 && asked.every((k) => k === 'rock');
+      && /보이는 나무는 물이나 바위 건너에/.test(txt.reach4) && asked.length > n0 && asked.slice(n0).every((k) => k === 'tree') && asked.slice(0, n0).every((k) => k === 'rock' || k === 'tree');   // ★[T2365 ㉮] 나무 걸음은 나무(`tree`)만 묻는다
   }
   p = plan({ bag: { pebble: 2, twig: 1, fiber: 2 } }); txt.craft = flat(p);
   r.craft = !!p && /제작 창에서 조잡한 돌도끼를 만드십시오\. 제작 창은 \[K\] 키로 엽니다/.test(txt.craft);
@@ -239,7 +239,7 @@ ok(C0.r.blind, '★안 보이면 — 지어낸 쪽 0 · "둘레에 보이는 바
 ok(C0.r.peb, '자갈만 모자람 — 바위 곁 · 바위 방위 · 걸음', C0.txt.peb);
 ok(C0.r.cut1, '★물 건너 — 가장 가까운 바위가 곧게 못 닿으면 닿는 덤불을 가리킨다', C0.txt.cut1);
 ok(C0.r.cut2 && C0.r.cut3, '★다 물 건너 — 목표 없음 · "물이나 바위 건너에 있어 곧게 걸어 닿지 않습니다. 조금 걸어 보십시오."(재료 · 나무 둘 다)', C0.txt.cut2.slice(-60) + ' / ' + C0.txt.cut3.slice(-60));
-ok(C0.r.reach, '★[T2262] 바위 물 건너 · 없음 — 서버 답이 있으면 "걸어서 닿는 바위는 ○으로 (돌아 )n걸음입니다." · 없다고 오면 종전 글 · 나무 칸은 안 물음', [C0.txt.reach1, C0.txt.reach2, C0.txt.reach3].map((t) => t.slice(-70)).join(' / '));
+ok(C0.r.reach, '★[T2262] 바위 물 건너 · 없음 — 서버 답이 있으면 "걸어서 닿는 바위는 ○으로 (돌아 )n걸음입니다." · 없다고 오면 종전 글 · 나무 칸은 나무를 물음(T2365)', [C0.txt.reach1, C0.txt.reach2, C0.txt.reach3].map((t) => t.slice(-70)).join(' / '));
 ok(C0.r.near, '★`onbNearRes` — 물 건너 가까운 바위(300 px)를 건너뛰고 곧게 닿는 바위(500 px) · 다 막히면 가장 가까운 것에 cut · 다 캔 것(hp 0) 0', C0.txt.near);
 ok(C0.r.craft, '재료 다 — 제작 창 [K]', C0.txt.craft);
 ok(C0.r.equip, '도끼를 가졌는데 안 들었음 — 손에 들기', C0.txt.equip);

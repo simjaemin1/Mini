@@ -81,6 +81,7 @@
     //     거리 vignette(`vis = 1 - (d/VIEW_RADIUS)^1.4`). 사람·짐승은 서버 AOI(800)가 먼저 자르고,
     //     살아 움직이는 것에만 거는 시야 규칙(`entityVisibility`)은 그대로 탄다 — 보고 T392 §1 표.
     const VIEW_RADIUS = TILE_RENDER_RADIUS;
+    window.__resViewR = VIEW_RADIUS;   // ★[T2365 ㉱] 자연물을 그리는 상자 반 폭 — 「지금 할 일」(`onbNearRes` 의 `o.view`)이 "보이는 먹을 것"을 같은 자로 가른다(사본 0)
 
     // === 1) 지면 다이아몬드 타일 ===
     const t0WX = Math.floor((worldCx - TILE_RENDER_RADIUS) / TS) * TS;
