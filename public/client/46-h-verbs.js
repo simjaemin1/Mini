@@ -557,7 +557,7 @@
   //     `auxclick` 이 그 자리다 — 거기서 누른 시간과 움직인 거리를 재면 타이머가 필요 없다.
   //   ⇒ 표(보고 §ⓑ):
   //     배치 모드     → 회전 (종전 · `contextmenu` 에서 · 메뉴 없음)
-  //     홀드(≥250ms 또는 ≥6px 이동) → 조준 (종전 · 메뉴 없음 — 조준 사수는 몸 위에서도 조준한다)
+  //     홀드(>400ms 또는 ≥6px 이동) → 조준 (종전 · 메뉴 없음 — 조준 사수는 몸 위에서도 조준한다)
   //     짧게 누름 + 대상 있음        → **메뉴**
   //     짧게 누름 + 빈 땅            → 아무 일 없음 (종전 · 조준이 잠깐 켜졌다 꺼진다)
   //   ⚠조준(`_aiming`)은 **한 비트도 안 건드린다** — `mousedown` 이 켜고 `mouseup` 이 끈다(종전).
@@ -568,6 +568,12 @@
   //     느린 기계의 사람도 같은 일을 겪는다 — 문턱이 낮으면 메뉴가 가끔 안 열린다.
   const RMB_TAP_MS = 400, RMB_TAP_PX = 6;
   let _rmbAt = 0, _rmbX = 0, _rmbY = 0;
+  // ★★[T2370] 누른 시간은 **손이 누르고 뗀 때**(사건의 `timeStamp`)의 차다 — 종전엔 처리된 때(`performance.now()`)의 차라, 누름과 뗌 사이에
+  //   긴 프레임이 끼면 30ms 탭도 홀드로 읽혀 메뉴가 안 떴다(거꾸로 누름이 늦게 처리되면 긴 홀드가 탭으로 읽혔다).
+  //   뗀 때는 `mouseup(2)` 에서 적는다 — `auxclick` 은 브라우저가 뗌 뒤에 지어내는 사건이라 제 때를 따로 찍는 엔진이 있을 수 있다. 사건 순서 · 캡처는 안 만진다.
+  //   지킴: 때가 없거나 거꾸로면(0 · NaN · 뗌이 누름보다 앞) 종전처럼 처리된 때로 잰다.
+  let _rmbTs = 0, _rmbUpTs = 0;
+  function rmbHeldMs(downTs, upTs, handledMs) { return (downTs > 0 && upTs >= downTs) ? upTs - downTs : handledMs; }
   // ★★[T813 2026-10-19] 손잡이 `T813_RMB_PRESS`(서버 env → welcome `uiCfg.rmbPress` · ★[T819 2026-10-20 · PM] 기본 **켬** · 되돌림 `=0` = 종전 그대로).
   //   우클릭을 **누르는 순간** 조준이 켜지고(`_aiming` — 30-n-net · 위 ⚠ 그대로) 렌더 루프가 화면 원점을 커서 쪽으로 민다
   //   (34-m 조준 시야 밀기 · 커서 거리의 절반 · 최대 `AIM_LOOK_PX` · τ `AIM_LOOK_TAU`). 종전 탭은 **뗄 때**의 원점(`_lastCamIso` = 직전
@@ -586,16 +592,18 @@
     cv.addEventListener('mousedown', (e) => {
       if (e.button !== 2) return;
       _rmbAt = performance.now(); _rmbX = e.clientX; _rmbY = e.clientY;
+      _rmbTs = e.timeStamp; _rmbUpTs = 0;
       _rmbCam = t813On() ? _lastCamIso : null;   // ★[T813] 누른 순간의 원점(같은 입력 차례 — 아직 이 누름의 밀기가 안 그려졌다)
       _rmbPeople = t813On() ? _lastPeopleDrawn : null;   // ★[T1059] 그 원점으로 그린 그 프레임의 사람들(원점과 사람이 같은 화면)
     });
+    cv.addEventListener('mouseup', (e) => { if (e.button === 2) _rmbUpTs = e.timeStamp; });   // ★[T2370] 뗀 때
     // ★★[T507] 커서 이름표 — 커서 밑(`pickAt` · 우클릭과 같은 층)의 이름 한 낱말. 새 패널 0 · 화면 규칙 B(먹선).
     cv.addEventListener('mousemove', (e) => verbTagMove(e));
     cv.addEventListener('mouseleave', () => verbTagHide());
     cv.addEventListener('auxclick', (e) => {
       if (e.button !== 2) return;
       if (placementMode) return;                       // 배치 회전은 `contextmenu` 몫(종전)
-      const held = performance.now() - _rmbAt;
+      const held = rmbHeldMs(_rmbTs, _rmbUpTs || e.timeStamp, performance.now() - _rmbAt);   // ★[T2370]
       const moved = Math.hypot(e.clientX - _rmbX, e.clientY - _rmbY);
       // ★[T82 ⓪ · 재민 판정] T68 이 여기 둔 진단 훅 `window.__rmbDbg` 는 **지웠다** —
       //   `__` 접두라도 진단 훅은 제품 코드에 안 남긴다(T57 규약). 그 훅이 제 값을 한 자리는

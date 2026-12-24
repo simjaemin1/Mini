@@ -498,6 +498,49 @@ async function waitHttp(url, tries = 600) {
     ok(menuAfter === null, '★★④ 떼고 나서도 메뉴가 안 뜬다 — 홀드는 조준이다(빈 땅 **탭**의 걷기·살피기는 T507 · `e2e-ui ⑯`)', JSON.stringify(menuAfter));
   }
 
+  // ── ④-b ★[T2370] 화면이 멎어도 누른 시간은 **손이 누르고 뗀 때**로 읽는다 ─────────────
+  //   ㉠ 누름이 처리된 바로 뒤 500ms 멎음 + 30ms 탭 → 메뉴가 뜬다(종전: 처리된 때로 재 500ms 홀드로 읽혔다)
+  //   ㉡ 멎은 동안 누른 600ms 홀드(누름 · 뗌이 한꺼번에 처리된다) → 메뉴가 안 뜬다(종전: 0ms 탭으로 읽혔다)
+  //   미끼: 재는 식(`rmbHeldMs`)을 종전(처리된 때)으로 바꾸면 ㉠ 은 메뉴가 없고 ㉡ 은 뜬다.
+  console.log('\n④-b ★[T2370] 화면이 500ms 멎어도 짧은 우클릭은 탭 · 긴 누름은 홀드');
+  {
+    const pt = { x: aPt.x + 260, y: aPt.y + 170 };
+    await R.evaluate(() => {
+      window.__t2370 = { stall: 0, log: [] }; let dn = null, up = 0;
+      const busy = (ms) => { const t = performance.now(); while (performance.now() - t < ms); };
+      window.__t2370busy = (ms) => { setTimeout(() => busy(ms), 0); };
+      const cv = document.getElementById('canvas');
+      cv.addEventListener('mousedown', (e) => { if (e.button === 2) dn = { ts: e.timeStamp, now: performance.now() }; }, true);
+      cv.addEventListener('mouseup', (e) => { if (e.button === 2) up = e.timeStamp; }, true);
+      cv.addEventListener('auxclick', (e) => { if (e.button === 2 && dn) window.__t2370.log.push([Math.round(up - dn.ts), Math.round(performance.now() - dn.now)]); }, true);
+      window.addEventListener('mousedown', (e) => { if (e.button === 2 && window.__t2370.stall) busy(window.__t2370.stall); });   // 캔버스 손이 누름을 적은 **뒤** 멎는다(올라오는 차례)
+    });
+    const closeRaw = async () => { await R.evaluate(() => { if (typeof hideContextMenu === 'function') hideContextMenu(); }); await sleep(200); };
+    // 누름 · 뗌을 화면의 답을 안 기다리고 보낸다. 돌려주는 것 = { menu, hand, handled } (hand = 사건이 난 때 · handled = 처리된 때)
+    const press = async (ms, { after = 0, before = 0 }) => {
+      await closeRaw();
+      await R.mouse.move(pt.x, pt.y);
+      await R.evaluate((s) => { window.__t2370.stall = s; window.__t2370.log.length = 0; }, after);
+      if (before) { await R.evaluate((s) => window.__t2370busy(s), before); await sleep(50); }
+      const d = R.mouse.down({ button: 'right' }); await sleep(ms); await Promise.all([d, R.mouse.up({ button: 'right' })]);
+      for (let i = 0; i < 50 && !(await R.evaluate(() => window.__t2370.log.length)); i++) await sleep(100);
+      let menu = null; for (let i = 0; i < 20 && !menu; i++) { menu = await menuRaw(); if (!menu) await sleep(100); }   // "안 뜬다"도 2초를 기다린 뒤에 말한다
+      const [hand, handled] = (await R.evaluate(() => { window.__t2370.stall = 0; return window.__t2370.log[0]; })) || [];
+      await closeRaw();
+      return { menu, hand, handled };
+    };
+    // 하네스가 늦게 떼는 판(바쁜 러너 — 손이 정말 400ms 넘게 눌렀다)만 다시 누른다. 제품이 잘못 읽은 판은 안 가린다.
+    const tap = async () => { let r; for (let i = 0; i < 5; i++) { r = await press(30, { after: 500 }); if (r.handled > 400 && !(r.hand > 300)) break; } return r; };
+    const hold = async () => { let r; for (let i = 0; i < 5; i++) { r = await press(600, { before: 900 }); if (r.handled <= 400) break; } return r; };
+    const t1 = await tap(), h1 = await hold();
+    ok(!!t1.menu && t1.handled > 400, '★★④-b 누른 뒤 화면이 500ms 멎어도 **30ms 우클릭은 메뉴를 연다**', JSON.stringify(t1));
+    ok(h1.menu === null && h1.handled <= 400, '★★④-b 화면이 멎은 동안의 **600ms 누름은 여전히 홀드**다(메뉴 0)', JSON.stringify(h1));
+    const n = await R.evaluate(() => { if (typeof rmbHeldMs !== 'function') return 0; window.__t2370keep = rmbHeldMs; window.rmbHeldMs = (a, b, handled) => handled; return 1; });
+    const t0 = await tap(), h0 = await hold();
+    await R.evaluate(() => { if (window.__t2370keep) window.rmbHeldMs = window.__t2370keep; });
+    ok(n === 1 && t0.menu === null && !!h0.menu, '④-b 미끼 — 처리된 때로 재면(종전) 탭은 메뉴가 없고 홀드는 메뉴가 뜬다', `바꾼 자리 ${n} · ${JSON.stringify([t0, h0])}`);
+  }
+
   // ── ⑤ 쓰러진 사람 위에서 **홀드**하면 조준이다(메뉴가 조준을 안 잡아먹는다) ──
   console.log('\n⑤ 쓰러진 사람 위 홀드 — 조준이 이긴다(§0-ⓑ 표)');
   {
