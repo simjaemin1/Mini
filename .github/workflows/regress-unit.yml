@@ -679,11 +679,10 @@ jobs:
       fail-fast: false
       matrix:
         # <ci-class srv — scripts/ci-class.js --write-yml 이 쓴다 · 손으로 고치지 않는다>
-        # 분류표 2026-12-24 · 서버 106종 · 잡 5개(합 초 338 · 339 · 339 · 338 · 339 — 가장 긴 판 · 이 상자)
+        # 분류표 2026-12-24 · 서버 107종 · 잡 5개(합 초 339 · 339 · 340 · 339 · 340 — 가장 긴 판 · 이 상자)
         include:
           - srv: '1/5'
             list: >-
-              test-doors.js
               test-fishing.js
               test-granary-rot.js
               test-preserve.js
@@ -697,14 +696,14 @@ jobs:
               test-t1861-indoor-cold.js
               test-t2023-room-stay.js
               test-t2113-old-hearth-queue.js
-              test-t2146-land-pick.js
-              test-t2148-chest-meat.js
               test-t2181-e-need-first.js
               test-t2196-out-cold-fast.js
               test-t2200-snap-no-reach.js
+              test-t2213-cold-spread.js
               test-t2255-death-keep.js
               test-t2264-eat-lot.js
               test-t2344-miss-press.js
+              test-well.js
           - srv: '2/5'
             list: >-
               test-drop-kg.js
@@ -720,49 +719,50 @@ jobs:
               test-t1454-slow.js
               test-t1455-bridge-decay.js
               test-t1500-heap-trim.js
+              test-t1647-fire-out-cast.js
+              test-t2078-npc-cloth-warm.js
               test-t2172-reward-reserve.js
               test-t2186-meal-journal.js
-              test-t2213-cold-spread.js
               test-t2249-floor-memo.js
               test-t2359-dish-stale.js
               test-terraincache.js
               test-weight.js
-              test-well.js
           - srv: '3/5'
             list: >-
               test-physical-stone-cycle.js
               test-preserve-carry.js
               test-reset-world.js
-              test-t1065-tool-gate.js
+              test-spoil2.js
               test-t1146-stone-rule.js
               test-t1402-deeds-split.js
               test-t1440-road-rule.js
               test-t1441-village-rules.js
               test-t1494-grudge-ui.js
               test-t1616-fell-work.js
-              test-t1647-fire-out-cast.js
               test-t2055-roof-near.js
               test-t2071-fire-on-floor.js
-              test-t2078-npc-cloth-warm.js
               test-t2096-hut-hearth-fuel.js
               test-t2101-fast-poll.js
+              test-t2138-fire-steps.js
+              test-t2148-chest-meat.js
               test-t2260-chunk-slice.js
               test-t2312-stale-join.js
               test-t2329-ghost-hand.js
               test-t2354-bite-seen.js
               test-t2358-guest-stalls.js
+              test-t2374-guest-requests.js
           - srv: '4/5'
             list: >-
               test-bridge-act.js
               test-donate.js
+              test-doors.js
               test-emptystart.js
-              test-fixture-reap.js
               test-forage-act.js
               test-granary-age.js
               test-guest-identity.js
               test-member-open.js
-              test-mob-hp-door.js
               test-shelter.js
+              test-t1065-tool-gate.js
               test-t1066-village-fire.js
               test-t1125-welcome.js
               test-t1163-welcome-sig.js
@@ -777,9 +777,10 @@ jobs:
           - srv: '5/5'
             list: >-
               test-claim-v2.js
+              test-fixture-reap.js
               test-food-sick.js
               test-jungwon-boot.js
-              test-spoil2.js
+              test-mob-hp-door.js
               test-t1093-shelter-roof.js
               test-t1118-rack-age.js
               test-t1132-hall-view.js
@@ -787,7 +788,7 @@ jobs:
               test-t1989-wall-stay.js
               test-t2002-roof-anywhere.js
               test-t2046-decay-far.js
-              test-t2138-fire-steps.js
+              test-t2146-land-pick.js
               test-t2187-forage-edible.js
               test-t2208-waterside-e.js
               test-t2224-lot-floor-keep.js

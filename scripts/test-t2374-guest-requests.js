@@ -23,9 +23,12 @@ const ROOT = path.join(__dirname, '..'), ZFILE = path.join(ROOT, 'server', 'zone
 const rd = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const ZB = ['const ctx = { isSea: isSeaTileLocal };', 'const ctx = { isSea: isWaterTileLocal };'];
 
+// 마을 자리(칸) — 마을을 켜고 띄우면 거리 행렬만 60초라 자리만 적어 두고 존은 마을 없이 띄운다(3초). 바다까지 거리는 아이가 그 땅에서 다시 잰다
+const SPOTS = [['어촌6', 2032, 3930], ['농촌12', 157, 3849], ['광산1', 2120, 2117], ['광산2', 2007, 218], ['광산3', 1425, 794]];
+
 async function child(arm) {
   const TMP = path.join(require('./lib-tmp').dir('t2374'), `w-${arm}-${process.pid}.db`);
-  Object.assign(process.env, { ZONE_ID: 'hanbando', PORT: String(require('./lib-port').port(39974)), DB_PATH: TMP, ENABLE_VILLAGES: '1', ENABLE_WILDLIFE: '0', ENABLE_BANDITS: '0', ENABLE_ROADS: '0' });
+  Object.assign(process.env, { ZONE_ID: 'hanbando', PORT: String(require('./lib-port').port(39974)), DB_PATH: TMP, ENABLE_VILLAGES: '0', ENABLE_WILDLIFE: '0', ENABLE_BANDITS: '0', ENABLE_ROADS: '0' });
   if (arm !== 'on') {
     const Module = require('module'), _c = Module.prototype._compile;
     Module.prototype._compile = function (content, filename) {
@@ -42,8 +45,9 @@ async function child(arm) {
   const ask = (x, y) => { g.x = x; g.y = y; H._t2262Last.clear(); H._t2262Stat.sliceMax = 0; const n0 = got.length; H._t2262Ask(g, { kind: 'tidal' }); const inQ = H._t2262Q.length; for (let t = 0; t < 400000 && H._t2262Q.length; t++) H._t2262Tick(2); return { a: got.slice(n0).filter((m) => m.type === 'reach_hint').pop(), inQ }; };
   try {
     // 바다까지 거리 — 다섯 칸 걸러 바다 칸만 훑는다(다 훑으면 존 아이가 4분 · 갯벌은 바다 곁 칸)
-    const V = H.SimVillages.clientVillages() || [], R = 170, near = (v) => { let d = Infinity; for (let dx = -R; dx <= R; dx += 5) for (let dy = -R; dy <= R; dy += 5) if (H.isSeaTileLocal(C(v.cx + dx), C(v.cy + dy))) d = Math.min(d, Math.hypot(dx, dy)); return d; };
+    const V = SPOTS.map(([name, cx, cy], i) => ({ id: 'v' + i, name, cx, cy, r: 20 })), R = 170, near = (v) => { let d = Infinity; for (let dx = -R; dx <= R; dx += 5) for (let dy = -R; dy <= R; dy += 5) if (H.isSeaTileLocal(C(v.cx + dx), C(v.cy + dy))) d = Math.min(d, Math.hypot(dx, dy)); return d; };
     const by = V.map((v) => ({ v, d: near(v) })).sort((a, b) => a.d - b.d); out.coast = by.filter((q) => q.d <= 60).length; out.ms = [Date.now() - T0];
+    H.SimVillages.clientVillages = () => V;   // 칸 물음의 아는 마을 문
     out.sea = [];
     for (const q of by.filter((z) => z.d <= 60).slice(0, 3)) {
       const x = C(q.v.cx), y = C(q.v.cy); H._t2182Wake(x, y); const a = ask(x, y).a, r = { nm: q.v.name, ok: !!(a && a.ok), steps: a && a.steps, dir: a && a.dir };
