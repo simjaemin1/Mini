@@ -8,7 +8,11 @@
 //   새 손님 첫 밥은 손으로 띄우는 60분 손님 판(T2346 guest46)만 쟀다 — 첫 밥 길이 막혀도 자동으로 빨강이 되는 자가 없었다.
 // ★재는 것(철마다 세계 하나 · 어촌1 · 손님 하나):
 //   ① 30분 안에 첫 밥(서버가 "먹었습니다(허기 +n)"라 말함 · n ≥ 1)  ② 허기 0 에 안 닿음  ③ 쓰러지지 않음
-//   끝에 미끼 ㉠: 낚시 길을 "보이는가"로 가르던 옛 줄(T2346 앞)을 실은 클라의 가을 → ① 이 빨강.
+//   끝에 미끼 ㉠: 낚시 길을 "보이는가"로 가르던 옛 줄(T2346 앞)을 실은 클라의 가을 → 8.2분(가을 지금 값의 두 배) 안에 첫 밥도 낚싯줄 던짐도 없음.
+//     ★[T2380] 옛 판정 "30분까지 한 끼도 없음"은 T2366 뒤로 안 섰다: 촌장 부탁이 금 → 구리 먼저로 바뀌어 손님이 동쪽 구리 광맥에 서고, 거기서 "조금 걸어" 동쪽으로 가다
+//       물 건너던 버섯밭에 곧게 닿아 17.7분에 버섯을 먹는다(결함은 그대로 · 간 자리가 달라진 운). 옛 결함이 하는 일은 "낚시로 안 이끎"이므로 그것을 바로 잰다(`noFishing`).
+//       심은 손님은 배고픔 2단계(허기 약 26 · 11분)까지 먹을 것 말이 아예 안 서므로 8.2분 안에는 어디에 서 있든 못 먹는다. 안 심은 손님은 3분 안팎에 던진다.
+//       가을 본판도 함께 돌았으면 그 판은 거꾸로여야 초록이다 — 옛 결함이 딴 꼴로 다시 들어와 본판이 안 던지면 이 줄이 빨강(①은 17.7분이라 초록으로 샌다).
 // ★손 = 「지금 할 일」 칸 맨 위 글이 시키는 것만 하는 새 손님(T2346 guest46 의 손에서 이 자가 안 쓰는 적기 · 갈래를 뺀 것):
 //   단추 · [E] · [I] · [K] · [J] · [C] · [Shift N/B/K/F] 는 진짜 키 · 마우스. 낚시는 찌가 화면에 잠긴 것을 보고 250 ~ 400 ms 뒤에 챈다(사람 손).
 //   ⚠걸음은 진짜 WASD 가 아니라 `teleport_debug` 를 초당 64 px 몫으로 나눠 부른 것이다 — 막힌 데서는 옆으로 비키고, 아홉 쪽이 다 막히면 288 px 까지 건넌다
@@ -24,7 +28,7 @@
 //   혼자 들어온 판은 T2346 앞 코드로도 4.4분에 먹어 미끼가 안 선다. 존이 먼 자연물을 안 보내게 고치면 미끼 ㉠ 도 다시 세워야 한다(미끼 줄이 빨강으로 알린다).
 // ★기계: 낚시 찌 창이 1초 안팎이라 상자가 붐비면 놓친다 — **홀로** 돌린다. 고정 포트(3010 · 3020)라 둘을 나란히 못 돌린다.
 //
-// 실행: node scripts/e2e-first30.js                        네 철 30분씩 + 가을 미끼(약 2시간 45분)
+// 실행: node scripts/e2e-first30.js                        네 철 30분씩 + 가을 미끼 9분(약 2시간 25분)
 //        T2360_SHORT=1 node scripts/e2e-first30.js          철마다 첫 밥에서 그침(② ③ 은 그때까지만 봄) + 미끼
 //        … --season spring|summer|autumn|winter[,…]         그 철만 · `--no-bait` 미끼 뺌 · `--bait-only` 미끼만
 //        … --cap <분> · --out <dir>(판 기록 JSON · 끝 그림 · 서버 로그)
@@ -62,6 +66,10 @@ const SEASONS = {
 };
 const PICK = val('--season', Object.keys(SEASONS).join(',')).split(',');
 if (PICK.some((s) => !SEASONS[s]) || !(CAP_MIN > 0)) { console.error('인자 오류 — --season spring|summer|autumn|winter[,…]'); process.exit(2); }
+
+const lateMin = (s) => 2 * SEASONS[s].now;   // "늦었다" — 본판에서는 ⚠ 한 줄 · 미끼에서는 판정 창
+//   [T2380] 미끼의 자 — 그 창 안에 먹지도, 낚싯줄을 던지지도 않았다(던졌는데 못 낚은 운은 안 걸린다)
+const noFishing = (R, m) => !(R.meal && R.meal.sec <= m * 60) && !R.acts.some(([sec, a]) => sec <= m * 60 && a.startsWith('낚시'));
 
 const worldOf = (s) => SEASONS[s].lived ? ['.db.gz', '.db'].map((x) => path.join(WORLDS, s + x)).find((f) => fs.existsSync(f)) || null : null;
 const worldTxt = (s) => worldOf(s) ? '산 세계' : SEASONS[s].lived ? `★빈 세계(산 세계 파일 없음 — ${WORLDS})` : '빈 세계';
@@ -198,6 +206,7 @@ async function guest(browser, R, { shift, dir, bait }) {
   };
   const step = (L, a, px) => walkTo(L.me.x + Math.cos(a) * px, L.me.y + Math.sin(a) * px, 2.5);
 
+  const capMin = bait ? lateMin(R.season) + 0.5 : CAP_MIN;   // 미끼는 판정 창까지만 본다
   const t0 = Date.now(), T = { n: 0, c: 0, b: 0, g: -1e9, mv: 0 };   // 되풀이 누름 사이(키마다)
   let L = null, seg = null, lastAct = 0, wander = 0, waitKey = null, waitFrom = 0, downAt = 0, downSt = 0, lastSay = 0;
   //   칸 글 하나 → 한 수(손님 판 guest46 의 차례 그대로 · 위에서 먼저 맞는 것 하나)
@@ -273,7 +282,7 @@ async function guest(browser, R, { shift, dir, bait }) {
     return null;
   }
 
-  while (Date.now() - t0 < CAP_MIN * 60000) {
+  while (Date.now() - t0 < capMin * 60000) {
     L = await look();
     const sec = R.sec = Math.round((Date.now() - t0) / 1000), now = Date.now();
     for (const n of L.notices) { const e = n.match(/^(.+?)을\(를\) 먹었습니다\(허기 \+(\d+(?:\.\d+)?)/); if (e) { R.eats.push([sec, e[1], +e[2]]); if (!R.meal && +e[2] >= 1) R.meal = { sec, what: e[1], n: +e[2] }; } }
@@ -305,18 +314,19 @@ const mealTxt = (R) => R.meal ? `${min(R.meal.sec)}분 ${R.meal.what}(허기 +${
 (async () => {
   console.log(`\n=== T2360 새 손님 첫 30분 — ${VIL.name} · ${PICK.map((s) => SEASONS[s].ko).join(' · ')} · ${CAP_MIN}분${SHORT ? ' · 짧은 꼴(첫 밥에서 그침)' : ''} ===`);
   const sum = [];
+  let fall = null;   // 가을 본판 — 미끼와 같은 자로 견준다
   if (!argv.includes('--bait-only')) for (const s of PICK) {
     const S = SEASONS[s], d = S.day;
     console.log(`\n[${S.ko}] 날 ${d} · ${worldTxt(s)}`);
     ok(Ev.seasonOf(d) === s, `${S.ko} — 날 ${d} 이 그 철이다(전제)`, Ev.seasonOf(d));
-    const R = await run(s, false);
+    const R = await run(s, false); if (s === 'autumn' && !R.err) fall = R;
     if (!ok(!R.err, `${S.ko} — 판이 끝까지 돌았다(전제)`, R.err || `${min(R.sec)}분`)) { sum.push(`${S.ko} 판 안 섬`); continue; }
     ok(!!R.meal && R.meal.sec <= CAP_MIN * 60, `★★${S.ko} — ${CAP_MIN}분 안에 첫 밥`, mealTxt(R));
     ok(R.zero == null, `★${S.ko} — 허기 0 에 안 닿음`, R.zero == null ? `가장 낮은 허기 ${R.low ? `${R.low.v}(${min(R.low.sec)}분)` : '?'}` : `${min(R.zero)}분에 0`);
     ok(R.downs.length === 0, `★${S.ko} — 쓰러지지 않음`, R.downs.length ? R.downs.map((x) => `${min(x)}분`).join(' · ') : `끝 체력 ${R.last && R.last.hp}`);
     ok(R.errs.length === 0, `${S.ko} — 클라 JS 예외 0`, R.errs.slice(0, 2).join(' | '));
     console.log(`    먹은 번 ${R.eats.length} · 낚음 ${R.casts.filter((x) => x === '낚음').length}/${R.casts.length} · 물 건넘 ${R.hops} · 막힘 ${R.stuck}${S.mate ? ` · 이 손님에게 실린 버섯밭 ${R.farPatch ? `${R.farPatch.n}곳(가까운 것 ${R.farPatch.cells}걸음)` : '없음'}` : ''}`);
-    if (R.meal && S.now && R.lived === S.lived && R.meal.sec / 60 > 2 * S.now) console.log(`    ⚠ 첫 밥이 지금 값(${S.now}분)의 두 배를 넘었다 — 빨강은 아니지만 첫 밥 길이 느려졌는지 본다`);
+    if (R.meal && S.now && R.lived === S.lived && R.meal.sec / 60 > lateMin(s)) console.log(`    ⚠ 첫 밥이 지금 값(${S.now}분)의 두 배를 넘었다 — 빨강은 아니지만 첫 밥 길이 느려졌는지 본다`);
     sum.push(`${S.ko} ${R.meal ? min(R.meal.sec) : '못 먹음'}`);
   }
   let held = false;
@@ -325,7 +335,10 @@ const mealTxt = (R) => R.meal ? `${min(R.meal.sec)}분 ${R.meal.what}(허기 +${
     if (!worldOf('autumn')) { held = true; console.log(`  ⚠ 유보 — 가을 산 세계가 없어 미끼를 못 잰다(${WORLDS})`); }
     else {
       const R = await run('autumn', true);
-      ok(BAIT.n === 1 && !R.err && R.baitServed >= 1 && !R.meal, '미끼 ㉠ 낚시 길을 "보이는가"로 가르던 옛 줄 → 가을 첫 밥이 빨강', `바꾼 자리 ${BAIT.n} · ${R.err || mealTxt(R)} · 실린 버섯밭 ${R.farPatch ? `${R.farPatch.n}곳(가까운 것 ${R.farPatch.cells}걸음)` : '없음'}`);
+      const m = lateMin('autumn'), cast = (r) => { const a = r.acts.find((x) => x[1].startsWith('낚시')); return a ? `첫 던짐 ${min(a[0])}분` : '던짐 없음'; };
+      ok(BAIT.n === 1 && !R.err && R.baitServed >= 1 && R.sec >= m * 60 && noFishing(R, m) && !(fall && noFishing(fall, m)),
+        `미끼 ㉠ 낚시 길을 "보이는가"로 가르던 옛 줄 → 가을 ${m.toFixed(1)}분 안에 첫 밥도 던짐도 없음`,
+        `바꾼 자리 ${BAIT.n} · ${R.err || mealTxt(R)} · ${cast(R)}${fall ? ` ↔ 본판 ${fall.meal ? min(fall.meal.sec) + '분 첫 밥' : '못 먹음'} · ${cast(fall)}` : ''} · 실린 버섯밭 ${R.farPatch ? `${R.farPatch.n}곳(가까운 것 ${R.farPatch.cells}걸음)` : '없음'}`);
     }
   }
   console.log(`\n첫 밥(분): ${sum.join(' · ')}`);
