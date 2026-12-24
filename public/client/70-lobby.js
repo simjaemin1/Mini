@@ -887,7 +887,7 @@ function onbLookTxt(I, noun, cut, land, res) {
     if (A && A.ok && A.here) return `${noun}${jo(noun, '이', '가')} 바로 곁에 있습니다.`;
     const tt = onbReachTxt(I, ONB_REACH_TREE, noun); if (tt) return tt;
     if (onbTreeNone(I)) return ONB_NO_TREE;
-    if (A && !A.ok && A.was && I.words) return `둘러본 곳 가운데 걸어서 닿는 나무는 ${I.words(A.was.x - A.x, A.was.y - A.y)}으로 ${Math.max(1, Math.round(Math.hypot(A.was.x - A.x, A.was.y - A.y) / 32))}걸음입니다.`;   // ★[T2366] 재료를 모으다 찾는 둘레를 벗어났어도 조금 전 답한 나무가 있다
+    const wt = onbTreeWasTxt(I, A); if (wt) return wt;
   }
   const rt = res === ONB_REACH_ROCK ? onbReachTxt(I, 'rock', noun) : null;   // ★[T2262] 바위 — 서버가 걸어서 닿는 쪽 · 걸음을 답했으면 그 말(없으면 종전 셋)
   if (rt) return rt;
@@ -2860,6 +2860,12 @@ function onbTreeWas(P, msg) {
   if (msg.kind !== ONB_REACH_TREE || msg.ok || msg.out || !P) return null;
   const w = (P.ok && P.ex != null) ? { x: P.ex, y: P.ey } : P.was, d = w ? Math.hypot(w.x - msg.x, w.y - msg.y) / 32 : 0;
   return (d >= 40 && d <= 300) ? w : null;
+}
+//   ★[T2366] 재료를 모으다 찾는 둘레를 벗어났어도 조금 전 답한 나무 자리(`was` — `onbTreeWas`)가 있으면 그 쪽 · 걸음
+function onbTreeWasTxt(I, A) {
+  const w = (A && !A.ok) ? A.was : null; if (!w || !I.words) return '';
+  const dx = w.x - A.x, dy = w.y - A.y;
+  return `둘러본 곳 가운데 걸어서 닿는 나무는 ${I.words(dx, dy)}으로 ${Math.max(1, Math.round(Math.hypot(dx, dy) / 32))}걸음입니다.`;
 }
 function onbReachTake(msg) {
   if (!msg || !ONB_REACH_KINDS[msg.kind]) return;
