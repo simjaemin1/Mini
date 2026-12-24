@@ -2732,6 +2732,22 @@ function onbLandWarn(c) {
 }
 const ONB_TWIG_RES = { twig: true };
 const ONB_VIEW = { view: true };   // ★[T2365 ㉱]
+// ★[T2374] 땅 · 물 칸 답을 1초 기억 — 곧게 닿는 나무가 하나도 없으면 아래 고리가 자연물 수천 그루의 곧은 줄을 끝까지 다 본다. 줄마다 같은 칸을 되물어(물음마다 글자 열쇠를 셋 만듦)
+//   칸이 화면 시간의 거의 다를 먹고 손님 화면이 몇 분씩 멎었다(가을 60분 판 광산4 · main 에서도). 답은 칸마다 하나라 값은 같다.
+let onbCellMemo = null;
+function onbCellAsk(c, name, fn, cell) {
+  const now = Date.now();   // [T1310 클라 시계] 기억을 비우는 간격만
+  if (!onbCellMemo || onbCellMemo.c !== c || !(now - onbCellMemo.t < 1000)) onbCellMemo = { c, t: now, m: {}, o: null };
+  const memo = onbCellMemo; if (!memo.m[name] || memo.m[name].fn !== fn) memo.m[name] = { fn, M: new Map() };
+  const M = memo.m[name].M, F = Math.floor;
+  return (x, y) => {
+    const ax = F(x / cell), ay = F(y / cell);
+    if (!memo.o) memo.o = [ax, ay];
+    const k = ((ax - memo.o[0]) << 16) + (ay - memo.o[1]);   // 첫 칸에서 잰 작은 수(글자 열쇠보다 싸다)
+    let v = M.get(k); if (v === undefined) M.set(k, v = !!fn(x, y));
+    return v;
+  };
+}
 function onbNearRes(c, types, o) {
   if (!c || !c.resources || !c.meta || !Array.isArray(types) || !types.length) return null;
   const me = (typeof myAbsPredicted !== 'undefined' && myAbsPredicted) || null;
@@ -2756,7 +2772,11 @@ function onbNearRes(c, types, o) {
   //   ★[T2146 → T2158] 마을 땅 — 서버가 원한을 따지는 그 땅 칸(`villageOfCell` · `_terrSet`)으로 본다(`onbLandAt` · 내가 든 마을은 빼고).
   //     T2146 은 땅 반경 원(`tr`)으로 보아 원 밖 땅 칸(51마을 평균 22 %)에서 눈총을 받았다(보고 T2146 · T2158 표 ㉮).
   const myVid = (typeof onbJoin !== 'undefined' && onbJoin && onbJoin.member) ? onbJoin.member.vid : null;
-  const blocked = (typeof isTerrainBlockedAtAbs === 'function') ? isTerrainBlockedAtAbs : null;
+  const blocked = (typeof isTerrainBlockedAtAbs === 'function') ? (cell > 0 ? onbCellAsk(c, 'land', isTerrainBlockedAtAbs, cell) : isTerrainBlockedAtAbs) : null;
+  //   ★[T2374] 다 막힌 답(`cut`)만 같은 칸에 선 동안 위 기억과 함께 1초 둔다(물 찾기 `onbWaterNear` 와 같은 꼴) — 닿는 것이 있으면 앞에서 끝나 싸므로 늘 새로 본다
+  const CM = (blocked && cell > 0 && !skip) ? onbCellMemo.m.land : null;
+  const ck = CM ? [types.join(), tw, vr, myVid, c.resources.size, Math.floor(me.x / cell), Math.floor(me.y / cell)].join('|') : '';
+  if (CM && CM.cut && CM.cut.ck === ck) return Object.assign({}, CM.cut.r);
   const clear = (t) => {   // 선 자리에서 그 개체 둘레(제 반경 + 한 칸) 앞까지 한 칸씩
     if (!blocked || !(cell > 0)) return true;
     const L = t.d - t.rr - cell;
@@ -2767,7 +2787,7 @@ function onbNearRes(c, types, o) {
   //     T2202 뒤 판 임업2: 물가 나무 "바로 앞 [E]"에서 갈대만 101번 · 1,270초). 개체 칸 둘레 여덟 칸에 물이 있으면 물가(`isWaterAtAbs` — 클라가 이미 그리는 물 칸) · 마른 것이 없으면 종전 그대로.
   //   ★[T2208 ④] 물가 판정은 서버와 같은 가름(공용 정본 `public/water-e.js`) — 그 개체 앞(손님 쪽으로 닿는 거리 안 한 점)에 섰을 때 서버 E 가 물 칸을 먼저 고르면 물가
   const W2208 = (typeof WaterE !== 'undefined' && WaterE) || null, ONB_E_REACH = 40;   // 닿는 거리(서버 GATHER_RANGE 48) 안쪽 — 판틀 · 사람이 "바로 앞"에 서는 자리
-  const wetFn = (x, y) => isWaterAtAbs(x, y);   // 갈대가 나는 큰 물(서버 `isWaterTileLocal` 과 같은 칸) — 개울 · 우물 곁은 갈대가 없어 서버도 자연물을 캔다
+  const wetFn = (typeof isWaterAtAbs === 'function' && cell > 0) ? onbCellAsk(c, 'wet', isWaterAtAbs, cell) : null;   // 갈대가 나는 큰 물(서버 `isWaterTileLocal` 과 같은 칸) — 개울 · 우물 곁은 갈대가 없어 서버도 자연물을 캔다
   const wetAt = (W2208 && typeof isWaterAtAbs === 'function' && cell > 0) ? (t) => {
     const s = Math.min(t.d, ONB_E_REACH), k = t.d > 0 ? s / t.d : 0, sx = t.x + (me.x - t.x) * k, sy = t.y + (me.y - t.y) * k;
     return !W2208.resFirst(s, W2208.waterDist(sx, sy, wetFn, cell));
@@ -2782,7 +2802,7 @@ function onbNearRes(c, types, o) {
     else if (clear(t)) { delete t.rr; return t; }
   }
   for (const t of wet) if (clear(t)) { delete t.rr; return t; }
-  if (first) { delete first.rr; first.cut = true; return first; }   // 땅 밖 것이 있으나 곧게 안 닿음
+  if (first) { delete first.rr; first.cut = true; if (CM) CM.cut = { ck, r: Object.assign({}, first) }; return first; }   // 땅 밖 것이 있으나 곧게 안 닿음
   const t = cand[0]; delete t.rr; return t;   // ★[T2146] 보이는 것이 다 마을 땅 안 — `land` 표를 단 채로(칸은 목표를 세우지 않는다)
 }
 function onbNextEsc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @regress
-// @bait 8
+// @bait 9
 // === scripts/test-t2374-guest-requests.js — 「지금 할 일」의 부탁 칸 셋: 집 선 사람에게도 빨리 캘 광석 · 다 모았으면 먹기보다 납품 · 물고기와 소금의 첫 걸음 (T2374) ===
 // ★왜 [지시 T2374 · 보고/T2366] 가을 광산4 가 움집을 지은 뒤 11분짜리 흑요석 부탁을 두고 "채울 수 있는 부탁이 없습니다"에 12.4분 섰고 ·
 //   임업1 이 납을 들고 마을 31걸음 앞에서 배고파 돌아갔다 온 사이 부탁이 거둬졌고 · 피라미 · 소금 부탁은 이름만 말했다.
@@ -12,7 +12,8 @@
 //   ④ 소금 부탁 = 걸어서 닿는 갯벌 쪽 걸음 · 없으면 "이 마을 둘레에서는 얻기 어렵습니다" · "없음" 답은 칸을 옮겨도 60초 동안 다시 안 묻는다
 // 존 아이(새 세계):
 //   ⑤ 갯벌 물음 — 바닷가 마을에서 답한 칸에 물병을 들고 서면 줍기가 짠물 · 그 칸에서 물으면 here · 뭍 마을은 "없음" · 마을 사람은 안 듦
-// 미끼: ㉠ 15분 문을 뺌 → ① · ㉡ 집 선 사람 광석을 뺌 → ① · ㉢ 허기 문을 뺌 → ② · ㉣ 걸음 문을 뺌 → ② · ㉤ 물고기 걸음을 뺌 → ③ · ㉥ 갯벌 걸음을 뺌 → ④ · ㉦ 서버가 갯벌 대신 아무 물가 → ⑤ · ㉧ 철 밖 낚시 사다리 앞 납품을 뺌 → ② (자리마다 1곳)
+//   ⑥ 곧게 닿는 나무가 하나도 없는 숲(4천 그루) — 땅 물음은 칸마다 한 번 · 같은 칸에서 다시 물으면 0번(가을 광산4 화면이 몇 분씩 멎던 것)
+// 미끼: ㉠ 15분 문을 뺌 → ① · ㉡ 집 선 사람 광석을 뺌 → ① · ㉢ 허기 문을 뺌 → ② · ㉣ 걸음 문을 뺌 → ② · ㉤ 물고기 걸음을 뺌 → ③ · ㉥ 갯벌 걸음을 뺌 → ④ · ㉦ 서버가 갯벌 대신 아무 물가 → ⑤ · ㉧ 철 밖 낚시 사다리 앞 납품을 뺌 → ② · ㉨ 칸 답 기억을 뺌 → ⑥ (자리마다 1곳)
 'use strict';
 if (require.main === module) require('./lib-port').noCentral();
 const path = require('path'), fs = require('fs'), vm = require('vm');
@@ -113,6 +114,14 @@ function clientRun(src) {
   r.g = [get(0)]; take({ ok: false }); CLK.t += 5000; r.g.push(get(3)); CLK.t += 61000; r.g.push(get(4)); take({ ok: true, dir: '남쪽', steps: 9 }); CLK.t += 5000; r.g.push(get(6));
   return r;
 }
+function forestAsk(src) {   // 둘레 47 ~ 50칸이 물 고리 · 나무는 다 그 밖
+  const n = { land: 0 }, c = { resources: new Map(), meta: { worldOffsetX: 0, worldOffsetY: 0 } }; let sd = 7; const rnd = () => (sd = (sd * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
+  for (let i = 0; i < 4000; i++) { const a = rnd() * 2 * Math.PI, d = 1700 + rnd() * 4000; c.resources.set(i, { type: 'tree', hp: 5, r: 12, x: 160016 + Math.cos(a) * d, y: 160016 + Math.sin(a) * d }); }
+  const ring = (x, y) => { const d = Math.hypot(x - 160016, y - 160016); return d > 1500 && d < 1600; };
+  const X = { console, Math, JSON, Map, Set, WeakMap, Date: class extends Date { static now() { return 5e6; } }, document: { getElementById: () => null, createElement: () => ({ style: {}, classList: { add() {} } }), body: {} }, uiCfg: {}, conns: new Map(), primaryZoneId: 'z', window: {}, inventory: {}, CL_BUILDING_SIZE: 32, myAbsPredicted: { x: 160016, y: 160016 }, isWaterAtAbs: ring, isTerrainBlockedAtAbs: (x, y) => { n.land++; return ring(x, y); } };
+  vm.createContext(X); vm.runInContext(rd('public/water-e.js'), X); vm.runInContext(src, X); X.c = c; const go = () => { n.land = 0; const r = vm.runInContext("onbNearRes(c, ['tree'])", X); return [n.land, r && r.cut, r && Math.round(r.d)]; };
+  return { a: go(), b: go() };
+}
 const dlv = (q) => q.stage === 'quest' && /납품하십시오/.test(q.t);
 const T = {
   g: (r) => dlv(r.win[0]),
@@ -147,6 +156,8 @@ ok(T.f(R), '④ 소금 — 갯벌 쪽 걸음 · 없으면 어렵다고', `${R.s.
 ok(/여기가 갯벌입니다\. \[E\]/.test(R.sh.t) && R.shome.join() === 'salt,rest', '④ 갯벌에 서면 E · 집 선 사람은 갯벌이 닿을 때만', `${R.sh.t} | ${R.shome}`);
 ok(R.g.join() === '1,0,1,1', '④ "없음"은 60초 동안 다시 안 묻고 · 닿는 답은 칸마다', R.g.join());
 ok(!/얻기 어렵습니다|걸음입니다/.test(R.meat), '④ 고기 부탁은 종전 글(걸음을 안 지어냄)', R.meat);
+const FA = forestAsk(LSRC), FT = (q) => q.a[0] < 12000 && q.b[0] === 0 && q.a[1] === true && q.b[1] === true && q.a[2] === q.b[2];
+ok(FT(FA), '⑥ 다 막힌 숲 4천 그루 — 땅 물음은 칸마다 한 번 · 다시 물으면 0번 · 답 같음', JSON.stringify(FA));
 
 function run(arm) {
   return new Promise((res) => {
@@ -184,6 +195,8 @@ ok(bd.n === 1 && bd.red, '미끼 ㉣ 걸음 문을 뺌 → ② 빨강 — 바꾼
 ok(be.n === 1 && be.red, '미끼 ㉤ 물고기 걸음을 뺌 → ③ 빨강 — 바꾼 자리 1곳', `${be.n}`);
 ok(bf.n === 1 && bf.red, '미끼 ㉥ 갯벌 걸음을 뺌 → ④ 빨강 — 바꾼 자리 1곳', `${bf.n}`);
 ok(bg.n === 1 && bg.red, '미끼 ㉧ 철 밖 낚시 사다리 앞 납품을 뺌 → ② 빨강 — 바꾼 자리 1곳', `${bg.n}`);
+const nM = "let v = M.get(k); if (v === undefined)", bi = LB.count(LSRC, nM), fi = forestAsk(LSRC.split(nM).join('let v; if (v === undefined)'));
+ok(bi === 1 && !FT(fi), '미끼 ㉨ 칸 답 기억을 뺌 → ⑥ 빨강 — 바꾼 자리 1곳', `${bi} · ${JSON.stringify(fi)}`);
 ok(bz === 1 && !B.err && !(TS(B) && TL(B)), '미끼 ㉦ 갯벌 대신 아무 물가 → ⑤ 빨강 — 바꾼 자리 1곳', `${bz} ${B.err || JSON.stringify([B.sea, B.land])}`);
 console.log(`\n${fail ? '✗' : '✓'} ${pass} 통과 · ${fail} 실패`);
 process.exit(fail ? 1 : 0);
