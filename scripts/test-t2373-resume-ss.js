@@ -95,7 +95,7 @@ const health = (port) => new Promise((res) => { const q = http.get({ host: '127.
 const readJ = (f) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return null; } };
 const up = async (db, port, extra, pre) => {
   const env = zoneEnv(db, port, extra); env.NODE_OPTIONS = ((env.NODE_OPTIONS || '') + ' ' + (pre || []).map((f) => '--require ' + f).join(' ') + ' --require ' + HOOK).trim();
-  const log = path.join(TMP, 'z' + port + '.log'), lf = fs.openSync(log, 'a');
+  const log = path.join(TMP, 'z' + port + '.log'), lf = fs.openSync(log, 'w');
   const c = spawn(process.execPath, [path.join(ROOT, 'server', 'zone.js')], { cwd: ROOT, env, stdio: ['ignore', lf, lf] }); fs.closeSync(lf); const x = exitOf(c, 600000);
   await Promise.race([until(() => health(port), 300000, 500), x]); return { c, x, log }; };
 
