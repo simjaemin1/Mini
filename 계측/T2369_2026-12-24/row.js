@@ -1,0 +1,5 @@
+const {DatabaseSync}=require('node:sqlite');const db=new DatabaseSync('/tmp/p/x/save.db');
+const T=db.prepare("select name from sqlite_master where type='table'").all().map(r=>r.name);
+for(const t of T){const cols=db.prepare(`pragma table_info(${t})`).all().map(c=>c.name);for(const c of cols){let n;try{n=db.prepare(`select rowid r, "${c}" v from ${t} where cast("${c}" as text) like '%t1372SS%'`).all();}catch(e){continue;}for(const x of n){const s=String(x.v);console.log(t,c,x.r,s.length);let o=null;try{o=JSON.parse(s);}catch(e){}
+ const f=(o,d)=>{if(!o||typeof o!=='object'||d>6)return null;for(const k of Object.keys(o)){if(k==='zone.t1372SS')return o[k];const q=f(o[k],d+1);if(q)return q;}return null;};
+ const rows=f(o,0);if(rows){const L=Array.isArray(rows)?rows:(rows.v||rows);const J=JSON.stringify(L);console.log(typeof L,J.length);if(Array.isArray(L))for(const r of L)console.log(r.pid,'TK',r.TK,'DS',r.DS,'NDA',r.NDA,'SK',r.SK,'VTd',r.VTd,'PI',r.PI,'PN',r.PN,'SX',r.SX,'SY',r.SY,'DK',r.DK);}}}}

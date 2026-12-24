@@ -25,13 +25,14 @@ const P145 = [FIX, '{ playerMap.set(p.pid, p); BC.w(p, p.x, p.y);'], P218 = [FIX
 //   ★[T2369] 종료 저장은 표 든 몸의 미룬 도장(길 번호 · 막힘 자리 · 결정 시각 …)을 몸에 안 내리고 표 행에만 싣는다(T1382 `gracefulShutdown`). 칸이 없는 미끼 판은
 //     그 행을 '몸 없음'으로 버려 몸이 옛 도장으로 섰다 → 걷던 몸이 지난 길 점으로 되돌아가, 끊은 순간에 따라 하루 끝 자리가 갈렸다(㉢ 가끔 빨강). ㉢ 이 묻는 것은
 //     "거름이 값을 안 바꾸나"이므로 견줌 판은 거름만 없고 도장은 있어야 한다 ⇒ 버리는 자리에서 `_t1322Wake` 가 쓸 칸을 그대로 몸에 쓴다(칸 · 표는 여전히 0 · 로그 셈 그대로).
+//     결정 시각은 늘 표 값으로 — 되살림이 몸 칸의 시각은 꺼진 동안만큼 밀고(`war-snapshot-host` `time`) 표의 시각은 안 밀어서, 몸 칸을 두면 두 판의 첫 결정이 1초쯤 어긋난다(48판에 한 번 자리로 드러났다).
 //     `길 다름` · `앞 종료 표` 행은 고친 판도 도장을 안 쓰니 여기서도 안 쓴다(두 판이 같은 몸에서 시작).
 const MISS = '(!r.w && !p.simCaravan)) { _t1372SSStat.miss++; continue; }';
 const STAMP = `{ const b = pid != null ? players.get(pid) : null, N = (k) => Number(r[k]), T = N('SK'), D = N('DK'), LA = N('LAT'), S = b && b._stuckPos, W = N('TK') === 3;
   if (b && N('TK') && S && !(W && !(Array.isArray(b.path) && b.path === b._t791P && b.path.length === N('PN'))) && !(r.w && SimVillages.t2063Exact && !SimVillages.t2063Exact(b))) { global.__t1908Stamp = (global.__t1908Stamp || 0) + 1;
     if (W) { b.pathIndex = N('PI'); S.x = N('SPX'); S.y = N('SPY'); S.at = N('SPA'); if (T === T) b._t540StepAt = T; }
     else if (T === T) { b._t540StepAt = T; S.x = N('SX'); S.y = N('SY'); S.at = T; b._pathAt = T; }
-    if (D === D) { b.nextDecisionAt = N('NDA'); b._t540DecAt = D; if (b._sh === undefined) b._sh = N('SH'); }
+    b.nextDecisionAt = N('NDA'); if (D === D) { b._t540DecAt = D; if (b._sh === undefined) b._sh = N('SH'); }
     if (LA === LA) b._lifeActAt = LA; } }`;
 const PZ = [MISS, MISS.replace('continue; }', STAMP + ' continue; }'), 'zone'];
 const OLDB = process.env.T1908_OLDBAIT === '1';   // 흉내 손잡이 — 도장을 버리는 종전 미끼(㉢ 이 끊은 순간에 따라 빨강) · `T1908_SAVE_DELAY=<ms>` 와 함께(끊은 순간을 하루 안에서 민다)
