@@ -2012,7 +2012,7 @@ function _t747Restore() {
       if (S.inventory && typeof S.inventory === 'object') { b.inventory = S.inventory; let any = false; for (const k in S.inventory) if (S.inventory[k] > 0 && k !== 'seed_berry') any = true; if (any) R.hands++; }
       for (const k of ['oreLedger', '_t312U', '_t312Kg', '_t1180FullFish', '_t1181Haul', '_t1181Returns', '_t1302Terr', '_t368H', '_t368N', '_t1243S', '_t717L', '_t733F', '_farmK', '_fOutD', '_workSite', '_jobN', '_fishSpotX', '_fishSpotY', '_t340N', '_t724Site', '_huntBud', '_huntKil', '_sh', '_hd', '_half', '_t1416H', '_t1416C', '_t1416Go', '_t1416Sp'])
         if (k in S) b[k] = S[k];
-      if (T1340_EXACT && S.$all && Number.isFinite(S.$at)) { const C = state._t1340R || (state._t1340R = _t1340Ctx(Date.now())); _t1340Stat.bodyKeys += _t1340UnpackObj(b, S.$all, C); _t1340Stat.bodies++; _t2063Ex.add(b); if (S.$ltn && b._lifeTask === undefined) b._lifeTask = null; }   // ★[T1340 ②] 몸 칸 전부(시각은 차로 · 진행 일 시각도 그대로)
+      if (T1340_EXACT && S.$all && Number.isFinite(S.$at)) { const C = state._t1340R || (state._t1340R = _t1340Ctx(Date.now())); _t1340Stat.bodyKeys += _t1340UnpackObj(b, S.$all, C); _t1340Stat.bodies++; _t2063Ex.add(b); require('./stand-skip').setBodyClock(b, S.$at, C.at); if (S.$ltn && b._lifeTask === undefined) b._lifeTask = null; }   // ★[T1340 ②] 몸 칸 전부(시각은 차로 · 진행 일 시각도 그대로)
       else {
       if(b._t1302Terr){b._t1302Terr.at=null;b._t1302Terr.last=null;}
       if(b._t1181Haul)b._t1181Haul.at=null;   // 재기동 중 시공·체류 적산 없음
@@ -7766,7 +7766,7 @@ function _t1372CarRestore() {
     const R = X.cars[id], c = byId.get(id); if (!R || !c || !R.p || !made.has(R.p.pid) || B.has(c.id)) continue;
     if ((R.esc || []).some((e) => e.p && !made.has(e.p.pid))) continue;   // 호위 하나라도 못 섰으면 종전 길(T775)
     const T = new Map();
-    const put = (w) => { const { p } = made.get(w.pid); for (const k of Object.keys(w.o)) p[k] = _t1372Dec(w.o[k], C, T); _t1323Touch(p); if (T1554_W) BC.w(p, w.x, w.y); else { p.x = w.x; p.y = w.y; } return p; };
+    const put = (w) => { const { p } = made.get(w.pid); for (const k of Object.keys(w.o)) p[k] = _t1372Dec(w.o[k], C, T); require('./stand-skip').setBodyClock(p, X.at, C.at); _t1323Touch(p); if (T1554_W) BC.w(p, w.x, w.y); else { p.x = w.x; p.y = w.y; } return p; };
     //   몸 객체를 칸 차례 그대로 세운다(열쇠 표가 같은 차례로 차야 `$ref` 가 풀린다 — 싣던 차례: 몸 칸 → 호위 기록 · 몸 → 상인 몸)
     const body = {}; for (const k of R.k) body[k] = undefined;
     for (const k of Object.keys(R.b)) body[k] = _t1372Dec(R.b[k], C, T);
