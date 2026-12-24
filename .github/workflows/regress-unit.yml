@@ -40,7 +40,7 @@ jobs:
   changes:
     name: 바뀐 자리 (문서만이면 아래 잡 건너뜀)
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10   # ★[T2370] 5 → 10 — 러너 줄이 밀린 날(T2358) 전체 이력 받기가 시한에 걸렸다
     outputs:
       code: ${{ steps.d.outputs.code }}
       browser: ${{ steps.d.outputs.browser }}   # ★[T2362] 화면(클라 · e2e)을 만졌나
