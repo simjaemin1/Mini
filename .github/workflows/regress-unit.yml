@@ -93,7 +93,7 @@ jobs:
       fail-fast: false
       matrix:
         # <ci-class core — scripts/ci-class.js --write-yml 이 쓴다 · 손으로 고치지 않는다>
-        # 분류표 2026-12-23 · core 527종 · 잡 8개(합 초 402 · 402 · 402 · 402 · 402 · 402 · 402 · 402)
+        # 분류표 2026-12-24 · core 528종 · 잡 8개(합 초 402 · 402 · 402 · 402 · 402 · 402 · 402 · 402)
         include:
           - shard: '1/8'
             list: >-
@@ -157,11 +157,11 @@ jobs:
               test-t2118-body-say.js
               test-t2149-def-muster.js
               test-t2346-reach-ladder.js
+              test-t2368-npc-ask-late.js
               test-t721-apply.js
               test-t740-side.js
               test-t766-dissolve.js
               test-t860-catch-dry.js
-              test-vein-batch.js
               test-wood-act.js
           - shard: '2/8'
             list: >-
@@ -295,8 +295,8 @@ jobs:
               test-t999-trade-cap.js
               test-touched-harness.js
               test-update-live-status.js
+              test-vein-batch.js
               test-village-view.js
-              test-villager-stuck.js
               test-winter.js
               test-wood-flow.js
           - shard: '4/8'
@@ -500,6 +500,7 @@ jobs:
               test-t965-want-start.js
               test-t976-want-capped.js
               test-valuechain.js
+              test-villager-stuck.js
               test-war-snapshot-contract.js
               test-war-snapshot-data.js
           - shard: '7/8'
@@ -678,7 +679,7 @@ jobs:
       fail-fast: false
       matrix:
         # <ci-class srv — scripts/ci-class.js --write-yml 이 쓴다 · 손으로 고치지 않는다>
-        # 분류표 2026-12-23 · 서버 104종 · 잡 4개(합 초 407 · 408 · 409 · 407 — 가장 긴 판 · 이 상자)
+        # 분류표 2026-12-24 · 서버 104종 · 잡 4개(합 초 407 · 408 · 409 · 407 — 가장 긴 판 · 이 상자)
         include:
           - srv: '1/4'
             list: >-
@@ -855,7 +856,7 @@ jobs:
       fail-fast: false
       matrix:
         # <ci-class long — scripts/ci-class.js --write-yml 이 쓴다 · 손으로 고치지 않는다>
-        # 분류표 2026-12-23 · 긴 판 101종 · 조각 16개(다 만졌을 때 조각마다 가장 긴 판 합 × 1.6 + 설치 3분 = 가장 긴 조각 44.1분 ≤ 45분)
+        # 분류표 2026-12-24 · 긴 판 101종 · 조각 16개(다 만졌을 때 조각마다 가장 긴 판 합 × 1.6 + 설치 3분 = 가장 긴 조각 44.1분 ≤ 45분)
         long: ['1/16', '2/16', '3/16', '4/16', '5/16', '6/16', '7/16', '8/16', '9/16', '10/16', '11/16', '12/16', '13/16', '14/16', '15/16', '16/16']
         # </ci-class long>
     env:
@@ -901,7 +902,7 @@ jobs:
       fail-fast: false
       matrix:
         # <ci-class brow — scripts/ci-class.js --write-yml 이 쓴다 · 손으로 고치지 않는다>
-        # 분류표 2026-12-23 · e2e 6종 · 조각 3개(합 초 715 · 408 · 386 — CI 에서 잰 가장 긴 판 · 조각마다 750초 밑)
+        # 분류표 2026-12-24 · e2e 6종 · 조각 3개(합 초 715 · 408 · 386 — CI 에서 잰 가장 긴 판 · 조각마다 750초 밑)
         include:
           - brow: '1/3'
             list: >-

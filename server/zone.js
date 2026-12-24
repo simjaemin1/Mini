@@ -10447,7 +10447,7 @@ function handlePlayerInput(player, raw) {
   else if (msg.type === 'village_welcome') tryVillageWelcome(player, msg.buildingId, !!msg.on);   // ★[T19] 이방인 받기 스위치
   else if (msg.type === 'village_deposit') tryVillageDeposit(player, msg.buildingId, msg.want);   // ★[배치 12 ②] 곳간에 넣기 — 식량이 사람을 부른다
   // ★★[2026-08-25 사건 레이어] 촌장 브리핑 · 게시판 · 납품. 셋 다 **자기 마을 것만** 준다(소식의 물리 전파).
-  else if (msg.type === 'village_brief') tryVillageBrief(player, msg.vid);
+  else if (msg.type === 'village_brief') tryVillageBrief(player, msg.vid, msg.pid);
   else if (msg.type === 'village_board') tryVillageBoard(player, msg.vid);
   else if (msg.type === 'village_chronicle') tryVillageChronicle(player, msg.vid, msg.year);   // ★[T18] 연대기
   else if (msg.type === 'village_deliver') tryVillageDeliver(player, msg.vid, msg.item, msg.want);
@@ -19427,7 +19427,10 @@ function tryVillageSiteGive(player, vid, want) {
 //   ⇒ 진입점은 여기 하나이고, **무엇을 말할지는 서버(장부)가 정한다**.
 //   ⚠온보딩 v2 가 아직 안 들어왔다(base `66ec6f99` 실측 — `events.js` 에 "첫 의뢰 표지" 필드 없음).
 //     들어오면 그 훅이 이 함수를 부르게 합칠 것 — 인계에 한 줄 적었다.
-function tryVillageBrief(player, vid) {
+//   ★[T2368] `pid` = 말을 건 마을 사람(클라가 실어 보낸 것 · 근접 브리핑은 없음). 답 · 거절에 **그대로 돌려준다** — 장부 마감에 걸려 늦게 나간 답도
+//     클라가 그 사람 말로 띄운다. 서버는 이 값으로 아무것도 정하지 않는다(물은 클라에게만 되돌아간다).
+function tryVillageBrief(player, vid, pid) {
+  const to = (typeof pid === 'string' && pid.length <= 64) ? { pid } : null;
   if (!SimVillages.villageBrief) return;
   // ★부재 요약은 **접속당 한 번**이다. 두 번째부터는 평소 브리핑으로 돌아간다 —
   //   안 그러면 접속한 채로 사흘 돌아다니다 마을에 들르면 "사흘 만이군" 소리를 듣는다
@@ -19435,14 +19438,14 @@ function tryVillageBrief(player, vid) {
   player._memberNearVid = vid | 0;   // ★[T11] 채팅 `/인출` 이 어느 마을인지 — 근접 브리핑이 곧 "여기 있다"는 신호다
   const since = (!player._returnBriefDone && Number.isFinite(player.lastSeenDay)) ? (player.lastSeenDay | 0) : null;
   const r = SimVillages.villageBrief(vid | 0, player.x, player.y, { sinceDay: since });
-  if (r.err) { send(player.ws, { type: 'notice', text: `🏘️ ${r.err}` }); return; }
+  if (r.err) { send(player.ws, { type: 'notice', text: `🏘️ ${r.err}`, ...to }); return; }
   Membership.orderBrief(player, r);   // ★[T11] 소속 마을 사건을 앞줄로 — **가시성은 안 바꾼다**(순서만)
   if (since != null) {           // 게이트를 통과해 실제로 브리핑이 나갔다 — 이 접속의 몫은 끝났다
     player._returnBriefDone = true;
     player.lastSeenDay = r.day | 0;
     if (canPersist(player)) savePlayer(player);
   }
-  send(player.ws, { type: 'village_brief', brief: r });
+  send(player.ws, { type: 'village_brief', brief: r, ...to });
 }
 // ★★[T732 2026-10-14 · 손잡이 `T732_MOMENT_LOT` — ★[T778] 켬 기본 · `=0` 만 끔 = 아래 T732 문 줄들이 아무것도 안 한다(main 바이트)] **곳간 문 — 사람 ↔ 곳간 로트.**
 //   T716 ⑤ 임시 고침(넣은 몫만 마을 곁 장부 `econ._t716Lots` · 꺼낼 때 대표 품목 k 개를 넣은 물건으로 갈아 끼움 · 손잡이 `T716_GRANARY_AGE`)을 **걷었다**(족보 631 ①).
