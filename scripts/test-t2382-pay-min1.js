@@ -89,12 +89,13 @@ const J = JSON.stringify;
 
   if (process.env.T2382_T) console.error('띄움', T1 - T0, 'ms · 여기까지', Date.now() - T0);
   // ⑤
-  let pairs = 0; const bad = [];
+  let pairs = 0; const bad = [], kc = new Map(), kcOf = (it) => { if (!kc.has(it)) kc.set(it, K.kcalOf(it) || 0); return kc.get(it); }, seen = new Set();   // 열량이 같은 짝은 답이 같다 — 하나씩만
   for (const res of D.fromEcon) for (const rw of D.toEcon.keys()) {
-    if (rw === res) continue; const m = Ev.t2382Min(res, rw, D); if (m == null) continue; pairs++;
+    if (rw === res) continue; const key = `${D.hunt.has(res) ? res : ''}${kcOf(D.items.get(res)[0])}|${kcOf(D.toEcon.get(rw))}`; if (seen.has(key)) continue; seen.add(key);
+    const m = Ev.t2382Min(res, rw, D); if (m == null) continue; pairs++;
     if (!(one(Ev, { item: res, rewItem: rw }, m) >= 1) || (m > 1 && one(Ev, { item: res, rewItem: rw }, m - 1) >= 1)) bad.push(`${res}→${rw} ${m}`);
   }
-  ok(pairs > 1000 && !bad.length, '⑤ 부탁 × 삯 모든 짝에서 가장 적은 개수', `${pairs}짝 · 어긋남 ${bad.length} ${bad.slice(0, 3)}`);
+  ok(pairs > 400 && !bad.length, '⑤ 부탁 × 삯 모든 짝(열량이 다른 것끼리)에서 가장 적은 개수', `${pairs}짝 · 어긋남 ${bad.length} ${bad.slice(0, 3)}`);
 
   // ⑥
   const o1 = off0.out.meat; clear(); L.loadRequest(v.id, { item: 'meat', qty: 1, filled: 0, rewItem: 'food', rewQty: 1, day: 0 });
