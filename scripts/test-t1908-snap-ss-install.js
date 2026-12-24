@@ -25,14 +25,13 @@ const P145 = [FIX, '{ playerMap.set(p.pid, p); BC.w(p, p.x, p.y);'], P218 = [FIX
 //   ★[T2369] 종료 저장은 표 든 몸의 미룬 도장(길 번호 · 막힘 자리 · 결정 시각 …)을 몸에 안 내리고 표 행에만 싣는다(T1382 `gracefulShutdown`). 칸이 없는 미끼 판은
 //     그 행을 '몸 없음'으로 버려 몸이 옛 도장으로 섰다 → 걷던 몸이 지난 길 점으로 되돌아가, 끊은 순간에 따라 하루 끝 자리가 갈렸다(㉢ 가끔 빨강). ㉢ 이 묻는 것은
 //     "거름이 값을 안 바꾸나"이므로 견줌 판은 거름만 없고 도장은 있어야 한다 ⇒ 버리는 자리에서 `_t1322Wake` 가 쓸 칸을 그대로 몸에 쓴다(칸 · 표는 여전히 0 · 로그 셈 그대로).
-//     결정 시각은 늘 표 값으로 — 되살림이 몸 칸의 시각은 꺼진 동안만큼 밀고(`war-snapshot-host` `time`) 표의 시각은 안 밀어서, 몸 칸을 두면 두 판의 첫 결정이 1초쯤 어긋난다(48판에 한 번 자리로 드러났다).
 //     `길 다름` · `앞 종료 표` 행은 고친 판도 도장을 안 쓰니 여기서도 안 쓴다(두 판이 같은 몸에서 시작).
 const MISS = '(!r.w && !p.simCaravan)) { _t1372SSStat.miss++; continue; }';
 const STAMP = `{ const b = pid != null ? players.get(pid) : null, N = (k) => Number(r[k]), T = N('SK'), D = N('DK'), LA = N('LAT'), S = b && b._stuckPos, W = N('TK') === 3;
   if (b && N('TK') && S && !(W && !(Array.isArray(b.path) && b.path === b._t791P && b.path.length === N('PN'))) && !(r.w && SimVillages.t2063Exact && !SimVillages.t2063Exact(b))) { global.__t1908Stamp = (global.__t1908Stamp || 0) + 1;
     if (W) { b.pathIndex = N('PI'); S.x = N('SPX'); S.y = N('SPY'); S.at = N('SPA'); if (T === T) b._t540StepAt = T; }
     else if (T === T) { b._t540StepAt = T; S.x = N('SX'); S.y = N('SY'); S.at = T; b._pathAt = T; }
-    b.nextDecisionAt = N('NDA'); if (D === D) { b._t540DecAt = D; if (b._sh === undefined) b._sh = N('SH'); }
+    if (D === D) { b.nextDecisionAt = N('NDA'); b._t540DecAt = D; if (b._sh === undefined) b._sh = N('SH'); }
     if (LA === LA) b._lifeActAt = LA; } }`;
 const PZ = [MISS, MISS.replace('continue; }', STAMP + ' continue; }'), 'zone'];
 const OLDB = process.env.T1908_OLDBAIT === '1';   // 흉내 손잡이 — 도장을 버리는 종전 미끼(㉢ 이 끊은 순간에 따라 빨강) · `T1908_SAVE_DELAY=<ms>` 와 함께(끊은 순간을 하루 안에서 민다)
@@ -59,12 +58,13 @@ if (BAIT) { const B = JSON.parse(BAIT); const prev = Module._extensions['.js']; 
   const b = /[\\\\/]server[\\\\/](war-snapshot-host|zone)\\.js$/.exec(f), L = b ? B.filter((X) => (X[2] || 'war-snapshot-host') === b[1]) : [];
   if (!L.length) return prev(m, f);
   let s = fs.readFileSync(f, 'utf8'); for (const X of L) { const n = s.split(X[0]).length - 1; if (n !== 1) { w({ err: 'bait n=' + n }); process.exit(3); } s = s.replace(X[0], () => X[1]); } return m._compile(s, f); }; }
-let V = null, Bd = null, SS = null, forced = false, done = false;
+let V = null, Bd = null, SS = null, forced = false, done = false, packed = false;
 const find = (re) => { for (const k of Object.keys(require.cache)) if (re.test(k)) return require.cache[k].exports; return null; };
 const sum = (o) => { let s = 0; for (const k of Object.keys(o || {})) { const x = o[k]; if (typeof x === 'number' && Number.isFinite(x)) s += x; } return s; };
 const t = setInterval(() => {
   if (done) return;
   if (!V) V = find(/[\\\\/]server[\\\\/]villages\\.js$/); if (!Bd) Bd = find(/[\\\\/]server[\\\\/]bandits\\.js$/); if (!SS) SS = find(/[\\\\/]server[\\\\/]stand-skip\\.js$/);
+  if (SCN === 'first' && !packed) { const Hs = find(/[\\\\/]server[\\\\/]war-snapshot-host\\.js$/); if (Hs) { packed = true; const pk = Hs.pack; Hs.pack = function (a, b, now, c) { fs.writeFileSync(OUT + '.pack', String(now)); return pk.apply(this, arguments); }; } }   // [T2369] 정확 저장이 쓴 시각(마지막 것 = 종료 저장)
   if (Bd && !forced) { Bd.t1544NeedsCheckpoint = () => true; forced = true; }
   if (!V || !V.__t1551 || !SS) return; const st = V.__t1551.st();
   if (!st.ready || !st.world || !st.deps) return;
@@ -114,7 +114,12 @@ const restLine = (log) => { const m = /첫 거름 표 되살림 — (\d+)\/(\d+)
   try { z1.c.kill('SIGTERM'); } catch (e) {} await Promise.race([z1.x, sleep(60000)]); try { z1.c.kill('SIGKILL'); } catch (e) {} await z1.x;
   const wm = /마감 기다림 (\d+)ms/.exec(fs.readFileSync(z1.log, 'utf8'));
   ok(!!(quiet && wm && (process.env.T1908_SAVE_BUSY === '1' || +wm[1] < 200)), '[상황] 하루 마감이 끝난 때 껐다(종료 저장이 마감을 안 기다렸다 · T2369)', wm ? `마감 기다림 ${wm[1]}ms` : '줄 없음');
-  const VT = String(Date.now() + 5000);   // 두 다시 뜬 판이 같은 가상 시각에서 시작(T745 ④)
+  //   두 다시 뜬 판이 같은 가상 시각에서 시작(T745 ④) · ★[T2369] 그 시각 = **저장한 시각**(꺼진 동안 0). 종전(지금 + 5초)엔 되살림이 몸 칸의 시각만 꺼진 동안만큼 밀고
+  //     (`war-snapshot-host` `time`) 표의 시각은 안 밀어, 표를 읽는 고친 판과 몸 칸을 읽는 견줌 판의 첫 결정이 1초쯤 어긋날 수 있었다(48판에 한 번 ㉢ 빨강 · 제품 쪽 어긋남은 보고/T2369).
+  //     `T1908_OFF_MS=<ms>` = 그만큼 꺼 둔 꼴(흉내 · 종전은 5초 남짓).
+  const packAt = Number((() => { try { return fs.readFileSync(o1 + '.pack', 'utf8'); } catch (e) { return ''; } })());
+  ok(packAt > 0, '[상황] 정확 저장이 쓴 시각을 받았다(다시 뜬 판은 그 시각에서 잇는다 · T2369)');
+  const VT = String((packAt || Date.now()) + (Number(process.env.T1908_OFF_MS) || 0));
   const vclock = { T745_VCLOCK: '1', T577_SEED: '1', T745_V0: VT };
   const read = async (tag, i, bait) => {
     const out = path.join(TMP, tag + '.json'), z = await up(copy(tag, S), BASE + i, Object.assign({ T1908_OUT: out, T1908_SCN: 'read' }, vclock, bait ? { T1908_BAIT: JSON.stringify(bait) } : {}), [path.join(ROOT, 'scripts', 't745-vclock.js')]);

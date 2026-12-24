@@ -67,7 +67,7 @@ const t = setInterval(() => {
   if (Bd && !forced) { Bd.t1544NeedsCheckpoint = () => true; forced = true; }
   if (!V || !V.__t1551 || !SS) return; const st = V.__t1551.st();
   if (!st.ready || !st.world || !st.deps) return;
-  if (SCN === 'first') { w({ day: st.world.day | 0, npcs: st.deps.npcs.size }); return; }
+  if (SCN === 'first') { w({ day: st.world.day | 0, npcs: st.deps.npcs.size, busy: !!(st.tickJobs || st._t731) }); return; }
   if (SCN !== 'read') return;
   done = true; clearInterval(t);
   const P = st.deps.players, d0 = st.world.day | 0, sk0 = SS.stat.skip;
@@ -107,7 +107,7 @@ const restLine = (log) => { const m = /첫 거름 표 되살림 — (\d+)\/(\d+)
   console.log('\n② 첫 판 → 원자 모드 종료 저장');
   const S = path.join(TMP, 'save.db');
   for (const x of ['','-wal','-shm']) { try { fs.copyFileSync(process.env.SDB+'/save.db'+x, S+x); } catch(e){} }
-  const VT = String(JSON.parse(fs.readFileSync(process.env.SDB+'/r.json')).VT);
+  const VT = process.env.VT;
   const vclock = { T745_VCLOCK: '1', T577_SEED: '1', T745_V0: VT };
   const read = async (tag, i, bait, xe) => {
     const out = path.join(TMP, tag + '.json'), z = await up(copy(tag, S), BASE + i, Object.assign({ T1908_OUT: out, T1908_SCN: 'read' }, vclock, xe || {}, bait ? { T1908_BAIT: JSON.stringify(bait) } : {}), [path.join(ROOT, 'scripts', 't745-vclock.js')]);

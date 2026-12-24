@@ -67,7 +67,7 @@ const t = setInterval(() => {
   if (Bd && !forced) { Bd.t1544NeedsCheckpoint = () => true; forced = true; }
   if (!V || !V.__t1551 || !SS) return; const st = V.__t1551.st();
   if (!st.ready || !st.world || !st.deps) return;
-  if (SCN === 'first') { w({ day: st.world.day | 0, npcs: st.deps.npcs.size }); return; }
+  if (SCN === 'first') { w({ day: st.world.day | 0, npcs: st.deps.npcs.size, busy: !!(st.tickJobs || st._t731) }); return; }
   if (SCN !== 'read') return;
   done = true; clearInterval(t);
   const P = st.deps.players, d0 = st.world.day | 0, sk0 = SS.stat.skip;
@@ -108,7 +108,13 @@ const restLine = (log) => { const m = /첫 거름 표 되살림 — (\d+)\/(\d+)
   const d = await until(async () => { const v = readJ(o1); return v && v.day >= 1 && v.npcs > 0 ? v : null; }, 300000, 500);
   ok(!!d, '[상황] 날 1 까지 · 마을 몸이 섰다', d && J(d));
   await sleep(Number(process.env.PDELAY) || 0);   // [T2369] 흉내(기본 0)
+  //   ★[T2369] 하루 마감이 다 끝난 때 끈다 — 마감 중에 끄면 제품이 표 행을 신호 순간에 뜨고(`_t1372SSTake`) 세계는 마감 끝까지(이 판 20초 남짓) 더 돈 뒤 저장해,
+  //     그새 걷기 시작한 몸에 '서 있음' 표가 걸린다(고친 판이 목표를 지나쳐 걷는다 · 제품 흠 — 보고/T2369 회부). 여기서 묻는 것은 칸이므로 그 흠과 떼어 잰다.
+  //     `T1908_SAVE_BUSY=1` = 종전처럼 바로 끈다(그 흠을 다시 만드는 길).
+  const quiet = process.env.T1908_SAVE_BUSY === '1' || await until(async () => { const v = readJ(o1); return v && v.busy === false; }, 120000, 100);
   try { z1.c.kill('SIGTERM'); } catch (e) {} await Promise.race([z1.x, sleep(60000)]); try { z1.c.kill('SIGKILL'); } catch (e) {} await z1.x;
+  const wm = /마감 기다림 (\d+)ms/.exec(fs.readFileSync(z1.log, 'utf8'));
+  ok(!!(quiet && wm && (process.env.T1908_SAVE_BUSY === '1' || +wm[1] < 200)), '[상황] 하루 마감이 끝난 때 껐다(종료 저장이 마감을 안 기다렸다 · T2369)', wm ? `마감 기다림 ${wm[1]}ms` : '줄 없음');
   const VT = String(Date.now() + 5000);   // 두 다시 뜬 판이 같은 가상 시각에서 시작(T745 ④)
   const vclock = { T745_VCLOCK: '1', T577_SEED: '1', T745_V0: VT };
   const read = async (tag, i, bait) => {
