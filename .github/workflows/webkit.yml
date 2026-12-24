@@ -40,7 +40,7 @@ jobs:
       fail-fast: false
       matrix:
         # <ci-class brow — scripts/ci-class.js --write-yml 이 쓴다 · 손으로 고치지 않는다>
-        # 분류표 2026-12-23 · e2e 6종 · 조각 3개(합 초 715 · 408 · 386 — CI 에서 잰 가장 긴 판 · 조각마다 750초 밑)
+        # 분류표 2026-12-24 · e2e 6종 · 조각 3개(합 초 715 · 408 · 386 — CI 에서 잰 가장 긴 판 · 조각마다 750초 밑)
         include:
           - brow: '1/3'
             list: >-

@@ -1,0 +1,28 @@
+{
+ "tag": "old",
+ "asked": {
+  "pid": "p44",
+  "name": "에코"
+ },
+ "answerMs": 9179,
+ "wait": {
+  "bubble": null,
+  "chief": [],
+  "notices": [
+   "마을이 하루 장부를 닫는 중입니다. 곧 처리됩니다."
+  ],
+  "drawn": true
+ },
+ "done": {
+  "bubble": null,
+  "chief": [
+   "별일 없네. 자네도 몸 성히 지내게."
+  ],
+  "notices": [
+   "마을이 하루 장부를 닫는 중입니다. 곧 처리됩니다.",
+   "어촌1 촌장 — 별일 없네. 자네도 몸 성히 지내게."
+  ],
+  "drawn": false
+ },
+ "errs": []
+}
