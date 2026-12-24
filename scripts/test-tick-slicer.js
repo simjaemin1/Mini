@@ -91,13 +91,27 @@ function lifeJudge(ref, whole, subj) {
   return { n: keys.length, at: heavy[0], a, b, ok: a.ok && b.ok, step: Math.min(...subj.map((x) => x.m.get(heavy[0]).max)), whole: whole.m.get(heavy[0]).sum };
 }
 const fmtLife = (j) => `무거운 넷째 몫 ${j.a.r.toFixed(2)} ≤ ${j.a.lim.toFixed(2)} · 가장 무거운 마을-날(${j.at}) ${j.b.r.toFixed(2)} ≤ ${j.b.lim.toFixed(2)}(${j.step.toFixed(1)} ÷ ${j.whole.toFixed(1)}ms) · 마을-날 ${j.n}`;
+// ── ★★[T2375 덧] 팔마다 띄운 시각의 낮밤을 같게 — 게임 하루는 실제 24분이고 한 판은 5 ~ 7분이라, 팔을 차례로 띄우면 팔마다 게임 시각이 다르다 ──
+//   마을 사람은 그 시각을 보고 일하거나 쉰다 → 해 질 녘(24분 가운데 16.8분)을 판 가운데 낀 팔만 사람 1명 · 식량 300 ~ 480 갈린다. 그것이 ⑧ ⑨ ⑩ 크기 줄 빨강의 뿌리다
+//     (CI 탐침 30판의 빨강 8 이 모두 하루의 15 ~ 23분째에 시작한 판 · 보고 T2375 §5). 정본 자 = `lib-phase` 의 프리로드(`phase-pin.js`) — 팔마다 상수를 새로 잡아 central · 존에 같이 물린다.
+//   `SLICER_PHASE_ROLL=<시>` = 첫 팔만 그 시각에 띄우고 그 뒤로는 흐르게 둔다(종전 꼴 — 뿌리를 다시 만드는 진단용).
+const PHASE_H = 10; let _phaseOff0 = null;
+function phaseEnv() {
+  const DAY = 24 * 60 * 1000, roll = process.env.SLICER_PHASE_ROLL, h = roll ? +roll : PHASE_H;
+  const raw = Date.now() - ((global.__t1299Phase || {}).off || 0);   // 이 하네스가 이미 고정된 판이면(야간) 아이는 옮기기 전 시계에서 다시 잡는다
+  let off = h / 24 * DAY - (raw % DAY); if (off > DAY / 2) off -= DAY; else if (off <= -DAY / 2) off += DAY;
+  if (roll) off = _phaseOff0 = _phaseOff0 == null ? off : _phaseOff0;
+  const PP = path.join(__dirname, 'phase-pin.js'), NO = process.env.NODE_OPTIONS || '';
+  return { T1299_PHASE_HOUR: String(h), T1299_PHASE_OFF: String(off), NODE_OPTIONS: NO.includes(PP) ? NO : `${NO} --require ${PP}`.trim() };
+}
 // ── 한 팔: 부팅 → DAYS 게임일 → /perf 수확 ──────────────────────────────────
 async function arm(label, sliceMs, extraEnv) {
   const CDB = `/tmp/slicer-${label}-c.db`, ZDB = `/tmp/slicer-${label}-z.db`;
   const ECON = `/tmp/slicer-${label}-econ.jsonl`; try { fs.unlinkSync(ECON); } catch (e) {}   // ★[T645] ⑨ 의 증인(econ 마을 칸 조각 이름 — `slicer-econ-ids.js`)
   const LIFE = lifeOut(label); try { fs.unlinkSync(LIFE); } catch (e) {}   // ★[T2375] ⑩ 의 증인(생활층 조각마다 마을 · 날 · 걸린 ms — `slicer-life-steps.js`)
   cp(SEED_C, CDB); cp(SEED_Z, ZDB);
-  const _central = boot('central.js', { PORT: String(CPORT), DB_PATH: CDB, PUBLIC_HOST: 'localhost', ENABLED_ZONES: 'hanbando' });
+  const PH = phaseEnv();   // ★[T2375 덧]
+  const _central = boot('central.js', { ...PH, PORT: String(CPORT), DB_PATH: CDB, PUBLIC_HOST: 'localhost', ENABLED_ZONES: 'hanbando' });
   // ★★[T349 2026-09-21] 기동 증인은 **아이의 입**이다(정본 `fixture-boot.waitUp` · T344).
   //   포트 응답은 증인이 아니다 — 앞 판 central 이 포트를 쥔 채면 새 central 은 `EADDRINUSE` 로 즉시
   //   죽는데 그 폴링은 **앞 판의 central** 에게 200 을 받아 "떴다"고 답한다(T344 가 두 번 재현).
@@ -106,13 +120,13 @@ async function arm(label, sliceMs, extraEnv) {
   const _up = await _upP;
   if (!_up.ok) { console.log(`  ★${_up.why}`); await down(); return null; }
   const _zone = boot('zone.js', {
-    PORT: String(ZPORT), ZONE_ID: 'hanbando', DB_PATH: ZDB, CENTRAL_URL: `http://localhost:${CPORT}`,
+    ...PH, PORT: String(ZPORT), ZONE_ID: 'hanbando', DB_PATH: ZDB, CENTRAL_URL: `http://localhost:${CPORT}`,
     VILLAGE_DAY_MS: String(DAY_MS), ENABLE_BANDITS: '0', ENABLE_ROADS: '0', ENABLE_WILDLIFE: '0',
     VILLAGE_TICK_SLICE_MS: String(sliceMs),
     SLICER_BAIT: '', SLICER_LIFE_BAIT: '',   // ★[T665] 미끼는 부모 env 에서 새지 않게 — 조각내기 팔만 `extraEnv` 로 받는다
     ...(extraEnv || {}),   // ★[T513] 팔마다 손잡이 하나 더(`T513_DAY_SLICE` 팔)
     // ★[T645] ⑨ 증인 — econ 정본 조각의 마을 칸이 하루에 어느 마을로 따로 불렸나(시간 무관 · 존 코드 무접촉 · 값 무변)
-    NODE_OPTIONS: `${process.env.NODE_OPTIONS || ''} --require ${path.join(__dirname, 'slicer-econ-ids.js')} --require ${path.join(__dirname, 'slicer-day-stop.js')} --require ${path.join(__dirname, 'slicer-life-steps.js')}`.trim(), SLICER_ECON_OUT: ECON, SLICER_LIFE_OUT: LIFE,
+    NODE_OPTIONS: `${PH.NODE_OPTIONS} --require ${path.join(__dirname, 'slicer-econ-ids.js')} --require ${path.join(__dirname, 'slicer-day-stop.js')} --require ${path.join(__dirname, 'slicer-life-steps.js')}`.trim(), SLICER_ECON_OUT: ECON, SLICER_LIFE_OUT: LIFE,
     SLICER_STOP_DAYS: String(DAYS),   // ★[T665] 모든 팔을 같은 날에서 세운다(`slicer-day-stop.js` — 같은 날끼리 견주게)
     ...(STOP_AT != null ? { SLICER_STOP_AT: String(STOP_AT) } : {}),   //   절대 날 = 씨앗 날 + DAYS(부팅 날을 늦게 읽어 한 팔만 하루 밀리던 판이 있었다)
     // ★[T42 뒤] 교역로 **선계산을 끈다.** 이 하네스의 주제는 *일틱 조각내기*이고, 선계산은
