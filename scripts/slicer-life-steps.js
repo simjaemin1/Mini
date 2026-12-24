@@ -7,7 +7,7 @@
 // ★어떻게: `villages.js` 를 읽어들일 때 생활층 조각을 도는 두 자리(쉼표 한 걸음 · 되돌림 한 마을)를 시계로 감싼 글자로 바꾼다(부름 차례 · 값 무변).
 //   존이 하루에 한 번 이상 `SLICER_LIFE_OUT` 에 이어 적는다 — 한 줄 = `[날, 마을 번호, 걸린 ms, 갈래]`(갈래 s = 쉼표 조각 · w = 안 나눈 한 마을).
 //   바꾼 자리 수를 첫 줄에 적는다 — 제품 글자가 바뀌어 못 물면 하네스 [전제] 가 빨강이다(조용히 0줄로 초록 안 됨).
-// ★미끼 `SLICER_LIFE_BAIT=again`: 쉼표 조각을 다 돈 마을의 마지막 조각이 **그 마을 하루의 세 배만큼 더** 붙잡는다(조각내기가 한 덩이를 되풀이하는 꼴).
+// ★미끼 `SLICER_LIFE_BAIT=again`: 쉼표 조각을 다 돈 마을의 마지막 조각이 **그 마을 하루의 여섯 배만큼 더** 붙잡는다(조각내기가 한 덩이를 되풀이하는 꼴).
 const fs = require('fs');
 const OUT = process.env.SLICER_LIFE_OUT || '';
 if (OUT && /server[\\/]zone\.js$/.test(process.argv[1] || '')) {
@@ -21,7 +21,7 @@ if (OUT && /server[\\/]zone\.js$/.test(process.argv[1] || '')) {
     step(g, vil, day) {
       const a = ms(), r = g.next(), key = day + ':' + vil.dbId, s = (sum.get(key) || 0) + (ms() - a);
       sum.set(key, s);
-      if (r.done && AGAIN) { const u = ms() + 3 * s; while (ms() < u) { /* 미끼 — 한 덩이를 세 번 더 하는 시간 */ } }
+      if (r.done && AGAIN) { const u = ms() + 6 * s; while (ms() < u) { /* 미끼 — 한 덩이를 여섯 번 더 하는 시간 */ } }
       add(day, vil.dbId, ms() - a, 's');
       return r;
     },

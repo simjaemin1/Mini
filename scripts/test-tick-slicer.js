@@ -66,10 +66,11 @@ const lifeOut = (label) => `/tmp/slicer-${label}-life.jsonl`;   // ★[T2375]
 //     ⓐ 지금 세계에서 가장 무거운 마을-날은 조각 하나가 그 하루의 99 % 다(더 못 쪼갠 한 조각) — 같은 일을 다른 팔에서 두 번 잰 셈이라 참값 비가 1 이다.
 //     ⓑ 창 최댓값은 조각 수천 개 가운데 가장 운 나쁜 하나라 러너가 한 번 멈칫하면 뛴다.
 //   이제 **같은 마을 · 같은 날**끼리 견주고(증인 `slicer-life-steps.js`), 여유는 이 판에서 잰 잡음에서 유도한다(손으로 적은 ms · % 없음):
-//     줄 ㉠ 무거운 넷째 몫(그 하루가 가장 긴 마을-날 1/4)의 비(조각 최대의 가운데 값 ÷ 안 나눈 한 덩이)의 가운데 값 ≤ N²
-//     줄 ㉡ 가장 무거운 마을-날 하나: 조각 최대(팔들의 최솟값 — 멈칫은 더하기만 한다) ÷ 안 나눈 한 덩이 ≤ N²
-//     N = 조각내는 팔 하나를 빼고 남은 팔들의 가운데 값 ÷ 그 팔(같은 일을 잰 두 값의 비) 가운데 가장 큰 것 · 줄마다 제 마을-날에서.
-//     N² 인 까닭: 같은 일이라면 되돌림 팔도 그 팔들과 한 무리다 — 어느 팔을 거쳐도 두 다리 다 N 안이다(⑧ 의 2B 를 비로 옮긴 꼴).
+//     줄 ㉠ 무거운 넷째 몫(그 하루가 가장 긴 마을-날 1/4): 비(조각 최대의 가운데 값 ÷ 안 나눈 한 덩이)의 가운데 값 ≤ V²
+//     줄 ㉡ 가장 무거운 마을-날 하나: 조각 최대(팔들의 최솟값 — 멈칫은 더하기만 한다) ÷ 안 나눈 한 덩이 ≤ V²
+//     V = 같은 조각을 조각내는 다섯 팔이 잰 값의 벌어짐(둘째로 큰 값 ÷ 가장 작은 값)의 가운데 값 — 무거운 넷째 몫에서. 가장 큰 값을 안 쓰는 까닭: 팔 하나가 통째로 밀린 판에서
+//       V 가 열 배로 뛰어 미끼도 지나간다(잰 것 · 보고 T2375).
+//     V² 인 까닭: 같은 일이라면 되돌림 팔도 그 팔들과 한 무리다 — 어느 팔을 거쳐도 두 다리 다 V 안이다(⑧ 의 2B 를 비로 옮긴 꼴).
 const med = (a) => { const s = [...a].sort((x, y) => x - y), n = s.length; return n % 2 ? s[n >> 1] : (s[n / 2 - 1] + s[n / 2]) / 2; };
 function lifeRead(label) {   // 팔 하나 → { swap, kinds, m: 마을-날 → { max 가장 긴 조각, sum 하루 } }
   let L = []; try { L = fs.readFileSync(lifeOut(label), 'utf8').trim().split('\n').map((l) => JSON.parse(l)); } catch (e) {}
@@ -83,12 +84,10 @@ function lifeJudge(ref, whole, subj) {
   if (!keys.length) return { n: 0, ok: false, rows: [] };
   const day = (k) => med(ref.map((x) => x.m.get(k).sum));   // 무거운 차례 — 되돌림 팔로 고르면 그 팔이 멈칫한 마을-날만 골라 비가 낮아진다
   const heavy = keys.sort((x, y) => day(y) - day(x) || (x < y ? -1 : 1));
-  const line = (K, pick) => {
-    const r = med(K.map((k) => pick(subj.map((x) => x.m.get(k).max)) / whole.m.get(k).sum));
-    const N = Math.max(1, ...ref.map((x) => med(K.map((k) => med(ref.filter((y) => y !== x).map((y) => y.m.get(k).max)) / x.m.get(k).max))));
-    return { r, lim: N * N, ok: r <= N * N };
-  };
-  const a = line(heavy.slice(0, Math.ceil(keys.length / 4)), med), b = line(heavy.slice(0, 1), (v) => Math.min(...v));
+  const Q = heavy.slice(0, Math.ceil(keys.length / 4));
+  const V = med(Q.map((k) => { const v = ref.map((x) => x.m.get(k).max).sort((x, y) => x - y); return v[v.length - 2] / v[0]; })), lim = V * V;
+  const line = (K, pick) => { const r = med(K.map((k) => pick(subj.map((x) => x.m.get(k).max)) / whole.m.get(k).sum)); return { r, lim, ok: r <= lim }; };
+  const a = line(Q, med), b = line(heavy.slice(0, 1), (v) => Math.min(...v));
   return { n: keys.length, at: heavy[0], a, b, ok: a.ok && b.ok, step: Math.min(...subj.map((x) => x.m.get(heavy[0]).max)), whole: whole.m.get(heavy[0]).sum };
 }
 const fmtLife = (j) => `무거운 넷째 몫 ${j.a.r.toFixed(2)} ≤ ${j.a.lim.toFixed(2)} · 가장 무거운 마을-날(${j.at}) ${j.b.r.toFixed(2)} ≤ ${j.b.lim.toFixed(2)}(${j.step.toFixed(1)} ÷ ${j.whole.toFixed(1)}ms) · 마을-날 ${j.n}`;
@@ -510,8 +509,8 @@ async function arm(label, sliceMs, extraEnv) {
         [...LS, LW, LB].map((x) => `${x.swap.join('/')}${x.kinds}`).join(' '));
       const JL = lifeJudge(LS, LW, LS), JB = lifeJudge(LS, LW, [LB]);
       ok(JL.n >= l0.villages, '⑩ [전제] 견줄 마을-날이 마을 수 이상이다(자명 통과 금지)', `${JL.n} ≥ ${l0.villages}`);
-      ok(JL.n > 0 && JL.ok, '⑩ ★쉼표 조각이 안 나눈 한 마을 생활층보다 길지 않다(같은 마을 · 같은 날 · 여유 = 이 판 잡음 N²)', JL.n ? fmtLife(JL) : '');
-      ok(JB.n > 0 && !JB.a.ok && !JB.b.ok, '⑩ ★미끼 — 마지막 조각이 그 하루를 세 번 더 하는 팔은 두 줄 다 빨강', JB.n ? fmtLife(JB) : '');
+      ok(JL.n > 0 && JL.ok, '⑩ ★쉼표 조각이 안 나눈 한 마을 생활층보다 길지 않다(같은 마을 · 같은 날 · 여유 = 이 판에서 잰 벌어짐 V²)', JL.n ? fmtLife(JL) : '');
+      ok(JB.n > 0 && !JB.a.ok && !JB.b.ok, '⑩ ★미끼 — 마지막 조각이 그 하루를 여섯 번 더 하는 팔은 두 줄 다 빨강', JB.n ? fmtLife(JB) : '');
       const M10 = cmpMass('/tmp/slicer-life0-z.db', '/tmp/slicer-head-z.db'); _t665.M10 = M10;
       console.log(`  · 되돌림 ↔ 켬 — 인구 ${M10.pop1} vs ${M10.pop2} · 식량 ${M10.f1.toFixed(0)} vs ${M10.f2.toFixed(0)} (${(M10.fRel * 100).toFixed(2)}%) · ${M10.n}곳`);
       { const j = judge(M10); _t665.J10 = j;
