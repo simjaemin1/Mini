@@ -111,8 +111,12 @@ async function child(arm) {
       const sh = SV.shelterOf(v.id); g.x = sh.x; g.y = sh.y;
       H._t2182Wake(sh.x, sh.y);
       const RC = rockCells(sh.x, sh.y);
-      const rr = walk(sh.x, sh.y, (tx, ty) => RC.has(tx * 131072 + ty)), rw = walk(sh.x, sh.y, waterHit);
+      let rr = walk(sh.x, sh.y, (tx, ty) => RC.has(tx * 131072 + ty)); const rw = walk(sh.x, sh.y, waterHit);
       const A = await ask(g, 'rock'), W = await ask(g, 'water');
+      if (!rr) {   // ★[T2366] 켜진 땅(둘레 5×5 청크)에 없으면 — 답을 받은 뒤 155걸음 둘레를 다 켜 놓고 같은 길로 다시(서버 답은 이제 잠든 땅까지 본다)
+        for (let dx = -5120; dx <= 5120; dx += 1024) for (let dy = -5120; dy <= 5120; dy += 1024) H._t2182Wake(sh.x + dx, sh.y + dy);
+        const RW = rockCells(sh.x, sh.y); rr = walk(sh.x, sh.y, (tx, ty) => RW.has(tx * 131072 + ty));
+      }
       out.rows.push({ name: v.name, rock: A, refRock: rr ? Math.max(1, Math.round(rr.d)) : null, rockCross: !!(A && A.ok && crossesWater(sh.x, sh.y, A.gx, A.gy)), water: W, refWater: rw ? Math.max(1, Math.round(rw.d)) : null });
     }
     // ④ 먼 들 손님 — 어느 마을 반경 + 155걸음 밖

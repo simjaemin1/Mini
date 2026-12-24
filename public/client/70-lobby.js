@@ -877,7 +877,7 @@ function onbTwigFar(I, K, s) {
 const ONB_NO_TREE = '이 둘레에는 걸어서 닿는 나무가 없습니다.';
 //   나무가 드는 걸음인데 곧게 닿는 나무도 서버 답도 없나 — 도끼를 만들고 드는 걸음보다 먼저 가른다(뒤에 가르면 "돌도끼 들기 → 없음 → 돌괭이 들기 → 돌도끼 들기"로 맴돈다)
 function onbNoTreeFor(I, res) { if (res !== ONB_REACH_TREE || !I.nearRes) return false; const a = I.nearRes([res]); return !(a && !a.cut && !a.land) && onbTreeNone(I); }
-function onbTreeNone(I) { const A = (I && I.reach) ? I.reach(ONB_REACH_TREE) : null; return !!(A && !A.ok && !A.out); }
+function onbTreeNone(I) { const A = (I && I.reach) ? I.reach(ONB_REACH_TREE) : null; return !!(A && !A.ok && !A.out && !A.was); }
 function onbNoTreeFirst(p) { if (p && Array.isArray(p.guide)) p.guide = [`${ONB_NO_TREE} `].concat(p.guide); return p; }
 //   ★[T2146] 보이는 것이 다 마을 땅 안이면 지어내지 않고 땅 밖으로(방위 = 그 마을 가운데의 반대쪽 · 방위 낱말은 T1204 표 · 없으면 방위 없이)
 function onbLookTxt(I, noun, cut, land, res) {
@@ -887,6 +887,7 @@ function onbLookTxt(I, noun, cut, land, res) {
     if (A && A.ok && A.here) return `${noun}${jo(noun, '이', '가')} 바로 곁에 있습니다.`;
     const tt = onbReachTxt(I, ONB_REACH_TREE, noun); if (tt) return tt;
     if (onbTreeNone(I)) return ONB_NO_TREE;
+    const wt = onbTreeWasTxt(I, A); if (wt) return wt;
   }
   const rt = res === ONB_REACH_ROCK ? onbReachTxt(I, 'rock', noun) : null;   // ★[T2262] 바위 — 서버가 걸어서 닿는 쪽 · 걸음을 답했으면 그 말(없으면 종전 셋)
   if (rt) return rt;
@@ -1358,7 +1359,7 @@ function onbFishLadder(I, K, at) {
     let pick = null;
     for (const m of lack) {
       const kd = KIND[m], A = ans[m]; if (!kd) continue;
-      if (A && A.ok && A.dir && A.steps >= 1 && (!pick || A.steps < pick.A.steps)) pick = { m, kd, A };
+      if (A && A.ok && (A.here || A.dir) && A.steps >= 1 && (!pick || A.steps < pick.A.steps)) pick = { m, kd, A };   // ★[T2366] 이미 선 칸의 답은 쪽이 없다(`dir` null · `here`) — 종전엔 버려서 갈대 물가에 서면 딴 재료로 보내고 떠나면 도로 불렀다(가을 광산4 9분)
     }
     if (pick) {
       const it = ko(pick.m), A = pick.A, reed = pick.kd === ONB_REACH_REED;
@@ -1481,16 +1482,36 @@ function onbQuestTier(I, k, remain) {
   if (/^ore(_|$)|_ore$/.test(k)) return 3;
   return 4;
 }
+// ★★[T2366 2026-12-24 · PM 카드] 광석 부탁끼리는 빨리 캘 수 있는 것부터(종전 = 삯 큰 것 — 어촌1 금 54분을 구리 3분보다 · 임업1 은 512분을 납 33분보다 먼저 권했다).
+//     기대 분 = 걸음 분 + 하나 캐는 분 × 모자란 수 − 이미 캔 분(서버 칸 물음 `ores` — 부탁 전부를 한 번에). 걸어서 닿는 광맥이 없는 것은 닿는 것 뒤로. 답이 오기 전 · 답에 없는 품목은 종전 차례(삯).
+//     60분을 넘으면 `long` — 글에 "여러 날 걸리는 부탁입니다" 한 마디. 나무 · 돌처럼 걸음이 있는 다른 부탁은 이미 광석보다 앞이고, 칸이 얻는 길을 못 말하는 부탁(가죽 · 고기 …)은 종전처럼 광석 뒤다.
+const ONB_ORE_LONG = 60;   // 분
+const onbIsOre = (k) => /^ore(_|$)|_ore$/.test(String(k));
+function onbOreMins(I, rows) {   // { 품목: 기대 분 | null(닿는 광맥 없음) } — 답에 없는 품목은 칸도 없음
+  const ks = [...new Set(rows.map((r) => r.item).filter(onbIsOre))].sort(), A = (ks.length && I.reach) ? I.reach(ONB_REACH_ORES, ks.join(',')) : null, L = (A && A.list) || {}, out = {};
+  for (const r of rows) {
+    const q = L[r.item]; if (q === undefined || !onbIsOre(r.item)) continue;
+    out[r.item] = q ? Math.max(0, +q.walk + q.one * Math.max(1, (r.remain | 0) - Math.floor((I.bag || {})[r.item] || 0)) - (+q.dug || 0)) : null;
+  }
+  return out;
+}
 function onbQuestPick(I, rows, skip) {   // ★[T2365 ㉮] skip = 걸어서 닿는 나무가 없어 넘긴 물건 { 품목: 1 }
-  let best = null;
-  for (const r of rows || []) {
-    if (!r || !((r.remain | 0) > 0)) continue;
+  const open = (rows || []).filter((r) => r && (r.remain | 0) > 0), C = [];
+  for (const r of open) {
     const gv = (Array.isArray(r.give) && r.give.length) ? r.give : [r.item];
     for (const k of gv) {
-      if (skip && skip[k]) continue;
-      const t = onbQuestTier(I, k, r.remain | 0), rw = +r.rewQty || 0;
-      if (!best || t < best.t || (t === best.t && rw > best.rw)) best = { r, k, t, rw };
+      if (skip && (skip[k] || (k !== r.item && skip[r.item]))) continue;
+      const t = onbQuestTier(I, k, r.remain | 0);
+      if (t > 3 && k !== r.item && onbIsOre(r.item)) continue;   // ★[T2366] 가려낸 꼴(금 · 은 …)은 다 가졌을 때만 — 얻는 길은 그 광석의 길
+      C.push({ r, k, t, rw: +r.rewQty || 0 });
     }
+  }
+  const lo = C.reduce((a, c) => Math.min(a, c.t), 9), M = lo === 3 ? onbOreMins(I, open) : {};   // 더 가까운 부탁이 있으면 안 묻는다
+  let best = null;
+  for (const c of C) {
+    const m = c.t === 3 ? M[c.k] : undefined;
+    c.o = m === null ? 3.5 : c.t; c.m = m == null ? Infinity : m; if (m > ONB_ORE_LONG) c.long = true;
+    if (!best || c.o < best.o || (c.o === best.o && (c.m < best.m || (c.m === best.m && c.rw > best.rw)))) best = c;
   }
   return best;
 }
@@ -1606,7 +1627,7 @@ function onbQuestPlan(I, K, ctx) {
   const vil = (vid != null && I.anchor) ? I.anchor(vid) : null, vname = (vil && vil.name) || '';
   const cell = I.wordsCell > 0 ? I.wordsCell : 32;
   const far = !!(vil && I.me && Math.hypot(vil.x - I.me.x, vil.y - I.me.y) / cell > ONB_QUEST_FAR);
-  const head = `${vname ? `${vname} 마을 ` : ''}부탁입니다. ${L} ${n}개를 구해 오면 됩니다. `;
+  const head = `${vname ? `${vname} 마을 ` : ''}부탁입니다. ${L} ${n}개를 구해 오면 됩니다. ${pk.long ? '여러 날 걸리는 부탁입니다. ' : ''}`;   // ★[T2366] 캐는 데 60분 넘게 걸리는 광석
   const back = far ? '' : ' 다 모으면 마을 한복판에서 냅니다.';
   const item = `${L} ${n}개 구해 오기`;
   const lookTxt = (noun, cut, land) => onbLookTxt(I, noun, cut, land);
@@ -2830,11 +2851,27 @@ const ONB_REACH_TREE = 'tree';   // ★[T2365 ㉮] 걸어서 닿는 나무(서�
 const ONB_REACH_FOOD = 'food';   // ★[T2282] 서버 칸 물음 갈래(`_T2262_KINDS`) — 걸어서 닿는 먹을 것
 const ONB_REACH_TWIG = 'twig', ONB_REACH_REED = 'reed', ONB_REACH_FISH = 'fish', ONB_REACH_COOK = 'cook';   // ★[T2304] 낚시 사다리 — 잔가지 · 갈대 · 낚을 물 · 굽는 불(서버 `_T2262_KINDS`)
 const ONB_REACH_VEIN = 'vein';   // ★[T2358 ㉢] 부탁받은 광석이 나는 광맥 — 물음에 그 품목을 싣고 답이 되돌려 준다(품목이 다르면 다시 묻는다)
-const ONB_REACH_KINDS = { water: 1, rock: 1, food: 1, twig: 1, reed: 1, fish: 1, cook: 1, vein: 1, tree: 1 };
+const ONB_REACH_ORES = 'ores';   // ★[T2366] 광석 부탁 여럿의 걸음 · 캐는 분(품목을 쉼표로 이어 묻는다)
+const ONB_REACH_KINDS = { water: 1, rock: 1, food: 1, twig: 1, reed: 1, fish: 1, cook: 1, vein: 1, tree: 1, ores: 1 };
 const onbReach = {}, onbReachAsk = {};
+// ★[T2366] 나무 답이 있다가 "없음"이 되면 앞 답의 끝 칸을 달아 둔다(`was`) — 돌도끼 재료를 모으러 스무 걸음 나온 것만으로 "나무가 없습니다. 다른 부탁을 보십시오"에 3분 넘게 두 번 섰다(가을 어촌1 · 부탁이 다 곡괭이가 드는 광석).
+//     그 자리 가까이(40걸음)에서도 없다면 베인 것이니 잊고 · 300걸음 넘게 떠나도 잊는다.
+function onbTreeWas(P, msg) {
+  if (msg.kind !== ONB_REACH_TREE || msg.ok || msg.out || !P) return null;
+  const w = (P.ok && P.ex != null) ? { x: P.ex, y: P.ey } : P.was, d = w ? Math.hypot(w.x - msg.x, w.y - msg.y) / 32 : 0;
+  return (d >= 40 && d <= 300) ? w : null;
+}
+//   ★[T2366] 재료를 모으다 찾는 둘레를 벗어났어도 조금 전 답한 나무 자리(`was` — `onbTreeWas`)가 있으면 그 쪽 · 걸음
+function onbTreeWasTxt(I, A) {
+  const w = (A && !A.ok) ? A.was : null; if (!w || !I.words) return '';
+  const dx = w.x - A.x, dy = w.y - A.y;
+  return `둘러본 곳 가운데 걸어서 닿는 나무는 ${I.words(dx, dy)}으로 ${Math.max(1, Math.round(Math.hypot(dx, dy) / 32))}걸음입니다.`;
+}
 function onbReachTake(msg) {
   if (!msg || !ONB_REACH_KINDS[msg.kind]) return;
-  onbReach[msg.kind] = Object.assign({}, msg, { cell: Math.floor((+msg.x || 0) / 32) + ',' + Math.floor((+msg.y || 0) / 32) });
+  const P = onbReach[msg.kind], keep = msg.kind === ONB_REACH_ORES && msg.out && P && P.list;   // ★[T2366] 물음을 안 받는 들판에 나가도 고른 광석이 바뀌지 않게 앞 답을 둔다
+  const was = onbTreeWas(P, msg);
+  if (!keep) onbReach[msg.kind] = Object.assign({}, msg, was ? { was } : {}, { cell: Math.floor((+msg.x || 0) / 32) + ',' + Math.floor((+msg.y || 0) / 32) });
   const Q = onbReachAsk[msg.kind]; if (Q) Q.wait = false;
 }
 function onbReachGet(c, kind, item) {
@@ -2842,7 +2879,8 @@ function onbReachGet(c, kind, item) {
   const ox = (c && c.meta && c.meta.worldOffsetX) || 0, oy = (c && c.meta && c.meta.worldOffsetY) || 0;
   const cell = Math.floor((myAbsPredicted.x - ox) / 32) + ',' + Math.floor((myAbsPredicted.y - oy) / 32);
   const A = onbReach[kind], Q = onbReachAsk[kind], now = Date.now();   // [T1310 클라 시계] 다시 물을 간격만
-  if ((!A || A.cell !== cell || (item && A.item !== item)) && (!Q || (Q.wait ? now - Q.t >= ONB_BOARD_ASK_MS : now - Q.t >= ((A && +A.gap) || 0)))) {
+  const old = kind === ONB_REACH_ORES && A && A.list && A.item === item && Q && now - Q.t < ONB_BOARD_STALE_MS;   // ★[T2366] 광석 차례는 칸마다가 아니라 게시판과 같은 박자로 다시 묻는다(끝까지 도는 찾기라 줄을 채운다)
+  if (!old && (!A || A.cell !== cell || (item && A.item !== item)) && (!Q || (Q.wait ? now - Q.t >= ONB_BOARD_ASK_MS : now - Q.t >= ((A && +A.gap) || 0)))) {
     onbReachAsk[kind] = { t: now, wait: true };
     try { sendPrimary(item ? { type: 'reach_ask', kind, item } : { type: 'reach_ask', kind }); } catch (e) {}
   }

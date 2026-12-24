@@ -1491,19 +1491,22 @@ function _farBump(seedKey) {
 }
 // ★그 청크의 나무 **자리**. 청크가 켜질 때 쓰는 그 두 함수·그 인자 그대로다(사본 0) —
 //   그래서 원경과 개체가 갈릴 수가 없다. 거르는 자(`isTerrainBlockedLocal`)도 `activateChunk` 의 것 그대로.
-function _farRawOfChunk(cx, cy) {
+function _farRawOfChunk(cx, cy) { return _farOfChunk(cx, cy).raw; }
+function _farOfChunk(cx, cy) {   // ★[T2366] { raw: 나무 7칸 묶음, rk: 바위 [x, y, 시드 키, 벤 날] } — 한 번 낳은 것에서 둘 다 적는다
   const key = chunkManager.keyOf(cx, cy);
   const day = gameDayNow();
   const ver = _farVer.get(key) || 0;
   const hit = _farCache.get(key);
-  if (hit && hit.day === day && hit.ver === ver) { _farStat.hit++; return hit.raw; }
+  if (hit && hit.day === day && hit.ver === ver) { _farStat.hit++; return hit; }
   _farStat.miss++;
   const t0 = process.hrtime.bigint();
   const cs = chunkManager.chunkSize;
   const seen = new Set();
+  const rk = [];    // ★[T2366] 바위(칸 물음 `rock` 만 읽음 · 방송에 안 실림)
   const raw = [];   // 7칸 묶음: x, y, r, h, sp, **낳은 청크** gcx, gcy
   const push = (list) => {
     for (const r of list) {
+      if (r.type === 'rock' && r.seedKey && !isTerrainBlockedLocal(r.x, r.y)) rk.push([r.x, r.y, r.seedKey, harvestedSeeds.get(r.seedKey)]);
       if (r.type !== 'tree') continue;              // 원경은 **성목만** — 그루터기·묘목은 점 하나로 안 읽힌다
       if (seen.has(r.id)) continue; seen.add(r.id); // 넘침이 같은 개체를 두 번 낼 수 있다
       if (isTerrainBlockedLocal(r.x, r.y)) continue;
@@ -1515,8 +1518,9 @@ function _farRawOfChunk(cx, cy) {
   push(overflowInto(ZONE_ID, ZONE.biome, cx, cy, cs, harvestedSeeds, day));
   _farStat.us += Number(process.hrtime.bigint() - t0) / 1000; _farStat.n++;
   if (_farCache.size > FAR_CACHE_MAX) _farCache.clear();
-  _farCache.set(key, { day, ver, raw });
-  return raw;
+  const made = { day, ver, raw, rk };
+  _farCache.set(key, made);
+  return made;
 }
 // ★★겹침 0 의 **정본 규칙은 이미 적혀 있다** — `deactivateChunk` 가 쓰는 그것이다:
 //   *"개체는 **낳은 청크**와 **든 청크** 둘 중 하나라도 켜져 있으면 남는다."*
@@ -20069,7 +20073,7 @@ function __testBind() {
     // ★[T121] 꺼진 청크의 문간 — 판정 함수와 행 수집을 **따로** 내준다(하네스가 둘을 갈라 물을 수 있게)
     _hutDoorFrom, _hutDoorRows, _t121DoorDb,
     // ★[T88] 거리 비례 지연 · 곳간 한 끼 — 하네스가 식과 표를 다시 짜지 않게 정본 그대로
-    _wakeDelayMs, _villageMeal, _t88WakeDist, _t88Meal, _t2161WaterLine, _t2161Search, _t2262Ask, _t2262Tick, _t2262Stat, _t2262Q, _t2262Known, _t2262Open, _t2262Run, _t2262RockGoal, _t2282FoodGoal, _t2282FoodSet, _t2304TwigGoal, _t2304ReedGoal, _t2358VeinGoal, _t2365Dig, _t2304FishGoal, _t2304CookGoal, _t2315Hold, _t2315Stat, _t2262Clear, pickedSeeds, _t2208Pick, _facilities, _t2262Last, isBlockedByWall, _t2182Legs, _t2182Read, _t2161FreshAt, _t2182Wake, _wellCellAt, _streamDrinkAt, treeBlockerAt, _t2201TreesNear, resourcesSize: () => resources.size,
+    _wakeDelayMs, _villageMeal, _t88WakeDist, _t88Meal, _t2161WaterLine, _t2161Search, _t2262Ask, _t2262Tick, _t2262Stat, _t2262Q, _t2262Known, _t2262Open, _t2262Run, _t2262RockGoal, _t2282FoodGoal, _t2282FoodSet, _t2304TwigGoal, _t2304ReedGoal, _t2358VeinGoal, _t2365Dig, _t2366One, _farOfChunk, _t2304FishGoal, _t2304CookGoal, _t2315Hold, _t2315Stat, _t2262Clear, pickedSeeds, _t2208Pick, _facilities, _t2262Last, isBlockedByWall, _t2182Legs, _t2182Read, _t2161FreshAt, _t2182Wake, _wellCellAt, _streamDrinkAt, treeBlockerAt, _t2201TreesNear, resourcesSize: () => resources.size,
     // ★[T102] 바닥템 개체 — 하네스가 개체를 손으로 빚지 않게 **문 그대로** 내준다
     _instParcel, _instTake, _giTool, _isWorn, _gidHash, _spawnGroundItems, genEquipId, genToolId,
     // ── 외침·구조 동사(T56) — 정본 모듈을 그대로 내준다(하네스가 소리를 다시 짜지 않는다) ──
@@ -21814,10 +21818,10 @@ function _t2161WaterLine(x, y) {
 //   바위 = 받은 자원 색인(`qtResources` · 켠 청크)의 `rock`(캘 것이 남은 hp > 0) 가운데 제 마을 밖 남의 마을 땅(`villageOfCell`)이 아닌 것 · 그 칸과 여덟 이웃에 서면 닿음(맨손 줍기 거리 `GATHER_RANGE` 48 px 안).
 //   같은 손님 · 같은 물음은 `T2262_GAP_MS`(쓰러짐 틱 박자 1초) 에 한 번 · 길 찾기는 틱 꼬리 남는 시간에 조각(T719 와 같은 꼴 · 한 조각 2 ms 밑)으로. 값 무변(읽기만 · 몸 · 세계 안 바꿈).
 const T2262_GAP_MS = 1000;   // = tickDowned 박자("1초에 한 번")
-const _T2262_KINDS = new Set(['water', 'rock', 'food', 'twig', 'reed', 'fish', 'cook', 'vein', 'tree']);   // ★[T2282] 먹을 것 더함 · ★[T2304] 낚시 사다리 넷(잔가지 · 갈대 · 낚을 물 · 굽는 불)
+const _T2262_KINDS = new Set(['water', 'rock', 'food', 'twig', 'reed', 'fish', 'cook', 'vein', 'tree', 'ores']);   // ★[T2282] 먹을 것 더함 · ★[T2304] 낚시 사다리 넷(잔가지 · 갈대 · 낚을 물 · 굽는 불)
 const _t2262Q = [];           // [{ p(몸), pid(playerId), kind, S, x, y, ms, slices }]
 const _t2262Last = new Map(); // 'pid|kind' → 물은 때
-const _t2262Stat = { asks: 0, gated: 0, out: 0, answered: 0, none: 0, ms: [], sliceMax: 0, slicesMax: 0, resent: 0 };
+const _t2262Stat = { asks: 0, gated: 0, out: 0, answered: 0, none: 0, ms: [], sliceMax: 0, slicesMax: 0, resent: 0, slice: 0 };
 function _t2262Known(x, y) {
   for (const v of (SimVillages.clientVillages() || [])) {
     if (!v || !Number.isFinite(v.cx) || !Number.isFinite(v.cy)) continue;
@@ -21825,7 +21829,37 @@ function _t2262Known(x, y) {
   }
   return null;
 }
-function _t2262RockGoal(p) { return _t2262ResGoal(p, (r) => r.type === 'rock'); }
+// ★★[T2366 2026-12-24 · PM 카드] 바위도 잠든 청크까지 — 나무(T2365)와 같은 뿌리: 켜진 땅(손님 둘레 5×5 청크)만 보면 121걸음 앞 바위를 두고 "없습니다"라 답한다(마을 셋 × 가을 · 겨울 24곳 가운데 8곳 · `계측/T2366_2026-12-24/farprobe.js`).
+//   같은 길(청크를 켤 때 쓰는 그 함수 · 읽기만 · 켜지 않음 · 청크마다 하루 한 번 셈) · 같은 땅 가름. 셈한 뒤 거둔 바위는 장부의 벤 날이 달라져 빠진다. 먹을 것은 24곳 다 같아 그대로 둔다.
+//   칸 옆 청크의 바위도 손이 닿으므로 청크 가장자리 칸은 그 이웃 청크도 본다. 찾기가 그 청크에 닿을 때만 셈한다.
+const T2366_AHEAD = 6;   // 칸 — 이웃 청크를 미리 셈하는 거리
+function _t2262RockGoal(p) {
+  const G = _t2262ResGoal(p, (r) => r.type === 'rock'), FAR = new Map(), want = new Map(); let sl = -1; const n = chunkManager.chunkSize / 32;
+  let myVid = null; try { const J = Membership.joinOf(p); myVid = J && J.member ? J.member.vid : null; } catch (e) { myVid = null; }
+  const farOf = (cx, cy) => {   // 잠든 청크의 "그 칸에서 손이 닿는 바위" 칸 표(켜진 청크 = 빈 표)
+    const fk = cx * 4096 + cy, had = FAR.get(fk); if (had) return had;
+    const M = new Map(); FAR.set(fk, M);
+    if (cx < 0 || cy < 0 || cx >= chunkManager.colsX || cy >= chunkManager.colsY || activeChunkKeys.has(chunkManager.keyOf(cx, cy))) return M;
+    for (const [x, y, sk, cut] of _farOfChunk(cx, cy).rk) {
+      if (harvestedSeeds.get(sk) !== cut) continue;
+      const rx = Math.floor(x / 32), ry = Math.floor(y / 32);
+      let own = null; try { own = SimVillages.villageOfCell ? SimVillages.villageOfCell(rx, ry) : null; } catch (e) { own = null; }
+      if (own && (myVid == null || (own.dbId | 0) !== (myVid | 0))) continue;
+      for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) { const k = (rx + dx) * 131072 + (ry + dy); if (!M.has(k)) M.set(k, [rx, ry, x, y, 'rock']); }
+    }
+    return M;
+  };
+  return { get(k) {
+    const g = G.get(k); if (g) return g;
+    const tx = Math.floor(k / 131072), ty = k - tx * 131072;
+    // 이웃 청크는 여섯 칸 앞에서 적어 두고 다음 조각의 첫 칸에서 하나씩 셈한다 — 모서리 칸에서 둘을 한꺼번에 · 조각 끝에서 셈하면 한 조각이 6 ~ 11 ms 였다(겨울 임업1 · 셈 하나 2 ~ 4 ms). 답은 같다(표를 먼저 채울 뿐).
+    if (_t2262Stat.slice !== sl) { sl = _t2262Stat.slice; for (const [fk, c] of want) { want.delete(fk); if (!FAR.has(fk)) { farOf(c[0], c[1]); break; } } }
+    for (let cx = Math.floor((tx - T2366_AHEAD) / n); cx <= Math.floor((tx + T2366_AHEAD) / n); cx++) for (let cy = Math.floor((ty - T2366_AHEAD) / n); cy <= Math.floor((ty + T2366_AHEAD) / n); cy++) { const fk = cx * 4096 + cy; if (!FAR.has(fk) && !want.has(fk)) { if (activeChunkKeys.has(chunkManager.keyOf(cx, cy))) farOf(cx, cy); else want.set(fk, [cx, cy]); } }
+    const x0 = Math.floor((tx - 1) / n), x1 = Math.floor((tx + 1) / n), y0 = Math.floor((ty - 1) / n), y1 = Math.floor((ty + 1) / n);
+    for (let cx = x0; cx <= x1; cx++) for (let cy = y0; cy <= y1; cy++) { const q = farOf(cx, cy).get(k); if (q) return q; }
+    return undefined;
+  } };
+}
 // ★★[T2365 ㉮ 2026-12-24 · PM 카드] tree = 나무 — 바위와 같은 색인 · 같은 땅 가름 · 같은 155걸음 · 같은 둘레. 그 칸에 서면 E 가 고르는 것(`_t2208Pick`)이 나무인 칸만(물가 칸 · 덤불이 더 가까운 칸은 뺌).
 //   벌목 연장을 아직 안 든 몸에는 도구 문에 걸린 것(`refused`)으로 잡히므로 그것도 센다. 플레이어 물음에서만 돈다.
 //   ★잠든 청크(손님 둘레 5×5 밖)의 나무는 `resources` 에 없다 — 켜진 것만 보면 98걸음 북쪽에 나무가 있는데 "없음"이라 답한다(가을 광산4 · 어촌1 첫 2분 · `계측/T2365_2026-12-24/treeprobe.js`).
@@ -21949,6 +21983,35 @@ function _t2358VeinGoal(item, inMax = T2358_VEIN_IN) {   // ★[T2365 ㉯] 캐�
     const r = minedCells.get(tx + '_' + ty);
     if ((r && r.s < 1) || _t2304WetAdj(x, y) || _t2262Known(x, y) == null) return null;
     return [tx, ty];
+  };
+}
+// ★★[T2366 2026-12-24 · PM 카드] ores = 광석 부탁 여럿(`item` = 품목을 쉼표로 이은 글)을 한 번의 길 찾기로 — 광물마다 광맥 물음(`vein`)이 고를 그 칸(가장 가까운 칸 · 더 걸을 만하면 캐다 만 칸)까지의 걸음과 하나 캐는 기대 분.
+//   칸이 광석 부탁끼리는 빨리 캘 수 있는 것부터 권하게(종전 = 삯 큰 것 → 어촌1 금 54분을 구리 3분보다 · 임업1 은 512분을 납 33분보다 먼저). 읽기만 · 플레이어 물음에서만 돈다.
+//   기대 분 = 문턱 타수(그 칸 깊이) ÷ (덩이 무게 × 품위 × 깊이 보정 × 그 광물 몫 ÷ 하나 무게) — `mineOreCell` 이 굴리는 그 값들의 기댓값(새 수 0). 걸음 분 = 걸음 ÷ 걷는 빠르기.
+const T2366_ORES_MAX = 8;   // 물음 하나의 품목 수 상한(광종 여덟)
+// 캐다 만 칸으로 더 걸을 만한 걸음 = 거기 쌓인 타 수를 다시 치는 동안 걸을 수 있는 걸음. 종전(T2365)은 155걸음 안이면 늘 캐다 만 칸이라, 광맥 두 걸음 앞에서 152걸음 밖 38/60 칸으로 돌려보냈다(가을 어촌1 46분).
+function _t2366DigSteps(w) { return w * Specialty.MINE_SWING_MS / 1000 * MOVE_SPEED / 32; }
+function _t2366Items(s) { const out = []; for (const k of String(s || '').slice(0, 400).split(',')) if (k && out.length < T2366_ORES_MAX && !out.includes(k) && _t2358Mineral(k)) out.push(k); return out; }
+function _t2366One(p, item, tx, ty) {   // 그 칸에서 하나 캐는 기대 분
+  const m = _t2358Mineral(item), x = tx * 32 + 16, y = ty * 32 + 16, rec = minedCells.get(tx + '_' + ty), f = (rec && rec.s >= 1) ? Math.min(1, rec.s / Specialty.ORE_K) : 1;
+  const mix = _terrain.oreMixAt(ZONE_ID, x, y) || {}, share = m === '*' ? 1 : (+mix[m] || 0), pp = Math.min(0.95, _terrain.oreProbAt(ZONE_ID, x, y) * Specialty.mineDepthP(f));
+  const kg = Specialty.mineChunkKg(Specialty.mineLevelF((p.craftSkill && p.craftSkill.mining) || 0));
+  return Specialty.mineSwingsNeeded(f) / (kg * pp * share / Specialty.CHUNK_KG) * Specialty.MINE_SWING_MS / 60000;
+}
+function _t2366OresGoal(p, items, S) {   // 다 찾을 때까지 null(못 찾은 광물이 있으면 끝까지 돈다) · 찾은 것은 S.ores 에
+  const Q = items.map((item) => ({ item, dig: _t2365DigCell(p, item), goal: _t2358VeinGoal(item), lim: Infinity, end: false })), R = S.ores = {};
+  let left = Q.length; const spd = MOVE_SPEED * 60;
+  const put = (q, tx, ty, d, w) => { const one = _t2366One(p, q.item, tx, ty); if (Number.isFinite(one)) R[q.item] = { steps: Math.max(1, Math.round(d)), walk: +(d * 32 / spd).toFixed(2), one: +one.toFixed(2), dug: +(w * Specialty.MINE_SWING_MS / 60000).toFixed(2) }; };
+  return (tx, ty) => {
+    const d = S.dist[(ty - S.oy) * S.N + (tx - S.ox)];
+    for (const q of Q) if (!q.end && d > q.lim) { q.end = true; left--; }   // 캐다 만 칸이 광맥 물음의 상한(`_t2366DigSteps`) 밖 — 가장 가까운 칸이 답
+    if (left > 0 && !_terrain.oreCandidatesAt(ZONE_ID, tx * 32 + 16, ty * 32 + 16).length) return null;
+    for (const q of Q) {
+      if (q.end) continue;
+      if (q.dig && tx === q.dig.tx && ty === q.dig.ty) { q.end = true; put(q, tx, ty, d, q.dig.w); left--; continue; }
+      if (q.lim === Infinity && q.goal(tx, ty)) { put(q, tx, ty, d, 0); if (q.dig) q.lim = d + _t2366DigSteps(q.dig.w); else { q.end = true; left--; } }
+    }
+    return left > 0 ? null : [tx, ty];
   };
 }
 function _t2304CookGoal(p) {
@@ -22085,6 +22148,7 @@ function _t2262Answer(q) {
   _t2262Stat.ms.push(+q.ms.toFixed(3)); if (_t2262Stat.ms.length > 2000) _t2262Stat.ms.shift();
   if (q.slices > _t2262Stat.slicesMax) _t2262Stat.slicesMax = q.slices;
   if (!p || !p.ws) return;
+  if (q.kind === 'ores') { const L = {}; for (const k of q.ores) L[k] = S.ores[k] || null; const any = q.ores.some((k) => L[k]); _t2262Stat[any ? 'answered' : 'none']++; send(p.ws, { type: 'reach_hint', kind: 'ores', x: Math.round(q.x), y: Math.round(q.y), gap: T2262_GAP_MS, item: q.item, ok: any, list: L }); return; }   // ★[T2366] 광물마다 { steps, walk, one, dug } | null(걸어서 닿는 광맥 없음)
   const base = { type: 'reach_hint', kind: q.kind, x: Math.round(q.x), y: Math.round(q.y), gap: T2262_GAP_MS, item: q.item };   // ★[T2358 ㉢] item 은 광맥 물음만(없으면 JSON 에 안 실림)
   if (q.kind === 'cook' && _t2261On()) _t2315Hold.delete(q.pid + '|cook');   // ★[T2315 켬] 답마다 붙듦을 다시 적음(없음이면 놓음)
   if (q.held) { _t2262Stat.answered++; send(p.ws, Object.assign(base, q.held)); return; }   // ★[T2315 켬] 붙든 먼 잔가지 길로 낸 답
@@ -22108,8 +22172,9 @@ function _t2262Answer(q) {
 function _t2262Ask(p, msg) {
   const kind = msg && msg.kind;
   if (!p || p.isNpc || p.isDown || !_T2262_KINDS.has(kind)) return;
-  const item = kind === 'vein' ? String(msg.item || '').slice(0, 40) : undefined;   // ★[T2358 ㉢] 답이 되돌려 줌(다른 갈래엔 칸 없음)
+  const item = kind === 'vein' ? String(msg.item || '').slice(0, 40) : kind === 'ores' ? String(msg.item || '').slice(0, 400) : undefined;   // ★[T2358 ㉢] 답이 되돌려 줌(다른 갈래엔 칸 없음)
   if (kind === 'vein' && !_t2358Mineral(item)) return;
+  const ores = kind === 'ores' ? _t2366Items(item) : null; if (ores && !ores.length) return;   // ★[T2366]
   _t2262Stat.asks++;
   const key = p.playerId + '|' + kind, now = Date.now();
   if (now - (_t2262Last.get(key) || 0) < T2262_GAP_MS || _t2262Q.some((q) => q.pid === p.playerId && q.kind === kind)) { _t2262Stat.gated++; return; }   // 1초에 한 번 · 앞 물음이 아직 돌면 그것부터(갈아 끼우면 긴 길 찾기가 끝나지 않음)
@@ -22129,9 +22194,10 @@ function _t2262Ask(p, msg) {
   else if (kind === 'reed') S.goal = _t2304ReedGoal(p);   // ★[T2304] 그 칸에서 E 가 갈대를 벰
   else if (kind === 'fish') S.goal = _t2304FishGoal();     // ★[T2304] 낚을 물 바로 옆 칸
   else if (kind === 'tree') S.goal = _t2365TreeGoal(p);   // ★[T2365 ㉮] 그 칸에서 E 가 나무를 고름
-  const dig = kind === 'vein' ? _t2365DigCell(p, item) : null;   // ★[T2365 ㉯] 캐다 만 칸 먼저 — 길이 없으면 `_t2262Tick` 이 종전 찾기로 다시 돎
-  if (kind === 'vein') S.goal = dig ? (tx, ty) => (tx === dig.tx && ty === dig.ty ? [tx, ty] : null) : _t2358VeinGoal(item);   // ★[T2358 ㉢] 부탁받은 광석이 나는 광맥 위 칸
-  _t2262Q.push({ p, pid: p.playerId, kind, item, dig, S, x: p.x, y: p.y, ms: 0, slices: 0, farLane: _T2315_FAR_KINDS.has(kind) && _t2315Far() && _t2315FarKind(kind, p) });   // ★[T2325] 먼 찾기가 걸린 물음(켠 겨울 잔가지 · 갈대) — 두 줄 번갈아의 먼 줄(155걸음 앞 찾기부터)
+  const dig = kind === 'vein' ? _t2365DigCell(p, item) : null;   // ★[T2365 ㉯] 캐다 만 칸 — 가장 가까운 칸을 찾은 뒤 `_t2262Tick` 이 이 칸까지 이어 찾아 견준다(T2366)
+  if (kind === 'vein') S.goal = _t2358VeinGoal(item);   // ★[T2358 ㉢] 부탁받은 광석이 나는 광맥 위 칸
+  if (ores) S.goal = _t2366OresGoal(p, ores, S);   // ★[T2366] 광석 부탁 여럿 — 광물마다 걸음 · 캐는 분
+  _t2262Q.push({ p, pid: p.playerId, kind, item, dig, ores, S, x: p.x, y: p.y, ms: 0, slices: 0, farLane: _T2315_FAR_KINDS.has(kind) && _t2315Far() && _t2315FarKind(kind, p) });   // ★[T2325] 먼 찾기가 걸린 물음(켠 겨울 잔가지 · 갈대) — 두 줄 번갈아의 먼 줄(155걸음 앞 찾기부터)
 }
 // ★★[T2325 2026-12-21 · PM 카드 "차례 · 묶음만 — 틱 몫 · 답의 값은 그대로"] 먼 찾기가 걸린 물음(`q.farLane` — 켠 겨울 잔가지 · 갈대: 155걸음 앞 찾기 + 비면 650걸음 이어 찾기)과 나머지 물음을 두 줄로 보고 조각마다 번갈아.
 //   T2322 의 조각마다 번갈아(물음 하나하나)는 먼 찾기 몫을 1 ÷ 줄 길이로 줄였다 — 손님 셋의 먹을 것 "없음" 찾기(답 받으면 1초 뒤 또 물음)가 늘 줄에 있어 먼 찾기가 조각을 약 ¼ 만 받음
@@ -22150,7 +22216,7 @@ function _t2325Front() {
 function _t2262Tick(budgetMs) {
   while (_t2262Q.length && budgetMs > 0) {
     _t2325Front();
-    const q = _t2262Q[0], h0 = process.hrtime();
+    const q = _t2262Q[0], h0 = process.hrtime(); _t2262Stat.slice++;
     _t2262Run(q.S, budgetMs);
     const h = process.hrtime(h0), el = h[0] * 1e3 + h[1] / 1e6;
     q.ms += el; q.slices++; if (el > _t2262Stat.sliceMax) _t2262Stat.sliceMax = el; budgetMs -= el;
@@ -22158,7 +22224,11 @@ function _t2262Tick(budgetMs) {
     //     먹을 것 "없음" 찾기(물음마다 121 ~ 248 조각) 뒤에서 cook · water · fish 답(1 ~ 45 조각)이 약 20초 묵었다(T2320). 같은 S · 같은 길 찾기 · 틱 몫 그대로 — 차례만.
     if (!q.S.done) { if (_t2262Q.length > 1) _t2262Q.push(_t2262Q.shift()); return; }
     if (q.S.res && q.S.hit) q.S.res.goal = q.S.hit;
-    if (!q.S.res && q.dig) { q.dig = null; q.S = _t2262Open(q.x, q.y, true, T2190_FAR_STEPS, null); q.S.goal = _t2358VeinGoal(q.item); continue; }   // ★[T2365 ㉯] 캐다 만 칸에 걸어서 못 감 — 가장 가까운 칸
+    if (q.dig && !q.near) {   // ★[T2365 ㉯ · T2366] 가장 가까운 칸을 알았음 — 캐다 만 칸이 그보다 더 걷는 몫만큼 남는 장사일 때만 그 칸(상한 안에서 못 닿으면 가장 가까운 칸)
+      const r = q.S.res;
+      if (!(r && r.w[0] === q.dig.tx && r.w[1] === q.dig.ty)) { const dg = q.dig; q.near = q.S; q.S = _t2262Open(q.x, q.y, true, r ? Math.min(T2190_FAR_STEPS, r.d + _t2366DigSteps(dg.w)) : T2190_FAR_STEPS, null); q.S.goal = (tx, ty) => (tx === dg.tx && ty === dg.ty ? [tx, ty] : null); continue; }
+    }
+    if (q.near && !q.S.res) { q.S = q.near; q.dig = null; }
     if (!q.S.res && _t2315FarNext(q)) continue;   // ★[T2315 켬] 155걸음 안에 잔가지 없음 — 붙든 먼 길로 답하거나 먼 찾기를 이어 돎(같은 물음 · 큐 머리 그대로)
     _t2262Q.shift(); _t2262Answer(q);
   }
