@@ -60,10 +60,43 @@ async function down() { await FB.stopKids(procs); procs.length = 0; await FB.wai
 async function waitHttp(u, n = 600) { for (let i = 0; i < n; i++) { try { const r = await fetch(u, { signal: AbortSignal.timeout(5000) }); if (r.ok) return true; } catch (e) {} await sleep(1000); } return false; }
 const cp = (src, dst) => { for (const sfx of ['', '-wal', '-shm']) { try { fs.copyFileSync(src + sfx, dst + sfx); } catch (e) { try { fs.unlinkSync(dst + sfx); } catch (e2) {} } } };
 
+const lifeOut = (label) => `/tmp/slicer-${label}-life.jsonl`;   // ★[T2375]
+// ── ★★[T2375 2026-12-24] ⑩ 의 자 — 쉼표 조각이 안 나눈 한 마을 생활층보다 길지 않은가 ─────────────────────────
+//   종전 자 = 창 최댓값 둘(쉼표 조각 최대 ≤ 되돌림 한 마을 최대 · 정수 ms). 두 까닭으로 동전이었다:
+//     ⓐ 지금 세계에서 가장 무거운 마을-날은 조각 하나가 그 하루의 99 % 다(더 못 쪼갠 한 조각) — 같은 일을 다른 팔에서 두 번 잰 셈이라 참값 비가 1 이다.
+//     ⓑ 창 최댓값은 조각 수천 개 가운데 가장 운 나쁜 하나라 러너가 한 번 멈칫하면 뛴다.
+//   이제 **같은 마을 · 같은 날**끼리 견주고(증인 `slicer-life-steps.js`), 여유는 이 판에서 잰 잡음에서 유도한다(손으로 적은 ms · % 없음):
+//     줄 ㉠ 무거운 넷째 몫(그 하루가 가장 긴 마을-날 1/4)의 비(조각 최대의 가운데 값 ÷ 안 나눈 한 덩이)의 가운데 값 ≤ N²
+//     줄 ㉡ 가장 무거운 마을-날 하나: 조각 최대(팔들의 최솟값 — 멈칫은 더하기만 한다) ÷ 안 나눈 한 덩이 ≤ N²
+//     N = 조각내는 팔 하나를 빼고 남은 팔들의 가운데 값 ÷ 그 팔(같은 일을 잰 두 값의 비) 가운데 가장 큰 것 · 줄마다 제 마을-날에서.
+//     N² 인 까닭: 같은 일이라면 되돌림 팔도 그 팔들과 한 무리다 — 어느 팔을 거쳐도 두 다리 다 N 안이다(⑧ 의 2B 를 비로 옮긴 꼴).
+const med = (a) => { const s = [...a].sort((x, y) => x - y), n = s.length; return n % 2 ? s[n >> 1] : (s[n / 2 - 1] + s[n / 2]) / 2; };
+function lifeRead(label) {   // 팔 하나 → { swap, kinds, m: 마을-날 → { max 가장 긴 조각, sum 하루 } }
+  let L = []; try { L = fs.readFileSync(lifeOut(label), 'utf8').trim().split('\n').map((l) => JSON.parse(l)); } catch (e) {}
+  const swap = (L[0] && L[0].swap) || [], m = new Map(), kinds = new Set();
+  for (const [d, v, t, k] of L.slice(1)) { const key = `${d}:${v}`, e = m.get(key) || { max: 0, sum: 0 }; e.max = Math.max(e.max, t); e.sum += t; m.set(key, e); kinds.add(k); }
+  return { swap, kinds: [...kinds].join(''), m };
+}
+//   ref = 바닥을 재는 조각내는 팔들 · whole = 되돌림 팔 · subj = 판정 받는 팔들(제품 판정이면 ref 그대로 · 미끼면 미끼 팔 하나)
+function lifeJudge(ref, whole, subj) {
+  const keys = [...whole.m.keys()].filter((k) => [...ref, ...subj].every((x) => x.m.has(k)));
+  if (!keys.length) return { n: 0, ok: false, rows: [] };
+  const day = (k) => med(ref.map((x) => x.m.get(k).sum));   // 무거운 차례 — 되돌림 팔로 고르면 그 팔이 멈칫한 마을-날만 골라 비가 낮아진다
+  const heavy = keys.sort((x, y) => day(y) - day(x) || (x < y ? -1 : 1));
+  const line = (K, pick) => {
+    const r = med(K.map((k) => pick(subj.map((x) => x.m.get(k).max)) / whole.m.get(k).sum));
+    const N = Math.max(1, ...ref.map((x) => med(K.map((k) => med(ref.filter((y) => y !== x).map((y) => y.m.get(k).max)) / x.m.get(k).max))));
+    return { r, lim: N * N, ok: r <= N * N };
+  };
+  const a = line(heavy.slice(0, Math.ceil(keys.length / 4)), med), b = line(heavy.slice(0, 1), (v) => Math.min(...v));
+  return { n: keys.length, at: heavy[0], a, b, ok: a.ok && b.ok, step: Math.min(...subj.map((x) => x.m.get(heavy[0]).max)), whole: whole.m.get(heavy[0]).sum };
+}
+const fmtLife = (j) => `무거운 넷째 몫 ${j.a.r.toFixed(2)} ≤ ${j.a.lim.toFixed(2)} · 가장 무거운 마을-날(${j.at}) ${j.b.r.toFixed(2)} ≤ ${j.b.lim.toFixed(2)}(${j.step.toFixed(1)} ÷ ${j.whole.toFixed(1)}ms) · 마을-날 ${j.n}`;
 // ── 한 팔: 부팅 → DAYS 게임일 → /perf 수확 ──────────────────────────────────
 async function arm(label, sliceMs, extraEnv) {
   const CDB = `/tmp/slicer-${label}-c.db`, ZDB = `/tmp/slicer-${label}-z.db`;
   const ECON = `/tmp/slicer-${label}-econ.jsonl`; try { fs.unlinkSync(ECON); } catch (e) {}   // ★[T645] ⑨ 의 증인(econ 마을 칸 조각 이름 — `slicer-econ-ids.js`)
+  const LIFE = lifeOut(label); try { fs.unlinkSync(LIFE); } catch (e) {}   // ★[T2375] ⑩ 의 증인(생활층 조각마다 마을 · 날 · 걸린 ms — `slicer-life-steps.js`)
   cp(SEED_C, CDB); cp(SEED_Z, ZDB);
   const _central = boot('central.js', { PORT: String(CPORT), DB_PATH: CDB, PUBLIC_HOST: 'localhost', ENABLED_ZONES: 'hanbando' });
   // ★★[T349 2026-09-21] 기동 증인은 **아이의 입**이다(정본 `fixture-boot.waitUp` · T344).
@@ -80,7 +113,7 @@ async function arm(label, sliceMs, extraEnv) {
     SLICER_BAIT: '',   // ★[T665] 미끼는 부모 env 에서 새지 않게 — 조각내기 팔만 `extraEnv` 로 받는다
     ...(extraEnv || {}),   // ★[T513] 팔마다 손잡이 하나 더(`T513_DAY_SLICE` 팔)
     // ★[T645] ⑨ 증인 — econ 정본 조각의 마을 칸이 하루에 어느 마을로 따로 불렸나(시간 무관 · 존 코드 무접촉 · 값 무변)
-    NODE_OPTIONS: `${process.env.NODE_OPTIONS || ''} --require ${path.join(__dirname, 'slicer-econ-ids.js')} --require ${path.join(__dirname, 'slicer-day-stop.js')}`.trim(), SLICER_ECON_OUT: ECON,
+    NODE_OPTIONS: `${process.env.NODE_OPTIONS || ''} --require ${path.join(__dirname, 'slicer-econ-ids.js')} --require ${path.join(__dirname, 'slicer-day-stop.js')} --require ${path.join(__dirname, 'slicer-life-steps.js')}`.trim(), SLICER_ECON_OUT: ECON, SLICER_LIFE_OUT: LIFE, SLICER_LIFE_BAIT: '',
     SLICER_STOP_DAYS: String(DAYS),   // ★[T665] 모든 팔을 같은 날에서 세운다(`slicer-day-stop.js` — 같은 날끼리 견주게)
     ...(STOP_AT != null ? { SLICER_STOP_AT: String(STOP_AT) } : {}),   //   절대 날 = 씨앗 날 + DAYS(부팅 날을 늦게 읽어 한 팔만 하루 밀리던 판이 있었다)
     // ★[T42 뒤] 교역로 **선계산을 끈다.** 이 하네스의 주제는 *일틱 조각내기*이고, 선계산은
@@ -326,6 +359,8 @@ async function arm(label, sliceMs, extraEnv) {
   // ★★[T523 2026-09-29 · T528 뒤집음] 여섯째 팔 — **생활층 되돌림 팔**(`T523_LIFE_SLICE=0` = 마을 하나 = 조각 하나).
   //   T528 이 생활층 쉼표(사냥꾼 한 명 = 조각 하나)를 **기본 켬**으로 올려 위 다섯 팔이 이미 켬이다 ⇒ 이 팔이 끔(종전)이다.
   const L2 = await arm('life0', 16, { T523_LIFE_SLICE: '0' });
+  //   ★[T2375] 일곱째 팔 — ⑩ 의 미끼(`slicer-life-steps.js` `again` — 조각이 한 덩이보다 길어진 꼴) · ⑧ ⑨ 의 바닥에는 안 낀다
+  await arm('again', 16, { SLICER_LIFE_BAIT: 'again' });
   //   ★★대조는 **같은 마을 · 같은 날**끼리만 뜻이 있다. 저장은 1마을/틱으로 배수되므로 스냅샷 순간
   //     팔마다 어제치가 남은 마을 수가 다르다(실측: base 49곳이 526일 · head 50곳이 527일).
   //     그걸 섞어 세면 "쪼갰더니 세계가 갈렸다"는 **가짜 결론**이 나온다 — 첫 판이 정확히 그랬다.
@@ -462,16 +497,21 @@ async function arm(label, sliceMs, extraEnv) {
     if (l0) {
       const SB = (L2.econTick && L2.econTick.stages) || {}, SL = (B.econTick && B.econTick.stages) || {};   // SB = 되돌림(끔) · SL = 켬(조각내기 팔)
       const lifeOff = (SB['1마을:life전체'] && SB['1마을:life전체'].max) || 0;
-      //   ★[T1162 K12] 쉼표 조각 최대는 **여러 판의 최솟값**이다 — 한 판의 max 는 상자가 한 번 멈칫하면(T1033 7ms · T1051 1ms 넘김) 구조와 무관하게 뛴다.
-      //   조각내는 팔(head · aa — base · base2 는 양보 끈 0 이라 조각이 없어 걸러진다)이 낸 `life:쉼표·max` 중 **잰 것(>0)의 최솟값** — 구조 주장("조각은 한 마을 생활층보다 작다")이라 잡음 바닥으로 잰다.
       const _sm = [B, A, A2, C2].map((x) => (x && x.econTick && x.econTick.stages && x.econTick.stages['life:쉼표·max'] && x.econTick.stages['life:쉼표·max'].max) || 0).filter((v) => v > 0);
       const stepMax = _sm.length ? Math.min(..._sm) : 0;
       console.log(`  · 되돌림 ${fmt(l0)}`);
-      console.log(`  · 창 전체 — 되돌림 한 마을 생활층 최대 ${lifeOff}ms(사냥 하루 ${(SB['1마을:gran'] && SB['1마을:gran'].max) || 0}ms) · 켬 쉼표 조각 최대 ${stepMax}ms · 켬 조각 ${b.chunks}(되돌림 ${l0.chunks})`);
+      console.log(`  [참고 — 판정 아님 · T2375] 창 전체 — 되돌림 한 마을 생활층 최대 ${lifeOff}ms(사냥 하루 ${(SB['1마을:gran'] && SB['1마을:gran'].max) || 0}ms) · 켬 쉼표 조각 최대(팔들의 최솟값) ${stepMax}ms · 켬 조각 ${b.chunks}(되돌림 ${l0.chunks})`);
       ok(SL['life:쉼표'] != null && SB['life:쉼표'] == null && b.chunks > l0.chunks, '⑩ 켬(기본)이 생활층을 쉼표에서 더 나눴다 · 되돌림엔 쉼표 조각 0', `조각 ${l0.chunks}(되돌림) → ${b.chunks}`);
       ok(JSON.stringify(l0.order) === JSON.stringify(CANON), '⑩ 되돌림도 단계 순서가 정본과 같다', JSON.stringify(l0.order));
       ok(L2.econTick.days >= DAYS, `⑩ 되돌림 ${DAYS}일이 모두 마감됐다`, `${L2.econTick.days}일`);
-      ok(stepMax > 0 && stepMax <= lifeOff, '⑩ ★쉼표 조각 최대 ≤ 되돌림 한 마을 생활층 최대(창 전체)', `${stepMax}ms ≤ ${lifeOff}ms`);
+      //   ★★[T2375] 판정은 같은 마을 · 같은 날끼리(위 `lifeJudge` 머리말) — 조각내는 다섯 팔(base · base2 는 한 프레임에 몰 뿐 쉼표 조각은 같다) ↔ 되돌림 팔
+      const LS = ['base', 'head', 'base2', 'aa', 'day0'].map(lifeRead), LW = lifeRead('life0'), LB = lifeRead('again');
+      ok([...LS, LW, LB].every((x) => x.swap.join() === '1,1') && [...LS, LB].every((x) => x.kinds === 's') && LW.kinds === 'w', '⑩ [전제] 생활층 증인이 섰다 — 바꾼 자리 둘 다 1곳 · 조각내는 팔은 쉼표 조각만 · 되돌림은 한 덩이만',
+        [...LS, LW, LB].map((x) => `${x.swap.join('/')}${x.kinds}`).join(' '));
+      const JL = lifeJudge(LS, LW, LS), JB = lifeJudge(LS, LW, [LB]);
+      ok(JL.n >= l0.villages, '⑩ [전제] 견줄 마을-날이 마을 수 이상이다(자명 통과 금지)', `${JL.n} ≥ ${l0.villages}`);
+      ok(JL.n > 0 && JL.ok, '⑩ ★쉼표 조각이 안 나눈 한 마을 생활층보다 길지 않다(같은 마을 · 같은 날 · 여유 = 이 판 잡음 N²)', JL.n ? fmtLife(JL) : '');
+      ok(JB.n > 0 && !JB.a.ok && !JB.b.ok, '⑩ ★미끼 — 마지막 조각이 그 하루를 세 번 더 하는 팔은 두 줄 다 빨강', JB.n ? fmtLife(JB) : '');
       const M10 = cmpMass('/tmp/slicer-life0-z.db', '/tmp/slicer-head-z.db'); _t665.M10 = M10;
       console.log(`  · 되돌림 ↔ 켬 — 인구 ${M10.pop1} vs ${M10.pop2} · 식량 ${M10.f1.toFixed(0)} vs ${M10.f2.toFixed(0)} (${(M10.fRel * 100).toFixed(2)}%) · ${M10.n}곳`);
       { const j = judge(M10); _t665.J10 = j;

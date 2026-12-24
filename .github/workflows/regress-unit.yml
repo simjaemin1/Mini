@@ -866,7 +866,7 @@ jobs:
     env:
       TIDE_FREEZE_MS: '372603'
       T2352_SHORT: '1'   # ★[T2352] 긴 하네스의 짧은 꼴(손잡이를 읽는 하네스만 · 분류표 초도 이 꼴로 잼)
-      TIMEOUT_SEC: '1500'
+      TIMEOUT_SEC: '2100'   # ★[T2375] 1500 → 2100 — `test-t2077-resume-100` 이 CI 에서 1,061 ~ 1,500초 넘게 걸려 시한에 잘렸다(하네스 하나의 시한 · 잡 60분은 그대로)
       DRAIN_SEC: '2'
     steps:
       - uses: actions/checkout@v4
