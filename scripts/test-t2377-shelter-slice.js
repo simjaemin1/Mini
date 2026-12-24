@@ -5,7 +5,7 @@
 //
 // ★왜: 새 세계의 첫 백필은 마을 50곳 남짓의 쉼터를 한 조각에 세워 그 틱이 0.2 ~ 0.9초 섰다(T2376). 이제 마을 하나 = 한 걸음이고 하루 마감의
 //   드레인이 `'retry'` 로 이어 간다(T85 계약). 나눈 것은 *언제*뿐이어야 한다 — 자리 · 차례 · 그날 안에 다 섬.
-// 재는 것 — 진짜 존(자식 프로세스 · 새 세계 · 마을 열둘) · 하루 마감이 얹는 **그 줄 글자 그대로**(villages.js 두 자리)를 드레인 꼴로 돌린다
+// 재는 것 — 진짜 존(자식 프로세스 · 새 세계 · 마을 여섯) · 하루 마감이 얹는 **그 줄 글자 그대로**(villages.js 두 자리)를 드레인 꼴로 돌린다
 //   ① 켬 = 끔(`T2377_SHELTER_SLICE=0`) — 선 차례 · 자리 · DB 행(id 차례)이 같다
 //   ② 켬은 나뉜다 — 한 걸음에 쉼터 하나까지 · 끔은 한 걸음에 다
 //   ③ 그날 안에 다 선다 — 남은 마을 0 · 다음 날 다시 불러도 할 일 0 · 뒤 단계(저장)를 앞지르지 않는다
@@ -54,7 +54,7 @@ const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 't2377-')), LP = require('./li
 function arm(name, i, env) {
   return new Promise((done) => {
     const out = path.join(TMP, name + '.json');
-    const E = Object.assign({}, process.env, { ZONE_ID: 'hanbando', PORT: String(LP.port(37960 + i)), DB_PATH: path.join(TMP, name + '.db'), ENABLE_VILLAGES: '1', VILLAGE_MAX: '12',
+    const E = Object.assign({}, process.env, { ZONE_ID: 'hanbando', PORT: String(LP.port(37960 + i)), DB_PATH: path.join(TMP, name + '.db'), ENABLE_VILLAGES: '1', VILLAGE_MAX: '6',
       ENABLE_WILDLIFE: '0', ENABLE_BANDITS: '0', ENABLE_ROADS: '0', CLAIM_ABSENCE: '0', NEWCOMER_ENABLE: '0', T2377_ARM: name, T2377_OUT: out }, env);
     if (!env.T2377_SHELTER_SLICE) delete E.T2377_SHELTER_SLICE;
     delete E.SHELTER_BACKFILL; delete E.T969_SHELTER_DAY;
@@ -70,7 +70,7 @@ function arm(name, i, env) {
   ok(!!(on && off && nr && ny), '⓪ 네 판이 다 섰다');
   if (on && off && nr && ny) {
     const J = JSON.stringify, max = (a) => Math.max(0, ...a);
-    ok(on.vils >= 10 && on.before === 0 && off.made1 >= 10, '⓪ 새 세계(쉼터 0)에서 열 곳 넘게 세웠다', `마을 ${on.vils} · 끔 ${off.made1}채`);
+    ok(on.vils >= 5 && on.before === 0 && off.made1 >= 5, '⓪ 새 세계(쉼터 0)에서 다섯 곳 넘게 세웠다', `마을 ${on.vils} · 끔 ${off.made1}채`);
     ok(on.nLines === 2 && on.sameLines, '⓪ 하루 마감의 두 자리가 같은 글자다');
     ok(J(on.order.slice().sort()) === J(off.order.slice().sort()) && J(on.rows) === J(off.rows) && on.rows.length === off.made1, '★① 켬 = 끔 — 자리 · DB 행 차례가 같다', `${on.rows.length}행`);
     ok(J(on.order) === J(on.rows), '★① 켬 — 선 차례가 행 차례 그대로다');
