@@ -877,7 +877,7 @@ function onbTwigFar(I, K, s) {
 const ONB_NO_TREE = '이 둘레에는 걸어서 닿는 나무가 없습니다.';
 //   나무가 드는 걸음인데 곧게 닿는 나무도 서버 답도 없나 — 도끼를 만들고 드는 걸음보다 먼저 가른다(뒤에 가르면 "돌도끼 들기 → 없음 → 돌괭이 들기 → 돌도끼 들기"로 맴돈다)
 function onbNoTreeFor(I, res) { if (res !== ONB_REACH_TREE || !I.nearRes) return false; const a = I.nearRes([res]); return !(a && !a.cut && !a.land) && onbTreeNone(I); }
-function onbTreeNone(I) { const A = (I && I.reach) ? I.reach(ONB_REACH_TREE) : null; return !!(A && !A.ok && !A.out); }
+function onbTreeNone(I) { const A = (I && I.reach) ? I.reach(ONB_REACH_TREE) : null; return !!(A && !A.ok && !A.out && !A.was); }
 function onbNoTreeFirst(p) { if (p && Array.isArray(p.guide)) p.guide = [`${ONB_NO_TREE} `].concat(p.guide); return p; }
 //   ★[T2146] 보이는 것이 다 마을 땅 안이면 지어내지 않고 땅 밖으로(방위 = 그 마을 가운데의 반대쪽 · 방위 낱말은 T1204 표 · 없으면 방위 없이)
 function onbLookTxt(I, noun, cut, land, res) {
@@ -887,6 +887,7 @@ function onbLookTxt(I, noun, cut, land, res) {
     if (A && A.ok && A.here) return `${noun}${jo(noun, '이', '가')} 바로 곁에 있습니다.`;
     const tt = onbReachTxt(I, ONB_REACH_TREE, noun); if (tt) return tt;
     if (onbTreeNone(I)) return ONB_NO_TREE;
+    if (A && !A.ok && A.was && I.words) return `둘러본 곳 가운데 걸어서 닿는 나무는 ${I.words(A.was.x - A.x, A.was.y - A.y)}으로 ${Math.max(1, Math.round(Math.hypot(A.was.x - A.x, A.was.y - A.y) / 32))}걸음입니다.`;   // ★[T2366] 재료를 모으다 찾는 둘레를 벗어났어도 조금 전 답한 나무가 있다
   }
   const rt = res === ONB_REACH_ROCK ? onbReachTxt(I, 'rock', noun) : null;   // ★[T2262] 바위 — 서버가 걸어서 닿는 쪽 · 걸음을 답했으면 그 말(없으면 종전 셋)
   if (rt) return rt;
@@ -2853,10 +2854,18 @@ const ONB_REACH_VEIN = 'vein';   // ★[T2358 ㉢] 부탁받은 광석이 나는
 const ONB_REACH_ORES = 'ores';   // ★[T2366] 광석 부탁 여럿의 걸음 · 캐는 분(품목을 쉼표로 이어 묻는다)
 const ONB_REACH_KINDS = { water: 1, rock: 1, food: 1, twig: 1, reed: 1, fish: 1, cook: 1, vein: 1, tree: 1, ores: 1 };
 const onbReach = {}, onbReachAsk = {};
+// ★[T2366] 나무 답이 있다가 "없음"이 되면 앞 답의 끝 칸을 달아 둔다(`was`) — 돌도끼 재료를 모으러 스무 걸음 나온 것만으로 "나무가 없습니다. 다른 부탁을 보십시오"에 3분 넘게 두 번 섰다(가을 어촌1 · 부탁이 다 곡괭이가 드는 광석).
+//     그 자리 가까이(40걸음)에서도 없다면 베인 것이니 잊고 · 300걸음 넘게 떠나도 잊는다.
+function onbTreeWas(P, msg) {
+  if (msg.kind !== ONB_REACH_TREE || msg.ok || msg.out || !P) return null;
+  const w = (P.ok && P.ex != null) ? { x: P.ex, y: P.ey } : P.was, d = w ? Math.hypot(w.x - msg.x, w.y - msg.y) / 32 : 0;
+  return (d >= 40 && d <= 300) ? w : null;
+}
 function onbReachTake(msg) {
   if (!msg || !ONB_REACH_KINDS[msg.kind]) return;
   const P = onbReach[msg.kind], keep = msg.kind === ONB_REACH_ORES && msg.out && P && P.list;   // ★[T2366] 물음을 안 받는 들판에 나가도 고른 광석이 바뀌지 않게 앞 답을 둔다
-  if (!keep) onbReach[msg.kind] = Object.assign({}, msg, { cell: Math.floor((+msg.x || 0) / 32) + ',' + Math.floor((+msg.y || 0) / 32) });
+  const was = onbTreeWas(P, msg);
+  if (!keep) onbReach[msg.kind] = Object.assign({}, msg, was ? { was } : {}, { cell: Math.floor((+msg.x || 0) / 32) + ',' + Math.floor((+msg.y || 0) / 32) });
   const Q = onbReachAsk[msg.kind]; if (Q) Q.wait = false;
 }
 function onbReachGet(c, kind, item) {

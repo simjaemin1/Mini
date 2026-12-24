@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @regress
-// @bait 7
+// @bait 8
 // === scripts/test-t2366-ore-pick.js — 「지금 할 일」이 광석 부탁을 고를 때 빨리 캘 수 있는 것부터 · 바위 답은 잠든 땅까지 (T2366) ===
 // ★왜 [지시 T2366 · T2364 표] 칸이 광석 부탁끼리는 삯이 큰 것을 골라 어촌1 은 금(54분)을 구리(3분)보다, 임업1 은 은(512분)을 납(33분)보다 먼저 권했다 ·
 //   바위 칸 물음은 켜진 땅(손님 둘레 5×5 청크)만 봐 121걸음 앞 바위를 두고 "없음"이라 답했다.
@@ -9,11 +9,12 @@
 //      나무 부탁이 있으면 그것 먼저(묻지도 않음) · 가려낸 금을 가졌으면 납품 · 못 가졌을 땐 가려낸 꼴로 갈라지지 않음
 //   ② 60분 넘으면 "여러 날 걸리는 부탁입니다" 한 마디 · 분 수는 글에 없음 · 60분 안이면 없음
 //   ③ 다시 묻기 — 칸을 옮겨도 60초 안에는 안 묻고 · 60초 뒤나 부탁이 바뀌면 묻는다 · 둘레 밖 답이 와도 앞 답을 둔다
+//   ⑦ 나무 답이 있다가 재료를 모으러 조금 나와 "없음"이 되면 앞 답의 자리를 말한다("다른 부탁을 보십시오"에 3분 서던 것) · 그 자리 가까이에서도 없거나 300걸음 넘게 떠나면 종전
 // 존 아이(새 세계):
 //   ④ 광석 물음의 걸음 = 광물마다 따로 물은 광맥 답의 걸음 · 하나 캐는 분 = 그 칸의 품위 · 몫으로 따로 셈한 값 · 닿는 광맥 없음 = null · 마을 사람은 안 듦 · 모르는 품목만이면 안 듦
 //   ⑤ 캐다 만 칸이 있으면 그 칸까지 · 캔 분이 실림 · 다시 칠 타 수보다 걸음이 더 들면 가장 가까운 칸(광맥 두 걸음 앞에서 152걸음 밖 38/60 칸으로 돌려보내던 것)
 //   ⑥ 바위 — 둘레만 켠 답 = 넓게 켠 답 · 셈한 뒤 거둔 바위는 빠짐 · 찾기가 청크를 켜지 않음
-// 미끼: ㉠ 분을 안 봄 → ① · ㉡ 한 마디를 뺌 → ② · ㉢ 다시 묻기 박자를 뺌 → ③ · ㉣ 캐다 만 칸을 안 봄 → ⑤ · ㉤ 잠든 청크 바위를 안 봄 → ⑥ · ㉥ 광물 몫을 안 봄 → ④ · ㉦ 걸음을 안 견주고 늘 캐다 만 칸 → ⑤
+// 미끼: ㉠ 분을 안 봄 → ① · ㉡ 한 마디를 뺌 → ② · ㉢ 다시 묻기 박자를 뺌 → ③ · ㉣ 캐다 만 칸을 안 봄 → ⑤ · ㉤ 잠든 청크 바위를 안 봄 → ⑥ · ㉥ 광물 몫을 안 봄 → ④ · ㉦ 걸음을 안 견주고 늘 캐다 만 칸 → ⑤ · ㉧ 앞 나무 답을 안 달아 둠 → ⑦
 'use strict';
 if (require.main === module) require('./lib-port').noCentral();
 const path = require('path'), fs = require('fs'), vm = require('vm');
@@ -123,9 +124,15 @@ function clientRun(src) {
   const take = (m) => { Cx.__m = Object.assign({ type: 'reach_hint', kind: 'ores', x: me.x, y: me.y, gap: 1000 }, m); vm.runInContext('onbReachTake(__m)', Cx); };
   r.g0 = get('a,b'); take({ item: 'a,b', ok: true, list: { v: 1 } }); CLK.t += 5000; r.g1 = get('a,b', 3); r.g2 = get('a', 3); take({ item: 'a', ok: true, list: { v: 2 } }); CLK.t += 61000; r.g3 = get('a', 5);
   take({ item: 'a', ok: false, out: true, x: me.x + 160 }); r.g4 = get('a', 5);
+  // ⑦ 나무 답이 있다가 "없음" — d = 앞 답 끝 칸까지 걸음
+  const tree = (d) => { for (const m of [{ ok: true, dir: '쪽', steps: d, ex: me.x - d * 32, ey: me.y }, { ok: false }, { ok: false }]) { Cx.__m = Object.assign({ type: 'reach_hint', kind: 'tree', x: me.x, y: me.y, gap: 1000 }, m); vm.runInContext('onbReachTake(__m)', Cx); }
+    const A = vm.runInContext("onbReachGet({ meta: {} }, 'tree')", Cx); Cx.myAbsPredicted.x = me.x;
+    return plan([R('ore_copper', 1)], EL, { tools: [{ id: 'a', type: 'axe', d: 9 }], held: 'a', reach: (k, item) => (k === 'tree' ? A : k === 'ores' ? { ok: true, item, list: EL } : null) }).t; };
+  r.w139 = tree(139); r.w20 = tree(20); r.w400 = tree(400);
   return r;
 }
 const T = {
+  h: (r) => /걸어서 닿는 나무는 쪽으로 139걸음입니다\./.test(r.w139) && !/다른 부탁을 보십시오/.test(r.w139),
   a: (r) => r.a.join() === 'ore_copper,ore_gold,ore_silver,ore_tin' && r.i1.k === 'ore_lead',
   b: (r) => /여러 날 걸리는 부탁입니다\. /.test(r.i2.t) && !/여러 날/.test(r.i1.t + r.first.t),
   c: (r) => r.g0[0] === 1 && r.g1[0] === 0 && r.g1[1] === 1 && r.g2[0] === 1 && r.g3[0] === 1,
@@ -142,6 +149,8 @@ ok(T.b(R) && /여러 날/.test(R.hide.t), '② 60분 넘는 부탁만 "여러 �
 ok(!/\d+\s*분/.test(R.i2.t + R.first.t), '② 분 수는 글에 없음');
 ok(T.c(R), '③ 칸을 옮겨도 60초 안에는 안 묻고 · 부탁이 바뀌거나 60초 뒤엔 물음', JSON.stringify([R.g0, R.g1, R.g2, R.g3]));
 ok(R.g4[1] === 2, '③ 둘레 밖 답이 와도 앞 답을 둠', JSON.stringify(R.g4));
+ok(T.h(R), '⑦ 나무 둘레를 조금 벗어나도 앞 답의 자리를 말함', R.w139);
+ok(/나무가 없습니다\. 다른 부탁을 보십시오/.test(R.w20) && /나무가 없습니다\. 다른 부탁을 보십시오/.test(R.w400), '⑦ 그 자리 가까이에서도 없음(베임) · 300걸음 밖 → 종전', R.w20);
 
 function run(arm) {
   return new Promise((res) => {
@@ -173,10 +182,11 @@ const CB = {
   a: ['(c.m < best.m || (c.m === best.m && c.rw > best.rw))', '(c.rw > best.rw)'],
   b: ["${pk.long ? '여러 날 걸리는 부탁입니다. ' : ''}", ''],
   c: ['  if (!old && (!A || A.cell', '  if ((!A || A.cell'],
+  h: ['return (d >= 40 && d <= 300) ? w : null;', 'return null;'],
 };
 const bait = (k) => { const n = LB.count(LSRC, CB[k][0]); let red = false; if (n === 1) { try { red = !T[k](clientRun(LSRC.split(CB[k][0]).join(CB[k][1]))); } catch (e) { red = false; } } return { n, red }; };
 const ZSRC = rd('server/zone.js'), zb = (k) => { const n = LB.count(ZSRC, ZB[k][0]), o = n === 1 ? (k === 'g' ? O.g : O.def) : { err: 'n' }; return { n, red: !o.err && !TS[k](o), e: o.err || '' }; };
-const ba = bait('a'), bb = bait('b'), bc = bait('c'), bd = zb('d'), be = zb('e'), bf = zb('f'), bg = zb('g');
+const ba = bait('a'), bb = bait('b'), bc = bait('c'), bd = zb('d'), be = zb('e'), bf = zb('f'), bg = zb('g'), bh = bait('h');
 ok(ba.n === 1 && ba.red, '미끼 ㉠ 분을 안 보고 삯만 → ① 빨강 — 바꾼 자리 1곳', `${ba.n}`);
 ok(bb.n === 1 && bb.red, '미끼 ㉡ 한 마디를 뺌 → ② 빨강 — 바꾼 자리 1곳', `${bb.n}`);
 ok(bc.n === 1 && bc.red, '미끼 ㉢ 다시 묻기 박자를 뺌 → ③ 빨강 — 바꾼 자리 1곳', `${bc.n}`);
@@ -184,6 +194,7 @@ ok(bd.n === 1 && bd.red, '미끼 ㉣ 캐다 만 칸을 안 봄 → ⑤ 빨강 �
 ok(be.n === 1 && be.red, '미끼 ㉤ 잠든 청크 바위를 안 봄 → ⑥ 빨강 — 바꾼 자리 1곳', `${be.n} ${be.e}`);
 ok(bf.n === 1 && bf.red, '미끼 ㉥ 광물 몫을 안 봄 → ④ 빨강 — 바꾼 자리 1곳', `${bf.n} ${bf.e}`);
 ok(bg.n === 1 && bg.red, '미끼 ㉦ 걸음을 안 견줌 → ⑤ 빨강 — 바꾼 자리 1곳', `${bg.n} ${bg.e}`);
+ok(bh.n === 1 && bh.red, '미끼 ㉧ 앞 나무 답을 안 달아 둠 → ⑦ 빨강 — 바꾼 자리 1곳', `${bh.n}`);
 console.log(`\n${fail ? '✗' : '✓'} ${pass} 통과 · ${fail} 실패`);
 process.exit(fail ? 1 : 0);
 })();
