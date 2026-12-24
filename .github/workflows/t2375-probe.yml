@@ -1,0 +1,27 @@
+# 임시 탐침(T2375 덧) — test-tick-slicer 를 CI 러너에서 되풀이(보통 셋 + 미끼 하나) · 다음 커밋에서 지운다
+name: t2375-probe
+on:
+  push:
+    branches: ['claude/project-thread-n4zvmr']
+    paths: ['.github/workflows/t2375-probe.yml']
+concurrency: { group: 't2375-${{ github.sha }}' }
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy: { fail-fast: false, matrix: { i: [1,2,3,4,5,6,7,8,9,10] } }
+    env: { TIDE_FREEZE_MS: '372603', T2352_SHORT: '1', DRAIN_SEC: '2' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22', cache: 'npm' }
+      - run: npm ci --no-audit --no-fund
+      - run: |
+          set +e
+          for k in 1 2 3 K; do
+            B=''; [ $k = K ] && B=skip-trade
+            T665_DUMP=/tmp/d.json SLICER_BAIT=$B node scripts/test-tick-slicer.js > /tmp/t.log 2>&1; echo "PROBE$k rc=$?"
+            grep -E "✗|⑩|2B|잡음 바닥 B|통과 /" /tmp/t.log | sed "s/^/P$k /" | cut -c1-420
+            echo "RAW$k $(gzip -c /tmp/d.json | base64 -w0)"; rm -f /tmp/d.json
+          done
+          exit 0
