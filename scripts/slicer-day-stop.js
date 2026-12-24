@@ -20,6 +20,7 @@ Module._load = function (request) {
     //   바로 다음 프레임이 그다음 날을 연다(타이머가 끼기 전). ⇒ 존이 매 프레임 부르는 `onGameTick` 을 감싸 **부르기 직전**에 본다:
     //   econ 날이 목표에 닿았으면 얼린다 — 얼림 검사는 그 함수 안에서 마감 조각이 다 빠진 뒤·새 날을 열기 전에 있으니 목표 + 1 일은 열릴 수 없다.
     let d0 = null, done = false, st = null, doneAll = false;   // ★[T1033] doneAll — '마감 · 저장 끝' 한 번
+    globalThis.__slicerDay = () => (st && st.world ? st.world.day : null);   // ★[T2376] `slicer-loop-days.js` 가 읽는 날(읽기만)
     const _tick = m.onGameTick;
     m.onGameTick = function (now) {
       if (!done) {

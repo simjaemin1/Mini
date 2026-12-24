@@ -1,0 +1,5 @@
+// 끝난 잡 로그 → /root/w/ci/<tag>-<job>-<k>/ 에 자취 풀기
+const {execFileSync:X}=require('child_process'),fs=require('fs');const [run,tag]=process.argv.slice(2);const R='repos/simjaemin1/Mini',api=p=>X('gh',['api',p],{encoding:'utf8',maxBuffer:1<<28});
+const J=JSON.parse(api(`${R}/actions/runs/${run}/jobs?per_page=50`)).jobs;let n=0;for(const [q,j] of J.entries()){if(j.status!=='completed')continue;const f=`/root/w/ci/${tag}-${j.id}.txt`;if(!fs.existsSync(f))fs.writeFileSync(f,api(`${R}/actions/jobs/${j.id}/logs`));const t=fs.readFileSync(f,'utf8').split('\n').map(l=>l.slice(29));
+for(const k of [1,2]){const b=t.filter(l=>l.startsWith(`RAW${k} `)).map(l=>l.slice(5)).join('');if(!b)continue;const d=`/root/w/ci/${tag}/${String(q).padStart(2,'0')}-${k}`;fs.mkdirSync(d,{recursive:true});X('tar',['xz','-C',d],{input:Buffer.from(b,'base64')});fs.writeFileSync(d+'/log',t.filter(l=>l.startsWith(`P${k} `)||l.startsWith(`PROBE${k} `)).join('\n'));n++}}
+console.log('잡',J.filter(j=>j.status==='completed').length,'/',J.length,'판',n)
