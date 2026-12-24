@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @regress
-// @bait 6
+// @bait 7
 // === scripts/test-t2304-fish-ladder.js — 겨울 새 손님 배고픔 칸 ②: 낚아 구워 먹는 사다리를 실제로 엶 (T2304 · 판정 130 · 손잡이 없음 · 값 무변) ==========
 // ★왜 [지시 T2304 · 판정 130 "열매는 6 ~ 7월만 · 겨울 새 손님의 첫 끼는 낚시를 안내"] T2282 첫 판에서 낚시 사다리는 "둘레에 보이는 덤불이 없습니다"(철 밖 덤불은 잔가지를 안 줌)에서
 //   33분 멈춰 뺐다 — 칸은 보이는 덤불만 잔가지 출처로 셌다. S8 T2283 봇은 잔가지를 숲 바닥에서 · 풀을 갈대 물가에서 얻어 5 ~ 22분에 먹었다. 그 걸음을 칸이 말하게:
@@ -18,7 +18,7 @@
 //   ⑧ 재료 다 있음 → 제작 [K] · 낚싯대 있음 → 손에 들기 [I] · 든 뒤 낚을 물 답 → 쪽 · 걸음 + [Shift F] · 물가 → 던지기
 //   ⑨ 날 물고기 → 굽는 불 답(마을 화덕) → 쪽 · 걸음 · 불 곁(요리 창 열림) → "모닥불 창에서 ○의 만들기를 누르십시오" · 걸어 둔 굽기 다 됨 → 받기
 //   ⑩ 게시판 줄은 지금 가방의 것으로 채울 수 있고 삯이 먹을 것인 부탁만(`onbBoardFoodPick` — 가방 0 · 삯 0 이면 없음) · 낚시 사다리가 먼저
-// 미끼: ㉠ 잔가지 칸에서 철 밖 덤불을 안 뺌 → ①⑤ 빨강 · ㉡ 잔가지 칸에서 E 가 고르는 자연물을 안 봄 → ① 빨강 · ㉢ 클라 낚시 사다리 부름을 뺌 → ⑥ 빨강 · ㉣ 갈대 이름 대신 날 열쇠 → ⑦ 빨강
+// 미끼: ㉠ 잔가지 칸에서 철 밖 덤불을 안 뺌 → ①⑤ 빨강 · ㉡ 잔가지 칸에서 E 가 고르는 자연물을 안 봄 → ① 빨강 · ㉢ 클라 낚시 사다리 부름을 뺌 → ⑥ 빨강 · ㉣ 갈대 이름 대신 날 열쇠 → ⑦ 빨강 · ㉦ 쪽 없는 답(이미 선 칸)을 버림 → ⑥ 빨강(T2366)
 'use strict';
 if (require.main === module) require('./lib-port').noCentral();
 const path = require('path');
@@ -39,6 +39,7 @@ const BAITS = {
 const CBAITS = {
   c1: ['  if (RF && !RF.ok) { const fl = onbFishLadder(I, K, at); if (fl) { if (r) fl.foodCut = onbFoodKey(r); return wn(fl); } }', ''],
   c2: ['noun = bw ? (bw.reed ? ONB_REED_NOUN : onbResKo(I, bw.res)) : it;', 'noun = bw ? ko(bw.res) : it;'],
+  c3: ['if (A && A.ok && (A.here || A.dir) && A.steps >= 1', 'if (A && A.ok && A.dir && A.steps >= 1'],
 };
 
 async function child(arm) {
@@ -174,6 +175,9 @@ function clientRun(src) {
   r.twigOk = r.twig === '배가 고픕니다. 물가에서 물고기를 낚아 구워 먹을 수 있습니다. 막대 낚싯대를 만들려면 잔가지 1개와 풀 2개가 있어야 합니다. 지금 잔가지 0개, 풀 0개가 있습니다. 걸어서 닿는 잔가지 자리는 해 지는 쪽으로 12걸음입니다. 거기서 [E] 키로 잔가지를 주우십시오.';
   T('here', plan(base({ reach: RH(Object.assign({ twig: Object.assign({}, tw, { steps: 1, ex: me.x, ey: me.y, here: true }), reed: rd2 }, NO)) })));
   r.hereOk = /여기서 \[E\] 키로 잔가지를 주우십시오\.$/.test(r.here);
+  //   ★[T2366] 갈대 물가에 이미 섰으면(서버 답 `here` · 쪽 없음) 더 먼 잔가지로 보내지 않는다 — 가을 광산4 가 다섯 걸음을 9분 오갔다
+  T('reedHere', plan(base({ reach: RH(Object.assign({ twig: tw, reed: { ok: true, dir: null, steps: 1, around: false, x: me.x, y: me.y, ex: me.x, ey: me.y, here: true } }, NO)) })));
+  r.reedHereOk = /여기가 갈대 물가입니다\. \[E\] 키로 갈대를 베십시오\(한 번에 풀 1개\)\.$/.test(r.reedHere);
   // ⑦ 갈대 — 잔가지는 가졌음 → 갈대 답 · 보이는 갈대가 건너편
   T('reed', plan(base({ bag: { twig: 1 }, reach: RH(Object.assign({ twig: tw, reed: rd2 }, NO)) })));
   r.reedOk = r.reed.indexOf('걸어서 닿는 갈대 물가는 북쪽으로 돌아 30걸음입니다. 풀은 물가 갈대에서도 얻습니다. 물가에 서서 [E] 키로 갈대를 베십시오(한 번에 풀 1개).') >= 0;
@@ -221,6 +225,7 @@ console.log('\n=== 겨울 새 손님 — 낚아 구워 먹는 사다리 (T2304) 
 const CRn = clientRun(LSRC);
 ok(CRn.twigOk, '⑥ 먹을 것 답 없음 · 빈손 → 걸음 적은 재료(잔가지) 서버 답 쪽 · 걸음 + [E]', CRn.twig);
 ok(CRn.hereOk, '⑥ 걸음 끝 칸에 섬 → "여기서 [E]"', CRn.here);
+ok(CRn.reedHereOk, '⑥ ★갈대 물가에 이미 섬(답에 쪽 없음) → "여기가 갈대 물가" — 더 먼 잔가지로 안 보냄(T2366)', CRn.reedHere);
 ok(CRn.seenOk, '⑥ ★보이는 먹을 것이 건너편뿐이고 서버 답이 없음이면 사다리를 세움(T2346 — 종전 "조금 걸어"를 뒤집음)', CRn.seen);
 ok(CRn.noMatOk, '⑥ ★끊는 규칙 — 걸어서 닿는 잔가지 자리가 없으면(상한 안) 사다리를 안 싣고 종전 글(걷는 동안 다시 물음)', CRn.noMat);
 ok(CRn.reedOk, '⑦ 갈대 답 → 갈대 물가 쪽 · 돌아 · 걸음 + [E] 갈대 베기', CRn.reed);
@@ -264,6 +269,7 @@ if (O.b4) ok(LB.count(SRC, BAITS.b4[0][0]) === 1 && !O.b4.err && bad(O.b4, 'cook
 for (const [k, [a, b]] of Object.entries(CBAITS)) {
   const n = LB.count(LSRC, a), cr = n === 1 ? clientRun(LSRC.split(a).join(b)) : {};
   if (k === 'c1') ok(n === 1 && !cr.twigOk, '미끼 ㉢ 클라 낚시 사다리 부름을 뺌 → ⑥ 빨강 — 바꾼 자리 1곳', `${n} · ${cr.twig}`);
+  if (k === 'c3') ok(n === 1 && !cr.reedHereOk, '미끼 ㉦ 쪽 없는 답을 버림 → ⑥ 빨강 — 바꾼 자리 1곳', `${n} · ${cr.reedHere}`);
   if (k === 'c2') ok(n === 1 && (cr.leak || []).length > 0, '미끼 ㉣ 갈대 이름 대신 날 열쇠 → ⑦ 빨강 — 바꾼 자리 1곳', `${n} · ${JSON.stringify((cr.leak || []).slice(0, 1))}`);
 }
 console.log(`\n${fail ? '✗' : '✓'} ${pass} 통과 · ${fail} 실패`);

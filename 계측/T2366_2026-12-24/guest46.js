@@ -155,6 +155,9 @@ async function guest(browser, vname, gi, VIL, OUTDIR, CAP, PH) {
     //     눈에 보이는 둘레(±40칸)에서 클라의 땅 · 벽 자로 칸 길을 찾아 목표에 가장 가까운 칸 쪽으로 제 몫(64 px/초)만큼 간다. 그렇게 더 가까워질 수 없을 때만 앞 판틀의 걸음(물 건너기).
     const to = await pg.evaluate(([x0, y0, x1, y1, go]) => {
       if (typeof clientIsBlockedByWall !== 'function' || typeof isTerrainBlockedAtAbs !== 'function') return { err: 1 };
+      const L = Math.hypot(x1 - x0, y1 - y0), g = Math.min(go, L), U = (t) => [x0 + (x1 - x0) * t / (L || 1), y0 + (y1 - y0) * t / (L || 1)]; let open = L > 1;   // 곧은 길이 트였으면 곧게(사람처럼) — 칸 길로만 걸으면 "곧게 닿는 덤불" 줄에서 벗어나 글이 오갔다(가을 셋째 판 어촌1)
+      for (let t = 16; open && t < L + 16; t += 16) { const a = U(Math.min(t, L)), b = U(t - 16); if (t < L - 32 && (isTerrainBlockedAtAbs(a[0], a[1]) || (typeof isWaterAtAbs === 'function' && isWaterAtAbs(a[0], a[1])) || clientIsBlockedByWall(a[0], a[1], b[0], b[1], 0))) open = false; }
+      if (open && !(typeof isWaterAtAbs === 'function' && isWaterAtAbs(...U(g))) && !isTerrainBlockedAtAbs(...U(g))) { const e = U(g); return { x: e[0], y: e[1] }; }
       const F = Math.floor, C = (t) => t * 32 + 16, R = 40, N = 2 * R + 1, sx = F(x0 / 32), sy = F(y0 / 32), I = (x, y) => (y - sy + R) * N + (x - sx + R), D = new Float64Array(N * N).fill(1e9), P = new Int32Array(N * N).fill(-1), W = new Uint8Array(N * N);
       const bad = (x, y) => { const i = I(x, y); if (!W[i]) W[i] = (isTerrainBlockedAtAbs(C(x), C(y)) || (typeof isWaterAtAbs === 'function' && isWaterAtAbs(C(x), C(y)))) ? 2 : 1; return W[i] === 2; };
       const st = (x, y, nx, ny) => Math.abs(nx - sx) <= R && Math.abs(ny - sy) <= R && !bad(nx, ny) && !clientIsBlockedByWall(C(nx), C(ny), C(x), C(y), 0);

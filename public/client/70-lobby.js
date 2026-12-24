@@ -1358,7 +1358,7 @@ function onbFishLadder(I, K, at) {
     let pick = null;
     for (const m of lack) {
       const kd = KIND[m], A = ans[m]; if (!kd) continue;
-      if (A && A.ok && A.dir && A.steps >= 1 && (!pick || A.steps < pick.A.steps)) pick = { m, kd, A };
+      if (A && A.ok && (A.here || A.dir) && A.steps >= 1 && (!pick || A.steps < pick.A.steps)) pick = { m, kd, A };   // ★[T2366] 이미 선 칸의 답은 쪽이 없다(`dir` null · `here`) — 종전엔 버려서 갈대 물가에 서면 딴 재료로 보내고 떠나면 도로 불렀다(가을 광산4 9분)
     }
     if (pick) {
       const it = ko(pick.m), A = pick.A, reed = pick.kd === ONB_REACH_REED;
