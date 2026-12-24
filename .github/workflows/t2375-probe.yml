@@ -24,3 +24,4 @@ jobs:
             tar cz -C /tmp $(cd /tmp; ls slicer-*-life.jsonl) | base64 -w 4000 | sed "s/^/RAW$k /"
           done
           true
+# 둘째
