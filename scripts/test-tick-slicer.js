@@ -90,6 +90,20 @@ function lifeJudge(ref, whole, subj) {
   const a = line(Q, med), b = line(heavy.slice(0, 1), (v) => Math.min(...v));
   return { n: keys.length, at: heavy[0], a, b, ok: a.ok && b.ok, step: Math.min(...subj.map((x) => x.m.get(heavy[0]).max)), whole: whole.m.get(heavy[0]).sum };
 }
+// ── ★★[T2376 2026-12-25] ⑥ 의 자 — 같은 날끼리 · 날들의 가운데 값(증인 `slicer-loop-days.js` 머리에 까닭) ─────────────────────────
+//   날마다: 대조군 = 두 팔 평균 · 조각내기 = 같은 손잡이 두 팔(`head` · `aa`) 가운데 작은 값(멈칫은 더하기만 한다). 효과비 · 잡음비 다 날들의 가운데 값.
+const loopOut = (label) => `/tmp/slicer-${label}-loop.jsonl`;
+function loopRead(label) {
+  const m = new Map(); try { for (const l of fs.readFileSync(loopOut(label), 'utf8').trim().split('\n')) { const [d, t] = JSON.parse(l); m.set(d, Math.max(m.get(d) || 0, t)); } } catch (e) {}
+  return m;
+}
+function loopJudge(whole, subj) {
+  const days = [...whole[0].keys()].filter((d) => STOP_AT != null && d > STOP_AT - DAYS && d <= STOP_AT && [...whole, ...subj].every((x) => x.has(d))).sort((x, y) => x - y);
+  if (!days.length) return { n: 0, effect: 0, noise: Infinity, text: '없음' };
+  const rows = days.map((d) => ({ d, w: whole.map((x) => x.get(d)), s: subj.map((x) => x.get(d)) }));
+  const effect = med(rows.map((r) => (r.w[0] + r.w[1]) / 2 / Math.min(...r.s))), noise = med(rows.map((r) => Math.max(...r.w) / Math.min(...r.w)));
+  return { n: days.length, effect, noise, text: rows.map((r) => `${r.d}일 ${r.w.map((v) => v.toFixed(0)).join('·')} → ${r.s.map((v) => v.toFixed(0)).join('·')}`).join(' | ') };
+}
 const fmtLife = (j) => `무거운 넷째 몫 ${j.a.r.toFixed(2)} ≤ ${j.a.lim.toFixed(2)} · 가장 무거운 마을-날(${j.at}) ${j.b.r.toFixed(2)} ≤ ${j.b.lim.toFixed(2)}(${j.step.toFixed(1)} ÷ ${j.whole.toFixed(1)}ms) · 마을-날 ${j.n}`;
 // ── ★★[T2375 덧] 팔마다 띄운 시각의 낮밤을 같게 — 게임 하루는 실제 24분이고 한 판은 5 ~ 7분이라, 팔을 차례로 띄우면 팔마다 게임 시각이 다르다 ──
 //   마을 사람은 그 시각을 보고 일하거나 쉰다 → 저녁 · 밤에 띄운 팔 하나만 사람 1명 · 식량 300 ~ 480 갈리는 판이 잦다. 그것이 ⑧ ⑨ ⑩ 크기 줄 빨강의 뿌리다
@@ -109,6 +123,7 @@ async function arm(label, sliceMs, extraEnv) {
   const CDB = `/tmp/slicer-${label}-c.db`, ZDB = `/tmp/slicer-${label}-z.db`;
   const ECON = `/tmp/slicer-${label}-econ.jsonl`; try { fs.unlinkSync(ECON); } catch (e) {}   // ★[T645] ⑨ 의 증인(econ 마을 칸 조각 이름 — `slicer-econ-ids.js`)
   const LIFE = lifeOut(label); try { fs.unlinkSync(LIFE); } catch (e) {}   // ★[T2375] ⑩ 의 증인(생활층 조각마다 마을 · 날 · 걸린 ms — `slicer-life-steps.js`)
+  const LOOP = loopOut(label); try { fs.unlinkSync(LOOP); } catch (e) {}   // ★[T2376] ⑥ 의 증인(날마다 가장 긴 막힘 — `slicer-loop-days.js`)
   cp(SEED_C, CDB); cp(SEED_Z, ZDB);
   const PH = phaseEnv();   // ★[T2375 덧]
   const _central = boot('central.js', { ...PH, PORT: String(CPORT), DB_PATH: CDB, PUBLIC_HOST: 'localhost', ENABLED_ZONES: 'hanbando' });
@@ -126,7 +141,7 @@ async function arm(label, sliceMs, extraEnv) {
     SLICER_BAIT: '', SLICER_LIFE_BAIT: '',   // ★[T665] 미끼는 부모 env 에서 새지 않게 — 조각내기 팔만 `extraEnv` 로 받는다
     ...(extraEnv || {}),   // ★[T513] 팔마다 손잡이 하나 더(`T513_DAY_SLICE` 팔)
     // ★[T645] ⑨ 증인 — econ 정본 조각의 마을 칸이 하루에 어느 마을로 따로 불렸나(시간 무관 · 존 코드 무접촉 · 값 무변)
-    NODE_OPTIONS: `${PH.NODE_OPTIONS} --require ${path.join(__dirname, 'slicer-econ-ids.js')} --require ${path.join(__dirname, 'slicer-day-stop.js')} --require ${path.join(__dirname, 'slicer-life-steps.js')}`.trim(), SLICER_ECON_OUT: ECON, SLICER_LIFE_OUT: LIFE,
+    NODE_OPTIONS: `${PH.NODE_OPTIONS} --require ${path.join(__dirname, 'slicer-econ-ids.js')} --require ${path.join(__dirname, 'slicer-day-stop.js')} --require ${path.join(__dirname, 'slicer-life-steps.js')} --require ${path.join(__dirname, 'slicer-loop-days.js')}`.trim(), SLICER_ECON_OUT: ECON, SLICER_LIFE_OUT: LIFE, SLICER_LOOP_OUT: LOOP,
     SLICER_STOP_DAYS: String(DAYS),   // ★[T665] 모든 팔을 같은 날에서 세운다(`slicer-day-stop.js` — 같은 날끼리 견주게)
     ...(STOP_AT != null ? { SLICER_STOP_AT: String(STOP_AT) } : {}),   //   절대 날 = 씨앗 날 + DAYS(부팅 날을 늦게 읽어 한 팔만 하루 밀리던 판이 있었다)
     // ★[T42 뒤] 교역로 **선계산을 끈다.** 이 하네스의 주제는 *일틱 조각내기*이고, 선계산은
@@ -235,8 +250,8 @@ async function arm(label, sliceMs, extraEnv) {
   // ★★[T513 2026-09-29] **"잴 만큼 무거운 하루"의 문턱을 유도한다**(새 수 0). 종전 `≥300ms` 는 지은 수였고
   //   컨테이너가 빨라지자 야간 3밤 상시 빨강이 됐다(하루 131~213ms — 제품이 아니라 **자가 못 잰 것**).
   //   조각내기가 벌 수 있는 몫 = 대조군 한 프레임(≈ 하루 전부) ÷ 조각내기 팔의 가장 큰 조각(더는 못 자른다).
-  //   ③·⑥ 이 "줄었다"를 가르려면 그 몫이 **FK × NMAX**(이 파일의 두 문턱 · 효과비 > 잡음비 × FK · 잡음비 < NMAX)를 넘어야 한다.
-  //   ⇒ 못 넘으면 이 판은 **잴 수 없는 판**이다 — 그 사실을 적고 초록으로 둔다(효과 판정 ③·⑥ 은 '나빠지지 않았다'만 · ③ 의 1/3 줄은 건너뛴다).
+  //   ③ 이 "줄었다"를 가르려면 그 몫이 **FK × NMAX**(이 파일의 두 문턱 · 효과비 > 잡음비 × FK · 잡음비 < NMAX)를 넘어야 한다.
+  //   ⇒ 못 넘으면 이 판은 **잴 수 없는 판**이다 — 그 사실을 적고 초록으로 둔다(효과 판정 ③ 은 '나빠지지 않았다'만 · ③ 의 1/3 줄은 건너뛴다 · ⑥ 은 [T2376] 뒤로 이것을 안 본다).
   const _FK0 = parseFloat(process.env.SLICER_FRAME_K || '1.8') || 1.8, _NM0 = parseFloat(process.env.SLICER_NOISE_MAX || '1.5') || 1.5;
   const _room = a.total / Math.max(1, b.maxChunk || 1), _need = _FK0 * _NM0;
   const MEASURABLE = _room >= _need;
@@ -318,24 +333,28 @@ async function arm(label, sliceMs, extraEnv) {
   //     아래는 T42-b 의 ⑥b(대조군의 1/3)를 **비율의 비율**로 바꾼 것이다(족보 80) —
   //     같은 것을 두 자로 두 번 재지 않으므로 ⑥b 는 **참고 출력으로 내린다**.
   console.log(`  [참고 — 판정 아님] T42-b ⑥b 여지: 대조군 루프 최대 ${ap.toFixed(0)}ms / 조각 ${chunk}ms = ×${(ap / chunk).toFixed(1)}`);
+  //   ★★[T2376] 창 최댓값 하나끼리의 비율은 **참고로 내린다** — 창의 머리 · 꼬리가 날 하나씩 들고 나고, 조각내기 쪽 최댓값은 부팅에 한 번 있는 조각이라
+  //     비율의 비율이 문턱 1.8 에 걸쳐 있었다(1.9 초록 · 1.1 빨강). 이제 **같은 날끼리** 견주고 날들의 가운데 값으로 판정한다(`loopJudge` · 문턱 그대로).
   const ap2 = (A2.loop && A2.loop.max) || 0;
-  // 잡음비 — **같은 조건 두 번**이 얼마나 벌어지나(참값 1). 효과비 — 대조군(중앙) 대 조각내기.
-  const noiseR = Math.max(ap, ap2) / Math.max(1, Math.min(ap, ap2));
-  const apMed = (ap + ap2) / 2;
-  const effectR = apMed / Math.max(1, bp);
+  console.log(`  [참고 — 판정 아님] 창 최댓값 — 대조군 ${ap} · ${ap2}ms · 조각내기 ${bp}ms(가장 큰 조각 ${chunkAt})`);
+  const C2 = await arm('aa', SLICE_MS, process.env.SLICER_BAIT ? { SLICER_BAIT: process.env.SLICER_BAIT } : null);   // ★[T2375 덧] head 와 같은 손잡이 · 미끼도 같이
+  const LW = [loopRead('base'), loopRead('base2')], J6 = loopJudge(LW, [loopRead('head'), loopRead('aa')]);
+  const noiseR = J6.noise, effectR = J6.effect;   // 잡음비 — 같은 조건 두 번이 얼마나 벌어지나(참값 1) · 효과비 — 대조군 대 조각내기
   const K = parseFloat(process.env.SLICER_RR_K || '1.8') || 1.8;
-  console.log(`  잡음 바닥 — 대조군 두 번 최대 막힘 ${ap}ms vs ${ap2}ms → 잡음비 ${noiseR.toFixed(3)}`);
-  console.log(`  [참고 — 판정 아님] 절대 문턱 1/3 · ${bp > 0 && bp <= ap / 3 ? '넘음' : '★못 넘음'}`
-    + `  (${bp}ms vs ${(ap / 3).toFixed(1)}ms)`);
+  console.log(`  날마다 가장 긴 막힘(대조군 둘 → 조각내기 둘 · ms) ${J6.text}`);
+  ok(J6.n >= Math.ceil(DAYS / 2), '⑥ [전제] 네 팔에 다 있는 날이 절반을 넘는다(자명 통과 금지)', `${J6.n}/${DAYS}일`);
   ok(noiseR < 3, '⑥ 전제 — 자가 믿을 만하다(같은 조건 두 번이 3배 안)', `잡음비 ${noiseR.toFixed(3)}`);
-  if (MEASURABLE && noiseR < NMAX) {
-    ok(bp > 0 && effectR > noiseR * K,
-       `⑥ 이벤트 루프 **최대 막힘**이 줄었다 — 비율의 비율 ${(effectR / Math.max(0.01, noiseR)).toFixed(2)} > ${K}`,
-       `효과비 ${effectR.toFixed(2)}(대조 중앙 ${apMed.toFixed(0)}ms → ${bp}ms) vs 잡음비 ${noiseR.toFixed(3)}`);
+  //   ★[T2376] ① 의 `MEASURABLE` 은 여기서 안 본다 — 그 몫은 조각내기 팔의 조각으로 셈해서, 끈을 뽑은 판(`SLICER_SABOTAGE=1`)이 스스로 "잴 수 없는 판"이 돼 이 줄이 초록으로 샜다(러너 4/4).
+  if (noiseR < NMAX) {
+    ok(effectR > noiseR * K,
+       `⑥ 이벤트 루프 **날마다 가장 긴 막힘**이 줄었다 — 비율의 비율 ${(effectR / Math.max(0.01, noiseR)).toFixed(2)} > ${K}`,
+       `효과비 ${effectR.toFixed(2)} vs 잡음비 ${noiseR.toFixed(3)}`);
   } else {
-    console.log(MEASURABLE ? `  ★이 판은 잡음이 커서(${noiseR.toFixed(3)} ≥ ${NMAX}) ⑥ 을 가를 수 없다 — 판정하지 않는다.` : '  ★잴 수 없는 판(①) — ⑥ 효과는 가르지 않는다.');
-    ok(bp > 0 && effectR > 1, '⑥ [잡음 큼] 최소한 **나빠지지는 않았다**(이것만 잰다)', `효과비 ${effectR.toFixed(2)}`);
+    console.log(`  ★이 판은 잡음이 커서(${noiseR.toFixed(3)} ≥ ${NMAX}) ⑥ 을 가를 수 없다 — 판정하지 않는다.`);
+    ok(effectR > 1, '⑥ [잡음 큼] 최소한 **나빠지지는 않았다**(이것만 잰다)', `효과비 ${effectR.toFixed(2)}`);
   }
+  { const X = loopJudge(LW, LW);   // 미끼 — 조각내기 팔 자리에 끈 뽑은 팔 둘(안 쪼갠 꼴)
+    ok(X.n > 0 && !(X.effect > X.noise * K), '⑥ 미끼 — 조각내기 자리에 끈 뽑은 두 팔을 넣으면 그 줄이 빨강이다', `효과비 ${X.effect.toFixed(2)} ≤ 잡음비 ${X.noise.toFixed(3)} × ${K}`); }
 
   // ⑦ 하루 총 일감은 그대로다 — 쪼갠다고 일이 줄면 그건 뭔가를 안 한 것이다
   const r = b.total / Math.max(1, a.total);
@@ -365,7 +384,6 @@ async function arm(label, sliceMs, extraEnv) {
   //   ⇒ 그래서 판정은 **A/B ≤ A/A** 다: 같은 설정 두 판(A/A)이 이 층의 바닥 잡음이고,
   //     조각내기가 그보다 더 갈리게 만들면 안 된다. (econ 엔진 자체의 비트 동일은
   //     `sim/` 무수정 + 번들 8/8 + 3시드 800일이 따로 증명한다 — 여긴 **서버 층**을 잰다.)
-  const C2 = await arm('aa', SLICE_MS, process.env.SLICER_BAIT ? { SLICER_BAIT: process.env.SLICER_BAIT } : null);   // ★[T2375 덧] head 와 같은 손잡이 · 미끼도 같이
   // ★★[T513 2026-09-29 · T523 뒤집음] 다섯째 팔 — **되돌림 팔**(`T513_DAY_SLICE=0` = econ 한 조각). 같은 스냅샷 · 같은 날 수.
   //   T523 이 econ 조각을 **기본 켬**으로 올려 위 네 팔이 이미 켬이다 ⇒ 이 팔이 끔(종전)이다.
   const D2 = await arm('day0', 16, { T513_DAY_SLICE: '0' });
