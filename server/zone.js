@@ -21821,7 +21821,7 @@ const T2262_GAP_MS = 1000;   // = tickDowned 박자("1초에 한 번")
 const _T2262_KINDS = new Set(['water', 'rock', 'food', 'twig', 'reed', 'fish', 'cook', 'vein', 'tree', 'ores']);   // ★[T2282] 먹을 것 더함 · ★[T2304] 낚시 사다리 넷(잔가지 · 갈대 · 낚을 물 · 굽는 불)
 const _t2262Q = [];           // [{ p(몸), pid(playerId), kind, S, x, y, ms, slices }]
 const _t2262Last = new Map(); // 'pid|kind' → 물은 때
-const _t2262Stat = { asks: 0, gated: 0, out: 0, answered: 0, none: 0, ms: [], sliceMax: 0, slicesMax: 0, resent: 0 };
+const _t2262Stat = { asks: 0, gated: 0, out: 0, answered: 0, none: 0, ms: [], sliceMax: 0, slicesMax: 0, resent: 0, slice: 0 };
 function _t2262Known(x, y) {
   for (const v of (SimVillages.clientVillages() || [])) {
     if (!v || !Number.isFinite(v.cx) || !Number.isFinite(v.cy)) continue;
@@ -21832,8 +21832,9 @@ function _t2262Known(x, y) {
 // ★★[T2366 2026-12-24 · PM 카드] 바위도 잠든 청크까지 — 나무(T2365)와 같은 뿌리: 켜진 땅(손님 둘레 5×5 청크)만 보면 121걸음 앞 바위를 두고 "없습니다"라 답한다(마을 셋 × 가을 · 겨울 24곳 가운데 8곳 · `계측/T2366_2026-12-24/farprobe.js`).
 //   같은 길(청크를 켤 때 쓰는 그 함수 · 읽기만 · 켜지 않음 · 청크마다 하루 한 번 셈) · 같은 땅 가름. 셈한 뒤 거둔 바위는 장부의 벤 날이 달라져 빠진다. 먹을 것은 24곳 다 같아 그대로 둔다.
 //   칸 옆 청크의 바위도 손이 닿으므로 청크 가장자리 칸은 그 이웃 청크도 본다. 찾기가 그 청크에 닿을 때만 셈한다.
+const T2366_AHEAD = 6;   // 칸 — 이웃 청크를 미리 셈하는 거리
 function _t2262RockGoal(p) {
-  const G = _t2262ResGoal(p, (r) => r.type === 'rock'), FAR = new Map(), n = chunkManager.chunkSize / 32;
+  const G = _t2262ResGoal(p, (r) => r.type === 'rock'), FAR = new Map(), want = new Map(); let sl = -1; const n = chunkManager.chunkSize / 32;
   let myVid = null; try { const J = Membership.joinOf(p); myVid = J && J.member ? J.member.vid : null; } catch (e) { myVid = null; }
   const farOf = (cx, cy) => {   // 잠든 청크의 "그 칸에서 손이 닿는 바위" 칸 표(켜진 청크 = 빈 표)
     const fk = cx * 4096 + cy, had = FAR.get(fk); if (had) return had;
@@ -21850,7 +21851,11 @@ function _t2262RockGoal(p) {
   };
   return { get(k) {
     const g = G.get(k); if (g) return g;
-    const tx = Math.floor(k / 131072), ty = k - tx * 131072, x0 = Math.floor((tx - 1) / n), x1 = Math.floor((tx + 1) / n), y0 = Math.floor((ty - 1) / n), y1 = Math.floor((ty + 1) / n);
+    const tx = Math.floor(k / 131072), ty = k - tx * 131072;
+    // 이웃 청크는 여섯 칸 앞에서 적어 두고 다음 조각의 첫 칸에서 하나씩 셈한다 — 모서리 칸에서 둘을 한꺼번에 · 조각 끝에서 셈하면 한 조각이 6 ~ 11 ms 였다(겨울 임업1 · 셈 하나 2 ~ 4 ms). 답은 같다(표를 먼저 채울 뿐).
+    if (_t2262Stat.slice !== sl) { sl = _t2262Stat.slice; for (const [fk, c] of want) { want.delete(fk); if (!FAR.has(fk)) { farOf(c[0], c[1]); break; } } }
+    for (let cx = Math.floor((tx - T2366_AHEAD) / n); cx <= Math.floor((tx + T2366_AHEAD) / n); cx++) for (let cy = Math.floor((ty - T2366_AHEAD) / n); cy <= Math.floor((ty + T2366_AHEAD) / n); cy++) { const fk = cx * 4096 + cy; if (!FAR.has(fk) && !want.has(fk)) { if (activeChunkKeys.has(chunkManager.keyOf(cx, cy))) farOf(cx, cy); else want.set(fk, [cx, cy]); } }
+    const x0 = Math.floor((tx - 1) / n), x1 = Math.floor((tx + 1) / n), y0 = Math.floor((ty - 1) / n), y1 = Math.floor((ty + 1) / n);
     for (let cx = x0; cx <= x1; cx++) for (let cy = y0; cy <= y1; cy++) { const q = farOf(cx, cy).get(k); if (q) return q; }
     return undefined;
   } };
@@ -22211,7 +22216,7 @@ function _t2325Front() {
 function _t2262Tick(budgetMs) {
   while (_t2262Q.length && budgetMs > 0) {
     _t2325Front();
-    const q = _t2262Q[0], h0 = process.hrtime();
+    const q = _t2262Q[0], h0 = process.hrtime(); _t2262Stat.slice++;
     _t2262Run(q.S, budgetMs);
     const h = process.hrtime(h0), el = h[0] * 1e3 + h[1] / 1e6;
     q.ms += el; q.slices++; if (el > _t2262Stat.sliceMax) _t2262Stat.sliceMax = el; budgetMs -= el;
