@@ -99,3 +99,7 @@
 433초 fps 8.1 {"pid":5193,"name":"WPEWebProcess","rss":1209,"thr":36,"fd":31,"maps":4095,"vsz":75143} 
 493초 fps 7.1 {"pid":5193,"name":"WPEWebProcess","rss":1273,"thr":34,"fd":31,"maps":3861,"vsz":75085} 
 553초 fps 7.8 {"pid":5193,"name":"WPEWebProcess","rss":1132,"thr":35,"fd":31,"maps":3855,"vsz":75086} 
+
+# 둘째(배경 음악만 없음 · 실행 51471339967)
+== nobgm webkit 안 죽음 604초 · 멎음 0번 · 글 {"브라우저":15,"콘솔 log":11}
+== nobgm webkit 안 죽음 602초 · 멎음 0번 · 글 {"브라우저":15,"콘솔 log":11}
