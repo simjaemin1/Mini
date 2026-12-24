@@ -1,0 +1,3 @@
+const fs=require('fs');const [,,a,b]=process.argv;const A=JSON.parse(fs.readFileSync(a)),B=JSON.parse(fs.readFileSync(b));
+let nd=0,first=null,last=null;const who={};for(let i=0;i<Math.min(A.length,B.length);i++){for(let k=0;k<A[i][3].length;k++){const x=A[i][3][k],y=B[i][3][k];if(!y||x[1]!==y[1]||x[2]!==y[2]){nd++;first??=[i,x,y];last=[i,x,y];(who[x[0]]??=[]).push(i+':'+Math.hypot(x[1]-y[1],x[2]-y[2]).toFixed(1));}}}
+console.log(A.length,B.length,'body-sample diffs',nd,'first',JSON.stringify(first),'last',JSON.stringify(last));for(const k in who)console.log(k,who[k].length,who[k].slice(0,14).join(' '));
