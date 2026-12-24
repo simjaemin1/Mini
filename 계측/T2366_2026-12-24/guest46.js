@@ -152,17 +152,17 @@ async function guest(browser, vname, gi, VIL, OUTDIR, CAP, PH) {
     const me = await pg.evaluate(() => window.__me()); const d = Math.hypot(x - me.x, y - me.y); if (d < 8) return 0;
     const a0 = Math.atan2(y - me.y, x - me.x);
     //   [T2366] 벽을 넘지 않고 돌아간다 — 텔레포트는 땅만 봐서 앞 판(가을 어촌1 47 · 51분)이 벽으로 막힌 집 안에 들어가 "광맥이 없습니다"에서 3분 넘게 섰다.
-    //     눈에 보이는 둘레(±40칸)에서 클라의 땅 · 벽 자로 칸 길을 찾아 목표에 가장 가까운 칸 쪽으로 제 몫(64 px/초)만큼 간다. 그렇게 더 가까워질 수 없을 때만 앞 판틀의 걸음(물 건너기).
+    //     둘레(±16칸 · 0.5초 안)에서 클라의 땅 · 벽 자로 칸 길을 찾아 목표에 가장 가까운 칸 쪽으로 제 몫(64 px/초)만큼 간다. 그렇게 더 가까워질 수 없을 때만 앞 판틀의 걸음(물 건너기).
     const to = await pg.evaluate(([x0, y0, x1, y1, go]) => {
       if (typeof clientIsBlockedByWall !== 'function' || typeof isTerrainBlockedAtAbs !== 'function') return { err: 1 };
       const L = Math.hypot(x1 - x0, y1 - y0), g = Math.min(go, L), U = (t) => [x0 + (x1 - x0) * t / (L || 1), y0 + (y1 - y0) * t / (L || 1)]; let open = L > 1;   // 곧은 길이 트였으면 곧게(사람처럼) — 칸 길로만 걸으면 "곧게 닿는 덤불" 줄에서 벗어나 글이 오갔다(가을 셋째 판 어촌1)
       for (let t = 16; open && t < L + 16; t += 16) { const a = U(Math.min(t, L)), b = U(t - 16); if (t < L - 32 && (isTerrainBlockedAtAbs(a[0], a[1]) || (typeof isWaterAtAbs === 'function' && isWaterAtAbs(a[0], a[1])) || clientIsBlockedByWall(a[0], a[1], b[0], b[1], 0))) open = false; }
       if (open && !(typeof isWaterAtAbs === 'function' && isWaterAtAbs(...U(g))) && !isTerrainBlockedAtAbs(...U(g))) { const e = U(g); return { x: e[0], y: e[1] }; }
-      const F = Math.floor, C = (t) => t * 32 + 16, R = 40, N = 2 * R + 1, sx = F(x0 / 32), sy = F(y0 / 32), I = (x, y) => (y - sy + R) * N + (x - sx + R), D = new Float64Array(N * N).fill(1e9), P = new Int32Array(N * N).fill(-1), W = new Uint8Array(N * N);
+      const F = Math.floor, C = (t) => t * 32 + 16, R = 16, T0 = performance.now(), N = 2 * R + 1, sx = F(x0 / 32), sy = F(y0 / 32), I = (x, y) => (y - sy + R) * N + (x - sx + R), D = new Float64Array(N * N).fill(1e9), P = new Int32Array(N * N).fill(-1), W = new Uint8Array(N * N);
       const bad = (x, y) => { const i = I(x, y); if (!W[i]) W[i] = (isTerrainBlockedAtAbs(C(x), C(y)) || (typeof isWaterAtAbs === 'function' && isWaterAtAbs(C(x), C(y)))) ? 2 : 1; return W[i] === 2; };
       const st = (x, y, nx, ny) => Math.abs(nx - sx) <= R && Math.abs(ny - sy) <= R && !bad(nx, ny) && !clientIsBlockedByWall(C(nx), C(ny), C(x), C(y), 0);
       const B = Array.from({ length: 400 }, () => []); D[I(sx, sy)] = 0; B[0].push([sx, sy]); let best = [sx, sy], bh = Math.hypot(x1 - x0, y1 - y0);
-      for (let b = 0; b < 400; b++) for (let q = 0; q < B[b].length; q++) { const [x, y] = B[b][q], d = D[I(x, y)]; if (F(d * 2) !== b) continue;
+      for (let b = 0; b < 400; b++) for (let q = 0; q < B[b].length; q++) { if (performance.now() - T0 > 500) { b = 400; break; } const [x, y] = B[b][q], d = D[I(x, y)]; if (F(d * 2) !== b) continue;
         const h = Math.hypot(C(x) - x1, C(y) - y1); if (h < bh - 1 && !(x === sx && y === sy)) { bh = h; best = [x, y]; }
         const o = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dy]) => st(x, y, x + dx, y + dy));
         for (const [dx, dy, c] of [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, 1.414], [1, -1, 1.414], [-1, 1, 1.414], [-1, -1, 1.414]]) { const nx = x + dx, ny = y + dy; if (dx && dy ? !(o[dx > 0 ? 0 : 1] && o[dy > 0 ? 2 : 3] && st(x, y, nx, ny)) : !o[dx ? (dx > 0 ? 0 : 1) : (dy > 0 ? 2 : 3)]) continue;
@@ -339,10 +339,12 @@ async function guest(browser, vname, gi, VIL, OUTDIR, CAP, PH) {
       }
       else if (/걸어서 닿는 (?:은 광맥|[^.]*?)[은는] ([^.]+?)으로 (?:돌아 )?\d+걸음입니다/.test(P.guide) && !P.target) {   // [T2262 guest60 그대로 · T2358 "은 광맥은"의 은(銀)을 조사로 읽던 것만 고침] 서버 길 답 — 그 쪽으로 160 px(답은 걸을 때마다 새로)
         const dw = P.guide.match(/걸어서 닿는 (?:은 광맥|[^.]*?)[은는] ([^.]+?)으로 (?:돌아 )?\d+걸음입니다/)[1];
-        const ang = await pg.evaluate((dw) => { try { const W = onbNextInputs().words; for (let k = 0; k < 32; k++) { const a = k * Math.PI / 16; if (W(Math.cos(a), Math.sin(a)) === dw) return a; } } catch (e) {} return null; }, dw).catch(() => null);
+        const ang = await pg.evaluate((dw) => { try { const W = onbNextInputs().words; let cx = 0, cy = 0; for (let k = 0; k < 64; k++) { const a = k * Math.PI / 32; if (W(Math.cos(a), Math.sin(a)) === dw) { cx += Math.cos(a); cy += Math.sin(a); } } if (cx || cy) return Math.atan2(cy, cx); } catch (e) {} return null; }, dw).catch(() => null);
         const st = P.guide.match(/(\d+)걸음입니다/); const n = st ? +st[1] : 9;
         if (n <= 1 && /\[E\] 키로/.test(P.guide)) { if (ang != null) await walkTo(L.me.x + Math.cos(ang) * 32, L.me.y + Math.sin(ang) * 32, 1.2); await pg.keyboard.down('e'); await sleep(3000); await pg.keyboard.up('e'); acts.push('한 칸 옮겨 E 누름(길 답 끝)'); }   // [T2304] "1걸음" = 옆 칸 — 사람처럼 한 칸 옮겨 E(T2282 판틀은 제자리 E → 물가 칸이면 갈대만 벰)
-        else if (ang != null) { await walkTo(L.me.x + Math.cos(ang) * Math.min(160, n * 32), L.me.y + Math.sin(ang) * Math.min(160, n * 32), 2.5); }
+        //   [T2366] 방위는 그 낱말 폭의 가운데로(종전 = 폭의 가장자리) · 1분 안에 섰던 칸으로 돌아오면 여덟 걸음은 한 칸씩 — 좁은 길에서 160 px 씩 지나쳐 두 칸을 6분 오갔다(가을 넷째 판 어촌1 · 서버 답은 칸마다 이어짐)
+        else if (ang != null) { const ck = Math.floor(L.me.x / 32) + ',' + Math.floor(L.me.y / 32), H = R._trail = (R._trail || []).filter((q) => now - q[1] < 60000); if (H.some((q) => q[0] === ck)) { if (!(R._slow > 0)) R.slowed = (R.slowed || 0) + 1; R._slow = 8; } H.push([ck, now]);
+          const go = Math.min(R._slow > 0 ? 40 : 160, n * 32); if (R._slow > 0) R._slow--; await walkTo(L.me.x + Math.cos(ang) * go, L.me.y + Math.sin(ang) * go, 2.5); if (go <= 40) await sleep(500); }
         R.reachWalk = (R.reachWalk || 0) + 1; acts.push(`길 답 ${dw} ${n}`);
       }
       else if (P.target) {
@@ -351,7 +353,7 @@ async function guest(browser, vname, gi, VIL, OUTDIR, CAP, PH) {
       }
       else if (/땅 밖으로 (.+?)으로 조금 걸어/.test(P.guide)) {
         const dw = P.guide.match(/땅 밖으로 (.+?)으로 조금 걸어/)[1];
-        const ang = await pg.evaluate((dw) => { try { const W = onbNextInputs().words; for (let k = 0; k < 32; k++) { const a = k * Math.PI / 16; if (W(Math.cos(a), Math.sin(a)) === dw) return a; } } catch (e) {} return null; }, dw).catch(() => null);
+        const ang = await pg.evaluate((dw) => { try { const W = onbNextInputs().words; let cx = 0, cy = 0; for (let k = 0; k < 64; k++) { const a = k * Math.PI / 32; if (W(Math.cos(a), Math.sin(a)) === dw) { cx += Math.cos(a); cy += Math.sin(a); } } if (cx || cy) return Math.atan2(cy, cx); } catch (e) {} return null; }, dw).catch(() => null);
         const a = ang == null ? 0 : ang; await walkTo(L.me.x + Math.cos(a) * 300, L.me.y + Math.sin(a) * 300, 2.5); acts.push(`땅 밖 ${dw}`);
       }
       else if (/조금 걸어 보십시오|물가를 찾으십시오/.test(P.guide)) {
