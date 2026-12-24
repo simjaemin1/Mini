@@ -151,14 +151,32 @@ async function guest(browser, vname, gi, VIL, OUTDIR, CAP, PH) {
   const walkTo = async (x, y, dtSec) => {
     const me = await pg.evaluate(() => window.__me()); const d = Math.hypot(x - me.x, y - me.y); if (d < 8) return 0;
     const a0 = Math.atan2(y - me.y, x - me.x);
+    //   [T2366] 벽을 넘지 않고 돌아간다 — 텔레포트는 땅만 봐서 앞 판(가을 어촌1 47 · 51분)이 벽으로 막힌 집 안에 들어가 "광맥이 없습니다"에서 3분 넘게 섰다.
+    //     눈에 보이는 둘레(±40칸)에서 클라의 땅 · 벽 자로 칸 길을 찾아 목표에 가장 가까운 칸 쪽으로 제 몫(64 px/초)만큼 간다. 그렇게 더 가까워질 수 없을 때만 앞 판틀의 걸음(물 건너기).
+    const to = await pg.evaluate(([x0, y0, x1, y1, go]) => {
+      if (typeof clientIsBlockedByWall !== 'function' || typeof isTerrainBlockedAtAbs !== 'function') return { err: 1 };
+      const F = Math.floor, C = (t) => t * 32 + 16, R = 40, N = 2 * R + 1, sx = F(x0 / 32), sy = F(y0 / 32), I = (x, y) => (y - sy + R) * N + (x - sx + R), D = new Float64Array(N * N).fill(1e9), P = new Int32Array(N * N).fill(-1), W = new Uint8Array(N * N);
+      const bad = (x, y) => { const i = I(x, y); if (!W[i]) W[i] = (isTerrainBlockedAtAbs(C(x), C(y)) || (typeof isWaterAtAbs === 'function' && isWaterAtAbs(C(x), C(y)))) ? 2 : 1; return W[i] === 2; };
+      const st = (x, y, nx, ny) => Math.abs(nx - sx) <= R && Math.abs(ny - sy) <= R && !bad(nx, ny) && !clientIsBlockedByWall(C(nx), C(ny), C(x), C(y), 0);
+      const B = Array.from({ length: 400 }, () => []); D[I(sx, sy)] = 0; B[0].push([sx, sy]); let best = [sx, sy], bh = Math.hypot(x1 - x0, y1 - y0);
+      for (let b = 0; b < 400; b++) for (let q = 0; q < B[b].length; q++) { const [x, y] = B[b][q], d = D[I(x, y)]; if (F(d * 2) !== b) continue;
+        const h = Math.hypot(C(x) - x1, C(y) - y1); if (h < bh - 1 && !(x === sx && y === sy)) { bh = h; best = [x, y]; }
+        const o = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dy]) => st(x, y, x + dx, y + dy));
+        for (const [dx, dy, c] of [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, 1.414], [1, -1, 1.414], [-1, 1, 1.414], [-1, -1, 1.414]]) { const nx = x + dx, ny = y + dy; if (dx && dy ? !(o[dx > 0 ? 0 : 1] && o[dy > 0 ? 2 : 3] && st(x, y, nx, ny)) : !o[dx ? (dx > 0 ? 0 : 1) : (dy > 0 ? 2 : 3)]) continue;
+          const nd = d + c, i = I(nx, ny); if (nd < D[i] - 1e-9 && nd < 199) { D[i] = nd; P[i] = I(x, y); B[F(nd * 2)].push([nx, ny]); } } }
+      const gx = F(x1 / 32), gy = F(y1 / 32); if (best[0] === sx && best[1] === sy) return (gx === sx && gy === sy) ? { x: x1, y: y1 } : null;
+      const path = []; for (let i = I(best[0], best[1]); i >= 0; i = P[i]) path.push(i); path.reverse(); let e = 0; for (let j = 1; j < path.length; j++) { if (D[path[j]] * 32 > go) break; e = j; } e = Math.max(1, e);
+      const ex = path[e] % N - R + sx, ey = F(path[e] / N) - R + sy; return (ex === gx && ey === gy) ? { x: x1, y: y1 } : { x: C(ex), y: C(ey) };
+    }, [me.x, me.y, x, y, 64 * dtSec]).catch((e) => ({ err: String(e).slice(0, 80) }));
+    if (to && to.err) { R.walkErr = to.err; R.walkErrN = (R.walkErrN || 0) + 1; }
+    else if (to) {
+      await say({ type: 'teleport_debug', x: to.x - me.off.x, y: to.y - me.off.y }); await sleep(350); const m2 = await pg.evaluate(() => window.__me());
+      if (Math.hypot(m2.x - me.x, m2.y - me.y) > 4) { R.pathWalk = (R.pathWalk || 0) + 1; return Math.hypot(x - m2.x, y - m2.y); }
+    }
+    R.oldWalk = (R.oldWalk || 0) + 1;
     //   한 몫 = 64 px/초 × dt · 아홉 쪽이 다 물이면 한 번만 몫을 288 px(T2135 · T2158 판틀의 4.5초 몫)까지 늘려 좁은 물을 건넌다(`hops` 로 셈 — 사람이 다리 · 여울을 찾아 도는 몫 대신)
     for (const go of [Math.min(d, 64 * dtSec), Math.min(d, 32), Math.min(d, 288)]) {   // [T2304] 32 px 몫 덧 — 다리 위에서 160 px 몫은 여덟 쪽이 다 물이라 "강 · 바다 위로는 텔레포트할 수 없습니다" ×72 로 멎었다(끈 봄 뒤 어촌1 · 사람은 다리를 따라 걷는다)
-      const DA = [0, 30, -30, 60, -60, 90, -90, 120, -120];
-      //   [T2366] 벽을 넘지 않는다 — 텔레포트는 땅만 봐서 앞 판(가을 어촌1 47 · 51분)이 벽으로 막힌 집 안에 들어가 "광맥이 없습니다"에서 3분 넘게 섰다. 걷기와 같은 클라 벽 자로 8 px 마다 본다
-      const wal = await pg.evaluate(([x0, y0, a0, go, DA]) => { if (typeof clientIsBlockedByWall !== 'function') return null; return DA.map((da) => { const a = a0 + da * Math.PI / 180; let px = x0, py = y0; for (let s = 8; s <= go + 7; s += 8) { const t = Math.min(s, go), nx = x0 + Math.cos(a) * t, ny = y0 + Math.sin(a) * t; if (clientIsBlockedByWall(nx, ny, px, py, 0)) return true; px = nx; py = ny; } return false; }); }, [me.x, me.y, a0, go, DA]).catch(() => null);
-      if (!wal) R.noWall = (R.noWall || 0) + 1;
-      for (const [i, da] of DA.entries()) {
-        if (wal && wal[i]) { R.wallSkip = (R.wallSkip || 0) + 1; continue; }
+      for (const da of [0, 30, -30, 60, -60, 90, -90, 120, -120]) {
         const a = a0 + da * Math.PI / 180, nx = me.x + Math.cos(a) * go, ny = me.y + Math.sin(a) * go;
         await say({ type: 'teleport_debug', x: nx - me.off.x, y: ny - me.off.y }); await sleep(350);
         const m2 = await pg.evaluate(() => window.__me());
