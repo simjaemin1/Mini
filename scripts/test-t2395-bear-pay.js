@@ -63,7 +63,7 @@ const J = JSON.stringify, near = (a, b) => Math.abs(a - b) < 2e-3;
   // ②
   const uB = K.econUnitsOf('meat_bear', 1), uG = K.econUnitsOf('meat_game', 1), D = L.deliverable, part = D.hunt.get('meat') || {};
   const ratio = K.kcalOf('meat_bear') / K.kcalOf('meat_raw'), b3 = give([{ meat_bear: 3 }], 9), over = give([{ meat_bear: 7 }], 4);
-  ok(Math.abs(ratio - 1) <= 0.10 && J(part) === J({ meat_game: 0.8, meat_bear: 1 }) && b3.n === 3 && b3.rew === 12 && Object.keys(b3.d).join() === 'meat' && near(b3.d.meat, 3 * uB), '② 곰고기 하나 = 고기 하나(열량 비 1.07) · 고기 칸에만 열량만큼', J([part, b3.d]));
+  ok(Math.abs(ratio - 1) <= 0.10 && J(part) === J({ meat_game: 0.8, meat_bear: 1, meat_chicken: 0.4433 }) && b3.n === 3 && b3.rew === 12 && Object.keys(b3.d).join() === 'meat' && near(b3.d.meat, 3 * uB), '② 곰고기 하나 = 고기 하나(열량 비 1.07) · 고기 칸에만 열량만큼', J([part, b3.d]));
   ok(over.n === 4 && over.bag.meat_bear === 3 && over.rew === 16, '② 남은 몫 4 에 일곱을 내면 넷만 받고 셋은 가방에', J(over.bag));
 
   // ③
@@ -80,7 +80,7 @@ const J = JSON.stringify, near = (a, b) => Math.abs(a - b) < 2e-3;
   const old = give([{ meat_bear: 2 }], 2, { pre: (p) => { H.Lots.reconcile(p, 'meat_bear', p.inventory, 0); for (const r of H.Lots.of(p, 'meat_bear')) r.e = (+r.e || 0) + 1000; } });
   ok(old.n === 0 && old.bag.meat_bear === 2 && /상한 것을 받지 않습니다/.test(old.txt), '④ 상한 곰고기는 안 받고 그대로 돌려줌', old.txt);
   hang(3); const row = SV.villageBoard(v.id, C(v.cx), C(v.cy)).rows.find((r) => r.item === 'meat');
-  ok(J([row.give, row.part]) === J([['meat_raw', 'meat_game', 'meat_bear'], { meat_game: 0.8, meat_bear: 1 }]), '④ 게시판 줄에 받는 이름과 몫', J([row.give, row.part]));
+  ok(J([row.give, row.part]) === J([['meat_raw', 'meat_game', 'meat_bear', 'meat_chicken'], { meat_game: 0.8, meat_bear: 1, meat_chicken: 0.4433 }]), '④ 게시판 줄에 받는 이름과 몫', J([row.give, row.part]));
 
   // ⑤ 되파는 고리 — 사슴·들짐승고기 칸에 한 가지 고기만 같은 양으로 채워 두고 같은 돌로 삼
   const loop = (it, stone) => {
@@ -102,8 +102,8 @@ const J = JSON.stringify, near = (a, b) => Math.abs(a - b) < 2e-3;
   const rews = [...D.toEcon.keys()], mins = () => { const d = Ev.buildDeliverable(M); return J(rews.map((r) => Ev.t2382Min('meat', r, d))); }, on = mins();
   process.env.T2395_BEAR_PAY = '0'; const off = mins(), Doff = Ev.buildDeliverable(M); delete process.env.T2395_BEAR_PAY;
   ok(on === off && /[1-9]/.test(on), '⑥ 부탁이 서는 가장 적은 개수는 되돌림과 같음', `${rews.length}짝`);
-  const none = ['meat_beef', 'meat_mutton', 'meat_pork', 'meat_chicken', 'duck_meat'], R = none.map((it) => give([{ [it]: 5 }], 2));
-  ok(none.every((it) => !K.kcalOf(it) && !Ev.requestItems(D, 'meat').includes(it)) && R.every((r, i) => r.n === 0 && r.bag[none[i]] === 5), '⑥ 열량 줄이 없는 가축 · 새 고기 다섯은 안 받고 가방 그대로');
+  const none = ['meat_beef', 'meat_mutton', 'meat_pork', 'duck_meat'], R = none.map((it) => give([{ [it]: 5 }], 2));
+  ok(none.every((it) => !K.kcalOf(it) && !Ev.requestItems(D, 'meat').includes(it)) && R.every((r, i) => r.n === 0 && r.bag[none[i]] === 5), '⑥ 열량 줄이 없는 가축 고기 넷은 안 받고 가방 그대로');
   const deal = (E, d, it, n) => {
     const v2 = { econ: { storage: { stone: 50 } } }, inv = { [it]: n }, req = { qty: 20, filled: 0 };
     const led = { deliverable: d || E.buildDeliverable(M), stats: {}, claim: (a, b, x) => { req.filled += x; return { ok: true, take: x, refused: 0, rew: 4, rewItem: 'stone', done: false, req }; }, unclaim: (a, b, x) => { req.filled -= x; } };
@@ -117,10 +117,10 @@ const J = JSON.stringify, near = (a, b) => Math.abs(a - b) < 2e-3;
   const X2 = {}; vm.createContext(X2);
   const fn = (n) => { const i = LSRC.indexOf(`function ${n}(`); if (i < 0) throw new Error('없음 ' + n); return LSRC.slice(i, LSRC.indexOf('\n}\n', i) + 3); };
   vm.runInContext(['onbAskHave', 'onbPartDone', 'onbPartWhy'].map(fn).join('\n'), X2);
-  const KO = { meat: '고기', meat_raw: '날고기', meat_game: '사슴·들짐승고기', meat_bear: '곰고기' };
+  const KO = { meat: '고기', meat_raw: '날고기', meat_game: '사슴·들짐승고기', meat_bear: '곰고기', meat_chicken: '닭고기' };
   X2.I = { bag: { meat_bear: 2, meat_game: 1 }, itemKo: (x) => KO[x] || x }; X2.r = Object.assign({}, row, { remain: 3 });
   const t = vm.runInContext("({ have: onbAskHave(I.bag, r).have, done: onbPartDone(I, (x) => '[' + x + ']', r, '').guide.join(''), why: onbPartWhy(I, r, '고기', null) })", X2);
-  ok(t.have === 3 && /사슴·들짐승고기 1개 · 곰고기 2개를 모았습니다/.test(t.done) && /사슴·들짐승고기 · 곰고기도 받습니다/.test(t.why), '⑦ 칸이 곰고기를 같은 몫으로 세고 이름을 말함', `${t.why} / ${t.done}`);
+  ok(t.have === 3 && /사슴·들짐승고기 1개 · 곰고기 2개를 모았습니다/.test(t.done) && /사슴·들짐승고기 · 곰고기 · 닭고기도 받습니다/.test(t.why), '⑦ 칸이 곰고기를 같은 몫으로 세고 이름을 말함', `${t.why} / ${t.done}`);
 
   console.log('\n미끼');
   const eb = (a, b) => { const s = LB.swap(ESRC, a, b); let red = false; if (s.n === 1) try { red = !good(loadEvents(s.src)); } catch (e) { red = false; } return { n: s.n, red }; };
