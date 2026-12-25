@@ -51,6 +51,9 @@ function clientRun(src) {
   // ①
   r.ask = one({ home: [own('wood', 2)], lack: LK, nbr: [row(2, 'wood')] }).i; r.mat = one({ lack: LK, nbr: [row(2, 'wood')] }).i; r.trip = one({ nbr: [row(2, 'wood')] }); r.rest = one({}).stage; r.nohome = one({ lack: LK, nbr: [row(2, 'wood')], I: { homeOwn: false } }).i;
   r.vv = one({ lack: LK, nbr: [row(2, 'wood')], I: { vvOpenFor: null } }).i; r.eat = one({ lack: LK, nbr: [row(2, 'wood')], I: { bodyNeed: { thirst: 0, hunger: 2, cold: 0 }, hunger: 25 } }).stage;
+  //   먹을 것이 하루치가 안 되면(가을) 마을 재료 · 이웃 부탁 · 다녀오는 길보다 낚시 사다리가 먼저
+  const HG = { bag: { food: 0 }, lack: LK, nbr: [row(2, 'wood')], I: { recipes: { crude_rod: { label: '막대 낚싯대', cost: { twig: 2 } } }, fishWater: () => ({ adj: true }), tools: [{ id: 'r', type: 'crude_rod', d: 9 }], held: 'r' } };
+  r.food = [one(HG).i, (reset(), go({ nbr: HG.nbr, near: null }), go(Object.assign({}, HG, { near: null })).i), go({ nbr: HG.nbr, near: null }).i];
   // ②
   reset(); r.m = [go({ lack: LK }).i, go({ lack: LK, need: ND, bag: { wood: 2 } }).i, go({ lack: LK, need: ND, bag: { wood: 6 } }).i, go({ lack: [], bag: {} }).stage];
   r.mt = one({ lack: LK, bag: { wood: 2 } }).t; r.mno = one({ lack: [{ name: '벽', item: '철광석', left: 2, ids: ['ore_iron'] }] }).stage; r.mgive = one({ lack: LK, need: ND, bag: { wood: 2 } }).i;
@@ -79,6 +82,7 @@ const G = {
 console.log('\n=== 이웃 마을 부탁 (T2394) ===');
 const r = clientRun(LSRC);
 ok(r.ask === '마을 부탁 — 나무 2개' && G.a(r) && r.trip.i === '이웃 마을 부탁 — 나' && r.rest === 'rest' && r.eat === 'eat' && r.vv === '마을 창 열기', '① 차례 = 채울 부탁 → 마을 창 → 마을 재료 → 이웃 마을 부탁 → 쉬어 가기 · 배고픔은 맨 앞', J([r.ask, r.vv, r.mat, r.trip.i, r.rest, r.eat]));
+ok(r.food.join('|') === '물고기 낚기|물고기 낚기|나 마을로 가기', '① 먹을 것이 하루치가 안 되면 낚시가 먼저 — 다녀오는 길에서도 먹을 것을 마련한 뒤 이어 감', J(r.food));
 ok(!/마을 재료|이웃 마을/.test(r.nohome), '① 집 없는 손님은 종전 칸', r.nohome);
 ok(/나 마을이 나무 5개를 구한다고 1일 전에 들었습니다\. 걸어서 4분쯤 걸립니다/.test(r.trip.t) && /길을 따라 남쪽으로 321걸음/.test(r.trip.t) && /거둬졌을 수 있습니다/.test(r.trip.t), '① 칸이 어느 마을 · 무엇 몇 개 · 몇 분 · 들은 날 · 길을 말함', r.trip.t);
 ok(G.b(r) && r.mgive === '곳간에 보태기' && r.mhv.join('|') === '곳간에 보태기|마을 재료 — 나무 모으기', '② 이미 든 것은 바로 보태고 · 모으는 중엔 다 모을 때까지 · 모은 것이 무거우면 그만큼 먼저', J([r.m, r.mhv]));
