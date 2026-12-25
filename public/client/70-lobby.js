@@ -2739,14 +2739,14 @@ function onbDrinkNote(text) {
   const me = (typeof myAbsPredicted !== 'undefined' && myAbsPredicted) || null;
   if (me && /물을 마셨습니다\(갈증 \+/.test(String(text || ''))) onbWaterNote(me.x, me.y, true);
 }
-//   가장 가까운 아는 물가 — 마신 곳이 하나라도 있으면 마신 곳 가운데서. 그 자리에 와서도 물이 없으면(한 칸 안) 잊는다
+//   가장 가까운 아는 물가(둘 다 걸어서 닿는 것을 안다). 그 자리에 와서도 물이 없으면(한 칸 안) 잊는다
 function onbWaterWas(me, cell) {
   if (!me) return null;
   let b = null, bd = Infinity;
   for (const [k, w] of onbWaters) {
     const d = Math.hypot(w.x - me.x, w.y - me.y);
     if (d <= cell) { onbWaters.delete(k); continue; }
-    if (!b || (w.drank && !b.drank) || (w.drank === b.drank && d < bd)) { b = w; bd = d; }
+    if (d < bd) { b = w; bd = d; }
   }
   return b;
 }
