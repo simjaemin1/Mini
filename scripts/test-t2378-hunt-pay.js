@@ -120,7 +120,7 @@ const J = JSON.stringify, near = (a, b) => Math.abs(a - b) < 1e-3;
 
   console.log('\n미끼');
   const eb = (a, b, f) => { const s = LB.swap(ESRC, a, b); let red = false; if (s.n === 1) try { red = !f(loadEvents(s.src)); } catch (e) { red = false; } return { n: s.n, red }; };   // 사본이 죽은 빨강은 안 셈
-  const b1 = eb('return h ? base.concat(Object.keys(h)) :', 'return h ? base :', hideOk), b2 = eb('if (it === _srt || (_hunt && _hunt[it]))', 'if (it === _srt)', hideOk), b3 = eb('<= HUNT_SAME ? 1 :', '<= 9 ? 1 :', meatOk);
+  const b1 = eb('return h ? base.concat(Object.keys(h)) :', 'return h ? base :', hideOk), b2 = eb('if (it === _srt || (_hunt && _hunt[it]))', 'if (it === _srt)', hideOk), b3 = eb('meat_game: Math.abs(b / a - 1) <= HUNT_SAME ? 1 :', 'meat_game: Math.abs(b / a - 1) <= 9 ? 1 :', meatOk);
   ok(b1.n === 1 && b1.red, '미끼 ㉠ 옛 문(넣기 표만) → ② 빨강 — 바꾼 자리 1곳', `${b1.n}`);
   ok(b2.n === 1 && b2.red, '미끼 ㉡ 부탁 칸으로 넣기를 뺌 → ② 빨강 — 바꾼 자리 1곳', `${b2.n}`);
   ok(b3.n === 1 && b3.red, '미끼 ㉢ 열량 몫을 1 로 → ③ 빨강 — 바꾼 자리 1곳', `${b3.n}`);
