@@ -31670,6 +31670,48 @@
    ],
    "srv": true
   },
+  "test-t2383-eat-in-bag.js": {
+   "cls0": "가",
+   "why0": "",
+   "cls": "가",
+   "maxSec": 0.1,
+   "same5": true,
+   "core": true,
+   "why": "core",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 0.1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.1,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "가"
+  },
   "test-t2374-guest-requests.js": {
    "cls0": "다",
    "why0": "존 · central · listen · fixture-boot",

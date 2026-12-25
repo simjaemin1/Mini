@@ -1214,10 +1214,7 @@ function onbWinterFish(I, K) {
   if (!((B.hunger | 0) >= 1)) return null;
   const I2 = Object.assign({}, I, { bodyNeed: Object.assign({}, B, { hunger: Math.max(B.hunger | 0, ONB_BODY_STEP) }) });
   const p = onbBodyPlan(I2, K);
-  if (p && p.fishLadder) return p;
-  //   ★★[T2317 2026-12-21 · PM 카드] 가방에 먹을 것(성한 것)이 있으면 그 먹기 칸도 — T2316 ⓑ 판 어촌1 · 광산4 가 구운 것을 6.6 ~ 7.5분에 가방에 넣고도
-  //     부탁 말이 서서 배고픔 2단계(12.5분)에야 먹었다. 같은 자리(켬 · 철 밖 · 배고픔 무들 1단계 이상 · 부탁 칸) · 같은 몸 걸음 답(가방 먹기 = `food` 가 실린 칸) · 새 문턱 0.
-  if (p && p.stage === 'eat' && p.food) return p;
+  if (p && p.fishLadder) return p;   // ★[T2383] 가방에 든 것 먹기(T2317)는 여기서 뺌 — `onbBagEat` 이 철 · 부탁 칸과 상관없이 먼저 낸다
   return null;
 }
 // ══ ★★[T2304 2026-12-18 · PM 카드 · 판정 130 "겨울 새 손님의 첫 끼는 낚시를 안내"] 배고픔 칸 ② — 낚아 구워 먹는 걸음 하나 ══════════════════
@@ -1250,6 +1247,18 @@ function onbDayFood(I, K) {
   if (!I || !I.day || (B.cold | 0) > 0 || !((B.hunger | 0) >= 1)) return null;
   const p = onbBodyPlan(Object.assign({}, I, { bodyNeed: { thirst: 0, cold: 0, hunger: Math.max(B.hunger | 0, ONB_BODY_STEP) } }), K);
   return (p && (p.fishLadder || p.food || p.foodAt || p.reach === ONB_REACH_FOOD)) ? p : null;
+}
+// ★★[T2383 · PM 결정] 가방에 성한 먹을 것이 있고 배고픔이 화면에 섰으면(무들 1단계) 철 · 하던 걸음과 상관없이 먹기 칸이 먼저 — 먹어서 무들이 풀리면 하던 걸음으로 돌아간다.
+//     뿌리(보고/T2380 §3): 산딸기 철 안에는 `onbWinterFish` 가 안 서서, 여름 손님이 베리를 든 채 배고픔 2단계(허기 26 · 13.3분)까지 먹으라는 말을 못 들었다.
+//     2단계 이상(목마름 · 추위 · 배고픔)과 배탈 쉬기는 `onbBodyPlan` 이 앞에서 이미 냈다(이 줄은 그것이 null 일 때만). 둘레는 안 준다 — 가방에 없으면 null(종전 차례).
+//     성한 것 = `onbFresh`(서버 「신선」 · 0.6 위) · 먹으면 체력이 깎이는 것(날고기)은 뺀다 — 2단계의 종전 차례에서만 나온다. 새 문턱 0.
+function onbBagEat(I, K) {
+  const B = (I && I.bodyNeed) || {};
+  if (!((B.hunger | 0) >= 1) || !I.bag) return null;
+  const FX = I.foodFx || {}, safe = {};
+  for (const k of Object.keys(FX)) if (FX[k] && !((+FX[k].hpDelta || 0) < 0)) safe[k] = FX[k];
+  const p = onbBodyPlan(Object.assign({}, I, { bodyNeed: { thirst: 0, cold: 0, hunger: ONB_BODY_STEP }, foodFx: safe, nearRes: null, reach: null, boardFood: null }), K);
+  return (p && p.stage === 'eat' && p.food) ? p : null;
 }
 // ★[T2353 ㉡] 선 자리에서 그 점까지 곧은 줄이 물 · 바위에 끊기나(한 칸씩 · 걸음 예측과 같은 술어 — `onbNearRes` 의 곧게 닿음과 같은 자)
 function onbLineCut(t) {
@@ -2185,6 +2194,8 @@ function onbNextPlan(I) {
   else if (homeName) place = `${homeName} 마을 밖`;
   const bp = onbBodyPlan(I, K);   // ★[T2163] 몸이 급하면(목마름 · 배고픔 2단계 이상) 그 걸음이 맨 위 — 풀리면 null(아래 종전 차례 그대로)
   if (bp) { const dv = onbDeliverFirst(I, bp, s); if (dv) return dv; bp.place = place; return onbSickNote(I, bp); }   // ★[T2374 ㉡] 부탁 물건을 다 모아 들었으면 먹기보다 납품
+  const ep = onbBagEat(I, K);   // ★[T2383] 배고픔 1단계 + 가방에 성한 먹을 것 → 먹기(첫 끼 뒤에는 다 모은 부탁의 납품이 앞 — T2374 와 같은 규칙)
+  if (ep) { const dv = I.fed ? onbDeliverFirst(I, ep, s) : null; if (dv) return dv; ep.place = place; return onbSickNote(I, ep); }
   const tp0 = onbToolPlan(I);   // ★[T2138] 줍기 갈래 알림(`kind: 'gather'` — 거절 아님 · 줍기는 됐다)에서 온 막힘(`I.needSoft`)은 불 걸음 뒤로(아래 rest 갈래 · 그 밖 갈래는 종전 차례)
   let p = (I.needSoft ? null : tp0) || onbJoinPlan(I, s, lot, inLot, K) || onbOwnPlan(I, s, K);   // ★[T1341] 켬이면 제 집 줄기가 대본 앞(끔 · 움집이 섰음 = null)   // ★[T1120] 서버가 거절한 막힘이 안 풀렸으면 그것이 맨 먼저(끔 · 막힘 없음 = null) · ★[T1086] 켬이면 가입 · 터 잡기 · 집 짓기가 먼저 선다(끔 · 해당 없음 = null)
   if (p) {
