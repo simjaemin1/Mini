@@ -19665,6 +19665,7 @@ function tryVillageWithdraw(player, vid, res, qty) {
 const _T2185 = require('./item-counts');
 function _t2185Board(player, b) {
   if (!b || !b.ok || !Array.isArray(b.rows)) return b;
+  for (const r of b.nbr || []) if (r.take && r.rewQty > 0) r.rewN = _T2185.got(r.rewQty, r.take, Kcal);   // ★[T2394] 이웃 마을 부탁 줄의 삯도 같은 셈
   for (const r of b.rows) {
     if (r.take && r.rewQty > 0) { r.rewN = _T2185.got(r.rewLeft != null ? r.rewLeft + 1e-4 : r.rewQty, r.take, Kcal);   // ★[T2389] 일부 찬 부탁은 남은 몫의 삯(끝수까지 · 여유 = 정산의 `T2389_EPS`)
       if (r.rewN !== r.rewQty) r.line = Events_t2185.boardLine(Object.assign({}, r, { rewQty: r.rewN })); }
@@ -21843,7 +21844,7 @@ function _t2161WaterLine(x, y) {
 //   바위 = 받은 자원 색인(`qtResources` · 켠 청크)의 `rock`(캘 것이 남은 hp > 0) 가운데 제 마을 밖 남의 마을 땅(`villageOfCell`)이 아닌 것 · 그 칸과 여덟 이웃에 서면 닿음(맨손 줍기 거리 `GATHER_RANGE` 48 px 안).
 //   같은 손님 · 같은 물음은 `T2262_GAP_MS`(쓰러짐 틱 박자 1초) 에 한 번 · 길 찾기는 틱 꼬리 남는 시간에 조각(T719 와 같은 꼴 · 한 조각 2 ms 밑)으로. 값 무변(읽기만 · 몸 · 세계 안 바꿈).
 const T2262_GAP_MS = 1000;   // = tickDowned 박자("1초에 한 번")
-const _T2262_KINDS = new Set(['water', 'rock', 'food', 'twig', 'reed', 'fish', 'cook', 'vein', 'tree', 'ores', 'tidal']);   // ★[T2282] 먹을 것 더함 · ★[T2304] 낚시 사다리 넷(잔가지 · 갈대 · 낚을 물 · 굽는 불)
+const _T2262_KINDS = new Set(['water', 'rock', 'food', 'twig', 'reed', 'fish', 'cook', 'vein', 'tree', 'ores', 'tidal', 'trip']);   // ★[T2282] 먹을 것 더함 · ★[T2304] 낚시 사다리 넷(잔가지 · 갈대 · 낚을 물 · 굽는 불)
 const _t2262Q = [];           // [{ p(몸), pid(playerId), kind, S, x, y, ms, slices }]
 const _t2262Last = new Map(); // 'pid|kind' → 물은 때
 const _t2262Stat = { asks: 0, gated: 0, out: 0, answered: 0, none: 0, ms: [], sliceMax: 0, slicesMax: 0, resent: 0, slice: 0 };
@@ -22174,6 +22175,39 @@ function _t2315FarNext(q) {
   q.far = true; _t2315Stat.far++; q.S = _t2262Open(q.x, q.y, true, T2315_FAR_STEPS, null); q.S.goal = _t2315GoalOf(q.kind, q.p);
   return true;
 }
+// ★★[T2394 2026-12-25 · 판정 137] trip = 한 마을에서 이웃 마을까지 걷는 길(`item` = "떠난 마을_갈 마을") — 둘레 밖 들판에서도 답한다.
+//   길 = 교역로(`SimVillages.t2394Route` · 캐러밴이 걷는 그 길) · 손님이 길에서 벗어나 있으면 그 길에 드는 가장 가까운 칸까지만 찾는다(같은 길 찾기 · 같은 155걸음 — 두 마을 사이를 통째로 찾지 않는다).
+//   붙든 길 위면(2칸 안 · 또는 12칸 안에서 곧게 보임) 찾기 없이 남은 걸음과 열두 칸 앞 길 칸의 쪽. 앞 칸이 막혔으면(판 뒤 선 벽 등) 그 너머 길 칸으로 다시 찾는다. 읽기만.
+function _t2394FromHold(p, key, item) {
+  const h = _t2315Hold.get(key); if (!h || h.item !== item) return null;
+  const cx = Math.floor(p.x / 32), cy = Math.floor(p.y / 32), P = h.path, C = (t) => t * 32 + 16, last = P.length - 1;
+  let bi = -1, bd = Infinity;
+  for (let i = 0; i <= last; i++) { const d = Math.max(Math.abs(P[i][0] - cx), Math.abs(P[i][1] - cy)); if (d < bd || (d === bd && i > bi)) { bd = d; bi = i; } }
+  if (bd > 2 && !(bd <= T2315_HOLD_SLACK && _t2262Clear(p.x, p.y, C(P[bi][0]), C(P[bi][1])))) { h.from = h.path[bi][2] || 0; return null; }
+  let j = -1; for (let k = bi, e = Math.min(last, bi + T2315_HOLD_SLACK); k <= e; k++) { if (_t2262Clear(p.x, p.y, C(P[k][0]), C(P[k][1]))) j = k; else if (k > bi) break; }   // 열두 칸 앞까지만 겨눈다 — 여덟 쪽 낱말로 먼 끝을 겨누면 길에서 자꾸 벌어진다
+  if (j <= bi && bi < last) { h.from = (P[bi][2] || 0) + (bd === 0 ? 3 : 0); return null; }   // 선 칸에서 바로 앞 칸이 막힘 — 길 위면 그 너머로 · 길 곁이면 선 자리에서 다시 찾기
+  const vx = C(P[j < 0 ? last : j][0]) - p.x, vy = C(P[j < 0 ? last : j][1]) - p.y;
+  return { ok: true, dir: (vx || vy) ? Onboarding.dirWord(vx, vy) : null, steps: Math.max(1, Math.round(h.cum[last] - h.cum[bi] + bd)), around: j < last };
+}
+function _t2394Goal(key, item) {   // 길에 드는 칸 → 그 칸의 길 차례. 떠난 뒤엔 지나온 길 앞으로는 안 되돌린다
+  const [a, b] = item.split('_'), R = SimVillages.t2394Route ? SimVillages.t2394Route(+a, +b) : null; if (!R) return null;
+  const h = _t2315Hold.get(key), from = (h && h.item === item) ? Math.min(h.from || 0, R.cells.length - 1) : 0, M = new Map();
+  for (let i = from; i < R.cells.length; i++) M.set(R.cells[i][0] * 131072 + R.cells[i][1], i);
+  return { cells: R.cells, M };
+}
+function _t2394Keep(key, item, cells, r) {   // 찾은 짧은 길 + 거기서부터의 교역로
+  const i0 = r.w[2], path = r.path.map((c) => [c[0], c[1], i0]); for (let i = i0 + 1; i < cells.length; i++) path.push([cells[i][0], cells[i][1], i]);
+  const cum = [0]; for (let i = 1; i < path.length; i++) cum.push(cum[i - 1] + Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]));
+  _t2315Hold.set(key, { item, path, cum, from: i0 });
+}
+function _t2394Ask(p, key, item) {   // 참 = 바로 답했음 · 아니면 줄에 넣을 { S, cells }
+  const base = { type: 'reach_hint', kind: 'trip', item, x: Math.round(p.x), y: Math.round(p.y), gap: T2262_GAP_MS };
+  const a = _t2394FromHold(p, key, item); if (a) { _t2262Stat.answered++; send(p.ws, Object.assign(base, a)); return true; }
+  const G = _t2394Goal(key, item); if (!G) { _t2262Stat.none++; send(p.ws, Object.assign(base, { ok: false })); return true; }
+  const onRoad = (tx, ty) => { const i = G.M.get(tx * 131072 + ty); return i === undefined ? null : [tx, ty, i]; };
+  const S = _t2262Open(p.x, p.y, true, T2190_FAR_STEPS, onRoad);
+  return { S, cells: G.cells };
+}
 function _t2262Answer(q) {
   const p = q.p, S = q.S;   // 몸 그 자체(`players` 열쇠는 접속 pid · 물음 열쇠는 playerId)
   _t2262Stat.ms.push(+q.ms.toFixed(3)); if (_t2262Stat.ms.length > 2000) _t2262Stat.ms.shift();
@@ -22183,7 +22217,12 @@ function _t2262Answer(q) {
   const base = { type: 'reach_hint', kind: q.kind, x: Math.round(q.x), y: Math.round(q.y), gap: T2262_GAP_MS, item: q.item };   // ★[T2358 ㉢] item 은 광맥 물음만(없으면 JSON 에 안 실림)
   if (q.kind === 'cook' && _t2261On()) _t2315Hold.delete(q.pid + '|cook');   // ★[T2315 켬] 답마다 붙듦을 다시 적음(없음이면 놓음)
   if (q.held) { _t2262Stat.answered++; send(p.ws, Object.assign(base, q.held)); return; }   // ★[T2315 켬] 붙든 먼 잔가지 길로 낸 답
+  if (q.kind === 'trip' && !S.res) _t2315Hold.delete(q.pid + '|trip');   // ★[T2394] 못 찾으면 놓는다 — 다음 물음은 길 처음부터 다시
   if (!S.res) { _t2262Stat.none++; send(p.ws, Object.assign(base, { ok: false })); return; }
+  if (q.kind === 'trip') {   // ★[T2394] 길에 드는 짧은 길을 찾았다 — 붙들고 그 길로 답(물은 자리에서)
+    const key = q.pid + '|trip'; _t2394Keep(key, q.item, q.cells, S.res);
+    const a = _t2394FromHold({ x: q.x, y: q.y }, key, q.item); _t2262Stat[a ? 'answered' : 'none']++; send(p.ws, Object.assign(base, a || { ok: false })); return;
+  }
   if (_T2315_FAR_KINDS.has(q.kind) && q.far) _t2315FarKeep(q);   // ★[T2315 켬] 먼 잔가지 길을 붙듦(답 글은 클라 종전 꼴 그대로 — 걸음 수가 멂을 말함) · ★[T2317] 풀도
   if (_T2315_FAR_KINDS.has(q.kind) && !q.far) _t2315Hold.delete(q.pid + '|' + q.kind);   // 155걸음 안에 섰음 — 먼 길을 놓음
   const r = S.res, C = (t) => t * 32 + 16, steps = Math.max(1, Math.round(r.d));
@@ -22203,13 +22242,15 @@ function _t2262Answer(q) {
 function _t2262Ask(p, msg) {
   const kind = msg && msg.kind;
   if (!p || p.isNpc || p.isDown || !_T2262_KINDS.has(kind)) return;
-  const item = kind === 'vein' ? String(msg.item || '').slice(0, 40) : kind === 'ores' ? String(msg.item || '').slice(0, 400) : undefined;   // ★[T2358 ㉢] 답이 되돌려 줌(다른 갈래엔 칸 없음)
+  const item = kind === 'vein' ? String(msg.item || '').slice(0, 40) : kind === 'ores' ? String(msg.item || '').slice(0, 400) : kind === 'trip' ? String(msg.item || '').slice(0, 24) : undefined;   // ★[T2358 ㉢] 답이 되돌려 줌(다른 갈래엔 칸 없음)
   if (kind === 'vein' && !_t2358Mineral(item)) return;
+  if (kind === 'trip' && !/^\d+_\d+$/.test(item)) return;   // ★[T2394]
   const ores = kind === 'ores' ? _t2366Items(item) : null; if (ores && !ores.length) return;   // ★[T2366]
   _t2262Stat.asks++;
   const key = p.playerId + '|' + kind, now = Date.now();
   if (now - (_t2262Last.get(key) || 0) < T2262_GAP_MS || _t2262Q.some((q) => q.pid === p.playerId && q.kind === kind)) { _t2262Stat.gated++; return; }   // 1초에 한 번 · 앞 물음이 아직 돌면 그것부터(갈아 끼우면 긴 길 찾기가 끝나지 않음)
   _t2262Last.set(key, now);
+  if (kind === 'trip') { const t = _t2394Ask(p, key, item); if (t !== true) _t2262Q.push({ p, pid: p.playerId, kind, item, S: t.S, cells: t.cells, x: p.x, y: p.y, ms: 0, slices: 0 }); return; }   // ★[T2394] 마을 사이 길 — 둘레 문(`_t2262Known`) 앞
   if (kind === 'cook' && _t2261On()) {   // ★[T2320 켬] 붙든 화덕 길 위면 줄에 안 넣고 바로 답(걸음 끝 칸이면 붙듦을 놓음 — `_t2262Answer` 와 같음)
     const ch = _t2320CookFromHold(p, key);
     if (ch) { if (ch.here) _t2315Hold.delete(key); _t2262Stat.answered++; _t2315Stat.cookHeld++; send(p.ws, Object.assign({ type: 'reach_hint', kind, x: Math.round(p.x), y: Math.round(p.y), gap: T2262_GAP_MS }, ch)); return; }
