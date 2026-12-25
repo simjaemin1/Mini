@@ -316,16 +316,21 @@ function requestItems(D, res) {
 }
 // ★[T2378] 낼 물건 고르기 — 차례대로 `pieces` 개까지 · 부탁 몫 `room` 까지. `per(it)` = 낱개 하나의 몫(1 이 아니면 합을 올림 — 끝수는 내는 사람 편).
 //   → { give:{품목:낱개}, n(낱개 합), acc(몫 합), credit(부탁에 세는 수) }. 몫이 다 1 이면 "남은 몫까지 앞에서부터" 그대로다.
-function _pickGive(items, inventory, per, pieces, room) {
+//   `slack` = 앞 납품들의 올림에 이미 쳐 준 끝수(0 ~ 1 · 아래 `_slackOf`) — 이번 몫이 먼저 메운다.
+function _pickGive(items, inventory, per, pieces, room, slack = 0) {
   const give = {}; let left = pieces, acc = 0, n = 0;
   for (const it of items) {
     if (left <= 0) break;
-    const k = per(it), cap = room === Infinity ? Infinity : Math.floor((room - 1 - acc) / k + 1e-9) + 1;   // 올림한 합이 `room` 이 되는 가장 적은 낱개
+    const k = per(it), cap = room === Infinity ? Infinity : Math.max(0, Math.floor((room - 1 + slack - acc) / k + 1e-9) + 1);   // 올림한 합이 `room` 이 되는 가장 적은 낱개
     const q = Math.min(left, Math.floor(Number(inventory[it]) || 0), cap);
     if (q > 0) { give[it] = q; left -= q; n += q; acc += q * k; }
   }
-  return { give, n, acc, credit: Math.ceil(acc - 1e-9) };
+  return { give, n, acc, credit: Math.max(0, Math.ceil(acc - slack - 1e-9)) };
 }
+// ★★[T2386 덧 · PM 12-25] **한 번에 내든 나눠 내든 부탁이 쳐 주는 합이 같다.** 납품마다 올리면 멸치(0.037 몫)를 하나씩 내 27배로 쳐 받는다.
+//   그래서 올림을 납품이 아니라 **부탁**에 한 번 건다: 부탁 줄이 몫 합을 소수로 기억하고(`acc`) 채운 수 `filled` = 그 합의 올림. 끝수가 없으면 `acc` 칸도 없다(= `filled`).
+const _slackOf = (r) => (r && r.acc != null ? Math.max(0, r.filled - r.acc) : 0);
+function _accSet(req, acc) { const a = Math.min(acc, req.filled); if (req.filled - a > 1e-9) req.acc = a; else delete req.acc; }
 
 // ★★[거래소 배치 2026-08-27] **물리 상한 부품 — 여기가 정본이다.**
 //   B-1 이 세운 규칙: *마을은 없는 걸 못 준다.* 한 거래가 그 품목 재고의 `frac` 을 넘겨 가져갈 수 없다.
@@ -1219,17 +1224,18 @@ function createLedger(opts) {
 
   // 납품 — **원자적**. 남은 몫만 받고 초과분은 거절한다(동시 납품 경쟁 조건).
   //   실물 이동(플레이어 인벤 ↔ 마을 곳간)은 호스트가 정본 함수로 한다. 장부는 몫만 센다.
-  function claim(vid, item, want) {
+  //   `part` = 몫이 있는 부탁(가죽 · 고기 · 익힌 음식) — 끝수만 메우는 납품(0개)도 받고, 삯은 채운 수까지의 누계 차이라 나눠 내도 합이 약속한 삯이다.
+  function claim(vid, item, want, part) {
     const s = byVid.get(vid);
     const req = s && s.reqs.get(item);
     if (!req) return { ok: false, err: '그런 부탁이 없습니다.' };
     const room = req.qty - req.filled;
     if (!(room > 0)) return { ok: false, err: '이미 다 채워진 부탁입니다.' };
     const n = Math.floor(Number(want) || 0);
-    if (!(n > 0)) return { ok: false, err: '낼 것이 없습니다.' };
+    if (!(n > 0) && !part) return { ok: false, err: '낼 것이 없습니다.' };
     const take = Math.min(n, room);                   // ★초과분 거절 — 여기서 즉시 확정(await 없음 = 원자적)
     req.filled += take;
-    const rew = Math.max(0, Math.round(req.rewQty * (take / req.qty)));
+    const upTo = (f) => Math.round(req.rewQty * (f / req.qty)), rew = Math.max(0, part ? upTo(req.filled) - upTo(req.filled - take) : upTo(take));
     const done = req.filled >= req.qty;
     stats.reqFilled += take;
     return { ok: true, take, refused: n - take, rew, rewItem: req.rewItem, done, req };
@@ -1503,9 +1509,9 @@ function createLedger(opts) {
   function loadRequest(vid, req) {
     if (!req || !req.item) return false;
     const s = st(vid);
-    const q = +req.qty || 0, f = Math.max(0, Math.min(q, +req.filled || 0));
+    const q = +req.qty || 0, a = Math.max(0, Math.min(q, +req.filled || 0)), f = Math.ceil(a - 1e-9);   // 저장 칸은 몫 합(소수) 그대로다
     if (!(q > 0) || f >= q) return false;
-    s.reqs.set(req.item, { vid, item: req.item, qty: q, filled: f, rewItem: req.rewItem, rewQty: +req.rewQty || 0, day: req.day | 0 });
+    s.reqs.set(req.item, { vid, item: req.item, qty: q, filled: f, rewItem: req.rewItem, rewQty: +req.rewQty || 0, day: req.day | 0, ...(f - a > 1e-9 ? { acc: a } : {}) });
     return true;
   }
 
@@ -1798,15 +1804,16 @@ function deliverToVillage(a) {
   if (want > have) return { ok: false, err: '그만큼 갖고 있지 않습니다.' };
 
   //   ★[T2382] 올려 세운 부탁 — 삯이 안 나오는 몫은 받지 않는다(가방 그대로)
-  const row = T2382_ON() && !T1341_OWN_HOUSE && typeof ledger.board === 'function' ? ledger.board(vid).find((r) => r.item === item) : null, up = !!row && _t2382Up(row, D);
+  const row0 = typeof ledger.board === 'function' ? ledger.board(vid).find((r) => r.item === item) : null, row = T2382_ON() && !T1341_OWN_HOUSE ? row0 : null, up = !!row && _t2382Up(row, D);
   if (up && t2382Short(row, D, inventory, { items: playerItems, want, unitsOf: a.unitsOf, per: a.t2276 && a.t2276.per }))
     return { ok: false, err: `${koRes(item)} ${row.qty}개를 모아 한 번에 내야 삯이 나옵니다. 더 모아 오십시오.` };
 
   // ① 몫 확정 — 여기서 초과분이 거절된다(동시 납품 경쟁의 유일한 관문)
-  const offer = _pickGive(playerItems, inventory, per, want, Infinity);
-  let c = ledger.claim(vid, item, offer.credit);
+  const sum = !!_hunt && process.env.T2386_COOKED_PAY !== '0', slack = sum ? _slackOf(row0) : 0;   // ★[T2386 덧] 몫 합은 부탁에 쌓인다(되돌림이면 종전처럼 납품마다 올림)
+  const offer = _pickGive(playerItems, inventory, per, want, Infinity, slack);
+  let c = ledger.claim(vid, item, offer.credit, sum);
   if (!c.ok) return c;
-  const pick = c.take < offer.credit ? _pickGive(playerItems, inventory, per, want, c.take) : offer;   // 남은 몫을 넘으면 그 몫만큼만
+  const pick = c.take < offer.credit ? _pickGive(playerItems, inventory, per, want, c.take, slack) : offer;   // 남은 몫을 넘으면 그 몫만큼만
   //   ★[T2276] 켬 + 호스트가 넘기면 — 삯을 낸 낱개의 열량으로(아래 ② 고르기와 같은 차례로 미리 골라 잰다 · 끔 = 이 덩이 무동작)
   if (a.t2276 && T2276_REQ() && (c.rew > 0 || up) && !T1341_OWN_HOUSE) {   // ★[T2382] 올려 세운 부탁에 큰 물고기 하나 — 장부 몫 반올림이 0 이어도 열량만큼 준다
     const K = _kcal(), GI = _t2276GI(), rewIt = D.toEcon.get(c.rewItem);
@@ -1841,6 +1848,7 @@ function deliverToVillage(a) {
   for (const it of Object.keys(give)) if (it === _srt || (_hunt && _hunt[it])) (asRes || (asRes = {}))[it] = item;
   const dep = asRes ? deposit(vil, inventory, give, a.unitsOf, asRes) : deposit(vil, inventory, give, a.unitsOf);
   if (!dep || !dep.ok) { ledger.unclaim(vid, item, c.take); return { ok: false, err: (dep && dep.err) || '곳간이 받지 않았습니다.' }; }
+  if (sum && c.req) _accSet(c.req, c.req.filled - c.take - slack + pick.acc);   // 받은 뒤에만 쌓는다
 
   // ③ 보상 — 마을 잉여를 실제로 덜어 준다(물물. `_cash` 는 쓰지 않는다 — 재민 세금 캐논).
   //   ★**전액 아니면 0**. 위 ①b 가 이미 보장하므로 여기서 깎이는 일은 없다.
@@ -1873,6 +1881,6 @@ module.exports = { createLedger, CFG, TYPES, DEED_TYPES, DEED_FOREIGN, warWa, wa
   LINE_TYPES: Object.keys(LINES), NEWS_LINE_TYPES: Object.keys(NEWS_LINES), koRes, josa, seasonOf, KO_SEASON,
   blurMag,   // ★[T127] 뭉갬 정본 — 하네스·계측기가 **이 함수**를 부른다(사본 금지)
   yearDaysOf, seasonStartOf, calendarOf, yearOf, yearSpanOf, springYearOf,
-  buildDeliverable, requestItems, t2386Grilled, deliverToVillage, pricesOf, pricesFresh, pricesFreshOf, T1161_TWO_PRICES, payableQty,
+  buildDeliverable, requestItems, t2386Grilled, t2386Slack: _slackOf, deliverToVillage, pricesOf, pricesFresh, pricesFreshOf, T1161_TWO_PRICES, payableQty,
   T2382_ON, t2382Items, t2382Min, t2382Whole, t2382Short,
   T1341_OWN_HOUSE };   // ★[T1341] 의뢰 갚음 0 손잡이(끔 기본) — 온보딩 · 게시판 · 존이 같은 값을 읽는다(사본 0)

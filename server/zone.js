@@ -19862,7 +19862,7 @@ function tryVillageDeliver(player, vid, item, want) {
   savePlayer(player);
   sendInventory(player);
   const gave = Object.entries(r.taken || {}).map(([k, q]) => `${ITEM_LABEL_SERVER[k] || k} ${q}`).join(' · ');
-  const got = r.rew > 0 ? ` 삯으로 ${ITEM_LABEL_SERVER[r.rewItem] || r.rewItem} ${r.rewN != null ? r.rewN : r.rew}을(를) 받았습니다.` : '';   // ★[T2185] 받은 낱개 수(정산이 실은 `rewN` · 없으면 종전)
+  const got = r.rew > 0 ? ` 삯으로 ${ITEM_LABEL_SERVER[r.rewItem] || r.rewItem} ${r.rewN != null ? r.rewN : r.rew}을(를) 받았습니다.` : r.take === 0 ? ' 부탁 한 개 몫이 아직 안 차서 이번에는 삯이 없습니다.' : '';   // ★[T2386 덧] 끝수만 메운 납품 · ★[T2185] 받은 낱개 수(정산이 실은 `rewN` · 없으면 종전)
   //   ★[T1341] 켬 — 갚음 0: 받는 말 대신 받아들임 한 마디(다 채웠으면 오른다 · 아니면 다 채우면 오른다) · 이모지 0(먹선). 끔 = 종전 바이트.
   if (r.noRepay) send(player.ws, { type: 'notice', text: `${r.name}에 ${gave}을(를) 바쳤습니다. ${r.done ? '부탁을 다 채워 받아들임이 1 올랐습니다.' : '부탁을 다 채우면 받아들임이 오릅니다.'}${r.refused > 0 ? ` ${r.refused}개는 남은 몫을 넘어 돌려받았습니다.` : ''}`
     + (_g732 ? _t732GotLine(player, _g732) : ''), kind: 'deliver' });

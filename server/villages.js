@@ -27102,7 +27102,7 @@ function villageBoard(vid, px, py) {
     item: r.item, remain: r.remain, qty: r.qty, filled: r.filled, rewItem: r.rewItem, rewQty: r.rewQty,
     line: Events.boardLine(r),
     give: Events.requestItems(state.ledger.deliverable, r.item),   // 어떤 플레이어 아이템으로 낼 수 있나
-    ...(state.ledger.deliverable.hunt.has(r.item) ? { part: state.ledger.deliverable.hunt.get(r.item) } : {}),   // ★[T2378] 사냥 꼴 하나가 부탁 몇 개 몫인가 { 품목: 몫 } — 칸이 같은 셈을 한다(끔 = 칸 없음)
+    ...(state.ledger.deliverable.hunt.has(r.item) ? { part: state.ledger.deliverable.hunt.get(r.item), ...(r.acc != null ? { slack: Events.t2386Slack(r) } : {}) } : {}),   // ★[T2378] 사냥 꼴 하나가 부탁 몇 개 몫인가 { 품목: 몫 } — 칸이 같은 셈을 한다(끔 = 칸 없음)
     take: state.ledger.deliverable.toEcon.get(r.rewItem) || null,
     ...(Events.t2382Whole(r, state.ledger.deliverable) ? { whole: true } : {}),   // ★[T2382] 나눠 내면 삯이 0개인 부탁 — 칸이 다 모은 뒤에만 권한다(끔 = 칸 없음)
   }));

@@ -1509,7 +1509,7 @@ function onbOreMins(I, rows) {   // { 품목: 기대 분 | null(닿는 광맥 �
 function onbAskHave(bag, r) {
   const got = {}; let c = 0;
   for (const x of (Array.isArray(r.give) && r.give.length) ? r.give : [r.item]) { const q = Math.floor(+((bag || {})[x]) || 0); if (q > 0) { got[x] = q; c += q * ((r.part && r.part[x]) || 1); } }
-  return { have: Math.ceil(c - 1e-9), got };
+  return { have: Math.max(0, Math.ceil(c - (+r.slack || 0) - 1e-9)), got };   // ★[T2386] slack = 앞 납품의 올림에 이미 쳐 준 끝수
 }
 function onbQuestPick(I, rows, skip) {   // ★[T2365 ㉮] skip = 걸어서 닿는 나무가 없어 넘긴 물건 { 품목: 1 }
   const open = (rows || []).filter((r) => r && (r.remain | 0) > 0), C = [];
@@ -2464,8 +2464,8 @@ function onbBoardFoodPick(bd, FX, bag) {
     const qty = +r.qty > 0 ? +r.qty : (r.remain | 0), gv = (Array.isArray(r.give) && r.give.length) ? r.give : [r.item];
     for (const k of gv) {
       const n = Math.min(Math.floor(+(bag || {})[k] || 0), r.remain | 0);
-      if (!(n >= 1) || (r.whole && Math.ceil(n * ((r.part && r.part[k]) || 1) - 1e-9) < (r.remain | 0))) continue;   // ★[T2382] `whole` = 나눠 내면 삯이 0개라 서버가 안 받는 부탁
-      const rewN = r.whole ? (r.rewN | 0) : Math.round((+r.rewQty || 0) * (r.part ? Math.min(r.remain | 0, Math.ceil(n * (r.part[k] || 1) - 1e-9)) : n) / qty);   // ★[T2386] 몫이 있는 줄은 서버가 세는 수로
+      if (!(n >= 1) || (r.whole && Math.ceil(n * ((r.part && r.part[k]) || 1) - (+r.slack || 0) - 1e-9) < (r.remain | 0))) continue;   // ★[T2382] `whole` = 나눠 내면 삯이 0개라 서버가 안 받는 부탁
+      const rewN = r.whole ? (r.rewN | 0) : Math.round((+r.rewQty || 0) * (r.part ? Math.min(r.remain | 0, Math.max(0, Math.ceil(n * (r.part[k] || 1) - (+r.slack || 0) - 1e-9))) : n) / qty);   // ★[T2386] 몫이 있는 줄은 서버가 세는 수로
       if (rewN >= 1 && (!best || rewN > best.rewN)) best = { item: r.item, give: k, n, rew: r.rewItem, rewN, vid: bd.vid != null ? bd.vid : r.vid };
     }
   }

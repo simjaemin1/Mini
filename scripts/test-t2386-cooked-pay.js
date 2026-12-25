@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @regress
-// @bait 2
+// @bait 4
 // === scripts/test-t2386-cooked-pay.js — 익힌 음식 부탁은 불에 구운 물고기도 받는다 (T2386) ===
 // ★왜 [지시 T2386 · T2378 표] 익힌 음식 부탁은 구운 물고기 스물한 종(`grilled_*`)을 하나도 안 받아, 낚아서 구운 사람이 부탁을 못 채웠다.
 // 진짜 존(새 세계 · 이 프로세스 안):
@@ -13,7 +13,8 @@
 //   ⑦ 삯이 0개로 드는 부탁(T2382): 가장 적은 개수로 세우면 어느 꼴로 채워도 곡식 1개 이상 · 모자라게 내면 안 받고 가방 그대로
 //   ⑧ 되돌림 `T2386_COOKED_PAY=0` = 종전 거절 · 표 없음
 //   ⑨ 칸(vm · 제품 글자): 다 모으면 납품을 권하고 못 모았으면 굽는 길을 말함
-// 미끼: ㉠ 구운 물고기를 표에서 뺌 → ② 빨강 · ㉡ 열량 몫을 1 로 → ② 빨강
+//   ⑩ 한 번에 N개 = 하나씩 N번: 부탁이 쳐 주는 합 · 삯 · 곳간이 같음(멸치 · 붕어 · 섞어 · 사냥 고기) · 끝수는 저장했다 다시 읽어도 남음
+// 미끼: ㉠ 구운 물고기를 표에서 뺌 → ② 빨강 · ㉡ 열량 몫을 1 로 → ② 빨강 · ㉢ 납품마다 올림(끝수를 안 기억) → ⑩ 빨강 · ㉣ 저장이 끝수를 버림 → ⑩ 빨강
 'use strict';
 if (require.main === module) require('./lib-port').noCentral();
 const path = require('path'), fs = require('fs'), vm = require('vm'), Module = require('module');
@@ -122,12 +123,39 @@ const J = JSON.stringify, near = (a, b, e) => Math.abs(a - b) < (e || 1e-3), RES
   const fp = vm.runInContext('onbBoardFoodPick(R, { food: { hunger: 30 } }, { grilled_salmon: 1 })', X);
   ok(fp && fp.give === 'grilled_salmon' && fp.n === 1 && fp.rewN === 2, '⑨ 연어 하나 = 열 몫 — 곡식 2 를 버는 길로 셈', J(fp));
 
+  // ⑩ 정산 함수와 진짜 장부 — 한 묶음을 한 번에 / 하나씩 낸다
+  const DBF = path.join(ROOT, 'server/zone-local-db.js'), DB = require(DBF), dsrc = fs.readFileSync(DBF, 'utf8');
+  const run = (E, res, list, qty, rq, o = {}) => {
+    const led = E.createLedger({ depositMap: M }), vil2 = { econ: { storage: { stone: 9e5 } } }, inv = {}; let lg = led, rew = 0, took = 0, bad = '';
+    led.loadRequest(1, { item: res, qty, filled: 0, rewItem: 'stone', rewQty: rq, day: 0 });
+    for (const pack of (o.one ? list.flatMap(([it, n]) => Array.from({ length: n }, () => ({ [it]: 1 }))) : [Object.fromEntries(list)])) {
+      for (const k of Object.keys(pack)) inv[k] = (inv[k] || 0) + pack[k];
+      const x = E.deliverToVillage({ ledger: lg, vil: vil2, vid: 1, inventory: inv, item: res, deposit: SV.playerVillageDeposit });
+      if (!x.ok) { bad = x.err; break; } rew += x.rew; took += x.take;
+      if (o.save) { o.save('t2386', x.req); const w = DB.getVillageRequests('t2386')[0]; DB.deleteVillageRequest('t2386', 1, res); lg = E.createLedger({ depositMap: M }); lg.loadRequest(1, { item: w.item, qty: w.qty, filled: w.filled, rewItem: w.rew_item, rewQty: w.rew_qty, day: w.day }); }
+    }
+    const b = lg.board(1)[0] || { filled: qty }; return { took, rew, filled: b.filled, bad, sto: +(vil2.econ.storage[res] || 0).toFixed(1) };
+  };
+  const SETS = [[RES, [['grilled_anchovy', 54]]], [RES, [['grilled_crucian', 7]]], [RES, [['grilled_loach', 9], ['grilled_carp', 2], ['grilled_herring', 5]]], [RES, [['grilled_sweetfish', 12]]], ['meat', [['meat_game', 5]]], ['meat', [['meat_game', 12]]], ['hide', [['leather', 3], ['fur', 2]]]];
+  const same = (E, o) => SETS.map(([res, l]) => { const a = run(E, res, l, 40, 130), b = run(E, res, l, 40, 130, Object.assign({ one: true }, o)); return { res, l: l.map((x) => x.join(' ')).join(' + '), a, b, ok: !a.bad && a.took > 0 && J(a) === J(b) }; });
+  const S1 = same(Ev), S2 = same(Ev, { save: DB.upsertVillageRequest }), show = (S) => S.map((x) => `${x.l}: ${x.a.took}/${x.b.took} 돌 ${x.a.rew}/${x.b.rew}`).join(' · ');
+  ok(S1.every((x) => x.ok), '⑩ 한 번에 N개 = 하나씩 N번(쳐 주는 합 · 삯 · 곳간)', show(S1));
+  ok(S2.every((x) => x.ok), '⑩ 납품마다 저장했다 다시 읽어도 같음(끝수가 남음)', show(S2));
+  hang(3); const pa = man({ grilled_anchovy: 1 }), an = () => { const n0 = got.length; pa.inventory.grilled_anchovy = 1; quiet(() => H.tryVillageDeliver(pa, v.id, RES, undefined)); return got.slice(n0).filter((m) => m.type === 'notice').map((m) => m.text).join(' | '); }, a1 = an(), a2 = an(), rw = SV.villageBoard(v.id, C(v.cx), C(v.cy)).rows.find((r) => r.item === RES);
+  ok(/삯으로/.test(a1) && !/삯으로/.test(a2) && /한 개 몫이 아직 안 차서/.test(a2) && rw.remain === 2 && rw.filled === 1 && near(rw.slack, 1 - 2 * part.grilled_anchovy, 1e-9), '⑩ 존 — 멸치 하나 뒤 또 하나는 끝수만 메움 · 게시판 줄은 정수 · 남은 끝수를 실음', a2);
+  X.R2 = { item: RES, give: row.give, part: row.part, slack: rw.slack };
+  ok(vm.runInContext('onbAskHave({ grilled_crucian: 3 }, R2).have', X) === 1 && vm.runInContext('onbAskHave({ grilled_anchovy: 5 }, R2).have', X) === 0, '⑩ 칸도 끝수를 빼고 셈');
+
   console.log('\n미끼');
   const eb = (a, b, f) => { const s = LB.swap(ESRC, a, b); let red = false; if (s.n === 1) try { red = !f(loadEvents(s.src)); } catch (e) { red = false; } return { n: s.n, red }; };   // 사본이 죽은 빨강은 안 셈
   const carpOk = (E) => { const x = deal(E, 'grilled_carp', 1); return x.ok && x.n === 4 && x.sto[RES] > 0; };
   const b1 = eb('base.concat(Object.keys(_grilled()))', 'base', carpOk), b2 = eb('o[it] = _kcalPart(b / a)', 'o[it] = 1', carpOk);
   ok(carpOk(Ev) && b1.n === 1 && b1.red, '미끼 ㉠ 구운 물고기를 표에서 뺌 → ② 빨강 — 바꾼 자리 1곳', `${b1.n}`);
   ok(b2.n === 1 && b2.red, '미끼 ㉡ 열량 몫을 1 로 → ② 빨강 — 바꾼 자리 1곳', `${b2.n}`);
+  const b3 = eb('slack = sum ? _slackOf(row0) : 0', 'slack = 0', (E) => same(E).every((x) => x.ok));
+  const b4s = LB.swap(dsrc, '+(r.acc != null ? r.acc : r.filled)', '+r.filled'), b4 = same(Ev, { save: (z, r) => DB.upsertVillageRequest(z, { ...r, acc: undefined }) }).every((x) => x.ok);
+  ok(b3.n === 1 && b3.red, '미끼 ㉢ 납품마다 올림 → ⑩ 빨강 — 바꾼 자리 1곳', `${b3.n}`);
+  ok(b4s.n === 1 && !b4, '미끼 ㉣ 저장이 끝수를 버림 → ⑩ 빨강 — 바꾼 자리 1곳', `${b4s.n}`);
   console.log(`\n${fail ? '✗' : '✓'} ${pass} 통과 · ${fail} 실패`);
   for (const s of ['', '-wal', '-shm']) { try { fs.unlinkSync(TMP + s); } catch (e) {} }
   process.exit(fail ? 1 : 0);
