@@ -235,7 +235,8 @@ function cmp(src, old) {
     anchor: (vid) => (vid === 1 ? { x: px(0, -5).x, y: px(0, -5).y, name: '농촌22' } : null), itemKo: ko, words: DW.dirWord, wordsCell: CELL, wordsNear: 10, foodFx: FX, toolCfg: { bare: BARE }, nearRes: nr }, extra || {});
   const P = (X, I) => { X.__I = I; return JSON.stringify(vm.runInContext('onbNextPlan(__I)', X)); };
   let same = 0, n = 0;
-  for (const bag of [{ berry: 1 }, { food_cooked: 2, twig: 1 }, { meat_raw: 1 }]) for (const bn of [{ thirst: 0, hunger: 0 }, { thirst: 1, hunger: 1, cold: 1 }]) for (const st of [{}, { greet: null }, { nearVid: null, greet: null }]) {
+  //   ★[T2383] 배고픔 1단계 + 성한 먹을 것 = 먹기 칸(새 규칙) → 배고픔 1 은 권하지 않는 날고기에서만 견준다
+  for (const bag of [{ berry: 1 }, { food_cooked: 2, twig: 1 }, { meat_raw: 1 }]) for (const bn of [{ thirst: 0, hunger: 0 }, { thirst: 1, hunger: bag.meat_raw ? 1 : 0, cold: 1 }]) for (const st of [{}, { greet: null }, { nearVid: null, greet: null }]) {
     n++; if (P(N, I0(nrN, Object.assign({ bag, bodyNeed: bn }, st))) === P(O, I0(nrO, Object.assign({ bag, bodyNeed: bn }, st)))) same++;
   }
   const T = { bare: BARE, verbs: { fell: { ok: ['crude_axe'], make: 'crude_axe', act: '나무를 벨' }, quarry: { ok: ['crude_pick'], make: 'crude_pick', act: '돌을 캘', hint: '자갈은 바위 곁에서 맨손으로 주울 수 있습니다.' } }, via: {} };
