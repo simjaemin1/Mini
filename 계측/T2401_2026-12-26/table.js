@@ -31,8 +31,15 @@ const B = 'meat_chicken';
     p = man({ [it]: 20 }); sto.stone = 5000; t = run(() => H.tryVillageTradeExec(p, v.id, it === B ? B : 'meat', 'stone', 5)); _l(`  거래소에 돌로 팔기: 남은 ${p.inventory[it]} · 돌 ${p.inventory.stone || 0} · ${t}`);
     for (const r of L.board(v.id)) L.claim(v.id, r.item, 1e9); L.loadRequest(v.id, { item: 'meat', qty: 20, filled: 0, rewItem: 'stone', rewQty: 80, day: 0 });
     p = man({ [it]: 20 }); sto.meat = 0; GL.sync([vil.econ]); t = run(() => H.tryVillageDeliver(p, v.id, 'meat', undefined)); _l(`  고기 부탁 20에 스무 개: 남은 ${p.inventory[it]} · 돌 ${p.inventory.stone || 0} · 고기 칸 ${sto.meat} · 장부 ${J((GL.ledger(vil.econ, 'meat') || []).map((r) => [r.it, r.u]))} · ${t}`);
-    if (sto.meat > 0) { for (const r of L.board(v.id)) L.claim(v.id, r.item, 1e9); const b = man({ stone: 3000 }); t = run(() => H.tryVillageTradeExec(b, v.id, 'stone', 'meat', 100)); const g = Object.keys(b.inventory).find((k) => /^meat/.test(k)); _l(`  다른 사람이 그 고기 칸을 돌로 삼: ${J(b.inventory)} · ${t}`);
+    if (sto.meat > 0) { for (const r of L.board(v.id)) L.claim(v.id, r.item, 1e9); const b = man({ stone: 3000 }); t = run(() => H.tryVillageTradeExec(b, v.id, 'stone', 'meat', 100)); const g = Object.keys(b.inventory).find((k) => /^meat/.test(k) && b.inventory[k] > 0); _l(`  다른 사람이 그 고기 칸을 돌로 삼: ${J(b.inventory)} · ${t}`);
       if (g) { t = run(() => H.doEat(b, g, 1)); _l(`  산 것을 먹기: 허기 50 → ${b.hunger} · ${t}`); } }
+  }
+  // 반쯤 묵은(신선도 0.5) 것 · 다 상한 것을 내면 — 나이는 상함까지 간 몫(0 ~ 1)
+  for (const [it, age] of [[B, 0.5], [B, 1], ['meat_raw', 0.5], ['meat_raw', 1]]) {
+    for (const r of L.board(v.id)) L.claim(v.id, r.item, 1e9); L.loadRequest(v.id, { item: 'meat', qty: 20, filled: 0, rewItem: 'stone', rewQty: 80, day: 0 });
+    const p = man({ [it]: 20 }); sto.meat = 0; sto.stone = 5000; GL.sync([vil.econ]); H.Lots.reconcile(p, it, p.inventory, H.zoneGameDay()); for (const r of H.Lots.of(p, it)) r.e = age * Sp.shelfOf(it);
+    const t = run(() => H.tryVillageDeliver(p, v.id, 'meat', undefined)); _l(`\n[묵은 ${it} · 상함까지 ${age}] 고기 칸 ${sto.meat} · 장부 ${J(GL.ledger(vil.econ, 'meat') || [])} · ${t}`);
+    for (const r of L.board(v.id)) L.claim(v.id, r.item, 1e9); const b = man({ stone: 3000 }); _l(`  돌로 삼: ${run(() => H.tryVillageTradeExec(b, v.id, 'stone', 'meat', 100))}`);
   }
   process.exit(0);
 })().catch((e) => { process.stdout.write(e.stack + '\n'); process.exit(1); });

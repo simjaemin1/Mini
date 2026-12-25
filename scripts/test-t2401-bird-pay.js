@@ -7,7 +7,7 @@
 //   ① 실제 길 — 꿩 · 메추라기를 `tryAttack` 으로 잡아 `butcherCorpse` 로 가름 → 그 가방 그대로 고기 부탁에 `tryVillageDeliver`
 //   ② 열량 줄 133 kcal/100g(농무부 FDC 174473) · 몫 = 열량 비 · 고기 칸에만 열량만큼 · 넘치는 것은 가방에 · 사슴 · 곰의 몫은 그대로
 //   ③ 한 번에 · 하나씩 · 섞어 내도 쳐 주는 합과 삯이 같음 · 곡식 삯은 낸 열량만큼(판정 131)
-//   ④ 상한 것은 안 받음 · 게시판 줄(`give` · `part`)
+//   ④ 상한 것은 안 받음 · 곳간 장부에 닭고기 이름 · 나이 그대로 · 게시판 줄(`give` · `part`)
 //   ⑤ 되파는 고리: 거래소는 닭고기를 안 사고, 부탁으로 든 닭고기 칸을 돌로 사서 다시 내도 날고기 칸에서 산 것보다 부탁을 더 채우지 않음 · 산 것은 먹을 수 있음
 //   ⑥ 서는 부탁은 닭고기로만 채워도 삯이 1개 이상(T2382) · 되돌림 `T2401_BIRD_PAY=0` = 종전 거절 · 다른 고기는 그대로
 //   ⑦ 칸(vm · 제품 글자): 받는 이름에 닭고기를 말하고 몫대로 센다
@@ -79,6 +79,8 @@ const J = JSON.stringify, near = (a, b) => Math.abs(a - b) < 2e-3;
   // ④
   const old = give([{ [B]: 3 }], 1, { pre: (p) => { H.Lots.reconcile(p, B, p.inventory, 0); for (const r of H.Lots.of(p, B)) r.e = (+r.e || 0) + 1000; } });
   ok(old.n === 0 && old.bag[B] === 3 && /상한 것을 받지 않습니다/.test(old.txt), '④ 상한 닭고기는 안 받고 그대로 돌려줌', old.txt);
+  const mid = give([{ [B]: 9 }], 9, { pre: (p) => { sto.meat = 0; quiet(() => GL.sync([vil.econ])); H.Lots.reconcile(p, B, p.inventory, H.zoneGameDay()); for (const r of H.Lots.of(p, B)) r.e = 2.5; } }), rec = GL.ledger(vil.econ, 'meat') || [];
+  ok(mid.n === 4 && near(sto.meat, 9 * u / 2) && rec.length > 0 && rec.every((r) => r.it === B && near(r.f0, 0.5) && near(r.e, 2.5)) && near(rec.reduce((a, r) => a + r.u, 0), sto.meat), '④ 반쯤 묵은 닭고기는 그 나이 · 그 이름으로 곳간 장부에 · 합 = 재고', J(rec.map((r) => [r.it, r.f0, r.e, r.u])));
   hang(3); const row = SV.villageBoard(v.id, C(v.cx), C(v.cy)).rows.find((r) => r.item === 'meat');
   ok(row.give.includes(B) && row.give[0] === 'meat_raw' && row.part[B] === part[B], '④ 게시판 줄에 받는 이름과 몫', J([row.give, row.part]));
 
@@ -98,8 +100,8 @@ const J = JSON.stringify, near = (a, b) => Math.abs(a - b) < 2e-3;
     const q = give([bag], 1000, { rq: 1e4 }); return { spent, bag, n: q.n, rew: q.rew, ate: t.hunger > 50 };
   };
   const LP = [150, 300, 600].map((x) => [loop('meat_raw', x), loop(B, x)]);
-  ok(LP.every(([g, b]) => g && b && g.n > 0 && b.n > 0 && g.spent > 0 && g.spent === b.spent && b.n <= g.n && b.rew <= g.rew), '⑤ 닭고기로 찬 칸을 돌로 사서 다시 내도 날고기로 찬 칸보다 더 채우지 않음', J(LP));
-  ok(LP.every(([, b]) => b.ate), '⑤ 그 칸에서 산 것은 먹을 수 있음(못 먹는 고기를 팔지 않는다)');
+  ok(LP.every(([g, b]) => g && b && g.n > 0 && b.n > 0 && g.spent > 0 && g.spent === b.spent && b.bag[B] > 0 && b.n <= g.n && b.rew <= g.rew), '⑤ 닭고기로 찬 칸을 돌로 사서 다시 내도 날고기로 찬 칸보다 더 채우지 않음(나오는 것은 넣은 닭고기)', J(LP));
+  ok(LP.every(([, b]) => b.ate), '⑤ 그 칸에서 산 닭고기는 먹을 수 있음(못 먹는 고기를 팔지 않는다)');
 
   // ⑥
   const pairs = [...D.toEcon].map(([r, it]) => [r, it, Ev.t2382Min('meat', r, D)]).filter((x) => x[2] != null);
@@ -127,7 +129,7 @@ const J = JSON.stringify, near = (a, b) => Math.abs(a - b) < 2e-3;
 
   console.log('\n미끼');
   const eb = (a, b, q) => { const s = LB.swap(ESRC, a, b); let red = false; if (s.n === 1) try { red = !q(loadEvents(s.src)); } catch (e) { red = false; } return { n: s.n, red }; };
-  const m1 = eb("? K.kcalOf('meat_chicken') : 0", '? 0 : 0', good), m2 = eb("(it === 'meat_chicken' || t2386Grilled(it))", '(t2386Grilled(it))', paid);
+  const m1 = eb("? K.kcalOf('meat_chicken') : 0", '? 0 : 0', good), m2 = eb("(t2401Bird(it) || t2386Grilled(it))", '(t2386Grilled(it))', paid);
   ok(m1.n === 1 && m1.red, '미끼 ㉠ 닭고기 줄을 뺌 → ② 빨강 — 바꾼 자리 1곳', `${m1.n}`);
   ok(m2.n === 1 && m2.red, '미끼 ㉡ 삯을 약속한 삯대로 → ③ 빨강 — 바꾼 자리 1곳', `${m2.n}`);
   console.log(`\n${fail ? '✗' : '✓'} ${pass} 통과 · ${fail} 실패`);
