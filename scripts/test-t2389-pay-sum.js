@@ -17,7 +17,7 @@ const path = require('path'), fs = require('fs'), vm = require('vm'), Module = r
 const LB = require('./lib-bait');
 const ROOT = path.join(__dirname, '..'), EF = path.join(ROOT, 'server', 'events.js');
 const TMP = path.join(require('./lib-tmp').dir('t2389'), `w-${process.pid}.db`);
-Object.assign(process.env, { ZONE_ID: 'hanbando', PORT: String(require('./lib-port').port(39989)), DB_PATH: TMP, ENABLE_VILLAGES: '1', ENABLE_WILDLIFE: '0', ENABLE_BANDITS: '0', ENABLE_ROADS: '0' });
+Object.assign(process.env, { ZONE_ID: 'hanbando', PORT: String(require('./lib-port').port(39989)), DB_PATH: TMP, ENABLE_VILLAGES: '1', ENABLE_WILDLIFE: '0', ENABLE_BANDITS: '0', ENABLE_ROADS: '0', VILLAGE_MAX: '2' });   // 마을 둘이면 넉넉하다(쉰하나면 거리 셈으로 띄우기만 더 오래)
 delete process.env.T2389_PAY_SUM;
 let pass = 0, fail = 0;
 const ok = (c, m, x) => { c ? pass++ : fail++; console.log((c ? '  ✓ ' : '  ✗ ') + m + (x !== undefined && x !== '' ? `  ${x}` : '')); };

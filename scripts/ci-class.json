@@ -29188,14 +29188,38 @@
    "cls0": "다",
    "why0": "존 · central · listen · fixture-boot",
    "cls": "나",
-   "maxSec": 75.5,
-   "same5": null,
-   "core": false,
-   "why": "75.5초 > 60초",
+   "maxSec": 40.5,
+   "same5": true,
+   "core": true,
+   "why": "core",
    "runs": [
     {
      "rc": 0,
-     "secs": 75.5,
+     "secs": 35.4,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 35.4,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 36,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 38.9,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 40.5,
      "green": true,
      "fails": []
     }
@@ -29204,8 +29228,7 @@
    "child": [
     "spawnSync node"
    ],
-   "inproc": true,
-   "long": true
+   "inproc": true
   },
   "test-t721-apply.js": {
    "cls0": "나",
