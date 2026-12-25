@@ -224,7 +224,7 @@ ok(TS.g(S) && !S.no.dig, '⑥ 캐다 만 칸에 못 가면 가장 가까운 칸'
 console.log('\n미끼');
 const CB = {
   a: ['const tt = onbReachTxt(I, ONB_REACH_TREE, noun); if (tt) return tt;', ''],
-  b: ['  if (q && !q.noTree && !q.noWay) return ctx.skip', '  if (false) return ctx.skip'],
+  b: ['  if (q && !q.noTree && !q.noWay) {', '  if (false) {'],
   c: ['    if (I.hutSaid) return null;', ''],
   i: ['{ r.cut = true; break; }', '{ break; }'],
   d: ['    if (vr > 0 && (Math.abs(x - me.x)', '    if (false && (Math.abs(x - me.x)'],
