@@ -87,6 +87,22 @@ function boardRowHtml(r, i) {
     + `</div>`;
 }
 
+// ★★[T2394 · 판정 137] 이웃 마을의 부탁 — 소문이 이 마을에 닿은 것만(서버 `nbr` · 여기서 고르거나 세지 않는다). 내는 단추는 없다: 그 마을에 가서 낸다.
+//   한 마을 한 머리(쪽 · 걸어서 몇 분) · 그 밑에 부탁 줄(물건 · 처음 건 개수 · 갚을 것 · 들은 때).
+const boardAgo = (n) => (n > 0 ? `${n}일 전에 들음` : '오늘 들음');
+function boardNbrHtml(nbr) {
+  const rows = Array.isArray(nbr) ? nbr : [];
+  if (!rows.length) return '';
+  let h = `<div class="bd-sec">이웃 마을의 부탁</div>`, last = null;
+  for (const r of rows) {
+    if (r.vid !== last) { last = r.vid; h += `<div class="bp-nvil"><b>${r.name}</b> ${r.dir ? `${r.dir}으로 ` : ''}걸어서 ${r.min}분쯤</div>`; }
+    const n = r.rewN != null ? r.rewN : r.rewQty;
+    h += `<div class="bp-row bp-nrow" data-bp-nbr="${r.vid}" data-bp-nitem="${r.item}"><span class="bp-pic">${itemPic(r.item, 20)}</span><span class="bp-name">${itemKo(r.item)}</span><span class="bp-num">${r.qty}</span>`
+      + `<span class="bp-rew">${r.rewItem ? `${itemPic(r.rewItem, 16)} ${itemKo(r.rewItem)} ${n}` : ''}</span><span class="bp-from">${boardAgo(r.ago)}</span></div>`;
+  }
+  return h + `<div class="bp-hint">소문으로 들은 부탁입니다. 가는 동안 채워졌거나 거둬졌을 수 있습니다. 부탁한 마을에 가서 냅니다.</div>`;
+}
+
 // ★[T1085] 촌장 명부 — 한 사람 한 줄: 지금 일 · 나이 · 형편(원정 중 · n일 뒤 · 촌장이 맡김) · 맡길 일 · "일 맡기기"(명사형).
 function boardMembersHtml(M) {
   if (!M || !Array.isArray(M.rows)) return '';
@@ -132,6 +148,7 @@ function renderBoardPane() {
     h += `<div class="bp-hint"><span class="key">Shift+N</span> 을 누르면 서버가 고른 부탁에 냅니다. 줄마다 있는 <b>납품</b>은 그 줄에 냅니다.</div>`;
   }
 
+  h += boardNbrHtml(bd.nbr);   // ★[T2394]
   // ── 들은 소식 ─────────────────────────────────────────────────────────────
   //   ⚠줄 수는 서버가 정한다(`EV_BOARD_NEWS_N`) — 클라가 또 자르면 그게 두 번째 손잡이다.
   const news = Array.isArray(bd.news) ? bd.news.filter((n) => n && n.line) : [];

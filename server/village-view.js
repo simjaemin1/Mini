@@ -107,7 +107,10 @@ function _requests(board) {
     else Object.assign(o, { rewRes: r.rewItem || null, rewKo: r.rewItem ? ko(r.rewItem) : null, rewQty: r.rewQty, line: r.line, ...(r.rewLeft != null ? { rewLeft: Math.floor(r.rewLeft + 1e-4) } : {}) });   // ★[T2389] `rewLeft` = 일부 찬 부탁의 남은 삯
     rows.push(o);
   }
-  return { rows, withheld, rewardWithheld };
+  //   ★[T2394] 소문으로 닿은 이웃 마을 부탁 — 게시판과 같은 줄(뭉뚱그린 품목 · 갚는 품목은 위와 같은 가름)
+  const nbr = (board.nbr || []).filter((r) => !isLumped(r.item)).map((r) => Object.assign({ vid: r.vid, name: r.name, dir: r.dir, min: r.min, ago: r.ago, res: r.item, ko: ko(r.item), qty: r.qty },
+    r.rewItem && !isLumped(r.rewItem) ? { rewKo: ko(r.rewItem), rewQty: r.rewQty } : {}));
+  return { rows, withheld, rewardWithheld, nbr };
 }
 // ★[T1103] 줄은 마을 화면용 하십시오체(`villages.js villageViewNews` → `Events.newsLine`) — 사건 · 술어 · 줄 수는 게시판 소식과 같다(촌장 말 하게체 줄은 게시판 그대로).
 function _news(board, day, vid) {
