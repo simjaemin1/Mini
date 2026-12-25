@@ -29328,7 +29328,31 @@
    "runs": [
     {
      "rc": 0,
-     "secs": 3.2,
+     "secs": 3.1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 3.4,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 3.4,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 3.4,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 3.4,
      "green": true,
      "fails": []
     }
@@ -29338,10 +29362,11 @@
     "spawnSync node"
    ],
    "cls": "다",
-   "maxSec": 3.2,
-   "same5": null,
+   "maxSec": 3.4,
+   "same5": true,
    "core": false,
-   "why": "서버 1판만 잼"
+   "why": "srv",
+   "srv": true
   },
   "test-t721-apply.js": {
    "cls0": "나",

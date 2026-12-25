@@ -136,8 +136,8 @@ ok(R.hut.floors === 9 && R.hut.claims === 9 && R.extra.every((x) => x === 1) && 
 ok(R.door.hutShut === 9, '움집 바닥 아홉 칸 — 상자는 막대 앞에서 막힌다', String(R.door.hutShut));
 ok(!R.left && R.door.diff.nowN === 0 && R.door.shut > 50 && R.door.shut < R.door.n, `화면의 답 = 서버의 답 · ${R.door.n} 물음(서버 거절 ${R.door.shut})`, JSON.stringify(R.door.why) + (R.door.diff.nowN ? ` ✗ ${R.door.diff.nowN} ` + JSON.stringify(R.door.diff.now) : ''));
 console.log('\n미끼');
-ok(B.baitN === 1 && !B.named.food && !B.named[NEW] && B.refusedNotInst.length > 200, '㉠ 정본에서 읽는 줄을 뺀 존 ⇒ ① 빨강', `바꾼 자리 ${B.baitN} · 다시 거절 ${B.refusedNotInst.length}`);
-ok(R.baits.sign === 1 && R.door.diff.signN > 0, '㉡ 원점을 도로 뺀 화면 ⇒ ④ 빨강', `바꾼 자리 ${R.baits.sign} · 어긋남 ${R.door.diff.signN}`);
-ok(R.baits.pid === 1 && R.door.diff.pidN > 0, '㉢ 땅 임자를 접속 번호로 보는 화면 ⇒ ④ 빨강', `바꾼 자리 ${R.baits.pid} · 어긋남 ${R.door.diff.pidN}`);
+ok(B.baitN === 1 && !B.named.food && !B.named[NEW] && B.refusedNotInst.length > 200, '미끼 ㉠ 정본에서 읽는 줄을 뺀 존 ⇒ ① 빨강', `바꾼 자리 ${B.baitN} · 다시 거절 ${B.refusedNotInst.length}`);
+ok(R.baits.sign === 1 && R.door.diff.signN > 0, '미끼 ㉡ 원점을 도로 뺀 화면 ⇒ ④ 빨강', `바꾼 자리 ${R.baits.sign} · 어긋남 ${R.door.diff.signN}`);
+ok(R.baits.pid === 1 && R.door.diff.pidN > 0, '미끼 ㉢ 땅 임자를 접속 번호로 보는 화면 ⇒ ④ 빨강', `바꾼 자리 ${R.baits.pid} · 어긋남 ${R.door.diff.pidN}`);
 console.log(`\n=== T2398: 통과 ${pass} · 실패 ${fail} ===`);
 process.exit(fail ? 1 : 0);
