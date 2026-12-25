@@ -2497,7 +2497,7 @@ function onbBodyNeed() {
 }
 // ★[T2163] 받은 게시판(`boardPaneData` — 손님이 판을 연 마을 · 서버 정본 그대로)에 갚을 것이 먹을 것인 부탁이 남았으면 그 품목 · 아니면 null(판을 안 열었으면 모른다)
 // ★★[T2304 ③ · PM 카드] 게시판 말은 "지금 가방에 든 것으로 채울 수 있고 삯이 먹을 것인 부탁"일 때만 — T2282 뒤 판 끈 세계 겨울 어촌1 은 채울 수 없는 부탁(금 광석 → 곡식) 말에 판 끝까지 멈춰 굶었다.
-//   채울 수 있다 = 받는 품목(`give` · 없으면 `item`) 가운데 가방에 낱개 1 이상 · 서버 납품 셈(`events.js` 삯 = round(rewQty × 낸 수 / qty))으로 받는 것이 1 이상.
+//   채울 수 있다 = 받는 품목(`give` · 없으면 `item`) 가운데 가방에 낱개 1 이상 · 서버 납품 셈(`events.js` 삯 = 내림(rewQty × 낸 수 / qty + 쌓인 끝수 `due`))으로 받는 것이 1 이상.
 //   → { item, give, n(낼 수), rew, rewN, vid } | null. 순수 함수(입력 = 받은 판 · 먹을 것 표 · 가방) — 칸은 `I.boardFood()` 로 부른다.
 function onbBoardFoodPick(bd, FX, bag) {
   if (!bd || !Array.isArray(bd.rows)) return null;
@@ -2508,7 +2508,8 @@ function onbBoardFoodPick(bd, FX, bag) {
     for (const k of gv) {
       const n = Math.min(Math.floor(+(bag || {})[k] || 0), r.remain | 0);
       if (!(n >= 1) || (r.whole && Math.ceil(n * ((r.part && r.part[k]) || 1) - (+r.slack || 0) - 1e-9) < (r.remain | 0))) continue;   // ★[T2382] `whole` = 나눠 내면 삯이 0개라 서버가 안 받는 부탁
-      const rewN = r.whole ? (r.rewN | 0) : Math.round((+r.rewQty || 0) * (r.part ? Math.min(r.remain | 0, Math.max(0, Math.ceil(n * (r.part[k] || 1) - (+r.slack || 0) - 1e-9))) : n) / qty);   // ★[T2386] 몫이 있는 줄은 서버가 세는 수로
+      const u = (+r.rewQty || 0) * (r.part && r.due != null ? Math.min(r.remain | 0, n * (r.part[k] || 1)) : r.part ? Math.min(r.remain | 0, Math.max(0, Math.ceil(n * (r.part[k] || 1) - (+r.slack || 0) - 1e-9))) : n) / qty;
+      const rewN = r.whole ? (r.rewN | 0) : r.due != null ? Math.max(0, Math.floor(u + r.due + 1e-4)) : Math.round(u);   // ★[T2389] `due` = 쌓인 끝수(서버가 끔이면 칸 없음 = 종전 반올림) · 먹을 것 삯은 낸 열량만큼이라 몫을 올리지 않는다   // ★[T2386] 몫이 있는 줄은 서버가 세는 수로
       if (rewN >= 1 && (!best || rewN > best.rewN)) best = { item: r.item, give: k, n, rew: r.rewItem, rewN, vid: bd.vid != null ? bd.vid : r.vid };
     }
   }

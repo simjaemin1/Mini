@@ -104,7 +104,7 @@ function _requests(board) {
     if (isLumped(r.item)) { withheld++; continue; }
     const o = { res: r.item, ko: ko(r.item), item: (r.give && r.give[0]) || null, qty: r.qty, filled: r.filled, remain: r.remain };
     if (r.rewItem && isLumped(r.rewItem)) rewardWithheld++;
-    else Object.assign(o, { rewRes: r.rewItem || null, rewKo: r.rewItem ? ko(r.rewItem) : null, rewQty: r.rewQty, line: r.line });
+    else Object.assign(o, { rewRes: r.rewItem || null, rewKo: r.rewItem ? ko(r.rewItem) : null, rewQty: r.rewQty, line: r.line, ...(r.rewLeft != null ? { rewLeft: Math.floor(r.rewLeft + 1e-4) } : {}) });   // ★[T2389] `rewLeft` = 일부 찬 부탁의 남은 삯
     rows.push(o);
   }
   return { rows, withheld, rewardWithheld };

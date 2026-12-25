@@ -26848,7 +26848,7 @@ function _initLedger() {
     let n = 0;
     for (const r of rows) {
       if (!state.byDbId.has(r.vid)) { state.db.deleteVillageRequest(zone, r.vid, r.item); continue; }
-      if (state.ledger.loadRequest(r.vid, { vid: r.vid, item: r.item, qty: r.qty, filled: r.filled, rewItem: r.rew_item, rewQty: r.rew_qty, day: r.day })) n++;
+      if (state.ledger.loadRequest(r.vid, { vid: r.vid, item: r.item, qty: r.qty, filled: r.filled, rewItem: r.rew_item, rewQty: r.rew_qty, day: r.day, due: r.rew_due })) n++;
     }
     if (n) console.log(`[${state.zoneId}] 📜 게시판 의뢰 ${n}건 복구(납품 진척 포함)`);
   } catch (e) { console.error(`[${state.zoneId}] 📜 게시판 복구 실패:`, e.message); }
@@ -27100,7 +27100,8 @@ function villageBoard(vid, px, py) {
     //     `Events.board` 가 그대로 내주고 있었다(`{...r, remain}`) — 여기 map 이 떨어뜨리고 있었을 뿐이다.
     //     ⇒ `events.js` 는 한 글자도 안 고쳤다. 문장(`line`)도 그대로다(두 표현 · 사본 0).
     item: r.item, remain: r.remain, qty: r.qty, filled: r.filled, rewItem: r.rewItem, rewQty: r.rewQty,
-    line: Events.boardLine(r),
+    ...(Events.T2389_ON() && !Events.T1341_OWN_HOUSE ? { due: r.due || 0, ...(r.filled > 0 || r.due ? { rewLeft: Events.t2389Left(r) } : {}) } : {}),   // ★[T2389] 쌓인 끝수 · 남은 몫을 다 채우면 받을 삯(일부 찬 줄만 — 끔 = 칸 없음)
+    line: Events.boardLine(Events.T2389_ON() && r.filled > 0 ? { ...r, rewQty: Math.floor(Events.t2389Left(r) + 1e-4) } : r),
     give: Events.requestItems(state.ledger.deliverable, r.item),   // 어떤 플레이어 아이템으로 낼 수 있나
     ...(state.ledger.deliverable.hunt.has(r.item) ? { part: state.ledger.deliverable.hunt.get(r.item), ...(r.acc != null ? { slack: Events.t2386Slack(r) } : {}) } : {}),   // ★[T2378] 사냥 꼴 하나가 부탁 몇 개 몫인가 { 품목: 몫 } — 칸이 같은 셈을 한다(끔 = 칸 없음)
     take: state.ledger.deliverable.toEcon.get(r.rewItem) || null,

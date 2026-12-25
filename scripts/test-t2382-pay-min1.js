@@ -11,7 +11,7 @@
 //   ④ 모자라게 내면 안 받고 가방 그대로(품목을 안 골라도) · 큰 물고기 하나는 그 열량만큼 삯을 줌
 //   ⑤ 어느 짝이든(부탁 × 삯 전부) 가장 적은 개수에서 1개 이상 · 하나 적으면 0개
 //   ⑥ 되돌림 `T2382_PAY_MIN1=0` = 고기 1개 · 삯 0개 / 저장된 옛 0개 부탁은 그대로 읽힘
-//   ⑦ 칸(제품 글자): `whole` 줄은 다 모은 뒤에만 끼니로 권함
+//   ⑦ 칸(제품 글자): 낸 열량으로 곡식 1개가 될 때만 끼니로 권함 · 되돌림 `whole` 줄은 다 모은 뒤에만
 // 미끼: ㉠ 0개 삯을 안 가림 → ① 빨강 · ㉡ 사냥 꼴을 안 봄 → ② 빨강
 'use strict';
 if (require.main === module) require('./lib-port').noCentral();
@@ -62,10 +62,10 @@ const J = JSON.stringify;
   // ② ④ 진짜 존의 납품 문으로
   const clear = () => { for (const r of L.board(v.id)) L.claim(v.id, r.item, 1e9); };
   const give = (inv, item, qty, o = {}) => {
-    clear(); E.storage.food = 500; L.loadRequest(v.id, { item, qty, filled: 0, rewItem: 'food', rewQty: 1, day: 0 });
-    const p = man(inv), n0 = got.length; quiet(() => H.tryVillageDeliver(p, v.id, o.auto ? null : item, undefined));
+    if (!o.keep) { clear(); E.storage.food = 500; L.loadRequest(v.id, { item, qty, filled: 0, rewItem: 'food', rewQty: 1, day: 0 }); }   // `keep` = 걸린 부탁에 이어 냄
+    const p = o.p || man(inv), n0 = got.length; quiet(() => H.tryVillageDeliver(p, v.id, o.auto ? null : item, undefined));
     const row = L.board(v.id).find((r) => r.item === item);
-    return { food: p.inventory.food || 0, bag: p.inventory, left: row.remain, txt: got.slice(n0).filter((m) => m.type === 'notice').map((m) => m.text).join(' | ') };
+    return { p, food: p.inventory.food || 0, bag: p.inventory, left: row.remain, txt: got.slice(n0).filter((m) => m.type === 'notice').map((m) => m.text).join(' | ') };
   };
   const q = P.out.meat ? P.out.meat.qty : 1, raw = give({ meat_raw: 5 }, 'meat', q), game = give({ meat_game: 5 }, 'meat', q), mix = give({ meat_raw: 1, meat_game: 2 }, 'meat', q);
   const cap = (n, it) => Math.floor(K.econUnitsOf(it, n) + 1e-6);
@@ -79,8 +79,12 @@ const J = JSON.stringify;
   ok(big && big.qty === 20 && big.rewItem === 'food' && bagOf(big, D) >= 1, '③ 쓰는 양이 넉넉한 부탁(고기 20)은 개수 · 삯 그대로', J(big && [big.qty, big.rewQty]));
 
   // ④
-  const few = give({ meat_game: 1 }, 'meat', q), two = give({ meat_game: 2 }, 'meat', q, { auto: true });
-  ok(few.left === q && few.bag.meat_game === 1 && !few.food && two.left === q && two.bag.meat_game === 2 && /고기 3개를 모아 한 번에 내야 삯이 나옵니다/.test(few.txt) && few.txt === two.txt, '④ 모자라게 내면 안 받고 가방 그대로 · 품목을 안 골라도 같음', few.txt);
+  //   ★[T2389 · PM 12-25] 부탁이 끝수를 기억한 뒤로는 모자라게 내도 받고 쌓는다(다 채우면 곡식 1개 — 나눠 내도) · 종전 "모아 한 번에" 문은 되돌림 `T2389_PAY_SUM=0` 에서만 선다
+  const few = give({ meat_game: 1 }, 'meat', q), two = give({ meat_game: 2 }, 'meat', q, { auto: true }), rest = (two.p.inventory.meat_game = 1, give(null, 'meat', q, { p: two.p, keep: true }));
+  ok(few.left === q - 1 && few.bag.meat_game === 0 && !few.food && two.left === q - 2 && !two.food && /쌓인 삯 0\.\d+/.test(few.txt) && rest.left === 0 && rest.food === 1, '④ 모자라게 내도 받고 삯을 쌓음 · 둘 내고 하나 더 내면 곡식 1개 · 품목을 안 골라도 같음', `${few.txt} / ${rest.txt}`);
+  process.env.T2389_PAY_SUM = '0'; const few0 = give({ meat_game: 1 }, 'meat', q), two0 = give({ meat_game: 2 }, 'meat', q, { auto: true }); clear(); L.loadRequest(v.id, { item: 'meat', qty: q, filled: 0, rewItem: 'food', rewQty: 1, day: 0 });
+  const bd0 = SV.villageBoard(v.id, C(v.cx), C(v.cy)).rows.find((r) => r.item === 'meat'); delete process.env.T2389_PAY_SUM;
+  ok(few0.left === q && few0.bag.meat_game === 1 && !few0.food && two0.left === q && two0.bag.meat_game === 2 && /고기 3개를 모아 한 번에 내야 삯이 나옵니다/.test(few0.txt) && few0.txt === two0.txt, '④ 되돌림(끝수를 안 기억) = 모자라게 내면 안 받고 가방 그대로', few0.txt);
   const F6 = Object.keys(M).filter((it) => M[it] === 'fish').sort((a, b) => K.kcalOf(b) - K.kcalOf(a))[0];
   const nBig = Math.ceil(2450 / K.kcalOf(F6)), fish = give({ [F6]: nBig }, 'fish', 6);
   ok(nBig < 3 ? (fish.left === 6 - nBig && fish.food === cap(nBig, F6)) : (nBig < 6 && fish.food === cap(nBig, F6) && fish.left === 6 - nBig), '④ 큰 물고기는 모자라도 그 열량이 곡식 1개를 넘으면 받고 그만큼 줌', `${F6} ${nBig}마리 → 곡식 ${fish.food}`);
@@ -106,7 +110,9 @@ const J = JSON.stringify;
   const X = {}; vm.createContext(X); const i = LSRC.indexOf('function onbBoardFoodPick('); vm.runInContext(LSRC.slice(i, LSRC.indexOf('\n}\n', i) + 3), X);
   X.R = { vid: 1, rows: [Object.assign({}, bd, { rewN: 1 })] };
   const fp = (bag) => { X.bag = bag; return vm.runInContext('onbBoardFoodPick(R, { food: { hunger: 30 } }, bag)', X); };
-  ok(bd && bd.whole === true && fp({ meat_game: 1 }) === null && fp({ meat_raw: 2 }) === null && J([(fp({ meat_game: 3 }) || {}).n, (fp({ meat_game: 3 }) || {}).rewN]) === '[3,1]', '⑦ 칸은 다 모은 뒤에만 끼니로 권함', J([bd && bd.whole, fp({ meat_game: 3 })]));
+  ok(bd && !bd.whole && fp({ meat_game: 1 }) === null && fp({ meat_raw: 1 }) === null && fp({ meat_game: 2 }) === null && J([(fp({ meat_raw: 2 }) || {}).n, (fp({ meat_raw: 2 }) || {}).rewN]) === '[2,1]' && J([(fp({ meat_game: 3 }) || {}).n, (fp({ meat_game: 3 }) || {}).rewN]) === '[3,1]', '⑦ 칸은 낸 열량으로 곡식 1개가 될 때만 끼니로 권함(날고기 둘 · 사냥 고기 셋)', J([fp({ meat_raw: 2 }), fp({ meat_game: 3 })]));
+  X.R = { vid: 1, rows: [Object.assign({}, bd0, { rewN: 1 })] };
+  ok(bd0 && bd0.whole === true && fp({ meat_game: 1 }) === null && fp({ meat_raw: 2 }) === null && J([(fp({ meat_game: 3 }) || {}).n, (fp({ meat_game: 3 }) || {}).rewN]) === '[3,1]', '⑦ 되돌림(끝수를 안 기억) = 다 모은 뒤에만 끼니로 권함', J([bd0 && bd0.whole, fp({ meat_game: 3 })]));
 
   console.log('\n미끼');
   const eb = (a, b, f) => { const s = LB.swap(ESRC, a, b); let red = false; if (s.n === 1) try { red = !f(loadEvents(s.src)); } catch (e) { red = false; } return { n: s.n, red }; };   // 사본이 죽은 빨강은 안 셈
