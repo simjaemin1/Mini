@@ -19505,7 +19505,7 @@ const GL = T732_MOMENT ? require('./granary-lots') : null;
 function _t732DoorBegin(player, giveItems) {
   if (!GL || !player || !player.inventory) return null;
   const today = zoneGameDay(), map = SimVillages.playerVillageDepositMap() || {}, inv = player.inventory;
-  const inv0 = {}, snap = {};
+  const inv0 = {}, snap = {}, _grl = require('./events').t2386Grilled;   // ★[T2386] 구운 물고기는 넣기 표에 없지만 부탁으로 나간다 — 그 로트(나이)도 따라가게
   const items = new Set(Object.keys(map));
   for (const it of Object.keys(inv)) items.add(it);   // 위세품 값처럼 재화 이름 그대로 들어오는 품목도(`food`)
   for (const it of items) {
@@ -19513,7 +19513,7 @@ function _t732DoorBegin(player, giveItems) {
     Lots.reconcile(player, it, inv, today);            // 인벤 = 로트 합(근사가 있으면 쓸개가 센다)
     inv0[it] = Number(inv[it]) || 0;
     const n = Math.floor(inv0[it]);
-    if (n > 0 && map[it] && (!giveItems || giveItems.includes(it))) snap[it] = Lots.peek(player, it, n, inv, today);
+    if (n > 0 && (map[it] || _grl(it)) && (!giveItems || giveItems.includes(it))) snap[it] = Lots.peek(player, it, n, inv, today);
   }
   if (!GL.doorBegin()) return null;
   return { today, inv0, snap, map };
@@ -19862,7 +19862,7 @@ function tryVillageDeliver(player, vid, item, want) {
   savePlayer(player);
   sendInventory(player);
   const gave = Object.entries(r.taken || {}).map(([k, q]) => `${ITEM_LABEL_SERVER[k] || k} ${q}`).join(' · ');
-  const got = r.rew > 0 ? ` 삯으로 ${ITEM_LABEL_SERVER[r.rewItem] || r.rewItem} ${r.rewN != null ? r.rewN : r.rew}을(를) 받았습니다.` : '';   // ★[T2185] 받은 낱개 수(정산이 실은 `rewN` · 없으면 종전)
+  const got = r.rew > 0 ? ` 삯으로 ${ITEM_LABEL_SERVER[r.rewItem] || r.rewItem} ${r.rewN != null ? r.rewN : r.rew}을(를) 받았습니다.` : r.take === 0 ? ' 부탁 한 개 몫이 아직 안 차서 이번에는 삯이 없습니다.' : '';   // ★[T2386 덧] 끝수만 메운 납품 · ★[T2185] 받은 낱개 수(정산이 실은 `rewN` · 없으면 종전)
   //   ★[T1341] 켬 — 갚음 0: 받는 말 대신 받아들임 한 마디(다 채웠으면 오른다 · 아니면 다 채우면 오른다) · 이모지 0(먹선). 끔 = 종전 바이트.
   if (r.noRepay) send(player.ws, { type: 'notice', text: `${r.name}에 ${gave}을(를) 바쳤습니다. ${r.done ? '부탁을 다 채워 받아들임이 1 올랐습니다.' : '부탁을 다 채우면 받아들임이 오릅니다.'}${r.refused > 0 ? ` ${r.refused}개는 남은 몫을 넘어 돌려받았습니다.` : ''}`
     + (_g732 ? _t732GotLine(player, _g732) : ''), kind: 'deliver' });
