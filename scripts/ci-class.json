@@ -30437,15 +30437,15 @@
    "cls0": "다",
    "why0": "존 · central · listen · fixture-boot",
    "cls": "다",
-   "maxSec": 560.2,
+   "maxSec": 800.1,
    "same5": null,
    "core": false,
-   "why": "서버 560.2초 > 60초 — CI 밖(야간 · 전수)",
+   "why": "서버 800.1초 > 60초 — CI 밖(야간 · 전수)",
    "logSec": 335,
    "runs": [
     {
      "rc": 0,
-     "secs": 560.2,
+     "secs": 800.1,
      "green": true,
      "fails": []
     }

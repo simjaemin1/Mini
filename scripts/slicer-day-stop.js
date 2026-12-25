@@ -22,6 +22,9 @@ Module._load = function (request) {
     let d0 = null, done = false, st = null, doneAll = false;   // ★[T1033] doneAll — '마감 · 저장 끝' 한 번
     globalThis.__slicerDay = () => (st && st.world ? st.world.day : null);   // ★[T2376] `slicer-loop-days.js` 가 읽는 날(읽기만)
     const _tick = m.onGameTick;
+    //   ★★[T2387 2026-12-25] 가장 길었던 마감(ms · 날을 연 틱부터 마감 일 · 창이 다 비기까지) — '마감 · 저장 끝' 줄 끝에 같이 말한다(읽기만 · 값 무변).
+    //     마감이 하루보다 길면 다음 날이 밀려 열리고, 하루가 실제로 몇 초였나를 기계 빠르기가 정한다 — 그동안 걷는 몸 · 캐러밴 때문에 팔마다 세계가 갈린다(⑧ ⑨ ⑩ 빨강의 뿌리).
+    let closeMax = 0, openAt = null, openDay = null;
     m.onGameTick = function (now) {
       if (!done) {
         if (!st) { try { st = m.__p3Bind({}).state; } catch (e) {} }   // 같은 state 객체 — 한 번만 잡는다
@@ -31,7 +34,12 @@ Module._load = function (request) {
           if (st.world.day >= target && !st.dayFreeze) { m.__e2eDayFreeze(true); done = true; console.log(`[slicer-day-stop] 날 얼림 — world.day ${st.world.day} · 목표 ${target}`); }
         }
       }
-      const r = _tick.apply(this, arguments);
+      if (openDay == null && st && st.ready && st.world) openDay = st.world.day;   // 첫 틱에 바로 날이 열리는 판도 있다 — 틱 앞에서 잡는다
+      const t0 = Date.now(), r = _tick.apply(this, arguments);
+      if (openDay != null) {
+        if (st.world.day !== openDay) { if (openAt != null) closeMax = Math.max(closeMax, t0 - openAt); openDay = st.world.day; openAt = t0; }   // 밀린 날은 앞 마감이 끝난 그 틱에 다음 날이 열린다 — 앞 것을 먼저 센다
+        if (openAt != null && !st.tickJobs && !st._t731) { closeMax = Math.max(closeMax, Date.now() - openAt); openAt = null; }
+      }
       //   ★★[T1033 2026-11-01] **그날이 다 적혔다**는 존의 제 말 — 얼린 뒤 열린 창이 닫혔고(`_t731` 없음 · 얼림은 남은 마을을 몰아 닫는다) · 마감 일이 없고(`tickJobs`) ·
       //     저장 줄이 비었다(`saveQueue` — 마감 꼬리의 'save' 가 채운 마을 행을 틱마다 하나씩 다 썼다). 한 번만 찍는다(읽기만 · 값 무변).
       //   왜: 하네스는 "마을 행이 다 목표 날"을 다 적힌 증인으로 썼다. 그런데 행의 날 칸은 **쓰는 순간의 world.day** 라, 앞날 마감의 저장 줄이 도는 도중
@@ -39,7 +47,7 @@ Module._load = function (request) {
       //     값이 바뀐 마을 셋 중 하나가 식량 +27.55). 하네스가 앞 줄과 뒤 줄 사이에 끄면(0.5초 폴링 · 벽시계) 그 마을만 앞 줄 값이 남아 팔 하나가 식량 ~28 벗어난다.
       if (done && !doneAll && st && st.dayFreeze && !st._t731 && !st.tickJobs && !(st.saveQueue && st.saveQueue.length)) {
         doneAll = true;
-        console.log(`[slicer-day-stop] 마감 · 저장 끝 — world.day ${st.world.day} · 창 없음 · 마감 일 없음 · 저장 줄 0`);
+        console.log(`[slicer-day-stop] 마감 · 저장 끝 — world.day ${st.world.day} · 창 없음 · 마감 일 없음 · 저장 줄 0 · 가장 긴 마감 ${closeMax}ms`);
       }
       return r;
     };
