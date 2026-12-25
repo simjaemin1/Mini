@@ -873,6 +873,10 @@ html, body { margin: 0; padding: 0; height: 100%; font-family: var(--font); back
 .bp-row{padding:5px 6px;font:500 12px/1.3 var(--font);color:var(--fg);
   border-bottom:1px solid var(--line)}
 .bp-row:hover{background:var(--inset)}
+/* ★[T2394] 이웃 마을의 부탁 — 줄 문법 그대로(진척 · 단추 칸 없음) */
+.bp-row.bp-nrow{grid-template-columns:24px 1fr 44px 1fr 90px}
+.bp-nvil{padding:8px 6px 2px;font:500 12px/1.3 var(--font);color:var(--dim)}
+.bp-nvil b{color:var(--fg)}
 .bp-num,.bp-prog{text-align:right;font:500 11px/1.2 var(--mono);color:var(--dim)}
 .bp-rew{color:var(--dim)}
 .bp-give{padding:3px 10px;border-radius: 0;border:1px solid var(--line-2);

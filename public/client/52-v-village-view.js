@@ -91,6 +91,7 @@ function vvAdapt(raw) {
       winter: Array.isArray(Da.winter) ? Da.winter : null, workN: num(Da.projectsN), workNext: Da.workNext || null,
       fuel: num(Da.fuelCov), fuelShort: Da.fuelShort === true },   // ★[T1189 ①] 오늘 땔감(겨울 준비 줄과 따로 — 문 24 ① ㄱ)
     requests: rows(raw.requests).map((r) => ({ item: r.ko || r.res, res: r.res, qty: r.qty, filled: r.filled | 0, rew: r.rewKo ? `${r.rewKo} ${r.rewQty}` : null })),
+    nbr: ((raw.requests && raw.requests.nbr) || []).map((r) => ({ vid: r.vid, name: r.name, dir: r.dir, min: r.min, item: r.ko || r.res, qty: r.qty, rew: r.rewKo ? `${r.rewKo} ${r.rewQty}` : null, when: r.ago > 0 ? `${r.ago}일 전에 들음` : '오늘 들음' })),   // ★[T2394]
     news: rows(raw.news).map((n) => ({ when: ago(n.ago) + (n.from ? ' · 들려온 소문' : ''), text: n.line || '' })).filter((n) => n.text),
     projects: { active: (pj.now || []).map(proj).filter(Boolean), next: Array.isArray(pj.next) ? pj.next : null, done: (pj.done || []).map((d) => ({ when: ago(d.ago), text: d.line || '' })).filter((d) => d.text) },
     members: { total: num(mem.n), delta: num(mem.delta), jobs: (mem.byJob || []).map((j) => ({ job: j.ko || j.job, n: j.n | 0 })),
@@ -301,6 +302,13 @@ function vvRender() {
   } else vvSkinMs = 0;
 }
 
+// ★★[T2394 · 판정 137] 이웃 마을의 부탁 — 소문이 이 마을에 닿은 것만(서버 `requests.nbr` 그대로 · 게시판 판 `boardNbrHtml` 과 같은 자료). 단추 없음: 그 마을에 가서 낸다.
+function vvNbr(nbr) {
+  if (!Array.isArray(nbr) || !nbr.length) return '';
+  return `<div id="vvNbr"><div style="height:18px"></div>${vvT('이웃 마을의 부탁', 26, 'serif')}${vvTw('소문으로 들은 부탁입니다. 가는 동안 채워졌거나 거둬졌을 수 있습니다.', 18)}${vvRows(nbr.map((r) => `<div class="vv-row vv-nbr" style="grid-template-columns:1.2fr 1.3fr auto">`
+    + `<div class="vv-col">${vvT(`${r.item} ${r.qty}`, 22)}${r.rew ? vvT(`갚는 것 · ${r.rew}`, 18) : ''}</div>`
+    + `<div class="vv-col">${vvT(r.name, 20)}${vvT(`${r.dir ? `${r.dir}으로 ` : ''}걸어서 ${r.min}분쯤`, 18)}</div>${vvT(r.when, 18)}</div>`))}</div>`;
+}
 function vvDash(D) {
   let h = '';
   //   가입 안내 — 서버 계량기(`me.contrib` · `need` · `left`)만. 마을 사람이 되면 얻는 것 · "부탁 하나면" 같은 줄은 서버에 없어 안 그린다(회부).
@@ -325,7 +333,7 @@ function vvDash(D) {
   h += `<div class="vv-plate" id="vvReq">${vvT('마을의 부탁', 32, 'serif')}${vvRows((D.requests || []).map((r, i) => `<div class="vv-row vv-req" style="grid-template-columns:1.4fr 1.1fr auto">`
     + `<div class="vv-col">${vvT(`${r.item} ${r.qty}`, 24)}${r.rew ? vvT(`갚는 것 · ${r.rew}`, 18) : ''}</div>`
     + `<div>${vvT(`${r.filled} / ${r.qty} 모임`, 18)}${vvBar(r.qty ? r.filled / r.qty : 0)}</div>`
-    + `${vvBtn('가진 것 주기', `data-vv="give" data-i="${i}"`)}</div>`)) || vvEmpty('지금은 부탁이 없습니다.')}</div>`;
+    + `${vvBtn('가진 것 주기', `data-vv="give" data-i="${i}"`)}</div>`)) || vvEmpty('지금은 부탁이 없습니다.')}${vvNbr(D.nbr)}</div>`;
   h += `<div class="vv-plate">${vvT('마을 소식', 32, 'serif')}${vvRows((D.news || []).map((n) => `<div class="vv-row vv-news" style="grid-template-columns:1fr"><div class="vv-col">${vvT(n.when, 18)}${vvTw(n.text, 20)}</div></div>`)) || vvEmpty('아직 들려온 소식이 없습니다.')}</div>`;   // ★[T1535] 소식 줄은 낱말마다 접힌다(`vvTw` — 흔적 줄처럼 긴 줄이 휴대폰 폭에서 판 밖으로 안 나간다)
   return h + '</div>';
 }

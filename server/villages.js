@@ -27108,10 +27108,66 @@ function villageBoard(vid, px, py) {
   }));
   //   ★[T1341] 켬 — 의뢰 갚음 0(`Events.T1341_OWN_HOUSE` 머리 주석): 갚을 것 칸을 비운다(장부의 약속 값은 거는 문으로만 남는다 · 화면 · 납품에 안 나간다).
   //     `noRepay` = 판이 "갚을 것" 대신 "받아들임"을 그린다(클라 47-s-board). 끔 = 이 줄 무동작(옛 바이트).
-  if (Events.T1341_OWN_HOUSE) for (const r of rows) { r.rewItem = null; r.rewQty = 0; r.take = null; }
+  const nbr = _t2394Nbr(vid | 0, g.vil);   // ★[T2394] 이 마을에 소문으로 닿은 이웃 마을 부탁
+  if (Events.T1341_OWN_HOUSE) for (const r of rows.concat(nbr)) { r.rewItem = null; r.rewQty = 0; r.take = null; }
   //   ★[T779] 겨울나기 머리줄(`head`)은 걷었다 — 게시판은 의뢰 줄 · 소식 줄 둘이다.
-  return { ok: true, vid: vid | 0, name: g.vil.name, rows, news: _newsRows(vid, BOARD_NEWS_N), ...(Events.T1341_OWN_HOUSE ? { noRepay: true } : {}) };
+  return { ok: true, vid: vid | 0, name: g.vil.name, rows, nbr, news: _newsRows(vid, BOARD_NEWS_N), ...(Events.T1341_OWN_HOUSE ? { noRepay: true } : {}) };
 }
+
+// ★★[T2394 2026-12-25 · 판정 137 "마을 재료 뒤 이웃 마을 부탁"] 이웃 마을 부탁 — 소문이 이 마을에 **닿은 것만**(새 장부 0 · 새 전파 0 · 읽기만).
+//   닿은 날 = 부탁이 선 날 + T7 도달 일수 — 사건과 같은 술어 `ledger.heardDayOf` 에 그대로 묻는다(부탁 줄에도 `vid` · `day` 가 있다).
+//   ⚠소문이 나르는 것은 **선 날의 말**뿐이다: 처음 건 개수(`qty`)만 싣고 지금 진척(`filled` · `remain`)은 안 싣는다 — 먼 마을 게시판의 지금을 원격으로 읽는 구멍이 된다.
+//     다 찼거나 거둔 부탁은 장부에 없어 여기서도 바로 빠진다(거둔 소식이 걸어오는 시간은 없다 — 그러려면 새 장부가 든다 · 보고/T2394).
+//   길 = 교역로(`state.routeCache` · 캐러밴이 걷는 그 길)의 걸음 — 아직 안 판 쌍은 `way` 없이 교역 거리행렬의 걸음. 걸어서 못 가는 마을(Infinity)은 소문도 안 닿는다.
+const T2394_WALK_MIN = 15;     // 분 — 가는 길이 이보다 멀면 안 싣는다(집 선 손님에게 권하는 광석 부탁의 15분과 같은 수 · T2374 PM)
+const T2394_VILLAGES = 5;      // 부탁이 걸린 가까운 마을 몇 곳까지(판 한 쪽에 드는 만큼)
+const T2394_STEP_S = 2;        // 걸음/초 — 존 `MOVE_SPEED` 64 px/s ÷ 32 px
+const _t2394Cells = new WeakMap();   // 교역로 점 배열 → { cells, len } (길이 바뀌면 배열이 새것이라 저절로 다시 셈)
+function t2394Route(a, b) {    // 마을 a → b 의 길 칸 줄 [[cx, cy] …](a 쪽부터) · 판 길이 없으면 null
+  const A = state.byDbId && state.byDbId.get(a | 0), B = state.byDbId && state.byDbId.get(b | 0);
+  if (!A || !B || A === B || !state.routeCache) return null;
+  const pts = state.routeCache.get(A.dbId <= B.dbId ? `${A.dbId}_${B.dbId}` : `${B.dbId}_${A.dbId}`);
+  if (!pts || pts.length < 2) return null;
+  let r = _t2394Cells.get(pts);
+  if (!r) {
+    const cells = []; let len = 0;
+    for (let i = 1; i < pts.length; i++) {
+      const p = pts[i - 1], q = pts[i], L = Math.hypot(q.x - p.x, q.y - p.y), n = Math.max(1, Math.ceil(L / (SZ / 2))); len += L / SZ;
+      for (let k = i === 1 ? 0 : 1; k <= n; k++) { const cx = Math.floor((p.x + (q.x - p.x) * k / n) / SZ), cy = Math.floor((p.y + (q.y - p.y) * k / n) / SZ), e = cells[cells.length - 1]; if (!e || e[0] !== cx || e[1] !== cy) cells.push([cx, cy]); }
+    }
+    r = { cells, len }; _t2394Cells.set(pts, r);
+  }
+  const f = r.cells[0], back = Math.hypot(f[0] - A.ccx, f[1] - A.ccy) > Math.hypot(f[0] - B.ccx, f[1] - B.ccy);
+  return { cells: back ? r.cells.slice().reverse() : r.cells, len: r.len };
+}
+function _t2394Nbr(vid, vil) {
+  const L = state.ledger, day = state.world ? state.world.day | 0 : 0, out = [];
+  if (!L || !L.heardDayOf || !state.byDbId) return out;
+  const near = [];
+  for (const u of state.byDbId.values()) {
+    if (u === vil || !u.econ || !vil.econ) continue;
+    const straight = Math.hypot(u.ccx - vil.ccx, u.ccy - vil.ccy);
+    if (!(straight <= T2394_WALK_MIN * 60 * T2394_STEP_S) || !Number.isFinite(L.delayTo(vid, u.dbId | 0))) continue;   // 곧은 줄이 이미 멀면 길은 더 멀다 · 도달표는 이 마을 행 하나만 데운다(`visibleEvents` 와 같은 결)
+    const rs = L.board(u.dbId | 0).filter((r) => r.remain > 0 && L.heardDayOf({ vid: u.dbId | 0, day: r.day }, vid) <= day);
+    if (rs.length) near.push({ u, rs, straight });
+  }
+  near.sort((a, b) => a.straight - b.straight);
+  const vs = [];
+  for (const x of near) {
+    if (vs.length >= T2394_VILLAGES && x.straight >= vs[T2394_VILLAGES - 1].steps) break;   // 이보다 먼 마을은 길로도 앞설 수 없다
+    const R = t2394Route(vid, x.u.dbId), d = R ? R.len : _lifeEcon().villageDist(vil.econ, x.u.econ) * PX_PER_ECON / SZ;
+    if (!Number.isFinite(d) || d > T2394_WALK_MIN * 60 * T2394_STEP_S) continue;
+    vs.push({ u: x.u, rs: x.rs, steps: Math.round(d), way: !!R }); vs.sort((a, b) => a.steps - b.steps);
+  }
+  const D = L.deliverable;
+  for (const x of vs.slice(0, T2394_VILLAGES)) for (const r of x.rs) {
+    out.push({ vid: x.u.dbId | 0, name: x.u.name, dir: _t2394Dir(x.u.ccx - vil.ccx, x.u.ccy - vil.ccy), steps: x.steps, min: Math.max(1, Math.round(x.steps / T2394_STEP_S / 60)), way: x.way,
+      ago: Math.max(0, day - L.heardDayOf({ vid: x.u.dbId | 0, day: r.day }, vid)),
+      item: r.item, qty: r.qty, rewItem: r.rewItem, rewQty: r.rewQty, give: Events.requestItems(D, r.item), take: D.toEcon.get(r.rewItem) || null });
+  }
+  return out;
+}
+const _t2394Dir = require('../public/dir-word.js').dirWord;   // 방위말 정본(촌장 대사 · 칸 물음과 같은 것)
 
 // ★★[T7] 사건 목록 — **가시성 술어 하나를 통과한 것만**. 게시판·근황이 같은 이 함수를 쓴다.
 const BOARD_NEWS_N = Math.max(1, parseInt(process.env.EV_BOARD_NEWS_N || '8', 10));
@@ -28376,7 +28432,7 @@ module.exports = { parseNpcCap, NPC_CAP_PER_VILLAGE, t2204Stat, __t2204: { who: 
     // ★[T159] 기근 판정(엔진 판단을 읽는다) · 품목→재화 대응표
   playerVillageWithdrawStockFoodEq, _countsAsFoodEq,   // ★[T20-ⓑ] 한도의 밑변 = econ 식량 등가(보존식 포함)
   // ★[2026-08-25 사건 레이어] 촌장 브리핑 · 게시판 · 납품 — zone.js 핸들러가 소비
-  villageBrief, villageBoard, villageDeliver, villageAnchorPx, briefRadiusPx,
+  villageBrief, villageBoard, t2394Route, villageDeliver, villageAnchorPx, briefRadiusPx,
   // ★[T7 2026-09-01] 소문 물리 전파 — 시작 화면 근황(온보딩 v2 가 읽는다) · 하네스 계측
   villageNews, villageViewNews, __rumorProbe,   // ★[T1103] villageViewNews — 마을 화면 소식(하십시오체 줄)
   // ★[T18 2026-09-01] 연대기 — 마을 연표(260px 게이트 · 도달일 기준)
