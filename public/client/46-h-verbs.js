@@ -45,6 +45,20 @@
   //   그 사람 위를 눌렀는데 땅 메뉴가 뜨거나 아무것도 안 떴다(표 = 보고/T2391).
   //   그 프레임에 안 그린 사람 · 커서 이름표(붙잡은 목록 없음)는 종전 명부 자리 그대로. 손잡이 `uiCfg.pickPress`(칸 없음 = 켬 · `false` = 종전).
   function t2391On() { return !(typeof uiCfg !== 'undefined' && uiCfg && uiCfg.pickPress === false); }
+  // ★★[T2393 2026-12-25] 붙잡는 그림은 **손이 누른 때**(사건의 `timeStamp`)까지 다 그려져 있던 그림이다.
+  //   종전엔 누름이 **처리된 때**의 직전 그림이었다 — 그림과 그림 사이가 긴 화면(웹킷 러너 250 ms · 멎은 화면)에서는 누름이 줄을 서는 사이
+  //   한 장이 더 그려지고, 사람은 그 장에서 상자(±18) 밖으로 나가 있다(누른 이는 못 본 그림 · 표 = 보고/T2393).
+  //   최근 몇 장만 든다(`loop` 가 한 장을 다 그린 뒤 적는다). 때가 없거나 앞서 가거나 맞는 장이 없으면 종전(직전 그림).
+  //   손잡이 `uiCfg.pickSeen`(칸 없음 = 켬 · `false` = 종전). 원점과 사람은 늘 같은 장의 것이다.
+  const SEEN_FRAMES = 4;   // 줄 선 누름이 건너는 장은 하나 · 둘이다(잰 것 480번 가운데 셋 이상 0)
+  let _seenFrames = [];
+  function pickFrameNote() { _seenFrames.push({ t: performance.now(), cam: _lastCamIso, people: _lastPeopleDrawn }); if (_seenFrames.length > SEEN_FRAMES) _seenFrames.shift(); }
+  function pickFrameAt(ts) {
+    if (!(typeof uiCfg !== 'undefined' && uiCfg && uiCfg.pickSeen === false) && ts > 0 && ts <= performance.now()) {
+      for (let i = _seenFrames.length - 1; i >= 0; i--) if (_seenFrames[i].t <= ts) return _seenFrames[i];
+    }
+    return { cam: _lastCamIso, people: _lastPeopleDrawn };
+  }
   function _t1059PickPerson(wx, wy, drawn, held) {
     const zOf = new Map(), at = new Map();
     for (const r of drawn) { zOf.set(r.pid, r.z); if (held) at.set(r.pid, r); }   // 그 프레임의 그리는 차례 키(남 = pid · 나 = myPid) · 그린 자리
@@ -599,8 +613,9 @@
       if (e.button !== 2) return;
       _rmbAt = performance.now(); _rmbX = e.clientX; _rmbY = e.clientY;
       _rmbTs = e.timeStamp; _rmbUpTs = 0;
-      _rmbCam = t813On() ? _lastCamIso : null;   // ★[T813] 누른 순간의 원점(같은 입력 차례 — 아직 이 누름의 밀기가 안 그려졌다)
-      _rmbPeople = t813On() ? _lastPeopleDrawn : null;   // ★[T1059] 그 원점으로 그린 그 프레임의 사람들(원점과 사람이 같은 화면)
+      const seen = t813On() ? pickFrameAt(e.timeStamp) : null;   // ★[T2393] 누른 때 보이던 그 한 장
+      _rmbCam = seen ? seen.cam : null;   // ★[T813] 누른 순간의 원점(같은 입력 차례 — 아직 이 누름의 밀기가 안 그려졌다)
+      _rmbPeople = seen ? seen.people : null;   // ★[T1059] 그 원점으로 그린 그 프레임의 사람들(원점과 사람이 같은 화면)
     });
     cv.addEventListener('mouseup', (e) => { if (e.button === 2) _rmbUpTs = e.timeStamp; });   // ★[T2370] 뗀 때
     // ★★[T507] 커서 이름표 — 커서 밑(`pickAt` · 우클릭과 같은 층)의 이름 한 낱말. 새 패널 0 · 화면 규칙 B(먹선).

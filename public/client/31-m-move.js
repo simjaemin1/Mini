@@ -424,6 +424,7 @@
     updateMinimap();
     _t728CalTick();     // ★[T728 ④] 날짜 경계 — 서버가 다음 날짜를 실었을 때만 일한다(끔이면 곧바로 돌아간다)
     if (window.__fcOn) window._hudAcc = (window._hudAcc || 0) + (performance.now() - _hudT0);   // ★[T913]
+    pickFrameNote();     // ★[T2393] 이 장을 다 그렸다 — 우클릭이 누른 때 보이던 장을 찾는다(46-h-verbs)
     requestAnimationFrame(loop);
   }
   // === 화살 이펙트 ===
