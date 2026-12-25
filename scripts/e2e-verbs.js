@@ -1268,10 +1268,11 @@ async function waitHttp(url, tries = 600) {
             const dr = drawn.get(o.pid), wx = dr ? dr.wx : ox + o.x, wy = dr ? dr.wy : oy + o.y;
             const sc = window.__w2s(wx, wy);
             if (!(sc.px > 24 && sc.py > 24 && sc.px < cv.width - 24 && sc.py < cv.height - 24)) continue;
+            const x = rc.left + sc.px * (rc.width / cv.width), y = rc.top + sc.py * (rc.height / cv.height);
+            if (document.elementFromPoint(x, y) !== cv) continue;   // ★[T2391] 판(지도 · 지금 할 일)이 덮은 자리는 눌러도 캔버스에 안 닿는다
             const d = Math.hypot(wx - myAbsPredicted.x, wy - myAbsPredicted.y);
             if (!best || (!!dr && !best.drawn) || (!!dr === best.drawn && d < best.d)) best = {   // 그려진 사람 먼저 · 같으면 가까운 사람
-              pid: o.pid, name: o.name || '', d, drawn: !!dr, walk: !!(o.vx || o.vy), wx, wy,
-              x: rc.left + sc.px * (rc.width / cv.width), y: rc.top + sc.py * (rc.height / cv.height) };
+              pid: o.pid, name: o.name || '', d, drawn: !!dr, walk: !!(o.vx || o.vy), wx, wy, x, y };
           }
         }
         return best;
