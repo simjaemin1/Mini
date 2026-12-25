@@ -782,8 +782,8 @@ db.exec(`
     PRIMARY KEY (zone, vid, item)
   );
 `);
-// ★[T2389] 부탁이 아직 안 준 삯 끝수(삯 단위 · 소수) — 옛 DB 의 줄은 0
-if (!db.prepare('PRAGMA table_info(village_requests)').all().some((c) => c.name === 'rew_due')) db.exec('ALTER TABLE village_requests ADD COLUMN rew_due REAL NOT NULL DEFAULT 0');
+// ★[T2389] 부탁이 아직 안 준 삯 끝수(삯 단위 · 소수) — 이 칸이 없던 때의 줄은 NULL(`events.loadRequest` 가 종전 반올림대로 채운다)
+if (!db.prepare('PRAGMA table_info(village_requests)').all().some((c) => c.name === 'rew_due')) db.exec('ALTER TABLE village_requests ADD COLUMN rew_due REAL');
 // === ★★[T18 2026-09-01] 연대기 — 잘리지 않는 큰 사건 표 (추가 전용 스키마) ===
 //   왜 별도 표인가: `village_events` 는 `EV_KEEP_DAYS`(90일)마다 잘린다. 연표는 **해를 넘겨** 읽는
 //   것이라 잘리는 표를 볼 수 없다. ⇒ 큰 사건(`events.isChronicle`)만 여기 남기고 **prune 하지 않는다.**

@@ -5690,7 +5690,10 @@ function createLedger(opts) {
     const s = st(vid);
     const q = +req.qty || 0, a = Math.max(0, Math.min(q, +req.filled || 0)), f = Math.ceil(a - 1e-9);   // 저장 칸은 몫 합(소수) 그대로다
     if (!(q > 0) || f >= q) return false;
-    s.reqs.set(req.item, { vid, item: req.item, qty: q, filled: f, rewItem: req.rewItem, rewQty: +req.rewQty || 0, day: req.day | 0, ...(f - a > 1e-9 ? { acc: a } : {}), ...(T2389_ON() && +req.due ? { due: +req.due } : {}) });
+    //   ★[T2389] 끝수 칸이 없던 때 일부 찬 부탁(`due` 없음) — 남은 몫을 다 채우면 종전처럼 round(남은 삯)을 받게 모자란 끝수를 채워 둔다(올리기 앞의 약속이 줄지 않게). 열량대로 치는 부탁은 낸 열량만큼이라 0.
+    let due = +req.due || 0;
+    if (T2389_ON() && req.due == null && f > 0 && t2276RewView(req, DEL) == null) { const rest = (+req.rewQty || 0) * ((q - f) / q); due = Math.max(0, Math.round(rest) - rest); }
+    s.reqs.set(req.item, { vid, item: req.item, qty: q, filled: f, rewItem: req.rewItem, rewQty: +req.rewQty || 0, day: req.day | 0, ...(f - a > 1e-9 ? { acc: a } : {}), ...(T2389_ON() && due ? { due } : {}) });
     return true;
   }
 

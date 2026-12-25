@@ -5,7 +5,7 @@
 // ★왜 [지시 T2389] 삯을 납품마다 반올림해, 열 개에 삯 5 인 부탁을 하나씩 내면 10 을 받고(두 배) 여섯 개에 삯 1 이면 0 을 받았다.
 //   ① 정산 함수 + 진짜 장부: 한 번에 = 하나씩 = 아무렇게나 쪼개서(삯 · 곳간 · 가방 · 다 채운 삯 = 약속한 삯) — 열량 없는 삯 · 곡식 · 낱개가 1 단위가 아닌 삯 · 열량대로 치는 부탁 · 몫이 있는 부탁
 //   ② 도중에 받은 삯은 늘 그때까지 몫의 내림(먼저 더 주지 않음)
-//   ③ 납품마다 DB 에 적고 제품이 되읽는 줄로 다시 걸어도 같음 · 옛 DB(끝수 칸 없음)를 열면 칸이 생기고 옛 줄은 0
+//   ③ 납품마다 DB 에 적고 제품이 되읽는 줄로 다시 걸어도 같음 · 옛 DB(끝수 칸 없음)를 열면 칸이 생기고, 일부 찬 옛 부탁의 남은 몫은 종전대로 round(남은 삯)
 //   ④ 받은 만큼으로 닫힌 부탁은 끝수를 버림 · 마을이 못 갚아 거절하면 부탁 · 끝수 · 가방이 그대로 · 낱개가 안 차 줄 것이 없으면 빈 곳간이어도 받음
 //   ⑤ 진짜 존: 납품 글의 받은 삯 · 쌓인 삯 · 게시판 줄의 남은 삯이 실제로 받는 것과 같음
 //   ⑥ 칸(vm · 제품 글자): 「지금 낼 수 있고 먹을 것으로 갚는 부탁」의 삯 = 서버가 줄 삯
@@ -83,7 +83,9 @@ const readBack = (src) => { const m = /state\.ledger\.loadRequest\(r\.vid, (\{[^
 
   const R3 = same(Ev, { back }); ok(R3.every((x) => x.ok), '③ 납품마다 적고 되읽어도 같음', show(R3));
   const o0 = DB.getVillageRequests('t2389old')[0];
-  ok(o0 && o0.rew_due === 0 && o0.filled === 3 && o0.rew_qty === 5, '③ 옛 DB 를 열면 끝수 칸이 생기고 옛 줄은 0', J(o0));
+  const old = (packs) => { const lg = Ev.createLedger({ depositMap: M }), vl = { econ: { storage: { stone: 100 } } }, inv = {}; lg.loadRequest(1, back(o0)); let r = 0; for (const n of packs) { inv.wood = n; r += Ev.deliverToVillage({ ledger: lg, vil: vl, vid: 1, inventory: inv, item: 'wood', deposit: SV.playerVillageDeposit }).rewN; } return r; };
+  const oa = [old([7]), old([1, 1, 1, 1, 1, 1, 1]), old([2, 5])];
+  ok(o0 && o0.rew_due === null && o0.filled === 3 && oa.every((x) => x === Math.round(3.5)), '③ 옛 DB 를 열면 끝수 칸이 생기고, 일부 찬 옛 부탁(10 가운데 3)의 남은 삯은 종전대로 4 — 나눠 내도', J([o0, oa]));
 
   // ④ 닫힘 — 진짜 장부의 하루 재검증(갚을 것이 곳간에서 사라진 날)
   const L = SV.eventLedger, v = SV.clientVillages()[0], vil = SV.villageByDbId(v.id), sto = vil.econ.storage, src = SV.villageViewSrc(v.id);
