@@ -1269,7 +1269,7 @@ async function waitHttp(url, tries = 600) {
             const sc = window.__w2s(wx, wy);
             if (!(sc.px > 24 && sc.py > 24 && sc.px < cv.width - 24 && sc.py < cv.height - 24)) continue;
             const d = Math.hypot(wx - myAbsPredicted.x, wy - myAbsPredicted.y);
-            if (!best || d < best.d) best = {
+            if (!best || (!!dr && !best.drawn) || (!!dr === best.drawn && d < best.d)) best = {   // 그려진 사람 먼저 · 같으면 가까운 사람
               pid: o.pid, name: o.name || '', d, drawn: !!dr, walk: !!(o.vx || o.vy), wx, wy,
               x: rc.left + sc.px * (rc.width / cv.width), y: rc.top + sc.py * (rc.height / cv.height) };
           }
@@ -1299,14 +1299,29 @@ async function waitHttp(url, tries = 600) {
       //   문턱이 남아 있으면 마을 사람들이 걸어 나간 뒤(가장 가까운 사람 261 → 730px · 보고/T813 §2 B) 화면에 사람이 있어도
       //   60초를 그냥 기다렸다("아무도 안 눌렸다"). 화면에 아무도 없으면 종전처럼 기다린다(`tapUntilMenu` 안전망 그대로).
       const _nearNpc = ptNpc;
+      // ★★[T2391] **회관 밖에 선다** — 마을 중심 칸은 회관이라 벽이 밖의 사람을 다 가린다(보고/T1059 회부 4). 종전엔 거기 서서 벽 뒤의 **안 보이는** 걷는 사람을
+      //   명부 자리로 짚었고, 웹킷 판의 빗나감 셋이 다 그 꼴이었다(보고/T2391). 사람은 보이는 것을 누른다.
+      //   ⇒ 게이트(260px) 안 네 귀(중심에서 226px) 가운데 사람이 **그려진** 자리에 선다. 네 곳 다 없으면 종전대로(안전망).
+      const standSeen = async (v) => {
+        for (const [dx, dy] of [[160, 160], [-160, 160], [160, -160], [-160, -160]]) {
+          await warp(R, v.cx * 32 + 16 + dx, v.cy * 32 + 16 + dy, 2, 48);
+          for (let i = 0; i < 6; i++) {
+            await sleep(400);
+            const g = await R.evaluate(() => window.__evNearVid), p = g == null ? null : await ptNpc();
+            if (p && p.drawn) { console.log(`  · [상황] ⑬ 회관 밖에 섰다 ${v.name}(${v.id}) (${dx},${dy}) — ${p.name} 이 보인다 · ${Math.round(p.d)}px`); return true; }
+          }
+        }
+        console.log(`  · [상황] ⑬ ${v.name}(${v.id}) 네 귀 어디서도 그려진 사람이 없다`);
+        return false;
+      };
+      if (!(await standSeen(vsel)) && await R.evaluate(() => window.__evNearVid) == null) await warp(R, vsel.cx * 32 + 16, vsel.cy * 32 + 16, 6, 120);
       let _r13 = await tapUntilMenu(_nearNpc);
       // ★[T2391] 겨눈 사람이 집에 들어가 화면에 아무도 안 남으면 남은 60초를 빈 화면에서 기다렸다(웹킷 빨강 12-25 — 한 번 두드리고 끝 · 귀가하던 둘).
       //   ⇒ 사람이 보였던 다음 마을(위 `_order` 그 차례)로 옮겨 다시 겨눈다 · 두 곳까지(안전망 — 판정은 아래 그대로).
       for (const v of _order.filter((q) => q !== vsel).slice(0, 2)) {
         if (_r13.labels || await _nearNpc()) break;
         console.log(`  · [상황] ⑬ 화면에 아무도 없다 — ${v.name}(${v.id})로 옮긴다(여기까지 ${_r13.taps}번 두드림)`);
-        await warp(R, v.cx * 32 + 16, v.cy * 32 + 16, 6, 120); await sleep(1500);
-        if (await R.evaluate(() => window.__evNearVid) == null) continue;
+        if (!(await standSeen(v))) continue;
         const again = await tapUntilMenu(_nearNpc);
         _r13 = { ...again, taps: _r13.taps + again.taps, pt: again.pt || _r13.pt }; vsel = v;
       }
