@@ -148,7 +148,7 @@ ok(r.heavy.i === '떠나기 전에 짐 덜기' && /곡식 37개를 집터에 두
   // ⑨
   const VW = require(path.join(ROOT, 'server/village-view.js')), Q = { isLumped: VW.isLumped, LUMPED: VW.LUMPED, ko: (k) => KO[k] || k, B: { rows: [], nbr: [Object.assign({}, n2[0]), Object.assign({}, n2[0], { item: 'ore' })] } }; vm.createContext(Q);
   vm.runInContext(cut(rd('server/village-view.js'), 'function _requests(', '\n}\n'), Q); const req = vm.runInContext('_requests(B)', Q);
-  ok(VW.isLumped('ore') && req.nbr.length === 1 && req.nbr[0].name === B.name && req.nbr[0].ko === '나무' && req.nbr[0].qty === 3 && req.nbr[0].rewKo === '곡식', '⑨ 마을 창 자료에도 같은 줄 · 뭉뚱그린 이름은 뺌', J(req.nbr[0]));
+  ok(VW.isLumped('ore') && req.nbr.length === 1 && req.nbr[0].name === B.name && req.nbr[0].ko === '나무' && req.nbr[0].qty === 3 && !('rewKo' in req.nbr[0]), '⑨ 마을 창 자료에도 같은 줄 · 뭉뚱그린 이름은 뺌', J(req.nbr[0]));
 
   // 미끼 — 제품 글자 한 자리를 바꾼 사본
   const CB = [
