@@ -132,7 +132,7 @@ const J = JSON.stringify, near = (a, b, e) => Math.abs(a - b) < (e || 1e-3), RES
       for (const k of Object.keys(pack)) inv[k] = (inv[k] || 0) + pack[k];
       const x = E.deliverToVillage({ ledger: lg, vil: vil2, vid: 1, inventory: inv, item: res, deposit: SV.playerVillageDeposit });
       if (!x.ok) { bad = x.err; break; } rew += x.rew; took += x.take;
-      if (o.save) { o.save('t2386', x.req); const w = DB.getVillageRequests('t2386')[0]; DB.deleteVillageRequest('t2386', 1, res); lg = E.createLedger({ depositMap: M }); lg.loadRequest(1, { item: w.item, qty: w.qty, filled: w.filled, rewItem: w.rew_item, rewQty: w.rew_qty, day: w.day }); }
+      if (o.save) { o.save('t2386', x.req); const w = DB.getVillageRequests('t2386')[0]; DB.deleteVillageRequest('t2386', 1, res); lg = E.createLedger({ depositMap: M }); lg.loadRequest(1, { item: w.item, qty: w.qty, filled: w.filled, rewItem: w.rew_item, rewQty: w.rew_qty, day: w.day, due: w.rew_due }); }
     }
     const b = lg.board(1)[0] || { filled: qty }; return { took, rew, filled: b.filled, bad, sto: +(vil2.econ.storage[res] || 0).toFixed(1) };
   };
