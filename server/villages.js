@@ -27110,7 +27110,8 @@ function villageBoard(vid, px, py) {
   //   ★[T1341] 켬 — 의뢰 갚음 0(`Events.T1341_OWN_HOUSE` 머리 주석): 갚을 것 칸을 비운다(장부의 약속 값은 거는 문으로만 남는다 · 화면 · 납품에 안 나간다).
   //     `noRepay` = 판이 "갚을 것" 대신 "받아들임"을 그린다(클라 47-s-board). 끔 = 이 줄 무동작(옛 바이트).
   const nbr = _t2394Nbr(vid | 0, g.vil);   // ★[T2394] 이 마을에 소문으로 닿은 이웃 마을 부탁
-  if (Events.T1341_OWN_HOUSE) for (const r of rows.concat(nbr)) { r.rewItem = null; r.rewQty = 0; r.take = null; }
+  if (Events.T1341_OWN_HOUSE) for (const r of rows) { r.rewItem = null; r.rewQty = 0; r.take = null; }
+  if (Events.T1341_OWN_HOUSE) for (const r of nbr) { r.rewItem = null; r.rewQty = 0; r.take = null; }   // [T2394] 이웃 부탁도 같은 규칙
   //   ★[T779] 겨울나기 머리줄(`head`)은 걷었다 — 게시판은 의뢰 줄 · 소식 줄 둘이다.
   return { ok: true, vid: vid | 0, name: g.vil.name, rows, nbr, news: _newsRows(vid, BOARD_NEWS_N), ...(Events.T1341_OWN_HOUSE ? { noRepay: true } : {}) };
 }
@@ -27160,15 +27161,15 @@ function _t2394Nbr(vid, vil) {
     if (!Number.isFinite(d) || d > T2394_WALK_MIN * 60 * T2394_STEP_S) continue;
     vs.push({ u: x.u, rs: x.rs, steps: Math.round(d), way: !!R }); vs.sort((a, b) => a.steps - b.steps);
   }
+  if (!_DirWord) _DirWord = require('../public/dir-word.js').dirWord;   // 방위말 정본(촌장 대사 · 칸 물음과 같은 것)
   const D = L.deliverable;
   for (const x of vs.slice(0, T2394_VILLAGES)) for (const r of x.rs) {
-    out.push({ vid: x.u.dbId | 0, name: x.u.name, dir: _t2394Dir(x.u.ccx - vil.ccx, x.u.ccy - vil.ccy), steps: x.steps, min: Math.max(1, Math.round(x.steps / T2394_STEP_S / 60)), way: x.way,
+    out.push({ vid: x.u.dbId | 0, name: x.u.name, dir: _DirWord(x.u.ccx - vil.ccx, x.u.ccy - vil.ccy), steps: x.steps, min: Math.max(1, Math.round(x.steps / T2394_STEP_S / 60)), way: x.way,
       ago: Math.max(0, day - L.heardDayOf({ vid: x.u.dbId | 0, day: r.day }, vid)),
       item: r.item, qty: r.qty, rewItem: r.rewItem, rewQty: r.rewQty, give: Events.requestItems(D, r.item), take: D.toEcon.get(r.rewItem) || null });
   }
   return out;
 }
-const _t2394Dir = require('../public/dir-word.js').dirWord;   // 방위말 정본(촌장 대사 · 칸 물음과 같은 것)
 
 // ★★[T7] 사건 목록 — **가시성 술어 하나를 통과한 것만**. 게시판·근황이 같은 이 함수를 쓴다.
 const BOARD_NEWS_N = Math.max(1, parseInt(process.env.EV_BOARD_NEWS_N || '8', 10));
