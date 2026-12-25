@@ -107,11 +107,11 @@ ok(r.heavy.i === '떠나기 전에 짐 덜기' && /곡식 37개를 집터에 두
   const _l = console.log, _w = console.warn, _e = console.error; console.log = console.warn = console.error = () => {};
   const H = require(path.join(ROOT, 'server/zone.js')).__testBind(), SV = H.SimVillages, wait = (ms) => new Promise((f) => setTimeout(f, ms));
   for (let i = 0; i < 900 && !(SV.eventLedger && (SV.clientVillages() || []).length > 1); i++) await wait(100);
-  H.__e2eFreezeZoneDay(true);
+  H.__e2eFreezeZoneDay(true); SV.__e2eDayFreeze(true);   // 존의 날 · 마을 달력 둘 다
   console.log = _l; console.warn = _w; console.error = _e;
   const L = SV.eventLedger, vs = SV.clientVillages().map((v) => SV.villageByDbId(v.id));
-  //   마을을 여섯 넘게 켜면 거리표만 30초라 둘만 켜고, 둘째를 다 자란 세계에서 첫 마을(농촌1)의 이웃 마을이 있는 자리(농촌10)에 앉힌다 — 길 · 소문 · 땅은 진짜
-  const [A, B] = vs; B.ccx = 161; B.ccy = 2760; const bd = Math.hypot(A.ccx - B.ccx, A.ccy - B.ccy);
+  //   마을을 여섯 넘게 켜면 거리표만 30초라 둘만 켜고, 둘째를 다 자란 세계에서 첫 마을(농촌1)의 이웃 마을이 있는 자리(농촌10)에 앉힌다 — 길 · 소문 · 땅은 진짜 · 옮기기 앞에 데운 길 · 소문 표는 버린다
+  const [A, B] = vs; B.ccx = 161; B.ccy = 2760; SV.invalidateTradeDistances(); L.rumorInvalidate(); const bd = Math.hypot(A.ccx - B.ccx, A.ccy - B.ccy);
   const C = (t) => t * 32 + 16, board = () => SV.villageBoard(A.dbId, C(A.ccx), C(A.ccy));
   for (const v of vs) for (const q of L.board(v.dbId)) L.claim(v.dbId, q.item, 1e9);
   // ⑧ 앞 — 길이 나기 전 물음
@@ -122,7 +122,7 @@ ok(r.heavy.i === '떠나기 전에 짐 덜기' && /곡식 37개를 집터에 두
   SV.wantRoutes([[A, B]]); for (let i = 0; i < 1200 && !SV.t2394Route(A.dbId, B.dbId); i++) await wait(50);
   // ⑥
   const dly = L.delayTo(A.dbId, B.dbId), hang = (d, item, n, fill) => { L.claim(B.dbId, item, 1e9); L.loadRequest(B.dbId, { item, qty: n, filled: fill || 0, rewItem: 'food', rewQty: 9, day: d }); };
-  const today = 0;   // 새 세계 첫날에 얼려 둔다
+  const today = SV.t1440Day();   // 마을 달력의 오늘 — 띄우는 동안 날 경계를 넘으면 0 이 아니다(T2398 CI 빨강)
   hang(today, 'wood', 3); const soon = board().nbr.length; hang(today - dly, 'wood', 3); const n1 = board().nbr; hang(today - dly - 2, 'wood', 3, 1); const n2 = board().nbr, led0 = J(L.board(B.dbId)); board();
   const vis = { soon, one: n1.length, ago: [n1[0] && n1[0].ago, n2[0] && n2[0].ago] };
   ok(dly >= 1 && soon === 0 && n1.length === 1 && n1[0].vid === B.dbId && vis.ago.join() === '0,2', '⑥ 소문이 닿기 전엔 없고 닿은 날부터 실림 · 들은 지 며칠', J(vis));

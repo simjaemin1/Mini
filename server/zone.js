@@ -3688,6 +3688,7 @@ const BLOCKING_BUILDINGS = new Set(['wall', 'fence', 'door']);
 // 14.49-e2: 층 높이 2배 (32 → 64). 벽·계단도 같이 2배.
 const BUILDING_HEIGHT = { salt_kiln: 40, drying_rack: 34, workbench: 26, wall: 64, floor: 4, fence: 32, door: 64, chest: 24, campfire: 20, farmland: 4, stair: 64, vtile: 2, guild_granary: 40, granary: 40, hut_site: 4, hut: 40, furnace_site: 4, furnace: 48, kiln_site: 4, charcoal_kiln: 36, village_site: 4, village_hall: 56, shelter_site: 4, shelter: 40 };   // ★실체화 동기: 지면 타일·곳간·움집터·노(爐)·숯가마·마을회관[배치 12]
 // Phase 14.25: chest 저장 가능 아이템 (모든 자원 + 도구 + 음식)
+//   ★[T2398] 이 손 목록에 품목을 더하지 않는다 — 이름표가 다 모인 자리(`ITEM_LABEL_SERVER` 아래)에서 무게표를 읽어 채운다.
 const CHEST_ALLOWED_ITEMS = new Set([
   'wood', 'stone', 'ore', 'herb',
   'berry', 'fiber', 'meat_raw', 'meat_cooked', 'hide',
@@ -16851,6 +16852,14 @@ if (Fishing.T593_SEA) for (const s of Fresh.SPECIES) if (!(s.id in ITEM_LABEL_SE
 for (const [k, ko] of Object.entries(ItemLabel.itemLabels(ITEM_LABEL_SERVER, BUILDING_RECIPES, Object.assign({}, RECIPES, EQUIPMENT_RECIPES)))) {
   if (!(k in ITEM_LABEL_SERVER)) ITEM_LABEL_SERVER[k] = ko;
 }
+// ★★[T2398 · 손잡이 없음] **상자는 무게가 있는 물건이면 받는다.** 위 손 목록(146가지)은 뒤에 생긴 품목이 안 실려 곡식(`food`) · 잔가지 · 광물 · 낚은 물고기 · 구운 물고기를
+//   거절했다(T2397). 이제 정본에서 읽는다: 무게표(`Weights.allIds`) ∪ 이름표(위에서 다 모인 자리) 가운데 `Weights.kgOf` 가 무게를 아는 것 — 다음 품목은 그 표에 서는 순간 실린다.
+//   안 받는 둘(그대로):
+//     · 개체로 드는 도구 · 장비(`TOOL_MAX_DURABILITY` · `EQUIPMENT_RECIPES` 의 이름) — 상자는 수량 맵이라 내구 · 품질을 못 담는다(회부_튜닝1 B-6). 손 목록에 이미 있던 도끼 · 곡괭이 · 검은 안 뺀다.
+//     · 안 가려낸 돌덩이(`ore_chunk`) — 수가 아니라 kg 이고, 무엇인지가 몸의 숨은 장부(`oreLedger`)에 있어 상자에 넣으면 정체가 안 따라간다(무게표에 없어 저절로 빠진다).
+for (const k of new Set([...Weights.allIds(), ...Object.keys(ITEM_LABEL_SERVER)])) {
+  if (Weights.kgOf(k) > 0 && !(k in TOOL_MAX_DURABILITY) && !(k in EQUIPMENT_RECIPES)) CHEST_ALLOWED_ITEMS.add(k);
+}
 
 // === 자동 decay: 10분 이상된 ground item 정리 (5초마다 체크) ===
 if (T2224_LOT_FLOOR_KEEP || T2255_DEATH_KEEP) { try { const n = _t2224Restore(); if (n) console.log(`[${ZONE_ID}] 📦 [T2224] 터 바닥 짐 되살림 ${n}(죽음 꾸러미 ${_t2224Stat.deathRestored})`); _t2224Flush(); } catch (e) { console.error(`[${ZONE_ID}] [T2224] 되살림 실패:`, e.message); } }
@@ -20317,11 +20326,11 @@ function tryChestPut(player, buildingId, item, amount) {
   }
   // Phase 14.25: 모든 아이템 저장 허용 (white-list)
   if (!CHEST_ALLOWED_ITEMS.has(item)) {
-    send(player.ws, { type: 'notice', text: `${item}은(는) 상자에 넣을 수 없습니다.` }); return;
+    send(player.ws, { type: 'notice', text: `${ITEM_LABEL_SERVER[item] || item}은(는) 상자에 넣을 수 없습니다.` }); return;
   }
   amount = Math.max(1, Math.min(99, amount | 0));
   if ((player.inventory[item] || 0) < amount) {
-    send(player.ws, { type: 'notice', text: `${item}이(가) 모자랍니다.` }); return;
+    send(player.ws, { type: 'notice', text: `${ITEM_LABEL_SERVER[item] || item}이(가) 모자랍니다.` }); return;
   }
   // ★★[상자 원장 2026-08-30 재민 확정] **왕복 보존을 상자까지.** 2kg 물고기를 넣었다 빼도 2kg 이다.
   //   구조: `b.data._led[item] = [{kg, d?}, …]`. 밑줄 접두사라 기존 두 소비자가 **이미** 걸러낸다 —
@@ -20365,7 +20374,7 @@ async function tryChestTake(player, buildingId, item, amount) {
     send(player.ws, { type: 'notice', text: '상자에서 너무 멀리 있습니다' }); return;
   }
   if (!CHEST_ALLOWED_ITEMS.has(item)) {
-    send(player.ws, { type: 'notice', text: `${item}은(는) 꺼낼 수 없습니다.` }); return;
+    send(player.ws, { type: 'notice', text: `${ITEM_LABEL_SERVER[item] || item}은(는) 꺼낼 수 없습니다.` }); return;
   }
   // ★[T45] **보관 중인 무주 사유지의 상자는 잠긴다.** 그래야 보관이 보관이다(§3.2).
   //   길드·마을이 맡은 땅은 그쪽이 쓰라고 맡은 것이라 안 잠근다 — 판정은 `claims.js` 하나.
@@ -20429,7 +20438,7 @@ async function tryChestTake(player, buildingId, item, amount) {
   }
 
   if (!b.data || (b.data[item] || 0) < amount) {
-    send(player.ws, { type: 'notice', text: `상자에 ${item}이(가) 모자랍니다.` }); return;
+    send(player.ws, { type: 'notice', text: `상자에 ${ITEM_LABEL_SERVER[item] || item}이(가) 모자랍니다.` }); return;
   }
   // 약탈이면 loot_rate 적용 (요청한 amount 중 일부만 실제 인출)
   let takeAmt = amount;
@@ -20474,7 +20483,7 @@ async function tryChestTake(player, buildingId, item, amount) {
   sendInventory(player);
   send(player.ws, { type: 'chest_state', buildingId: b.id, data: b.data });
   if (isLoot) {
-    send(player.ws, { type: 'notice', text: `🏴‍☠️ ${item} ${takeAmt}을(를) 빼앗았습니다(${(lootRate*100).toFixed(0)}%).` });
+    send(player.ws, { type: 'notice', text: `🏴‍☠️ ${ITEM_LABEL_SERVER[item] || item} ${takeAmt}을(를) 빼앗았습니다(${(lootRate*100).toFixed(0)}%).` });
     console.log(`[${ZONE_ID}] 🏴‍☠️ ${player.name} 약탈 ${b.ownerName} chest: ${item} ${takeAmt}`);
   }
 }
