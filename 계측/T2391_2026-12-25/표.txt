@@ -1,0 +1,18 @@
+# 크로미움(이 상자 · 4코어 · 같은 누름을 두 규칙으로 읽음)
+{"eng":"chromium","fps":29.5,"stall":0,"ms":30,"n":12,"old":12,"now":12,"oldAny":12,"nowAny":12,"oldMiss":"","roster":[2,8],"drawn":[1,4],"hand":30,"handled":1}
+{"eng":"chromium","fps":29.5,"stall":0,"ms":80,"n":12,"old":12,"now":12,"oldAny":12,"nowAny":12,"oldMiss":"","roster":[9,11],"drawn":[3,5],"hand":80,"handled":67}
+{"eng":"chromium","fps":29.5,"stall":0,"ms":150,"n":12,"old":7,"now":12,"oldAny":7,"nowAny":12,"oldMiss":"ground,ground,ground,ground,ground","roster":[18,21],"drawn":[5,8],"hand":151,"handled":137}
+{"eng":"chromium","fps":29.5,"stall":0,"ms":300,"n":12,"old":8,"now":10,"oldAny":9,"nowAny":12,"oldMiss":"other,ground,ground,ground","roster":[16,26],"drawn":[2,5],"hand":300,"handled":283}
+{"eng":"chromium","fps":2.2,"stall":400,"ms":30,"n":12,"old":1,"now":1,"oldAny":1,"nowAny":2,"oldMiss":"ground,ground,ground,ground,ground,ground,ground,ground,ground,ground,ground","roster":[53,58],"drawn":[28,31],"hand":30,"handled":0}
+{"eng":"chromium","fps":2.2,"stall":400,"ms":80,"n":12,"old":1,"now":8,"oldAny":2,"nowAny":8,"oldMiss":"ground,ground,ground,ground,ground,ground,ground,ground,other,ground,ground","roster":[35,55],"drawn":[15,29],"hand":80,"handled":0}
+{"eng":"chromium","fps":2.2,"stall":400,"ms":150,"n":12,"old":3,"now":6,"oldAny":6,"nowAny":8,"oldMiss":"ground,me,ground,ground,ground,other,other,other,ground","roster":[33,53],"drawn":[16,27],"hand":150,"handled":0}
+{"eng":"chromium","fps":2.2,"stall":400,"ms":300,"n":12,"old":1,"now":4,"oldAny":3,"nowAny":4,"oldMiss":"other,ground,ground,ground,ground,ground,ground,other,ground,ground,ground","roster":[42,54],"drawn":[24,30],"hand":300,"handled":0}
+# 웹킷(러너 · 실행 51762448259 · 판 둘)
+{"eng":"webkit","fps":10.6,"stall":0,"ms":30,"n":15,"old":13,"now":14,"oldAny":15,"nowAny":15,"oldMiss":"other,other","roster":[15,23],"drawn":[1,8],"hand":31,"handled":99}
+{"eng":"webkit","fps":10.6,"stall":0,"ms":80,"n":15,"old":14,"now":14,"oldAny":15,"nowAny":15,"oldMiss":"other","roster":[14,21],"drawn":[1,1],"hand":81,"handled":105}
+{"eng":"webkit","fps":10.6,"stall":0,"ms":150,"n":15,"old":4,"now":15,"oldAny":4,"nowAny":15,"oldMiss":"ground,ground,ground,ground,ground,ground,ground,ground,ground,ground,ground","roster":[21,27],"drawn":[1,13],"hand":150,"handled":207}
+{"eng":"webkit","fps":10.6,"stall":0,"ms":300,"n":15,"old":6,"now":15,"oldAny":6,"nowAny":15,"oldMiss":"ground,ground,ground,ground,ground,ground,ground,ground,ground","roster":[24,38],"drawn":[1,10],"hand":302,"handled":324}
+{"eng":"webkit","fps":12.6,"stall":0,"ms":30,"n":15,"old":10,"now":9,"oldAny":15,"nowAny":15,"oldMiss":"other,other,other,other,other","roster":[11,14],"drawn":[1,6],"hand":30,"handled":74}
+{"eng":"webkit","fps":12.6,"stall":0,"ms":80,"n":15,"old":13,"now":15,"oldAny":13,"nowAny":15,"oldMiss":"ground,ground","roster":[13,31],"drawn":[1,18],"hand":80,"handled":88}
+{"eng":"webkit","fps":12.6,"stall":0,"ms":150,"n":15,"old":10,"now":15,"oldAny":11,"nowAny":15,"oldMiss":"other,ground,ground,ground,ground","roster":[17,23],"drawn":[1,10],"hand":151,"handled":155}
+{"eng":"webkit","fps":12.6,"stall":0,"ms":300,"n":15,"old":3,"now":14,"oldAny":3,"nowAny":14,"oldMiss":"ground,ground,ground,ground,ground,ground,ground,ground,me,ground,ground,ground","roster":[23,33],"drawn":[1,10],"hand":301,"handled":320}

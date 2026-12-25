@@ -238,7 +238,7 @@ const press = (w, frameAtDown, frameAtUp) => {
 sec('②-b 돌연변이 — 사람 층을 종전 고리로 되돌린 글자면 켬 판이 첫 사람을 낸다');
 {
   const SWAP = [
-    ['const p = _t1059PickPerson(wx, wy, _drawn);', 'const p = null;'],
+    ['const p = _t1059PickPerson(wx, wy, _drawn, !!opts.drawn && t2391On());', 'const p = null;'],
     ['if (!_drawn) for (const c of conns.values()) {', 'for (const c of conns.values()) {'],
     ['if (!_drawn && Math.abs(myAbsPredicted.x - wx) <= PICK_PLAYER_HALF', 'if (Math.abs(myAbsPredicted.x - wx) <= PICK_PLAYER_HALF'],
   ];
@@ -252,6 +252,27 @@ sec('②-b 돌연변이 — 사람 층을 종전 고리로 되돌린 글자면 �
   w._lastPeopleDrawn = F;
   const r = pick(w, C.x, C.y), pr = press(w, F, F);
   ok(r && r.id === 'p1' && pr.ask === 'p1', '★돌연변이(종전 고리) — 켬이어도 첫 사람(p1) → 위 ①② 의 "p2" 판정이 이 결함을 잡는다', JSON.stringify([r && r.id, pr.ask]));
+}
+
+// ── ②-c [T2391] 걷는 사람 — 누르고 떼는 사이에 상자를 걸어 나가도 **누를 때 그려져 있던 그 사람** ──────────
+sec('②-c [T2391] 누르고 떼는 사이에 사람이 걸었다 — 누를 때 그린 자리로 잰다');
+{
+  const D = { x: C.x + 2, y: C.y + 2 }, GO = { x: C.x + 24, y: C.y + 2 }, FAR = { x: C.x - 40, y: C.y };
+  const F = [drawnOf('pw', D.x, D.y, zKey(D.x, D.y))], FG = [drawnOf('pw', GO.x, GO.y, zKey(GO.x, GO.y))];
+  const mk = (src, cfg, at) => { const w = makeWorld(src); Object.assign(w.uiCfg, { rmbPress: true, pickTop: true }, cfg); addNpc(w, 'pw', at.x, at.y); return w; };
+  ok(inBox(D.x, D.y) && !inBox(GO.x, GO.y) && !inBox(FAR.x, FAR.y), '전제 — 누를 때 그린 자리는 상자 안 · 뗄 때 명부 자리는 상자 밖');
+  const on = press(mk(undefined, {}, GO), F, FG), off = press(mk(undefined, { pickPress: false }, GO), F, FG);
+  ok(on.ask === 'pw', '★★걸어 나간 사람 — **누른 그 사람**에게 말을 건다', JSON.stringify([on.menu, on.ask]));
+  ok(off.ask === null && !(off.menu || []).includes('말 걸기'), '손잡이 `pickPress:false` = 종전(그 사람이 안 잡힌다)', JSON.stringify([off.menu, off.ask]));
+  // 거꾸로 — 누를 때는 딴 데 그려져 있던 사람이 뗄 때 상자로 걸어 들어왔다: 누른 것은 빈 땅이다
+  const inn = press(mk(undefined, {}, D), [drawnOf('pw', FAR.x, FAR.y, zKey(FAR.x, FAR.y))], F);
+  ok(inn.ask === null, '★걸어 들어온 사람은 안 잡힌다(누를 때 그 자리에 없었다)', JSON.stringify([inn.menu, inn.ask]));
+  // 그 프레임에 안 그린 사람은 종전처럼 명부 자리로 잡힌다
+  ok(press(mk(undefined, {}, D), [], []).ask === 'pw', '안 그린 사람은 종전 명부 자리 그대로');
+  // 미끼 — 누를 때 자리를 안 넘기는 글자면 위 ★★ 가 빨갛다
+  const A0 = '!!opts.drawn && t2391On()', n = VERBS_SRC.split(A0).length - 1;
+  const bait = press(mk(VERBS_SRC.split(A0).join('false'), {}, GO), F, FG);
+  ok(n === 1 && bait.ask === null, '★미끼 — 뗄 때의 명부 자리로 재는 글자(종전)면 걸어 나간 사람을 놓친다', JSON.stringify([n, bait.menu, bait.ask]));
 }
 
 // ── ③ 정본 하나 — 렌더 · 고르기 · 손잡이 ─────────────────────────────────────
