@@ -796,36 +796,12 @@ function miningParams(mineralId) {
   return { tier, value: v, K: ORE_K, swingMs: MINE_SWING_MS, swingsPer: MINE_SWINGS_PER };
 }
 
-// ── 인벤 무게 [11차 신설] ────────────────────────────────────────────────
-// RESOURCES.weight 는 정의만 있고 한 줄도 안 쓰이고 있었다. 게다가 게임이 실제로 쓰는 id 중
-// stone·wood·ore·fish·berry·herb·fiber 등은 RESOURCES 에 아예 없다 → 여기서 보충한다.
-// 광석만 무겁게 하면 나무 999개를 지고 다니게 되어 이상해지므로 **전 자원**에 건다.
+// ── 인벤 무게 ────────────────────────────────────────────────────────────
+// ★[T2396] 품목 kg 의 정본은 `server/weights.js` 하나다. 여기 있던 11차의 곁 표(EXTRA_WEIGHT — 돌 3 · 나무 2.5 · 곡식 1 · 미등록 0.5)는
+//   정본(돌 4 · 나무 3 · 곡식 0.70)이 선 뒤에도 채굴 문만 읽던 낡은 사본이라 지웠다 — 화면 짐 줄은 31.8 kg, 채굴 문은 35 kg 이었다.
+//   원석 덩이(`ore_chunk`)는 **kg 단위**로 인벤에 든다(덩이 크기가 사람마다 다르다) — 표에 없는 품목의 기본 1 kg 이 곧 그 단위다.
 const OreGoods=require('./ore-goods');
-
-
-const EXTRA_WEIGHT = {
-  ore_chunk: 1.0,   // ★[11차] 미확인 원석은 **kg 단위**로 인벤에 든다(덩이 크기가 숙련에 따라 달라서 개수로는 못 센다)
-  stone: 3.0, wood: 2.5, plank: 1.2, pillar: 8.0, rafter: 1.0, thatch: 1.5,
-  ore: 3.5, fiber: 0.3, herb: 0.2, berry: 0.2, seed_berry: 0.05,
-  fish: 1.0, meat_raw: 1.0, meat_cooked: 0.8, hide: 1.5, bone: 0.5,
-  food: 1.0, water: 1.0, resin: 0.3, bark: 0.4, acorn: 0.2,
-  // ★[2026-08-02] 야금 사슬의 플레이어 재화 — **무게가 없으면 미등록 기본 0.5kg 로 떨어진다.**
-  //   그러면 정광을 지게에 56덩이(28÷0.5) 지고 다니게 된다 — 원석 8덩이 상한(MINE_HAUL)과 정면 충돌.
-  //   정광·운철은 **덩이 단위**(CHUNK_KG 3.5kg)로 세는 물건이라 원석과 같은 무게여야 한다.
-  iron_ore: 3.5,        // 철 정광 1덩이 = 3.5kg (선광·제련 코드가 전부 CHUNK_KG 로 센다)
-  meteoric_iron: 3.5,   // 운철 1덩이 — 이미 금속이라 제련이 필요 없을 뿐, 무게는 쇳덩이다
-  // ※charcoal 은 여기 있었지만 **죽은 값**이었다(0.6). itemWeight 는 RESOURCES 를 먼저 보고,
-  //   RESOURCES.charcoal.weight = 1.0 이라 0.6 은 한 번도 쓰인 적이 없다. 같은 재화의 무게가
-  //   두 표에서 다르면 그게 버그의 씨앗이라 지운다 — 단일 진실은 RESOURCES 다(econ 도 그걸 쓴다).
-};
-function itemWeight(id) {
-  if(require('./fish-goods').ON&&(require('./fish-goods').bodyKg(id)>0||require('./fish-goods').isItem(id)))return require('./weights').kgOf(id);
-  if(OreGoods.isOre(id))return require('./weights').kgOf(id);
-  const r = RESOURCES[id];
-  if (r && typeof r.weight === 'number') return r.weight;
-  if (EXTRA_WEIGHT[id] != null) return EXTRA_WEIGHT[id];
-  return 0.5;   // 미등록 소품 기본값
-}
+function itemWeight(id) { return require('./weights').kgOfOrDefault(id); }   // 늦게 부른다(weights 가 이 파일을 문다)
 // 지게 상한 — 청동기 지게 짐 20~40kg 실측 중간. 덩이(3.5kg)로 8개 = MINE_HAUL 과 정합.
 const CARRY_MAX_KG = 28;
 function inventoryWeight(inv) { let w = 0; for (const k in inv) { const n = inv[k]; if (n > 0) w += itemWeight(k) * n; } return +w.toFixed(2); }
@@ -1006,7 +982,7 @@ if (typeof module !== 'undefined' && module.exports) {
   module.exports = { RESOURCES, T877_ON, _summary, _byHarvest, miningParams, pickMineral, ORE_POOLS,
     ORE_K, MINE_SWING_MS, MINE_SWINGS_PER, CHUNK_KG, ORE_REG0, ORE_REG1, oreRegen,
     NPC_MINE_PER_DAY, MINE_HAUL, MINE_HAUL_TRIP, MINE_LABOR, MINE_HAULEFF, haulEff,
-    itemWeight, inventoryWeight, CARRY_MAX_KG, EXTRA_WEIGHT,
+    itemWeight, inventoryWeight, CARRY_MAX_KG,
     oreValueScale, orePeakFor, ORE_VALUE_EXP,
     ORE_CONFUSE, ORE_FAMILY_KO, mineTypeAcc, mineTypeGuess,
     ORE_P_SCALE, ORE_TIER_BASE, ORE_LN_SIGMA, ORE_PK_MAX, oreGradeMult,

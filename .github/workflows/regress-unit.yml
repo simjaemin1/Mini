@@ -687,7 +687,7 @@ jobs:
       fail-fast: false
       matrix:
         # <ci-class srv — scripts/ci-class.js --write-yml 이 쓴다 · 손으로 고치지 않는다>
-        # 분류표 2026-12-25 · 서버 108종 · 잡 5개(합 초 349 · 348 · 349 · 348 · 349 — 가장 긴 판 · 이 상자)
+        # 분류표 2026-12-25 · 서버 109종 · 잡 5개(합 초 349 · 349 · 350 · 348 · 350 — 가장 긴 판 · 이 상자)
         include:
           - srv: '1/5'
             list: >-
@@ -704,7 +704,7 @@ jobs:
               test-t1500-heap-trim.js
               test-t1861-indoor-cold.js
               test-t1984-door-journal.js
-              test-t2148-chest-meat.js
+              test-t2146-land-pick.js
               test-t2186-meal-journal.js
               test-t2187-forage-edible.js
               test-t2200-snap-no-reach.js
@@ -727,6 +727,7 @@ jobs:
               test-t2055-roof-near.js
               test-t2071-fire-on-floor.js
               test-t2113-old-hearth-queue.js
+              test-t2148-chest-meat.js
               test-t2172-reward-reserve.js
               test-t2237-save-text.js
               test-t2264-eat-lot.js
@@ -739,6 +740,7 @@ jobs:
           - srv: '3/5'
             list: >-
               test-emptystart.js
+              test-fixture-reap.js
               test-forage-act.js
               test-granary-item.js
               test-physical-stone-cycle.js
@@ -756,7 +758,6 @@ jobs:
               test-t1989-wall-stay.js
               test-t2046-decay-far.js
               test-t2101-fast-poll.js
-              test-t2146-land-pick.js
               test-t2260-chunk-slice.js
               test-t2377-shelter-slice.js
               test-xhost-env.js
@@ -785,7 +786,6 @@ jobs:
               test-weight.js
           - srv: '5/5'
             list: >-
-              test-fixture-reap.js
               test-food-sick.js
               test-hall-units.js
               test-preserve-carry.js
@@ -807,6 +807,7 @@ jobs:
               test-t2312-stale-join.js
               test-t2365-guest-stalls2.js
               test-t2366-ore-pick.js
+              test-t2396-one-weight.js
         # </ci-class srv>
     env:
       TIDE_FREEZE_MS: '372603'
