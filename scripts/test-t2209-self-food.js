@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @regress   ← 통합 러너가 이 표를 보고 자기 목록을 만든다(scripts/run-regress.sh · 표 없으면 안 돈다)
-// @bait 22   ← [T2264] 넷 더(가장 싱싱한 묶음 차례를 걷음 · 체력 넉넉한 배탈도 쉬기 · 주의 한 줄을 걷음 · 말리기 걸음을 걷음) · ⑩ ⑰ 은 T2264 꼴로 바꿈 · [T2209] 미끼 둘(집 없음 문을 걷음 · 가방에 먹을 것이 있어도 낚시 사다리) + [T2227] 셋(시작한 사다리 기억을 걷음 · 못 채울 부탁도 부탁 칸 · [R] 요리 창 없는 produces) + [T2240] 넷(개울 · 거절 기억 · 집 기억 · 불 사다리) + [T2251] 넷(건조대 줄도 훈제 표 · 넘는 몫 셈을 걷음 · 마을 창 열기 칸을 걷음 · 연 뒤에도 열기) + [T2254] 넷(시든 것도 먹기 · 먹을 만큼 굽기 문 · 배탈 쉬기 · 시든 것도 하루치에 셈 · 신선도 차례를 걷음) — 미끼 판정 줄 18개 · 바꾼 자리 다 1
+// @bait 23   ← [T2385] 하나 더(보태기 글에서 쪽 이름을 걷음) · [T2264] 넷 더(가장 싱싱한 묶음 차례를 걷음 · 체력 넉넉한 배탈도 쉬기 · 주의 한 줄을 걷음 · 말리기 걸음을 걷음) · ⑩ ⑰ 은 T2264 꼴로 바꿈 · [T2209] 미끼 둘(집 없음 문을 걷음 · 가방에 먹을 것이 있어도 낚시 사다리) + [T2227] 셋(시작한 사다리 기억을 걷음 · 못 채울 부탁도 부탁 칸 · [R] 요리 창 없는 produces) + [T2240] 넷(개울 · 거절 기억 · 집 기억 · 불 사다리) + [T2251] 넷(건조대 줄도 훈제 표 · 넘는 몫 셈을 걷음 · 마을 창 열기 칸을 걷음 · 연 뒤에도 열기) + [T2254] 넷(시든 것도 먹기 · 먹을 만큼 굽기 문 · 배탈 쉬기 · 시든 것도 하루치에 셈 · 신선도 차례를 걷음) — 미끼 판정 줄 18개 · 바꾼 자리 다 1
 // === scripts/test-t2209-self-food.js — T2209 집이 선 마을 사람의 「지금 할 일」이 부탁이 없을 때 "쉬어 가기" 대신 제 먹을 것 마련을 건다 ===
 //
 // ★재는 것 — 제품 파일 원문(`public/client/70-lobby.js` 통째)을 vm 에 올리고 제품 함수(`onbSelfFoodPlan` · `onbNextPlan` · `onbFishWater` · `onbBoardKeyTxt`)를 그대로 부른다.
@@ -118,6 +118,15 @@ function rows(src) {
   // ③ 보태기
   const v1 = self(C, baseI({ bag: { food: 1, log: 2 }, vvNeed: { name: '움집 짓기', item: '통나무', have: 1, need: 4 } }));
   r.give = !!v1 && v1.selfFood === 'give' && txt(v1).indexOf('갚는 것은 없습니다') >= 0 && txt(v1).indexOf('1/4') >= 0;
+  //   ★[T2385] 창이 열리는 쪽(대시보드)에는 「재료 가져오기」가 없다 → 글이 그 단추가 있는 쪽 이름(마을 창 `tabs` 줄에서 읽음)을 단추보다 먼저 말한다
+  {
+    const VV = fs.readFileSync(path.join(ROOT, 'public/client/52-v-village-view.js'), 'utf8');
+    const tab = (VV.match(/\['proj', '([^']+)'\]/) || [])[1], fnBody = (n) => { const i = VV.indexOf(`function ${n}(`); return VV.slice(i, VV.indexOf('\n}\n', i)); };
+    const only = ['vvProj', 'vvDash', 'vvMem', 'vvStore'].filter((n) => fnBody(n).indexOf("vvBtn('재료 가져오기'") >= 0).join();
+    const g = v1 ? txt(v1) : '', i = tab ? g.indexOf(`위에서 ${tab}${/[가-힣]$/.test(tab) && (tab.charCodeAt(tab.length - 1) - 0xAC00) % 28 ? '을' : '를'} 고른 뒤`) : -1;
+    r.giveTab = only === 'vvProj' && /vvTab = 'dash'/.test(fnBody('openVillageView')) && i > g.indexOf('[Shift G]') && g.indexOf('[Shift G]') >= 0 && g.indexOf('재료 가져오기를 누르십시오') > i;
+    r.giveTabTxt = g;
+  }
   //   ★[T2227] 마을 밖이면 제 마을 쪽 목표 · 마을 안이면 화살 없음
   const v2 = self(C, baseI({ bag: { food: 1, log: 2 }, nearVid: null, vvNeed: { name: '움집 짓기', item: '통나무', have: 1, need: 4 } }));
   r.giveGo = !!v2 && v2.selfFood === 'give' && !!v2.target && v2.target.x === px(0, -5).x && !v1.target;
@@ -346,6 +355,7 @@ ok(R.grove, '① ★[T2227] 채집 — 버섯밭 · 나물밭 → 「버섯 따�
 ok(R.noSow, '② 씨앗 심기 칸은 뺌(심을 자리 없음 — PM 판정) · 씨앗만 있으면 null');
 ok(R.give, '③ 마을 창 모자란 재료 → 보태기(갚음 없음 · have/need)');
 ok(R.giveGo, '③ ★[T2227] 보태기 — 마을 밖이면 제 마을 쪽 목표(받는 문은 마을 곁)');
+ok(R.giveTab, '③ ★[T2385] 보태기 글이 누를 차례대로 — [Shift G] → 마을 창의 프로젝트 쪽(「재료 가져오기」가 있는 유일한 쪽 · 창은 대시보드로 열림) → 재료 가져오기', R.giveTabTxt);
 ok(R.giveIn, '③ ★[T2227] 보태기 입력 — 모자란 몫이 낱개 하나 밑이면 안 냄 · 가방 물건은 서버 give 목록으로');
 ok(R.restSelf, '칸 — 부탁 없음 · 제 불 섰음 · 집 있음 → 쉬어 가기 대신 제 먹을 것');
 ok(R.restOld, '칸 — 집 없음 → 종전 칸(제 먹을 것 아님)');
@@ -460,6 +470,8 @@ function cookRows(src) {
   ok(b21.n === 1 && b21.red, '★미끼 ㉑ ★[T2264] 배탈 주의 한 줄을 걷으면(바꾼 자리 1) 빨강', `바꾼 자리 ${b21.n}`);
   const b22 = bb('  if (!lowFood && I.myRack && I.dryKnown) {', '  if (false) {', 'dry');
   ok(b22.n === 1 && b22.red, '★미끼 ㉒ ★[T2264] 말리기 걸음을 걷으면(바꾼 자리 1) 빨강', `바꾼 자리 ${b22.n}`);
+  const b23 = bb('위에서 프로젝트를 고른 뒤 ', '', 'giveTab');
+  ok(b23.n === 1 && b23.red, '★미끼 ㉓ ★[T2385] 보태기 글에서 쪽 이름을 걷으면(바꾼 자리 1) 빨강', `바꾼 자리 ${b23.n}`);
 }
 console.log(`\n결과: ${pass} 통과 · ${fail} 실패`);
 process.exit(fail ? 1 : 0);
