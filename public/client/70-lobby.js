@@ -1112,11 +1112,15 @@ function onbFirePlan(I, K) {
 //   먹을 것 = 가방(서버 표 `foodEffects` 의 허기 — 하나 먹어 +1 이상) → 본 자연물 가운데 그것을 주는 것(welcome `nextTool.bare` · 남의 땅 밖 · 곧게 닿는 것부터 — T2146 · T2158 `onbNearRes`)
 //     → 게시판 부탁의 갚을 것이 먹을 것(클라가 받은 판 `boardPaneData` 에 있을 때만) → "둘레에 보이지 않습니다".
 //   ★순수 함수(입력 → 한 칸 · DOM 0) — `onbNextPlan` 이 맨 먼저 부른다. 하네스(`test-t2163-body-step`)가 제품 글자 그대로 부른다.
+const onbDrinkHere = (K) => ({ stage: 'drink', item: '물 마시기', body: 'thirst', target: null, where: null, sip: true,
+  guide: ['목이 마릅니다. 물가에서 ', K('E'), '를 누르면 마실 수 있습니다.'] });
 function onbBodyPlan(I, K) {
   const B = I && I.bodyNeed;
   if (!B) return null;
   const th = B.thirst | 0, hu = B.hunger | 0, co = B.cold | 0;   // ★[T2173] 추위(서버 무들 단계 · 새 문턱 0)
   const sick = onbSickRest(I);   // ★[T2264 · PM] 배탈 + 체력 절반 밑이면 먹기 · 낚기 앞에 쉬기(목마름 · 추위 걸음은 그 앞 그대로) · 체력이 넉넉하면 걸음은 안 바뀌고 주의 한 줄(`onbSickNote`)
+  const sip = !!I.sipping && th >= 1 && th < ONB_BODY_STEP && hu < ONB_BODY_STEP && co < ONB_BODY_STEP && !sick;   // ★[T2400] 물가에서 마시던 중 — 목마름 무들이 다 가실 때까지(`onbSipNote`)
+  if (sip) { const W = I.water ? I.water() : null; if (W && W.adj) return onbDrinkHere(K); }
   if (th < ONB_BODY_STEP && hu < ONB_BODY_STEP && co < ONB_BODY_STEP && !sick) return null;
   const ko = (k) => (I.itemKo ? I.itemKo(k) : String(k));
   const jo = (w, a, b) => (typeof vvJosa === 'function' ? vvJosa(w, a, b) : a);
@@ -1128,8 +1132,7 @@ function onbBodyPlan(I, K) {
   };
   if (th >= ONB_BODY_STEP && th >= hu && th >= co) {
     const W = I.water ? I.water() : null;
-    if (W && W.adj) return { stage: 'drink', item: '물 마시기', body: 'thirst', target: null, where: null,
-      guide: ['목이 마릅니다. 물가에서 ', K('E'), '를 누르면 마실 수 있습니다.'] };
+    if (W && W.adj) return onbDrinkHere(K);
     const cw = (W && W.cut) ? onbWaterTxt(I) : null;   // ★[T2365 덧] 가장 가까운 본 물이 절벽 너머 — 서버가 답한 걸어서 닿는 물이 있으면 그 말(가을 광산4: 나무 길 끝 골짜기에서 절벽 너머 9걸음 물만 24분 가리켜 목마름 0)
     const RW = (W && W.x != null && W.cut && I.reach) ? I.reach('water') : null, was = (cw || !I.waterWas || (W && W.x != null && !(RW && !RW.ok))) ? null : I.waterWas();   // ★[T2400] 아까 마신 물가 — 본 물이 둘레에 없거나(또는 절벽 너머뿐이고 서버 답이 "없음") 때만
     if (W && W.x != null && !cw && !was) {
@@ -2566,7 +2569,7 @@ function onbNextInputs() {
     hp: (typeof myHp === 'number') ? myHp : null, hpMax: (typeof myMaxHp === 'number') ? myMaxHp : null,   // ★[T2264] 배탈 쉬기 문턱(체력 절반)
     dryKnown: (onbSmokeAsk(c), onbDryKnown),   // ★[T2264] 서버 말리기 표(`preserve_menu` 의 `fromAny` — 말릴 수 있는 날것 전부)
     myRack: onbMyRack(c),   // ★[T2264] 본 칸의 내 건조대(내가 놓은 것 · 가장 가까운 것) — 없으면 말리기 걸음이 안 선다(짓기는 안 권함)
-    water: () => onbWaterNear(c),
+    water: () => onbWaterNear(c), sipping: onbSip,
     waterWas: () => onbWaterWas((typeof myAbsPredicted !== 'undefined' && myAbsPredicted) || null, 32),   // ★[T2400] 아까 마신(들은) 물가
     foodFx: (typeof foodEffects !== 'undefined' && foodEffects) || null,
     boardFood: () => onbBoardFood(),
@@ -2750,6 +2753,10 @@ function onbWaterWas(me, cell) {
   }
   return b;
 }
+// ★★[T2400 ①] 마시던 중 — 물가에서 「물 마시기」 칸이 섰으면 목마름 무들(서버 1단계)이 다 가실 때까지 그 칸을 둔다. 물가를 떠나거나 더 급한 칸이 서면 내린다. 새 문턱 0.
+//     뿌리(판 1): 한 번 마시면 +30 이라 2단계 바로 위에서 칸이 물러나, 200걸음 밖 개울을 5분마다 다시 다녀왔다(헤맴이 없어져도 한 번에 150초).
+let onbSip = false;
+function onbSipNote(p) { onbSip = !!(p && p.sip); }
 let onbWaterMemo = null;
 const ONB_WATER_R = 64;
 function onbWaterNear(c) {
@@ -3266,6 +3273,7 @@ function onbNextRender() {
   const I = onbNextInputs();
   if (inGame) onbBoardPeek(I);   // ★[T2188] 마을 목소리 안(260px · `evNearVid`)이면 그 마을 판을 조용히 한 번 묻는다(판 창은 안 연다)
   const p = inGame ? onbMineHand(onbNextPlan(I), I) : null;   // ★[T2358 ㉢] 광맥 위 덤불 — 손 비우기
+  if (inGame) onbSipNote(p);   // ★[T2400] 마시던 중
   if (inGame) onbHutNote(p);   // ★[T2365 ㉰]
   if (inGame) onbFoodCutNote(p, I);   // ★[T2346 ①]
   if (inGame) onbSelfLadderNote(p, I);   // ★[T2227] 시작한 사다리 기억
