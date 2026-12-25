@@ -74,7 +74,7 @@ const G = {
   b: (r) => r.m.join('|') === '마을 재료 — 나무 모으기|마을 재료 — 나무 모으기|곳간에 보태기|rest',
   c: (r) => r.p.far === 'rest' && r.p.m15 === '다:wood',
   d: (r) => r.s[6] === '가 마을로 돌아가기' && r.s[7] === '가 마을로 돌아가기' && r.send,
-  e: (r) => /더 채울 부탁이 없습니다/.test(r.gone) && /나 부탁 — 돌 2개/.test(r.other),
+  e: (r) => /지금 채울 수 있는 부탁이 없습니다/.test(r.gone) && r.st[7] === r.st[6] && /나 부탁 — 돌 2개/.test(r.other),
 };
 console.log('\n=== 이웃 마을 부탁 (T2394) ===');
 const r = clientRun(LSRC);
@@ -82,7 +82,7 @@ ok(r.ask === '마을 부탁 — 나무 2개' && G.a(r) && r.trip.i === '이웃 �
 ok(!/마을 재료|이웃 마을/.test(r.nohome), '① 집 없는 손님은 종전 칸', r.nohome);
 ok(/나 마을이 나무 5개를 구한다고 1일 전에 들었습니다\. 걸어서 4분쯤 걸립니다/.test(r.trip.t) && /길을 따라 남쪽으로 321걸음/.test(r.trip.t) && /거둬졌을 수 있습니다/.test(r.trip.t), '① 칸이 어느 마을 · 무엇 몇 개 · 몇 분 · 들은 날 · 길을 말함', r.trip.t);
 ok(G.b(r) && r.mgive === '곳간에 보태기' && r.mhv.join('|') === '곳간에 보태기|마을 재료 — 나무 모으기', '② 이미 든 것은 바로 보태고 · 모으는 중엔 다 모을 때까지 · 모은 것이 무거우면 그만큼 먼저', J([r.m, r.mhv]));
-ok(/곳간에 나무 6개가 모자랍니다\. 지금 2개가/.test(r.mt) && r.mno === 'rest', '② 모자란 수 · 가진 수를 말함 · 얻는 길을 모르는 재료는 안 권함', r.mt);
+ok(/곳간에 나무 6개가 모자랍니다\. 지금 2개가/.test(r.mt) && r.mno === 'rest' && /^나무는 남쪽으로 10걸음/.test(r.mt), '② 나무 쪽 · 모자란 수 · 가진 수를 말함 · 얻는 길을 모르는 재료는 안 권함', r.mt);
 ok(r.p.near === '나:wood' && G.c(r) && r.p.way === 'rest' && r.p.pay0 === 'rest' && r.p.ore === 'rest' && r.p.next === '다:wood' && r.p.noroad === 'rest', '③ 15분 안 · 길이 난 마을 · 가까운 곳 먼저 · 삯 0 · 광석은 뺌', J(r.p));
 ok(r.s.slice(0, 6).join('|') === '이웃 마을 부탁 — 나|나 마을로 가기|나 부탁 보기|나 부탁 — 나무 5개|나 부탁 — 나무 5개|나 부탁 — 나무 5개' && /납품하십시오/.test(r.st[5]) && /곁에서 \[E\]/.test(r.st[3]), '④ 가기 → 게시판 → 얻기(도중에 제 마을 보태기로 안 샘) → 납품', J(r.s));
 ok(G.d(r) && /내 집이 있는 마을로 돌아가십시오/.test(r.st[7]) && r.s[9] !== '가 마을로 돌아가기', '④ 마치면 제 마을에 닿을 때까지 돌아가기', J(r.s.slice(6)));
@@ -155,7 +155,7 @@ ok(r.heavy.i === '떠나기 전에 짐 덜기' && /곡식 37개를 집터에 두
     ['㉠ 마을 재료 걸음을 뺌', "onbVvOpenPlan(I, K) || onbMatPlan(I, K) || onbTripPlan(I, K, s);", "onbVvOpenPlan(I, K) || onbTripPlan(I, K, s);", G.a, '②'],
     ['㉡ 다 모으기 전에도 보태러 감', "const nd = (I.trip || I.matOn) ? null : I.vvNeed || null;", "const nd = I.vvNeed || null;", G.b, '②'],
     ['㉢ 15분 문을 뺌', "r.way && r.min <= ONB_TRIP_MIN", "r.way", G.c, '③'],
-    ['㉣ 돌아가는 걸음을 뺌', "  if (T && T.back) return goHome('', T);", "  if (T && T.back) return null;", G.d, '④'],
+    ['㉣ 돌아가는 걸음을 뺌', "  if (T && T.back) return goHome(T.why || '', T);", "  if (T && T.back) return null;", G.d, '④'],
     ['㉤ 거둬진 부탁을 그대로 좇음', "if (bd && bd.at >= T.t) {", "if (0) {", G.e, '④'],
   ];
   for (const [nm, a, b, g0, at] of CB) { const n = LB.count(LSRC, a); let red = false; try { red = n === 1 && !g0(clientRun(LSRC.split(a).join(b))); } catch (x) { red = false; } ok(red, `미끼 ${nm} → ${at} 빨강 · 바꾼 자리 ${n}`); }

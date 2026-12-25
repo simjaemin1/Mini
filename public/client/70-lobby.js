@@ -1952,8 +1952,8 @@ function onbTripPick(I, rows, vid) {
 function onbTripPlan(I, K, s) {
   const ko = (x) => (I.itemKo ? I.itemKo(x) : String(x)), boards = I.boards || (() => null), T = I.trip || null, home = s.vid, hn = ((I.anchor && I.anchor(home)) || {}).name || '우리';
   const step = (o, trip, w) => Object.assign({ stage: 'quest', tripStep: true, trip, target: w ? w.target : null }, w && w.reach ? { reach: w.reach } : {}, o);
-  const goHome = (why, tr) => { const w = onbTripWay(I, tr.vid, home, hn); return step({ item: `${hn} 마을로 돌아가기`, gate: home, guide: [`${why}${w.txt}내 집이 있는 마을로 돌아가십시오.`] }, Object.assign({}, tr, { back: true }), w); };
-  if (T && T.back) return goHome('', T);
+  const goHome = (why, tr) => { const w = onbTripWay(I, tr.vid, home, hn); return step({ item: `${hn} 마을로 돌아가기`, gate: home, guide: [`${why}${w.txt}내 집이 있는 마을로 돌아가십시오.`] }, Object.assign({}, tr, { back: true, why }), w); };   // 까닭은 돌아오는 내내 — 거둬졌다는 말이 한순간 스치고 사라지지 않게
+  if (T && T.back) return goHome(T.why || '', T);
   if (T) {
     const bd = boards(T.vid), here = I.nearVid === T.vid;
     if (bd && bd.at >= T.t) {   // 떠난 뒤 그 마을 게시판을 봤다 — 이제 그 판이 정본이다
@@ -1966,7 +1966,7 @@ function onbTripPlan(I, K, s) {
         no[onbTripKey(T.vid, c.r.item)] = 1;   // 이 둘레에서는 못 얻는다 — 다음 줄로
       }
       const same = open.some((r) => r.item === T.item);
-      return goHome(same ? `${T.name} 마을 부탁은 이 둘레에서 채우기 어렵습니다. ` : `${T.name} 마을에 더 채울 부탁이 없습니다. `, same ? Object.assign({}, T, { fail: true }) : T);
+      return goHome(same ? `${T.name} 마을 부탁은 이 둘레에서 채우기 어렵습니다. ` : `${T.name} 마을에 지금 채울 수 있는 부탁이 없습니다. `, same ? Object.assign({}, T, { fail: true }) : T);
     }
     if (here) return step({ item: `${T.name} 부탁 보기`, guide: [`${T.name} 마을에 왔습니다. 게시판은 마을 한복판에서 `, K('Shift G'), ' 키로 봅니다.'] }, T, null);
     const w = onbTripWay(I, home, T.vid, T.name);
@@ -2458,6 +2458,7 @@ function onbWordsApply(I, p, s, arr, homeName, off) {
   else if (p.stage === 'gather' && p.noun) noun = p.noun;   // ★[T1341] 집터 재료 — 나무 · 바위
   else if ((p.stage === 'fire' || p.stage === 'tool') && p.noun) noun = p.noun;   // ★[T2138] 불 걸음 — 덤불 · 바위 · 나무 · 내 모닥불(이름 없는 칸 = 종전)
   else if (p.stage === 'quest' && p.noun) noun = p.noun;   // ★[T2188] 부탁 걸음 — 약초 · 나무 · 바위(자연물 목표 · 게이트 칸 없음)   // ★[T2138] 불 걸음 — 덤불 · 바위 · 나무 · 내 모닥불(이름 없는 칸 = 종전)
+  else if (p.matStep && p.noun) noun = p.noun;   // ★[T2394] 마을 재료 — 나무 · 바위(마을 이름으로 부르면 엉뚱한 곳으로 보낸다)
   else if (p.stage === 'site') noun = '움집터';   // ★[T1392] 터를 판 뒤 — 올리러 가는 곳
   else { const n = (p.gate != null ? vname(p.gate) : '') || homeName; noun = n ? `${n} 마을` : '마을'; }
   const w = onbWordsWhere(I, noun, p.target);
