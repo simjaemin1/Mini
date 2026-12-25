@@ -59,10 +59,10 @@ const DAYMS = C.WORLD.dayLengthMs, HZ = C.ZONES.hanbando;
 const VIL = { id: 5, name: '어촌1', cx: 1296, cy: 2361 };   // 존이 뜬 뒤 `/startinfo` 와 맞댄다
 const MATE = { id: 10, name: '임업1', cx: 891, cy: 3516 };       // 가을에 함께 들어와 서 있기만 하는 이웃 손님(머리 주석)
 const ARRIVE = 0.22;                                          // 마을 현지 하루 몫 — 손님 판과 같은 오전
-//   철마다 도착하는 날(econ 날) · 지금 값(분 · T2360 첫 세 판의 가장 늦은 첫 밥) — 두 배를 넘으면 빨강은 아니고 ⚠ 한 줄
+//   철마다 도착하는 날(econ 날) · 지금 값(분 · T2360 첫 세 판의 가장 늦은 첫 밥 · ★[T2383] 여름은 가방 먹기 줄 뒤 · 앞 13.3) — 두 배를 넘으면 빨강은 아니고 ⚠ 한 줄
 const SEASONS = {
   spring: { ko: '봄', day: 0, lived: false, now: 14.8 },
-  summer: { ko: '여름', day: 100, lived: true, now: 13.2 },
+  summer: { ko: '여름', day: 100, lived: true, now: 2.0 },
   autumn: { ko: '가을', day: 240, lived: true, mate: MATE, now: 4.1 },
   winter: { ko: '겨울', day: 319, lived: true, now: 3.7 },
 };
