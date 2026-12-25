@@ -283,7 +283,7 @@ sec('②-d [T2393] 누름이 줄을 선 사이 한 장이 더 그려졌다 — �
   // 장 A(t 1000 · 사람이 상자 안) → 누름(ts) → 장 B(t 1200 · 걸어 나감 · 원점도 다름) → 처리(1210) → 뗌
   const tap = (src, cfg, ts, frames) => {
     const w = makeWorld(src); Object.assign(w.uiCfg, { rmbPress: true, pickTop: true }, cfg); addNpc(w, 'pw', GO.x, GO.y);
-    for (const [t, cam, ppl] of frames || [[1000, { x: 1, y: 1 }, F], [1200, { x: 2, y: 2 }, FG]]) { w.perfNow = t; w._lastCamIso = cam; w._lastPeopleDrawn = ppl; vm.runInContext('pickFrameNote()', w); }
+    for (const [t, cam, ppl] of frames || [[1000, { x: 1, y: 1 }, F], [1200, { x: 2, y: 2 }, FG]]) { w.perfNow = t; w._lastCamIso = cam; w._lastPeopleDrawn = ppl; vm.runInContext("typeof pickFrameNote === 'function' && pickFrameNote()", w); }
     w.perfNow = 1210; w.fire('mousedown', { button: 2, clientX: C.x, clientY: C.y, timeStamp: ts });
     w.perfNow = 1230; w.fire('auxclick', { button: 2, clientX: C.x, clientY: C.y, timeStamp: ts ? ts + 40 : ts });
     const m = w.menus[w.menus.length - 1], t = m && m.items.find((i) => i.label === '말 걸기'); if (t) t.onClick();
