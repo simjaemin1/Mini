@@ -15,7 +15,7 @@ on:
         options: [all, soak]
         default: all
       conds:
-        description: 'soak 조건(JSON 목록) — base · half · nomt · nowater · nosound · nobgm · nogl · tap(우클릭 누른 ms · 카메라 — 가만히 대신) · npc(걷는 마을 사람 우클릭 — T2391)'
+        description: 'soak 조건(JSON 목록) — base · half · nomt · nowater · nosound · nobgm · nogl · tap(우클릭 누른 ms · 카메라 — 가만히 대신) · npc(걷는 마을 사람 우클릭 — T2391) · miss(그 첫 우클릭이 빗나간 까닭 · 두 엔진 — T2393)'
         default: '["base","half","nomt","nowater","nosound"]'
   pull_request:
     paths:
@@ -110,7 +110,7 @@ jobs:
     if: ${{ inputs.what == 'soak' }}
     name: 가만히 ${{ matrix.cond }} ${{ matrix.n }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
@@ -123,7 +123,7 @@ jobs:
           node-version: '22'
           cache: 'npm'
       - run: npm ci --no-audit --no-fund
-      - run: bash scripts/ci-playwright.sh webkit
+      - run: bash scripts/ci-playwright.sh webkit ${{ matrix.cond == 'miss' && 'chromium' || '' }}
       - run: sudo apt-get install -y -q gdb >/dev/null && mkdir -p /tmp/cores /tmp/soak && chmod 777 /tmp/cores && sudo sysctl -w kernel.core_pattern=/tmp/cores/core.%e.%p.%s
       - name: 가만히 10분 (${{ matrix.cond }})
         env:
@@ -132,7 +132,7 @@ jobs:
           SOAK_OUT: /tmp/soak
         run: |
           ulimit -c unlimited
-          if [ "${{ matrix.cond }}" = tap ]; then TAP_ENGINE=webkit DEBUG= node 계측/T2367_2026-12-24/tap-probe.js; elif [ "${{ matrix.cond }}" = npc ]; then NPC_ENGINE=webkit DEBUG= node 계측/T2391_2026-12-25/npc-probe.js --n 15 --stall 0 --ms 30,80,150,300; else node 계측/T2367_2026-12-24/soak.js ${{ matrix.cond }} 600; fi | tee /tmp/soak/soak.log
+          if [ "${{ matrix.cond }}" = tap ]; then TAP_ENGINE=webkit DEBUG= node 계측/T2367_2026-12-24/tap-probe.js; elif [ "${{ matrix.cond }}" = npc ]; then NPC_ENGINE=webkit DEBUG= node 계측/T2391_2026-12-25/npc-probe.js --n 15 --stall 0 --ms 30,80,150,300; elif [ "${{ matrix.cond }}" = miss ]; then for e in webkit chromium; do MISS_ENGINE=$e DEBUG= node 계측/T2393_2026-12-25/miss-probe.js --n 30 --cap 660 --out /tmp/soak/miss.jsonl; done; else node 계측/T2367_2026-12-24/soak.js ${{ matrix.cond }} 600; fi | tee /tmp/soak/soak.log
           tail -1 /tmp/soak/soak.log >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()
