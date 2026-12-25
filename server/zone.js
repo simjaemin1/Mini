@@ -22202,8 +22202,8 @@ function _t2394Ask(p, key, item) {   // 참 = 바로 답했음 · 아니면 줄�
   const base = { type: 'reach_hint', kind: 'trip', item, x: Math.round(p.x), y: Math.round(p.y), gap: T2262_GAP_MS };
   const a = _t2394FromHold(p, key, item); if (a) { _t2262Stat.answered++; send(p.ws, Object.assign(base, a)); return true; }
   const G = _t2394Goal(key, item); if (!G) { _t2262Stat.none++; send(p.ws, Object.assign(base, { ok: false })); return true; }
-  const S = _t2262Open(p.x, p.y, true, T2190_FAR_STEPS, null);
-  S.goal = (tx, ty) => { const i = G.M.get(tx * 131072 + ty); return i === undefined ? null : [tx, ty, i]; };
+  const onRoad = (tx, ty) => { const i = G.M.get(tx * 131072 + ty); return i === undefined ? null : [tx, ty, i]; };
+  const S = _t2262Open(p.x, p.y, true, T2190_FAR_STEPS, onRoad);
   return { S, cells: G.cells };
 }
 function _t2262Answer(q) {
