@@ -11,7 +11,7 @@
 //   ④ 불이 멀수록 모으는 수가 줄지 않고 한 걸음에 한 마리 넘게 안 튐 · 배고플수록 더 모음 · 낚는 것이 아주 느리면 다녀오는 값만 넘기고 감
 //   ⑤ 집 있는 손님 칸도 같은 셈 · 굽는 중인 불에 더 걸기(모자랄 때만 · 다섯까지)
 //   ⑥ 부탁 없는 집 없는 손님 — 배고프면 배고픔 칸 · 안 고프면 제 먹을 것 마련 · 부탁이 있으면 부탁 · 할 것이 없으면 쉬어 가기
-// 미끼: ㉠ 모으지 않음 → ② · ㉡ 집 없는 손님 줄을 뺌 → ⑥ · ㉢ 다녀오는 걸음 값을 안 셈 → ④
+// 미끼: ㉠ 모으지 않음 → ② · ㉡ 집 없는 손님 줄을 뺌 → ⑥ · ㉢ 다녀오는 걸음 값을 안 셈 → ④ · ㉣ 낡은 걸음 답을 그대로 믿음 → ④
 'use strict';
 const path = require('path');
 const fs = require('fs');
@@ -72,6 +72,10 @@ function clientRun(src) {
   r.bySteps = []; for (let s = 1; s <= 120; s++) r.bySteps.push(need({ steps: s }));
   r.byH = [33, 30, 28, 26, 24].map((H) => need({ H }));
   r.slow = need({ fishSec: 200 });
+  // 낡은 걸음 답 — 1걸음이라는 답을 84칸 떨어진 자리에서 받았다(가을 광산4 14.5분) · 지금 자리에서 받은 85걸음과 같아야
+  const oldAns = (n) => plan(fix({ bag: { crucian: n }, Q: { at: { x: me.x, y: me.y } }, reach: (k) => (k === 'cook' ? { ok: true, dir: '북쪽', steps: 1, bk: '화덕', x: me.x, y: me.y - 84 * CELL } : { ok: false }) }));
+  r.old = [1, 99].map((n0) => { for (let n = 1; n <= n0; n++) if (oldAns(n).sf === 'cook') return n; return oldAns(1).t; });
+  r.at85 = need({ steps: 85 });
   const home = (x) => fix(Object.assign({ homeOwn: true, st: 1, H: 45, greet: { vid: 1, lines: ['', ''], quest: null }, winterOff: false, myFire: { x: me.x + 52 * CELL, y: me.y, lit: true }, lineCut: () => false }, x));
   r.home1 = plan(home({})); r.homeN = plan(home({ bag: { crucian: 14 } }));
   const job = (x, y) => plan(fix(Object.assign({ cookHere: true, cookJob: Object.assign({ label: '구운 붕어', done: false, near: true, n: 1, h: 3.4 }, x) }, y || {})));
@@ -84,6 +88,7 @@ function clientRun(src) {
 const T = {
   a: (r) => r.live.every(([, on, off]) => on.loop < off.loop && on.end >= 26) && r.live[0][1].end > r.live[0][2].end && r.live[0][1].low > r.live[0][2].low,
   b: (r) => r.gHungry.sf === 'fish' && /배가 고픕니다/.test(r.gHungry.t) && r.gFull.stage === 'self' && r.gFull.sf === 'fish',
+  d: (r) => r.old[1] === r.at85 && r.at85 > r.bySteps[0] && /불까지 85걸음이니/.test(r.old[0]),
   c: (r) => r.bySteps[119] > r.bySteps[0] && r.bySteps.every((n, i, a) => !i || (n >= a[i - 1] && n - a[i - 1] <= 1)),
 };
 console.log('\n=== 물고기를 모아서 굽기 (T2399) ===');
@@ -93,24 +98,27 @@ ok(T.a(R), '② 칸만 따르는 손님 60분 — 모아 구우면 허기가 시
 ok(R.one.sf === 'fish' && /가방에 구울 물고기가 1마리 있습니다\. 불까지 70걸음이니 \d+마리쯤 더 낚아 한꺼번에 구우십시오\. \[Shift F\] 키로 낚싯줄을/.test(R.one.t), '② 한 마리 · 불 70걸음 → 더 낚으라고', `${R.one.t} | 구우러 갈 때 ${R.seven}마리`);
 ok(Object.values(R.now).every((v) => v === 'cook'), '③ 바로 굽는 때 여덟', JSON.stringify(R.now));
 ok(T.c(R), '④ 불이 멀수록 더 모으고 한 걸음에 한 마리 넘게 안 튐', `1걸음 ${R.bySteps[0]} · 50걸음 ${R.bySteps[49]} · 120걸음 ${R.bySteps[119]}`);
+ok(T.d(R), '④ 앞 자리에서 받은 걸음 답이면 거기서 여기까지를 더해 셈(84칸 떨어진 자리의 1걸음 = 85걸음)', `${R.old[1]} ↔ ${R.at85} | ${R.old[0]}`);
 ok(R.byH.every((n, i, a) => !i || n >= a[i - 1]) && R.slow < R.seven, '④ 더 배고프면 더 모음 · 낚기가 아주 느리면 다녀오는 값만 넘기고 감', `${R.byH} | 느림 ${R.slow}`);
 ok(R.home1.sf === 'fish' && /마리쯤 더 낚아/.test(R.home1.t) && R.homeN.sf === 'cook', '⑤ 집 있는 손님 칸도 같은 셈', `${R.home1.t} | ${R.homeN.item}`);
 ok(R.jMore.sf === 'cook' && R.jHome.sf === 'cook' && [R.jFull, R.jEnough, R.jNone].every((q) => q.sf === 'cooking'), '⑤ 굽는 중 — 모자라면 더 걸기 · 다섯이 찼거나 넉넉하거나 구울 것이 없으면 기다림', `${R.jMore.t} | ${R.jFull.item} | ${R.jEnough.item} | ${R.jNone.item}`);
 ok(T.b(R), '⑥ 부탁 없는 집 없는 손님 — 배고프면 배고픔 칸 · 안 고프면 제 먹을 것 마련', `${R.gHungry.t} | ${R.gFull.item}`);
 ok(R.gQuest.stage === 'quest' && R.gNone.stage === 'rest' && R.gGive.stage === 'rest', '⑥ 부탁이 있으면 부탁 · 할 것이 없으면 쉬어 가기 · 마을 짓기에 보태기는 집 있는 사람만', `${R.gQuest.item} | ${R.gNone.item} | ${R.gGive.item}`);
 ok(R.gFullCook.sf === 'cook' && /걸어서 닿는 화덕은 북쪽으로 70걸음/.test(R.gFullCook.t), '⑥ 제 불이 없으면 마을 화덕으로', R.gFullCook.t);
-ok(/fishPile: onbFishPileIn\(\),/.test(LSRC) && /if \(inGame\) onbFishPileNote\(p, I\);/.test(LSRC), '[이음] 칸 입력 · 기억');
+ok(/fishPile: onbFishPileIn\(c\),/.test(LSRC) && /if \(inGame\) onbFishPileNote\(p, I\);/.test(LSRC), '[이음] 칸 입력 · 기억');
 
 console.log('\n미끼');
 const B = {
   a: ['  if (!(left > 0)) return null;\n', '  return null;\n'],
   b: ['p = p || onbGuestFood(I, K);', 'p = p || null;'],
   c: ['trip = 2 * go * Q.drain,', 'trip = 0,'],
+  d: ['  return +RC.steps + d;', '  return +RC.steps;'],
 };
 const bait = (k) => { const n = LB.count(LSRC, B[k][0]); let red = false; if (n === 1) { try { red = !T[k](clientRun(LSRC.split(B[k][0]).join(B[k][1]))); } catch (e) { red = false; } } return { n, red }; };   // 사본이 죽은 빨강은 안 셈
-const ba = bait('a'), bb = bait('b'), bc = bait('c');
+const ba = bait('a'), bb = bait('b'), bc = bait('c'), bd = bait('d');
 ok(ba.n === 1 && ba.red, '미끼 ㉠ 모으지 않음 → ② 빨강 — 바꾼 자리 1곳', `${ba.n}`);
 ok(bb.n === 1 && bb.red, '미끼 ㉡ 집 없는 손님 줄을 뺌 → ⑥ 빨강 — 바꾼 자리 1곳', `${bb.n}`);
 ok(bc.n === 1 && bc.red, '미끼 ㉢ 다녀오는 걸음 값을 안 셈 → ④ 빨강 — 바꾼 자리 1곳', `${bc.n}`);
+ok(bd.n === 1 && bd.red, '미끼 ㉣ 낡은 걸음 답을 그대로 믿음 → ④ 빨강 — 바꾼 자리 1곳', `${bd.n}`);
 console.log(`\n${fail ? '✗' : '✓'} ${pass} 통과 · ${fail} 실패`);
 process.exit(fail ? 1 : 0);
