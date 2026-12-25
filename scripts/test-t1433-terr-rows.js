@@ -19,6 +19,10 @@
 // 실행: node scripts/test-t1433-terr-rows.js        env: T1433H_SKIP_BOOT=1(⑥ 건너뜀 — 손으로 빨리 볼 때만 · 러너는 다 돈다)
 'use strict';
 if (require.main === module && !process.env.T1433H_CHILD) require('./lib-port').noCentral();
+// ★[T2381 · 2026-12-25] 게임 0시에 띄운다 — ⑥ 의 부팅 넷은 벽시계로 도는데, 24분마다 2분 36초(17.2 ~ 19.8분 · 동 광산1 → 서 어촌8) 동안 마을들이 제 자정을 넘는다.
+//   그때 떠 있던 존은 하루를 닫아 집을 짓고, 다음 부팅의 지문이 갈린다(CI 가끔 빨강 `광산1.house …`). 0시에서 띄우면 첫 자정까지 17분이 남는다.
+//   `T1433H_PHASE=16.5` = 자정 바로 앞에 띄워 그 빨강을 다시 세운다(`T2302_WINDOW_SEQ` 켬 · 끔 둘 다 빨강 — 창 차례와 무관).
+if (require.main === module && !process.env.T1433H_CHILD) require('./lib-phase').pin(+(process.env.T1433H_PHASE || 0));
 const path = require('path');
 const fs = require('fs');
 const os = require('os');

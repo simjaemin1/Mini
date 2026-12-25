@@ -1,0 +1,18 @@
+n-1 === 25 통과 / 0 실패 ===
+n-0 === 23 통과 / 2 실패 ===
+  ✗ 이관한 DB 를 끔으로 띄워도 같은 지문(되돌림 = 손잡이만 끈다)  광산1.house · 광산1.houseH · 광산1.houseO · 광산1.housesPx · 광산1.pend
+  ✗ 이관한 DB 켬 다시 부팅 = 같은 지문 · 쓰기 0(묶음 행 · 마지막 id 그대로)  {"rB":{"terr":0,"seq":51,"seqVils":51,"maxId":293329,"seqHash":"0970b56139ed"},"rD":{"terr":0,"seq":51,"seqVils":51,"maxId":293329,"seqHash":"0970b56139ed"}}
+z-1 === 25 통과 / 0 실패 ===
+z-0 === 25 통과 / 0 실패 ===
+q16.2-1 === 23 통과 / 2 실패 ===
+  ✗ 이관한 DB 를 끔으로 띄워도 같은 지문(되돌림 = 손잡이만 끈다)  광산1.house · 광산1.houseH · 광산1.houseO · 광산1.housesPx · 광산1.pend · 광산2.house
+  ✗ 이관한 DB 켬 다시 부팅 = 같은 지문 · 쓰기 0(묶음 행 · 마지막 id 그대로)  {"rB":{"terr":0,"seq":51,"seqVils":51,"maxId":294743,"seqHash":"0970b56139ed"},"rD":{"terr":0,"seq":51,"seqVils":51,"maxId":297586,"seqHash":"0970b56139ed"}}
+q16.2-0 === 23 통과 / 2 실패 ===
+  ✗ 이관한 DB 를 끔으로 띄워도 같은 지문(되돌림 = 손잡이만 끈다)  광산1.house · 광산1.houseH · 광산1.houseO · 광산1.housesPx · 광산1.pend · 광산2.house
+  ✗ 이관한 DB 켬 다시 부팅 = 같은 지문 · 쓰기 0(묶음 행 · 마지막 id 그대로)  {"rB":{"terr":0,"seq":51,"seqVils":51,"maxId":293733,"seqHash":"0970b56139ed"},"rD":{"terr":0,"seq":51,"seqVils":51,"maxId":293733,"seqHash":"0970b56139ed"}}
+q16.9-1 === 23 통과 / 2 실패 ===
+  ✗ 이관한 DB 를 끔으로 띄워도 같은 지문(되돌림 = 손잡이만 끈다)  광산1.house · 광산1.houseH · 광산1.houseO · 광산1.housesPx · 광산1.pend · 광산2.house
+  ✗ 이관한 DB 켬 다시 부팅 = 같은 지문 · 쓰기 0(묶음 행 · 마지막 id 그대로)  {"rB":{"terr":0,"seq":51,"seqVils":51,"maxId":294945,"seqHash":"0970b56139ed"},"rD":{"terr":0,"seq":51,"seqVils":51,"maxId":294945,"seqHash":"0970b56139ed"}}
+q16.9-0 === 23 통과 / 2 실패 ===
+  ✗ 이관한 DB 를 끔으로 띄워도 같은 지문(되돌림 = 손잡이만 끈다)  광산1.house · 광산1.houseH · 광산1.houseO · 광산1.housesPx · 광산1.pend · 광산2.house
+  ✗ 이관한 DB 켬 다시 부팅 = 같은 지문 · 쓰기 0(묶음 행 · 마지막 id 그대로)  {"rB":{"terr":0,"seq":51,"seqVils":51,"maxId":294238,"seqHash":"0970b56139ed"},"rD":{"terr":0,"seq":51,"seqVils":51,"maxId":294238,"seqHash":"0970b56139ed"}}

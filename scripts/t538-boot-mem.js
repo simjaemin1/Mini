@@ -145,7 +145,8 @@ if (process.argv[2] === '--boot') {
     const t0 = Date.now();
     const z = spawn(process.execPath, [`--max-old-space-size=${HEAP}`, '-r', __filename, path.join(TREE, 'server/zone.js')], { cwd: TREE, stdio: ['ignore', lf, lf],
       env: Object.assign({}, process.env, { T538_CHILD: rec, PORT: String(PORT + 10), ZONE_ID: 'hanbando', DB_PATH: zdb, CENTRAL_HOST: 'localhost', CENTRAL_PORT: String(PORT), CENTRAL_SECRET: SECRET,
-        ENABLE_VILLAGES: '1', NODE_OPTIONS: '' }) });
+        ENABLE_VILLAGES: '1',
+        NODE_OPTIONS: process.env.T1299_PHASE_OFF ? `--require ${path.join(__dirname, 'phase-pin.js')}` : '' }) });   // ★[T2381] 부르는 하네스가 띄운 시각을 고정했으면(`lib-phase.pin`) 존도 같은 상수로
     let exit = null; z.on('exit', (code, sig) => { exit = { code, sig }; });
     let up = null;
     for (let i = 0; i < 1200 && !exit; i++) { try { if ((await fetch(`http://localhost:${PORT + 10}/health`)).ok) { up = Date.now() - t0; break; } } catch (e) {} await sleep(1000); }

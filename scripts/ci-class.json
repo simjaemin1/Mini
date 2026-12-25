@@ -29650,12 +29650,25 @@
   "test-t969-shelter-day.js": {
    "cls0": "다",
    "why0": "존 · central · listen · fixture-boot",
-   "cls": "다",
-   "maxSec": null,
+   "cls": "나",
+   "maxSec": 1294.7,
    "same5": null,
    "core": false,
-   "why": "서버(글자) — CI 밖(야간 · 전수)",
-   "logSec": 586
+   "why": "1294.7초 > 60초",
+   "logSec": 586,
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 1294.7,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "나",
+   "child": [
+    "spawn node"
+   ],
+   "long": true
   },
   "test-t976-want-capped.js": {
    "cls0": "나",
