@@ -81,12 +81,12 @@ function clientRun(src) {
   r.homeCut = (() => { const p = run('onbSelfFoodPlan(__I, (k) => ({ k }))', F({ homeOwn: true }, HE)); return p ? p.guide.map((x) => (x && x.k ? `[${x.k}]` : x)).join('') : ''; })();
   Cx.isTerrainBlockedAtAbs = () => false;
   // ③ 불 곁 — 새 세계(부탁 없음)
-  const N = (x) => base(Object.assign({ greet: { vid: 1, lines: ['', ''], quest: null }, bodyNeed: { thirst: 0, hunger: 1, cold: 0 }, myFire: Object.assign({ lit: true }, at(1, 0)), nearRes: () => Object.assign({ type: 'berry_bush', d: 200 }, at(6, 0)) }, x || {}));
+  const N = (x) => base(Object.assign({ greet: { vid: 1, lines: ['', ''], quest: null }, bodyNeed: { thirst: 0, hunger: 1, cold: 1 }, myFire: Object.assign({ lit: true }, at(1, 0)), nearRes: () => Object.assign({ type: 'berry_bush', d: 200 }, at(6, 0)) }, x || {}));
   r.nEat = plan(N({ bag: { grilled_crucian: 1 } }));
   r.nCook = plan(N({ bag: { crucian: 1 }, cookHere: true }));
   r.nTake = plan(N({ cookJob: { label: '구운 붕어', done: true, near: true } }));
-  r.nBare = plan(N({}));
-  r.nFull = plan(N({ bag: { grilled_crucian: 1 }, bodyNeed: { thirst: 0, hunger: 0, cold: 0 } }));
+  r.nBare = plan(N({ bodyNeed: { thirst: 0, hunger: 1, cold: 1 } }));   // [T2400] 불 곁에 세우는 것은 추위 무들이 있을 때만
+  r.nFull = plan(N({ bag: { grilled_crucian: 1 }, bodyNeed: { thirst: 0, hunger: 0, cold: 1 } }));
   const cold = (x) => N(Object.assign({ bodyNeed: { thirst: 0, hunger: 1, cold: 2 }, litFire: () => at(1, 0), greet: { vid: 1, lines: ['', ''], quest: { item: 'ore_gold', remain: 1 } } }, x));
   r.cEat = plan(cold({ bag: { grilled_crucian: 1 } }));
   r.cBare = plan(cold({}));
@@ -130,7 +130,7 @@ ok(!!R.fireClear.tgt && /내 모닥불은 .*20걸음/.test(R.fireClear.t), '② 
 ok(R.fireNone.item === '모닥불 피우기' && !STAY.test(R.fireNone.t) && /내 모닥불은/.test(R.fireOut.t), '② 서버 "없음" → 이쪽에 새 불 · 둘레 밖 → 종전', `${R.fireNone.t} | ${R.fireOut.t}`);
 ok(/걸어서 닿는 화덕은/.test(R.homeCut), '② 집 있는 손님 칸도 같은 가름', R.homeCut);
 ok(T.c(R), '③ 불 곁 · 배고픔 1단계 → 먹기 · 굽기 · 받기', `${R.nEat.t} | ${R.nCook.item} | ${R.nTake.item}`);
-ok(STAY.test(R.nBare.t) && STAY.test(R.nFull.t), '③ 가방이 비었거나(덤불이 보여도) 안 고프면 종전 글 — 불을 떠나라고 안 함', R.nBare.t);
+ok(STAY.test(R.nBare.t) && STAY.test(R.nFull.t), '③ 추울 때 가방이 비었거나(덤불이 보여도) 안 고프면 종전 글 — 불을 떠나라고 안 함', R.nBare.t);
 ok(T.e(R) && R.cBare.stage === 'warm' && R.cFar.stage === 'warm', '③ 추위 칸도 그 불 곁이면 먹기 먼저 · 가방이 비었거나 불이 멀면 종전', `${R.cEat.t} | ${R.cBare.item} | ${R.cFar.item}`);
 ok(T.d(R), '④ 광석 부탁 → 곡괭이 도구 사다리 첫 걸음', R.ore.t);
 ok(!!R.oreTree.tgt && R.oreTree.p.step.res === 'tree' && /둘레에 보이는 나무가 없습니다/.test(R.oreNoTree.t), '④ 돌도끼를 들면 보이는 나무 쪽 · 안 보이면 걷기 말', `${R.oreTree.t} | ${R.oreNoTree.t}`);

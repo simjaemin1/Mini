@@ -904,6 +904,17 @@ function onbReachTxt(I, kind, noun) {
   const jo = (w, a, b) => (typeof vvJosa === 'function' ? vvJosa(w, a, b) : a);
   return `걸어서 닿는 ${noun}${jo(noun, '은', '는')} ${A.dir}으로 ${A.around ? '돌아 ' : ''}${A.steps}걸음입니다.`;
 }
+// ★★[T2400 ① 2026-12-26 · PM 카드] 물 답은 받은 자리에 묶인 걸음 수다 — 열 걸음(`wordsNear` · "바로 앞" 문턱)보다 멀어졌으면 그 물(답의 `gx` · `gy`)까지 다시 센다.
+//     뿌리(보고/T2392 3-2): 물가에서 들은 "50걸음"을 200걸음 떨어진 쉼터에서 그대로 말했다. 돌아가는 몫(길 걸음 − 곧은 걸음)은 그대로 두고 곧은 걸음만 바꾼다. 쪽도 지금 자리에서.
+function onbWaterTxt(I) {
+  const A = I.reach ? I.reach('water') : null, me = I.me, off = I.off || { x: 0, y: 0 }, cell = I.wordsCell > 0 ? I.wordsCell : 0;
+  const said = (a) => onbReachTxt({ reach: () => a }, 'water', '마실 물');
+  if (!A || !A.ok || !me || !I.words || !cell || !Number.isFinite(A.gx) || !Number.isFinite(A.gy) || !Number.isFinite(A.x) || !Number.isFinite(A.y)) return said(A);
+  const mx = me.x - off.x, my = me.y - off.y;
+  if (Math.hypot(mx - A.x, my - A.y) / cell <= (I.wordsNear | 0)) return said(A);
+  const more = Math.max(0, A.steps - Math.hypot(A.gx - A.x, A.gy - A.y) / cell), steps = Math.max(1, Math.round(Math.hypot(A.gx - mx, A.gy - my) / cell + more));
+  return said(Object.assign({}, A, { steps, dir: I.words(A.gx - mx, A.gy - my) }));
+}
 // 한 칸의 글자 — { stage: 'tool', item, guide, target: null, step } | null. 문장 틀은 서버 거절 문장(T1065 · `doCraft`)의 꼴 그대로.
 function onbToolPlan(I) {
   const T = (I && I.toolCfg) || null;
@@ -1055,7 +1066,7 @@ function onbFirePlan(I, K) {
   const F = I.myFire || null;
   if (F) {
     const tgt = { x: F.x, y: F.y };
-    if (!I.fireCfg) return { stage: 'fire', item: '불 곁에서 밤 나기', noun: '내 모닥불', target: tgt, guide: ['모닥불을 피웠습니다. 추운 밤에는 불 곁에 머무르십시오.'] };
+    if (!I.fireCfg) return { stage: 'fire', item: '불 곁에서 밤 나기', noun: '내 모닥불', target: tgt, fireStay: true, guide: ['모닥불을 피웠습니다. 추운 밤에는 불 곁에 머무르십시오.'] };
     const feed = (I.fireCfg.items || []).map(ko).join(' · ');
     if (F.lit === false) return { stage: 'fire', item: '모닥불 다시 붙이기', noun: '내 모닥불', target: tgt, guide: [`모닥불이 꺼졌습니다. 모닥불을 눌러 땔감 넣기를 고르면 다시 붙습니다.${feed ? ` ${feed} 같은 타는 것을 넣습니다.` : ''}`] };
     const h = (+F.hrs || 0).toFixed(1);   // 불 창 줄(46-h-verbs)과 같은 자리 수
@@ -1119,16 +1130,20 @@ function onbBodyPlan(I, K) {
     const W = I.water ? I.water() : null;
     if (W && W.adj) return { stage: 'drink', item: '물 마시기', body: 'thirst', target: null, where: null,
       guide: ['목이 마릅니다. 물가에서 ', K('E'), '를 누르면 마실 수 있습니다.'] };
-    const cw = (W && W.cut) ? onbReachTxt(I, 'water', '마실 물') : null;   // ★[T2365 덧] 가장 가까운 본 물이 절벽 너머 — 서버가 답한 걸어서 닿는 물이 있으면 그 말(가을 광산4: 나무 길 끝 골짜기에서 절벽 너머 9걸음 물만 24분 가리켜 목마름 0)
-    if (W && W.x != null && !cw) {
+    const cw = (W && W.cut) ? onbWaterTxt(I) : null;   // ★[T2365 덧] 가장 가까운 본 물이 절벽 너머 — 서버가 답한 걸어서 닿는 물이 있으면 그 말(가을 광산4: 나무 길 끝 골짜기에서 절벽 너머 9걸음 물만 24분 가리켜 목마름 0)
+    const RW = (W && W.x != null && W.cut && I.reach) ? I.reach('water') : null, was = (cw || !I.waterWas || (W && W.x != null && !(RW && !RW.ok))) ? null : I.waterWas();   // ★[T2400] 아까 마신 물가 — 본 물이 둘레에 없거나(또는 절벽 너머뿐이고 서버 답이 "없음") 때만
+    if (W && W.x != null && !cw && !was) {
       const noun = W.kind === 'stream' ? '개울' : (W.kind === 'well' ? '우물' : '마실 물');
       const t = { x: W.x, y: W.y }, a = at(noun, t);
       return { stage: 'drink', item: '물 마시기', body: 'thirst', noun, target: t, where: a.where,
         guide: [`목이 마릅니다. ${a.txt}물 바로 옆에 서서 `, K('E'), '를 누르면 마실 수 있습니다.'] };
     }
-    const rw = cw || onbReachTxt(I, 'water', '마실 물');   // ★[T2262] 본 물이 없으면 서버가 답한 걸어서 닿는 민물(쪽 · 걸음) — 없으면 종전 글
+    const rw = cw || onbWaterTxt(I);   // ★[T2262] 본 물이 없으면 서버가 답한 걸어서 닿는 민물(쪽 · 걸음) — 없으면 종전 글
     if (rw) return { stage: 'drink', item: '물 찾기', body: 'thirst', target: null, where: null, reach: 'water',
       guide: [`목이 마릅니다. ${rw} 물 바로 옆에 서서 `, K('E'), '를 누르면 마실 수 있습니다.'] };
+    if (was) { const noun = was.drank ? '아까 마신 물가' : '둘러본 곳 가운데 걸어서 닿는 마실 물', t = { x: was.x, y: was.y }, a = at(noun, t);   // ★[T2400]
+      return { stage: 'drink', item: was.drank ? '아까 마신 물가로 가기' : '물 찾기', body: 'thirst', noun, target: t, where: a.where, waterWas: true,
+        guide: [`목이 마릅니다. ${a.txt}물 바로 옆에 서서 `, K('E'), '를 누르면 마실 수 있습니다.'] }; }
     const dock = !!(I.arrive && I.arrive.kind === 'dock' && I.state && I.arrive.vid === I.state.vid);
     return { stage: 'drink', item: '물 찾기', body: 'thirst', target: null, where: null,
       guide: [`목이 마릅니다. 둘레에 본 마실 물이 없습니다. 물가를 찾으십시오${dock ? ' — 나루터는 물가에 있습니다' : ''}.`] };
@@ -1247,6 +1262,12 @@ function onbDayFood(I, K) {
   if (!I || !I.day || (B.cold | 0) > 0 || !((B.hunger | 0) >= 1)) return null;
   const p = onbBodyPlan(Object.assign({}, I, { bodyNeed: { thirst: 0, cold: 0, hunger: Math.max(B.hunger | 0, ONB_BODY_STEP) } }), K);
   return (p && (p.fishLadder || p.food || p.foodAt || p.reach === ONB_REACH_FOOD)) ? p : null;
+}
+// ★★[T2400 ② 2026-12-26 · PM 카드] 불은 섰는데 추위 무들(서버 1단계 · 0.65)이 없음 — 「추운 밤에는 불 곁에 머무르십시오」 대신 다음 할 일. 새 문턱 0.
+//     뿌리(보고/T2392 §3): 봄 세 손님이 16:54 ~ 21:58 에 추위 0.2 ~ 0.6 으로 18분 섰다. 배고프면(무들 1단계) 불에서 할 것(가방의 것 먹기 · 굽기)부터, 그다음 밤에도 낮과 같은 먹을 것 걸음(T2358 의 낮 문은 추위를 재지 않던 때의 어림) ·
+//     아니면 집 선 사람의 먹을 것 마련과 같은 칸(집은 안 따짐 — 이 불이 제 불이다). 둘 다 없으면 null(부르는 자리의 다음 차례).
+function onbWarmNext(I, K) {
+  return onbFireFood(I, K) || onbDayFood(Object.assign({}, I, { day: true }), K) || onbSelfFoodPlan(Object.assign({}, I, { homeOwn: true }), K);
 }
 // ★★[T2383 · PM 결정] 가방에 성한 먹을 것이 있고 배고픔이 화면에 섰으면(무들 1단계) 철 · 하던 걸음과 상관없이 먹기 칸이 먼저 — 먹어서 무들이 풀리면 하던 걸음으로 돌아간다.
 //     뿌리(보고/T2380 §3): 산딸기 철 안에는 `onbWinterFish` 가 안 서서, 여름 손님이 베리를 든 채 배고픔 2단계(허기 26 · 13.3분)까지 먹으라는 말을 못 들었다.
@@ -2392,6 +2413,11 @@ function onbNextPlan(I) {
       p = shOk ? null : onbFirePlan(I, K);
       if (p) p.fireStep = true;
       const nt = (p && p.noTree) ? p : null; if (nt) p = null;   // ★[T2365 ㉮] 불에 쓸 나무가 걸어서 안 닿음 — 다음 차례로(앞에 한 줄)
+      if (p && p.fireStay && I.bodyNeed && !((I.bodyNeed.cold | 0) >= 1)) {   // ★[T2400 ②] 추위 무들이 없으면 불 곁에 세우지 않는다
+        const wn = onbWarmNext(I, K);
+        if (wn && wn.body) { wn.place = place; return onbSickNote(I, wn); }   // 배고픔 걸음은 제 쪽 · 걸음을 이미 말한다
+        p = wn;
+      }
       if (sf) p = sf;
       p = p || onbSelfFoodPlan(I, K);   // ★[T2209] 집이 선 마을 사람 — 부탁이 없으면 "쉬어 가기" 대신 제 먹을 것 마련(집 없음 · 할 것 없음 = null → 종전)
       p = p || onbIdlePlan(I, K, s);   // ★[T2251] 쉬어 가기 앞 — 제 마을 창을 아직 안 열었으면 열기 · ★[T2394] 마을 재료 · 이웃 마을 부탁
@@ -2460,6 +2486,7 @@ function onbWordsApply(I, p, s, arr, homeName, off) {
   else if ((p.stage === 'fire' || p.stage === 'tool') && p.noun) noun = p.noun;   // ★[T2138] 불 걸음 — 덤불 · 바위 · 나무 · 내 모닥불(이름 없는 칸 = 종전)
   else if (p.stage === 'quest' && p.noun) noun = p.noun;   // ★[T2188] 부탁 걸음 — 약초 · 나무 · 바위(자연물 목표 · 게이트 칸 없음)   // ★[T2138] 불 걸음 — 덤불 · 바위 · 나무 · 내 모닥불(이름 없는 칸 = 종전)
   else if (p.matStep && p.noun) noun = p.noun;   // ★[T2394] 마을 재료 — 나무 · 바위(마을 이름으로 부르면 엉뚱한 곳으로 보낸다)
+  else if (p.stage === 'self' && p.noun) noun = p.noun;   // ★[T2400] 먹을 것 마련 — 물가 · 내 모닥불 · 덤불(종전엔 "광산4 마을이 바로 앞입니다. 물가에 서서 …")
   else if (p.stage === 'site') noun = '움집터';   // ★[T1392] 터를 판 뒤 — 올리러 가는 곳
   else { const n = (p.gate != null ? vname(p.gate) : '') || homeName; noun = n ? `${n} 마을` : '마을'; }
   const w = onbWordsWhere(I, noun, p.target);
@@ -2540,6 +2567,7 @@ function onbNextInputs() {
     dryKnown: (onbSmokeAsk(c), onbDryKnown),   // ★[T2264] 서버 말리기 표(`preserve_menu` 의 `fromAny` — 말릴 수 있는 날것 전부)
     myRack: onbMyRack(c),   // ★[T2264] 본 칸의 내 건조대(내가 놓은 것 · 가장 가까운 것) — 없으면 말리기 걸음이 안 선다(짓기는 안 권함)
     water: () => onbWaterNear(c),
+    waterWas: () => onbWaterWas((typeof myAbsPredicted !== 'undefined' && myAbsPredicted) || null, 32),   // ★[T2400] 아까 마신(들은) 물가
     foodFx: (typeof foodEffects !== 'undefined' && foodEffects) || null,
     boardFood: () => onbBoardFood(),
     boards: (vid) => onbBoards[vid] || null,   // ★[T2188] 받은 게시판 줄(마을마다 · 서버 판 그대로)
@@ -2699,6 +2727,28 @@ function onbReedNear(c) {
   }
   onbReedMemo = { qx, qy, t: now, r: best };
   return best;
+}
+// ★★[T2400 ①] 아는 물가 — 실제로 마신 자리(서버 알림 「물을 마셨습니다(갈증 +n)」이 온 때 선 자리)와 서버가 걸어서 닿는다고 답한 물. 이름 청크(16칸 · 안개 `_seenChunks` 와 같은 칸)마다 하나.
+//     둘레에 본 물도 서버 답(155걸음)도 없을 때 칸이 그 쪽 · 걸음을 말한다(광맥 `onbVeinWas` · 나무 · 낚던 물가와 같은 결). 본 적도 들은 적도 없는 물은 안 적힌다.
+const onbWaters = new Map();
+function onbWaterNote(x, y, drank) {
+  const k = (Math.floor(x / 32) >> 4) + '_' + (Math.floor(y / 32) >> 4), o = onbWaters.get(k);
+  if (!o || drank || !o.drank) onbWaters.set(k, { x, y, drank: !!drank });
+}
+function onbDrinkNote(text) {
+  const me = (typeof myAbsPredicted !== 'undefined' && myAbsPredicted) || null;
+  if (me && /물을 마셨습니다\(갈증 \+/.test(String(text || ''))) onbWaterNote(me.x, me.y, true);
+}
+//   가장 가까운 아는 물가 — 마신 곳이 하나라도 있으면 마신 곳 가운데서. 그 자리에 와서도 물이 없으면(한 칸 안) 잊는다
+function onbWaterWas(me, cell) {
+  if (!me) return null;
+  let b = null, bd = Infinity;
+  for (const [k, w] of onbWaters) {
+    const d = Math.hypot(w.x - me.x, w.y - me.y);
+    if (d <= cell) { onbWaters.delete(k); continue; }
+    if (!b || (w.drank && !b.drank) || (w.drank === b.drank && d < bd)) { b = w; bd = d; }
+  }
+  return b;
 }
 let onbWaterMemo = null;
 const ONB_WATER_R = 64;
@@ -3173,6 +3223,10 @@ function onbReachTake(msg) {
   const P = onbReach[msg.kind], keep = msg.kind === ONB_REACH_ORES && msg.out && P && P.list;   // ★[T2366] 물음을 안 받는 들판에 나가도 고른 광석이 바뀌지 않게 앞 답을 둔다
   const was = onbTreeWas(P, msg) || onbVeinWas(P, msg);
   if (!keep) onbReach[msg.kind] = Object.assign({}, msg, was ? { was } : {}, { cell: Math.floor((+msg.x || 0) / 32) + ',' + Math.floor((+msg.y || 0) / 32) });
+  if (msg.kind === 'water' && msg.ok && Number.isFinite(msg.gx) && Number.isFinite(msg.gy)) {   // ★[T2400] 서버가 걸어서 닿는다고 답한 물(존 로컬 → 절대)
+    const c = (typeof conns !== 'undefined' && typeof primaryZoneId !== 'undefined') ? conns.get(primaryZoneId) : null;
+    if (c && c.meta) onbWaterNote(msg.gx + (c.meta.worldOffsetX || 0), msg.gy + (c.meta.worldOffsetY || 0), false);
+  }
   const Q = onbReachAsk[msg.kind]; if (Q) Q.wait = false;
 }
 function onbReachGet(c, kind, item) {
