@@ -156,19 +156,21 @@ ok(r.heavy.i === '떠나기 전에 짐 덜기' && /곡식 37개를 집터에 두
   ok(VW.isLumped('food') && req.nbr.length === 1 && req.nbr[0].name === B.name && req.nbr[0].ko === '나무' && req.nbr[0].qty === 3 && !('rewKo' in req.nbr[0]), '⑨ 마을 창 자료에도 같은 줄 · 뭉뚱그린 이름은 뺌', J([VW.isLumped('food'), req.nbr.length, B.name, req.nbr[0]]));
 
   // 미끼 — 제품 글자 한 자리를 바꾼 사본
-  const CB = [
-    ['㉠ 마을 재료 걸음을 뺌', "onbVvOpenPlan(I, K) || onbMatPlan(I, K) || onbTripPlan(I, K, s);", "onbVvOpenPlan(I, K) || onbTripPlan(I, K, s);", G.a, '②'],
-    ['㉡ 다 모으기 전에도 보태러 감', "const nd = (I.trip || I.matOn) ? null : I.vvNeed || null;", "const nd = I.vvNeed || null;", G.b, '②'],
-    ['㉢ 15분 문을 뺌', "r.way && r.min <= ONB_TRIP_MIN", "r.way", G.c, '③'],
-    ['㉣ 돌아가는 걸음을 뺌', "  if (T && T.back) return goHome(T.why || '', T);", "  if (T && T.back) return null;", G.d, '④'],
-    ['㉤ 거둬진 부탁을 그대로 좇음', "if (bd && bd.at >= T.t) {", "if (0) {", G.e, '④'],
-  ];
-  for (const [nm, a, b, g0, at] of CB) { const n = LB.count(LSRC, a); let red = false; try { red = n === 1 && !g0(clientRun(LSRC.split(a).join(b))); } catch (x) { red = false; } ok(red, `미끼 ${nm} → ${at} 빨강 · 바꾼 자리 ${n}`); }
+  const bait = (src, a, b, green) => { const n = LB.count(src, a); let red = false; try { red = n === 1 && !green(src.split(a).join(b)); } catch (x) { red = false; } return { n, red }; };
+  const cl = (g0) => (src) => g0(clientRun(src)); let q;
+  q = bait(LSRC, "onbVvOpenPlan(I, K) || onbMatPlan(I, K) || onbTripPlan(I, K, s);", "onbVvOpenPlan(I, K) || onbTripPlan(I, K, s);", cl(G.a)); ok(q.red, `미끼 ㉠ 마을 재료 걸음을 뺌 → ② 빨강 · 바꾼 자리 ${q.n}`);
+  q = bait(LSRC, "const nd = (I.trip || I.matOn) ? null : I.vvNeed || null;", "const nd = I.vvNeed || null;", cl(G.b)); ok(q.red, `미끼 ㉡ 다 모으기 전에도 보태러 감 → ② 빨강 · 바꾼 자리 ${q.n}`);
+  q = bait(LSRC, "r.way && r.min <= ONB_TRIP_MIN", "r.way", cl(G.c)); ok(q.red, `미끼 ㉢ 15분 문을 뺌 → ③ 빨강 · 바꾼 자리 ${q.n}`);
+  q = bait(LSRC, "  if (T && T.back) return goHome(T.why || '', T);", "  if (T && T.back) return null;", cl(G.d)); ok(q.red, `미끼 ㉣ 돌아가는 걸음을 뺌 → ④ 빨강 · 바꾼 자리 ${q.n}`);
+  q = bait(LSRC, "if (bd && bd.at >= T.t) {", "if (0) {", cl(G.e)); ok(q.red, `미끼 ㉤ 거둬진 부탁을 그대로 좇음 → ④ 빨강 · 바꾼 자리 ${q.n}`);
   const nbr = (src) => { const X = { Math, Map, Number, Infinity, SZ: 32, PX_PER_ECON: 1, state: { ledger: L, world: { day: today }, byDbId: new Map(vs.map((v) => [v.dbId, v])) }, t2394Route: () => null, _t2394Dir: DW, Events: require(path.join(ROOT, 'server/events.js')), _lifeEcon: () => ({ villageDist: () => 32 * 500 }), A }; vm.createContext(X); vm.runInContext((src.match(/^const T2394_\w+ = .*$/mg) || []).join('\n') + '\n' + cut(src, 'function _t2394Nbr(', '\n}\n'), X); return vm.runInContext('_t2394Nbr(A.dbId, A)', X); };
   { hang(today - dly, 'wood', 3); const q = nbr(VSRC)[0]; ok(q && q.way === false && q.steps === 500 && q.min === 4, '⑦ 길이 아직 안 난 쌍 = 거리표의 걸음 · `way` 거짓(칸은 안 권함)', J(q && [q.steps, q.min, q.way])); }
   //   서버 — `_t2394Nbr` 한 함수만 떼어 진짜 장부 · 마을로 돌린다
-  const SB = [['㉥ 소문 닿은 날을 안 봄', " && L.heardDayOf({ vid: u.dbId | 0, day: r.day }, vid) <= day);", ");", () => { hang(today, 'wood', 3); return (rows) => rows.length === 0; }], ['㉦ 지금 진척을 실음', "item: r.item, qty: r.qty, rewItem", "item: r.item, qty: r.remain, rewItem", () => { hang(today - dly, 'wood', 3, 1); return (rows) => rows.length === 1 && rows[0].qty === 3; }]];
-  for (const [nm, a, b, set] of SB) { const n = LB.count(VSRC, a), g0 = set(); let red = false, on = false; try { on = g0(nbr(VSRC)); red = on && n === 1 && !g0(nbr(VSRC.split(a).join(b))); } catch (x) { red = String(x) && false; } ok(red, `미끼 ${nm} → ⑥ 빨강 · 바꾼 자리 ${n}`, on ? '' : '원본도 안 섬'); }
+  const sv = (g0) => (src) => g0(nbr(src)), none0 = sv((rows) => rows.length === 0), qty3 = sv((rows) => rows.length === 1 && rows[0].qty === 3);
+  hang(today, 'wood', 3); const on1 = none0(VSRC);
+  q = bait(VSRC, " && L.heardDayOf({ vid: u.dbId | 0, day: r.day }, vid) <= day);", ");", none0); ok(on1 && q.red, `미끼 ㉥ 소문 닿은 날을 안 봄 → ⑥ 빨강 · 바꾼 자리 ${q.n}`);
+  hang(today - dly, 'wood', 3, 1); const on2 = qty3(VSRC);
+  q = bait(VSRC, "item: r.item, qty: r.qty, rewItem", "item: r.item, qty: r.remain, rewItem", qty3); ok(on2 && q.red, `미끼 ㉦ 지금 진척을 실음 → ⑥ 빨강 · 바꾼 자리 ${q.n}`);
   for (const s of ['', '-wal', '-shm']) { try { fs.unlinkSync(TMP + s); } catch (x) {} }
   console.log(`\n결과: ${pass} 통과 / ${fail} 실패`); process.exit(fail ? 1 : 0);
 })().catch((x) => { process.stderr.write(String(x && x.stack) + '\n'); process.exit(1); });
