@@ -31803,6 +31803,51 @@
    "same5": true,
    "core": true,
    "why": "core"
+  },
+  "test-t2382-pay-min1.js": {
+   "cls0": "다",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 46.7,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 49.3,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 54.6,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 43.9,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 47.5,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "나",
+   "child": [
+    "spawnSync node"
+   ],
+   "inproc": true,
+   "cls": "나",
+   "maxSec": 54.6,
+   "same5": true,
+   "core": true,
+   "why": "core"
   }
  },
  "at": "2026-12-24"
