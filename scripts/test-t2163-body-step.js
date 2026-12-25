@@ -142,7 +142,7 @@ function run(src) {
   let same = 0;
   for (const S of states) {
     const a = plan(Object.assign({}, S, { bag: { food_cooked: 1 } }));   // ★[T2188] 같은 가방으로 견준다(부탁 칸이 가방을 읽는다 — 몸 단계만 다르게)
-    for (const bn of [{ thirst: 0, hunger: 0 }, { thirst: 1, hunger: 1 }]) { if (JSON.stringify(plan(Object.assign({}, S, { bodyNeed: bn, water: () => w1, bag: { food_cooked: 1 } }))) === JSON.stringify(a)) same++; }
+    for (const bn of [{ thirst: 0, hunger: 0 }, { thirst: 1, hunger: 1 }]) { if (JSON.stringify(plan(Object.assign({}, S, { bodyNeed: bn, water: () => w1, bag: bn.hunger ? {} : { food_cooked: 1 } }))) === JSON.stringify(a)) same++; }   // ★[T2383] 배고픔 1단계 + 가방에 먹을 것 = 먹기 칸(새 규칙 · `test-t2383-eat-in-bag`) → 1단계는 빈 가방으로
   }
   r.same = same === states.length * 2; r.sameTxt = `${same}/${states.length * 2}`;
   // 무들에서 밀린 축 — 깎는 중(T2118 draining)이면 3
@@ -235,7 +235,8 @@ function cmp(src, old) {
     anchor: (vid) => (vid === 1 ? { x: px(0, -5).x, y: px(0, -5).y, name: '농촌22' } : null), itemKo: ko, words: DW.dirWord, wordsCell: CELL, wordsNear: 10, foodFx: FX, toolCfg: { bare: BARE }, nearRes: nr }, extra || {});
   const P = (X, I) => { X.__I = I; return JSON.stringify(vm.runInContext('onbNextPlan(__I)', X)); };
   let same = 0, n = 0;
-  for (const bag of [{ berry: 1 }, { food_cooked: 2, twig: 1 }, { meat_raw: 1 }]) for (const bn of [{ thirst: 0, hunger: 0 }, { thirst: 1, hunger: 1, cold: 1 }]) for (const st of [{}, { greet: null }, { nearVid: null, greet: null }]) {
+  //   ★[T2383] 배고픔 1단계 + 성한 먹을 것 = 먹기 칸(새 규칙) → 배고픔 1 은 권하지 않는 날고기에서만 견준다
+  for (const bag of [{ berry: 1 }, { food_cooked: 2, twig: 1 }, { meat_raw: 1 }]) for (const bn of [{ thirst: 0, hunger: 0 }, { thirst: 1, hunger: bag.meat_raw ? 1 : 0, cold: 1 }]) for (const st of [{}, { greet: null }, { nearVid: null, greet: null }]) {
     n++; if (P(N, I0(nrN, Object.assign({ bag, bodyNeed: bn }, st))) === P(O, I0(nrO, Object.assign({ bag, bodyNeed: bn }, st)))) same++;
   }
   const T = { bare: BARE, verbs: { fell: { ok: ['crude_axe'], make: 'crude_axe', act: '나무를 벨' }, quarry: { ok: ['crude_pick'], make: 'crude_pick', act: '돌을 캘', hint: '자갈은 바위 곁에서 맨손으로 주울 수 있습니다.' } }, via: {} };
@@ -416,7 +417,7 @@ ok(R.herbNo, '④ 하나 먹어 허기가 +0 인 것(약초 · 서버 알림 반
 ok(R.bush, '★④ 가방이 비면 본 덤불 — 가까운 남의 땅 덤불보다 땅 밖 덤불', R.bushTxt);
 ok(R.landOnly, '④ 덤불이 다 남의 땅 안이고 게시판 먹을 것이 없으면 땅 밖으로 걸으라(게시판 줄 없음)');
 ok(R.board && R.boardNo && R.boardYes, '④ 게시판 줄은 받은 판에 갚을 것이 먹을 것인 부탁이 남았을 때만');
-ok(R.same, '★⑤ 몸이 멀쩡하면(단계 0 · 1) 칸 차례 · 글자가 종전과 같음', R.sameTxt);
+ok(R.same, '★⑤ 몸이 멀쩡하면(단계 0 · 1) 칸 차례 · 글자가 종전과 같음(배고픔 1단계는 빈 가방 — T2383)', R.sameTxt);
 ok(R.drain && R.moodle, '⑤ 무들 칸에서 밀린 축도 깎는 중이면 선다 · 무들 단계 그대로 읽음');
 ok(R.both, '⑤ 둘 다 서면 단계 높은 것 · 같으면 목마름');
 ok(R.once, '★⑥ 덧 — 남의 땅 알림은 마을마다 게임 하루 한 번(다른 마을 · 다음 날은 다시)');

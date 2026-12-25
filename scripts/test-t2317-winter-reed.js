@@ -13,7 +13,7 @@
 //   ③ 끔(`T2261_BERRY_SEASON=0`): reed 물음에 먼 답 0 — 종전("없음" 그대로)
 // 나. 클라 칸(vm · `onbNextPlan` 제품 글자 그대로):
 //   ④ 켬 · 철 밖 · 배고픔 1 · 가방에 구운 것(성한 것) · 부탁 칸 자리 → 부탁 칸 대신 가방 먹기 칸(먹을 것 이름 · 먹기 단추)
-//   ⑤ 끔(berryMo 없음) · 배고픔 0 · 철 안 달 → 부탁 칸 그대로(끔 세계 글 무변)
+//   ⑤ 배고픔 0 → 부탁 칸 그대로 · ★[T2383] 끔 · 철 안 달이라도 배고픔 1 이고 가방에 먹을 것이 있으면 같은 먹기 칸
 // 미끼: ㉠ 먼 찾기 갈래에서 풀을 뺌 → ① 빨강 · ㉡ 클라 가방 먹기 줄을 뺌 → ④ 빨강
 'use strict';
 if (require.main === module) require('./lib-port').noCentral();
@@ -27,7 +27,7 @@ const ZFILE = path.join(ROOT, 'server', 'zone.js');
 const LFILE = path.join(ROOT, 'public', 'client', '70-lobby.js');
 const rd = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
 const BAITS = { b1: [["const _T2315_FAR_KINDS = new Set(['twig', 'reed']);", "const _T2315_FAR_KINDS = new Set(['twig']);"]] };
-const CBAIT = ["  if (p && p.stage === 'eat' && p.food) return p;\n", ''];
+const CBAIT = ['const ep = onbBagEat(I, K);', 'const ep = null;'];   // ★[T2383] 가방 먹기 줄이 `onbWinterFish` 에서 `onbBagEat` 으로 옮겨 감(철과 상관없이)
 
 async function child(arm) {
   const TMP = path.join(require('./lib-tmp').dir('t2317'), `w-${arm}-${process.pid}.db`);
@@ -128,7 +128,7 @@ console.log('\n=== 켠 겨울 — 풀 먼 찾기 · 가방에 먹을 것이 있�
 const CR = clientRun(LSRC);
 ok(CR.win.stage === 'eat' && CR.win.food === 'grilled_fish_crucian' && /구운 붕어/.test(CR.win.t) && CR.win.t.indexOf('부탁') < 0, '④ 켬 · 철 밖 · 배고픔 1 · 가방에 구운 것 → 부탁 칸 대신 가방 먹기 칸', `${CR.win.item} · ${CR.win.t}`);
 const isQ = (x) => x && x.stage !== 'eat' && /금 광석/.test(x.item || '');
-ok(isQ(CR.offKnob) && isQ(CR.hunger0), '⑤ 끔 · 배고픔 0 → 부탁 칸 그대로', ['offKnob', 'hunger0'].filter((k) => !isQ(CR[k])).map((k) => k + ':' + CR[k].t.slice(0, 50)).join(' | '));
+ok(CR.offKnob.t === CR.win.t && isQ(CR.hunger0), '⑤ 배고픔 0 → 부탁 칸 그대로 · 끔(철 안)도 배고픔 1 이면 같은 먹기 칸(T2383)', `${CR.offKnob.item} · ${CR.hunger0.item}`);
 const CB = clientRun(LSRC.split(CBAIT[0]).join(CBAIT[1]));
 ok(LB.count(LSRC, CBAIT[0]) === 1 && CB.win.stage !== 'eat', '미끼 ㉡ 클라 가방 먹기 줄을 뺌 → ④ 빨강 — 바꾼 자리 1곳', `${LB.count(LSRC, CBAIT[0])} · ${CB.win.t.slice(0, 60)}`);
 
