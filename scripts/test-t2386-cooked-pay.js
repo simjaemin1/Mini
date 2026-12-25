@@ -10,7 +10,7 @@
 //   ④ 곳간 로트 장부: 익힌 음식 칸에 그 물고기 이름 · 나이로 · 합 = 재고
 //   ⑤ 상한 것은 안 받음(구운 물고기 · 구운 생선) · 게시판 줄 `give` · `part` · 품목 안 고른 납품
 //   ⑥ 부탁 납품만: 거래소 · 기부는 여전히 안 받음 · 넣기 표 무변
-//   ⑦ 삯이 0개로 드는 부탁(T2382): 가장 적은 개수로 세우면 어느 꼴로 채워도 곡식 1개 이상 · 모자라게 내면 안 받고 가방 그대로
+//   ⑦ 삯이 0개로 드는 부탁(T2382): 가장 적은 개수로 세우면 어느 꼴로 채워도 곡식 1개 이상 · 모자라게 내면 받고 삯을 쌓음(T2389)
 //   ⑧ 되돌림 `T2386_COOKED_PAY=0` = 종전 거절 · 표 없음
 //   ⑨ 칸(vm · 제품 글자): 다 모으면 납품을 권하고 못 모았으면 굽는 길을 말함
 //   ⑩ 한 번에 N개 = 하나씩 N번: 부탁이 쳐 주는 합 · 삯 · 곳간이 같음(멸치 · 붕어 · 섞어 · 사냥 고기) · 끝수는 저장했다 다시 읽어도 남음
@@ -99,7 +99,7 @@ const J = JSON.stringify, near = (a, b, e) => Math.abs(a - b) < (e || 1e-3), RES
   const m = Ev.t2382Min(RES, 'food', D), low = Object.keys(part).map((it) => { const n = Math.floor((m - 1) / part[it] + 1e-9) + 1; return [it, n, Math.floor(K.itemsOf('food', K.econUnitsOf(it, n)).items)]; });
   const few = give({ grilled_carp: 1 }, m, { rew: 'food', rq: 1 }), full = give({ grilled_carp: Math.floor((m - 1) / part.grilled_carp + 1e-9) + 1 }, m, { rew: 'food', rq: 1 });
   ok(m > 1 && low.every((x) => x[2] >= 1), '⑦ 가장 적은 개수로 세우면 어느 익힌 것으로 채워도 곡식 1개 이상', `${m}개`);
-  ok(few.left === m && few.bag.grilled_carp === 1 && /모아 한 번에/.test(few.txt) && full.left === 0 && full.bag.food >= 1, '⑦ 모자라게 내면 안 받고 가방 그대로 · 다 모으면 곡식', `${few.txt} / ${full.txt}`);
+  ok(few.left === m - Math.ceil(part.grilled_carp) && few.bag.grilled_carp === 0 && !few.bag.food && /쌓인 삯 0\.\d+/.test(few.txt) && full.left === 0 && full.bag.food >= 1, '⑦ 모자라게 내도 받고 삯을 쌓음(T2389) · 다 모으면 곡식', `${few.txt} / ${full.txt}`);
 
   // ⑧
   const deal = (E, it, n) => {
@@ -132,7 +132,7 @@ const J = JSON.stringify, near = (a, b, e) => Math.abs(a - b) < (e || 1e-3), RES
       for (const k of Object.keys(pack)) inv[k] = (inv[k] || 0) + pack[k];
       const x = E.deliverToVillage({ ledger: lg, vil: vil2, vid: 1, inventory: inv, item: res, deposit: SV.playerVillageDeposit });
       if (!x.ok) { bad = x.err; break; } rew += x.rew; took += x.take;
-      if (o.save) { o.save('t2386', x.req); const w = DB.getVillageRequests('t2386')[0]; DB.deleteVillageRequest('t2386', 1, res); lg = E.createLedger({ depositMap: M }); lg.loadRequest(1, { item: w.item, qty: w.qty, filled: w.filled, rewItem: w.rew_item, rewQty: w.rew_qty, day: w.day }); }
+      if (o.save) { o.save('t2386', x.req); const w = DB.getVillageRequests('t2386')[0]; DB.deleteVillageRequest('t2386', 1, res); lg = E.createLedger({ depositMap: M }); lg.loadRequest(1, { item: w.item, qty: w.qty, filled: w.filled, rewItem: w.rew_item, rewQty: w.rew_qty, day: w.day, due: w.rew_due }); }
     }
     const b = lg.board(1)[0] || { filled: qty }; return { took, rew, filled: b.filled, bad, sto: +(vil2.econ.storage[res] || 0).toFixed(1) };
   };

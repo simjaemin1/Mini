@@ -81,7 +81,7 @@ function boardRowHtml(r, i) {
     + `<span class="bp-name">${itemKo(r.item)}</span>`
     + `<span class="bp-num">${r.remain}</span>`
     + `<span class="bp-prog">${r.filled}/${r.qty}</span>`
-    + (r.rewItem ? `<span class="bp-rew">${itemPic(r.rewItem, 16)} ${itemKo(r.rewItem)} ${r.rewN != null ? r.rewN : r.rewQty}</span>`   // ★[T2185] 삯 = 받을 가방 낱개 수(서버 `rewN` · 없으면 종전)
+    + (r.rewItem ? `<span class="bp-rew">${itemPic(r.rewItem, 16)} ${itemKo(r.rewItem)} ${r.rewN != null ? r.rewN : r.rewQty}</span>`   // ★[T2389] 일부 찬 부탁은 남은 몫을 다 채우면 받을 삯(서버가 끝수까지 셈)   // ★[T2185] 삯 = 받을 가방 낱개 수(서버 `rewN` · 없으면 종전)
       : `<span class="bp-rew">받아들임 +1</span>`)   // ★[T1341] 켬 — 갚음 0(서버가 갚을 것 칸을 비웠다) · 다 채우면 받아들임이 오른다
     + `<button class="bp-give" data-bp-give="${i}"${canGive ? '' : ' disabled'}>납품</button>`
     + `</div>`;

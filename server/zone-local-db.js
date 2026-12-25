@@ -782,6 +782,8 @@ db.exec(`
     PRIMARY KEY (zone, vid, item)
   );
 `);
+// ★[T2389] 부탁이 아직 안 준 삯 끝수(삯 단위 · 소수) — 이 칸이 없던 때의 줄은 NULL(`events.loadRequest` 가 종전 반올림대로 채운다)
+if (!db.prepare('PRAGMA table_info(village_requests)').all().some((c) => c.name === 'rew_due')) db.exec('ALTER TABLE village_requests ADD COLUMN rew_due REAL');
 // === ★★[T18 2026-09-01] 연대기 — 잘리지 않는 큰 사건 표 (추가 전용 스키마) ===
 //   왜 별도 표인가: `village_events` 는 `EV_KEEP_DAYS`(90일)마다 잘린다. 연표는 **해를 넘겨** 읽는
 //   것이라 잘리는 표를 볼 수 없다. ⇒ 큰 사건(`events.isChronicle`)만 여기 남기고 **prune 하지 않는다.**
@@ -823,10 +825,10 @@ function insertVillageEvent(zone, e) {
 function getVillageEventsSince(zone, day) { return stmtGetVillageEvents.all(zone, day | 0); }
 function pruneVillageEvents(zone, beforeDay) { stmtPruneVillageEvents.run(zone, beforeDay | 0); }
 
-const stmtUpsertVillageRequest = db.prepare('INSERT INTO village_requests (zone, vid, item, qty, filled, rew_item, rew_qty, day) VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(zone, vid, item) DO UPDATE SET qty = excluded.qty, filled = excluded.filled, rew_item = excluded.rew_item, rew_qty = excluded.rew_qty, day = excluded.day');
+const stmtUpsertVillageRequest = db.prepare('INSERT INTO village_requests (zone, vid, item, qty, filled, rew_item, rew_qty, day, rew_due) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(zone, vid, item) DO UPDATE SET qty = excluded.qty, filled = excluded.filled, rew_item = excluded.rew_item, rew_qty = excluded.rew_qty, day = excluded.day, rew_due = excluded.rew_due');
 const stmtDeleteVillageRequest = db.prepare('DELETE FROM village_requests WHERE zone = ? AND vid = ? AND item = ?');
-const stmtGetVillageRequests = db.prepare('SELECT vid, item, qty, filled, rew_item, rew_qty, day FROM village_requests WHERE zone = ?');
-function upsertVillageRequest(zone, r) { stmtUpsertVillageRequest.run(zone, r.vid | 0, String(r.item), +r.qty || 0, +(r.acc != null ? r.acc : r.filled) || 0, String(r.rewItem == null ? '' : r.rewItem), +r.rewQty || 0, r.day | 0); }   // ★[T1353] 켬(T1341)의 의뢰는 약속 칸이 비었다(null → '' — 'null' 글자로 안 남긴다 · 끔은 늘 품목이라 바이트 같음)
+const stmtGetVillageRequests = db.prepare('SELECT vid, item, qty, filled, rew_item, rew_qty, day, rew_due FROM village_requests WHERE zone = ?');
+function upsertVillageRequest(zone, r) { stmtUpsertVillageRequest.run(zone, r.vid | 0, String(r.item), +r.qty || 0, +(r.acc != null ? r.acc : r.filled) || 0, String(r.rewItem == null ? '' : r.rewItem), +r.rewQty || 0, r.day | 0, +r.due || 0); }   // ★[T1353] 켬(T1341)의 의뢰는 약속 칸이 비었다(null → '' — 'null' 글자로 안 남긴다 · 끔은 늘 품목이라 바이트 같음)
 function deleteVillageRequest(zone, vid, item) { stmtDeleteVillageRequest.run(zone, vid | 0, String(item)); }
 function getVillageRequests(zone) { return stmtGetVillageRequests.all(zone); }
 

@@ -90,7 +90,7 @@ function vvAdapt(raw) {
     stats: { pop: num(Da.pop), popDelta: num(Da.popDelta), season: (H.cal && H.cal.seasonKo) || null, toWinter: num(Da.toWinter),
       winter: Array.isArray(Da.winter) ? Da.winter : null, workN: num(Da.projectsN), workNext: Da.workNext || null,
       fuel: num(Da.fuelCov), fuelShort: Da.fuelShort === true },   // ★[T1189 ①] 오늘 땔감(겨울 준비 줄과 따로 — 문 24 ① ㄱ)
-    requests: rows(raw.requests).map((r) => ({ item: r.ko || r.res, res: r.res, qty: r.qty, filled: r.filled | 0, rew: r.rewKo ? `${r.rewKo} ${r.rewQty}` : null })),
+    requests: rows(raw.requests).map((r) => ({ item: r.ko || r.res, res: r.res, qty: r.qty, filled: r.filled | 0, rew: r.rewKo ? `${r.rewKo} ${r.rewLeft != null ? r.rewLeft : r.rewQty}` : null })),
     nbr: ((raw.requests && raw.requests.nbr) || []).map((r) => ({ vid: r.vid, name: r.name, dir: r.dir, min: r.min, item: r.ko || r.res, qty: r.qty, rew: r.rewKo ? `${r.rewKo} ${r.rewQty}` : null, when: r.ago > 0 ? `${r.ago}일 전에 들음` : '오늘 들음' })),   // ★[T2394]
     news: rows(raw.news).map((n) => ({ when: ago(n.ago) + (n.from ? ' · 들려온 소문' : ''), text: n.line || '' })).filter((n) => n.text),
     projects: { active: (pj.now || []).map(proj).filter(Boolean), next: Array.isArray(pj.next) ? pj.next : null, done: (pj.done || []).map((d) => ({ when: ago(d.ago), text: d.line || '' })).filter((d) => d.text) },

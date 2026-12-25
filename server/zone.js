@@ -19666,7 +19666,8 @@ function _t2185Board(player, b) {
   if (!b || !b.ok || !Array.isArray(b.rows)) return b;
   for (const r of b.nbr || []) if (r.take && r.rewQty > 0) r.rewN = _T2185.got(r.rewQty, r.take, Kcal);   // ★[T2394] 이웃 마을 부탁 줄의 삯도 같은 셈
   for (const r of b.rows) {
-    if (r.take && r.rewQty > 0) { r.rewN = _T2185.got(r.rewQty, r.take, Kcal); if (r.rewN !== r.rewQty) r.line = Events_t2185.boardLine(Object.assign({}, r, { rewQty: r.rewN })); }
+    if (r.take && r.rewQty > 0) { r.rewN = _T2185.got(r.rewLeft != null ? r.rewLeft + 1e-4 : r.rewQty, r.take, Kcal);   // ★[T2389] 일부 찬 부탁은 남은 몫의 삯(끝수까지 · 여유 = 정산의 `T2389_EPS`)
+      if (r.rewN !== r.rewQty) r.line = Events_t2185.boardLine(Object.assign({}, r, { rewQty: r.rewN })); }
   }
   return b;
 }
@@ -19864,11 +19865,12 @@ function tryVillageDeliver(player, vid, item, want) {
   sendInventory(player);
   const gave = Object.entries(r.taken || {}).map(([k, q]) => `${ITEM_LABEL_SERVER[k] || k} ${q}`).join(' · ');
   const got = r.rew > 0 ? ` 삯으로 ${ITEM_LABEL_SERVER[r.rewItem] || r.rewItem} ${r.rewN != null ? r.rewN : r.rew}을(를) 받았습니다.` : r.take === 0 ? ' 부탁 한 개 몫이 아직 안 차서 이번에는 삯이 없습니다.' : '';   // ★[T2386 덧] 끝수만 메운 납품 · ★[T2185] 받은 낱개 수(정산이 실은 `rewN` · 없으면 종전)
+  const due = r.dueN >= 0.005 ? ` 쌓인 삯 ${r.dueN >= 0.995 ? '0.99' : +r.dueN.toFixed(2)} — 1이 되면 받습니다.` : '';   // ★[T2389] 부탁이 기억하는 끝수 · 0.99 넘어도 1 로 안 올려 적는다
   //   ★[T1341] 켬 — 갚음 0: 받는 말 대신 받아들임 한 마디(다 채웠으면 오른다 · 아니면 다 채우면 오른다) · 이모지 0(먹선). 끔 = 종전 바이트.
   if (r.noRepay) send(player.ws, { type: 'notice', text: `${r.name}에 ${gave}을(를) 바쳤습니다. ${r.done ? '부탁을 다 채워 받아들임이 1 올랐습니다.' : '부탁을 다 채우면 받아들임이 오릅니다.'}${r.refused > 0 ? ` ${r.refused}개는 남은 몫을 넘어 돌려받았습니다.` : ''}`
     + (_g732 ? _t732GotLine(player, _g732) : ''), kind: 'deliver' });
   else
-  send(player.ws, { type: 'notice', text: `📋 ${r.name}에 ${gave}을(를) 바쳤습니다.${got}${r.refused > 0 ? ` ${r.refused}개는 남은 몫을 넘어 돌려받았습니다.` : ''}`
+  send(player.ws, { type: 'notice', text: `📋 ${r.name}에 ${gave}을(를) 바쳤습니다.${got}${due}${r.refused > 0 ? ` ${r.refused}개는 남은 몫을 넘어 돌려받았습니다.` : ''}`
     + (_g732 ? _t732GotLine(player, _g732) : '') });   // ★[T779] 겨울 몫 알림(T20 "올겨울 몫")은 걷었다
   Onboarding.onDeliver(player, r, vid | 0);   // ★[온보딩 v2] 누적 기여(=T11 이 재사용할 하나의 카운터)·곳간 이펙트·훅 대사·빈터 권리
   const _o1086 = player._memberOfferVid;   // ★[T1086] 아래 종전 문턱(12) 훅이 권함을 바꾸면 칸에 다시 알린다(첫 의뢰 권함은 위 온보딩 훅이 이미 실었다)
