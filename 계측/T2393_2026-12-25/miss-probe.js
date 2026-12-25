@@ -2,7 +2,8 @@
 // (@regress 없음 — 계측 · T2393) 걷는 마을 사람의 첫 우클릭이 왜 빗나가나 — 겨눈 때 → 눌린 때(사건의 때) → 처리된 때, 그 사람이 그려진 자리를 프레임마다 적어 가른다. 제품 0줄.
 //   쓰는 법: node miss-probe.js [--n 30] [--pages 1,3] [--mode e2e,hand] [--out 파일]     MISS_ENGINE=webkit|chromium
 //   mode e2e = `e2e-verbs` ⑬ 의 손 그대로(자리 읽기 → 지우기 왕복 → `mouse.click`) · hand = 커서를 먼저 얹고, 자리를 읽자마자 움직임 · 누름을 한꺼번에 보내고 80ms 뒤 뗀다
-//   한 누름을 여러 규칙으로 읽는다(점은 같다):  now = 제품(처리된 때의 직전 그림) · press = 눌린 때(`timeStamp`)까지 다 그려진 그림 · aim = 겨눈 때의 그림
+//   --stall 400 = 장마다 그만큼 멎는 화면(그리기 앞에 돈다)
+//   한 누름을 여러 규칙으로 읽는다(점은 같다):  prod(hit) = 제품 · now = 처리된 때의 직전 그림(T2393 앞의 제품) · press = 눌린 때(`timeStamp`)까지 다 그려진 그림 · aim = 겨눈 때의 그림
 //     swN = 눌린 때 앞 N ms 안의 그림들을 새것부터 훑어 처음 걸린 사람
 //   손 흉내(하네스 늦음 0): 눌린 때 보이던 그림(v0) · 그보다 한 장 앞(v1 · 화면에 뜨는 데 한 장 걸린 꼴)의 그 사람 자리를 정확히 누른 셈으로 같은 규칙을 다시 읽는다
 //   bg = 눌린 그림에서 그 사람 26px 뒤(상자 18 밖 · 땅)를 누른 셈인데 그 사람이 잡힌 수(= 띠를 넓힐 때의 값)
@@ -10,7 +11,7 @@
 const path = require('path'), fs = require('fs'), os = require('os'); const { spawn } = require('child_process');
 const ROOT = path.join(__dirname, '..', '..'), ENG = process.env.MISS_ENGINE || 'chromium', A = process.argv.slice(2);
 const opt = (k, d) => { const i = A.indexOf(k); return i < 0 ? d : A[i + 1]; };
-const N = +opt('--n', 30), PAGES = opt('--pages', '1,3').split(',').map(Number), MODES = opt('--mode', 'e2e,hand').split(','), OUT = opt('--out', ''), CAP = +opt('--cap', 1200) * 1000;
+const N = +opt('--n', 30), PAGES = opt('--pages', '1,3').split(',').map(Number), MODES = opt('--mode', 'e2e,hand').split(','), OUT = opt('--out', ''), STALL = +opt('--stall', 0), CAP = +opt('--cap', 1200) * 1000;
 require(path.join(ROOT, 'scripts', 'lib-port')).hold(3010, 3020);
 const FB = require(path.join(ROOT, 'scripts', 'fixture-boot')), FX = require(path.join(ROOT, 'scripts', 'fixture-clock')), { DatabaseSync } = require('node:sqlite');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), T = fs.mkdtempSync(path.join(os.tmpdir(), 'miss-')), procs = [], T0 = Date.now();
@@ -19,10 +20,10 @@ const boot = (f, env) => { const p = spawn(process.execPath, [path.join(ROOT, f)
 const q = (a, f) => { const s = a.filter((x) => x != null).sort((x, y) => x - y); return s.length ? Math.round(s[Math.min(s.length - 1, Math.floor(s.length * f))]) : null; };
 const mm = (a) => [q(a, 0.5), q(a, 0.9), q(a, 1)];   // 가운데 · 열에 아홉 · 가장 큼
 
-function install() {
+function install(stall) {
   const S = window.__m = { F: [], aim: null, rec: null }, cv = document.getElementById('canvas'), oPick = pickAt, oRender = render;
   window.showContextMenu = () => {};                 // 메뉴는 안 띄운다(다음 누름을 안 먹게)
-  window.render = function () { const t0 = performance.now(), r = oRender.apply(this, arguments); S.F.push({ i: (S.k = (S.k || 0) + 1), t0, t1: performance.now(), cam: _lastCamIso, ppl: _lastPeopleDrawn || [] }); if (S.F.length > 90) S.F.shift(); return r; };
+  window.render = function () { const t0 = performance.now(); while (stall && performance.now() - t0 < stall); const r = oRender.apply(this, arguments); S.F.push({ i: (S.k = (S.k || 0) + 1), t0, t1: performance.now(), cam: _lastCamIso, ppl: _lastPeopleDrawn || [] }); if (S.F.length > 90) S.F.shift(); return r; };
   let dn = null;
   cv.addEventListener('mousedown', (e) => { if (e.button === 2) dn = { ts: e.timeStamp, now: performance.now(), H: S.F[S.F.length - 1] }; }, true);
   const of = (f, pid) => f && f.ppl.find((p) => p.pid === pid);
@@ -66,7 +67,7 @@ const aimFn = () => {
   const open = async () => { const p = await (await br.newContext({ viewport: { width: 1100, height: 720 } })).newPage(); if (ENG === 'webkit') await require(path.join(ROOT, 'scripts', 'e2e-browser')).hush(p); await p.goto('http://localhost:3010/', { waitUntil: 'domcontentloaded' }); await sleep(2500); await p.evaluate(() => document.getElementById('enter').click()); await FX.waitInWorld(p); pgs.push(p); return p; };
   const pg = await open();
   let vs = []; for (let i = 0; i < 180 && !vs.length; i++) { const d = new DatabaseSync(T + '/z.db'); try { vs = d.prepare('SELECT id, name, cx, cy FROM villages WHERE zone = ?').all('hanbando').slice(0, 8); } catch (e) {} d.close(); if (!vs.length) await sleep(1000); }
-  await pg.evaluate(install);
+  await pg.evaluate(install, STALL);
   let vi = 0, idle = 0, lost = 0; const go = async () => { const v = vs[vi++ % vs.length]; for (const p of pgs) await p.evaluate(([x, y]) => window.__sendPrimary({ type: 'teleport_debug', x, y }), [v.cx * 32 + 16 + 160, v.cy * 32 + 16 + 160]); await sleep(3000); };
   await go();
   for (const np of PAGES) {
@@ -87,7 +88,7 @@ const aimFn = () => {
       const h = H[mode];
       const k = (f) => h.filter(f).length, col = (f) => mm(h.map(f)), rules = ['now', 'press', 'sw100', 'sw200', 'sw300'], tab = (g) => Object.fromEntries(rules.map((x) => [x, [k((r) => g(r) && g(r)[x] === 'hit'), k((r) => g(r) && g(r)[x] === 'other')]]));
       const fl = await pg.evaluate(() => { const F = window.__m.F; return { gap: F.slice(1).map((f, i) => f.t0 - F[i].t0), ren: F.map((f) => f.t1 - f.t0) }; }), miss = h.filter((r) => r.prod !== 'hit');
-      console.log(JSON.stringify({ eng: ENG, pages: np, mode, n: h.length, hit: k((r) => r.prod === 'hit'), 규칙_hit_other: { ...tab((r) => r), aim: [k((r) => r.aim === 'hit'), k((r) => r.aim === 'other')] }, 손v0: tab((r) => r.v0), 손v1: tab((r) => r.v1), 뒤땅: tab((r) => r.bg),
+      console.log(JSON.stringify({ eng: ENG, stall: STALL, pages: np, mode, n: h.length, hit: k((r) => r.prod === 'hit'), 규칙_hit_other: { ...tab((r) => r), aim: [k((r) => r.aim === 'hit'), k((r) => r.aim === 'other')] }, 손v0: tab((r) => r.v0), 손v1: tab((r) => r.v1), 뒤땅: tab((r) => r.bg),
         ms: { 겨눔_누름: col((r) => r.aimToPress), 누름_처리: col((r) => r.pressToHandled), 긴그림: col((r) => r.longest), 프레임간격: mm(fl.gap), 그리기: mm(fl.ren) }, 장: { 겨눔_누름: col((r) => r.frAim), 누름_처리: col((r) => r.frPress) }, px: { 겨눔_누름: col((r) => r.dAimPress), 누름_처리: col((r) => r.dPressHandled), 겨눔_처리: col((r) => r.dAimHandled) } }));
       console.log('  빗나감 ' + JSON.stringify(miss.map((r) => [r.prod, 'press ' + r.press, 'aim ' + r.aim, Math.round(r.aimToPress) + '+' + Math.round(r.pressToHandled) + 'ms', r.frAim + '+' + r.frPress + '장', Math.round(r.dAimPress) + '+' + Math.round(r.dPressHandled) + 'px'].join(' · '))));
     }

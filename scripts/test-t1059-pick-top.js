@@ -275,6 +275,33 @@ sec('②-c [T2391] 누르고 떼는 사이에 사람이 걸었다 — 누를 때
   ok(n === 1 && bait.ask === null, '★미끼 — 뗄 때의 명부 자리로 재는 글자(종전)면 걸어 나간 사람을 놓친다', JSON.stringify([n, bait.menu, bait.ask]));
 }
 
+// ── ②-d [T2393] 줄 선 누름 — 누른 뒤 · 처리되기 앞에 한 장이 더 그려져도 **누른 때 보이던 장**의 사람 ──────────
+sec('②-d [T2393] 누름이 줄을 선 사이 한 장이 더 그려졌다 — 누른 때 보이던 장으로 잰다');
+{
+  const D = { x: C.x + 2, y: C.y + 2 }, GO = { x: C.x + 24, y: C.y + 2 };
+  const F = [drawnOf('pw', D.x, D.y, zKey(D.x, D.y))], FG = [drawnOf('pw', GO.x, GO.y, zKey(GO.x, GO.y))];
+  // 장 A(t 1000 · 사람이 상자 안) → 누름(ts) → 장 B(t 1200 · 걸어 나감 · 원점도 다름) → 처리(1210) → 뗌
+  const tap = (src, cfg, ts, frames) => {
+    const w = makeWorld(src); Object.assign(w.uiCfg, { rmbPress: true, pickTop: true }, cfg); addNpc(w, 'pw', GO.x, GO.y);
+    for (const [t, cam, ppl] of frames || [[1000, { x: 1, y: 1 }, F], [1200, { x: 2, y: 2 }, FG]]) { w.perfNow = t; w._lastCamIso = cam; w._lastPeopleDrawn = ppl; vm.runInContext('pickFrameNote()', w); }
+    w.perfNow = 1210; w.fire('mousedown', { button: 2, clientX: C.x, clientY: C.y, timeStamp: ts });
+    w.perfNow = 1230; w.fire('auxclick', { button: 2, clientX: C.x, clientY: C.y, timeStamp: ts ? ts + 40 : ts });
+    const m = w.menus[w.menus.length - 1], t = m && m.items.find((i) => i.label === '말 걸기'); if (t) t.onClick();
+    const a = vm.runInContext('_npcAsk', w); return { ask: a ? a.pid : null, cam: w.camAt.length ? w.camAt[w.camAt.length - 1].x : null };
+  };
+  const on = tap(undefined, {}, 1050), off = tap(undefined, { pickSeen: false }, 1050);
+  ok(on.ask === 'pw' && on.cam === 1, '★★누른 때 보이던 장(A)의 사람 · 그 장의 원점', JSON.stringify(on));
+  ok(off.ask === null && off.cam === 2, '손잡이 `pickSeen:false` = 종전(처리된 때의 장 B — 놓친다)', JSON.stringify(off));
+  const late = tap(undefined, {}, 1205); ok(late.ask === null && late.cam === 2, 'B 가 그려진 뒤에 누르면 B 다(걸어 나간 자리엔 사람이 없다)', JSON.stringify(late));
+  for (const [ts, why] of [[0, '때가 0'], [undefined, '때가 없음'], [NaN, 'NaN'], [9e9, '때가 앞서 감'], [5, '맞는 장이 없음']]) { const r = tap(undefined, {}, ts); ok(r.cam === 2, `${why} — 종전(직전 장)`, JSON.stringify(r)); }
+  // 옛 장은 버린다 — 여섯 장을 적으면 가장 옛 둘은 없다
+  const many = tap(undefined, {}, 1001, [0, 1, 2, 3, 4, 5].map((i) => [1000 + i * 30, { x: 10 + i, y: 0 }, F])); ok(many.cam === 15, '든 장보다 옛 누름은 직전 장(장을 끝없이 안 든다)', JSON.stringify(many));
+  // 미끼 — 누른 때를 안 묻는 글자(종전)면 위 ★★ 가 빨갛다
+  const A0 = 'pickFrameAt(e.timeStamp)', n = VERBS_SRC.split(A0).length - 1, bait = tap(VERBS_SRC.split(A0).join('pickFrameAt(0)'), {}, 1050);
+  ok(n === 1 && bait.ask === null, '★미끼 — 처리된 때의 장으로 재는 글자(종전)면 놓친다', JSON.stringify([n, bait]));
+  const mv = strip(rd('public/client/31-m-move.js')); ok(/pickFrameNote\(\);\s*requestAnimationFrame\(loop\);/.test(mv), '`loop` 이 장을 다 그린 뒤(다음 장을 걸기 앞) 한 번 적는다');
+}
+
 // ── ③ 정본 하나 — 렌더 · 고르기 · 손잡이 ─────────────────────────────────────
 sec('③ 정본 하나 — 렌더가 그린 사람만 싣고 · 정렬 키 = z · 고르기는 z 를 읽기만');
 {
@@ -303,7 +330,7 @@ sec('③ 정본 하나 — 렌더가 그린 사람만 싣고 · 정렬 키 = z �
   ok(/PICK_PLAYER_HALF/.test(body) && /const PICK_PLAYER_HALF = 18;/.test(vb) && HALF === 18, '고르기 — 상자는 종전 `PICK_PLAYER_HALF`(18) 그대로 · 새 수 0');
   ok(/function t1059On\(\) \{ return !!\(typeof uiCfg !== 'undefined' && uiCfg && uiCfg\.pickTop === true\); \}/.test(vb), '클라 손잡이 — welcome `uiCfg.pickTop === true` 일 때만');
   ok(/\.\.\.\(process\.env\.T1059_PICK_TOP !== '0' \? \{ pickTop: true \} : \{\}\)/.test(zn), '서버 손잡이 — `T1059_PICK_TOP` 켬 기본 후보 · `=0` 이면 welcome 칸 없음(옛 welcome)');
-  ok(/pickAt\(w\.wx, w\.wy, \{ live: true, drawn: _rmbPeople \}\)/.test(vb) && /_rmbPeople = t813On\(\) \? _lastPeopleDrawn : null;/.test(vb),
+  ok(/pickAt\(w\.wx, w\.wy, \{ live: true, drawn: _rmbPeople \}\)/.test(vb) && /const seen = t813On\(\) \? pickFrameAt\(e\.timeStamp\) : null;\s*_rmbCam = seen \? seen\.cam : null;\s*_rmbPeople = seen \? seen\.people : null;/.test(vb),
      '우클릭 — 누른 순간의 그린 목록(T813 켬) · 커서 이름표는 직전 프레임(같은 `pickAt`)');
 }
 
