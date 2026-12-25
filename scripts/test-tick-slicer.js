@@ -29,9 +29,13 @@ const FB = require('./fixture-boot');   // ★T349 기동 기다리기 정본(�
 
 const ROOT = path.join(__dirname, '..');
 const CPORT = 3010, ZPORT = 3020;
-const DAY_MS = parseInt(process.env.SLICER_DAY_MS || '', 10) || 5000;
+// ★★[T2387 2026-12-25] **하루는 마감보다 길어야 한다**(종전 5초 · 엿새 → 45초 · 사흘). 제품의 하루는 24분이고 마감은 몇 초라 둘은 안 겹친다.
+//   5초 하루에선 조각내는 팔의 마감이 하루보다 길어(부팅 뒤 첫 마감 20 ~ 40초 · 그 뒤 약 7초) 날이 밀리고, 하루가 실제로 몇 초였나를 **기계 빠르기**가 정했다.
+//   마을 사람 · 캐러밴은 그동안 실제 시각으로 걷는다 ⇒ 같은 코드가 느린 판에선 식량 약 19,440 · 빠른 판에선 약 19,870 두 갈래로 섰고, 러너가 그 사이에 걸치면
+//   팔마다 갈래가 달라 ⑧ ⑨ ⑩ 크기 줄이 빨강이었다(보고 T2387). 다시 만들기 = `SLICER_DAY_MS=5000 SLICER_DAYS=6`.
+const DAY_MS = parseInt(process.env.SLICER_DAY_MS || '', 10) || 45000;
 const T731 = process.env.T731_LOCAL_MIDNIGHT !== '0';   // ★[T792] 켬 기본(env 없음 = 켬 · `=0` = 끔 판 계약)   // ★[T744] 켬 판(마을 현지 자정 창) — 그 판의 계약은 창 꼴(①·④·⑨·⑩ 갈래)
-const DAYS = parseInt(process.env.SLICER_DAYS || '', 10) || 6;
+const DAYS = parseInt(process.env.SLICER_DAYS || '', 10) || 3;
 // ★DB 를 **재사용**한다 — 50마을 시딩이 첫 부팅에 수 분 걸린다(그건 재는 대상이 아니다).
 //   두 팔이 같은 세계에서 출발하도록 스냅샷을 팔마다 복사한다.
 // ★[T49 2026-09-02] 씨앗 경로·시딩 절차는 `scripts/slicer-seed.js` 가 정본이다.
@@ -411,6 +415,9 @@ async function arm(label, sliceMs, extraEnv) {
       const bad = AR.filter(([, x]) => !(x && x._t1033 && x._t1033.ok)).map(([n, x]) => `${n}${x && x._t1033 ? ' ' + x._t1033.ms + 'ms' : ''}`);
       ok(bad.length === 0, '⑧ [전제] 여섯 팔 모두 존이 \'마감 · 저장 끝\'을 말한 뒤 껐다(서버 권위 — 아니면 같은 날 행에 앞 줄 값이 남는다)',
         bad.length ? `못 들은 팔 ${bad.join(' · ')}` : AR.map(([n, x]) => `${n} ${x._t1033.ms}ms`).join(' · ')); }
+    // ★★[T2387] 마감이 하루를 안 넘겼다 — 넘기면 다음 날이 밀려 열리고, 아래 크기 줄은 조각내기가 아니라 기계 빠르기를 잰다(증인 = 존이 세는 '다음 경계가 왔는데 마감 중' 틱 수)
+    { const AR = [['base', A], ['head', B], ['base2', A2], ['aa', C2], ['day0', D2], ['life0', L2]].map(([n, x]) => [n, x && x.econTick && x.econTick.probe ? x.econTick.probe.t714Due : null]);
+      _t665.due = AR; ok(AR.every(([, v]) => v === 0), `⑧ [전제] 여섯 팔 모두 마감이 하루(${DAY_MS / 1000}초) 안에 끝났다(밀린 마감 틱 0 — 아니면 크기 줄은 기계 빠르기를 잰다)`, AR.map(([n, v]) => `${n} ${v}`).join(' · ')); }
     ok(a.day === b.day, '⑧ [전제] 두 팔이 **같은 날**까지 돌았다', `대조군 day ${a.day} · 조각내기 day ${b.day}`);
     const AA = cnt('/tmp/slicer-head-z.db', '/tmp/slicer-aa-z.db');    // 같은 설정 두 판 = 원래 있던 발산
     const AB = cnt('/tmp/slicer-base-z.db', '/tmp/slicer-head-z.db');  // 끈 뽑음 ↔ 조각내기
