@@ -13923,9 +13923,10 @@ function mineOreCell(player) {
   //   ★기준을 CHUNK_KG(3.5) 고정이 아니라 **자기 레벨의 평균 덩이**로 본다 —
   //     고렙은 덩이가 크므로 같은 28kg에 덜 담긴다. (실제 덩이는 정규분포라 마지막 한 덩이는
   //     평균보다 무거울 수 있다. 상한을 조금 넘길 수 있게 두는 게 옳다 — 캐고 나서야 크기를 아니까.)
-  const w = Specialty.inventoryWeight(player.inventory || {});
+  //   ★[T2396] 지금 진 무게 = 화면 짐 줄이 보이는 그 수(`carry.totalKg` — 품목 kg 정본 `weights.js` · 도구 · 입은 것까지). 종전은 11차의 낡은 표로 따로 세어 같은 가방이 두 수였다
+  const w = Carry.totalKg(player);
   if (w + Specialty.mineChunkKg(lvlF) > Specialty.CARRY_MAX_KG) {
-    send(player.ws, { type: 'notice', text: `⛏ 짐이 가득 찼습니다(${w.toFixed(0)}/${Specialty.CARRY_MAX_KG}kg). 마을에 부려 놓고 오십시오.` });
+    send(player.ws, { type: 'notice', text: `⛏ 짐이 가득 찼습니다(${w.toFixed(1)}/${Specialty.CARRY_MAX_KG}kg). 마을에 부려 놓고 오십시오.` });
     return true;
   }
   // ★★[재민 지적으로 뒤집은 설계] 타수 카운터(rec.w)는 **셀에 쌓인다** — 2인 1조가 성립하는 규약.
@@ -21991,10 +21992,11 @@ function _t2365DigOne(p, item, key) {
   return _t2358VeinGoal(item, 1)(tx, ty) ? { tx, ty, w: Math.round(r.w), need: Math.round(Specialty.mineSwingsNeeded(r.s / Specialty.ORE_K)) } : null;
 }
 function _t2358Mineral(item) { const k = String(item || ''); return k === 'ore' ? '*' : k === 'iron_ore' ? 'iron' : require('./ore-goods').mineralOf(k); }
-// 채굴 짐 문턱(`mineOreCell` 의 짐 검사와 같은 식)을 광맥 답에 싣는다 — 칸이 "캐십시오" 앞에 내려놓을 것을 말하게. 채굴 무게 표는 걸음 무게 표(`itemWeights`)와 달라 서버가 준다. 읽기만
+// 채굴 짐 문턱(`mineOreCell` 의 짐 검사와 같은 식)을 광맥 답에 싣는다 — 칸이 "캐십시오" 앞에 내려놓을 것을 말하게. 읽기만
+//   ★[T2396] 품목 kg = 정본(`weights.js` — 화면 짐 줄 · 품목 표 `itemWeights` 와 같은 수). 지금 진 무게는 클라가 짐 줄의 수(`carry.kg`)를 그대로 쓴다
 function _t2358Pack(p) {
-  const w = { ore_chunk: Specialty.itemWeight('ore_chunk') };
-  for (const k in (p.inventory || {})) if (p.inventory[k] > 0) w[k] = Specialty.itemWeight(k);
+  const w = { ore_chunk: Weights.kgOfOrDefault('ore_chunk') };
+  for (const k in (p.inventory || {})) if (p.inventory[k] > 0) w[k] = Weights.kgOfOrDefault(k);
   return { max: +(Specialty.CARRY_MAX_KG - Specialty.mineChunkKg(Specialty.mineLevelF((p.craftSkill && p.craftSkill.mining) || 0))).toFixed(2), w };
 }
 function _t2358VeinGoal(item, inMax = T2358_VEIN_IN) {   // ★[T2365 ㉯] 캐다 만 칸은 광맥 가장자리(1)까지 센다

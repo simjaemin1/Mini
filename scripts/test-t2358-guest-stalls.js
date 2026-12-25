@@ -79,7 +79,8 @@ async function child(arm) {
       const n0 = got.length; out.mine = H.mineOreCell(g); out.mineTxt = got.slice(n0).filter((m) => m.type === 'notice').map((m) => m.text).join(' | ');
       //   짐 문턱 — 답의 `pack` 이 말한 kg 에서 돌 하나 안팎으로 서버 E 가 캐고 안 캐는 것이 갈림
       { const P = (out.here || {}).pack || { max: 0, w: {} }, inv0 = g.inventory, tryAt = (st) => { g.inventory = { stone: st }; g._mineT = 0; const n1 = got.length; H.mineOreCell(g); return /캐는 중/.test(got.slice(n1).filter((m) => m.type === 'notice').map((m) => m.text).join(' ')); };
-        const w = require(path.join(ROOT, 'server/specialty.js')).itemWeight('stone'), k = Math.floor(P.max / w); out.pack = { max: P.max, k, fit: tryAt(k), over: tryAt(k + 1) }; g.inventory = inv0; }
+        g.inventory = {}; const w = require(path.join(ROOT, 'server/specialty.js')).itemWeight('stone'), k = Math.floor((P.max - require(path.join(ROOT, 'server/carry.js')).totalKg(g)) / w);   // [T2396] 든 곡괭이도 짐이다(짐 줄과 같은 수)
+        out.pack = { max: P.max, k, fit: tryAt(k), over: tryAt(k + 1) }; g.inventory = inv0; }
     }
     out.no = null; for (const v of V) { for (const m of ['ore_gold', 'ore_tin', 'ore_jade_raw', 'ore_silver']) { const q = ask(m, C(v.cx), C(v.cy)); if (q.a && !q.a.ok && !q.a.out) { out.no = { v: v.name, m, a: q.a }; break; } } if (out.no) break; }
     out.bad = ask('berry', x, y).inQ; g.isNpc = true; out.npc = ask('ore_gold', x, y).inQ; g.isNpc = false;

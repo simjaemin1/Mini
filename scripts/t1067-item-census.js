@@ -705,8 +705,7 @@ P('');
 P('## 놀람');
 {
   const noLab = ROWS.filter((r) => r.held && !r.ko && !r.equipKey).map((r) => r.key);
-  const XW = M.Specialty.EXTRA_WEIGHT || {};   // 채굴 짐 상한이 쓰는 곁 무게 표(무게 정본 catalog 밖)
-  const noKg = ROWS.filter((r) => r.held && r.kg == null && !r.equipKey).map((r) => (r.key in XW ? `${r.key}(specialty.EXTRA_WEIGHT ${XW[r.key]}kg 에만)` : r.key));
+  const noKg = ROWS.filter((r) => r.held && r.kg == null && !r.equipKey).map((r) => r.key);
   const seenNoLab = ROWS.filter((r) => !r.held && !r.ko && r.surfaces.length && !r.equipKey).map((r) => r.key);
   const verbOnly = ROWS.filter((r) => r.sources.every((s) => /^동사|^화면/.test(s))).map((r) => r.key);
   const verbOut = new Set(PATHS.filter((p) => p.on && p.tier < 3).map((p) => p.item));

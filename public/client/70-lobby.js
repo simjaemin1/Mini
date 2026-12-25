@@ -1574,7 +1574,7 @@ const ONB_PACK_FOOD = 3;
 function onbVeinPack(I, A, want, also) {
   const P = A && A.pack, bag = (I && I.bag) || {}, T = (I && I.toolCfg) || {}, home = !!(I && I.lotFloor && I.packLot);
   if (!P || !P.w || !(P.max > 0)) return null;
-  const W = (k) => (P.w[k] != null ? +P.w[k] : ((I.weights && +I.weights[k]) || 0));
+  const W = (k) => (P.w[k] != null ? +P.w[k] : (I.weights && I.weights[k] != null ? +I.weights[k] : 1));
   let kg = 0, best = null, top = null;
   for (const k of Object.keys(bag)) {
     const n = +bag[k] || 0, m = n * W(k); if (!(m > 0)) continue;
@@ -1585,6 +1585,7 @@ function onbVeinPack(I, A, want, also) {
     const c = Math.floor(n) - (food ? ONB_PACK_FOOD : (ONB_PACK_KEEP[k] || 0));
     if (c > 0 && (home || !food) && (!best || c * W(k) > best.m)) best = { k, m: c * W(k), n: c, lot };
   }
+  if (I.carry && Number.isFinite(I.carry.rest)) kg = Math.max(0, kg + I.carry.rest);   // ★[T2396] 가방 밖의 몫(도구 · 입은 것)까지 = 화면 짐 줄의 그 수 = 캐는 문이 막는 수(서버 `carry.totalKg`)
   if (!(kg > P.max + 1e-6)) return null;
   const n = !best ? 0 : best.lot ? best.n : Math.min(best.n, 99, Math.ceil((kg - P.max) / W(best.k) - 1e-9));
   return { k: best ? best.k : null, n, kg, max: P.max, lot: !!(best && best.lot), stuck: !best && !(+bag.ore_chunk > 0), top };
@@ -1602,7 +1603,7 @@ function onbPackLot(c, off, me) {
 // ★[T2390] 짐이 무거워 못 캐는 걸음 — 둘 것이면 집터로(닿으면 단추) · 버려도 되는 것이면 그 자리에 · 덜 것이 없으면 사실만 말하고 noWay(부르는 쪽이 다음 할 일로 넘긴다)
 function onbPackStep(I, K, D, L, head, base) {
   const ko = (x) => (I.itemKo ? I.itemKo(x) : String(x)), jo = (w, a, b) => (typeof vvJosa === 'function' ? vvJosa(w, a, b) : a);
-  const why = `짐이 무거워 ${L}${jo(L, '을', '를')} 캘 수 없습니다(지금 ${Math.ceil(D.kg)} kg · ${Math.floor(D.max)} kg까지). `;
+  const why = `짐이 무거워 ${L}${jo(L, '을', '를')} 캘 수 없습니다(지금 ${+D.kg.toFixed(1)} kg · ${+D.max.toFixed(1)} kg까지). `;
   if (!D.k && !D.stuck) return Object.assign({}, base, { veinStep: 'pack', guide: [`${head}${why}캔 돌덩이를 `, K('O'), ' 키로 가려내고 돌은 내려놓으십시오.'] });
   if (D.stuck) {
     const h = D.top ? `가장 무거운 것은 ${ko(D.top.k)} ${D.top.n}개(${Math.round(D.top.kg)} kg)입니다. ` : '', fx = D.top && (I.foodFx || {})[D.top.k];
@@ -2441,7 +2442,7 @@ function onbNextInputs() {
     lotFloor: (typeof uiCfg !== 'undefined' && uiCfg && uiCfg.lotFloor) || null,   // ★[T2229] 켬 — 제 집터 바닥 짐이 남음 · 절반 걸음 짐 비율(서버)
     packLot: onbPackLot(c, { x: (c && c.meta && c.meta.worldOffsetX) || 0, y: (c && c.meta && c.meta.worldOffsetY) || 0 }, (typeof myAbsPredicted !== 'undefined' && myAbsPredicted) ? myAbsPredicted : null),   // ★[T2390] 짐을 둘 제 집터
     myLotFloor: (typeof uiCfg !== 'undefined' && uiCfg && uiCfg.lotFloor) ? onbMyLotFloor(c) : null,   // ★[T2229] 본 칸의 내 집터 · 그 위 바닥 짐
-    carry: (typeof myCarry !== 'undefined' && myCarry) ? { kg: +myCarry.kg || 0, cap: +myCarry.cap || 0, mv: myCarry.moveMult != null ? +myCarry.moveMult : null } : null,   // ★[T2202 덧] 짐 무게 · 가벼울 때 한도 · 걸음 배수(서버 `carry` 그대로 · 읽기만)
+    carry: (typeof myCarry !== 'undefined' && myCarry) ? { kg: +myCarry.kg || 0, cap: +myCarry.cap || 0, mv: myCarry.moveMult != null ? +myCarry.moveMult : null, rest: myCarry.rest } : null,   // ★[T2202 덧] 짐 무게 · 가벼울 때 한도 · 걸음 배수(서버 `carry` 그대로 · 읽기만)
   };
   // ★[T1204] 켬(welcome `uiCfg.nowWords`)이고 방위말 정본(`public/dir-word.js`)이 실렸을 때만 — 칸이 화살 대신 글로 방위 · 걸음을 말한다
   const NW = (typeof uiCfg !== 'undefined' && uiCfg && uiCfg.nowWords) || null;

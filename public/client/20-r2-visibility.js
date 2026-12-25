@@ -764,6 +764,8 @@
   let myCarry = null;              // ★[무게] { kg, cap, ratio, over, moveMult, combined, stage, … }
   let itemWeights = null;          // ★[무게] kg 카탈로그 — **서버가 준다**(클라가 표를 갖지 않는다)
   let carryCfg = null;
+  // ★[T2396] 짐 줄의 수(서버 `carry.kg`) 가운데 가방 칸이 아닌 몫(도구 · 입은 것 · 낱개 무게 차) — 짐 줄은 1초에 한 번 오므로, 가방이 바뀐 바로 그 순간의 무게는 이 몫 + 지금 가방으로 센다
+  function carryRestKg(kg, inv) { let b = 0; for (const k in (inv || {})) b += (+inv[k] || 0) * (itemWeights && itemWeights[k] != null ? +itemWeights[k] : 1); return +(kg - b).toFixed(3); }
   const villageBubbles = new Map();  // vid -> {lines, until}
   // ★★[낚시 v2 2026-08-26] 찌 상태 — 서버가 정본이다. 클라는 **그리기만** 한다(시각을 스스로 세지 않는다).
   //   { state:'wait'|'bite', x, y, since, windowMs }

@@ -1703,7 +1703,7 @@
       }
       // ★★[무게 배치 2026-08-27] 소지 무게·과적. **서버가 정본**이고 클라는 그린다.
       //   `combined`(신체×과적, 바닥 적용)는 예측 속도에도 그대로 쓴다 — 안 그러면 러버밴딩이다.
-      if (msg.carry) { myCarry = msg.carry; window.__carryState = msg.carry; renderMoodles(); if (activeSide === 'body') renderSide('body'); }
+      if (msg.carry) { myCarry = msg.carry; if (itemWeights) myCarry.rest = carryRestKg(+myCarry.kg || 0, inventory); window.__carryState = msg.carry; renderMoodles(); if (activeSide === 'body') renderSide('body'); }
       updateHud();
     } else if (msg.type === 'village_inventory') {
       // ★★[2026-08-03e 배치 12 ③] 마을 재고 — **서버가 준 값을 그대로 그린다**(클라 재계산 0).
