@@ -8,7 +8,7 @@
 //   ① `onbNextUnder` — 열린 왼쪽 창과 겹치면 그 창 밑 · 자리가 없으면 화면 아래 끝 | 안 겹침 · 창 없음 → null / 그리기까지: 게시판 + 모닥불 창이 열린 1100 × 800 에서 칸이 창과 안 겹치거나 위에 섬(`.over`)
 //   ② 도구 재료 잔가지 — 보이는 덤불이 물 건너 · 안 보임 → 서버 길(쪽 · 걸음) · 답의 칸이면 "여기서" | 곧게 닿음 · 답 없음 · 마을 땅 안 → 종전 글
 //   ③ 곡괭이를 가진 광석 부탁 — 손에 들기 → 광맥 쪽 · 걸음 → "여기가" → 없으면 다른 부탁 | 답 앞 · 둘레 밖 · 다른 품목의 답 → 종전 한 줄 · 물음에 품목이 실림
-//   ④ 낮 · 배고픔 1단계 → 사다리(낚시 · 보이는 먹을 것) | 밤 · 추위 · 안 고픔 · 갈 데 없음 → 불 곁 그대로
+//   ④ 배고픔 1단계 · 안 추움 → 사다리(낚시 · 보이는 먹을 것) | 추위 무들 → 불 곁 그대로([T2400] 밤이어도 안 추우면 안 세움)
 // 존 아이(새 세계 · 철 밖 달):
 //   ⑤ 벽 질의를 건너뛰는 찾기(`_t2358Bare`) = 안 건너뛰는 찾기: 마을 여덟 × 물 · 갈대(155 · 650걸음)의 걸음 · 길 · 도는 칸 수가 다 같음 · 농촌10 먼 갈대 찾기 조각의 절반 넘게 들판
 //   ⑥ 광맥 물음: 금이 나는 광맥 위 칸으로 답 · 품목 되돌림 · 그 칸에 서면 `here` · 거기서 곡괭이 E(`mineOreCell`)가 캠 | 닿는 광맥 없음 → ok false | 모르는 품목 · 마을 사람 → 물음 안 듦
@@ -182,8 +182,8 @@ function clientRun(src) {
   const rod = [{ id: 'r', type: 'crude_rod', d: 9 }];
   const N = (x) => plan(base(Object.assign({ greet: { vid: 1, lines: ['', ''], quest: null }, bodyNeed: { thirst: 0, hunger: 1, cold: 0 }, myFire: Object.assign({ lit: true }, at(1, 0)), day: true, tools: rod, held: 'r', fishWater: () => ({ adj: true }), reach: RH({ food: { ok: false } }) }, x)));
   r.dFish = N({}); r.dBush = N({ nearRes: bush({}) }); r.dEat = N({ bag: { berry: 2 } });
-  r.dNight = N({ day: false }); r.dCold = N({ bodyNeed: { thirst: 0, hunger: 1, cold: 1 } }); r.dFull = N({ bodyNeed: { thirst: 0, hunger: 0, cold: 0 } });
-  r.dNowhere = N({ tools: [], held: null, recipes: {} }); r.dNoFire = N({ myFire: null });
+  r.dNight = N({ day: false, bodyNeed: { thirst: 0, hunger: 1, cold: 1 } }); r.dCold = N({ bodyNeed: { thirst: 0, hunger: 1, cold: 1 } }); r.dFull = N({ bodyNeed: { thirst: 0, hunger: 0, cold: 1 } });
+  r.dNowhere = N({ tools: [], held: null, recipes: {}, bodyNeed: { thirst: 0, hunger: 1, cold: 1 } }); r.dNoFire = N({ myFire: null });
   return r;
 }
 const SP = rect(60, 80, 462, 640), hit = (b) => b.left < SP.right && b.right > SP.left && b.top < SP.bottom && b.bottom > SP.top, STAY = /불 곁에 머무르/;
@@ -222,7 +222,7 @@ ok(R.pSent === '[{"type":"drop_item","item":"stone","amount":4}]', '③ 내려�
 ok([R.vWait, R.vOut, R.vOther].every((q) => /금 광석은 광맥에서 곡괭이로 캡니다\.$/.test(q.t)), '③ 답 앞 · 둘레 밖 · 다른 품목의 답 → 종전 한 줄', R.vWait.t);
 ok(R.sent === '[{"type":"reach_ask","kind":"vein","item":"ore_gold"},{"type":"reach_ask","kind":"vein","item":"ore_silver"},{"type":"reach_ask","kind":"rock"}]', '③ 같은 칸 같은 품목은 한 번 · 품목이 바뀌면 다시 · 다른 물음의 쪽지는 종전 꼴', R.sent);
 ok(T.d(R), '④ 낮 · 배고픔 1단계 → 낚시 · 보이는 덤불 · 가방 먹기가 불 곁보다 먼저', `${R.dFish.item} | ${R.dBush.item} | ${R.dEat.item}`);
-ok([R.dNight, R.dCold, R.dFull, R.dNowhere].every((q) => STAY.test(q.t)) && !R.dNoFire.p.fishLadder, '④ 밤 · 추위 · 안 고픔 · 갈 데 없음 → 불 곁 그대로 · 불이 없으면 불부터', `${R.dNight.t} | ${R.dNoFire.item}`);
+ok([R.dNight, R.dCold, R.dFull, R.dNowhere].every((q) => STAY.test(q.t)) && !R.dNoFire.p.fishLadder, '④ 추위 무들이 있으면(밤 · 낮 · 안 고픔 · 갈 데 없음) 불 곁 그대로 · 불이 없으면 불부터', `${R.dNight.t} | ${R.dNoFire.item}`);
 ok(/day: \(typeof worldClock [^\n]*!\(darknessLevel\(\) > 0\)/.test(LSRC) && /reach: \(kind, item\) => onbReachGet\(c, kind, item\)/.test(LSRC), '④ [이음] 칸 입력에 낮 · 품목이 실림');
 
 function run(arm) {   // 아이 셋을 나란히(저마다 제 DB · 제 포트)
@@ -252,7 +252,7 @@ const CB = {
   c: ['  return onbVeinStep(I, K, k, head, Object.assign({ target: null }, base), also);', '  return null;'],
   i: ['onbTreeWas(P, msg) || onbVeinWas(P, msg)', 'onbTreeWas(P, msg)'],
   h: ['&& (home || !food) && (', '&& !food && ('],
-  d: ['const ff = onbDayFood(I, K) || onbFireFood(I, K);', 'const ff = onbFireFood(I, K);'],
+  d: ['return onbFireFood(I, K) || onbDayFood(Object.assign({}, I, { day: true }), K) ||', 'return onbFireFood(I, K) ||'],   // [T2400] 안 추운 불 곁은 `onbWarmNext` 가 맡는다
 };
 const bait = (k) => { const n = LB.count(LSRC, CB[k][0]); let red = false; if (n === 1) { try { red = !T[k](clientRun(LSRC.split(CB[k][0]).join(CB[k][1]))); } catch (e) { red = false; } } return { n, red }; };   // 사본이 죽은 빨강은 안 셈
 const ZSRC = rd('server/zone.js'), zb = (k) => { const n = LB.count(ZSRC, ZB[k][0]), o = n === 1 ? (O[k] || O.eg) : { err: 'n' }; return { n, red: !o.err && !TS[k](o), e: o.err || '' }; };
