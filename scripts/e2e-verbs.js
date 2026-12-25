@@ -324,9 +324,11 @@ async function waitHttp(url, tries = 600) {
   //     초당 3 ~ 11장(러너 웹킷)에선 누름 → 뗌 사이에 프레임 한두 장이 끼어 제품의 400ms 문턱(`RMB_TAP_MS`)을 넘겼다 — 사람의 짧은 탭은 화면의 답을 기다리지 않는다.
   //     누른 시간(제품이 재는 그 두 사건 사이)은 적어 두고, 안 눌린 판의 `[상황]` 에 찍는다. `T2367_OLDTAP=1` = 종전 꼴.
   const OLDTAP = process.env.T2367_OLDTAP === '1';
-  await R.evaluate(() => { window.__t2367 = []; let at = 0; const cv = document.getElementById('canvas');
-    cv.addEventListener('mousedown', (e) => { if (e.button === 2) at = performance.now(); }, true);
-    cv.addEventListener('auxclick', (e) => { if (e.button === 2) window.__t2367.push(Math.round(performance.now() - at)); }, true); });
+  await R.evaluate(() => { window.__t2367 = []; let at = 0, dn = 0, up = 0; const cv = document.getElementById('canvas');
+    cv.addEventListener('mousedown', (e) => { if (e.button === 2) { at = performance.now(); dn = e.timeStamp; } }, true);
+    cv.addEventListener('mouseup', (e) => { if (e.button === 2) up = e.timeStamp; }, true);
+    //   ★[T2391] 둘을 적는다 — [손이 누른 ms(사건의 때 · 제품이 재는 그것) · 처리된 ms(화면이 밀린 몫까지)]
+    cv.addEventListener('auxclick', (e) => { if (e.button === 2) window.__t2367.push([Math.round(up - dn), Math.round(performance.now() - at)]); }, true); });
   const rightTap = async (pt) => {
     if (!OLDTAP) return R.mouse.click(pt.x, pt.y, { button: 'right' });
     await R.mouse.move(pt.x, pt.y);
@@ -341,6 +343,7 @@ async function waitHttp(url, tries = 600) {
     const m = document.getElementById('ctxMenu');
     if (!m) return null;
     const l = [...m.children].map((el) => (el.textContent || '').trim());
+    window.__t2391menu = l;
     if (l.includes('걷기') && l.includes('살피기') && l.every((x) => /^(걷기|살피기|심기 — )/.test(x))) {
       if (typeof hideContextMenu === 'function') hideContextMenu();
       return null;
@@ -370,6 +373,16 @@ async function waitHttp(url, tries = 600) {
   //   더 오래 본다고 안 고쳐진다 — **다시 누르는 수밖에 없다.** 그래서 시도 횟수(3·5·20·40)를
   //   **증인**으로 바꾼다: 클라가 메뉴를 DOM 에 올리면 그 순간 끝난다. 상한은 판정이 아니라 안전망이다.
   //   ★자리(`pt`)도 함수로 받는다 — 사람이 걸어 나가면 **다음 판에 다시 고른다**(고정 좌표를 계속 두드리지 않는다).
+  // ★[T2391] 사람을 겨눴는데 메뉴가 안 떴다 — 그 자리에서 까닭을 적는다(읽기만): 겨눈 자리 · 그려져 있었나 · 걷던 중 · 2초 뒤 그 사람이 얼마나 갔나 · 대신 뜬 메뉴 · 누른 ms.
+  //   그림은 러너가 산출물 자리를 줄 때만(`RUN_REGRESS_KEEP` — 웹킷 잡).
+  const tapMiss = async (pt, n) => {
+    const m = await R.evaluate((q) => {
+      let now = null; for (const c of conns.values()) { const o = c.meta && c.others && c.others.get(q.pid); if (o) now = [Math.round((c.meta.worldOffsetX || 0) + o.x - q.wx), Math.round((c.meta.worldOffsetY || 0) + o.y - q.wy), o.act || '-']; }
+      return { moved: now, menu: window.__t2391menu, ms: window.__t2367.slice(-1)[0] || null };
+    }, pt);
+    console.log(`  · [상황] 빗나감 ${n} — ${pt.name}(${pt.pid}) 화면 (${Math.round(pt.x)},${Math.round(pt.y)}) · ${pt.drawn ? '그려진 자리' : '안 그려짐(명부 자리)'} · ${pt.walk ? '걷는 중' : '서 있음'} · 나에게서 ${Math.round(pt.d)}px · 2초 뒤 [dx,dy,일] ${JSON.stringify(m.moved)} · 대신 뜬 메뉴 ${JSON.stringify(m.menu)} · 누른 ms [손,처리] ${JSON.stringify(m.ms)}`);
+    if (process.env.RUN_REGRESS_KEEP && n <= 3) { try { await R.screenshot({ path: path.join(process.env.RUN_REGRESS_KEEP, `e2e-verbs-miss-${n}.png`) }); } catch (e) {} }
+  };
   const tapUntilMenu = async (ptOrFn, capMs) => {
     const t0 = Date.now(), cap = capMs || 60000;   // 60초 — 안전망(판정은 부르는 쪽의 `ok` 가 한다)
     let taps = 0, lastPt = null;
@@ -377,9 +390,11 @@ async function waitHttp(url, tries = 600) {
       const pt = (typeof ptOrFn === 'function') ? await ptOrFn() : ptOrFn;
       if (!pt) { await sleep(300); continue; }     // 세계가 아직 그 사람을 안 줬다 — 기다린다
       lastPt = pt; taps++;
+      if (pt.pid) await R.evaluate(() => { window.__t2391menu = null; });
       await rightTap(pt);
       const l = await menuWithin(2000);
       if (l) return { labels: l, pt, taps, ms: Date.now() - t0 };
+      if (pt.pid) await tapMiss(pt, taps);
       await sleep(200);
     }
     return { labels: null, pt: lastPt, taps, ms: Date.now() - t0 };
@@ -1239,22 +1254,25 @@ async function waitHttp(url, tries = 600) {
       //   그 사이 사라져 아무것도 못 누른다(초안이 그렇게 `사라졌다` 를 받았다 — 규칙이 아니라
       //   표적이 떠난 것이다). ⇒ **두드릴 때마다 지금 화면에 있는 사람 중 제일 가까운 이**를
       //   다시 고르고, 메뉴가 뜬 그 사람을 이 절의 주인공으로 삼는다.
+      // ★[T2391] 그 프레임에 그려진 사람은 **그려진 자리**를 짚는다(사람은 보이는 것을 누른다 · 명부 자리는 그림보다 앞서 간다) · 안 그려진 사람은 종전 명부 자리.
       const ptNpc = () => R.evaluate(() => {
         const cv = document.getElementById('canvas');
         const rc = cv.getBoundingClientRect();
+        const drawn = new Map(((typeof _lastPeopleDrawn !== 'undefined' && _lastPeopleDrawn) || []).map((p) => [p.pid, p]));
         let best = null;
         for (const c of conns.values()) {
           if (!c.meta || !c.others) continue;
           const ox = c.meta.worldOffsetX || 0, oy = c.meta.worldOffsetY || 0;
           for (const o of c.others.values()) {
             if (!o.npc) continue;
-            const wx = ox + o.x, wy = oy + o.y;
+            const dr = drawn.get(o.pid), wx = dr ? dr.wx : ox + o.x, wy = dr ? dr.wy : oy + o.y;
             const sc = window.__w2s(wx, wy);
             if (!(sc.px > 24 && sc.py > 24 && sc.px < cv.width - 24 && sc.py < cv.height - 24)) continue;
+            const x = rc.left + sc.px * (rc.width / cv.width), y = rc.top + sc.py * (rc.height / cv.height);
+            if (document.elementFromPoint(x, y) !== cv) continue;   // ★[T2391] 판(지도 · 지금 할 일)이 덮은 자리는 눌러도 캔버스에 안 닿는다
             const d = Math.hypot(wx - myAbsPredicted.x, wy - myAbsPredicted.y);
-            if (!best || d < best.d) best = {
-              pid: o.pid, name: o.name || '', d,
-              x: rc.left + sc.px * (rc.width / cv.width), y: rc.top + sc.py * (rc.height / cv.height) };
+            if (!best || (!!dr && !best.drawn) || (!!dr === best.drawn && d < best.d)) best = {   // 그려진 사람 먼저 · 같으면 가까운 사람
+              pid: o.pid, name: o.name || '', d, drawn: !!dr, walk: !!(o.vx || o.vy), wx, wy, x, y };
           }
         }
         return best;
@@ -1282,14 +1300,39 @@ async function waitHttp(url, tries = 600) {
       //   문턱이 남아 있으면 마을 사람들이 걸어 나간 뒤(가장 가까운 사람 261 → 730px · 보고/T813 §2 B) 화면에 사람이 있어도
       //   60초를 그냥 기다렸다("아무도 안 눌렸다"). 화면에 아무도 없으면 종전처럼 기다린다(`tapUntilMenu` 안전망 그대로).
       const _nearNpc = ptNpc;
-      const _r13 = await tapUntilMenu(_nearNpc);
+      // ★★[T2391] **회관 밖에 선다** — 마을 중심 칸은 회관이라 벽이 밖의 사람을 다 가린다(보고/T1059 회부 4). 종전엔 거기 서서 벽 뒤의 **안 보이는** 걷는 사람을
+      //   명부 자리로 짚었고, 웹킷 판의 빗나감 셋이 다 그 꼴이었다(보고/T2391). 사람은 보이는 것을 누른다.
+      //   ⇒ 게이트(260px) 안 네 귀(중심에서 226px) 가운데 사람이 **그려진** 자리에 선다. 네 곳 다 없으면 종전대로(안전망).
+      //   ★중심에서도 보이는 사람(행상 등)이 있으면 옮기지 않는다. 밤이라 다 집에 들었으면(웹킷 판 12-25 — 중심의 행상 하나만 깨어 있었다)
+      //     세 마을을 돌며 사람이 보일 때까지 기다린다 — 상한 = 하루의 3분의 1(안전망 · 그 뒤에도 없으면 아래 `[상황]` 이 빨강).
+      const standSeen = async (v, here) => {
+        for (const [dx, dy] of [[0, 0], [160, 160], [-160, 160], [160, -160], [-160, -160]]) {
+          if (!here || dx) await warp(R, v.cx * 32 + 16 + dx, v.cy * 32 + 16 + dy, 2, 48);
+          for (let i = 0; i < 6; i++) {
+            await sleep(400);
+            const g = await R.evaluate(() => window.__evNearVid), p = g == null ? null : await ptNpc();
+            if (p && p.drawn) { console.log(`  · [상황] ⑬ 섰다 ${v.name}(${v.id}) 중심에서 (${dx},${dy}) — ${p.name} 이 보인다 · ${Math.round(p.d)}px`); return true; }
+          }
+        }
+        console.log(`  · [상황] ⑬ ${v.name}(${v.id}) 다섯 자리 어디서도 그려진 사람이 없다`);
+        return false;
+      };
+      const _dayMs2 = await R.evaluate(() => (typeof worldClock !== 'undefined' && worldClock && worldClock.dayLengthMs) || 0);
+      const _seeEnd = Date.now() + _dayMs2 / 3, _vs13 = [vsel, ..._order.filter((q) => q !== vsel).slice(0, 2)];
+      let _r13 = { labels: null, taps: 0, pt: null };
+      for (let k = 0; !_r13.labels && _r13.taps < 10 && (k < _vs13.length || Date.now() < _seeEnd); k++) {   // 보이는 사람을 열 번 두드려도 안 열리면 제품 빨강 — 더 안 돈다
+        const v = _vs13[k % _vs13.length];
+        if (!(await standSeen(v, k === 0))) continue;
+        const a = await tapUntilMenu(_nearNpc);
+        _r13 = { ...a, taps: _r13.taps + a.taps, pt: a.pt || _r13.pt }; vsel = v;
+      }
       const lab = _r13.labels;
       const lastPt = _r13.labels ? _r13.pt : null;  // 메뉴가 뜬 그 사람이 주인공이다
       // ★[T819] 끝내 **아무도 못 고르면**(화면에 사람이 없어 한 번도 못 두드림) **그 판은 이 `[상황]`** 이다 —
       //   아래 동사 · 말 단정은 **고른 사람을 두드린 판**에서 잰다(위 `pre(!!npc)` · `if (npc)` 와 같은 꼴 · `[상황]` 은 그대로 빨강으로 센다).
       //   ⚠두드렸는데 메뉴가 안 뜬 판은 **제품 쪽 단정이 그대로 빨갛다**(가린다면 느슨함 — 예: 손잡이를 `=0` 으로 되돌린 판의 빗김).
       pre(!!lastPt, '화면 안의 그 사람에게 메뉴가 열렸다',
-          lastPt ? `${lastPt.name} · ${Math.round(lastPt.d)}px` : (_r13.taps ? `아무도 안 눌렸다(${_r13.taps}번 두드림 · 누른 ms ${JSON.stringify(await R.evaluate((n) => window.__t2367.slice(-n), _r13.taps))})` : '아무도 안 눌렸다(화면에 고를 사람이 없었다 · 0번)'));
+          lastPt ? `${lastPt.name} · ${Math.round(lastPt.d)}px` : (_r13.taps ? `아무도 안 눌렸다(${_r13.taps}번 두드림 · 누른 ms [손,처리] ${JSON.stringify(await R.evaluate((n) => window.__t2367.slice(-n), _r13.taps))})` : '아무도 안 눌렸다(화면에 고를 사람이 없었다 · 0번)'));
       if (lastPt) npc = { ...npc, pid: lastPt.pid, name: lastPt.name };
       // ★라벨은 **서버 표**에서 온다 — 클라에 사본이 없다(T90 규약).
       const SRV = require(path.join(ROOT, 'server', 'itemlabel.js')).NPC_VERBS;

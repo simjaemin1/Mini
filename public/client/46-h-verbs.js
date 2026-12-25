@@ -40,13 +40,19 @@
   //     상자 · 반경 · 동사 · 다른 층(자연물 · 물건 · 터 · 상자) 0 변 · 새 수 0. 키는 렌더가 정렬에 쓴 `z` 를 **읽기만** 한다(식 사본 0).
   //   그린 목록은 우클릭이 **누른 순간**의 것을 쓴다(T813 이 원점을 붙잡는 그 자리 — 원점과 그리는 차례가 같은 프레임) · 없으면 직전 프레임.
   function t1059On() { return !!(typeof uiCfg !== 'undefined' && uiCfg && uiCfg.pickTop === true); }
-  function _t1059PickPerson(wx, wy, drawn) {
-    const zOf = new Map();
-    for (const r of drawn) zOf.set(r.pid, r.z);   // 그 프레임의 그리는 차례 키(남 = pid · 나 = myPid)
+  // ★★[T2391 2026-12-25] 우클릭 탭은 **누른 순간에 그려져 있던 자리**로 상자를 잰다(`held` = 누를 때 붙잡은 그린 목록 `_rmbPeople`).
+  //   종전엔 원점은 누를 때 것(T813)인데 사람 자리는 **뗄 때의 명부 자리**였다 — 걷는 사람(64px/s)은 누르고 떼는 사이에 상자(±18)를 걸어 나가
+  //   그 사람 위를 눌렀는데 땅 메뉴가 뜨거나 아무것도 안 떴다(표 = 보고/T2391).
+  //   그 프레임에 안 그린 사람 · 커서 이름표(붙잡은 목록 없음)는 종전 명부 자리 그대로. 손잡이 `uiCfg.pickPress`(칸 없음 = 켬 · `false` = 종전).
+  function t2391On() { return !(typeof uiCfg !== 'undefined' && uiCfg && uiCfg.pickPress === false); }
+  function _t1059PickPerson(wx, wy, drawn, held) {
+    const zOf = new Map(), at = new Map();
+    for (const r of drawn) { zOf.set(r.pid, r.z); if (held) at.set(r.pid, r); }   // 그 프레임의 그리는 차례 키(남 = pid · 나 = myPid) · 그린 자리
+    const inBox = (pid, x, y) => { const r = at.get(pid); return Math.abs((r ? r.wx : x) - wx) <= PICK_PLAYER_HALF && Math.abs((r ? r.wy : y) - wy) <= PICK_PLAYER_HALF; };
     let best = null;
     const take = (t) => {
       const z = zOf.has(t.id) ? zOf.get(t.id) : -Infinity;   // 안 그린 사람은 그린 사람 밑
-      const d = Math.hypot(t.absX - wx, t.absY - wy);
+      const r = at.get(t.id), d = r ? Math.hypot(r.wx - wx, r.wy - wy) : Math.hypot(t.absX - wx, t.absY - wy);
       if (!best || z > best.z || (z === best.z && d < best.d)) best = { t, z, d };
     };
     for (const c of conns.values()) {
@@ -54,12 +60,12 @@
       const ox = c.meta.worldOffsetX || 0, oy = c.meta.worldOffsetY || 0;
       for (const o of c.others.values()) {
         const absX = ox + o.x, absY = oy + o.y;
-        if (Math.abs(absX - wx) <= PICK_PLAYER_HALF && Math.abs(absY - wy) <= PICK_PLAYER_HALF) {
+        if (inBox(o.pid, absX, absY)) {
           take({ kind: 'player', id: o.pid, obj: o, absX, absY, down: !!downStates.get(o.pid), npc: !!o.npc });
         }
       }
     }
-    if (Math.abs(myAbsPredicted.x - wx) <= PICK_PLAYER_HALF && Math.abs(myAbsPredicted.y - wy) <= PICK_PLAYER_HALF) {
+    if (inBox(myPid, myAbsPredicted.x, myAbsPredicted.y)) {
       take({ kind: 'me', id: myPid, obj: null, absX: myAbsPredicted.x, absY: myAbsPredicted.y });
     }
     return best ? best.t : null;
@@ -73,7 +79,7 @@
       //   목록이 없으면(첫 프레임 전) 종전 그대로. 상자 안에 사람이 없으면 종전처럼 자연물 층으로 흐른다.
       const _drawn = t1059On() ? (opts.drawn || _lastPeopleDrawn) : null;
       if (_drawn) {
-        const p = _t1059PickPerson(wx, wy, _drawn);
+        const p = _t1059PickPerson(wx, wy, _drawn, !!opts.drawn && t2391On());
         if (p) return p;
       }
       if (!_drawn) for (const c of conns.values()) {
