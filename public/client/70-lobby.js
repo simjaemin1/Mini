@@ -1643,6 +1643,11 @@ function onbVeinStep(I, K, k, head, base, also) {
   }
   const A = I.reach ? I.reach(ONB_REACH_VEIN, k) : null;
   if (!A || A.item !== k || A.out) return null;
+  if (!A.ok && A.was) {   // ★[T2390] 조금 전까지 답하던 광맥 — 짐부터 덜고, 덜었으면 그 쪽으로
+    const D0 = onbVeinPack(I, A.was, k, also), t0 = D0 ? '' : onbTreeWasTxt(I, A, noun + jo(noun, '은', '는'));
+    if (D0) return onbPackStep(I, K, D0, L, head, base);
+    if (t0) return Object.assign({}, base, { reach: ONB_REACH_VEIN, veinStep: 'go', guide: [`${how}${t0} 광맥 위에 서서 `, K('E'), ' 키로 캐십시오.'] });
+  }
   if (!A.ok) return Object.assign({}, base, { veinStep: 'none', noWay: true, guide: [`${head}이 둘레에는 ${noun}${jo(noun, '이', '가')} 없습니다. 다른 부탁을 보십시오.`] });
   const D = onbVeinPack(I, A, k, also);
   if (D) return onbPackStep(I, K, D, L, head, base);
@@ -3035,16 +3040,23 @@ function onbTreeWas(P, msg) {
   const w = (P.ok && P.ex != null) ? { x: P.ex, y: P.ey } : P.was, d = w ? Math.hypot(w.x - msg.x, w.y - msg.y) / 32 : 0;
   return (d >= 40 && d <= 300) ? w : null;
 }
+// ★[T2390] 광맥도 같다 — 답하던 광맥이 "없음"이 되면 앞 답의 끝 칸 · 짐 문턱을 달아 둔다. 짐을 두러 집터로 가는 동안 찾는 둘레를 벗어나자 칸이 "광맥이 없습니다"로 되돌아가
+//     곡식을 끝내 못 내려놓고 오갔다(여름 광산4). 잊는 때는 나무와 같은 두 수(광맥에서 40걸음 안 · 답 들은 자리에서 300걸음 밖).
+function onbVeinWas(P, msg) {
+  if (msg.kind !== ONB_REACH_VEIN || msg.ok || msg.out || !P || P.item !== msg.item) return null;
+  const w = (P.ok && P.ex != null) ? { x: P.ex, y: P.ey, ax: +P.x, ay: +P.y, pack: P.pack } : P.was;
+  return (w && Math.hypot(w.x - msg.x, w.y - msg.y) / 32 >= 40 && Math.hypot(w.ax - msg.x, w.ay - msg.y) / 32 <= 300) ? w : null;
+}
 //   ★[T2366] 재료를 모으다 찾는 둘레를 벗어났어도 조금 전 답한 나무 자리(`was` — `onbTreeWas`)가 있으면 그 쪽 · 걸음
-function onbTreeWasTxt(I, A) {
+function onbTreeWasTxt(I, A, noun) {
   const w = (A && !A.ok) ? A.was : null; if (!w || !I.words) return '';
   const dx = w.x - A.x, dy = w.y - A.y;
-  return `둘러본 곳 가운데 걸어서 닿는 나무는 ${I.words(dx, dy)}으로 ${Math.max(1, Math.round(Math.hypot(dx, dy) / 32))}걸음입니다.`;
+  return `둘러본 곳 가운데 걸어서 닿는 ${noun || '나무는'} ${I.words(dx, dy)}으로 ${Math.max(1, Math.round(Math.hypot(dx, dy) / 32))}걸음입니다.`;
 }
 function onbReachTake(msg) {
   if (!msg || !ONB_REACH_KINDS[msg.kind]) return;
   const P = onbReach[msg.kind], keep = msg.kind === ONB_REACH_ORES && msg.out && P && P.list;   // ★[T2366] 물음을 안 받는 들판에 나가도 고른 광석이 바뀌지 않게 앞 답을 둔다
-  const was = onbTreeWas(P, msg);
+  const was = onbTreeWas(P, msg) || onbVeinWas(P, msg);
   if (!keep) onbReach[msg.kind] = Object.assign({}, msg, was ? { was } : {}, { cell: Math.floor((+msg.x || 0) / 32) + ',' + Math.floor((+msg.y || 0) / 32) });
   const Q = onbReachAsk[msg.kind]; if (Q) Q.wait = false;
 }

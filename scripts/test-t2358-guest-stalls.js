@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @regress
-// @bait 8
+// @bait 9
 // === scripts/test-t2358-guest-stalls.js — 새 손님 남은 멈춤 다섯: 덮인 단추 · 물 건너 잔가지 · 광맥 방향 · 낮 불 곁 · 늦은 갈대 답 (T2358) ===
 // ★왜 [지시 T2358 · T2353 손님 판] 겨울 어촌1 은 모닥불 창이 「먹기」 단추를 덮어 허기 0 · 돌괭이 잔가지 칸은 물 건너 덤불만 보고 "조금 걸어 보십시오" ·
 //   광석 부탁은 곡괭이를 든 뒤 광맥 방향이 없어 26분 · 봄 낮에 빈 가방으로 불 곁 8 ~ 9분 · 철 밖 농촌10 갈대 답 103 ~ 120초.
@@ -13,7 +13,7 @@
 //   ⑤ 벽 질의를 건너뛰는 찾기(`_t2358Bare`) = 안 건너뛰는 찾기: 마을 여덟 × 물 · 갈대(155 · 650걸음)의 걸음 · 길 · 도는 칸 수가 다 같음 · 농촌10 먼 갈대 찾기 조각의 절반 넘게 들판
 //   ⑥ 광맥 물음: 금이 나는 광맥 위 칸으로 답 · 품목 되돌림 · 그 칸에 서면 `here` · 거기서 곡괭이 E(`mineOreCell`)가 캠 | 닿는 광맥 없음 → ok false | 모르는 품목 · 마을 사람 → 물음 안 듦
 //   ③′ [T2390] 삯 곡식으로 무거운 가방 → 곡식과 둘 곳(제 집터)을 말함 · 집터 없음 → 버려도 되는 것 → 없으면 다음 할 일
-// 미끼: ㉧ 먹을 것을 안 셈 → ③′ · ㉠ 창 비킴을 뺌 → ① · ㉡ 도구 잔가지 길을 뺌 → ② · ㉢ 광맥 걸음을 뺌 → ③ · ㉣ 낮 사다리를 뺌 → ④ · ㉤ 벽 있는 조각도 들판이라 함 → ⑤ 같음 · ㉥ 늘 벽을 물음 → ⑤ 들판 몫 · ㉦ 광물 가름을 뺌 → ⑥
+// 미끼: ㉨ 앞 답의 광맥을 안 붙듦 → ③′ · ㉧ 먹을 것을 안 셈 → ③′ · ㉠ 창 비킴을 뺌 → ① · ㉡ 도구 잔가지 길을 뺌 → ② · ㉢ 광맥 걸음을 뺌 → ③ · ㉣ 낮 사다리를 뺌 → ④ · ㉤ 벽 있는 조각도 들판이라 함 → ⑤ 같음 · ㉥ 늘 벽을 물음 → ⑤ 들판 몫 · ㉦ 광물 가름을 뺌 → ⑥
 'use strict';
 if (require.main === module) require('./lib-port').noCentral();
 const path = require('path');
@@ -166,6 +166,11 @@ function clientRun(src) {
   r.gNo = GQ(null); r.gNo2 = GQ(null, { bag: { food: 40, twig: 3 } }); r.gStone = GQ(lotAt(0, 30), { bag: { food: 10, stone: 12 } });
   r.gNext = Q(GV, { bag: { food: 40 }, packLot: null, lotFloor: { half: 2.5 }, boards: () => ({ rows: [{ item: 'ore_gold', remain: 1, give: ['ore_gold'] }, { item: 'ore_silver', remain: 1, give: ['ore_silver'] }, { item: 'fish', remain: 2, give: ['fish', 'fish_crucian'] }] }), tools: PK.tools.concat({ id: 'r', type: 'crude_rod', d: 9 }), fishWater: () => ({ adj: true }) });
   r.gAsk = JSON.stringify(asked.filter((q) => q[0] === 'vein').map((q) => q[1]));
+  //   짐을 두러 가다 찾는 둘레를 벗어나 "없음"이 온 손님 — 제품 답 받기(`onbReachTake`)를 그대로 지나게
+  const was = (a, b) => { Cx.__a = Object.assign({ kind: 'vein', x: me.x, y: me.y, ex: me.x + 200 * CELL, ey: me.y }, GV, { here: false }, a); Cx.__b = Object.assign({ kind: 'vein', item: 'ore_gold', ok: false, x: me.x - 30 * CELL, y: me.y }, b); return vm.runInContext("delete onbReach.vein; onbReachTake(__a); onbReachTake(__b); onbReachTake(__b); onbReach.vein", Cx); };
+  const WQ = (a, x) => Q(a, Object.assign({ bag: BG, lotFloor: { half: 2.5 }, packLot: lotAt(0, 0) }, x));
+  r.wPack = WQ(was()); r.wGo = WQ(was(), { bag: { food: 3 } });
+  r.wOff = [was({}, { x: me.x + 190 * CELL }), was({}, { x: me.x - 301 * CELL }), was({ item: 'ore_silver' }), was({ ok: false })].map((q) => !!q.was);
   { Cx.__I = { carry: { kg: 34, cap: 25, mv: 0.5 }, bag: BG, weights: GW.w }; Cx.__p = r.gFar.p; r.gLine = vm.runInContext('onbCarryLine(__I, __p)', Cx); }
   const HA = (x, y, h) => { const I = { me: { x: 100, y: 100 }, held: h === undefined ? 'p' : h, tools: PK.tools, itemKo: (k) => ko[k] || k }; const q = vm.runInContext('onbMineHand', Cx)({ stage: 'eat', item: '잔가지 모으기', target: { x, y }, guide: ['덤불 곁에서 ', { k: 'E' }, ' 키로 잔가지를 얻으십시오.'] }, I); return q.guide.map((g) => (g && g.k != null) ? `[${g.k}]` : g).join(''); };
   vm.runInContext("onbMineAt = null", Cx); r.hNone = HA(100, 100); vm.runInContext("onbMineAt = { x: 3, y: 3 }", Cx); r.hOn = HA(100, 100); r.hFar = HA(400, 100); r.hBare = HA(100, 100, null); vm.runInContext("onbMineAt = { x: 9, y: 3 }", Cx); r.hOff = HA(100, 100); vm.runInContext("onbMineAt = null", Cx);
@@ -188,6 +193,7 @@ const T = {
   h: (r) => /곡식 37개를 집터에 두고 오십시오\. 집터에 둔 짐은 사라지지 않지만 다른 사람이 주울 수 있습니다\.$/.test(r.gFar.t) && !/돌/.test(r.gFar.t),
   d: (r) => !!r.dFish.p.fishLadder && r.dBush.p.foodAt != null && r.dEat.p.food === 'berry',
 };
+T.i = (r) => JSON.stringify(r.wPack.p.dropLot) === '{"item":"food","n":37}' && /둘러본 곳 가운데 걸어서 닿는 금 광맥은 .+?으로 230걸음입니다\. 광맥 위에 서서 \[E\] 키로 캐십시오\.$/.test(r.wGo.t);
 const asked2 = (r) => /silver/.test(r.gAsk);   // [T2390] 무거우면 다른 광석의 광맥을 묻지 않는다
 console.log('\n=== 새 손님 남은 멈춤 다섯 (T2358) ===');
 const R = clientRun(LSRC);
@@ -207,6 +213,7 @@ ok(/여기가 내 집터입니다\. 곡식 37개를 내려놓으십시오\./.tes
 ok(R.gNo.p.dropLot && R.gNo.p.dropLot.item === 'pebble' && R.gStone.p.dropLot.item === 'stone' && !/집터/.test(R.gStone.t), '③ [T2390] 집터 없음 → 버려도 되는 것부터 · 더 무거운 것이 돌이면 그 자리에 돌', `${R.gNo.t} | ${R.gStone.t}`);
 ok(R.gNo2.p.stage !== 'quest' && /가장 무거운 것은 곡식 40개\(28 kg\)입니다\. 먹으면 줄어들고, 집터를 잡으면 거기 둘 수 있습니다\. /.test(R.gNo2.t) && !/기부|버리|곳간/.test(R.gNo2.t) && !R.gNo2.p.dropLot, '③ [T2390] 집터 없고 먹을 것뿐 → 사실 한 줄 + 다음 할 일(기부 · 버리기 말 없음)', `${R.gNo2.item} | ${R.gNo2.t}`);
 ok(R.gNext.p.qItem === 'fish' && /^짐이 무거워 /.test(R.gNext.t) && !asked2(R), '③ [T2390] 다른 부탁이 있으면 그 부탁으로', R.gNext.t);
+ok(T.i(R) && R.wOff.every((q) => !q), '③ [T2390] 집터로 오다 광맥 답이 "없음"이 되어도 짐부터 덜고 그 광맥 쪽으로 · 광맥 가까이 · 멀리 떠남 · 다른 광석 · 본 적 없음 → 종전 "없습니다"', `${R.wPack.t} | ${R.wGo.t} | ${R.wOff}`);
 ok(/packLot: onbPackLot\(c, /.test(LSRC), '③ [이음] 칸 입력에 집터');
 ok(/여기는 광맥 위라 곡괭이를 든 채 \[E\]를 누르면 광맥을 캡니다\. 먼저 \[0\] 키로 손을 비우고 누르십시오\.$/.test(R.hOn) && [R.hNone, R.hFar, R.hBare, R.hOff].every((q) => /^덤불 곁에서/.test(q)), '③ 캐던 칸의 덤불 · 곡괭이 → 손 비우기 · 알림 없음 · 덤불이 멂 · 빈손 · 다른 칸 → 종전', R.hOn);
 ok(/onbMineHand\(onbNextPlan\(I\), I\)/.test(LSRC) && /onbMineNote\(msg\.text\)/.test(fs.readFileSync(path.join(ROOT, 'public/client/30-n-net.js'), 'utf8')), '③ [이음] 채굴 알림 → 칸');
@@ -242,17 +249,19 @@ const CB = {
   a: ['          if (y != null) { el.style.top', '          if (false) { el.style.top'],
   b: ['    else if (onbTwigFar(I, K, s)) {', '    else if (false) {'],
   c: ['  return onbVeinStep(I, K, k, head, Object.assign({ target: null }, base), also);', '  return null;'],
+  i: ['onbTreeWas(P, msg) || onbVeinWas(P, msg)', 'onbTreeWas(P, msg)'],
   h: ['&& (home || !food) && (', '&& !food && ('],
   d: ['const ff = onbDayFood(I, K) || onbFireFood(I, K);', 'const ff = onbFireFood(I, K);'],
 };
 const bait = (k) => { const n = LB.count(LSRC, CB[k][0]); let red = false; if (n === 1) { try { red = !T[k](clientRun(LSRC.split(CB[k][0]).join(CB[k][1]))); } catch (e) { red = false; } } return { n, red }; };   // 사본이 죽은 빨강은 안 셈
 const ZSRC = rd('server/zone.js'), zb = (k) => { const n = LB.count(ZSRC, ZB[k][0]), o = n === 1 ? (O[k] || O.eg) : { err: 'n' }; return { n, red: !o.err && !TS[k](o), e: o.err || '' }; };
-const ba = bait('a'), bb = bait('b'), bc = bait('c'), bd = bait('d'), bh = bait('h'), be = zb('e'), bf = zb('f'), bg = zb('g');
+const ba = bait('a'), bb = bait('b'), bc = bait('c'), bd = bait('d'), bh = bait('h'), bi = bait('i'), be = zb('e'), bf = zb('f'), bg = zb('g');
 ok(ba.n === 1 && ba.red, '미끼 ㉠ 창 비킴을 뺌 → ① 빨강 — 바꾼 자리 1곳', `${ba.n}`);
 ok(bb.n === 1 && bb.red, '미끼 ㉡ 도구 잔가지 길을 뺌 → ② 빨강 — 바꾼 자리 1곳', `${bb.n}`);
 ok(bc.n === 1 && bc.red, '미끼 ㉢ 광맥 걸음을 뺌 → ③ 빨강 — 바꾼 자리 1곳', `${bc.n}`);
 ok(bd.n === 1 && bd.red, '미끼 ㉣ 낮 사다리를 뺌 → ④ 빨강 — 바꾼 자리 1곳', `${bd.n}`);
 ok(bh.n === 1 && bh.red, '미끼 ㉧ 먹을 것을 다시 안 셈(종전) → ③ 곡식 빨강 — 바꾼 자리 1곳', `${bh.n}`);
+ok(bi.n === 1 && bi.red, '미끼 ㉨ 앞 답의 광맥을 안 붙듦 → ③ 오감 빨강 — 바꾼 자리 1곳', `${bi.n}`);
 ok(be.n === 1 && be.red, '미끼 ㉤ 벽 있는 조각도 들판이라 함 → ⑤ 빨강 — 바꾼 자리 1곳', `${be.n} ${be.e}`);
 ok(bf.n === 1 && bf.red, '미끼 ㉥ 늘 벽을 물음 → ⑤ 들판 몫 빨강 — 바꾼 자리 1곳', `${bf.n} ${bf.e}`);
 ok(bg.n === 1 && bg.red, '미끼 ㉦ 광물 가름을 뺌 → ⑥ 빨강 — 바꾼 자리 1곳', `${bg.n} ${bg.e}`);
