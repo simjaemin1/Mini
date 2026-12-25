@@ -18,7 +18,7 @@ const ROOT = path.join(__dirname, '..');
 let pass = 0, fail = 0;
 const ok = (c, m, d) => { if (c) pass++; else fail++; console.log(`  ${c ? '✓' : '✗'} ${m}${d !== undefined ? '  ' + d : ''}`); };
 const J = (o) => JSON.stringify(o);
-const DAY = 60000, OFF = 5400, DELAY = process.env.T2373_SAVE_DELAY != null ? Number(process.env.T2373_SAVE_DELAY) || 0 : 500;   // 마감이 막 돌기 시작한 때 — 늦게(9초) 끄면 빠른 상자(CI)에선 마감이 이미 끝나 있다
+const DAY = 60000, OFF = 5400, DELAY = process.env.T2373_SAVE_DELAY != null ? Number(process.env.T2373_SAVE_DELAY) || 0 : 0;   // 마감이 도는 것을 보자마자 — 늦게 끄면 빠른 상자(CI)에선 마감이 이미 끝나 있다(9초 → 0.5초[T2373] → 0[T2384])
 // 거름 없는 판(t1908 의 견줌 판 꼴) — 되살림 길이 칸을 안 주고, 버리는 표 행의 미룬 도장은 `_t1322Wake` 가 쓸 칸 그대로 몸에 쓴다. 시각은 **이 하네스가** 몸 칸과 같은 두 수(저장한 시각 → 되살린 시각)로 민다 — 제품의 밀기를 안 빌린다.
 const NOSLOT = [
   ['war-snapshot-host', '{ playerMap.set(p.pid, p); ensureBodySlot(p); BC.w(p, p.x, p.y);', '{ playerMap.set(p.pid, p); BC.w(p, p.x, p.y);'],
@@ -45,7 +45,13 @@ let SS = null;
 const find = (re) => { for (const k of Object.keys(require.cache)) if (re.test(k)) return require.cache[k].exports; return null; };
 const num = (v) => (Number.isFinite(v) ? v : String(v));
 // 저장하는 순간의 표(정확 저장 꾸림 안 — 표 행을 뜬 같은 콜백) · 마지막 것 = 종료 저장
-global.__t2373Pack = (now) => { SS = SS || find(/[\\\\/]server[\\\\/]stand-skip\\.js$/); const A = SS.A, o = {}; for (let s = 0; s < SS.count(); s++) { const p = SS.own[s]; if (!p || !(A.TK[s] || A.DS[s])) continue; const r = {}; for (const k of Object.keys(A)) if (k !== 'GN') r[k] = num(A[k][s]); o[p.pid] = r; } fs.writeFileSync(OUT + '.pack', JSON.stringify({ now, o })); };
+const table = () => { SS = SS || find(/[\\\\/]server[\\\\/]stand-skip\\.js$/); const A = SS.A, o = {}; for (let s = 0; s < SS.count(); s++) { const p = SS.own[s]; if (!p || !(A.TK[s] || A.DS[s])) continue; const r = {}; for (const k of Object.keys(A)) if (k !== 'GN') r[k] = num(A[k][s]); o[p.pid] = r; } return o; };
+//   ★[T2384] sig = 끄라는 신호가 종료 저장 문(\`t728Shutdown\`)에 닿은 순간(마감이 도는 중이었나 · 그때의 표) · busy = 저장하는 순간에도 마감이 도나 · moved = 그새 표가 달라진 몸 수
+let sig = null;
+const closing = () => { const st = V.__t1551.st(); return !!(st.tickJobs || st._t731); };
+global.__t2373Pack = (now) => { const o = table(); let moved = 0;
+  if (sig) for (const k of new Set([...Object.keys(o), ...Object.keys(sig.o)])) if (JSON.stringify(o[k]) !== JSON.stringify(sig.o[k])) moved++;
+  fs.writeFileSync(OUT + '.pack', JSON.stringify({ now, o, sig: sig && { busy: sig.busy }, busy: closing(), moved })); };
 let peek = null;
 const TIME = ['NDA', 'SK', 'PAT', 'SPA', 'DK', 'LAT'];
 //   열마다: 되살린 표의 시각 = 되살린 시각 + (저장한 시각에서 잰 차)인가 · stuck = 저장 때는 안 막혔는데(1.5초 안) 첫 틱에 막힌 몸으로 보일 걷는 몸 · nda = 미룬 결정이 없는 몸의 표 ↔ 몸 칸 다음 결정 시각
@@ -69,9 +75,10 @@ const t = setInterval(() => {
   if (done) return;
   if (!V) V = find(/[\\\\/]server[\\\\/]villages\\.js$/); if (!Bd) Bd = find(/[\\\\/]server[\\\\/]bandits\\.js$/); if (!SS) SS = find(/[\\\\/]server[\\\\/]stand-skip\\.js$/);
   if (Bd && !forced) { Bd.t1544NeedsCheckpoint = () => true; forced = true; }
+  if (V && SCN === 'first' && !V.__t2384 && V.t728Shutdown) { V.__t2384 = true; const sd = V.t728Shutdown; V.t728Shutdown = function () { if (V.__t1551 && SS) sig = { busy: closing(), o: table() }; return sd.apply(this, arguments); }; }
   if (!V || !V.__t1551 || !SS) return; const st = V.__t1551.st();
   if (!st.ready || !st.world || !st.deps) return;
-  if (SCN === 'first') { w({ day: st.world.day | 0, npcs: st.deps.npcs.size, busy: !!(st.tickJobs || st._t731) }); return; }
+  if (SCN === 'first') { w({ day: st.world.day | 0, npcs: st.deps.npcs.size, busy: closing(), rows: Object.keys(table()).length }); return; }
   if (SCN !== 'read') return;
   done = true; clearInterval(t);
   const P = st.deps.players, d0 = st.world.day | 0, tr = []; let last = -1;
@@ -104,11 +111,12 @@ const meta = (db) => { const D = new (require('node:sqlite').DatabaseSync)(db); 
 async function first(tag, i, env, delay = DELAY) {
   const db = path.join(TMP, tag + '.db'), out = path.join(TMP, tag + '.json'), z = await up(db, BASE + i, Object.assign({ T2373_OUT: out, T2373_SCN: 'first' }, env));
   const d = await until(async () => { const v = readJ(out); return v && v.day >= 1 && v.npcs > 0 ? v : null; }, 300000, 100);
-  await until(async () => (readJ(out) || {}).busy, 20000, 50); await sleep(delay); const busy = !!(readJ(out) || {}).busy;
+  await until(async () => { const v = readJ(out) || {}; return v.busy && v.rows > 0; }, 150000, 50);   // ★[T2384] 표가 한 줄도 없을 때 끄면 견줄 것이 없다 — 이 마감이 그 전에 끝나면 다음 날 마감에서
+  await sleep(delay);
   try { z.c.kill('SIGTERM'); } catch (e) {} await Promise.race([z.x, sleep(120000)]); try { z.c.kill('SIGKILL'); } catch (e) {} await z.x;
   const wm = /마감 기다림 (\d+)ms/.exec(fs.readFileSync(z.log, 'utf8')), pk = readJ(out + '.pack');
   let rows = null; try { rows = meta(db).t742['zone.t1372SS']; } catch (e) { console.log('  · 저장본 못 읽음 ' + e.message); }
-  const R = { db, busy, wait: wm ? +wm[1] : -1, day: d && d.day, at: pk && pk.now, rows: rows ? rows.length : -1, live: pk ? Object.keys(pk.o).length : -1, bad: 0, kind: 0 };
+  const R = { db, busy: !!(pk && pk.sig && pk.sig.busy), idle: !!(pk && pk.sig && !pk.busy), moved: pk ? pk.moved : -1, wait: wm ? +wm[1] : -1, day: d && d.day, at: pk && pk.now, rows: rows ? rows.length : -1, live: pk ? Object.keys(pk.o).length : -1, bad: 0, kind: 0 };
   if (rows && pk) { const seen = new Set(); for (const r of rows) { seen.add(r.pid); const l = pk.o[r.pid]; if (!l) { R.bad++; R.kind++; continue; } if (l.TK !== r.TK) R.kind++; if (Object.keys(l).some((k) => l[k] !== r[k])) R.bad++; } for (const k of Object.keys(pk.o)) if (!seen.has(k)) { R.bad++; R.kind++; } }
   return R; }
 async function read(tag, i, S, off, noslot, env) {
@@ -126,7 +134,9 @@ if (require.main === module) (async () => {
   console.log('\n=== T2373 껐다 켤 때 첫 거름 표 행 — 저장한 순간의 표 · 몸 칸과 같은 시각 ===');
   console.log('\n① 하루 마감 중에 끈다(고친 판 · 미끼 1 `T2373_SS_AT_SAVE=0` 나란히)');
   const [A, B] = await Promise.all([first('a', 0, {}), first('b', 1, { T2373_SS_AT_SAVE: '0' })]);
-  ok(A.busy && B.busy && A.wait > 1000 && B.wait > 1000 && A.at > 0 && B.at > 0, '[상황] 마감이 도는 중에 껐고 종료 저장이 마감을 기다렸다', `${A.wait}ms · ${B.wait}ms`);
+  // ★[T2384] 기다린 길이(ms)는 러너 빠르기라 안 본다(CI 732 ~ 1,054 ms 로 문턱 1,000 을 넘나듦) — 순서와 표로 본다: 신호 때 마감이 돌고 있었고 · 저장할 땐 끝나 있었고 · 그새 표가 달라졌다(안 달라졌으면 ㉠ 이 낡은 표를 못 가른다)
+  const waited = (r) => r.busy && r.idle && r.moved > 0 && r.at > 0;
+  ok(waited(A) && waited(B), '[상황] 마감이 도는 중에 껐고 · 저장은 마감이 끝난 뒤였고 · 그새 표가 달라졌다', [A, B].map((r) => `${r.busy ? '도는 중' : '안 돎'} → ${r.idle ? '끝남' : '안 끝남'} · 달라진 몸 ${r.moved}/${r.live} · ${r.wait}ms`).join(' / '));
   ok(A.rows > 0 && A.bad === 0, '㉠ 저장본의 표 행 = 저장하는 순간 존의 표(몸 · 열 전부)', `행 ${A.rows} · 표 ${A.live} · 다름 ${A.bad}`);
   ok(B.rows > 0 && B.bad > 0, '미끼 1(신호 때 뜬 표 · 바꾼 자리 = 손잡이 하나) ⇒ ㉠ 빨강', `행 ${B.rows} · 표 ${B.live} · 다름 ${B.bad}(표 종류까지 ${B.kind})`);
   console.log('\n② 다시 뜸 — 꺼 둔 시간 0 · 5.4초(가상 시각 · 고친 판 ↔ 거름 없는 판)');
