@@ -19505,7 +19505,7 @@ const GL = T732_MOMENT ? require('./granary-lots') : null;
 function _t732DoorBegin(player, giveItems) {
   if (!GL || !player || !player.inventory) return null;
   const today = zoneGameDay(), map = SimVillages.playerVillageDepositMap() || {}, inv = player.inventory;
-  const inv0 = {}, snap = {};
+  const inv0 = {}, snap = {}, _grl = require('./events').t2386Grilled;   // ★[T2386] 구운 물고기는 넣기 표에 없지만 부탁으로 나간다 — 그 로트(나이)도 따라가게
   const items = new Set(Object.keys(map));
   for (const it of Object.keys(inv)) items.add(it);   // 위세품 값처럼 재화 이름 그대로 들어오는 품목도(`food`)
   for (const it of items) {
@@ -19513,7 +19513,7 @@ function _t732DoorBegin(player, giveItems) {
     Lots.reconcile(player, it, inv, today);            // 인벤 = 로트 합(근사가 있으면 쓸개가 센다)
     inv0[it] = Number(inv[it]) || 0;
     const n = Math.floor(inv0[it]);
-    if (n > 0 && map[it] && (!giveItems || giveItems.includes(it))) snap[it] = Lots.peek(player, it, n, inv, today);
+    if (n > 0 && (map[it] || _grl(it)) && (!giveItems || giveItems.includes(it))) snap[it] = Lots.peek(player, it, n, inv, today);
   }
   if (!GL.doorBegin()) return null;
   return { today, inv0, snap, map };

@@ -7,7 +7,7 @@
 //   ① 실제 길 — 낚은 붕어 · 연어와 사냥 고기를 모닥불에 `doCook` 으로 얹고 `doCraftCollect` 로 꺼내 그 가방 그대로 `tryVillageDeliver`
 //   ② 구운 물고기 전 종: 받는 이름에 있고 몫 = 열량 ÷ 구운 생선 열량(10 퍼센트 안은 1) · 낱개 1 · 3 · 10 의 세는 수 = 합을 올림 · 곳간엔 익힌 음식 칸만
 //   ③ 남은 몫을 넘으면 드는 만큼만 받음 · 곡식 삯은 낸 열량만큼(판정 131)
-//   ④ 곳간 로트 장부: 익힌 음식 칸에 그 물고기 이름으로 · 합 = 재고
+//   ④ 곳간 로트 장부: 익힌 음식 칸에 그 물고기 이름 · 나이로 · 합 = 재고
 //   ⑤ 상한 것은 안 받음(구운 물고기 · 구운 생선) · 게시판 줄 `give` · `part` · 품목 안 고른 납품
 //   ⑥ 부탁 납품만: 거래소 · 기부는 여전히 안 받음 · 넣기 표 무변
 //   ⑦ 삯이 0개로 드는 부탁(T2382): 가장 적은 개수로 세우면 어느 꼴로 채워도 곡식 1개 이상 · 모자라게 내면 안 받고 가방 그대로
@@ -80,11 +80,12 @@ const J = JSON.stringify, near = (a, b, e) => Math.abs(a - b) < (e || 1e-3), RES
   ok(fo.bag.food === Math.floor(K.itemsOf('food', K.econUnitsOf('grilled_carp', 5)).items), '③ 곡식 삯은 낸 물고기의 열량만큼(판정 131)', J(fo.bag));
 
   // ④
-  const G0 = GL.ledger(vil.econ, RES).reduce((a, r) => a + r.u, 0), s0 = sto[RES], z = give({ grilled_trout: 4 }, 30), rec = GL.ledger(vil.econ, RES), G1 = rec.reduce((a, r) => a + r.u, 0);
-  ok(GL.attached(vil.econ) && near(G1 - G0, z.d[RES]) && near(G1, sto[RES]) && sto[RES] > s0 && rec.some((r) => r.it === 'grilled_trout'), '④ 곳간 로트 장부도 익힌 음식 칸에 그 물고기로 · 합 = 재고', `${G1.toFixed(4)} = ${sto[RES]}`);
+  quiet(() => GL.sync([vil.econ]));   // 첫 하루 앞이면 장부가 아직 안 붙어 있다
+  const G0 = GL.ledger(vil.econ, RES).reduce((a, r) => a + r.u, 0), s0 = sto[RES], z = give({ grilled_trout: 4 }, 30, { pre: (p) => { H.Lots.reconcile(p, 'grilled_trout', p.inventory, H.zoneGameDay()); for (const r of H.Lots.of(p, 'grilled_trout')) r.e = 1; } }), rec = GL.ledger(vil.econ, RES), G1 = rec.reduce((a, r) => a + r.u, 0);
+  ok(GL.attached(vil.econ) && near(G1 - G0, z.d[RES]) && z.d[RES] < K.econUnitsOf('grilled_trout', 4) / SV.t2081Per('grilled_trout') && near(G1, sto[RES]) && sto[RES] > s0 && rec.some((r) => r.it === 'grilled_trout' && r.e >= 1), '④ 곳간 로트 장부도 익힌 음식 칸에 그 물고기로(나이째 · 하루 묵힌 만큼 적게) · 합 = 재고', `${G1.toFixed(4)} = ${sto[RES]}`);
 
   // ⑤
-  const rot = (it) => (p) => { H.Lots.reconcile(p, it, p.inventory, 0); for (const r of H.Lots.of(p, it)) r.e = (+r.e || 0) + 1000; };
+  const rot = (it) => (p) => { H.Lots.reconcile(p, it, p.inventory, H.zoneGameDay()); for (const r of H.Lots.of(p, it)) r.e = (+r.e || 0) + 1000; };
   const o1 = give({ grilled_carp: 2 }, 5, { pre: rot('grilled_carp') }), o2 = give({ fish_cooked: 2 }, 5, { pre: rot('fish_cooked') });
   ok([o1, o2].every((x) => x.left === 5 && !x.d[RES] && /상한 음식이 있습니다/.test(x.txt)) && o1.bag.grilled_carp === 2 && o2.bag.fish_cooked === 2, '⑤ 상한 구운 물고기 · 구운 생선은 안 받고 그대로 돌려줌', o1.txt);
   ok(row.give[0] === 'fish_cooked' && new Set(row.give).size === row.give.length && part.fish_cooked === 1 && give({ grilled_carp: 1 }, 3, { auto: true }).left === 0, '⑤ 게시판 줄에 받는 이름 · 몫(겹침 0) · 품목을 안 고른 납품도 채움', `${row.give.length}가지`);
