@@ -4424,8 +4424,8 @@ function buildDeliverable(depositMap) {
     if (!toEcon.has(res)) toEcon.set(res, item);   // 첫 항목이 대표
   }
   const D = { items, toEcon, fromEcon, sorted: _sortedForms(depositMap, items), hunt: _huntForms(items) };
-  //   ★[T2386] 존은 조리 표를 열량 정본에 걸기(`kcal.installCookRecipes`) **전에** 장부를 짓는다 — 그때 익힌 것의 열량은 0 이라 몫을 못 낸다. 처음 읽힐 때 다시 본다(한 번 서면 그 표로 굳는다).
-  if (process.env.T2386_COOKED_PAY !== '0' && items.has('cooked_food') && !D.hunt.has('cooked_food')) {
+  //   ★[T2386] 익힌 것의 몫은 처음 읽힐 때 세운다 — 존은 조리 표를 열량 정본에 걸기(`kcal.installCookRecipes`) **전에** 장부를 지어, 그때는 익힌 것의 열량이 0 이다. 한 번 서면 그 표로 굳는다.
+  if (process.env.T2386_COOKED_PAY !== '0' && items.has('cooked_food')) {
     const H = D.hunt; let done = false;
     Object.defineProperty(D, 'hunt', { enumerable: true, get() { if (!done) { const c = _cookedForms(items); if (c) { H.set('cooked_food', c); done = true; } } return H; } });
   }
@@ -4451,21 +4451,19 @@ function _sortedForms(depositMap, items) {
 //   값 = 그 하나가 부탁 몇 개 몫인가. 가죽 붙이 1 = 1. 고기는 열량 몫(`kcal.js` 낱개 열량의 비) — 10 퍼센트 안이면 1, 아니면 그 비(사슴 1,200 ÷ 날고기 1,500 = 0.8).
 //   ⚠**부탁 납품만** 읽는 표다(위 `sorted` 와 같은 까닭으로 `items` · `toEcon` · `fromEcon` 에 안 넣는다). 곳간에는 그 부탁의 칸(가죽 · 고기)으로 든다.
 const HUNT_SAME = 0.10;   // 이 안이면 같은 열량으로 친다(PM)
-const _kcalPart = (r) => (Math.abs(r - 1) <= HUNT_SAME ? 1 : +r.toFixed(12));   // 열량 비 → 몫(자릿수를 짧게 자르면 1/6 짜리 여섯이 1 을 넘어 하나 더 센다)
 function _huntForms(items) {
   const out = new Map();
-  if (process.env.T2378_HUNT_PAY !== '0') {
-    if (items.has('hide')) out.set('hide', { leather: 1, fur: 1 });
-    const K = items.has('meat') ? _kcal() : null, a = K ? K.kcalOf('meat_raw') : 0, b = K ? K.kcalOf('meat_game') : 0;
-    if (a > 0 && b > 0) out.set('meat', { meat_game: _kcalPart(b / a) });
-  }
-  const c = process.env.T2386_COOKED_PAY !== '0' ? _cookedForms(items) : null; if (c) out.set('cooked_food', c);
+  if (process.env.T2378_HUNT_PAY === '0') return out;
+  if (items.has('hide')) out.set('hide', { leather: 1, fur: 1 });
+  const K = items.has('meat') ? _kcal() : null, a = K ? K.kcalOf('meat_raw') : 0, b = K ? K.kcalOf('meat_game') : 0;
+  if (a > 0 && b > 0) out.set('meat', { meat_game: Math.abs(b / a - 1) <= HUNT_SAME ? 1 : +(b / a).toFixed(4) });
   return out;
 }
 // ★★[T2386 2026-12-25 · PM 카드 · 손잡이 `T2386_COOKED_PAY` 켬 기본 · `=0` = 종전] **익힌 음식 부탁은 불에 구운 물고기(`fish-grill.js` 스물한 종)도 받는다.**
 //   종전엔 낚아서 구운 것을 하나도 안 받았다. 몫 = 그 하나의 열량 ÷ 대표 품목(구운 생선) 열량 — 멸치 0.04 · 잉어 3.6 · 연어 9.8 이라 개수로 세면 안 맞는다.
 //   넣기 표에 이미 있던 익힌 것(구운 사냥 고기 …)도 같은 자로 센다(한 부탁 안에 자가 둘이면 큰 고기가 작은 물고기와 같은 하나가 된다).
 //   ⚠위 `hunt` 표와 같은 길 — 부탁 납품만 · 곳간에는 익힌 음식 칸으로 · 거래소 · 기부는 구운 물고기를 여전히 안 받는다.
+const _kcalPart = (r) => (Math.abs(r - 1) > HUNT_SAME ? +r.toFixed(12) : 1);   // 열량 비 → 몫(위와 같은 10 퍼센트 · 자릿수를 짧게 자르면 1/6 짜리 여섯이 1 을 넘어 하나 더 센다)
 const _grilled = () => { try { return require('./fish-grill').items(); } catch (e) { return {}; } };
 const t2386Grilled = (it) => process.env.T2386_COOKED_PAY !== '0' && Object.prototype.hasOwnProperty.call(_grilled(), it);
 function _cookedForms(items) {
