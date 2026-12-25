@@ -4036,6 +4036,9 @@ const FOOD_EFFECTS = {
 //   곳간·거래 — [T694] 켬(기본)이면 곳간 넣기 표(`villages.PV_DEPOSIT_MAP`)에 meat_game 줄이 있다(넣기·거래·게시판이 열량으로 다룬다 · `T694_GAME_MEAT=0` 이면 없다).
 //   훈제는 [T2043] `game-meat.js` ⑤ (훈제 사냥 고기 · 켬 기본 · `T2043_GAME_PRESERVE=0` 이면 종전 — 훈제는 meat_raw 만). [T2043 글자 고침]
 if (dropKgOn()) FOOD_EFFECTS.meat_game = Object.assign({}, FOOD_EFFECTS.meat_raw);
+// ★[T2401] 꿩 · 메추라기를 잡아 얻는 닭고기 — 표에 없어 "먹을 수 없습니다"였다(T2187 PM 결정 "줍거나 낚은 먹을 것은 먹을 수 있어야 한다"와 같은 꼴 · 날고기 줄 그대로).
+//   고기 부탁으로 곳간에 든 것은 거래소에서 그 이름 그대로 나온다(T768) — 못 먹으면 산 사람이 먹지 못할 고기를 받는다. 포만은 `kcal.js` 줄에서 유도.
+FOOD_EFFECTS.meat_chicken = Object.assign({}, FOOD_EFFECTS.meat_raw);
 // ★★[부패·보존 배치 2026-08-31] **보존식 4종** — 목록은 `spoil.PRESERVED_ITEMS` 가 정본이고
 //   여기서는 **효과만** 붙인다(품목 이름을 두 벌로 적지 않는다).
 //   ★값의 근거: 보존은 **수분을 빼는 일**이다. 같은 무게에 열량이 몰리므로 단위당 회복이 크지만,
@@ -19515,7 +19518,7 @@ const GL = T732_MOMENT ? require('./granary-lots') : null;
 function _t732DoorBegin(player, giveItems) {
   if (!GL || !player || !player.inventory) return null;
   const today = zoneGameDay(), map = SimVillages.playerVillageDepositMap() || {}, inv = player.inventory;
-  const inv0 = {}, snap = {}, _grl = require('./events').t2386Grilled;   // ★[T2386] 구운 물고기는 넣기 표에 없지만 부탁으로 나간다 — 그 로트(나이)도 따라가게
+  const inv0 = {}, snap = {}, _Ev = require('./events'), _grl = (it) => _Ev.t2386Grilled(it) || _Ev.t2401Bird(it);   // ★[T2401] 닭고기도 같은 꼴 · ★[T2386] 구운 물고기는 넣기 표에 없지만 부탁으로 나간다 — 그 로트(나이)도 따라가게
   const items = new Set(Object.keys(map));
   for (const it of Object.keys(inv)) items.add(it);   // 위세품 값처럼 재화 이름 그대로 들어오는 품목도(`food`)
   for (const it of items) {
