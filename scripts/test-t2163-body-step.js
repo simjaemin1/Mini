@@ -216,9 +216,10 @@ function run(src) {
   const nrB = (types) => { C.__ty = types; return vm.runInContext('onbNearRes(__cB, __ty)', C); };
   const RS = { state: { vid: 1, shelter: SH }, greet: { vid: 1, lines: ['', '지금은 급한 일이 없네. 마을 쉼터에서 쉬게.'] }, nearRes: nrB };
   const pr1 = plan(base(Object.assign({ bag: {}, bodyNeed: { thirst: 1, hunger: 1, cold: 1 } }, RS)));
-  r.restFood = pr1.stage === 'rest' && pr1.target && pr1.target.x === bushAt.x && flat(pr1).indexOf('가방에 먹을 것이 없습니다. 덤불 곁에서 [E] 키로 열매를 얻어 두십시오.') >= 0 && flat(pr1).indexOf('게시판') < 0 && pr1.where && pr1.where.dir === DW.dirWord(-1, 0);
+  //   ★[T2399] 배고픔 1단계면 집 없는 손님도 쉬어 가기 대신 배고픔 칸(같은 덤불 · 같은 쪽)
+  r.restFood = pr1.stage === 'eat' && pr1.target && pr1.target.x === bushAt.x && /^배가 고픕니다\. .*덤불 곁에서 \[E\] 키로 열매를 얻어 가방에서 드십시오\.$/.test(flat(pr1)) && flat(pr1).indexOf('게시판') < 0 && pr1.where && pr1.where.dir === DW.dirWord(-1, 0);
   r.restFoodTxt = flat(pr1);
-  r.restHerb = plan(base(Object.assign({ bag: { herb: 2 } }, RS))).restFood === true;   // 약초(+0)는 먹을 것이 아님 — 줄이 선다
+  const pr2 = plan(base(Object.assign({ bag: { herb: 2 } }, RS))); r.restHerb = pr2.selfFood === 'forage' && pr2.target.x === bushAt.x;   // ★[T2399] 안 고프면 제 먹을 것 마련 칸
   return r;
 }
 // ⑧′ 몸 멀쩡 · 가방에 먹을 것 있음 = 고치기 전(T2167 끝 24d67b921)과 바이트 같음 · ⑨ 도구 칸 재료에 "어디서"
@@ -235,8 +236,8 @@ function cmp(src, old) {
     anchor: (vid) => (vid === 1 ? { x: px(0, -5).x, y: px(0, -5).y, name: '농촌22' } : null), itemKo: ko, words: DW.dirWord, wordsCell: CELL, wordsNear: 10, foodFx: FX, toolCfg: { bare: BARE }, nearRes: nr }, extra || {});
   const P = (X, I) => { X.__I = I; return JSON.stringify(vm.runInContext('onbNextPlan(__I)', X)); };
   let same = 0, n = 0;
-  //   ★[T2383] 배고픔 1단계 + 성한 먹을 것 = 먹기 칸(새 규칙) → 배고픔 1 은 권하지 않는 날고기에서만 견준다
-  for (const bag of [{ berry: 1 }, { food_cooked: 2, twig: 1 }, { meat_raw: 1 }]) for (const bn of [{ thirst: 0, hunger: 0 }, { thirst: 1, hunger: bag.meat_raw ? 1 : 0, cold: 1 }]) for (const st of [{}, { greet: null }, { nearVid: null, greet: null }]) {
+  //   ★[T2383] 배고픔 1단계 + 성한 먹을 것 = 먹기 칸 · ★[T2399] 권하지 않는 날고기뿐이면 배고픔 칸 → 배고픔 0 에서만 견준다
+  for (const bag of [{ berry: 1 }, { food_cooked: 2, twig: 1 }, { meat_raw: 1 }]) for (const bn of [{ thirst: 0, hunger: 0 }, { thirst: 1, hunger: 0, cold: 1 }]) for (const st of [{}, { greet: null }, { nearVid: null, greet: null }]) {
     n++; if (P(N, I0(nrN, Object.assign({ bag, bodyNeed: bn }, st))) === P(O, I0(nrO, Object.assign({ bag, bodyNeed: bn }, st)))) same++;
   }
   const T = { bare: BARE, verbs: { fell: { ok: ['crude_axe'], make: 'crude_axe', act: '나무를 벨' }, quarry: { ok: ['crude_pick'], make: 'crude_pick', act: '돌을 캘', hint: '자갈은 바위 곁에서 맨손으로 주울 수 있습니다.' } }, via: {} };
@@ -433,12 +434,12 @@ ok(R.wakeChain, '⑦′ [T2257] 깬 꼴 + 불 · 쉼터 둘 다 없음 → 불 �
 ok(R.wakeNear, '⑦′ [T2257] 상태 쉼터 · 본 칸 쉼터 가운데 가까운 것');
 ok(R.coldOrder, '★⑦ 겹침 — 단계 높은 것 · 같으면 목마름 → 추위 → 배고픔');
 ok(R.coldMoodle, '⑦ 추위 무들 단계 그대로 · 무들 칸에서 밀려도 깎는 중이면 3');
-ok(R.restFood, '★⑧ 몸 멀쩡 · 가방에 먹을 것 없음 → "쉬어 가기" 아래 덤불 쪽 + 걸음(목표 = 덤불 · 게시판 글 없음)', R.restFoodTxt);
+ok(R.restFood, '★⑧ 배고픔 1단계 · 가방에 먹을 것 없음 → 덤불 쪽 + 걸음(목표 = 덤불 · 게시판 글 없음)', R.restFoodTxt);
 ok(R.restHerb, '⑧ 약초(허기 +0)만 있으면 먹을 것 없음으로 침');
 const OLD = (() => { try { return require('child_process').execSync('git show 24d67b921:public/client/70-lobby.js', { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 << 20 }); } catch (e) { return null; } })();
 if (OLD) {
   const Q = cmp(LOB, OLD);
-  ok(Q.same, '★⑧′ 몸 멀쩡 · 가방에 먹을 것 있음 = 고치기 전(T2167 끝)과 칸 바이트 같음(여러 칸 · 단계 0 · 1)', Q.sameTxt);
+  ok(Q.same, '★⑧′ 몸 멀쩡 · 가방에 먹을 것 있음 = 고치기 전(T2167 끝)과 칸 바이트 같음(여러 칸)', Q.sameTxt);
   ok(Q.toolWhere, '★⑨ 도구 칸 "자갈 0개"에 어디서 한 줄 + 목표 = 본 바위', Q.toolTxt);
   ok(Q.toolHint, '⑨ 그 도구 문에 이미 "어디서"(hint)가 있으면 같은 말을 두 번 안 하고 목표(본 바위)와 누를 키만 닮(T2188)');
 } else console.log('  · ⑧′ ⑨ 옛 글자(24d67b921)를 못 읽어 건너뜀(얕은 받음)');
