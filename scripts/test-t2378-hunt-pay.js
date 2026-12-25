@@ -88,7 +88,7 @@ const J = JSON.stringify, near = (a, b) => Math.abs(a - b) < 1e-3;
   ok(old.left === 2 && old.bag.meat_game === 2 && !old.d.meat && /상한 것을 받지 않습니다/.test(old.txt), '⑤ 상한 고기는 안 받고 그대로 돌려줌', old.txt);
   hang('meat', 1); const row = SV.villageBoard(v.id, C(v.cx), C(v.cy)).rows.find((r) => r.item === 'meat');
   hang('hide', 1); const rowH = SV.villageBoard(v.id, C(v.cx), C(v.cy)).rows.find((r) => r.item === 'hide');
-  ok(J([row.give, row.part, rowH.give, rowH.part]) === J([['meat_raw', 'meat_game'], { meat_game: 0.8 }, ['hide', 'leather', 'fur'], { leather: 1, fur: 1 }]) && give({ fur: 1 }, 'hide', 1, { auto: true }).left === 0 && give({ meat_game: 1 }, 'meat', 1, { auto: true }).left === 0, '⑤ 게시판 줄에 받는 이름과 몫 · 품목을 안 고른 납품(Shift N)도 채움', J([row.give, rowH.give]));
+  ok(J([row.give, row.part, rowH.give, rowH.part]) === J([['meat_raw', 'meat_game', 'meat_bear'], { meat_game: 0.8, meat_bear: 1 }, ['hide', 'leather', 'fur'], { leather: 1, fur: 1 }]) && give({ fur: 1 }, 'hide', 1, { auto: true }).left === 0 && give({ meat_game: 1 }, 'meat', 1, { auto: true }).left === 0, '⑤ 게시판 줄에 받는 이름과 몫 · 품목을 안 고른 납품(Shift N)도 채움', J([row.give, rowH.give]));
 
   // ⑥
   const D = L.deliverable, dep = SV.playerVillageDeposit(vil, { leather: 3 }, { leather: 3 }), q = SV.villageTradeQuote(v.id, C(v.cx), C(v.cy), 'leather', 'stone', 1, null, {});
@@ -120,7 +120,7 @@ const J = JSON.stringify, near = (a, b) => Math.abs(a - b) < 1e-3;
 
   console.log('\n미끼');
   const eb = (a, b, f) => { const s = LB.swap(ESRC, a, b); let red = false; if (s.n === 1) try { red = !f(loadEvents(s.src)); } catch (e) { red = false; } return { n: s.n, red }; };   // 사본이 죽은 빨강은 안 셈
-  const b1 = eb('return h ? base.concat(Object.keys(h)) :', 'return h ? base :', hideOk), b2 = eb('if (it === _srt || (_hunt && _hunt[it]))', 'if (it === _srt)', hideOk), b3 = eb('<= HUNT_SAME ? 1 :', '<= 9 ? 1 :', meatOk);
+  const b1 = eb('return h ? base.concat(Object.keys(h)) :', 'return h ? base :', hideOk), b2 = eb('if (it === _srt || (_hunt && _hunt[it]))', 'if (it === _srt)', hideOk), b3 = eb('meat_game: Math.abs(b / a - 1) <= HUNT_SAME ? 1 :', 'meat_game: Math.abs(b / a - 1) <= 9 ? 1 :', meatOk);
   ok(b1.n === 1 && b1.red, '미끼 ㉠ 옛 문(넣기 표만) → ② 빨강 — 바꾼 자리 1곳', `${b1.n}`);
   ok(b2.n === 1 && b2.red, '미끼 ㉡ 부탁 칸으로 넣기를 뺌 → ② 빨강 — 바꾼 자리 1곳', `${b2.n}`);
   ok(b3.n === 1 && b3.red, '미끼 ㉢ 열량 몫을 1 로 → ③ 빨강 — 바꾼 자리 1곳', `${b3.n}`);
