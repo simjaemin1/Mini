@@ -1,0 +1,21 @@
+# 임시 탐침(T2384) — test-t2373-resume-ss 를 CI 러너에서 되풀이 · 다음 커밋에서 지운다
+name: t2384-probe
+on:
+  push:
+    branches: ['claude/project-thread-812gq2']
+    paths: ['.github/workflows/t2384-probe.yml']
+concurrency: { group: 't2384-${{ github.sha }}' }
+jobs:
+  resume:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy: { fail-fast: false, matrix: { i: [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15] } }
+    env: { TIDE_FREEZE_MS: '372603', T2352_SHORT: '1', DRAIN_SEC: '2' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22', cache: 'npm' }
+      - run: npm ci --no-audit --no-fund
+      - run: |
+          set +e
+          for k in 1 2; do node scripts/test-t2373-resume-ss.js > /tmp/t.log 2>&1; echo "PROBE rc=$?"; grep -E "✗|✓|정보|===" /tmp/t.log | sed 's/^/P /' | cut -c1-420; done
