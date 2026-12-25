@@ -1793,7 +1793,8 @@ function t2382Min(item, rewItem, D) {   // 열량 규칙이 걸리는 짝만 —
 }
 //   올려 세운 부탁(아직 아무도 안 냄)은 나눠 내면 삯이 0개가 된다 — 고기 셋을 하나씩 내면 0 · 0 · 0. 그래서 삯 1개가 안 되는 몫은 받지 않고 모아 오게 한다. 걸린 줄 하나로 가린다(저장 칸 0).
 const _t2382Up = (req, D) => T2382_ON() && req.qty > 1 && t2382Min(req.item, req.rewItem, D) === req.qty;
-const t2382Whole = (req, D) => !(req.filled > 0) && _t2382Up(req, D);
+//   ★[T2389 · PM 12-25] 끝수를 부탁이 기억하면(켬 기본) 나눠 내도 삯이 쌓이니 막지 않는다 — 이 문은 되돌림 `T2389_PAY_SUM=0` 에서만 선다.
+const t2382Whole = (req, D) => !T2389_ON() && !(req.filled > 0) && _t2382Up(req, D);
 function t2382Short(req, D, inventory, o = {}) {   // 이 가방으로는 부탁을 다 못 채우고 삯도 0개인가
   if (!t2382Whole(req, D)) return false;
   const h = D.hunt && D.hunt.get(req.item), U = typeof o.unitsOf === 'function' ? o.unitsOf : _kcal().econUnitsOf, P = typeof o.per === 'function' ? o.per : () => 1;

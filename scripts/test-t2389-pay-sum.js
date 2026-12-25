@@ -68,6 +68,7 @@ const readBack = (src) => { const m = /state\.ledger\.loadRequest\(r\.vid, (\{[^
     { item: 'wood', qty: 10, rew: 'rice', rq: 7, l: [['wood', 10]], full: Math.floor(7 * K.DAY_KCAL / K.kcalOf('rice')) },
     { item: 'wood', qty: 9, rew: 'stone', rq: 5, l: [['wood', 5]] },
     { item: 'meat', qty: 20, rew: 'food', rq: 20, l: [['meat_raw', 11]] },
+    { item: 'meat', qty: 3, rew: 'food', rq: 1, l: [['meat_game', 3]], full: 1 },   // 올려 세운 부탁(T2382) — 종전엔 하나씩이면 안 받았다
     { item: 'meat', qty: 20, rew: 'food', rq: 20, l: [['meat_game', 13]] },
     { item: 'cooked_food', qty: 40, rew: 'stone', rq: 130, l: [['grilled_anchovy', 54]] },
     { item: 'cooked_food', qty: 40, rew: 'food', rq: 40, l: [['grilled_crucian', 7], ['grilled_carp', 2]] },
