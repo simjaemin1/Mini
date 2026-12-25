@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        run: ['N 1 3','N 2 3','N 3 3','N 4 3','N 5 3','N 6 3','N 7 3','N 8 3','N 9 3','N 10 3','O 1 7','O 2 7','O 3 7','O 4 7','O 5 7','O 6 7','K 1 3','K 2 3']
+        run: ['N 1 3','N 2 3','N 3 3','N 4 3','N 5 3','N 6 3','N 7 3','N 8 3','N 9 3','N 10 3','K 1 2','S 1 1','R 1 3','R 2 3']
     env: { TIDE_FREEZE_MS: '372603', T2352_SHORT: '1', DRAIN_SEC: '2' }
     steps:
       - uses: actions/checkout@v4
@@ -23,12 +23,14 @@ jobs:
           set +e
           set -- ${{ matrix.run }}; M=$1; J=$2; N=$3
           [ $M = O ] && export SLICER_DAY_MS=5000 SLICER_DAYS=6
+          [ $M = S ] && export SLICER_SABOTAGE=1
+          [ $M = R ] && export SLICER_PHASE_ROLL=17
           [ $M = K ] && export SLICER_BAIT=skip-trade
           export DAYTRACE_OUT=/tmp/dt.jsonl NODE_OPTIONS="--require $PWD/계측/T2387_2026-12-25/날자취.js"
           for k in $(seq $N); do
             rm -f /tmp/dt.jsonl /tmp/d.json; s=$(date +%s)
             T665_DUMP=/tmp/d.json node scripts/test-tick-slicer.js > /tmp/t.log 2>&1; echo "PROBE $M$J-$k rc=$? $(($(date +%s)-s))s"
-            grep -E "✗|⑥|2B|마감이 하루|통과 /" /tmp/t.log | sed "s/^/P $M$J-$k /" | cut -c1-600
+            grep -E "✗|⑥|2B|가장 긴 마감|쉼표 조각이|⑩ ★미끼|통과 /" /tmp/t.log | sed "s/^/P $M$J-$k /" | cut -c1-600
             echo "DAYS $M$J-$k $(gzip -c /tmp/dt.jsonl | base64 -w0)"; echo "RAW $M$J-$k $(gzip -c /tmp/d.json | base64 -w0)"
           done
           true

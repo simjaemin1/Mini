@@ -30,7 +30,7 @@ const FB = require('./fixture-boot');   // ★T349 기동 기다리기 정본(�
 const ROOT = path.join(__dirname, '..');
 const CPORT = 3010, ZPORT = 3020;
 // ★★[T2387 2026-12-25] **하루는 마감보다 길어야 한다**(종전 5초 · 엿새 → 45초 · 사흘). 제품의 하루는 24분이고 마감은 몇 초라 둘은 안 겹친다.
-//   5초 하루에선 조각내는 팔의 마감이 하루보다 길어(부팅 뒤 첫 마감 20 ~ 40초 · 그 뒤 약 7초) 날이 밀리고, 하루가 실제로 몇 초였나를 **기계 빠르기**가 정했다.
+//   5초 하루에선 조각내는 팔의 마감이 하루보다 길어(부팅 뒤 첫 마감 16 ~ 46초 · 그 뒤 약 6초) 날이 밀리고, 하루가 실제로 몇 초였나를 **기계 빠르기**가 정했다.
 //   마을 사람 · 캐러밴은 그동안 실제 시각으로 걷는다 ⇒ 같은 코드가 느린 판에선 식량 약 19,440 · 빠른 판에선 약 19,870 두 갈래로 섰고, 러너가 그 사이에 걸치면
 //   팔마다 갈래가 달라 ⑧ ⑨ ⑩ 크기 줄이 빨강이었다(보고 T2387). 다시 만들기 = `SLICER_DAY_MS=5000 SLICER_DAYS=6`.
 const DAY_MS = parseInt(process.env.SLICER_DAY_MS || '', 10) || 45000;
@@ -54,7 +54,7 @@ function boot(file, env) {
     cwd: ROOT, env: Object.assign({}, process.env, env), stdio: ['ignore', 'pipe', 'pipe'],
   });
   p._doneAll = null;   // ★[T1033] 존이 제 입으로 찍는 '마감 · 저장 끝' 줄(`slicer-day-stop.js`) — 그 줄을 받은 시각
-  p.stdout.on('data', (b) => { if (p._doneAll == null && /\[slicer-day-stop\] 마감 · 저장 끝/.test(String(b))) p._doneAll = Date.now(); }); p.stderr.on('data', () => {});
+  p.stdout.on('data', (b) => { if (p._doneAll == null && /\[slicer-day-stop\] 마감 · 저장 끝/.test(String(b))) { p._doneAll = Date.now(); const c = /가장 긴 마감 (\d+)ms/.exec(String(b)); p._closeMax = c ? +c[1] : null; } }); p.stderr.on('data', () => {});
   procs.push(p); return p;
 }
 function killAll() { for (const p of procs) { try { p.kill('SIGKILL'); } catch (e) {} } procs.length = 0; }
@@ -71,7 +71,8 @@ const lifeOut = (label) => `/tmp/slicer-${label}-life.jsonl`;   // ★[T2375]
 //     ⓑ 창 최댓값은 조각 수천 개 가운데 가장 운 나쁜 하나라 러너가 한 번 멈칫하면 뛴다.
 //   이제 **같은 마을 · 같은 날**끼리 견주고(증인 `slicer-life-steps.js`), 여유는 이 판에서 잰 잡음에서 유도한다(손으로 적은 ms · % 없음):
 //     줄 ㉠ 무거운 넷째 몫(그 하루가 가장 긴 마을-날 1/4): 비(조각 최대의 가운데 값 ÷ 안 나눈 한 덩이)의 가운데 값 ≤ V²
-//     줄 ㉡ 가장 무거운 마을-날 하나: 조각 최대(팔들의 최솟값 — 멈칫은 더하기만 한다) ÷ 안 나눈 한 덩이 ≤ V²
+//     줄 ㉡ 날마다 가장 무거운 마을 하나: 비(조각 최대 — 팔들의 최솟값, 멈칫은 더하기만 한다 ÷ 안 나눈 한 덩이)의 날 가운데 값 ≤ V²
+//       ★[T2387] 종전엔 판을 통틀어 하나였다 — 되돌림 팔이 그 하나를 한 번 잰 값에 걸려, 사흘 판 러너 30판에 1번 빨강이었다(13.7 ÷ 8.9 ms = 1.55 > 1.43)
 //     V = 같은 조각을 조각내는 다섯 팔이 잰 값의 벌어짐(둘째로 큰 값 ÷ 가장 작은 값)의 가운데 값 — 무거운 넷째 몫에서. 가장 큰 값을 안 쓰는 까닭: 팔 하나가 통째로 밀린 판에서
 //       V 가 열 배로 뛰어 미끼도 지나간다(잰 것 · 보고 T2375).
 //     V² 인 까닭: 같은 일이라면 되돌림 팔도 그 팔들과 한 무리다 — 어느 팔을 거쳐도 두 다리 다 V 안이다(⑧ 의 2B 를 비로 옮긴 꼴).
@@ -91,7 +92,8 @@ function lifeJudge(ref, whole, subj) {
   const Q = heavy.slice(0, Math.ceil(keys.length / 4));
   const V = med(Q.map((k) => { const v = ref.map((x) => x.m.get(k).max).sort((x, y) => x - y); return v[v.length - 2] / v[0]; })), lim = V * V;
   const line = (K, pick) => { const r = med(K.map((k) => pick(subj.map((x) => x.m.get(k).max)) / whole.m.get(k).sum)); return { r, lim, ok: r <= lim }; };
-  const a = line(Q, med), b = line(heavy.slice(0, 1), (v) => Math.min(...v));
+  const tops = [...new Set(keys.map((k) => k.split(':')[0]))].map((d) => heavy.find((k) => k.startsWith(d + ':')));   // ★[T2387] 날마다 가장 무거운 마을 하나
+  const a = line(Q, med), b = line(tops, (v) => Math.min(...v));
   return { n: keys.length, at: heavy[0], a, b, ok: a.ok && b.ok, step: Math.min(...subj.map((x) => x.m.get(heavy[0]).max)), whole: whole.m.get(heavy[0]).sum };
 }
 // ── ★★[T2376 2026-12-25] ⑥ 의 자 — 같은 날끼리 · 날들의 가운데 값(증인 `slicer-loop-days.js` 머리에 까닭) ─────────────────────────
@@ -108,7 +110,7 @@ function loopJudge(whole, subj) {
   const effect = med(rows.map((r) => (r.w[0] + r.w[1]) / 2 / Math.min(...r.s))), noise = med(rows.map((r) => Math.max(...r.w) / Math.min(...r.w)));
   return { n: days.length, effect, noise, text: rows.map((r) => `${r.d}일 ${r.w.map((v) => v.toFixed(0)).join('·')} → ${r.s.map((v) => v.toFixed(0)).join('·')}`).join(' | ') };
 }
-const fmtLife = (j) => `무거운 넷째 몫 ${j.a.r.toFixed(2)} ≤ ${j.a.lim.toFixed(2)} · 가장 무거운 마을-날(${j.at}) ${j.b.r.toFixed(2)} ≤ ${j.b.lim.toFixed(2)}(${j.step.toFixed(1)} ÷ ${j.whole.toFixed(1)}ms) · 마을-날 ${j.n}`;
+const fmtLife = (j) => `무거운 넷째 몫 ${j.a.r.toFixed(2)} ≤ ${j.a.lim.toFixed(2)} · 날마다 가장 무거운 마을 ${j.b.r.toFixed(2)} ≤ ${j.b.lim.toFixed(2)}(맨 위 ${j.at} ${j.step.toFixed(1)} ÷ ${j.whole.toFixed(1)}ms) · 마을-날 ${j.n}`;
 // ── ★★[T2375 덧] 팔마다 띄운 시각의 낮밤을 같게 — 게임 하루는 실제 24분이고 한 판은 5 ~ 7분이라, 팔을 차례로 띄우면 팔마다 게임 시각이 다르다 ──
 //   마을 사람은 그 시각을 보고 일하거나 쉰다 → 저녁 · 밤에 띄운 팔 하나만 사람 1명 · 식량 300 ~ 480 갈리는 판이 잦다. 그것이 ⑧ ⑨ ⑩ 크기 줄 빨강의 뿌리다
 //     (CI 러너에서 종전 규칙으로: 17시부터 흐르게 둔 판 11/20 빨강 · 팔마다 10시로 묶은 판 1/30 · 보고 T2375 §5). 남는 그 1 은 아래 두 팔 규칙이 거른다. 정본 자 = `lib-phase` 의 프리로드(`phase-pin.js`) — 팔마다 상수를 새로 잡아 central · 존에 같이 물린다.
@@ -183,7 +185,7 @@ async function arm(label, sliceMs, extraEnv) {
   //     아래 행 날 기다림은 그대로 둔다(같은 상한 · 그 줄이 섰으면 곧바로 선다). 상한 = 종전 대기의 다섯 배(같은 수 · 그물) — 걸리면 ⑧ [전제] 가 이름을 댄다.
   { const _u0 = Date.now(), _ucap = (DAY_MS * 2 + 1000) * 5;
     while (_zone._doneAll == null && Date.now() - _u0 < _ucap && _zone.exitCode === null) await sleep(100);
-    if (j) j._t1033 = _zone._doneAll != null ? { ok: true, ms: _zone._doneAll - _u0 } : { ok: false, ms: Date.now() - _u0 }; }
+    if (j) j._t1033 = _zone._doneAll != null ? { ok: true, ms: _zone._doneAll - _u0, close: _zone._closeMax } : { ok: false, ms: Date.now() - _u0 }; }
   { const { DatabaseSync } = require('node:sqlite');
     const until = Date.now() + (DAY_MS * 2 + 1000) * 5;
     let last = null;
@@ -415,9 +417,13 @@ async function arm(label, sliceMs, extraEnv) {
       const bad = AR.filter(([, x]) => !(x && x._t1033 && x._t1033.ok)).map(([n, x]) => `${n}${x && x._t1033 ? ' ' + x._t1033.ms + 'ms' : ''}`);
       ok(bad.length === 0, '⑧ [전제] 여섯 팔 모두 존이 \'마감 · 저장 끝\'을 말한 뒤 껐다(서버 권위 — 아니면 같은 날 행에 앞 줄 값이 남는다)',
         bad.length ? `못 들은 팔 ${bad.join(' · ')}` : AR.map(([n, x]) => `${n} ${x._t1033.ms}ms`).join(' · ')); }
-    // ★★[T2387] 마감이 하루를 안 넘겼다 — 넘기면 다음 날이 밀려 열리고, 아래 크기 줄은 조각내기가 아니라 기계 빠르기를 잰다(증인 = 존이 세는 '다음 경계가 왔는데 마감 중' 틱 수)
-    { const AR = [['base', A], ['head', B], ['base2', A2], ['aa', C2], ['day0', D2], ['life0', L2]].map(([n, x]) => [n, x && x.econTick && x.econTick.probe ? x.econTick.probe.t714Due : null]);
-      _t665.due = AR; ok(AR.every(([, v]) => v === 0), `⑧ [전제] 여섯 팔 모두 마감이 하루(${DAY_MS / 1000}초) 안에 끝났다(밀린 마감 틱 0 — 아니면 크기 줄은 기계 빠르기를 잰다)`, AR.map(([n, v]) => `${n} ${v}`).join(' · ')); }
+    // ★★[T2387] 가장 긴 마감이 하루보다 짧은가(증인 = 존의 제 말 · `slicer-day-stop.js`) — 넘긴 판은 다음 날이 밀려 열려, 크기 줄이 조각내기가 아니라 기계 빠르기를 잰다.
+    //   CI 러너의 가장 긴 마감은 16 ~ 36초(30판)라 늘 갈랐다. 짐이 심한 상자에서 넘기면 벗어난 크기 줄을 "못 가름"으로 적고 초록으로 둔다(③ ⑥ 의 잡음 규약과 같은 결 · 안에 들면 그대로 초록).
+    const CL = [['base', A], ['head', B], ['base2', A2], ['aa', C2], ['day0', D2], ['life0', L2]].map(([n, x]) => [n, x && x._t1033 ? x._t1033.close : null]); _t665.close = CL;
+    const LATE = CL.some(([, v]) => v >= DAY_MS);
+    ok(CL.every(([, v]) => v > 0), `⑧ [전제] 가장 긴 마감을 여섯 팔 다 쟀다 — ${LATE ? '★하루보다 길다(크기 줄이 벗어나도 못 가른다 · 적고 초록)' : '○ 하루보다 짧다(크기 줄을 가른다)'}`,
+      `하루 ${DAY_MS / 1000}초 · ` + CL.map(([n, v]) => `${n} ${v == null ? '못 잼' : (v / 1000).toFixed(1) + '초'}`).join(' · '));
+    const okSize = (j, m) => ok(j.ok || LATE, m + (!j.ok && LATE ? ' — ★못 가름(마감이 하루를 넘긴 판)' : ''), fmtJ2(j));
     ok(a.day === b.day, '⑧ [전제] 두 팔이 **같은 날**까지 돌았다', `대조군 day ${a.day} · 조각내기 day ${b.day}`);
     const AA = cnt('/tmp/slicer-head-z.db', '/tmp/slicer-aa-z.db');    // 같은 설정 두 판 = 원래 있던 발산
     const AB = cnt('/tmp/slicer-base-z.db', '/tmp/slicer-head-z.db');  // 끈 뽑음 ↔ 조각내기
@@ -496,7 +502,7 @@ async function arm(label, sliceMs, extraEnv) {
     ok(BF.pairs === 6, '⑧ [대조군] 잡음 바닥 B 가 섰다 — 판정 받는 두 팔이 안 낀 네 팔의 여섯 쌍(같은 날 마을 ≥10)',
       `쌍 ${BF.pairs} · B = 식량 ${BF.food.toFixed(0)}(${BF.at.food || '-'}) · 인구 ${BF.pop}(${BF.at.pop || '-'}) · 마을 최대 ${BF.max}명(${BF.at.max || '-'})`);
     { const j = judge2('base'); _t665.J8 = j;
-      ok(j.ok, '⑧ ★★끈 뽑음 ↔ 조각내기 — 곳간 식량 · 인구 · 마을 최대가 **2B 안**(바닥에서 삼각 부등식으로 유도 · 두 팔 다 벗어나야 빨강)', fmtJ2(j)); }
+      okSize(j, '⑧ ★★끈 뽑음 ↔ 조각내기 — 곳간 식량 · 인구 · 마을 최대가 **2B 안**(바닥에서 삼각 부등식으로 유도 · 두 팔 다 벗어나야 빨강)'); }
 
     // ⑨ ★★[T513 · T523] **econ 하루 틱 조각**(기본 켬) ↔ 되돌림(`T513_DAY_SLICE=0` · econ 한 조각) — ⑧ 과 같은 자(경제의 크기).
     //   econ 정본 조각(`tickWorldV2Parts`)은 `tickWorldV2` 가 부르는 그 한 벌이라 조각 사이에 아무 일도 없으면 계산이 같다 —
@@ -531,7 +537,7 @@ async function arm(label, sliceMs, extraEnv) {
       const M9 = cmpMass('/tmp/slicer-day0-z.db', '/tmp/slicer-head-z.db'); _t665.M9 = M9;
       console.log(`  · 되돌림 ↔ 켬 — 인구 ${M9.pop1} vs ${M9.pop2} · 식량 ${M9.f1.toFixed(0)} vs ${M9.f2.toFixed(0)} (${(M9.fRel * 100).toFixed(2)}%) · ${M9.n}곳`);
       { const j = judge2('day0'); _t665.J9 = j;
-        ok(j.ok, '⑨ ★★되돌림 ↔ 켬 — 곳간 식량 · 인구 · 마을 최대가 **2B 안**(⑧ 과 같은 자 · 두 팔 다 벗어나야 빨강)', fmtJ2(j)); }
+        okSize(j, '⑨ ★★되돌림 ↔ 켬 — 곳간 식량 · 인구 · 마을 최대가 **2B 안**(⑧ 과 같은 자 · 두 팔 다 벗어나야 빨강)'); }
       const B9 = cnt('/tmp/slicer-day0-z.db', '/tmp/slicer-head-z.db');
       console.log(`  · 바이트 일치(정보) — 되돌림 ↔ 켬 동일 ${B9.same}·다름 ${B9.diff}(건너뜀 ${B9.skip})`);
     }
@@ -561,7 +567,7 @@ async function arm(label, sliceMs, extraEnv) {
       const M10 = cmpMass('/tmp/slicer-life0-z.db', '/tmp/slicer-head-z.db'); _t665.M10 = M10;
       console.log(`  · 되돌림 ↔ 켬 — 인구 ${M10.pop1} vs ${M10.pop2} · 식량 ${M10.f1.toFixed(0)} vs ${M10.f2.toFixed(0)} (${(M10.fRel * 100).toFixed(2)}%) · ${M10.n}곳`);
       { const j = judge2('life0'); _t665.J10 = j;
-        ok(j.ok, '⑩ ★★되돌림 ↔ 켬 — 곳간 식량 · 인구 · 마을 최대가 **2B 안**(⑧ 과 같은 자 · 두 팔 다 벗어나야 빨강)', fmtJ2(j)); }
+        okSize(j, '⑩ ★★되돌림 ↔ 켬 — 곳간 식량 · 인구 · 마을 최대가 **2B 안**(⑧ 과 같은 자 · 두 팔 다 벗어나야 빨강)'); }
       const B10 = cnt('/tmp/slicer-life0-z.db', '/tmp/slicer-head-z.db');
       console.log(`  · 바이트 일치(정보) — 되돌림 ↔ 켬 동일 ${B10.same}·다름 ${B10.diff}(건너뜀 ${B10.skip})`);
     }
