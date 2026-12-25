@@ -4434,9 +4434,12 @@ function _huntForms(items) {
   const K = items.has('meat') ? _kcal() : null, a = K ? K.kcalOf('meat_raw') : 0, b = K ? K.kcalOf('meat_game') : 0;
   if (a > 0 && b > 0) out.set('meat', { meat_game: Math.abs(b / a - 1) <= HUNT_SAME ? 1 : +(b / a).toFixed(4) });
   //   ★★[T2395 2026-12-25 · PM 카드 · 손잡이 `T2395_BEAR_PAY` 켬 기본 · `=0` = 종전] 곰고기도 같은 자로 받는다(1,610 ÷ 1,500 = 1.07 → 1). 곰을 잡으면 사슴·들짐승고기가 아니라 곰고기만 나와 못 냈다.
-  //   가축 · 새 고기는 열량 줄(`kcal.js`)이 없어 안 받는다 — 줄이 서면 여기 이름만 더한다.
+  //   가축 고기는 열량 줄(`kcal.js`)이 없어 안 받는다 — 줄이 서면 여기 이름만 더한다.
   const c = out.has('meat') && process.env.T2395_BEAR_PAY !== '0' ? K.kcalOf('meat_bear') : 0;
   if (c > 0) out.get('meat').meat_bear = Math.abs(c / a - 1) <= HUNT_SAME ? 1 : +(c / a).toFixed(4);
+  //   ★★[T2401 2026-12-26 · PM 카드 · 손잡이 `T2401_BIRD_PAY` 켬 기본 · `=0` = 종전] 꿩 · 메추라기를 잡아 얻는 닭고기도 같은 자로 받는다(한 개 0.5 kg · 665 ÷ 1,500 = 0.4433).
+  const d = out.has('meat') && process.env.T2401_BIRD_PAY !== '0' ? K.kcalOf('meat_chicken') : 0;
+  if (d > 0) out.get('meat').meat_chicken = Math.abs(d / a - 1) <= HUNT_SAME ? 1 : +(d / a).toFixed(4);
   return out;
 }
 // ★★[T2386 2026-12-25 · PM 카드 · 손잡이 `T2386_COOKED_PAY` 켬 기본 · `=0` = 종전] **익힌 음식 부탁은 불에 구운 물고기(`fish-grill.js` 스물한 종)도 받는다.**
@@ -5912,7 +5915,8 @@ const T2382_MAX_UP = 10;   // 배 — 올린 개수가 원래의 이 배를 넘�
 const _t2382Got = (rewIt, u) => { const K = _kcal(); return Math.floor(((K && K.kcalOf(rewIt) > 0) ? K.itemsOf(rewIt, u).items : u) + 1e-6); };
 const _t2382View = (req, D) => (T2276_REQ() ? t2276RewView(req, D) : null);
 //   삯을 그 열량으로 치는 품목인가 — 규칙 품목(`GI`) · ★[T2386] 넣기 표 밖의 구운 물고기는 그 부탁의 대표 품목을 따른다(게시판이 보인 삯과 받는 삯이 같은 자).
-const _kcalPaid = (D, res, it, GI) => GI.has(it) || (t2386Grilled(it) && GI.has((D.items.get(res) || [])[0]));
+//     ★[T2401] 닭고기도 넣기 표 밖이라 같은 꼴 — 안 넣으면 새 고기만 열량이 아니라 약속한 삯대로 받는다(사슴 · 곰과 다른 자).
+const _kcalPaid = (D, res, it, GI) => GI.has(it) || ((it === 'meat_chicken' || t2386Grilled(it)) && GI.has((D.items.get(res) || [])[0]));
 //   열량 규칙(판정 131)이 걸리는 짝이면 (개수) → { u: 보이는 삯, n: 그 낱개 } · 아니면 null. 사냥 꼴이 있으면 그 꼴로만 채웠을 때도 본다(낱개는 적은 쪽).
 function _t2382Pay(item, rewItem, D) {
   const u1 = _t2382View({ item, rewItem, qty: 1 }, D); if (u1 == null) return null;
@@ -13049,6 +13053,12 @@ if (require('./animals').dropKgOn()) KCAL_PER_KG.meat_game = 1200;   // USDA FDC
 //   품목·드롭·굽기·곳간은 `server/game-meat.js`(손잡이 정본) · `animals.dropsOf`(곰 드롭의 고기 칸 = 곰고기) · `villages.PV_DEPOSIT_MAP`.
 //   ★익힌 둘(구운 사슴·들짐승고기 · 삶은 곰고기)은 이 표에 안 적는다 — 아래 §2 가 레시피 재료 열량 × 1.12 로 유도한다.
 if (require('./game-meat').on()) KCAL_PER_KG.meat_bear = 1610;   // USDA FDC 173845 — 161 kcal/100g
+// ★★[T2401 2026-12-26 · PM 카드] **닭고기(`meat_chicken`)의 열량 줄** — 꿩 · 메추라기를 잡아 얻는데 줄이 없어 고기 부탁이 못 받았다.
+//   값 = **USDA FoodData Central · SR Legacy "Pheasant, raw, meat only"(FDC ID 174473 · NDB 5154)** 133 kcal/100g × 10 = 1,330 kcal/kg
+//   (날것 · 살 — 단백질 23.57g · 지방 3.64g · 수분 72.77g/100g · 껍질 뺀 살이라 위 사슴 · 곰 줄과 같은 꼴).
+//   확인: 농무부가 내려 주는 원본 표(`FoodData_Central_sr_legacy_food_csv_2018-04.zip` · food.csv · food_nutrient.csv 열량 칸 1008)를 직접 읽음.
+//   왜 이 줄: 이름은 닭고기지만 세계에 서는 것은 꿩 · 메추라기뿐이다(집닭은 첫 스폰에 없다). 메추라기 살(FDC 172419)은 134 라 한 품목이 둘 다 맞고 · 집닭 살(FDC 171052)은 119.
+KCAL_PER_KG.meat_chicken = 1330;   // USDA FDC 174473 — 133 kcal/100g
 
 // ── §2 조리식 — **재료 열량 합 × econ 이 이미 쓰는 계수** ───────────────────
 //   ★계수를 여기서 짓지 않는다: econ `consumeFood` 가 `cooked_food` 를 **1.12** 로 환산한다
