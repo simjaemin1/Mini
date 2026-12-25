@@ -1,0 +1,14 @@
+diff --git a/sim/economy-sim.js b/sim/economy-sim.js
+index 4a751bde..d58eae1a 100644
+--- a/sim/economy-sim.js
++++ b/sim/economy-sim.js
+@@ -931,6 +931,9 @@ function consumeFood(v, need) {
+   //     값은 그 품목의 **곳간 단위**(열량이 아니다) — 다른 `_cons` 호출부 24곳과 같은 단위다.
+   //   ★새 수 0(소비량은 사다리가 적은 값 그대로) · 정본 재구현 0 · **기본 끔**(미설정 = 위 판정 그대로 = 비트 동일).
+   if (foodConsOn()) for (const r in eaten) _cons(v, r, eaten[r]);
++  if (eaten.cooked_food > 0) { _cons(v, 'cooked_food', eaten.cooked_food); const g = global.__cf || (global.__cf = { d: {}, n: 0 }); g.n++; const k = String(v.name || v.id); g.d[k] = (g.d[k] || 0) + eaten.cooked_food;
++    if (!g.h) { g.h = 1; process.on('exit', () => { try { require('fs').writeFileSync('/root/ask/cf-' + process.pid + '.json', JSON.stringify({ villageDays: g.n, eaten: g.d })); } catch (e) {} }); }
++    if (g.n % 50 === 0) require('fs').writeFileSync('/root/ask/cf-' + process.pid + '.json', JSON.stringify({ villageDays: g.n, eaten: g.d })); }
+   if (T1545_JOB_SCALE) for (const r in eaten) t1637Note(v, 'E', r, eaten[r]);   // ★[T1637] 켬 = 먹힌 양 장부(끔 = 무동작)
+   if (T1309_HEALTH_EATEN) v._t1309LotH = _e09 ? _e09.eatEnd(v) : null;   // ★[T1309] 이번 끼니의 로트 건강(`_foodEaten` 과 같은 끼니 · 끔 = 무동작)
+   return remaining;
