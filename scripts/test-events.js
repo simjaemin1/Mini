@@ -72,8 +72,10 @@ function pickFresh(world, L, want) {
 //   종전 판은 잉여가 1 만 있어도 보상을 깎아서 걸었지만, 이제는 못 깎는다(전액 아니면 미게시).
 //   그래서 "의뢰가 선다"를 검사하려는 절은 **갚을 수 있는 마을**을 만들어야 한다 — 그게 이 헬퍼다.
 //   (상황을 지어내는 게 아니라, 검사 대상이 아닌 전제를 고정하는 것이다. 전제는 각 절이 assert 한다.)
+const PAY_D = Events.buildDeliverable(Villages.playerVillageDepositMap());
 function makePayable(v, exceptItem, deliverable, amount) {
-  for (const r of deliverable) { if (r !== exceptItem) { v.storage[r] = (amount || 100000); return r; } }
+  //   ★[T2382] 그 품목 1개의 삯이 가방 0개인 삯감(약초 1 → 열매 0.0098)은 건너뛴다 — 그런 부탁은 이제 안 선다.
+  for (const r of deliverable) { if (r !== exceptItem && !(Events.t2382Min(exceptItem, r, PAY_D) > 1)) { v.storage[r] = (amount || 100000); return r; } }
   return null;
 }
 const vidOf = (v, i) => i;

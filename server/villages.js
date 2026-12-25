@@ -27104,6 +27104,7 @@ function villageBoard(vid, px, py) {
     give: Events.requestItems(state.ledger.deliverable, r.item),   // 어떤 플레이어 아이템으로 낼 수 있나
     ...(state.ledger.deliverable.hunt.has(r.item) ? { part: state.ledger.deliverable.hunt.get(r.item) } : {}),   // ★[T2378] 사냥 꼴 하나가 부탁 몇 개 몫인가 { 품목: 몫 } — 칸이 같은 셈을 한다(끔 = 칸 없음)
     take: state.ledger.deliverable.toEcon.get(r.rewItem) || null,
+    ...(Events.t2382Whole(r, state.ledger.deliverable) ? { whole: true } : {}),   // ★[T2382] 나눠 내면 삯이 0개인 부탁 — 칸이 다 모은 뒤에만 권한다(끔 = 칸 없음)
   }));
   //   ★[T1341] 켬 — 의뢰 갚음 0(`Events.T1341_OWN_HOUSE` 머리 주석): 갚을 것 칸을 비운다(장부의 약속 값은 거는 문으로만 남는다 · 화면 · 납품에 안 나간다).
   //     `noRepay` = 판이 "갚을 것" 대신 "받아들임"을 그린다(클라 47-s-board). 끔 = 이 줄 무동작(옛 바이트).
@@ -27200,7 +27201,7 @@ function villageDeliver(vid, px, py, inventory, item, want, unitsOf) {
       .filter((r) => Events.requestItems(state.ledger.deliverable, r.item).some((it) => (Number(inventory[it]) || 0) >= 1))
       .sort((a, b) => (b.remain / Math.max(1, b.qty)) - (a.remain / Math.max(1, a.qty)));
     // ★[T779] 걸린 의뢰가 없으면 낼 것이 없다(겨울 몫 갈래는 걷었다 — 의뢰 없는 곳간 넣기는 기부 문이 받는다 · T769).
-    item = rows.length ? rows[0].item : null;
+    item = rows.length ? (rows.find((r) => !Events.t2382Short(r, state.ledger.deliverable, inventory, { unitsOf, per: _T2276H && _T2276H.per })) || rows[0]).item : null;   // ★[T2382] 삯이 안 나오는 몫은 뒤로
     if (!item) return { err: '지금 낼 수 있는 부탁이 없습니다.' };
   }
   const r = Events.deliverToVillage({
