@@ -4423,7 +4423,13 @@ function buildDeliverable(depositMap) {
     items.get(res).push(item);
     if (!toEcon.has(res)) toEcon.set(res, item);   // 첫 항목이 대표
   }
-  return { items, toEcon, fromEcon, sorted: _sortedForms(depositMap, items), hunt: _huntForms(items) };
+  const D = { items, toEcon, fromEcon, sorted: _sortedForms(depositMap, items), hunt: _huntForms(items) };
+  //   ★[T2386] 존은 조리 표를 열량 정본에 걸기(`kcal.installCookRecipes`) **전에** 장부를 짓는다 — 그때 익힌 것의 열량은 0 이라 몫을 못 낸다. 처음 읽힐 때 다시 본다(한 번 서면 그 표로 굳는다).
+  if (process.env.T2386_COOKED_PAY !== '0' && items.has('cooked_food') && !D.hunt.has('cooked_food')) {
+    const H = D.hunt; let done = false;
+    Object.defineProperty(D, 'hunt', { enumerable: true, get() { if (!done) { const c = _cookedForms(items); if (c) { H.set('cooked_food', c); done = true; } } return H; } });
+  }
+  return D;
 }
 // ★★[T2364 2026-12-24 · PM 카드 · 손잡이 `T2364_SORTED_ORE` 켬 기본 · `=0` = 빈 표 = 종전] **광석 부탁은 플레이어가 그 광맥에서 실제로 얻는 꼴도 받는다.**
 //   플레이어가 캔 돌덩이는 가려내야 손에 들어오고(`zone.js trySortOre`) 그때 이름은 「금」 · 「은」 · 「철 정광」이다 — 부탁이 구하는 「금 광석」(`ore_gold`)은 캐서는 안 나왔다.
@@ -4445,17 +4451,34 @@ function _sortedForms(depositMap, items) {
 //   값 = 그 하나가 부탁 몇 개 몫인가. 가죽 붙이 1 = 1. 고기는 열량 몫(`kcal.js` 낱개 열량의 비) — 10 퍼센트 안이면 1, 아니면 그 비(사슴 1,200 ÷ 날고기 1,500 = 0.8).
 //   ⚠**부탁 납품만** 읽는 표다(위 `sorted` 와 같은 까닭으로 `items` · `toEcon` · `fromEcon` 에 안 넣는다). 곳간에는 그 부탁의 칸(가죽 · 고기)으로 든다.
 const HUNT_SAME = 0.10;   // 이 안이면 같은 열량으로 친다(PM)
+const _kcalPart = (r) => (Math.abs(r - 1) <= HUNT_SAME ? 1 : +r.toFixed(12));   // 열량 비 → 몫(자릿수를 짧게 자르면 1/6 짜리 여섯이 1 을 넘어 하나 더 센다)
 function _huntForms(items) {
   const out = new Map();
-  if (process.env.T2378_HUNT_PAY === '0') return out;
-  if (items.has('hide')) out.set('hide', { leather: 1, fur: 1 });
-  const K = items.has('meat') ? _kcal() : null, a = K ? K.kcalOf('meat_raw') : 0, b = K ? K.kcalOf('meat_game') : 0;
-  if (a > 0 && b > 0) out.set('meat', { meat_game: Math.abs(b / a - 1) <= HUNT_SAME ? 1 : +(b / a).toFixed(4) });
+  if (process.env.T2378_HUNT_PAY !== '0') {
+    if (items.has('hide')) out.set('hide', { leather: 1, fur: 1 });
+    const K = items.has('meat') ? _kcal() : null, a = K ? K.kcalOf('meat_raw') : 0, b = K ? K.kcalOf('meat_game') : 0;
+    if (a > 0 && b > 0) out.set('meat', { meat_game: _kcalPart(b / a) });
+  }
+  const c = process.env.T2386_COOKED_PAY !== '0' ? _cookedForms(items) : null; if (c) out.set('cooked_food', c);
   return out;
+}
+// ★★[T2386 2026-12-25 · PM 카드 · 손잡이 `T2386_COOKED_PAY` 켬 기본 · `=0` = 종전] **익힌 음식 부탁은 불에 구운 물고기(`fish-grill.js` 스물한 종)도 받는다.**
+//   종전엔 낚아서 구운 것을 하나도 안 받았다. 몫 = 그 하나의 열량 ÷ 대표 품목(구운 생선) 열량 — 멸치 0.04 · 잉어 3.6 · 연어 9.8 이라 개수로 세면 안 맞는다.
+//   넣기 표에 이미 있던 익힌 것(구운 사냥 고기 …)도 같은 자로 센다(한 부탁 안에 자가 둘이면 큰 고기가 작은 물고기와 같은 하나가 된다).
+//   ⚠위 `hunt` 표와 같은 길 — 부탁 납품만 · 곳간에는 익힌 음식 칸으로 · 거래소 · 기부는 구운 물고기를 여전히 안 받는다.
+const _grilled = () => { try { return require('./fish-grill').items(); } catch (e) { return {}; } };
+const t2386Grilled = (it) => process.env.T2386_COOKED_PAY !== '0' && Object.prototype.hasOwnProperty.call(_grilled(), it);
+function _cookedForms(items) {
+  const base = items.get('cooked_food');
+  if (!base) return null;
+  const K = _kcal(), a = K ? K.kcalOf(base[0]) : 0, o = {};
+  if (!(a > 0)) return null;   // 조리 표가 아직 안 걸림
+  for (const it of base.concat(Object.keys(_grilled()))) { const b = K.kcalOf(it); if (b > 0) o[it] = _kcalPart(b / a); }
+  return o;
 }
 // 부탁 `res` 에 낼 수 있는 플레이어 품목(넣기 표 + 가려낸 꼴 + 사냥 꼴) — 게시판 · 품목 안 고른 납품 · 정산이 같은 이 함수를 읽는다.
 function requestItems(D, res) {
-  const base = D.items.get(res) || [], s = D.sorted && D.sorted.get(res), h = D.hunt && D.hunt.get(res);
+  const s = D.sorted && D.sorted.get(res), h = D.hunt && D.hunt.get(res), all = D.items.get(res) || [], base = h ? all.filter((it) => !h[it]) : all;   // 몫 표에도 든 품목(익힌 음식)은 한 번만
   return h ? base.concat(Object.keys(h)) : (s ? base.concat(s) : base);
 }
 // ★[T2378] 낼 물건 고르기 — 차례대로 `pieces` 개까지 · 부탁 몫 `room` 까지. `per(it)` = 낱개 하나의 몫(1 이 아니면 합을 올림 — 끝수는 내는 사람 편).
@@ -5887,10 +5910,12 @@ const T2382_ON = () => process.env.T2382_PAY_MIN1 !== '0';
 const T2382_MAX_UP = 10;   // 배 — 올린 개수가 원래의 이 배를 넘으면 안 세운다(PM 12-25 · 약초 1 → 103개 같은 부탁은 없다)
 const _t2382Got = (rewIt, u) => { const K = _kcal(); return Math.floor(((K && K.kcalOf(rewIt) > 0) ? K.itemsOf(rewIt, u).items : u) + 1e-6); };
 const _t2382View = (req, D) => (T2276_REQ() ? t2276RewView(req, D) : null);
+//   삯을 그 열량으로 치는 품목인가 — 규칙 품목(`GI`) · ★[T2386] 넣기 표 밖의 구운 물고기는 그 부탁의 대표 품목을 따른다(게시판이 보인 삯과 받는 삯이 같은 자).
+const _kcalPaid = (D, res, it, GI) => GI.has(it) || (t2386Grilled(it) && GI.has((D.items.get(res) || [])[0]));
 //   열량 규칙(판정 131)이 걸리는 짝이면 (개수) → { u: 보이는 삯, n: 그 낱개 } · 아니면 null. 사냥 꼴이 있으면 그 꼴로만 채웠을 때도 본다(낱개는 적은 쪽).
 function _t2382Pay(item, rewItem, D) {
   const u1 = _t2382View({ item, rewItem, qty: 1 }, D); if (u1 == null) return null;
-  const K = _kcal(), rewIt = D.toEcon.get(rewItem), h = D.hunt && D.hunt.get(item), GI = h ? _t2276GI() : null, F = h ? Object.keys(h).filter((it) => GI.has(it)) : [];
+  const K = _kcal(), rewIt = D.toEcon.get(rewItem), h = D.hunt && D.hunt.get(item), GI = h ? _t2276GI() : null, F = h ? Object.keys(h).filter((it) => _kcalPaid(D, item, it, GI)) : [];
   return (q) => { const u = q * u1; let n = _t2382Got(rewIt, u);
     for (const it of F) n = Math.min(n, _t2382Got(rewIt, K.econUnitsOf(it, Math.floor((q - 1) / h[it] + 1e-9) + 1)));   // 올림한 합이 부탁 개수가 되는 가장 적은 낱개(`_pickGive`)
     return { u, n }; };
@@ -5936,7 +5961,7 @@ function deliverToVillage(a) {
   let have = 0;
   for (const it of playerItems) have += Math.floor(Number(inventory[it]) || 0);
   const want = (a.want != null) ? Math.floor(Number(a.want) || 0) : have;
-  if (!(want > 0)) return { ok: false, err: playerItems.length < allItems.length ? '가방에 상한 고기가 있습니다. 마을은 상한 것을 받지 않습니다. 먼저 버리십시오.' : '낼 물건이 없습니다.' };
+  if (!(want > 0)) return { ok: false, err: playerItems.length < allItems.length ? `가방에 상한 ${item === 'cooked_food' ? '음식이' : '고기가'} 있습니다. 마을은 상한 것을 받지 않습니다. 먼저 버리십시오.` : '낼 물건이 없습니다.' };
   if (want > have) return { ok: false, err: '그만큼 갖고 있지 않습니다.' };
 
   //   ★[T2382] 올려 세운 부탁 — 삯이 안 나오는 몫은 받지 않는다(가방 그대로)
@@ -5955,7 +5980,7 @@ function deliverToVillage(a) {
     if (K && GI.size && rewIt && K.kcalOf(rewIt) > 0) {
       let gU = 0, nG = 0;
       for (const it of Object.keys(pick.give)) { const q = pick.give[it];
-        if (GI.has(it)) { const u = (typeof a.unitsOf === 'function') ? (Number(a.unitsOf(it, q)) || 0) : K.econUnitsOf(it, q); const pr = (typeof a.t2276.per === 'function') ? (Number(a.t2276.per(it)) || 1) : 1; gU += u * pr; nG += q * per(it); } }
+        if (_kcalPaid(D, item, it, GI)) { const u = (typeof a.unitsOf === 'function') ? (Number(a.unitsOf(it, q)) || 0) : K.econUnitsOf(it, q); const pr = (typeof a.t2276.per === 'function') ? (Number(a.t2276.per(it)) || 1) : 1; gU += u * pr; nG += q * per(it); } }
       if (nG > 0) c = Object.assign({}, c, { rew: +(gU + c.rew * ((pick.acc - nG) / pick.acc)).toFixed(6), rew0: c.rew });
     }
   }
@@ -6015,7 +6040,7 @@ module.exports = { createLedger, CFG, TYPES, DEED_TYPES, DEED_FOREIGN, warWa, wa
   LINE_TYPES: Object.keys(LINES), NEWS_LINE_TYPES: Object.keys(NEWS_LINES), koRes, josa, seasonOf, KO_SEASON,
   blurMag,   // ★[T127] 뭉갬 정본 — 하네스·계측기가 **이 함수**를 부른다(사본 금지)
   yearDaysOf, seasonStartOf, calendarOf, yearOf, yearSpanOf, springYearOf,
-  buildDeliverable, requestItems, deliverToVillage, pricesOf, pricesFresh, pricesFreshOf, T1161_TWO_PRICES, payableQty,
+  buildDeliverable, requestItems, t2386Grilled, deliverToVillage, pricesOf, pricesFresh, pricesFreshOf, T1161_TWO_PRICES, payableQty,
   T2382_ON, t2382Items, t2382Min, t2382Whole, t2382Short,
   T1341_OWN_HOUSE };   // ★[T1341] 의뢰 갚음 0 손잡이(끔 기본) — 온보딩 · 게시판 · 존이 같은 값을 읽는다(사본 0)
 

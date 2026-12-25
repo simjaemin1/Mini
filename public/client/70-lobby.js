@@ -1683,6 +1683,7 @@ function onbPartDone(I, K, r, head) {
 // 아직 못 모은 가죽 · 고기 부탁 한 줄 — 얻는 길(짐승)과 받는 이름. atk = 싸움 도구 표 줄(없으면 도구 말 뺌).
 function onbPartWhy(I, r, L, atk) {
   const ko = (x) => (I.itemKo ? I.itemKo(x) : String(x)), jo = (w, a, b) => (typeof vvJosa === 'function' ? vvJosa(w, a, b) : a);
+  if (r.item === 'cooked_food') return '낚은 물고기나 사냥한 고기를 모닥불이나 화덕에 구워 냅니다. 큰 것은 열량만큼 여러 개로 칩니다.';   // ★[T2386]
   const also = Object.keys(r.part).map(ko);
   return `${L}${jo(L, '은', '는')} 짐승을 잡아 얻습니다${atk ? ` — ${ko(atk.make)}${jo(ko(atk.make), '이', '가')} 있어야 ${atk.act} 수 있습니다` : ''}. ${also.join(' · ')}도 받습니다.`;
 }
@@ -2464,7 +2465,7 @@ function onbBoardFoodPick(bd, FX, bag) {
     for (const k of gv) {
       const n = Math.min(Math.floor(+(bag || {})[k] || 0), r.remain | 0);
       if (!(n >= 1) || (r.whole && Math.ceil(n * ((r.part && r.part[k]) || 1) - 1e-9) < (r.remain | 0))) continue;   // ★[T2382] `whole` = 나눠 내면 삯이 0개라 서버가 안 받는 부탁
-      const rewN = r.whole ? (r.rewN | 0) : Math.round((+r.rewQty || 0) * n / qty);
+      const rewN = r.whole ? (r.rewN | 0) : Math.round((+r.rewQty || 0) * (r.part ? Math.min(r.remain | 0, Math.ceil(n * (r.part[k] || 1) - 1e-9)) : n) / qty);   // ★[T2386] 몫이 있는 줄은 서버가 세는 수로
       if (rewN >= 1 && (!best || rewN > best.rewN)) best = { item: r.item, give: k, n, rew: r.rewItem, rewN, vid: bd.vid != null ? bd.vid : r.vid };
     }
   }

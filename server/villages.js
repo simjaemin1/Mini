@@ -21561,7 +21561,7 @@ function playerVillageDepositMap() { return PV_DEPOSIT_MAP; }
 //   켜면 열량으로 잰 품목만(`econUnitsOf` > 0) 칸의 NPC 단위로 나눈다(먹는 쪽 배수 · 값 식 · 몫 상한 무접촉 · 새 수 0). 낱개 어종 품목(T1192 제 칸)은 넣기가 개수라 안 만진다.
 function t2081Per(item) {
   const E = _lifeEcon(); if (!E.T2081_GAME_EAT) return 1;
-  const col = PV_DEPOSIT_MAP[item]; if (!col) return 1;
+  const col = PV_DEPOSIT_MAP[item] || (require('./events').t2386Grilled(item) ? 'cooked_food' : null); if (!col) return 1;   // ★[T2386] 구운 물고기는 부탁으로만 익힌 음식 칸에 든다
   const K = _kcal(); if (!K || !(K.econUnitsOf(item, 1) > 0)) return 1;
   if (col === 'cooked_food') return K.COOKED_FACTOR;
   if (Array.isArray(E.PRESERVED_FOODS) && E.PRESERVED_FOODS.includes(col) && !require('./fish-goods').isItem(col)) return E.preservedFactor(col);
