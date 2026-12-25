@@ -2452,8 +2452,8 @@ function onbBoardFoodPick(bd, FX, bag) {
     const qty = +r.qty > 0 ? +r.qty : (r.remain | 0), gv = (Array.isArray(r.give) && r.give.length) ? r.give : [r.item];
     for (const k of gv) {
       const n = Math.min(Math.floor(+(bag || {})[k] || 0), r.remain | 0);
-      if (!(n >= 1)) continue;
-      const rewN = Math.round((+r.rewQty || 0) * n / qty);
+      if (!(n >= 1) || (r.whole && Math.ceil(n * ((r.part && r.part[k]) || 1) - 1e-9) < (r.remain | 0))) continue;   // ★[T2382] `whole` = 나눠 내면 삯이 0개라 서버가 안 받는 부탁
+      const rewN = r.whole ? (r.rewN | 0) : Math.round((+r.rewQty || 0) * n / qty);
       if (rewN >= 1 && (!best || rewN > best.rewN)) best = { item: r.item, give: k, n, rew: r.rewItem, rewN, vid: bd.vid != null ? bd.vid : r.vid };
     }
   }
