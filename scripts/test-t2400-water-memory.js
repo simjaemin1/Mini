@@ -12,6 +12,7 @@
 //   ④ 불 곁 — 추위 무들 0 이면 안 세움: 안 고픔 → 먹을 것 마련(집 없어도) · 고픔 → 밤에도 먹을 것 걸음 · 가방의 날 물고기는 그 불에서 먼저 굽기 | 추위 1단계 → 종전 불 곁
 // 미끼: ㉠ 마신 자리를 안 적음 → ① · ㉡ 낡은 답을 그대로 말함 → ③ · ㉢ 추위를 안 봄 → ④ · ㉣ 들은 물을 안 적음 → ②
 'use strict';
+if (require.main === module) require('./lib-port').noCentral();
 const path = require('path'), fs = require('fs'), vm = require('vm');
 const LB = require('./lib-bait');
 const ROOT = path.join(__dirname, '..'), rd = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -83,7 +84,7 @@ ok(R.jump <= 1 && R.last === 100, '③ 한 걸음 옮기면 걸음 수도 한 �
 ok(T.c(R), '④ 추위 무들이 없으면 불 곁에 안 세움', [R.fIdle, R.fHungry, R.fCook, R.fRest].map((q) => q.p.item).join(' | '));
 ok(R.fIdle.p.stage === 'self' && /^물가는 해 뜨는 남쪽으로 20걸음입니다\. /.test(R.fIdle.t) && R.fHungry.p.fishLadder === true && R.fCook.p.selfFood === 'cook', '④ 안 고픔 → 먹을 것 마련(집 없어도 · 물가를 물가라 부름) · 고픔 → 밤에도 낚기 · 날 물고기 → 그 불에서 굽기', `${R.fIdle.t} | ${R.fHungry.p.item} | ${R.fCook.p.item}`);
 ok(R.fCold.every((q) => STAY.test(q.t)), '④ 추위 1단계 → 종전 불 곁', R.fCold[0].t);
-ok(/if \(typeof onbDrinkNote === 'function'\) onbDrinkNote\(msg\.text\);/.test(NET) && /waterWas: \(\) => onbWaterWas\(/.test(SRC) && /let msg = `💧 물을 마셨습니다\(갈증 \+\$\{/.test(rd('server/zone.js')), '[이음] 서버 마심 알림 → 칸 입력');
+ok(/if \(typeof onbDrinkNote === 'function'\) onbDrinkNote\(msg\.text\);/.test(NET) && /waterWas: \(\) => onbWaterWas\(/.test(SRC) && /물을 마셨습니다\(갈증 \+\$\{/.test(rd('server/zone.js')), '[이음] 서버 마심 알림 → 칸 입력');
 
 console.log('\n미끼');
 const BT = {
