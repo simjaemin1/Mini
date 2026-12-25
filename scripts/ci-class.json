@@ -29049,7 +29049,8 @@
    "maxSec": 48.8,
    "same5": true,
    "core": true,
-   "why": "core"
+   "why": "core",
+   "why0": "존 · central · listen · fixture-boot"
   },
   "test-t2382-pay-min1.js": {
    "cls0": "다",
@@ -29230,18 +29231,88 @@
    ],
    "inproc": true
   },
+  "test-t2395-bear-pay.js": {
+   "cls0": "다",
+   "why0": "존 · central · listen · fixture-boot",
+   "cls": "나",
+   "maxSec": 25.6,
+   "same5": true,
+   "core": true,
+   "why": "core",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 21.1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 23.2,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 25.4,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 22.5,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 25.6,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "나",
+   "child": [
+    "spawnSync node"
+   ],
+   "inproc": true
+  },
   "test-t2396-one-weight.js": {
    "cls0": "다",
    "why0": "존 · central · listen · fixture-boot",
    "cls": "다",
-   "maxSec": 1.8,
-   "same5": null,
+   "maxSec": 3,
+   "same5": true,
    "core": false,
-   "why": "서버 1판만 잼",
+   "why": "srv",
    "runs": [
     {
      "rc": 0,
-     "secs": 1.8,
+     "secs": 2.9,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 3,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 2.9,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 3,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 2.7,
      "green": true,
      "fails": []
     }
@@ -29249,7 +29320,8 @@
    "dyn": "다",
    "child": [
     "spawnSync node"
-   ]
+   ],
+   "srv": true
   },
   "test-t721-apply.js": {
    "cls0": "나",

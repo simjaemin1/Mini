@@ -4537,6 +4537,10 @@ function _huntForms(items) {
   if (items.has('hide')) out.set('hide', { leather: 1, fur: 1 });
   const K = items.has('meat') ? _kcal() : null, a = K ? K.kcalOf('meat_raw') : 0, b = K ? K.kcalOf('meat_game') : 0;
   if (a > 0 && b > 0) out.set('meat', { meat_game: Math.abs(b / a - 1) <= HUNT_SAME ? 1 : +(b / a).toFixed(4) });
+  //   ★★[T2395 2026-12-25 · PM 카드 · 손잡이 `T2395_BEAR_PAY` 켬 기본 · `=0` = 종전] 곰고기도 같은 자로 받는다(1,610 ÷ 1,500 = 1.07 → 1). 곰을 잡으면 사슴·들짐승고기가 아니라 곰고기만 나와 못 냈다.
+  //   가축 · 새 고기는 열량 줄(`kcal.js`)이 없어 안 받는다 — 줄이 서면 여기 이름만 더한다.
+  const c = out.has('meat') && process.env.T2395_BEAR_PAY !== '0' ? K.kcalOf('meat_bear') : 0;
+  if (c > 0) out.get('meat').meat_bear = Math.abs(c / a - 1) <= HUNT_SAME ? 1 : +(c / a).toFixed(4);
   return out;
 }
 // ★★[T2386 2026-12-25 · PM 카드 · 손잡이 `T2386_COOKED_PAY` 켬 기본 · `=0` = 종전] **익힌 음식 부탁은 불에 구운 물고기(`fish-grill.js` 스물한 종)도 받는다.**
