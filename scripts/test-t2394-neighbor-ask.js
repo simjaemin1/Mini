@@ -9,7 +9,7 @@
 //   ③ 이웃 부탁 고르기 — 15분 안 · 길이 난 마을 · 가까운 마을 먼저 · 삯 0개 · 얻는 길 모름은 뺌 · 헛걸음한 부탁은 다시 안 권함
 //   ④ 다녀오기 — 가기 → 그 마을 게시판 → 둘레에서 얻기 → 납품 → 제 마을로 돌아오기 · 그새 거뒀으면 다른 부탁 · 없으면 돌아오기 · 도중에 제 마을에 보태기로 새지 않음
 //   ⑤ 무거우면 떠나기 전에 짐 덜기 · 게시판 판에 "이웃 마을의 부탁" 묶음(쪽 · 분 · 들은 날 · 거뒀을 수 있음)
-// 존(새 세계 · 여섯 마을 · 이 프로세스 안):
+// 존(새 세계 · 두 마을 · 이 프로세스 안):
 //   ⑥ 게시판 `nbr` = 소문이 닿은 부탁만(선 날 + 도달 일수 ≤ 오늘) · 닿기 전엔 없음 · 지금 진척(`filled` · `remain`)은 안 실음 · 제 마을 부탁은 안 듦 · 장부 무변
 //   ⑦ 길 — 교역로 걸음 · 분 · 두 방향 · 길이 난 뒤 `way`
 //   ⑧ 칸 물음 `trip` — 말한 쪽으로만 걸어 이웃 마을에 닿고 그대로 돌아온다 · 길에서 스무 걸음 벗어나도 다시 길로 · 길이 없으면 "없음"
@@ -103,16 +103,23 @@ ok(r.heavy.i === '떠나기 전에 짐 덜기' && /곡식 37개를 집터에 두
 
 (async () => {
   const TMP = path.join(require('./lib-tmp').dir('t2394'), `w-${process.pid}.db`);
-  Object.assign(process.env, { ZONE_ID: 'hanbando', PORT: String(require('./lib-port').port(39994)), DB_PATH: TMP, ENABLE_VILLAGES: '1', ENABLE_WILDLIFE: '0', ENABLE_BANDITS: '0', ENABLE_ROADS: '0', VILLAGE_MAX: '6' });
+  Object.assign(process.env, { ZONE_ID: 'hanbando', PORT: String(require('./lib-port').port(39994)), DB_PATH: TMP, ENABLE_VILLAGES: '1', ENABLE_WILDLIFE: '0', ENABLE_BANDITS: '0', ENABLE_ROADS: '0', VILLAGE_MAX: '2', VILLAGE_ROUTE_WARM_GAP_MS: '0', VILLAGE_ROUTE_WARM_IDLE_MS: '0' });   // 길 데우기의 쉼만 0(파는 셈은 그대로)
   const _l = console.log, _w = console.warn, _e = console.error; console.log = console.warn = console.error = () => {};
   const H = require(path.join(ROOT, 'server/zone.js')).__testBind(), SV = H.SimVillages, wait = (ms) => new Promise((f) => setTimeout(f, ms));
   for (let i = 0; i < 900 && !(SV.eventLedger && (SV.clientVillages() || []).length > 1); i++) await wait(100);
   H.__e2eFreezeZoneDay(true);
   console.log = _l; console.warn = _w; console.error = _e;
-  const L = SV.eventLedger, vs = SV.clientVillages().map((v) => SV.villageByDbId(v.id)); let A, B, bd = Infinity;
-  for (const a of vs) for (const b of vs) { const d = Math.hypot(a.ccx - b.ccx, a.ccy - b.ccy); if (a.dbId < b.dbId && d < bd) { A = a; B = b; bd = d; } }
+  const L = SV.eventLedger, vs = SV.clientVillages().map((v) => SV.villageByDbId(v.id));
+  //   마을을 여섯 넘게 켜면 거리표만 30초라 둘만 켜고, 둘째를 다 자란 세계에서 첫 마을(농촌1)의 이웃 마을이 있는 자리(농촌10)에 앉힌다 — 길 · 소문 · 땅은 진짜
+  const [A, B] = vs; B.ccx = 161; B.ccy = 2760; const bd = Math.hypot(A.ccx - B.ccx, A.ccy - B.ccy);
   const C = (t) => t * 32 + 16, board = () => SV.villageBoard(A.dbId, C(A.ccx), C(A.ccy));
   for (const v of vs) for (const q of L.board(v.dbId)) L.claim(v.dbId, q.item, 1e9);
+  // ⑧ 앞 — 길이 나기 전 물음
+  const got = [], g = { playerId: 't2394', id: 't2394', pid: 't2394', name: 't2394', x: C(A.ccx), y: C(A.ccy), isNpc: false, hunger: 50, thirst: 60, hp: 100, maxHp: 100, inventory: {}, toolItems: [], ws: { readyState: 1, send: (s) => got.push(JSON.parse(s)) } };
+  H.players.set('s1', g);
+  const askT = (item) => { H._t2262Last.clear(); const n = got.length; H._t2262Ask(g, { kind: 'trip', item }); for (let t = 0; t < 400000 && H._t2262Q.length; t++) H._t2262Tick(2); return got.slice(n).filter((m) => m.type === 'reach_hint').pop() || null; };
+  const ab = `${A.dbId}_${B.dbId}`, ba = `${B.dbId}_${A.dbId}`, none = askT(ab), junk = askT('1;2');
+  SV.wantRoutes([[A, B]]); for (let i = 0; i < 1200 && !SV.t2394Route(A.dbId, B.dbId); i++) await wait(50);
   // ⑥
   const dly = L.delayTo(A.dbId, B.dbId), hang = (d, item, n, fill) => { L.claim(B.dbId, item, 1e9); L.loadRequest(B.dbId, { item, qty: n, filled: fill || 0, rewItem: 'food', rewQty: 9, day: d }); };
   const today = 0;   // 새 세계 첫날에 얼려 둔다
@@ -123,12 +130,6 @@ ok(r.heavy.i === '떠나기 전에 짐 덜기' && /곡식 37개를 집터에 두
   L.loadRequest(A.dbId, { item: 'stone', qty: 2, filled: 0, rewItem: 'food', rewQty: 4, day: today - 9 });
   const b3 = board(); ok(b3.rows.some((q) => q.item === 'stone') && b3.nbr.every((q) => q.vid !== A.dbId), '⑥ 제 마을 부탁은 이웃 묶음에 안 듦');
   // ⑦
-  ok(b3.nbr[0].way === false && b3.nbr[0].steps >= bd * 0.9 && b3.nbr[0].min === Math.round(b3.nbr[0].steps / 120), '⑦ 길이 안 난 쌍 = 거리표의 걸음 · `way` 거짓', J([Math.round(bd), b3.nbr[0].steps, b3.nbr[0].min]));
-  const got = [], g = { playerId: 't2394', id: 't2394', pid: 't2394', name: 't2394', x: C(A.ccx), y: C(A.ccy), isNpc: false, hunger: 50, thirst: 60, hp: 100, maxHp: 100, inventory: {}, toolItems: [], ws: { readyState: 1, send: (s) => got.push(JSON.parse(s)) } };
-  H.players.set('s1', g);
-  const askT = (item) => { H._t2262Last.clear(); const n = got.length; H._t2262Ask(g, { kind: 'trip', item }); for (let t = 0; t < 400000 && H._t2262Q.length; t++) H._t2262Tick(2); return got.slice(n).filter((m) => m.type === 'reach_hint').pop() || null; };
-  const ab = `${A.dbId}_${B.dbId}`, ba = `${B.dbId}_${A.dbId}`, none = askT(ab), junk = askT('1;2');
-  SV.wantRoutes([[A, B]]); for (let i = 0; i < 1200 && !SV.t2394Route(A.dbId, B.dbId); i++) await wait(50);
   const R1 = SV.t2394Route(A.dbId, B.dbId), R2 = SV.t2394Route(B.dbId, A.dbId), n4 = board().nbr[0], e = (R, v) => Math.hypot(R.cells[0][0] - v.ccx, R.cells[0][1] - v.ccy);
   ok(R1 && R2 && e(R1, A) < 40 && e(R2, B) < 40 && n4.way === true && n4.steps === Math.round(R1.len) && R1.cells.every((c, i, a) => !i || Math.max(Math.abs(c[0] - a[i - 1][0]), Math.abs(c[1] - a[i - 1][1])) === 1), '⑦ 길이 나면 그 걸음 · 두 방향 · 칸이 이어짐', J([n4.steps, n4.min]));
   // ⑧ 말한 쪽(여덟 쪽 낱말)으로만 한 칸씩
@@ -137,11 +138,11 @@ ok(r.heavy.i === '떠나기 전에 짐 덜기' && /곡식 37개를 집터에 두
   const walk = (item, to, kick) => {
     let n = 0, a = null; const rad = 8;
     for (; n < 6000; n++) {
-      if (kick && n === 200) { for (const [dx, dy] of V8) { const x = g.x + dx * 640, y = g.y + dy * 640; if (free(x, y)) { g.x = x; g.y = y; break; } } }
+      if (kick && n === 50) { for (const [dx, dy] of V8) { const x = g.x + dx * 640, y = g.y + dy * 640; if (free(x, y)) { g.x = x; g.y = y; break; } } }
       a = askT(item); if (!a || !a.ok || Math.hypot(g.x / 32 - to.ccx, g.y / 32 - to.ccy) <= rad) break;
       const v = V8.find((q) => q[2] === a.dir); if (!v) break;
       const o = [[v[0], v[1]], [v[0], 0], [0, v[1]]].find(([dx, dy]) => (dx || dy) && free(g.x + dx * 32, g.y + dy * 32)); if (!o) break;
-      g.x += o[0] * 32; g.y += o[1] * 32;
+      for (let c = 0; c < Math.min(4, a.steps || 1) && free(g.x + o[0] * 32, g.y + o[1] * 32); c++) { g.x += o[0] * 32; g.y += o[1] * 32; }   // 사람처럼 몇 칸 걷고 다시 봄
     }
     return { n, left: Math.round(Math.hypot(g.x / 32 - to.ccx, g.y / 32 - to.ccy)), last: a && a.ok, steps: a && a.steps };
   };
@@ -150,9 +151,9 @@ ok(r.heavy.i === '떠나기 전에 짐 덜기' && /곡식 37개를 집터에 두
   ok(none && none.ok === false && !junk, '⑧ 길이 없는 쌍은 "없음" · 꼴이 틀린 물음은 답 없음', J(none));
   ok(there.left <= 8 && back.left <= 8 && there.n < R1.len * 1.3 && back.n < R1.len * 1.4, '⑧ 말한 쪽으로만 걸어 이웃 마을에 닿고 그대로 돌아옴(오다 스무 걸음 벗어나도)', J({ there, back, len: Math.round(R1.len) }));
   // ⑨
-  const VW = require(path.join(ROOT, 'server/village-view.js')), Q = { isLumped: VW.isLumped, LUMPED: VW.LUMPED, ko: (k) => KO[k] || k, B: { rows: [], nbr: [Object.assign({}, n2[0]), Object.assign({}, n2[0], { item: 'ore' })] } }; vm.createContext(Q);
+  const VW = require(path.join(ROOT, 'server/village-view.js')), Q = { isLumped: VW.isLumped, LUMPED: VW.LUMPED, ko: (k) => KO[k] || k, B: { rows: [], nbr: [Object.assign({}, n2[0]), Object.assign({}, n2[0], { item: 'food' })] } }; vm.createContext(Q);
   vm.runInContext(cut(rd('server/village-view.js'), 'function _requests(', '\n}\n'), Q); const req = vm.runInContext('_requests(B)', Q);
-  ok(VW.isLumped('ore') && req.nbr.length === 1 && req.nbr[0].name === B.name && req.nbr[0].ko === '나무' && req.nbr[0].qty === 3 && !('rewKo' in req.nbr[0]), '⑨ 마을 창 자료에도 같은 줄 · 뭉뚱그린 이름은 뺌', J(req.nbr[0]));
+  ok(VW.isLumped('food') && req.nbr.length === 1 && req.nbr[0].name === B.name && req.nbr[0].ko === '나무' && req.nbr[0].qty === 3 && !('rewKo' in req.nbr[0]), '⑨ 마을 창 자료에도 같은 줄 · 뭉뚱그린 이름은 뺌', J([VW.isLumped('food'), req.nbr.length, B.name, req.nbr[0]]));
 
   // 미끼 — 제품 글자 한 자리를 바꾼 사본
   const CB = [
@@ -163,9 +164,10 @@ ok(r.heavy.i === '떠나기 전에 짐 덜기' && /곡식 37개를 집터에 두
     ['㉤ 거둬진 부탁을 그대로 좇음', "if (bd && bd.at >= T.t) {", "if (0) {", G.e, '④'],
   ];
   for (const [nm, a, b, g0, at] of CB) { const n = LB.count(LSRC, a); let red = false; try { red = n === 1 && !g0(clientRun(LSRC.split(a).join(b))); } catch (x) { red = false; } ok(red, `미끼 ${nm} → ${at} 빨강 · 바꾼 자리 ${n}`); }
+  const nbr = (src) => { const X = { Math, Map, Number, Infinity, SZ: 32, PX_PER_ECON: 1, state: { ledger: L, world: { day: today }, byDbId: new Map(vs.map((v) => [v.dbId, v])) }, t2394Route: () => null, _t2394Dir: DW, Events: require(path.join(ROOT, 'server/events.js')), _lifeEcon: () => ({ villageDist: () => 32 * 500 }), A }; vm.createContext(X); vm.runInContext((src.match(/^const T2394_\w+ = .*$/mg) || []).join('\n') + '\n' + cut(src, 'function _t2394Nbr(', '\n}\n'), X); return vm.runInContext('_t2394Nbr(A.dbId, A)', X); };
+  { hang(today - dly, 'wood', 3); const q = nbr(VSRC)[0]; ok(q && q.way === false && q.steps === 500 && q.min === 4, '⑦ 길이 아직 안 난 쌍 = 거리표의 걸음 · `way` 거짓(칸은 안 권함)', J(q && [q.steps, q.min, q.way])); }
   //   서버 — `_t2394Nbr` 한 함수만 떼어 진짜 장부 · 마을로 돌린다
   const SB = [['㉥ 소문 닿은 날을 안 봄', " && L.heardDayOf({ vid: u.dbId | 0, day: r.day }, vid) <= day);", ");", () => { hang(today, 'wood', 3); return (rows) => rows.length === 0; }], ['㉦ 지금 진척을 실음', "item: r.item, qty: r.qty, rewItem", "item: r.item, qty: r.remain, rewItem", () => { hang(today - dly, 'wood', 3, 1); return (rows) => rows.length === 1 && rows[0].qty === 3; }]];
-  const nbr = (src) => { const X = { Math, Map, Number, Infinity, SZ: 32, PX_PER_ECON: 1, state: { ledger: L, world: { day: today }, byDbId: new Map(vs.map((v) => [v.dbId, v])) }, t2394Route: () => null, _t2394Dir: DW, Events: require(path.join(ROOT, 'server/events.js')), _lifeEcon: () => ({ villageDist: () => 32 * 500 }), A }; vm.createContext(X); vm.runInContext((src.match(/^const T2394_\w+ = .*$/mg) || []).join('\n') + '\n' + cut(src, 'function _t2394Nbr(', '\n}\n'), X); return vm.runInContext('_t2394Nbr(A.dbId, A)', X); };
   for (const [nm, a, b, set] of SB) { const n = LB.count(VSRC, a), g0 = set(); let red = false, on = false; try { on = g0(nbr(VSRC)); red = on && n === 1 && !g0(nbr(VSRC.split(a).join(b))); } catch (x) { red = String(x) && false; } ok(red, `미끼 ${nm} → ⑥ 빨강 · 바꾼 자리 ${n}`, on ? '' : '원본도 안 섬'); }
   for (const s of ['', '-wal', '-shm']) { try { fs.unlinkSync(TMP + s); } catch (x) {} }
   console.log(`\n결과: ${pass} 통과 / ${fail} 실패`); process.exit(fail ? 1 : 0);
