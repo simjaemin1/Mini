@@ -25,12 +25,10 @@ if (process.env.T2403_CHILD) {   // 아이 — 진짜 존 하나
   Object.assign(process.env, { ZONE_ID: 'hanbando', PORT: String(require('./lib-port').port(46100)), DB_PATH: TMP, ENABLE_VILLAGES: '0', ENABLE_WILDLIFE: '0', ENABLE_BANDITS: '0', ENABLE_ROADS: '0', LATENCY_MS: '0', FISH_TICK_MS: '999000' });
   if (mode === 'off') process.env.T2403_DIG_CAP = '0'; else delete process.env.T2403_DIG_CAP;
   let baitN = 0;
-  if (BAITS[mode]) {
-    const M = require('module'), c0 = M.prototype._compile, zf = path.join(ROOT, 'server', 'zone.js');
-    M.prototype._compile = function (src, f) { if (f === zf) { const r = swap(src, BAITS[mode][0], BAITS[mode][1]); baitN = r.n; src = r.src; } return c0.call(this, src, f); };
-  }
+  const M = require('module'), c0 = M.prototype._compile, zf = path.join(ROOT, 'server', 'zone.js');   // 존 글자 끝에 칸 답 함수를 내는 줄만 더한다(제품 0줄) · 미끼 판은 한 곳을 바꿈
+  M.prototype._compile = function (src, f) { if (f === zf) { if (BAITS[mode]) { const r = swap(src, BAITS[mode][0], BAITS[mode][1]); baitN = r.n; src = r.src; } src += '\nmodule.exports.__t2403Pack = _t2358Pack;\n'; } return c0.call(this, src, f); };
   console.log = console.warn = console.error = () => {};
-  const H = require(path.join(ROOT, 'server', 'zone.js')).__testBind(), Carry = require(path.join(ROOT, 'server', 'carry.js')), CH = require(path.join(ROOT, 'server', 'chunk.js'));
+  const Z = require(path.join(ROOT, 'server', 'zone.js')), H = Z.__testBind(), Carry = require(path.join(ROOT, 'server', 'carry.js')), CH = require(path.join(ROOT, 'server', 'chunk.js'));
   const biome = require(path.join(ROOT, 'server', 'zone-config.js')).ZONES.hanbando.biome;
   let cell = null;
   for (let k = 0; k < 60 && !cell; k++) for (const r of CH.generateChunkResources('hanbando', biome, k, k, CH.CHUNK_SIZE, new Set(), 0) || []) {
@@ -42,7 +40,7 @@ if (process.env.T2403_CHILD) {   // 아이 — 진짜 존 하나
   const rows = CASES.map(([, jige, bag]) => {
     p.equipment = jige ? [{ id: 'j', type: 'carrier', dura: 100, attrs: { load: jige } }] : []; p.equipSlots = jige ? { [Carry.CARRIER_SLOT]: 'j' } : {};
     p.inventory = Object.assign({}, bag); p.lots = {}; p._mineT = 0; p._carryStage = 0;
-    const c = Carry.payload(p), pack = H._t2358Pack ? H._t2358Pack(p) : null, n = got.length; H.mineOreCell(p);
+    const c = Carry.payload(p), pack = Z.__t2403Pack(p), n = got.length; H.mineOreCell(p);
     const t = got.slice(n).filter((m) => m.type === 'notice').map((m) => m.text).join(' '), m = /짐이 가득 찼습니다\(([\d.]+)\/([\d.]+)kg\)/.exec(t);
     return { bag, kg: c.kg, cap: c.cap, over: c.over, dug: /캐는 중/.test(t), says: m ? `${m[1]}/${m[2]}` : null, pack };
   });
@@ -60,14 +58,13 @@ const run = (mode) => new Promise((res) => {
 // 칸 — 제품 글자 그대로(`onbVeinPack` · `onbPackStep`). carry = 짐 줄이 받은 그 수
 const LSRC = rd('public/client/70-lobby.js'), cut = (s, a) => { const i = s.indexOf(a); return s.slice(i, s.indexOf('\n}\n', i) + 3); };
 const card = (src, r, carry) => {
-  if (!r.pack) return { says: null, step: 'none' };
   const X = { r, carry: Object.assign({ kg: r.kg, cap: r.cap, rest: r.kg - Object.entries(r.bag).reduce((s, [k, n]) => s + n * (r.pack.w[k] || 1), 0) }, carry) }; vm.createContext(X);
   vm.runInContext(cut(src, 'const ONB_PACK_KEEP') + cut(src, 'function onbPackStep('), X);
   return vm.runInContext("(() => { const I = { bag: r.bag, foodFx: {}, carry }, D = onbVeinPack(I, { pack: r.pack }, 'ore_gold'); if (!D) return null; const s = onbPackStep(I, (k) => k, D, '금', '', {}); const m = /지금 ([\\d.]+) kg · ([\\d.]+) kg까지/.exec(s.guide.join('')); return m && `${(+m[1]).toFixed(1)}/${m[2]}`; })()", X);
 };
 const one = (src, r, i) => { const h = `${r.kg.toFixed(1)}/${r.cap}`, c = card(src, r); return Math.abs(r.kg - CASES[i][0]) < 1e-6 && r.cap === 25 + CASES[i][1] && r.dug === !r.over && r.says === (r.over ? h : null) && c === (r.over ? h : null); };
 const same = (R, src) => R.rows.length === CASES.length && R.rows.every((r, i) => one(src || LSRC, r, i));
-const show = (R) => R.err || R.rows.map((r) => { const c = card(LSRC, r); return `${r.kg}/${r.cap}${r.dug ? ' 캠' : ` 막음 ${r.says}`}${c ? ` 칸 ${typeof c === 'string' ? c : '-'}` : ''}`; }).join(' · ');
+const show = (R) => R.err || R.rows.map((r) => { const c = card(LSRC, r); return `${r.kg}/${r.cap}${r.dug ? ' 캠' : ` 막음 ${r.says}`}${c ? ` 칸 ${c}` : ''}`; }).join(' · ');
 const S = require(path.join(ROOT, 'server/specialty.js')), haul = (s) => s.CARRY_MAX_KG === 28 && s.MINE_HAUL === 8 && s.CARRY_MAX_KG / s.CHUNK_KG === s.MINE_HAUL;
 
 (async () => {
