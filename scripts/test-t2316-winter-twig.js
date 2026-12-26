@@ -33,7 +33,7 @@ const BAITS = {
   b2: [['    if (_t2316On()) { const q = _t2208Pick(p, x, y); if (q.best && T.has(q.best.type)', '    if (false) { const q = _t2208Pick(p, x, y); if (q.best && T.has(q.best.type)']],
   b3: [[' && _t2316Twig(q.best) && q.bestDist <= _t2316ReachIn()) return', ' && _t2316Twig(q.best)) return']],
 };
-const CBAIT = ["  if ((p.stage === 'quest' || p.questStep) && !(I.fed && onbDeliverNear(I, p))) { const wf = onbWinterFish(I, K); if (wf) { wf.place = place; return onbSickNote(I, wf); } }", ''];
+const CBAIT = ["  if ((p.stage === 'quest' || p.questStep) && !((I.fed || onbDoorAsk(I, s, p)) && onbDeliverNear(I, p))) { const wf = onbWinterFish(I, K); if (wf) { wf.place = place; return onbSickNote(I, wf); } }", ''];
 
 async function child(arm) {
   const TMP = path.join(require('./lib-tmp').dir('t2316'), `w-${arm}-${process.pid}.db`);
@@ -154,7 +154,7 @@ function clientRun(src) {
   const tw = { ok: true, dir: '해 지는 쪽', steps: 12, around: false, x: me.x, y: me.y, ex: me.x - 12 * CELL, ey: me.y };
   const NO = { food: { ok: false }, twig: tw };
   //   새 손님 — 촌장 첫 부탁(금 광석 1 · 곡괭이 걸음)을 받은 뒤(인사 · 상태 = T2315 판3 의 0.3 ~ 11.6분 자리)
-  const base = (extra) => Object.assign({ state: { vid: 1 }, greet: { vid: 1, lines: ['', '', '금 광석 하나만 구해 오게'], quest: { item: 'ore_gold', remain: 1 } }, nearVid: 1, me, off: { x: 0, y: 0 }, anchor: () => null,
+  const base = (extra) => Object.assign({ state: { vid: 1, own: { need: 5 } } /* [T2414] 빈터 없는 손님이면 광석 앞에 문 여는 길이 서서 부탁 칸 글을 못 잰다 */, greet: { vid: 1, lines: ['', '', '금 광석 하나만 구해 오게'], quest: { item: 'ore_gold', remain: 1 } }, nearVid: 1, me, off: { x: 0, y: 0 }, anchor: () => null,
     itemKo: (k) => ko[k] || k, words: DW.dirWord, wordsCell: CELL, wordsNear: 10, foodFx: FX, toolCfg: { bare: BARE }, bodyNeed: { thirst: 0, hunger: 1, cold: 0 }, bag: {},
     nearRes: () => null, boardFood: () => null, recipes: ROD, cookRecipes: {}, tools: [], held: null, fishWater: () => null, winterOff: true, reach: RH(NO) }, extra || {});
   const plan = (I) => { Cx.__I = I; return JSON.parse(JSON.stringify(vm.runInContext('onbNextPlan(__I)', Cx))); };

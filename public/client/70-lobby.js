@@ -2131,7 +2131,7 @@ function onbDoorTail(I, s, p, q) {
   p.guide = p.guide.concat([` 마을이 짓는 것의 이번 단계 재료를 다 채우거나 이웃 마을 부탁을 채우는 일을 ${left}번 더 하면 촌장이 빈터를 내어 줍니다.${L ? ` 마을의 ${L} 부탁은 그 뒤에 해도 됩니다.` : ''}`]);
   return p;
 }
-//     다 모아 든 제 마을 부탁이 빈터 문을 여는가 — 첫 끼 앞이라도 굽기 · 먹기보다 내기가 먼저(허기 문턱 · 200걸음은 `onbDeliverNear` 그대로). 겨울 임업1 은 붕어 다섯을 들고 허기 46 이라 굽기만 들었다(48 이던 어촌1 은 내고 집을 지었다).
+//     다 모아 든 제 마을 부탁이 빈터 문을 여는가 — 첫 끼 앞이라도 굽기 · 먹기보다 내기가 먼저(허기 문턱은 `onbDeliverNear` 그대로). 겨울 임업1 은 붕어 다섯을 들고 허기 46  · 마을까지 216걸음이라 굽기만 들었다(어촌1 은 내고 집을 지었다).
 const onbDoorAsk = (I, s, p) => !!(p && p.deliver && onbNoLot(I, s) && p.gate === s.vid);
 //     이웃 마을 부탁을 먼저 채워 첫 의뢰가 지난(`firstDone`) 빈터 없는 손님 — 다녀오는 걸음 → 시작 마을 부탁 → (그것이 여러 날짜리뿐이면) 위 차례. 걸린 부탁이 없으면 null(종전 「게시판 의뢰 하기」).
 function onbGuestAsk(I, K, s) {
@@ -2620,7 +2620,11 @@ function onbDeliverNear(I, p) {   // 납품 걸음이고 · 허기가 문턱 위
   if (!p || !p.deliver || !(I.hunger > ONB_DELIVER_HUNGER)) return false;
   if (I.nearVid === p.gate) return true;
   const v = I.anchor ? I.anchor(p.gate) : null, cell = I.wordsCell > 0 ? I.wordsCell : 32;
-  return !!(v && I.me && Math.hypot(v.x - I.me.x, v.y - I.me.y) / cell <= ONB_DELIVER_STEPS);
+  if (!v || !I.me) return false;
+  const st = Math.hypot(v.x - I.me.x, v.y - I.me.y) / cell, P = I.fishPile || {};
+  if (st <= ONB_DELIVER_STEPS) return true;
+  //   ★[T2414] 빈터 문을 여는 납품이면 걸음 수 대신 닿을 때의 허기로 — 걷는 동안 깎이고도 문턱 위에 남으면 먼저 낸다(겨울 임업1 은 216걸음 밖에서 붕어를 들고 있어 200걸음 문에 막혔다)
+  return onbDoorAsk(I, I.state, p) && P.sps > 0 && P.drain > 0 && I.hunger - st / P.sps * P.drain > ONB_DELIVER_HUNGER;
 }
 function onbDeliverFirst(I, bp, s) {
   if (bp.body !== 'hunger' || !onbHasAsk(I, s)) return null;
