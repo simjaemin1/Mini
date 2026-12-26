@@ -94,7 +94,7 @@ async function run(key, zoneFile, only) {
     FISH_WAIT_MIN_MS: String(WAIT), FISH_WAIT_MAX_MS: String(WAIT), FISH_WIN_BASE_MS: String(WIN), FISH_WIN_MIN_MS: String(WIN) });   // 시간만 못 박는다(무는 때 · 창 — 판정은 정본 식)
   const zu = FB.waitUp(z, /zone server up on/, { name: 'zone', capMs: 300000 });
   if (!(await cu).ok || !(await zu).ok) { out.why = '기동 실패 ' + (z._err || c._err).slice(-200); return out; }
-  const body = async (s) => { try { const r = await (await fetch(`http://localhost:${zP}/bodydbg?name=${encodeURIComponent(s.name)}`)).json(); const b = r.bodies[s.name] || {}; const g = (k) => (typeof b[k] === 'string' ? JSON.parse(b[k]) : b[k]);
+  const body = async (s) => { try { const r = await (await fetch(`http://localhost:${zP}/bodydbg?name=${encodeURIComponent(s.name)}`, { signal: AbortSignal.timeout(5000) })).json(); const b = r.bodies[s.name] || {}; const g = (k) => (typeof b[k] === 'string' ? JSON.parse(b[k]) : b[k]);
     const fs_ = g('fishStats') || {}, rod = (g('toolItems') || []).find((t) => t.type === 'crude_rod'); return { casts: fs_.casts | 0, caught: fs_.caught | 0, missed: fs_.missed | 0, rod: rod ? rod.d : null }; } catch (e) { return { err: String(e.message) }; } };
   const setup = async () => {   // 새 손님 + 막대 낚싯대(재료 → 제작 → 장착 = 사람이 보내는 그 메시지)
     const A = open(zP, null); await until(() => A.wel);
