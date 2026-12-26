@@ -98,7 +98,7 @@ const T = { a: (o) => Array.isArray(o.east) && o.east.length === 2 && o.east.eve
   ok(J(R.g) === J([[1], [], [2], []]), '⑦ 같은 마을이면 60초 안에 안 묻고 · 마을이 바뀌면 묻는다', J(R.g));
   console.log('\n미끼');
   ok(B.baitN === 1 && !B.err && !T.a(B) && B.east.every((e) => e.k === null), '미끼 ㉠ 마을 쪽 답을 안 채움 → ① 빨강 — 바꾼 자리 1곳', B.err || J(B.east.map((e) => e.k)));
-  const s = LB.swap(LSRC, "ks.join(','), vid)", "ks.join(','))"), b = s.n === 1 ? client(s.src) : null;
+  const s = LB.swap(LSRC, "ks.join(','), vid, need)", "ks.join(','), undefined, need)"), b = s.n === 1 ? client(s.src) : null;
   ok(!!b && !T.c(b) && b.near.k === 'ore_gold', '미끼 ㉡ 물음에 마을을 안 실음 → ⑥ 빨강(금을 시킴) — 바꾼 자리 1곳', b ? b.near.k : `${s.n}`);
   console.log(`\n${fail ? '✗' : '✓'} ${pass} 통과 · ${fail} 실패`); process.exit(fail ? 1 : 0);
 })();
