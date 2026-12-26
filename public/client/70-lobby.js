@@ -3403,8 +3403,9 @@ function onbLotFetch(I, p) {   // [T2229] 지금 걸음에 쓸 품목이 모자�
 }
 function onbCarryLine(I, p) {
   const C = I && I.carry, ko = (k) => (I && I.itemKo ? I.itemKo(k) : String(k));
-  if (p && p.veinStep === 'pack') return '';   // ★[T2390] 그 걸음이 이미 짐을 말한다 — 밑줄의 "버리거나 쓰십시오"가 곡식을 버리라는 말이 된다
+  if (p && (p.veinStep === 'pack' || p.payPack)) return '';   // ★[T2390] 그 걸음이 이미 짐을 말한다 — 밑줄의 "버리거나 쓰십시오"가 곡식을 버리라는 말이 된다
   const jo = (w, a, b) => (typeof vvJosa === 'function' ? vvJosa(w, a, b) : a);
+  const py = onbPayLine(I, p); if (py) return py;   // ★[T2416]
   const fe = onbLotFetch(I, p);
   if (fe) { const L = ko(fe.k); return `집터에 둔 ${L} ${fe.n}개를 가져오십시오 — 집터에서 가방(I 키)을 열고 바닥 칸의 ${L}${jo(L, '을', '를')} 가방으로 끌어 오면 됩니다.`; }
   if (!C || C.mv == null || !(C.mv < ONB_CARRY_SLOW) || !(C.cap > 0)) return '';
@@ -3420,7 +3421,53 @@ function onbCarryLine(I, p) {
   }
   const cost = I.firstJoin && I.firstJoin.cost, bag = I.bag || {};
   const lotLoad = !!(p && p.claimStep && cost && Object.keys(cost).every((k) => Math.floor(bag[k] || 0) >= (cost[k] | 0)));
+  const hp = lotLoad ? null : onbHeavyPile(I, p);   // ★[T2416] 한 더미가 혼자 한도를 넘음 — 집터 없는 손님의 먹을 것 · 가죽 삯
+  if (hp) return head + `쓸 만큼만 지고 나머지 ${ko(hp.k)} ${hp.n}개는 집터나 상자에 내려놓으십시오.${I.packLot ? '' : ' 집터를 잡으면 거기 둘 수 있습니다.'}`;
   return head + (lotLoad ? '터 값은 한 번에 들고 가야 합니다.' : '지금 걸음에 안 쓰는 것은 버리거나 쓰십시오.');
+}
+// ★★[T2416 2026-12-27 · PM 카드] 무거운 삯 — 피라미 1개를 내고 돌 640개(2,560 kg)를 받은 손님이 끝까지 걸음 0.4배로 걸었다(보고/T2412 6절). 삯 값은 그대로 · 말만 더한다.
+//   ① 내기 전 — 부탁 줄의 삯이 지금 짐 여유를 넘으면 한 줄(칸 밑 짐 줄 · 게시판 줄이 같이 부른다). 수 = 서버가 준 것만: 삯 `rewN` · 품목 kg 표 · 짐 줄(`carry`). 넘지 않으면 ''.
+function onbPayTxt(r, W, C, ko) {
+  const k = r && (r.take || r.rewItem), n = Math.floor(+(r && (r.rewN != null ? r.rewN : r.rewQty)) || 0), w = +((W || {})[k]) || 0;
+  if (!k || !(n > 0) || !(w > 0) || !C || !(C.cap > 0)) return '';
+  const what = `삯 ${ko(k)} ${n}개(${Math.round(n * w)} kg)`, kg = +C.kg || 0;
+  if (n * w > C.cap) return `${what}는 한 번에 다 지고 다니기 어렵습니다.`;
+  return (kg <= C.cap && n * w > C.cap - kg) ? `${what}까지 지면 짐이 ${Math.round(C.cap)} kg을 넘어 걸음이 느려집니다.` : '';   // 이미 넘은 짐은 짐 줄이 말한다
+}
+//   ② 받은 뒤 — 걸음이 느린 띠(`ONB_CARRY_SLOW`)이고 한 더미가 혼자 짐 한도를 넘으면 { k, n: 내려놓을 수, kg } | null.
+//      남길 몫 = 지금 걸음에 쓸 수(`onbStepUse`) · 나머지 짐을 지고도 한도 안에 드는 수 · 걸음 글이 그 이름을 말하면 한도 하나치 가운데 가장 큰 것.
+function onbHeavyPile(I, p) {
+  const C = I && I.carry, W = I && I.weights, bag = (I && I.bag) || {};
+  if (!C || !(C.cap > 0) || !(C.mv < ONB_CARRY_SLOW) || !W) return null;
+  let top = null;
+  for (const k of Object.keys(bag)) { const n = Math.floor(bag[k] || 0), w = +W[k] || 0; if (n * w > C.cap && (!top || n * w > top.kg)) top = { k, all: n, w, kg: n * w }; }
+  if (!top || (p && p.qItem === top.k)) return null;
+  const use = onbStepUse(I, p), ko = I.itemKo ? I.itemKo(top.k) : String(top.k);
+  const said = !use && !!p && [p.item || ''].concat((p.guide || []).filter((x) => typeof x === 'string')).join(' ').indexOf(ko) >= 0;
+  const keep = Math.max(use ? Math.ceil(+use[top.k] || 0) : 0, Math.floor((C.cap - (C.kg - top.kg)) / top.w + 1e-9), said ? Math.floor(C.cap / top.w + 1e-9) : 0, ONB_PACK_KEEP[top.k] || 0, (I.foodFx || {})[top.k] ? ONB_PACK_FOOD : 0);
+  const n = top.all - keep;
+  return n > 0 ? { k: top.k, n, kg: n * top.w } : null;
+}
+//      집터에 섰으면 그 자리에 · 집터가 있으면 집터로(목마름 · 배고픔 걸음은 안 끊는다) · 집터가 없으면 둘레에서 다시 얻는 것(돌 · 나무 …)만 그 자리에. 그 밖(먹을 것 · 가죽)은 버리라 하지 않고 짐 줄(`onbCarryLine`)이 말한다.
+function onbPayPack(I, p) {
+  if (!p || p.btn || p.deliver || p.veinStep === 'pack') return p;
+  const H = onbHeavyPile(I, p); if (!H) return p;
+  const T = I.toolCfg || {}, home = !!(I.lotFloor && I.packLot), on = home && I.packLot.on, L = I.itemKo ? I.itemKo(H.k) : String(H.k), what = `${L} ${H.n}개`;
+  if (home && !on && p.body) return p;
+  if (!home && !(ONB_PACK_KEEP[H.k] || (T.bare || {})[H.k] || (T.via || {})[H.k])) return p;
+  const why = `짐이 무거워 걸음이 느립니다(짐 ${Math.round(I.carry.kg)} kg · 가벼울 때 ${Math.round(I.carry.cap)} kg). 쓸 만큼만 지고 나머지 ${what}는 `;
+  const keep = '집터에 둔 짐은 사라지지 않지만 다른 사람이 주울 수 있습니다. 내 상자가 있으면 상자에 넣어도 됩니다.';
+  const base = { stage: 'self', item: '무거운 짐 내려놓기', place: p.place, target: null, payPack: true }, drop = { btn: 'drop', btnLabel: `${what} 내려놓기`, dropLot: { item: H.k, n: H.n } };
+  if (on) return Object.assign(base, drop, { guide: [`${why}여기 내 집터에 내려놓으십시오. ${keep}`] });
+  if (!home) return Object.assign(base, drop, { guide: [`${why}여기 내려놓으십시오. 땅에 둔 짐은 시간이 지나면 사라지지만 둘레에서 다시 얻을 수 있습니다.`] });
+  const w = onbWordsWhere(I, '내 집터', I.packLot);
+  return Object.assign(base, { target: { x: I.packLot.x, y: I.packLot.y }, noun: '내 집터', guide: [`${w ? w + ' ' : ''}${why}집터에 내려놓으십시오. ${w ? '' : '내 집터는 화살표 쪽입니다. '}${keep}`] });
+}
+function onbPayLine(I, p) {   // ① 의 칸 쪽 — 내는 걸음이면 그 부탁 줄의 삯 무게 한 줄 | ''
+  if (!p || !p.deliver || !I || !I.boards) return '';
+  const bd = I.boards(p.qVid != null ? p.qVid : p.gate), r = ((bd && bd.rows) || []).find((x) => x && (x.item === p.qItem || (Array.isArray(x.give) && x.give.indexOf(p.qItem) >= 0)));
+  const t = onbPayTxt(r, I.weights, I.carry, (k) => (I.itemKo ? I.itemKo(k) : String(k)));
+  return t ? `${t} ${/어렵습니다\.$/.test(t) ? '받으면 쓸 만큼만 지고 나머지는 내려놓으십시오.' : ''}`.trim() : '';
 }
 // [T2229] 내 집터(개인 사유지) 바닥 짐 — 본 칸의 내 사유지 · 그 위 바닥 짐 품목 수(서버가 보낸 `groundItems` · `claims` 읽기만) | null
 function onbMyLotFloor(c) {
@@ -3563,7 +3610,7 @@ function onbNextRender() {
   }
   const I = onbNextInputs();
   if (inGame) onbBoardPeek(I);   // ★[T2188] 마을 목소리 안(260px · `evNearVid`)이면 그 마을 판을 조용히 한 번 묻는다(판 창은 안 연다)
-  const p = inGame ? onbMineHand(onbNextPlan(I), I) : null;   // ★[T2358 ㉢] 광맥 위 덤불 — 손 비우기
+  const p = inGame ? onbPayPack(I, onbMineHand(onbNextPlan(I), I)) : null;   // ★[T2416] 무거운 삯 내려놓기   // ★[T2358 ㉢] 광맥 위 덤불 — 손 비우기
   if (inGame) onbSipNote(p);   // ★[T2400] 마시던 중
   if (inGame) onbHutNote(p);   // ★[T2365 ㉰]
   if (inGame) onbFoodCutNote(p, I);   // ★[T2346 ①]
