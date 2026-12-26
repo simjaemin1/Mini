@@ -695,7 +695,8 @@ let RUN9 = null;
       windExposureOf: (p) => (p.x % 100) / 100, coverOf: (p) => (p.y % 50) / 50, seasonColdNow: () => 0.3,
       wearEquipment: (p, slot) => { p._wear = (p._wear || 0) + 1; },
       zoneGameDay: () => 12, Lots: { isLot: () => false, reconcile: () => {} },
-      weatherFor: (p) => ({ t: (p.x | 0) % 10 }), moveMultOf: (p) => 1,
+      weatherFor: (p) => ({ t: (p.x | 0) % 10 }), moveMultOf: (p) => 1, _t2407Carry: () => ({ combined: 1 }),   // ★[T2407] 짐 줄 전문이 함수 하나로
+     
       T1565_FIRE_FUEL: false, _t1565Phi: () => 0,   // ★[T1565] 플레이어 불 땔감 — 몸 줄이 읽는 이름 둘(끔 기본 · 끔이면 `_t1565Phi` 는 안 불린다 = 종전 바이트)
       T2117_VILLAGE_HEARTH_FUEL: false, _t2117Phi: () => null,   // ★[T2117] 마을 화덕 땔감 — 몸 줄이 읽는 이름 둘(끔 기본 · 끔이면 `_t2117Phi` 는 안 불린다 = 종전 바이트)
       _sf: null, _t1686Foot: () => null,   // ★[T1686] 눈 발길 상자 — 게이지 줄이 읽는 이름 둘(끔 = null · 끔이면 `_t1686Foot` 는 안 불린다 = 종전 바이트)
