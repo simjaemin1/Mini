@@ -20,6 +20,10 @@ const { spawnSync } = require('child_process');
 const LB = require('./lib-bait');
 const ROOT = path.join(__dirname, '..');
 const ZFILE = path.join(ROOT, 'server', 'zone.js');
+// ★[T2406] 먹을 것 세 손님은 답을 받은 틱에 바로 또 묻는다 — 줄에 늘 넷이 있어 몫이 줄 차례만 따른다(켬 ½ · 미끼 ¼). 종전(30틱 쉼)은 빠른 기계에서 먹을 것 물음이
+//   적은 틱에 끝나 줄이 비는 틱이 늘었고, 그 틱의 조각을 갈대가 다 받아 미끼 몫이 0.45 를 넘었다(CI 9판에 3판 · 0.453 ~ 0.463).
+//   다시 만들기: `T2325_GAP=30 T2325_TICK_MS=4`(쉼 되살림 · 두 배 빠른 기계 흉내)
+const GAP = +(process.env.T2325_GAP || 0), TICK_MS = +(process.env.T2325_TICK_MS || 2);
 const BAITS = { b1: [['    _t2325Front();\n', '']] };
 
 async function child(arm) {
@@ -81,11 +85,11 @@ async function child(arm) {
         let rq = H._t2262Q.find((q) => q.pid === R.id && q.kind === 'reed'), inQ = 0, slices = 0, reedT = -1, ans = null;
         for (let t = 1; t < 400000; t++) {
           const here = H._t2262Q.indexOf(rq) >= 0;
-          H._t2262Tick(2);
+          H._t2262Tick(TICK_MS);
           if (here) { inQ++; slices = rq.slices; }
           F.forEach((o, i) => {
             const m = o.got.slice(nf[i]).find((x) => x.type === 'reach_hint' && x.kind === 'food');
-            if (m) { nf[i] = o.got.length; foodGot[i].push(pick(m)); again.set(i, t + 30); }
+            if (m) { nf[i] = o.got.length; foodGot[i].push(pick(m)); again.set(i, t + GAP); }
             if (again.has(i) && again.get(i) <= t) { again.delete(i); clr(o, 'food'); nf[i] = o.got.length; H._t2262Ask(o.g, { kind: 'food' }); }
           });
           const a = R.got.slice(nr).find((x) => x.type === 'reach_hint' && x.kind === 'reed');
