@@ -820,7 +820,7 @@ jobs:
               test-t2196-out-cold-fast.js
               test-t2249-floor-memo.js
               test-t2255-death-keep.js
-              test-t2411-stash-food
+              test-t2411-stash-food.js
               test-terraincache.js
               test-weight.js
           - srv: '5/5'

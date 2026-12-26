@@ -29786,36 +29786,42 @@
    ],
    "dyn": "가"
   },
-  "test-t2411-stash-food": {
-   "cls0": "가",
+  "test-t2411-stash-food.js": {
+   "cls0": "다",
+   "why0": "존 · central · listen · fixture-boot",
+   "cls": "다",
+   "maxSec": 1.6,
+   "same5": true,
+   "core": false,
+   "why": "srv",
    "runs": [
     {
      "rc": 0,
-     "secs": 1.8,
+     "secs": 1.3,
      "green": true,
      "fails": []
     },
     {
      "rc": 0,
-     "secs": 1.7,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 1.7,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 1.7,
+     "secs": 1.3,
      "green": true,
      "fails": []
     },
     {
      "rc": 0,
      "secs": 1.6,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 1.2,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 1.5,
      "green": true,
      "fails": []
     }
@@ -29825,21 +29831,7 @@
     "spawn node",
     "spawnSync node"
    ],
-   "cls": "다",
-   "maxSec": 1.8,
-   "same5": true,
-   "srv": true,
-   "core": false,
-   "why": "srv"
-  },
-  "test-t2411-stash-food.js": {
-   "cls0": "다",
-   "why0": "존 · central · listen · fixture-boot",
-   "cls": "다",
-   "maxSec": null,
-   "same5": null,
-   "core": false,
-   "why": "서버(글자) — CI 밖(야간 · 전수)"
+   "srv": true
   },
   "test-t721-apply.js": {
    "cls0": "나",

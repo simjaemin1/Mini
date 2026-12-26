@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// [T2411] T2403 guest88 사본 — `--stash n` 만 더함: 움집이 선 뒤 제 집터에 서면 곡식 n개를 한 번 놓아 둔다(가방의 다른 것 · 몸 값은 안 건드림) · 10초마다 집터 바닥 곡식 수(R.stash). 없으면 T2403 판틀 그대로
+// [T2411] T2403 guest88 사본 — `--stash n` 만 더함: 움집이 선 뒤 제 집터에 서면 가방의 먹을 것을 다 한 번 내려놓는다(곡식이 n개에 모자라면 채워서 · 가방의 다른 것 · 몸 값은 안 건드림) · 10초마다 집터 바닥 곡식 수(R.stash). 없으면 T2403 판틀 그대로
 // [T2403] T2394 guest88 사본 — 광석 갈래 손님은 이웃 부탁이 떠도 다리 위로 안 걷는다(그 부탁을 안 따르므로) · 갈래 여는 때는 branch-page.js
 // [T2394] T2390 guest88 사본 — 제품 칸의 이웃 마을 걸음(「길을 따라 <쪽>으로 n걸음」)을 따르고 · 짐이 무거우면 느리게 걷고 · 다녀오는 자취(R.tr)를 적음
 // [T2388] T2385 guest46 사본 — 쉬는 40분 갈래만 더함: 손님 이름 뒤 `:ore` · `:give` · `:food` · `:trip`(+ `--trip-<마을> 광산3/어촌10`)(없으면 rest = 제품 칸 그대로). 집이 선 뒤 처음 「쉬어 가기」가 뜬 때부터 branch-page.js 의 칸을 따른다(글 · 걸음은 제품 함수)
@@ -253,7 +253,7 @@ async function guest(browser, vname, gi, VIL, OUTDIR, CAP, PH) {
       if (R.stashAt == null) {
         const q = await pg.evaluate(() => onbNextInputs().packLot || null).catch(() => null);
         if (q && !q.on) await walkTo(q.x, q.y, 3);
-        else if (q) { await say({ type: '__e2e_give', items: { food: STASH } }); await sleep(400); await say({ type: 'drop_item', item: 'food', amount: STASH }); await sleep(900); R.stashAt = sec; R.stashBody = { hunger: L.hunger, inv: L.inv }; await snap('곡식 둠'); }
+        else if (q) { await say({ type: '__e2e_give', items: { food: Math.max(0, STASH - (L.inv.food || 0)) } }); await sleep(600); for (const [k, n] of await pg.evaluate(() => Object.entries(inventory).filter(([k, n]) => n >= 1 && foodEffects[k] && +foodEffects[k].hunger >= 1).map(([k, n]) => [k, Math.floor(n)]))) { await say({ type: 'drop_item', item: k, amount: n }); (R.stashed = R.stashed || {})[k] = n; await sleep(300); } await sleep(900); R.stashAt = sec; R.stashBody = { hunger: L.hunger, inv: L.inv }; await snap('곡식 둠'); }
       }
       if (sec - (R._st || -99) >= 10) { R._st = sec; (R.stash = R.stash || []).push([sec, await pg.evaluate(() => { const M = onbMyLotFloor(conns.get(primaryZoneId)); return M && M.items ? M.items.food || 0 : 0; }).catch(() => null), L.inv.food || 0, L.hunger]); }
     }
