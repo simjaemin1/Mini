@@ -722,7 +722,7 @@ jobs:
       fail-fast: false
       matrix:
         # <ci-class srv — scripts/ci-class.js --write-yml 이 쓴다 · 손으로 고치지 않는다>
-        # 분류표 2026-12-26 · 서버 112종 · 잡 5개(합 초 351 · 352 · 351 · 351 · 351 — 가장 긴 판 · 이 상자)
+        # 분류표 2026-12-26 · 서버 113종 · 잡 5개(합 초 352 · 352 · 351 · 352 · 351 — 가장 긴 판 · 이 상자)
         include:
           - srv: '1/5'
             list: >-
@@ -739,6 +739,7 @@ jobs:
               test-t1500-heap-trim.js
               test-t1861-indoor-cold.js
               test-t1984-door-journal.js
+              test-t2148-chest-meat.js
               test-t2186-meal-journal.js
               test-t2187-forage-edible.js
               test-t2200-snap-no-reach.js
@@ -763,7 +764,7 @@ jobs:
               test-t2071-fire-on-floor.js
               test-t2113-old-hearth-queue.js
               test-t2138-fire-steps.js
-              test-t2148-chest-meat.js
+              test-t2146-land-pick.js
               test-t2172-reward-reserve.js
               test-t2237-save-text.js
               test-t2264-eat-lot.js
@@ -816,10 +817,10 @@ jobs:
               test-t1447-grudge.js
               test-t1616-fell-work.js
               test-t2002-roof-anywhere.js
-              test-t2146-land-pick.js
               test-t2196-out-cold-fast.js
               test-t2249-floor-memo.js
               test-t2255-death-keep.js
+              test-t2411-stash-food
               test-terraincache.js
               test-weight.js
           - srv: '5/5'
