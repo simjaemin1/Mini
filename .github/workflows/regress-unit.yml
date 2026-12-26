@@ -722,7 +722,7 @@ jobs:
       fail-fast: false
       matrix:
         # <ci-class srv — scripts/ci-class.js --write-yml 이 쓴다 · 손으로 고치지 않는다>
-        # 분류표 2026-12-26 · 서버 114종 · 잡 5개(합 초 371 · 370 · 369 · 370 · 372 — 가장 긴 판 · 이 상자)
+        # 분류표 2026-12-26 · 서버 115종 · 잡 5개(합 초 371 · 370 · 370 · 370 · 372 — 가장 긴 판 · 이 상자)
         include:
           - srv: '1/5'
             list: >-
@@ -766,7 +766,7 @@ jobs:
               test-t1536-decay-rest.js
               test-t1647-fire-out-cast.js
               test-t1984-door-journal.js
-              test-t2148-chest-meat.js
+              test-t2146-land-pick.js
               test-t2172-reward-reserve.js
               test-t2224-lot-floor-keep.js
               test-t2249-floor-memo.js
@@ -788,6 +788,7 @@ jobs:
               test-t1500-heap-trim.js
               test-t2023-room-stay.js
               test-t2113-old-hearth-queue.js
+              test-t2148-chest-meat.js
               test-t2181-e-need-first.js
               test-t2196-out-cold-fast.js
               test-t2255-death-keep.js
@@ -814,7 +815,6 @@ jobs:
               test-t2078-npc-cloth-warm.js
               test-t2096-hut-hearth-fuel.js
               test-t2101-fast-poll.js
-              test-t2146-land-pick.js
               test-t2187-forage-edible.js
               test-t2208-waterside-e.js
               test-t2213-cold-spread.js
@@ -823,6 +823,7 @@ jobs:
               test-t2366-ore-pick.js
               test-t2398-chest-takes.js
               test-t2407-ore-part.js
+              test-t2411-stash-food.js
           - srv: '5/5'
             list: >-
               test-bridge-act.js
