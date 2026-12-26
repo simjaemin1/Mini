@@ -647,9 +647,9 @@ function onbNextPress(act, lot) {
     sendPrimary({ type: 'drop_item', item: lot.item, amount: lot.n | 0 });
     onbStashTook = null; delete onbReach[ONB_REACH_STASH];   // ★[T2411] 방금 둔 것은 다시 물어야 안다
   }
-  else if (act === 'stash') {   // ★[T2411] 제가 둔 먹을 것 — 바닥은 더미째 줍고(있는 쪽지 그대로) 상자는 먹을 만큼 꺼낸다. 앞 답은 버린다(양이 바뀌었다)
+  else if (act === 'stash') {   // ★[T2411] 제가 둔 먹을 것 — 바닥도 상자도 먹을 만큼만 꺼낸다. 앞 답은 버린다(양이 바뀌었다)
     if (!lot || !lot.item) return false;
-    if (lot.gid) { sendPrimary({ type: 'pickup_item', giId: lot.gid }); onbStashTook = lot.item; }
+    if (lot.gid && lot.n > 0) sendPrimary({ type: 'pickup_item', giId: lot.gid, amount: lot.n | 0 });   // ★[T2413] 먹을 만큼만
     else if (lot.bid && lot.n > 0) sendPrimary({ type: 'chest_take', buildingId: lot.bid, item: lot.item, amount: lot.n | 0 });
     else return false;
     delete onbReach[ONB_REACH_STASH];
@@ -2350,7 +2350,24 @@ function onbCookMore(I, cj, bagH) {
 //   서버 칸 물음 `stash`(성한 것만 · 걸어서 닿는 가장 가까운 자리)의 답과, 같은 입력에서 둔 것이 없을 때의 칸(종전 차례)을 견줘 둔 곳까지 걷는 초가 새 먹을 것의 기대 초 이하일 때만 앞에 선다.
 //   바닥 더미가 그새 없어졌으면(클라가 받은 바닥 짐 목록) 답을 버리고 바로 종전 차례 — `onbStashGet`.
 const ONB_PICK_SEC = 8, ONB_FISH_SEC = 9, ONB_BAKE_SEC = 20, ONB_WALK_SPS = 2;   // 하나 따는 초 · 한 마리 낚는 초(이 판에서 본 빠르기가 없을 때) · 한 마리 굽는 초(불 창을 아직 못 봤을 때) · 1초 걸음 — 손님 60분 판에서 잰 값(보고/T2411)
-let onbStashTook = null;   // 칸 단추로 방금 더미째 주운 품목
+let onbStashTook = null;   // 제 집터에서 더미째 주운 먹을 것(칸 단추는 먹을 만큼만 줍는다 — T2413)
+function onbPickNote(gids) {   // 손으로 더미째 줍기(누르기 · 메뉴 · 끌기) 앞에 부른다 — 제 집터의 먹을 것 더미면 적어 둔다
+  const c = (typeof conns !== 'undefined' && typeof primaryZoneId !== 'undefined') ? conns.get(primaryZoneId) : null;
+  const who = (typeof myPlayerId !== 'undefined' && myPlayerId) || (typeof myUsername !== 'undefined' && myUsername) || null;
+  if (!c || !c.groundItems || !c.claims || !who) return;
+  for (const id of gids) {
+    const g = c.groundItems.get(id), fx = g && typeof foodEffects !== 'undefined' && foodEffects ? foodEffects[g.item] : null;
+    if (!fx || !(+fx.hunger > 0)) continue;
+    for (const cl of c.claims.values()) if (cl && cl.ownerPid === who && cl.kind === 'personal' && g.x >= cl.x && g.x < cl.x + cl.w && g.y >= cl.y && g.y < cl.y + cl.h) { onbStashTook = g.item; return; }
+  }
+}
+// ★[T2413] 둔 것에서 주울 수 — 배고픔 무들이 풀릴 만큼 + 하루치(이보다 적으면 바로 다음 칸이 또 가져오라고 한다) · 짐 한도까지 · 적어도 하나. 허기를 모르면 먹을 몫 셋
+function onbStashMeal(I, S) {
+  const F = (I.foodFx || {})[S.item] || {}, day = +((I.foodFx || {}).food || {}).hunger || 0, C = I.carry, w = I.weights ? +I.weights[S.item] || 0 : 0;
+  let n = (I.hunger >= 0 && day > 0 && +F.hunger > 0) ? Math.ceil(Math.max(0, ONB_HUNGER_CLEAR[0] - I.hunger) / S.h - 1e-9) + Math.ceil(day / +F.hunger - 1e-9) : ONB_PACK_FOOD;
+  if (C && C.cap > 0 && C.kg >= 0 && w > 0) n = Math.min(n, Math.floor((C.cap - C.kg) / w + 1e-9));
+  return Math.max(1, Math.min(n, S.n));
+}
 function onbStashGet(c) {   // 입력 — 제 집터나 본 칸의 제 상자가 있을 때만 묻는다
   const who = (typeof myPlayerId !== 'undefined' && myPlayerId) || (typeof myUsername !== 'undefined' && myUsername) || null;
   if (!c || !who) return null;
@@ -2412,11 +2429,12 @@ function onbStashStep(I, K, old, head, base) {
   const n = I.itemKo ? I.itemKo(S.item) : String(S.item), jo = (w, a, b) => (typeof vvJosa === 'function' ? vvJosa(w, a, b) : a), box = S.A.place === 'chest';
   const p = Object.assign({ item: `둔 ${n} 가져오기`, target: null, where: null, stash: { place: S.A.place, item: S.item, n: S.n, steps: S.near ? 0 : S.steps } }, base);
   if (!S.near) return Object.assign(p, { guide: [head + onbStashTxt(I, S)] });
-  const take = Math.min(99, (S.A.skip | 0) + Math.min(S.n, ONB_PACK_FOOD)), lab = box ? `${n} 꺼내기` : `${n} 줍기`;
-  return Object.assign(p, { btn: 'stash', btnLabel: lab, stashLot: box ? { item: S.item, bid: S.A.bid, n: take } : { item: S.item, gid: S.A.gid },
-    guide: [`${head}${onbStashTxt(I, S)} 아래 「${lab}」 단추를 누르면 ${box ? `${take}개를 꺼냅니다.` : `더미째 줍습니다.${S.n > ONB_PACK_FOOD ? ` 먹고 남는 것은 도로 내려놓으면 됩니다.` : ''}`}`] });
+  const take = Math.min(99, (S.A.skip | 0) + (box ? Math.min(S.n, ONB_PACK_FOOD) : onbStashMeal(I, S))), all = !box && take >= S.n + (S.A.skip | 0);   // 앞의 안 성한 것(`skip`)이 먼저 나온다
+  const lab = box ? `${n} 꺼내기` : `${n} ${take}개 줍기`;
+  return Object.assign(p, { btn: 'stash', btnLabel: lab, stashLot: box ? { item: S.item, bid: S.A.bid, n: take } : { item: S.item, gid: S.A.gid, n: take },
+    guide: [`${head}${onbStashTxt(I, S)} ${box ? `아래 「${lab}」 단추를 누르면 ${take}개를 꺼냅니다.` : `${all ? `${take}개를 다` : `먹을 만큼 ${take}개만`} 주우십시오. 아래 「${lab}」 단추를 누르면 됩니다.`}`] });
 }
-// 바닥 줍기는 더미째라, 먹고 난 뒤에도 무거워 걸음이 느리면(`ONB_CARRY_SLOW`) 먹을 몫 셋만 남기고 도로 내려놓게 한다
+// 손으로 더미째 주웠으면(`onbPickNote`), 먹고 난 뒤에도 무거워 걸음이 느리면(`ONB_CARRY_SLOW`) 먹을 몫 셋만 남기고 도로 내려놓게 한다
 function onbStashBack(I) {
   const k = I && I.stashTook, L = I && I.packLot, n = k ? Math.floor((I.bag || {})[k] || 0) - ONB_PACK_FOOD : 0;
   if (!(n > 0) || !L || !L.on || !I.carry || !(I.carry.mv < ONB_CARRY_SLOW)) return null;
