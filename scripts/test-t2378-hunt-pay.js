@@ -88,7 +88,7 @@ const J = JSON.stringify, near = (a, b) => Math.abs(a - b) < 1e-3;
   ok(old.left === 2 && old.bag.meat_game === 2 && !old.d.meat && /상한 것을 받지 않습니다/.test(old.txt), '⑤ 상한 고기는 안 받고 그대로 돌려줌', old.txt);
   hang('meat', 1); const row = SV.villageBoard(v.id, C(v.cx), C(v.cy)).rows.find((r) => r.item === 'meat');
   hang('hide', 1); const rowH = SV.villageBoard(v.id, C(v.cx), C(v.cy)).rows.find((r) => r.item === 'hide');
-  ok(J([row.give, row.part, rowH.give, rowH.part]) === J([['meat_raw', 'meat_game', 'meat_bear'], { meat_game: 0.8, meat_bear: 1 }, ['hide', 'leather', 'fur'], { leather: 1, fur: 1 }]) && give({ fur: 1 }, 'hide', 1, { auto: true }).left === 0 && give({ meat_game: 1 }, 'meat', 1, { auto: true }).left === 0, '⑤ 게시판 줄에 받는 이름과 몫 · 품목을 안 고른 납품(Shift N)도 채움', J([row.give, rowH.give]));
+  ok(J([row.give, row.part, rowH.give, rowH.part]) === J([['meat_raw', 'meat_game', 'meat_bear', 'meat_chicken'], { meat_game: 0.8, meat_bear: 1, meat_chicken: 0.4433 }, ['hide', 'leather', 'fur'], { leather: 1, fur: 1 }]) && give({ fur: 1 }, 'hide', 1, { auto: true }).left === 0 && give({ meat_game: 1 }, 'meat', 1, { auto: true }).left === 0, '⑤ 게시판 줄에 받는 이름과 몫 · 품목을 안 고른 납품(Shift N)도 채움', J([row.give, rowH.give]));
 
   // ⑥
   const D = L.deliverable, dep = SV.playerVillageDeposit(vil, { leather: 3 }, { leather: 3 }), q = SV.villageTradeQuote(v.id, C(v.cx), C(v.cy), 'leather', 'stone', 1, null, {});

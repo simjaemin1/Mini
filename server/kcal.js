@@ -112,6 +112,12 @@ if (require('./animals').dropKgOn()) KCAL_PER_KG.meat_game = 1200;   // USDA FDC
 //   품목·드롭·굽기·곳간은 `server/game-meat.js`(손잡이 정본) · `animals.dropsOf`(곰 드롭의 고기 칸 = 곰고기) · `villages.PV_DEPOSIT_MAP`.
 //   ★익힌 둘(구운 사슴·들짐승고기 · 삶은 곰고기)은 이 표에 안 적는다 — 아래 §2 가 레시피 재료 열량 × 1.12 로 유도한다.
 if (require('./game-meat').on()) KCAL_PER_KG.meat_bear = 1610;   // USDA FDC 173845 — 161 kcal/100g
+// ★★[T2401 2026-12-26 · PM 카드] **닭고기(`meat_chicken`)의 열량 줄** — 꿩 · 메추라기를 잡아 얻는데 줄이 없어 고기 부탁이 못 받았다.
+//   값 = **USDA FoodData Central · SR Legacy "Pheasant, raw, meat only"(FDC ID 174473 · NDB 5154)** 133 kcal/100g × 10 = 1,330 kcal/kg
+//   (날것 · 살 — 단백질 23.57g · 지방 3.64g · 수분 72.77g/100g · 껍질 뺀 살이라 위 사슴 · 곰 줄과 같은 꼴).
+//   확인: 농무부가 내려 주는 원본 표(`FoodData_Central_sr_legacy_food_csv_2018-04.zip` · food.csv · food_nutrient.csv 열량 칸 1008)를 직접 읽음.
+//   왜 이 줄: 이름은 닭고기지만 세계에 서는 것은 꿩 · 메추라기뿐이다(집닭은 첫 스폰에 없다). 메추라기 살(FDC 172419)은 134 라 한 품목이 둘 다 맞고 · 집닭 살(FDC 171052)은 119.
+KCAL_PER_KG.meat_chicken = 1330;   // USDA FDC 174473 — 133 kcal/100g
 
 // ── §2 조리식 — **재료 열량 합 × econ 이 이미 쓰는 계수** ───────────────────
 //   ★계수를 여기서 짓지 않는다: econ `consumeFood` 가 `cooked_food` 를 **1.12** 로 환산한다
