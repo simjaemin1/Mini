@@ -18,5 +18,5 @@ setTimeout(() => { const SV = H.SimVillages, cc = (t) => t * 32 + 16, rows = [];
   log('| 삯 품목 | 부탁 | 맨몸 한도 넘음 | 지게 한도 넘음 | 맨몸 한도 세 배 넘음(걸음 0.4배) | 삯 무게 가운데 · 최대(kg) |\n|---|---|---|---|---|---|');
   for (const k of Object.keys(S).sort((a, b) => S[b].n - S[a].n)) { const s = S[k]; log(`| ${k} | ${s.n} | ${s.a} | ${s.b} | ${s.x} | ${f(med(s.kgs))} · ${f(Math.max(...s.kgs))} |`); }
   log(`| 모두 | ${rows.length} | ${all.reduce((a, s) => a + s.a, 0)} | ${all.reduce((a, s) => a + s.b, 0)} | ${all.reduce((a, s) => a + s.x, 0)} | ${f(med(rows.map((r) => r.kg)))} · ${f(Math.max(...rows.map((r) => r.kg)))} |`);
-  for (const r of rows.sort((a, b) => b.kg - a.kg).slice(0, process.argv.includes('--all') ? 999 : 8)) log(`  ${r.v} ${r.item} ${r.q}개 → ${r.it} ${r.n}개 = ${f(r.kg)} kg · 선 날 ${r.day}`);
+  for (const r of rows.sort((a, b) => b.kg - a.kg).slice(0, process.argv.includes('--all') ? 999 : 8)) log(`  ${r.v} ${r.item} ${r.q}개 → ${r.it} ${r.n}개 = ${f(r.kg)} kg`);
   for (const x of ['', '-wal', '-shm']) fs.rmSync(TMP + x, { force: true }); process.exit(0); }, 2500);

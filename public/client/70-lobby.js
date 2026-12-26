@@ -3409,9 +3409,9 @@ function onbCarryLine(I, p) {
   const fe = onbLotFetch(I, p);
   if (fe) { const L = ko(fe.k); return `집터에 둔 ${L} ${fe.n}개를 가져오십시오 — 집터에서 가방(I 키)을 열고 바닥 칸의 ${L}${jo(L, '을', '를')} 가방으로 끌어 오면 됩니다.`; }
   if (!C || C.mv == null || !(C.mv < ONB_CARRY_SLOW) || !(C.cap > 0)) return '';
-  let head = `짐 ${Math.round(C.kg)} kg(가벼울 때 ${Math.round(C.cap)} kg) — 걸음이 느립니다. `;
+  let head = `짐 ${Math.round(C.kg)} kg(가벼울 때 ${Math.round(C.cap)} kg) — 걸음이 느립니다. `, h = null;
   if (C.mv < ONB_CARRY_HALF) {
-    const h = onbCarryHeavy(I, p);
+    h = onbCarryHeavy(I, p);
     head = `짐이 무거워 걸음이 절반입니다(짐 ${Math.round(C.kg)} kg · 가벼울 때 ${Math.round(C.cap)} kg)` + (h ? ` — 가장 무거운 것: ${ko(h.k)} ${h.n}개(${Math.round(h.kg)} kg)` : '') + '. ';
   }
   const dr = onbLotDrop(I, p);
@@ -3422,7 +3422,7 @@ function onbCarryLine(I, p) {
   const cost = I.firstJoin && I.firstJoin.cost, bag = I.bag || {};
   const lotLoad = !!(p && p.claimStep && cost && Object.keys(cost).every((k) => Math.floor(bag[k] || 0) >= (cost[k] | 0)));
   const hp = lotLoad ? null : onbHeavyPile(I, p);   // ★[T2416] 한 더미가 혼자 한도를 넘음 — 집터 없는 손님의 먹을 것 · 가죽 삯
-  if (hp) return head + `쓸 만큼만 지고 나머지 ${ko(hp.k)} ${hp.n}개는 집터나 상자에 내려놓으십시오.${I.packLot ? '' : ' 집터를 잡으면 거기 둘 수 있습니다.'}`;
+  if (hp && (!h || h.k === hp.k)) return head + `쓸 만큼만 지고 나머지 ${ko(hp.k)} ${hp.n}개는 집터나 상자에 내려놓으십시오.${I.packLot ? '' : ' 집터를 잡으면 거기 둘 수 있습니다.'}`;
   return head + (lotLoad ? '터 값은 한 번에 들고 가야 합니다.' : '지금 걸음에 안 쓰는 것은 버리거나 쓰십시오.');
 }
 // ★★[T2416 2026-12-27 · PM 카드] 무거운 삯 — 피라미 1개를 내고 돌 640개(2,560 kg)를 받은 손님이 끝까지 걸음 0.4배로 걸었다(보고/T2412 6절). 삯 값은 그대로 · 말만 더한다.
