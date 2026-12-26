@@ -108,7 +108,7 @@ function clientRun(src) {
   vm.runInContext(rd('public/water-e.js'), Cx, { filename: 'public/water-e.js' });
   Cx.CL_BUILDING_SIZE = CELL; Cx.isTerrainBlockedAtAbs = () => false;
   const ko = { berry: '열매', berry_bush: '덤불', twig: '잔가지', fiber: '풀', crude_rod: '막대 낚싯대', ore_gold: '금 광석', grilled_fish_crucian: '구운 붕어' };
-  const RH = (ans) => (k) => (ans[k] === undefined ? null : ans[k]);
+  const RH = (ans) => (k, it) => (ans[k] === undefined ? (k === 'ores' ? { ok: false, item: it, list: {} } : null) : ans[k]);
   const ROD = { crude_rod: { cost: { twig: 1, fiber: 2 }, label: '막대 낚싯대' } };
   //   T2316 ⓑ 판 어촌1 7.5분 자리 — 촌장 첫 부탁(금 광석 1)을 받았고 · 낚아 구운 붕어를 가방에 넣음 · 배고픔 무들 1
   const base = (extra) => Object.assign({ state: { vid: 1 }, greet: { vid: 1, lines: ['', '', '금 광석 하나만 구해 오게'], quest: { item: 'ore_gold', remain: 1 } }, nearVid: 1, me, off: { x: 0, y: 0 }, anchor: () => null,

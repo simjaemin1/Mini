@@ -157,7 +157,7 @@ function clientRun(src) {
   const me = { x: (CX + 0.5) * CELL, y: (CY + 0.5) * CELL };
   const ko = { berry: '열매', berry_bush: '덤불', twig: '잔가지', fiber: '풀', crude_rod: '막대 낚싯대', fish_crucian: '붕어', grilled_fish_crucian: '구운 붕어', stone: '돌', ore_gold: '금 광석', food: '곡식' };
   const asked = [];
-  const RH = (ans) => (k) => { asked.push(k); return ans[k] === undefined ? null : ans[k]; };
+  const RH = (ans) => (k, it) => { asked.push(k); return ans[k] === undefined ? (k === 'ores' ? { ok: false, item: it, list: {} } : null) : ans[k]; };
   const ROD = { crude_rod: { cost: { twig: 1, fiber: 2 }, label: '막대 낚싯대' } };
   const CR = { grilled_fish_crucian: { cost: { fish_crucian: 1 }, label: '구운 붕어', forItem: 'fish_crucian' } };
   const base = (extra) => Object.assign({ state: { vid: 1 }, greet: { vid: 1, lines: ['', ''] }, nearVid: 1, me, off: { x: 0, y: 0 }, anchor: () => null,

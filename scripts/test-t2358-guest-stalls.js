@@ -122,7 +122,7 @@ function clientRun(src) {
     verbs: { chop: { ok: ['axe', 'crude_axe'], make: 'crude_axe', act: '나무를 벨' }, quarry: { ok: ['pickaxe', 'crude_pick'], make: 'crude_pick', act: '돌을 캘' } } };
   const RC = { crude_rod: { cost: { twig: 1, fiber: 2 }, label: '막대 낚싯대' }, pickaxe: { cost: { wood: 3, stone: 5 } }, crude_axe: { cost: { pebble: 2, twig: 1, fiber: 2 } }, crude_pick: { cost: { pebble: 3, twig: 1, fiber: 2 } } };
   const at = (dx, dy) => ({ x: me.x + dx * CELL, y: me.y + dy * CELL }), asked = [];
-  const RH = (a) => (k, it) => { asked.push([k, it]); return a[k] === undefined ? null : a[k]; };
+  const RH = (a) => (k, it) => { asked.push([k, it]); return a[k] === undefined ? (k === 'ores' ? { ok: false, item: it, list: {} } : null) : a[k]; };
   const base = (x) => Object.assign({ state: { vid: 1 }, greet: { vid: 1, lines: ['', ''], quest: { item: 'ore_gold', remain: 1 } }, nearVid: 1, me, off: { x: 0, y: 0 }, anchor: () => null, itemKo: (k) => ko[k] || k, words: DW.dirWord, wordsCell: CELL, wordsNear: 10,
     foodFx: FX, toolCfg: TC, recipes: RC, cookRecipes: CR, bodyNeed: { thirst: 0, hunger: 0, cold: 0 }, bag: {}, nearRes: () => null, boardFood: () => null, tools: [], held: null, fishWater: () => null, winterOff: false, reach: RH({}), day: false }, x || {});
   const plan = (I) => { Cx.__I = I; const p = vm.runInContext('onbNextPlan(__I)', Cx); if (!p) return { t: '(칸 없음)', p: {} }; return { p, item: p.item, stage: p.stage, tgt: p.target, reach: p.reach || null, t: (p.guide || []).map((q) => (q && q.k ? `[${q.k}]` : q)).join('') }; };
@@ -223,7 +223,7 @@ ok([R.vWait, R.vOut, R.vOther].every((q) => /금 광석은 광맥에서 곡괭�
 ok(R.sent === '[{"type":"reach_ask","kind":"vein","item":"ore_gold"},{"type":"reach_ask","kind":"vein","item":"ore_silver"},{"type":"reach_ask","kind":"rock"}]', '③ 같은 칸 같은 품목은 한 번 · 품목이 바뀌면 다시 · 다른 물음의 쪽지는 종전 꼴', R.sent);
 ok(T.d(R), '④ 낮 · 배고픔 1단계 → 낚시 · 보이는 덤불 · 가방 먹기가 불 곁보다 먼저', `${R.dFish.item} | ${R.dBush.item} | ${R.dEat.item}`);
 ok([R.dNight, R.dCold, R.dFull, R.dNowhere].every((q) => STAY.test(q.t)) && !R.dNoFire.p.fishLadder, '④ 추위 무들이 있으면(밤 · 낮 · 안 고픔 · 갈 데 없음) 불 곁 그대로 · 불이 없으면 불부터', `${R.dNight.t} | ${R.dNoFire.item}`);
-ok(/day: \(typeof worldClock [^\n]*!\(darknessLevel\(\) > 0\)/.test(LSRC) && /reach: \(kind, item, vid\) => onbReachGet\(c, kind, item, vid\)/.test(LSRC), '④ [이음] 칸 입력에 낮 · 품목이 실림');
+ok(/day: \(typeof worldClock [^\n]*!\(darknessLevel\(\) > 0\)/.test(LSRC) && /reach: \(kind, item, vid, n\) => onbReachGet\(c, kind, item, vid, n\)/.test(LSRC), '④ [이음] 칸 입력에 낮 · 품목이 실림');
 
 function run(arm) {   // 아이 셋을 나란히(저마다 제 DB · 제 포트)
   return new Promise((res) => {

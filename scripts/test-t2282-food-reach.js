@@ -154,7 +154,7 @@ function clientRun(src) {
   const me = { x: (CX + 0.5) * CELL, y: (CY + 0.5) * CELL };
   const ko = { berry: '열매', berry_bush: '덤불', mushroom: '버섯', mushroom_patch: '버섯밭', twig: '잔가지', fiber: '풀', crude_rod: '막대 낚싯대', fish_carp: '잉어', fish_cooked: '구운 생선' };
   const asked = [];
-  const RH = (ans) => (k) => { asked.push(k); return ans[k] === undefined ? null : ans[k]; };
+  const RH = (ans) => (k, it) => { asked.push(k); return ans[k] === undefined ? (k === 'ores' ? { ok: false, item: it, list: {} } : null) : ans[k]; };
   const base = (extra) => Object.assign({ state: { vid: 1 }, greet: { vid: 1, lines: ['', ''] }, nearVid: 1, me, off: { x: 0, y: 0 }, anchor: () => null,
     itemKo: (k) => ko[k] || k, words: DW.dirWord, wordsCell: CELL, wordsNear: 10, foodFx: FX, toolCfg: { bare: BARE }, bodyNeed: { thirst: 0, hunger: 3 }, bag: {},
     nearRes: () => null, boardFood: () => null, recipes: { crude_rod: { cost: { twig: 2, fiber: 2 }, label: '막대 낚싯대' } }, resVerb: { mushroom_patch: '버섯 따기' } }, extra || {});
