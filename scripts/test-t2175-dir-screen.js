@@ -71,6 +71,7 @@ const SITES = [
   ['붙든 먼 잔가지 길 답 쪽(T2315 · 세계 칸 차 — 곧게 보이는 가장 먼 길 칸 − 손님 칸)', zone, 'far: true, dir: (vx || vy) ? Onboarding.dirWord(vx, vy) : null', 1],
   ['붙든 화덕 길 답 쪽(T2320 · 세계 칸 차 — 곧게 보이는 가장 먼 길 칸 − 손님 칸)', zone, 'return { ok: true, dir: (vx || vy) ? Onboarding.dirWord(vx, vy) : null, steps, around: j < last,', 1],
   ['이웃 마을 길 답 쪽(T2394 · 세계 칸 차 — 곧게 보이는 가장 먼 길 칸 − 손님 칸)', zone, 'return { ok: true, dir: (vx || vy) ? Onboarding.dirWord(vx, vy) : null, steps: Math.max(1, Math.round(h.cum[last]', 1],
+  ['둔 먹을 것 먼 답 쪽(T2411 · 세계 px 차 — 둔 자리 − 손님)', zone, 'dir: Onboarding.dirWord(s.x - p.x, s.y - p.y)', 1],
   ['게시판 이웃 마을 쪽(T2394 · 세계 칸 차 — 그 마을 한가운데 − 제 마을 한가운데)', vil, '_DirWord(x.u.ccx - vil.ccx, x.u.ccy - vil.ccy)', 1],
   ['먼 부탁 마을 쪽(T2410 · 세계 칸 차 — 그 마을 한가운데 − 손님 칸)', zone, 'dir: Onboarding.dirWord(r.vx, r.vy)', 1],
   ['「지금 할 일」 칸', lob, 'const dx = t.x - I.me.x, dy = t.y - I.me.y;', 1],
