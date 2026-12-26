@@ -149,7 +149,7 @@ function clientRun(src) {
   Cx.CL_BUILDING_SIZE = CELL; Cx.isTerrainBlockedAtAbs = () => false;
   const ko = { berry: '열매', berry_bush: '덤불', twig: '잔가지', fiber: '풀', crude_rod: '막대 낚싯대', ore_gold: '금 광석' };
   const asked = [];
-  const RH = (ans) => (k) => { asked.push(k); return ans[k] === undefined ? null : ans[k]; };
+  const RH = (ans) => (k, it) => { asked.push(k); return ans[k] === undefined ? (k === 'ores' ? { ok: false, item: it, list: {} } : null) : ans[k]; };
   const ROD = { crude_rod: { cost: { twig: 1, fiber: 2 }, label: '막대 낚싯대' } };
   const tw = { ok: true, dir: '해 지는 쪽', steps: 12, around: false, x: me.x, y: me.y, ex: me.x - 12 * CELL, ey: me.y };
   const NO = { food: { ok: false }, twig: tw };

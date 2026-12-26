@@ -78,7 +78,7 @@ function run(src) {
   r.dock = p2d.guide.join('').indexOf('물가를 찾으십시오 — 나루터는 물가에 있습니다.') >= 0;
   r.seaTxt = g2;
   //   ★[T2262] 본 물이 없을 때 — 서버 칸 물음 답(걸어서 닿는 민물)이 있으면 그 쪽 · 걸음 · 돌아감 · 없다고 오면 종전 "물가를 찾으십시오"
-  { const asked = []; const RH = (ans) => (k) => { asked.push(k); return k === 'water' ? ans : null; };
+  { const asked = []; const RH = (ans) => (k, it) => { asked.push(k); return k === 'water' ? ans : k === 'ores' ? { ok: false, item: it, list: {} } : null; };
     const pa = plan(base({ bodyNeed: { thirst: 3, hunger: 0 }, water: () => w2, reach: RH({ ok: true, dir: '해 지는 남쪽', steps: 41, around: true }) }));
     const pb = plan(base({ bodyNeed: { thirst: 3, hunger: 0 }, water: () => w2, reach: RH({ ok: false }) }));
     const pc = plan(base({ bodyNeed: { thirst: 3, hunger: 0 }, water: () => w1, reach: RH({ ok: true, dir: '남쪽', steps: 9, around: false }) }));

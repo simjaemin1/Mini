@@ -49,7 +49,7 @@ function clientRun(src) {
   const ko = Object.assign({ berry: '열매', mushroom: '버섯', mushroom_patch: '버섯밭', berry_bush: '덤불', twig: '잔가지', fiber: '풀', crude_rod: '막대 낚싯대', ore_gold: '금 광석', minnow: '피라미', crucian: '붕어' }, KO);
   const BARE = { mushroom: ['mushroom_patch'], berry: ['berry_bush'], twig: ['berry_bush'], fiber: ['berry_bush'] };
   const rod = [{ id: 'r1', type: 'crude_rod', d: 25 }];
-  const RH = (a) => (k) => (a[k] === undefined ? null : a[k]);
+  const RH = (a) => (k, it) => (a[k] === undefined ? (k === 'ores' ? { ok: false, item: it, list: {} } : null) : a[k]);
   const NO = { food: { ok: false } };
   const base = (extra) => Object.assign({ state: { vid: 1 }, greet: { vid: 1, lines: ['', ''], quest: { item: 'ore_gold', remain: 1 } }, nearVid: 1, me, off: { x: 0, y: 0 }, anchor: () => null,
     itemKo: (k) => ko[k] || k, words: DW.dirWord, wordsCell: CELL, wordsNear: 10, foodFx: FX, toolCfg: { bare: BARE }, bodyNeed: { thirst: 0, hunger: 2, cold: 0 }, bag: {},

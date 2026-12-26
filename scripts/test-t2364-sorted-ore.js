@@ -81,7 +81,7 @@ const loadEvents = (src) => { const m = new Module(EF, module); m.filename = EF;
   // ⑥
   const pack = (src) => { const i = src.indexOf('const ONB_PACK_KEEP'), j = src.indexOf('\n}\n', i), X = {}; vm.createContext(X); vm.runInContext(src.slice(i, j + 3), X);
     X.I = { bag: { gold: 6, stone: 2 }, foodFx: {} }; X.A = { pack: { max: 20, w: { gold: 3.2, stone: 3 } } }; return vm.runInContext("[onbVeinPack(I, A, 'ore_gold', ['ore_gold', 'gold']), onbVeinPack(I, A, 'ore_gold')].map((r) => r && r.k).join()", X); };
-  ok(pack(LSRC) === 'stone,gold' && /qItem: k \}, r\.give\);/.test(LSRC) && /onbVeinPack\(I, A, k, also\)/.test(LSRC), '⑥ 짐이 무거워도 부탁이 받는 가려낸 금은 내려놓으라고 안 함', pack(LSRC));
+  ok(pack(LSRC) === 'stone,gold' && /qItem: k, qNeed: onbOreNeed\(I, r\) \}, r\.give\);/.test(LSRC) && /onbVeinPack\(I, A, k, also\)/.test(LSRC), '⑥ 짐이 무거워도 부탁이 받는 가려낸 금은 내려놓으라고 안 함', pack(LSRC));
 
   console.log('\n미끼');
   const eb = (a, b, f) => { const s = LB.swap(ESRC, a, b); let red = false; if (s.n === 1) try { red = !f(loadEvents(s.src)); } catch (e) { red = false; } return { n: s.n, red }; };   // 사본이 죽은 빨강은 안 셈

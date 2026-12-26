@@ -47,7 +47,7 @@ function clientRun(src) {
   const ko = Object.assign({ berry: '열매', mushroom: '버섯', mushroom_patch: '버섯밭', berry_bush: '덤불', twig: '잔가지', fiber: '풀', crude_rod: '막대 낚싯대', ore_gold: '금 광석', minnow: '피라미', crucian: '붕어', wood: '나무', stone: '돌', pebble: '자갈', tree: '나무', rock: '바위', pickaxe: '곡괭이', crude_axe: '조잡한 돌도끼', crude_pick: '조잡한 돌괭이' }, KO);
   const BARE = { mushroom: ['mushroom_patch'], berry: ['berry_bush'], twig: ['berry_bush'], fiber: ['berry_bush'] };
   const rod = [{ id: 'r1', type: 'crude_rod', d: 25 }];
-  const RH = (a) => (k) => (a[k] === undefined ? null : a[k]);
+  const RH = (a) => (k, it) => (a[k] === undefined ? (k === 'ores' ? { ok: false, item: it, list: {} } : null) : a[k]);
   const NO = { food: { ok: false } };
   //   ★[T2414] 빈터는 이미 받음(own) — 여기서 재는 것은 광석 사다리다(빈터 없는 손님의 광석뿐인 부탁은 문 여는 길 · 먹을 것으로 바뀐다)
   const base = (extra) => Object.assign({ state: { vid: 1, own: { need: 5 } }, greet: { vid: 1, lines: ['', ''], quest: { item: 'ore_gold', remain: 1 } }, nearVid: 1, me, off: { x: 0, y: 0 }, anchor: () => null,

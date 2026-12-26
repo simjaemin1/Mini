@@ -725,8 +725,9 @@ function initAudio() {
       //   그래서 죽은 어부의 고기는 **플레이어가 떨어뜨리는 그 소리**로 난다 — 층이 묻지 않아도 그렇다.
       //   키는 표가 준다(`groundDrop.key` · 새 키 0).
       if (t === 'ground_item_added') {
-        const key = _sfxMan.groundDrop && _sfxMan.groundDrop.key;
-        const gi = msg.gi;
+        const gi = msg.gi, was = gi && c && c.groundItems ? c.groundItems.get(gi.id) : null;
+        const M = (was && was.count > gi.count) ? _sfxMan.groundPick : _sfxMan.groundDrop;   // ★[T2413] 있던 더미가 줄었으면 몇 개만 주운 것 — 줍는 소리
+        const key = M && M.key;
         if (!key || !gi) return;
         sfxPlay(key, { x: gi.x + ((c && c.meta && c.meta.worldOffsetX) || 0),
                        y: gi.y + ((c && c.meta && c.meta.worldOffsetY) || 0) });

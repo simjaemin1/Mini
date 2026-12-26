@@ -4342,6 +4342,14 @@ function _t2224Picked(gid) {
   _t2224Stat.pickDel = (_t2224Stat.pickDel || 0) + 1; _t2224Stat.pickMs = (_t2224Stat.pickMs || 0) + ms; if (ms > (_t2224Stat.pickMax || 0)) _t2224Stat.pickMax = ms;
   return true;
 }
+// ★[T2413] 몇 개만 주운 더미 — 이미 쓴 행이면 그 자리에서 남은 수로 고쳐 쓴다(위 `_t2224Picked` 와 같은 까닭 · 쓴 적 없으면 아무것도 안 함)
+function _t2413Row(gi) {
+  if (!_t2224Saved.has(gi.id)) return false;
+  const T = _t2224Table(); if (!T) return false;
+  const sig = _t2224Sig(gi);
+  try { T.put.run(gi.id, sig); _t2224Saved.set(gi.id, sig); _t2224Stat.put++; _t2224Stat.bytes += sig.length; } catch (e) { return false; }
+  return true;
+}
 // 부팅 — 표의 짐을 되살린다(새 gid · 놓은 때 = 지금 · 꼬리표를 다시 단다 · 터가 없어졌으면 그때부터 10분). 옛 gid 행은 첫 맞춤에서 지워진다.
 function _t2224Restore() {
   const T = _t2224Table(); if (!T) return 0;
@@ -9976,6 +9984,7 @@ async function _acceptConnection(ws, req, C) {
       player._deadUntil = _takeover._deadUntil; player._wakeSpot = _takeover._wakeSpot || null;
       player._wakeMsg = _takeover._wakeMsg || null; player._diedInWild = !!_takeover._diedInWild;
     }
+    _t2415LineOver(player, _takeover);   // ★[T2415] 던져 둔 줄도 몸을 따라온다
     sx = player.x; sy = player.y;   // 아래 저장·로그·welcome 이 같은 값을 봐야 한다
     console.log(`[${ZONE_ID}] ↻ 몸 승계: ${name} (${playerId}) @ (${sx.toFixed(0)}, ${sy.toFixed(0)}) — 저장본 대신 살아 있던 몸`);
   }
@@ -10185,6 +10194,7 @@ async function _acceptConnection(ws, req, C) {
       serverNow: Date.now(), // 클라가 자기 시계 보정용으로 씀
     }, T720_LON_DAY ? { lonDay: 1, worldWidth: WORLD.worldWidth, sunrise: SUNRISE_FRAC } : null),   // ★[T720]
   });
+  _t2415LineShow(player);   // ★[T2415] 화면은 welcome 에서 찌를 지운다 — 이어진 줄이 있으면 지금 상태를 한 번
   sendCorpsesInit(ws);
   // ★★[T43 2026-09-02 · §12] **쓰러진 채 들어오면 쓰러진 화면이 뜬다.**
   //   `vitals:true` 로 몸은 이어졌는데(`isDown` · HP 0) `player_downed` 는 **피해 순간에만** 나가서,
@@ -10339,8 +10349,7 @@ function handlePlayerInput(player, raw) {
   //   옛 인자(`item`+`amount`, `giId`)는 그대로 산다 — 하네스·옛 클라가 안 깨진다.
   else if (msg.type === 'drop_item') tryDropItem(player, msg.item, msg.amount || 1, { ids: msg.ids, lotDay: msg.lotDay, lotK: msg.lotK, toolId: msg.toolId });   // ★[T732] `lotK` = 로트의 얻은 순간(클라가 실으면 · 안 실으면 날)
   else if (msg.type === 'pickup_item') {
-    if (Array.isArray(msg.giIds)) for (const g of msg.giIds.slice(0, 64)) tryPickupItem(player, g);
-    else tryPickupItem(player, msg.giId);
+    _t2413Pick(player, Array.isArray(msg.giIds) ? msg.giIds.slice(0, 64) : [msg.giId], msg.amount);   // ★[T2413] `amount` = 몇 개만(없으면 종전대로 더미째)
   }
   else if (msg.type === 'repair_building') { if (T1438_DECAY) _t1438Repair(player, msg); else tryRepairBuilding(player); }   // ★[T1438] 켬 = 넣은 재료만큼(부위 · 품목 고름)
   else if (msg.type === 't1438_peek') { if (T1438_DECAY) _t1438Peek(player, msg.buildingId); }   // ★[T1438] 구조물 부위별 내구(우클릭 메뉴가 묻는다 · 끔 = 무동작)
@@ -13702,6 +13711,23 @@ function tryFishSeen(player, biteAt) {
   if (!T2354_BITE_SEEN || !f || !f.tells || f.state !== 'wait' || !f.bit || f.seenAt != null || biteAt !== f.biteAt) return;
   f.seenAt = Math.max(f.biteAt, Math.min(Date.now(), f.biteAt + T2354_BITE_SEEN_MAX_MS));
 }
+// ★★[T2415 2026-12-27] **다시 붙어도 던져 둔 줄은 그대로다** — 몸 승계(B-6 · 산 몸이 진실)가 줄(`_fish`)만 안 옮겨서, 화면엔 찌가 떠 있는데 입질은 영영 안 왔다.
+//   옮기는 셋: 줄 · 놓친 때(T2344 — 놓친 바로 뒤의 누름) · 던짐 셈(`_castN` — 0 으로 되돌면 그날 그 칸의 첫 던짐과 같은 물고기가 또 나온다).
+//   줄은 **옮긴다**(베끼지 않는다) — 옛 몸에 남으면 물고기 하나가 두 몸에 들린다. 무는 때 · 채는 창 · 싸움 끝은 던질 때 정한 서버 시각 그대로라
+//   끊긴 사이 지났으면 종전 규칙(`_fishPollOne`)이 놓침으로 거둔다.
+function _t2415LineOver(player, from) {
+  if (from._castN) player._castN = from._castN;
+  if (from._fishMissAt != null) player._fishMissAt = from._fishMissAt;
+  if (from._fish) { player._fish = from._fish; from._fish = null; }
+}
+// 지금 줄 상태 한 번 — 쪽지 꼴은 던질 때 · 물 때 · 걸었을 때 보내는 그것이다(새 낱말 0). 줄이 없으면 안 보낸다(화면이 welcome 에서 이미 지웠다).
+function _t2415LineShow(player) {
+  const f = player._fish; if (!f) return;
+  const o = { type: 'fish_state', state: f.state, x: f.x, y: f.y };
+  if (f.state === 'fight') Object.assign(o, { landAt: f.landAt, srvNow: Date.now() });
+  else if (f.bit) Object.assign(o, { state: 'bite', windowMs: f.windowMs, biteAt: f.biteAt, srvNow: Date.now() });
+  send(player.ws, o);
+}
 // ① 던지기 / 챔질 — 같은 키 하나로 상태 기계를 돈다(새 패널 없음).
 function tryFishCast(player, tells) {
   if (!player || player.isDown) return;
@@ -16752,8 +16778,38 @@ function tryRepairBuilding(player) {
   savePlayer(player);
 }
 
-function tryPickupItem(player, gid) {
-  const gi = groundItems.get(gid);
+// ★★[T2413 2026-12-27 · PM 카드] 몇 개만 줍기 — 종전엔 더미째뿐이라 집터의 곡식 25개에서 한 끼를 꺼내려면 다 들었다가 도로 내려놓았다(보고/T2411 5절).
+//   amount 가 없으면 종전대로 더미째. 1 보다 작거나 수가 아니면 안 줍는다. 더미보다 크면 그 더미째이고, 여러 더미면 앞에서부터 그 수만큼.
+function _t2413Pick(player, gids, amount) {
+  if (amount === undefined) { for (const g of gids) tryPickupItem(player, g); return; }
+  let left = (typeof amount === 'number' && amount >= 1) ? Math.floor(amount) : 0;
+  if (!left) { send(player.ws, { type: 'notice', text: '주울 수가 맞지 않습니다.' }); return; }
+  for (const g of gids) { if (!(left > 0)) break; left -= tryPickupItem(player, g, left) || 0; }
+}
+// 더미에서 n 개를 덜어 낸 몫 { item, count, kg, led?, lots? } — 버리기와 같은 차례(개체 · 로트 모두 오래 든 것부터). 남는 더미는 자리 · 놓은 때 · 꼬리표 · 로트 나이가 그대로다.
+function _t2413Split(gi, n) {
+  const out = { item: gi.item, count: n };
+  const led = Array.isArray(gi.led) ? gi.led : [], sum = (L) => L.reduce((a, e) => a + (+e.kg || 0), 0);
+  const bare = gi.count - led.length, per = (gi.kg > 0 && bare > 0) ? Math.max(0, gi.kg - sum(led)) / bare : 0;   // 개체 장부에 없는 몫 하나의 무게
+  const took = led.splice(0, n);
+  if (took.length) out.led = took;
+  if (gi.led && !led.length) delete gi.led;
+  if (gi.kg > 0) { out.kg = +(sum(took) + (n - took.length) * per).toFixed(6); gi.kg = +(sum(led) + (gi.count - n - led.length) * per).toFixed(6); }
+  if (Array.isArray(gi.lots)) {
+    const got = []; let need = n;
+    while (need > 1e-9 && gi.lots.length) {
+      const r = gi.lots[0], k = Math.min(need, +r.n || 0);
+      if (k > 1e-9) { got.push(Object.assign({}, r, { n: +k.toFixed(6) })); r.n = +(r.n - k).toFixed(6); need -= k; }
+      if (!(r.n > 1e-9)) gi.lots.shift();
+    }
+    if (got.length) out.lots = got;
+    if (!gi.lots.length) delete gi.lots;
+  }
+  gi.count -= n;
+  return out;
+}
+function tryPickupItem(player, gid, amount) {   // 주운 개수를 낸다(못 주웠으면 undefined)
+  let gi = groundItems.get(gid);
   if (!gi) return;
   const dist = Math.hypot(gi.x - player.x, gi.y - player.y);
   if (dist > 80) {
@@ -16771,7 +16827,7 @@ function tryPickupItem(player, gid) {
     send(player.ws, { type: 'notice', text: `🤚 ${PlayerItems.displayItem(r.inst)}을(를) 주웠습니다.` });
     savePlayer(player);
     broadcast({ type: 'ground_item_removed', id: gid });
-    return;
+    return 1;
   }
   // 옛 바닥템(개체 없이 `tool` 셋만 실린 것) — 종전 그대로 받는다.
   if (gi.tool && gi.tool.type) {
@@ -16784,8 +16840,10 @@ function tryPickupItem(player, gid) {
     send(player.ws, { type: 'notice', text: `🤚 ${ITEM_LABEL_SERVER[gi.tool.type] || gi.tool.type}을(를) 주웠습니다(내구 ${gi.tool.d}/${mx}).` });
     savePlayer(player);
     broadcast({ type: 'ground_item_removed', id: gid });
-    return;
+    return 1;
   }
+  const rest = (amount !== undefined && amount < gi.count) ? gi : null;   // ★[T2413] 남는 더미
+  if (rest) gi = _t2413Split(rest, amount);
   player.inventory[gi.item] = (player.inventory[gi.item] || 0) + gi.count;
   // ★★[원장 승격] 개체가 실려 있으면 **그대로** 원장에 돌린다(id 는 새로 매긴다 — 내 주소로 받는다).
   if (Array.isArray(gi.led) && gi.led.length) {
@@ -16802,11 +16860,13 @@ function tryPickupItem(player, gid) {
   if (Array.isArray(gi.lots) && gi.lots.length && Lots.isLot(gi.item)) {
     Lots.moveIn(player, gi.item, gi.lots, zoneGameDay(), 0, 'carry');   // 주우면 손에 든 것 = 'carry'
   } else Lots.note(player, gi.item, gi.count, zoneGameDay());
-  groundItems.delete(gid); _t2224Picked(gid);   // ★[T2260 덧] 표 행도 그 자리에서
+  if (rest) _t2413Row(rest);   // 표 행도 그 자리에서 남은 수로(다음 쓸기 앞에 죽으면 주운 몫이 바닥에 또 뜬다)
+  else { groundItems.delete(gid); _t2224Picked(gid); }   // ★[T2260 덧] 표 행도 그 자리에서
   sendInventory(player, 'pickup');
-  send(player.ws, { type: 'notice', text: `🤚 ${ITEM_LABEL_SERVER[gi.item] || gi.item} ${gi.count}개를 주웠습니다.` });
+  send(player.ws, { type: 'notice', text: `🤚 ${ITEM_LABEL_SERVER[gi.item] || gi.item} ${gi.count}개를 주웠습니다${rest ? `(바닥에 ${rest.count}개 남음)` : ''}.` });
   savePlayer(player);
-  broadcast({ type: 'ground_item_removed', id: gid });
+  broadcast(rest ? { type: 'ground_item_added', gi: rest } : { type: 'ground_item_removed', id: gid });
+  return gi.count;
 }
 
 // 라벨 (notice용)
@@ -22087,10 +22147,14 @@ function _t2407Phi(z) {   // 표준정규 누적(Abramowitz · Stegun 26.2.17 ·
   const t = 1 / (1 + 0.2316419 * Math.abs(z)), q = Math.exp(-z * z / 2) / Math.sqrt(2 * Math.PI) * t * (0.319381530 + t * (-0.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429))));
   return z > 0 ? 1 - q : q;
 }
+function _t2412Ans(p, item, tx, ty, d, w) {   // 그 칸의 답 { 걸음, 걸음 분, 하나 분, 첫 하나 분, 이미 캔 분 } | null(그 광물이 안 나옴)
+  const one = _t2366One(p, item, tx, ty); if (!Number.isFinite(one)) return null;
+  return { steps: Math.max(1, Math.round(d)), walk: +(d * 32 / (MOVE_SPEED * 60)).toFixed(2), one: +one.toFixed(2), ...(T2407_ORE_PART ? { first: +(one * Specialty.mineChunkKg(Specialty.mineLevelF((p.craftSkill && p.craftSkill.mining) || 0)) / Specialty.CHUNK_KG * _t2407First(p, item)).toFixed(2) } : {}), dug: +(w * Specialty.MINE_SWING_MS / 60000).toFixed(2) };
+}
 function _t2366OresGoal(p, items, S) {   // 다 찾을 때까지 null(못 찾은 광물이 있으면 끝까지 돈다) · 찾은 것은 S.ores 에
   const Q = items.map((item) => ({ item, dig: _t2365DigCell(p, item), goal: _t2358VeinGoal(item), lim: Infinity, end: false })), R = S.ores = {};
-  let left = Q.length; const spd = MOVE_SPEED * 60;
-  const put = (q, tx, ty, d, w) => { const one = _t2366One(p, q.item, tx, ty); if (Number.isFinite(one)) R[q.item] = { steps: Math.max(1, Math.round(d)), walk: +(d * 32 / spd).toFixed(2), one: +one.toFixed(2), ...(T2407_ORE_PART ? { first: +(one * Specialty.mineChunkKg(Specialty.mineLevelF((p.craftSkill && p.craftSkill.mining) || 0)) / Specialty.CHUNK_KG * _t2407First(p, q.item)).toFixed(2) } : {}), dug: +(w * Specialty.MINE_SWING_MS / 60000).toFixed(2) }; };
+  let left = Q.length; S.at = {};   // ★[T2412] 답한 칸
+  const put = (q, tx, ty, d, w) => { const a = _t2412Ans(p, q.item, tx, ty, d, w); if (a) { R[q.item] = a; S.at[q.item] = { tx, ty }; } };
   S.put = put;   // ★[T2410] 부탁 마을에서 잰 답도 같은 셈으로
   return (tx, ty) => {
     const d = S.dist[(ty - S.oy) * S.N + (tx - S.ox)];
@@ -22144,23 +22208,84 @@ function _t2410Join(A, leg) {   // A = 손님 자리에서 끝까지 돈 찾기 
   }
   return bi < 0 ? null : { d: bd, w: [leg.tx, leg.ty], sx: A.sx, sy: A.sy, path: _t2410Trace(A, P[bi][0], P[bi][1]).concat(P.slice(bi + 1)) };
 }
+// ★★[T2412 2026-12-26 · PM 카드] 손님 자리에서 가장 가까운 광맥과 부탁 마을에서 가장 가까운 광맥(위의 적어 둔 길) 가운데 **걸음 분 + 모자란 수만큼 캐는 기대 분**이 짧은 쪽을 답한다.
+//   뿌리(보고/T2410 5절): 어촌1 남쪽 80걸음의 구리는 45걸음 · 하나 65분으로 답하는데 마을 한복판에 하나 3분짜리가 있다.
+//   셈은 광석 물음(`ores`)의 그 값들 그대로(`_t2412Ans` · 클라 `onbOreMins` 와 같은 식) — 광석 고르기와 광맥 안내가 같은 칸을 말한다. 모자란 수는 물음에 실려 온다(`n` · 없으면 1).
+//   마을 쪽이 이길 수 있을 때만 손님 쪽 찾기를 그 칸까지 이어 돈다(처음부터 다시 돌지 않음 · 그만큼 걸으면 지는 걸음에서 멈춤 · 같은 줄 · 같은 조각). 끔 `T2412_FAST_VEIN=0` = T2410 의 답.
+const T2412_FAST_VEIN = process.env.T2412_FAST_VEIN !== '0';
+function _t2412Total(a, n) { return a.walk + (a.first >= 0 ? a.first : a.one) + a.one * (n - 1) - a.dug; }
+function _t2412Need(msg, ores, item) { const c = (v) => Math.max(1, Math.min(99, Math.floor(+v) || 1)); if (!ores) return { [item]: c(msg.n) }; const o = {}; for (const k of ores) o[k] = c((msg.n || {})[k]); return o; }
+function _t2412Items(q) { return q.kind === 'ores' ? q.ores : q.kind === 'vein' ? [q.item] : []; }
+function _t2412Octile(ax, ay, bx, by) { const x = Math.abs(ax - bx), y = Math.abs(ay - by); return Math.max(x, y) + (Math.SQRT2 - 1) * Math.min(x, y); }   // 막힌 것이 없을 때의 걸음 = 진짜 길의 아래 끝
+function _t2412Dig(q, k, leg) { const key = leg.tx + '_' + leg.ty; return (_t2365Dig.get(q.p.playerId) || []).includes(key) ? _t2365DigOne(q.p, k, key) : null; }   // 마을 쪽 칸도 손님이 캐다 만 칸이면 캔 몫을 쳐 준다
+//   겨룰 광석을 고른다 — true 면 손님 쪽 찾기를 이어 돎(`q.race`)
+function _t2412Open(q) {
+  const S0 = q.S, R = q.near || S0, L = [], cx = Math.floor(q.x / 32), cy = Math.floor(q.y / 32), perMin = MOVE_SPEED * 60 / 32;
+  for (const k of _t2412Items(q)) {
+    const c = _t2410Legs.get(q.home.id + '|' + k), leg = c && c.leg; if (!leg) continue;
+    let own = null, at = null;
+    if (q.kind === 'ores') { own = S0.ores && S0.ores[k]; at = S0.at && S0.at[k]; }
+    else if (S0.res) { at = { tx: S0.res.w[0], ty: S0.res.w[1] }; own = _t2412Ans(q.p, k, at.tx, at.ty, S0.res.d, q.dig ? q.dig.w : 0); }
+    if (!own || !at || (at.tx === leg.tx && at.ty === leg.ty)) continue;   // 못 찾은 광석은 T2410 길
+    const dig = _t2412Dig(q, k, leg), a = _t2412Ans(q.p, k, leg.tx, leg.ty, 0, dig ? dig.w : 0); if (!a) continue;
+    const n = q.need[k], own1 = _t2412Total(own, n), max = Math.min((own1 - _t2412Total(a, n)) * perMin, 1e6); if (!(max > 0)) continue;
+    const end = leg.cum[leg.cum.length - 1]; let low = Infinity, near = Infinity;
+    for (let i = 0; i < leg.path.length; i++) { const o = _t2412Octile(cx, cy, leg.path[i][0], leg.path[i][1]); if (o < near) near = o; if (o + end - leg.cum[i] < low) low = o + end - leg.cum[i]; }
+    if (Math.min(low, _t2412Octile(cx, cy, leg.tx, leg.ty)) >= max) continue;   // 곧게 걸어도 짐
+    L.push({ k, leg, dig, own: own1, max, off: near > R.MAXS, d: null });
+  }
+  if (!L.length) return false;
+  const run = L.filter((t) => !t.off);
+  q.race = { L, S0, res: S0.res, R, full: !R.res };   // full = 155걸음을 다 돌았음(이어 돌 것이 없음)
+  if (q.race.full || !run.length) return false;
+  let left = run.length; const lim = Math.max(...run.map((t) => t.max)), [ex, ey] = R.res.path[R.res.path.length - 1];
+  R.goal = (tx, ty) => {
+    const d = R.dist[(ty - R.oy) * R.N + (tx - R.ox)]; if (d > lim) return [tx, ty];
+    for (const t of run) if (t.d == null && tx === t.leg.tx && ty === t.leg.ty) { t.d = d; left--; }
+    return left > 0 ? null : [tx, ty];
+  };
+  _t2412Resume(R, ex, ey); q.S = R; return true;
+}
+function _t2412Resume(S, tx, ty) {   // 답을 찾고 멈춘 찾기를 그 칸부터 다시(그 칸은 꺼냈지만 이웃을 아직 안 폈다) — 꺼낸 값이 가장 작아 더미의 맨 위로 간다
+  const { hd, hx, hy } = S; hd.push(S.dist[(ty - S.oy) * S.N + (tx - S.ox)]); hx.push(tx); hy.push(ty);
+  for (let i = hd.length - 1; i > 0;) { const j = (i - 1) >> 1; if (hd[j] < hd[i]) break; for (const h of [hd, hx, hy]) { const t = h[i]; h[i] = h[j]; h[j] = t; } i = j; }
+  S.res = null; S.done = false;
+}
+function _t2412Pick(q) {   // 겨루기 끝 — 마을 쪽이 짧은 광석만 답을 바꾼다
+  const { L, S0, res, R, full } = q.race, ran = full || !R.res; q.race = null;
+  for (const t of L) {
+    let r = null;
+    if (t.d != null) r = { d: t.d, w: [t.leg.tx, t.leg.ty], sx: R.sx, sy: R.sy, path: _t2410Trace(R, t.leg.tx, t.leg.ty) };
+    else if (!t.off) r = _t2410Join(R, t.leg);
+    if (!r && (t.off || ran)) r = _t2412Far(q, t.leg);   // 둘레를 다 돌아도 그 길에 못 듦 — 그 마을 쪽 · 어림 걸음
+    const a = r && Number.isFinite(r.d) ? _t2412Ans(q.p, t.k, t.leg.tx, t.leg.ty, r.d, t.dig ? t.dig.w : 0) : null;
+    if (!a || !(_t2412Total(a, q.need[t.k]) < t.own)) continue;
+    if (q.kind === 'ores') S0.ores[t.k] = Object.assign(a, { home: q.home.id }); else { t.win = r; }
+  }
+  q.S = S0; S0.res = res;
+  const w = q.kind === 'vein' && L[0].win; if (w) { q.S.res = w; q.dig = L[0].dig; q.via = true; }
+}
+function _t2412Far(q, leg) { const vx = q.home.cx * 32 + 16 - q.x, vy = q.home.cy * 32 + 16 - q.y; return { far: true, d: Math.hypot(vx, vy) / 32 + leg.cum[leg.cum.length - 1], w: [leg.tx, leg.ty], vx, vy }; }
 //   손님 쪽 찾기가 끝난 물음(`_t2262Tick`) — true 면 마을 쪽 찾기를 이어 돎(같은 물음 · 큐 머리 그대로) · 아니면 못 찾은 광석에 마을 쪽 답을 채웠음
 function _t2410Next(q) {
   if (!q.home) return false;
+  q.past = true;   // ★[T2412] 손님 쪽 찾기(가장 가까운 칸 · 캐다 만 칸)는 끝났다
+  if (q.race) { _t2412Pick(q); return false; }
   if (q.mine) {   // 마을 쪽 찾기가 막 끝났음
     for (const k of q.homeAsk) _t2410Legs.set(q.home.id + '|' + k, { day: gameDayNow(), leg: q.S.legs[k] || null });
     q.S = q.mine; q.mine = null;
   } else {
-    q.homeAsk = _t2410Miss(q).filter((k) => _t2410Leg(q.home.id, k) === undefined);
+    q.homeAsk = (T2412_FAST_VEIN ? _t2412Items(q) : _t2410Miss(q)).filter((k) => _t2410Leg(q.home.id, k) === undefined);
     if (q.homeAsk.length) { q.mine = q.S; q.S = _t2410Open(q.home, q.homeAsk); return true; }
   }
   for (const k of _t2410Miss(q)) {
     const c = _t2410Legs.get(q.home.id + '|' + k), leg = c && c.leg; if (!leg) continue;
     let r = _t2410Join(q.S, leg);
-    if (!r) { const vx = q.home.cx * 32 + 16 - q.x, vy = q.home.cy * 32 + 16 - q.y; r = { far: true, d: Math.hypot(vx, vy) / 32 + leg.cum[leg.cum.length - 1], w: [leg.tx, leg.ty], vx, vy }; }
+    if (!r) r = _t2412Far(q, leg);
     if (q.kind === 'ores') { if (!q.S.put) _t2366OresGoal(q.p, q.ores, q.S); q.S.put({ item: k }, leg.tx, leg.ty, r.d, 0); if (q.S.ores[k]) q.S.ores[k].home = q.home.id; }
     else { q.S.res = r; q.via = true; }
   }
+  if (T2412_FAST_VEIN) { if (_t2412Open(q)) return true; if (q.race) _t2412Pick(q); }   // ★[T2412] 손님 자리에서 찾은 것도 마을 쪽이 더 빠르면 그쪽
   return false;
 }
 // ★★[T2374 ㉢ 2026-12-24 · PM 카드] tidal = 물병을 들고 E 를 누르면 짠물이 떠지는 칸(`salt.js isTidalFlat` 그 술어 — 바다에 접한 뭍) — 같은 길 찾기 · 같은 155걸음 · 같은 둘레. 읽기만 · 플레이어 물음에서만 돈다.
@@ -22443,7 +22568,7 @@ function _t2262Ask(p, msg) {
     const hq = _t2315FromHold({ p, pid: p.playerId, kind, x: p.x, y: p.y });
     if (hq) { _t2315Stat.held++; send(p.ws, Object.assign({ type: 'reach_hint', kind, x: Math.round(p.x), y: Math.round(p.y), gap: T2262_GAP_MS }, hq)); return; }
   }
-  if (_t2262Known(p.x, p.y) == null && home) { _t2262Stat.out++; _t2262Q.push({ p, pid: p.playerId, kind, item, ores, vid, home, outside: true, S: { done: true, res: null }, x: p.x, y: p.y, ms: 0, slices: 0 }); return; }   // ★[T2410] 둘레 밖이라도 부탁 마을에서 잰 답
+  if (_t2262Known(p.x, p.y) == null && home) { _t2262Stat.out++; _t2262Q.push({ p, pid: p.playerId, kind, item, ores, vid, home, need: _t2412Need(msg, ores, item), outside: true, S: { done: true, res: null }, x: p.x, y: p.y, ms: 0, slices: 0 }); return; }   // ★[T2410] 둘레 밖이라도 부탁 마을에서 잰 답
   if (_t2262Known(p.x, p.y) == null) { _t2262Stat.out++; send(p.ws, { type: 'reach_hint', kind, ok: false, out: true, x: Math.round(p.x), y: Math.round(p.y), gap: T2262_GAP_MS, item, vid }); return; }
   const S = _t2262Open(p.x, p.y, true, T2190_FAR_STEPS, null);
   if (kind === 'rock' || kind === 'food' || kind === 'cook') { const G = kind === 'rock' ? _t2262RockGoal(p) : kind === 'food' ? _t2282FoodGoal(p) : _t2315CookHold(p, key, _t2304CookGoal(p)); S.goal = (tx, ty) => { const g = G.get(tx * 131072 + ty); return g ? (S.hit = g, [g[0], g[1]]) : null; }; }
@@ -22456,7 +22581,7 @@ function _t2262Ask(p, msg) {
   if (kind === 'vein') S.goal = _t2358VeinGoal(item);   // ★[T2358 ㉢] 부탁받은 광석이 나는 광맥 위 칸
   if (stash) { const G = _t2411Goal(stash); S.goal = (tx, ty) => { const g = G.get(tx * 131072 + ty); return g ? (S.hit = g, [tx, ty]) : null; }; }   // ★[T2411]
   if (ores) S.goal = _t2366OresGoal(p, ores, S);   // ★[T2366] 광석 부탁 여럿 — 광물마다 걸음 · 캐는 분
-  _t2262Q.push({ p, pid: p.playerId, kind, item, vid, home, dig, ores, stash, S, x: p.x, y: p.y, ms: 0, slices: 0, farLane: _T2315_FAR_KINDS.has(kind) && _t2315Far() && _t2315FarKind(kind, p) });   // ★[T2325] 먼 찾기가 걸린 물음(켠 겨울 잔가지 · 갈대) — 두 줄 번갈아의 먼 줄(155걸음 앞 찾기부터)
+  _t2262Q.push({ p, pid: p.playerId, kind, item, vid, home, need: home ? _t2412Need(msg, ores, item) : null, dig, ores, stash, S, x: p.x, y: p.y, ms: 0, slices: 0, farLane: _T2315_FAR_KINDS.has(kind) && _t2315Far() && _t2315FarKind(kind, p) });   // ★[T2325] 먼 찾기가 걸린 물음(켠 겨울 잔가지 · 갈대) — 두 줄 번갈아의 먼 줄(155걸음 앞 찾기부터)
 }
 // ★★[T2325 2026-12-21 · PM 카드 "차례 · 묶음만 — 틱 몫 · 답의 값은 그대로"] 먼 찾기가 걸린 물음(`q.farLane` — 켠 겨울 잔가지 · 갈대: 155걸음 앞 찾기 + 비면 650걸음 이어 찾기)과 나머지 물음을 두 줄로 보고 조각마다 번갈아.
 //   T2322 의 조각마다 번갈아(물음 하나하나)는 먼 찾기 몫을 1 ÷ 줄 길이로 줄였다 — 손님 셋의 먹을 것 "없음" 찾기(답 받으면 1초 뒤 또 물음)가 늘 줄에 있어 먼 찾기가 조각을 약 ¼ 만 받음
@@ -22483,11 +22608,11 @@ function _t2262Tick(budgetMs) {
     //     먹을 것 "없음" 찾기(물음마다 121 ~ 248 조각) 뒤에서 cook · water · fish 답(1 ~ 45 조각)이 약 20초 묵었다(T2320). 같은 S · 같은 길 찾기 · 틱 몫 그대로 — 차례만.
     if (!q.S.done) { if (_t2262Q.length > 1) _t2262Q.push(_t2262Q.shift()); return; }
     if (q.S.res && q.S.hit) q.S.res.goal = q.S.hit;
-    if (q.dig && !q.near) {   // ★[T2365 ㉯ · T2366] 가장 가까운 칸을 알았음 — 캐다 만 칸이 그보다 더 걷는 몫만큼 남는 장사일 때만 그 칸(상한 안에서 못 닿으면 가장 가까운 칸)
+    if (q.dig && !q.near && !q.past) {   // ★[T2365 ㉯ · T2366] 가장 가까운 칸을 알았음 — 캐다 만 칸이 그보다 더 걷는 몫만큼 남는 장사일 때만 그 칸(상한 안에서 못 닿으면 가장 가까운 칸)
       const r = q.S.res;
       if (!(r && r.w[0] === q.dig.tx && r.w[1] === q.dig.ty)) { const dg = q.dig; q.near = q.S; q.S = _t2262Open(q.x, q.y, true, r ? Math.min(T2190_FAR_STEPS, r.d + _t2366DigSteps(dg.w)) : T2190_FAR_STEPS, null); q.S.goal = (tx, ty) => (tx === dg.tx && ty === dg.ty ? [tx, ty] : null); continue; }
     }
-    if (q.near && !q.S.res) { q.S = q.near; q.dig = null; }
+    if (q.near && !q.S.res && !q.past) { q.S = q.near; q.dig = null; }
     if (!q.S.res && _t2315FarNext(q)) continue;   // ★[T2315 켬] 155걸음 안에 잔가지 없음 — 붙든 먼 길로 답하거나 먼 찾기를 이어 돎(같은 물음 · 큐 머리 그대로)
     if (_t2410Next(q)) continue;   // ★[T2410] 손님 자리에서 못 찾은 광석 — 부탁 마을에서 잰 길로
     _t2262Q.shift(); _t2262Answer(q);
@@ -25202,6 +25327,7 @@ async function _t1092Back(pid, token, targetZoneId, target, ackGone) {
   savePlayer(p, { last_zone: ZONE_ID, last_x: p.x, last_y: p.y });   // 행이 넘기기 전 저장(`last_zone: 받는 존` · 입구)에 머물지 않게 — 몸은 여기 있다
   send(p.ws, { type: 'handoff_back', zone: ZONE_ID, from: targetZoneId });
   sendWelcome(p.ws, _promoteWelcome(p, pid, { back: true }, p.ws, null));   // ★[T1125 ③] 큰 welcome 이면 앞에 머리 한 줄
+  _t2415LineShow(p);   // ★[T2415] 같은 몸이라 줄도 그대로다 — welcome 이 지운 찌를 다시 세운다
   if (!p._t564SaidAt || Date.now() - p._t564SaidAt > 10000) {   // T564 알림과 같은 창(10초에 한 번)
     p._t564SaidAt = Date.now();
     const nm = (ZONES[targetZoneId] && ZONES[targetZoneId].displayName) || targetZoneId;
