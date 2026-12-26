@@ -2681,7 +2681,7 @@ function onbBoardFood() {
   const bd = (typeof boardPaneData !== 'undefined') ? boardPaneData : null;
   const FX = (typeof foodEffects !== 'undefined' && foodEffects) || {};
   const bag = (typeof inventory !== 'undefined' && inventory) || {};
-  return onbBoardFoodPick(bd, FX, bag);
+  return onbBoardFoodPick(bd, FX, onbAskI({ bag, lots: (typeof myLots !== 'undefined' && myLots) || null }).bag);   // ★[T2402] 상한 것은 못 낸다
 }
 // ★[T2163] 본 칸 가운데 가장 가까운 마실 물 → { x, y 절대(칸 가운데), kind: 'fresh'|'stream'|'well', d } · 물 바로 옆이면 { adj: true } · 없으면 null
 //   마실 물 술어 = 서버 E 물가 갈래(`tryGather` · `_waterVerb`)의 클라 거울: 물 칸(`isWaterAtAbs`)이되 바다 아님(`sfxSeaAt` = 바다 존 · 해안 물 칸 — 서버 `isSeaTileLocal`) · 개울(`isStreamAtAbs`) · 우물 발자국.

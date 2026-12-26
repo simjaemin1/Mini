@@ -29414,6 +29414,48 @@
    "why": "srv",
    "srv": true
   },
+  "test-t2400-water-memory.js": {
+   "cls0": "가",
+   "why0": "",
+   "cls": "가",
+   "maxSec": 0.2,
+   "same5": true,
+   "core": true,
+   "why": "core",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 0.1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.2,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.1,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "가"
+  },
   "test-t2401-bird-pay.js": {
    "cls0": "다",
    "why0": "존 · central · listen · fixture-boot",
@@ -29460,47 +29502,51 @@
    ],
    "inproc": true
   },
-  "test-t2400-water-memory.js": {
-   "cls0": "가",
-   "why0": "",
-   "cls": "가",
-   "maxSec": 0.2,
+  "test-t2402-spoiled-ask.js": {
+   "cls0": "다",
+   "why0": "존 · central · listen · fixture-boot",
+   "cls": "나",
+   "maxSec": 38,
    "same5": true,
    "core": true,
    "why": "core",
    "runs": [
     {
      "rc": 0,
-     "secs": 0.1,
+     "secs": 30.7,
      "green": true,
      "fails": []
     },
     {
      "rc": 0,
-     "secs": 0.1,
+     "secs": 29.3,
      "green": true,
      "fails": []
     },
     {
      "rc": 0,
-     "secs": 0.1,
+     "secs": 38,
      "green": true,
      "fails": []
     },
     {
      "rc": 0,
-     "secs": 0.2,
+     "secs": 30.3,
      "green": true,
      "fails": []
     },
     {
      "rc": 0,
-     "secs": 0.1,
+     "secs": 27.9,
      "green": true,
      "fails": []
     }
    ],
-   "dyn": "가"
+   "dyn": "나",
+   "child": [
+    "spawnSync node"
+   ],
+   "inproc": true
   },
   "test-t721-apply.js": {
    "cls0": "나",
@@ -32227,5 +32273,5 @@
    "srv": true
   }
  },
- "at": "2026-12-25"
+ "at": "2026-12-26"
 }
