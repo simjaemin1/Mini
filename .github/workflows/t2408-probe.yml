@@ -1,0 +1,37 @@
+# ★[T2408] 임시 탐침 — 다 돌면 지운다
+name: t2408-probe
+on:
+  push:
+    paths: ['.github/workflows/t2408-probe.yml']
+env:
+  GIT_HTTP_LOW_SPEED_LIMIT: '1000'
+  GIT_HTTP_LOW_SPEED_TIME: '120'
+jobs:
+  p:
+    name: 탐침 ${{ matrix.k }} ${{ matrix.i }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        k: [old, new, full]
+        i: [1, 2, 3, 4, 5, 6, 7, 8]
+    env:
+      E2E_BROWSER: webkit
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+      - run: npm ci --no-audit --no-fund
+      - run: bash scripts/ci-playwright.sh webkit
+      - name: 되풀이
+        run: |
+          set +e; bad=0
+          case '${{ matrix.k }}' in
+            full) for n in 1 2 3 4; do node scripts/e2e-onboarding.js > /tmp/o.log 2>&1; r=$?; echo "@@ full rc=$r $(grep -c '✓.*마을을 바라보고' /tmp/o.log)/2 $(grep '✗' /tmp/o.log | cut -c1-300)"; [ $r = 0 ] || bad=1; done ;;
+            old) node 계측/T2408_2026-12-26/faceprobe.js old 6 ;;
+            new) node 계측/T2408_2026-12-26/faceprobe.js new 10 || bad=1 ;;
+          esac
+          exit $bad

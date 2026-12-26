@@ -23,6 +23,7 @@ let onbTimer = null;
 let onbSelVid = null;
 let onbWarmTries = 0;          // 도착 지점이 다 구워질 때까지 시작 화면이 다시 묻는 횟수
 let onbArrive = null;           // ★[T1064] 도착 기록(서버 `arrivalOf` 그대로 · 존 로컬 · `onboarding_state.arrive`)
+let onbArrAnswered = false;    // ★[T2408] 도착 자리를 물은 답이 왔나(서버가 먼저 민 상태에는 `arrive` 칸이 없다)
 let onbGreetGot = null;         // ★[T1064] 촌장 첫 인사를 받았나 — 'greet' 한 통 그대로 { vid, quest, lines }(빈 판이면 quest null)
 let onbNextLast = null;         // ★[T1064] 「지금 할 일」 칸이 마지막으로 그린 것(하네스 읽기 훅)
 let onbJoin = null;             // ★[T1086] 서버가 실어 보낸 가입 형편 { member:{vid,name}|null, offer:vid|null } — 켬(`uiCfg.firstJoin`)일 때만 온다
@@ -289,7 +290,9 @@ function onbTick() {
     const inGame = !document.getElementById('game') || !document.getElementById('game').classList.contains('hidden');
     if (!inGame) return;
     if (!window.__getMyAbs || !window.__getMyAbs()) return;
-    if (!onbState) { sendPrimary({ type: 'onboarding_state' }); }
+    //   ★[T2408] 대본 상태가 있느냐가 아니라 **내 물음의 답(도착 자리)이 왔느냐**로 — 서버가 먼저 민 상태 한 통(쉼터가 막 섰을 때 `pushState` · 도착 자리 없음)이
+    //     첫 물음보다 앞서 오면 영영 안 물어, 마을을 안 바라보고(처음 값 = 동쪽) 「지금 할 일」도 도착 자리를 몰랐다.
+    if (!onbState || !onbArrAnswered) { sendPrimary({ type: 'onboarding_state' }); }
     // 첫 조우 — 마을 목소리가 닿는 거리에 들어오면 촌장이 **먼저** 말을 건다(§9.4).
     const nearVid = window.__evNearVid;
     //   ★[T1643] 청한 표시는 '그 소켓에 실제로 보냈다'로 — 소켓이 안 열렸거나(sendPrimary 가 말없이 버림) 답이 오기 전에 끊겨 새 소켓이 서면 받을 때까지 한 번 더 청한다(전엔 한 번 청하고 영영 안 청했다 · 판 T1643 강제 차례 라).
@@ -334,6 +337,7 @@ function onbOnMessage(msg) {
     if (msg.type === 'onboarding_state') {
       onbState = msg.state || null;
       window.__onbState = onbState;
+      if (msg.arrive !== undefined) onbArrAnswered = true;   // ★[T2408] `arrive` 칸은 물음의 답에만 실린다(고른 마을이 없으면 null — 그것도 답이다)
       if (msg.arrive) { onbArrive = msg.arrive; onbFaceVillage(msg.arrive); }   // ★[T1064] 도착 기록을 들고 있는다(「지금 할 일」의 자리 이름 · 나루터/어귀)
       if (msg.join !== undefined) onbJoin = msg.join;   // ★[T1086] 가입 형편(켬일 때만 실려 온다)
       updateHud();

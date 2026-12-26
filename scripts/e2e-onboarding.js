@@ -328,6 +328,9 @@ async function waitHttp(url, tries = 900) {
     let g = null;
     for (let i = 0; i < 20 && !(g && g.state); i++) { g = await page.evaluate(() => window.__onbGet()); if (!(g && g.state)) await sleep(700); }
     ok(!!(g && g.state), `[${label}] 대본 상태를 받았다`, g && g.state ? `vid=${g.state.vid} 기여 ${g.state.contrib}/${g.state.need}` : 'X');
+    //   ★[T2408] 대본 상태는 서버가 먼저 밀 수도 있다(쉼터가 막 섰을 때 · 도착 자리 없음) — 물음의 답으로 몸을 돌린 표(`arrived`)까지 기다려 읽는다.
+    //     끝내 안 돌면 처음 값(동쪽)이 읽혀 아래 단언이 빨갛다(단언 · 문턱 무변).
+    for (let i = 0; i < 20 && !(g && g.arrived); i++) { await sleep(700); g = await page.evaluate(() => window.__onbGet()); }
     const dot = g && g.facing ? (g.facing.x * (ax - me.x) + g.facing.y * (ay - me.y)) / (Math.hypot(g.facing.x, g.facing.y) * Math.hypot(ax - me.x, ay - me.y) || 1) : -1;
     ok(dot > 0.85, `[${label}] ★마을을 바라보고 시작한다(첫 화면에 마을이 보이는 각)`, `cos=${dot.toFixed(3)}`);
     const gauges = await page.evaluate(() => window.__getGauges());
