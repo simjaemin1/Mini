@@ -19877,7 +19877,7 @@ function tryVillageDeliver(player, vid, item, want) {
   const _pd = T2042_DOOR_DEBT ? _t2042Snap(player) : null;   // ★[T2042] 문 앞 가방(끔 = null)
   const _d732 = _t732DoorBegin(player, null);   // ★[T732] 곳간 문(끄면 null)
   let r = null, _g732 = null;
-  try { r = SimVillages.villageDeliver(vid | 0, player.x, player.y, player.inventory, item, want, _uo, T2402_SPOIL() ? (it) => _spoiledGuardItems(player, [it]) : undefined, process.env.T2404_SOUND !== '0' ? (it) => _soundHead(player, it) : undefined); }
+  try { r = SimVillages.villageDeliver(vid | 0, player.x, player.y, player.inventory, item, want, _uo, T2402_SPOIL() ? (it) => _spoiledGuardItems(player, [it]) : undefined, T2402_SPOIL() && process.env.T2404_SOUND !== '0' ? (it) => _soundHead(player, it) : undefined); }
   finally { _g732 = _t732DoorEnd(_d732, player, !!(r && !r.err), _d732 && SimVillages.villageByDbId ? SimVillages.villageByDbId(vid | 0) : null, _uo, r && r.asRes); }   // ★[T732] 낸 것 · 보상의 로트
   if (r.err) { send(player.ws, { type: 'notice', text: `📋 ${r.err}` }); return; }
   for (const [it, n] of Object.entries(r.taken || {})) Carry.takeKg(player, it, n);   // ★납품한 개체를 장부에서 뺀다
