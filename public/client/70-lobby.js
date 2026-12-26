@@ -1120,8 +1120,9 @@ function onbBodyPlan(I, K) {
   const th = B.thirst | 0, hu = B.hunger | 0, co = B.cold | 0;   // ★[T2173] 추위(서버 무들 단계 · 새 문턱 0)
   const sick = onbSickRest(I);   // ★[T2264 · PM] 배탈 + 체력 절반 밑이면 먹기 · 낚기 앞에 쉬기(목마름 · 추위 걸음은 그 앞 그대로) · 체력이 넉넉하면 걸음은 안 바뀌고 주의 한 줄(`onbSickNote`)
   const sip = !!I.sipping && th >= 1 && th < ONB_BODY_STEP && hu < ONB_BODY_STEP && co < ONB_BODY_STEP && !sick;   // ★[T2400] 물가에서 마시던 중 — 목마름 무들이 다 가실 때까지(`onbSipNote`)
-  if (sip) { const W = I.water ? I.water() : null; if (W && W.adj) return onbDrinkHere(K); }
-  if (th < ONB_BODY_STEP && hu < ONB_BODY_STEP && co < ONB_BODY_STEP && !sick) return null;
+  let off = null;   // ★[T2399 덧 · PM] 개울 칸 위에 선 1단계 — 서버 [E]가 네 이웃만 봐서 안 마신다. 옆 칸(`onbWaterNear` step)으로 한 걸음
+  if (sip) { const W = I.water ? I.water() : null; if (W && W.adj && W.e !== false) return onbDrinkHere(K); if (W && W.adj && W.step) off = W.step; }
+  if (!off && th < ONB_BODY_STEP && hu < ONB_BODY_STEP && co < ONB_BODY_STEP && !sick) return null;
   const ko = (k) => (I.itemKo ? I.itemKo(k) : String(k));
   const jo = (w, a, b) => (typeof vvJosa === 'function' ? vvJosa(w, a, b) : a);
   const at = (noun, t) => {   // 방위 · 걸음 한 문장(T1204 켬) · 끔이면 화살이 가리킨다
@@ -1130,6 +1131,9 @@ function onbBodyPlan(I, K) {
     if (w && !w.dir && I.me && w.steps > 0) { const d = I.words(t.x - I.me.x, t.y - I.me.y); w = { text: `${noun}${jo(noun, '이', '가')} 바로 앞, ${d}으로 ${w.steps}걸음입니다.`, dir: d, steps: w.steps }; }
     return { where: w, txt: w ? `${w.text} ` : `${noun}${jo(noun, '은', '는')} 화살표 쪽에 있습니다. ` };
   };
+  if (off) { const t = { x: off.x, y: off.y }, a = at('물가', t);
+    return { stage: 'drink', item: '물 마시기', body: 'thirst', noun: '물가', target: t, where: a.where, sip: true,
+      guide: [`목이 마릅니다. ${a.txt}물 바로 옆에 서서 `, K('E'), '를 누르면 마실 수 있습니다.'] }; }
   if (th >= ONB_BODY_STEP && th >= hu && th >= co) {
     const W = I.water ? I.water() : null;
     if (W && W.adj) return onbDrinkHere(K);
@@ -2884,8 +2888,18 @@ function onbWaterNear(c) {
     return null;
   };
   let r = null;
-  const adj = [[32, 0], [-32, 0], [0, 32], [0, -32]].some(([dx, dy]) => kindAt(me.x + dx, me.y + dy)) || stream(me.x, me.y);
-  if (adj) r = { adj: true };
+  const NB = [[32, 0], [-32, 0], [0, 32], [0, -32]], adj = NB.some(([dx, dy]) => kindAt(me.x + dx, me.y + dy)) || stream(me.x, me.y);
+  if (adj) {
+    //   ★★[T2399 덧 · PM] e = 목마름 1단계에서도 [E]가 마시나 — 서버 `tryGather` 물가 갈래의 거울(네 이웃을 이 차례로 봐서 처음 만난 물이 바다가 아님). 발밑 개울은 2단계의 `_t2181NeedFirst` 만 본다.
+    //     뿌리(T2399 봄 판): 개울 칸 위에서 「마실 수 있습니다」가 23분 서고 [E] 250번에 다섯 번만 마심. step = 그런 자리인 옆 칸의 한가운데(마른 칸 먼저).
+    const hit = (x, y) => { for (const [dx, dy] of NB) { if (kindAt(x + dx, y + dy)) return true; if (water(x + dx, y + dy)) return false; } return false; };
+    r = { adj: true, e: hit(me.x, me.y) };
+    if (!r.e) {
+      const open = (x, y) => !(typeof isTerrainBlockedAtAbs === 'function' && isTerrainBlockedAtAbs(x, y));
+      const st = NB.map(([dx, dy]) => ({ x: qx * 32 + 16 + dx, y: qy * 32 + 16 + dy })).filter((q) => open(q.x, q.y) && hit(q.x, q.y));
+      r.step = st.find((q) => !kindAt(q.x, q.y)) || st[0] || null;
+    }
+  }
   else {
     const sc = (typeof window !== 'undefined' && window._seenChunks) || null;
     const seen = (ax, ay) => { if (!sc) return true; const ch = sc.get((ax >> 4) + '_' + (ay >> 4)); return !!(ch && ch.has(ax * 65536 + ay)); };
