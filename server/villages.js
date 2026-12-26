@@ -21938,12 +21938,12 @@ function villageOfCell(cx, cy) {
   for (const vil of (state.villages || [])) if (vil._terrSet && vil._terrSet.has(k)) return vil;
   return null;
 }
-// ★★[T2103 2026-12-12 · 손잡이 `T2103_VOC_MEMO` — '1' 만 켬 · 끔 = 아래를 아무도 안 탄다(`_t2103Depth` 0 · 종전 훑기 그대로)]
+// ★★[T2103 2026-12-12 · 손잡이 `T2103_VOC_MEMO` — 켬 기본(T2417) · `'0'` 만 끔 = 아래를 아무도 안 탄다(`_t2103Depth` 0 · 종전 훑기 그대로)]
 //   로컬 꼴 뜬 세계(live-d100b · 실제 시계)에서 다시 뜬 뒤 첫 날 마감 한 번이 존을 8.7 ~ 9.3초 세웠다(T2103 두 판 다): 길 하루(`Roads.dayTick`)가
 //   등급 2 아래로 내린 다져진 길 셀마다 둘레를 풀고(zone `_t566Release`) 그 둘레 칸마다 `villageOfCell` 을 물어 — 마을 51곳 영토 집합을 글자 키로
 //   하나씩 훑는다(그 막힘의 자기 시간 5.4초). 켬 = 길 하루 한 번 동안만 영토 칸 → 마을 표를 한 번 지어(마을 차례대로 · 먼저 든 마을이 이김 =
 //   종전 훑기의 첫 맞음과 같은 답) 그 표에서 답한다. 길 하루는 동기 한 덩이라 그사이 영토를 바꾸는 문이 없다(바뀌면 `drift` 에 센다 · 표는 그 하루 끝에 버림).
-const T2103_VOC_MEMO = process.env.T2103_VOC_MEMO === '1';
+const T2103_VOC_MEMO = process.env.T2103_VOC_MEMO !== '0';   // ★[T2417] 켬 기본(미설정 = 켬 · `'0'` 만 끔)
 let _t2103Depth = 0, _t2103Map = null, _t2103Size0 = 0, _t2103N = 0;   // _t2103N = 이 길 하루의 물음 수(표를 짓기 전 · 물음이 적은 평소 하루는 표를 안 짓고 종전 훑기 — 짓기 몫 > 훑기 몫)
 const _t2103Stat = { begins: 0, builds: 0, cells: 0, gets: 0, buildMs: 0, drift: 0 };
 function _t2103Sizes() { let n = 0; for (const vil of (state.villages || [])) if (vil._terrSet) n += vil._terrSet.size; return n + (state.villages || []).length * 1e9; }
