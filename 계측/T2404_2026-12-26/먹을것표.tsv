@@ -1,0 +1,153 @@
+품목	이름	상하는 표	보관일	먹기	kcal	낚시	넣는 칸	특산
+abalone	전복	상함	2.5	먹음	340	-	-	marine
+acorn	도토리	안 상함	5	-	0	-	acorn	forest
+adlay	율무	상함	45	먹음	2450	-	-	-
+anchovy	멸치	상함	5	-	17	물고기	fish	marine
+azuki	팥	상함	45	먹음	1485	-	-	-
+barbel	누치	상함	5	-	371	물고기	fish	-
+barley	보리	상함	180	먹음	2210	-	barley	agri
+barnyard_millet	피	상함	180	먹음	2380	-	-	-
+berry	베리	상함	6	먹음	250	-	fruit	-
+berry_jam	베리잼	상함	3.5	먹음	840	-	cooked_food	-
+bread	빵	상함	5	-	1325	-	-	goods
+buckwheat	메밀	상함	14	먹음	2210	-	-	agri
+cabbage	배추	상함	6	먹음	130	-	-	agri
+carp	잉어	상함	5	-	1600	물고기	fish	marine
+catfish	메기	상함	5	-	743	물고기	fish	-
+cheese	치즈	상함	30	-	1750	-	-	livestock
+chestnut	밤	안 상함	5	-	0	-	chestnut	forest
+chive	부추	상함	3	먹음	120	-	-	-
+cod	대구	상함	5	-	1350	물고기	fish	marine
+crab	게	상함	5	-	58	물고기	crab	marine
+crucian	붕어	상함	5	-	149	물고기	fish	-
+cucumber	오이	상함	3	먹음	72	-	-	-
+curled_mallow	아욱	상함	3	먹음	180	-	-	-
+dried_anchovy	건 멸치	상함	45	먹음	17	-	dried_anchovy	preserved
+dried_barbel	건 누치	상함	45	먹음	371	-	dried_barbel	preserved
+dried_carp	건 잉어	상함	45	먹음	1600	-	dried_carp	preserved
+dried_catfish	건 메기	상함	45	먹음	743	-	dried_catfish	preserved
+dried_cod	건 대구	상함	45	먹음	1350	-	dried_cod	preserved
+dried_crab	건 게	상함	45	먹음	58	-	dried_crab	preserved
+dried_crucian	건 붕어	상함	45	먹음	149	-	dried_crucian	preserved
+dried_eel	건 뱀장어	상함	45	먹음	371	-	dried_eel	preserved
+dried_fish	건어물	상함	45	먹음	446	-	dried_fish	preserved
+dried_fruit	말린 과실	상함	45	먹음	250	-	dried_fruit	preserved
+dried_herring	과메기	상함	45	먹음	183	-	dried_herring	preserved
+dried_loach	건 미꾸라지	상함	45	먹음	7	-	dried_loach	preserved
+dried_mandarin	건 쏘가리	상함	45	먹음	371	-	dried_mandarin	preserved
+dried_minnow	건 피라미	상함	45	먹음	17	-	dried_minnow	preserved
+dried_octopus	건 문어	상함	45	먹음	429	-	dried_octopus	preserved
+dried_oyster	건굴	상함	45	먹음	136	-	dried_oyster	preserved
+dried_pollock	북어	상함	45	먹음	383	-	dried_pollock	preserved
+dried_salmon	건 연어	상함	45	먹음	4375	-	dried_salmon	preserved
+dried_sardine	건 정어리	상함	45	먹음	101	-	dried_sardine	preserved
+dried_seaweed	마른 미역	상함	180	먹음	72	-	dried_seaweed	preserved
+dried_shrimp	건 새우	상함	45	먹음	11	-	dried_shrimp	preserved
+dried_snakehead	건 가물치	상함	45	먹음	743	-	dried_snakehead	preserved
+dried_squid	건 오징어	상함	45	먹음	207	-	dried_squid	preserved
+dried_sweetfish	건 은어	상함	45	먹음	74	-	dried_sweetfish	preserved
+dried_trout	건 송어	상함	45	먹음	616	-	dried_trout	preserved
+eel	뱀장어	상함	5	-	371	물고기	fish	-
+egg	계란	상함	12	-	86	-	-	livestock
+eggplant	가지	상함	3	먹음	120	-	-	-
+fish	생선	상함	2.5	-	446	물고기	fish	-
+fish_cooked	구운생선	상함	3.5	먹음	499	-	cooked_food	-
+food	곡식	상함	180	먹음	2450	-	food	-
+food_cooked	익힌 곡식	안 상함	3.5	먹음	2744	-	cooked_food	-
+foxtail_millet	조	상함	180	먹음	2520	-	-	-
+fresh_water	민물 한 되	안 상함	5	먹음	0	-	-	-
+garlic	마늘	상함	180	먹음	260	-	-	agri
+ginger	생강	상함	45	먹음	180	-	-	spice
+gourd	박	상함	14	먹음	225	-	-	-
+grape	머루	상함	5	-	0	-	grape	agri
+grilled_anchovy	구운 멸치	상함	3.5	먹음	19	-	-	-
+grilled_barbel	구운 누치	상함	3.5	먹음	416	-	-	-
+grilled_carp	구운 잉어	상함	3.5	먹음	1792	-	-	-
+grilled_catfish	구운 메기	상함	3.5	먹음	832	-	-	-
+grilled_cod	구운 대구	상함	3.5	먹음	1512	-	-	-
+grilled_crab	구운 게	상함	3.5	먹음	65	-	-	-
+grilled_crucian	구운 붕어	상함	3.5	먹음	166	-	-	-
+grilled_eel	구운 뱀장어	상함	3.5	먹음	416	-	-	-
+grilled_herring	구운 청어	상함	3.5	먹음	205	-	-	-
+grilled_loach	구운 미꾸라지	상함	3.5	먹음	8	-	-	-
+grilled_mandarin	구운 쏘가리	상함	3.5	먹음	416	-	-	-
+grilled_minnow	구운 피라미	상함	3.5	먹음	19	-	-	-
+grilled_octopus	구운 문어	상함	3.5	먹음	480	-	-	-
+grilled_pollock	구운 명태	상함	3.5	먹음	428	-	-	-
+grilled_salmon	구운 연어	상함	3.5	먹음	4900	-	-	-
+grilled_sardine	구운 정어리	상함	3.5	먹음	113	-	-	-
+grilled_shrimp	구운 새우	상함	3.5	먹음	12	-	-	-
+grilled_snakehead	구운 가물치	상함	3.5	먹음	832	-	-	-
+grilled_squid	구운 오징어	상함	3.5	먹음	232	-	-	-
+grilled_sweetfish	구운 은어	상함	3.5	먹음	83	-	-	-
+grilled_trout	구운 송어	상함	3.5	먹음	690	-	-	-
+herb	약초	안 상함	30	먹음	24	-	herb	-
+herring	청어	상함	5	-	183	물고기	fish	marine
+honey	꿀	안 상함	180	먹음	2128	-	-	forest
+korean_melon	참외	상함	3	먹음	450	-	-	-
+lettuce	상추	상함	3	먹음	78	-	-	-
+loach	미꾸라지	상함	5	-	7	물고기	fish	-
+mandarin	쏘가리	상함	5	-	371	물고기	fish	-
+meat_bear	곰고기	상함	2.5	먹음	1610	-	meat_game	-
+meat_bear_cooked	삶은 곰고기	상함	3.5	먹음	1803	-	cooked_food	-
+meat_chicken	닭고기	상함	5	먹음	665	-	-	livestock
+meat_cooked	구운고기	상함	3.5	먹음	1680	-	cooked_food	-
+meat_game	사슴·들짐승고기	상함	2.5	먹음	1200	-	meat_game	livestock
+meat_game_cooked	구운 사슴·들짐승고기	상함	3.5	먹음	1344	-	cooked_food	-
+meat_raw	날고기	상함	2.5	먹음	1500	-	meat	-
+milk	우유	상함	2	-	659	-	-	livestock
+millet	기장	상함	45	먹음	2160	-	-	agri
+minnow	피라미	상함	5	-	17	물고기	fish	-
+mulberry_fruit	오디	안 상함	5	-	0	-	mulberry_fruit	forest
+mungbean	녹두	상함	45	먹음	1530	-	-	-
+mushroom	버섯	상함	6	먹음	38	-	-	forest
+octopus	문어	상함	5	-	429	물고기	fish	marine
+oyster	굴	상함	2	먹음	136	-	oyster	marine
+perilla	들깨	상함	45	먹음	2500	-	-	-
+pickled_anchovy	멸치젓	상함	50	먹음	17	-	pickled_anchovy	preserved
+pickled_barbel	누치 절임	상함	50	먹음	371	-	pickled_barbel	preserved
+pickled_carp	잉어 절임	상함	50	먹음	1600	-	pickled_carp	preserved
+pickled_catfish	메기 절임	상함	50	먹음	743	-	pickled_catfish	preserved
+pickled_cod	대구 절임	상함	50	먹음	1350	-	pickled_cod	preserved
+pickled_crab	게 절임	상함	50	먹음	58	-	pickled_crab	preserved
+pickled_crucian	붕어 절임	상함	50	먹음	149	-	pickled_crucian	preserved
+pickled_eel	뱀장어 절임	상함	50	먹음	371	-	pickled_eel	preserved
+pickled_fish	생선 절임	상함	50	먹음	446	-	pickled_fish	preserved
+pickled_herring	청어 절임	상함	50	먹음	183	-	pickled_herring	preserved
+pickled_loach	미꾸라지 절임	상함	50	먹음	7	-	pickled_loach	preserved
+pickled_mandarin	쏘가리 절임	상함	50	먹음	371	-	pickled_mandarin	preserved
+pickled_minnow	피라미 절임	상함	50	먹음	17	-	pickled_minnow	preserved
+pickled_octopus	문어 절임	상함	50	먹음	429	-	pickled_octopus	preserved
+pickled_pollock	명태 절임	상함	50	먹음	383	-	pickled_pollock	preserved
+pickled_salmon	연어 절임	상함	50	먹음	4375	-	pickled_salmon	preserved
+pickled_sardine	정어리 절임	상함	50	먹음	101	-	pickled_sardine	preserved
+pickled_shrimp	새우젓	상함	50	먹음	11	-	pickled_shrimp	preserved
+pickled_snakehead	가물치 절임	상함	50	먹음	743	-	pickled_snakehead	preserved
+pickled_squid	오징어젓	상함	50	먹음	207	-	pickled_squid	preserved
+pickled_sweetfish	은어 절임	상함	50	먹음	74	-	pickled_sweetfish	preserved
+pickled_trout	송어 절임	상함	50	먹음	616	-	pickled_trout	preserved
+pickled_veg	절임	상함	50	먹음	150	-	pickled_veg	preserved
+pollock	명태	상함	5	-	383	물고기	fish	marine
+radish	무	상함	14	먹음	108	-	-	-
+rice	쌀(벼)	상함	180	먹음	2625	-	rice	agri
+salmon	연어	상함	5	-	4375	물고기	salmon	marine
+sardine	정어리	상함	5	-	101	물고기	fish	marine
+scallion	대파	상함	6	먹음	50	-	-	-
+seaweed	해조	상함	6	먹음	72	-	seaweed	marine
+sesame	참깨	상함	180	먹음	2850	-	-	-
+shrimp	새우	상함	5	-	11	물고기	shrimp	marine
+smoked_meat	훈제육	상함	40	먹음	1500	-	smoked_meat	preserved
+smoked_meat_bear	훈제 곰고기	상함	40	먹음	1610	-	smoked_meat	-
+smoked_meat_game	훈제 사슴·들짐승고기	상함	40	먹음	1200	-	smoked_meat	-
+snakehead	가물치	상함	5	-	743	물고기	fish	-
+sorghum	수수	상함	45	먹음	2210	-	-	agri
+soybean	콩(대두)	상함	180	먹음	1800	-	-	agri
+squid	오징어	상함	5	-	207	물고기	fish	marine
+sweetfish	은어	상함	5	-	74	물고기	fish	-
+taro	토란	상함	14	먹음	770	-	-	-
+trout	송어	상함	5	-	616	물고기	fish	marine
+turnip	순무	상함	14	먹음	150	-	-	-
+vegetable	나물	상함	6	먹음	150	-	-	-
+water_dropwort	미나리	상함	3	먹음	90	-	-	-
+wheat	밀	상함	180	먹음	2310	-	wheat	agri
+yam	마(참마)	상함	45	먹음	715	-	-	agri

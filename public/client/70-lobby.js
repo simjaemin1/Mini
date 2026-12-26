@@ -1550,8 +1550,12 @@ function onbAskHave(bag, r) {
 function onbAskI(I) {
   const bag = (I && I.bag) || {}, lots = (I && I.lots) || {};
   const rot = Object.keys(bag).filter((k) => Math.floor(+bag[k] || 0) >= 1 && Array.isArray(lots[k]) && lots[k][0] && lots[k][0].stage === 'spoiled');
+  //   ★[T2404] 앞 묶음은 성한데 뒤 묶음이 상했으면 성한 것까지만 센다(서버 `_soundHead` 와 같은 셈 — 문도 거기까지만 받고 삯을 준다)
+  const part = {};
+  for (const k of Object.keys(bag)) { const L = lots[k], i = Array.isArray(L) ? L.findIndex((l) => l && l.stage === 'spoiled') : -1; if (i > 0) { const s = Math.floor(L.slice(0, i).reduce((q, l) => q + (+l.n || 0), 0) + 1e-6); if (s < Math.floor(+bag[k] || 0)) part[k] = s; } }
+  if (Object.keys(part).length) I = Object.assign({}, I, { bag: Object.assign({}, bag, part) });
   if (!rot.length) return I;
-  const b = Object.assign({}, bag); for (const k of rot) delete b[k];
+  const b = Object.assign({}, I.bag); for (const k of rot) delete b[k];
   return Object.assign({}, I, { bag: b, rot: (I.rot || []).concat(rot) });
 }
 function onbRotTxt(I, gv) {   // 그 부탁이 받는 품목 가운데 가방에서 상한 것 — 까닭 한 줄(없으면 빈 글)
