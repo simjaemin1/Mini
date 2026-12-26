@@ -22,7 +22,7 @@ const path = require('path'), fs = require('fs'), vm = require('vm'), { spawn } 
 const LB = require('./lib-bait');
 const ROOT = path.join(__dirname, '..'), rd = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8'), J = JSON.stringify;
 const ZB = {
-  say: ["T2407_ORE_PART ? _t2407Text(player, _t2407K) : ''", "''"],
+  say: ["T2407_ORE_PART ? _t2407Text(player, _t2407K, got) : ''", "''"],
   floor: ['if (q < 1e-6) break; e += q;', 'break;'],
 };
 
@@ -41,8 +41,8 @@ if (process.env.T2407_CHILD) {
   o.hid = T.carry(p).orePart || null;   // 가려내기 전
   o.a = [sort(p), p.inventory.copper || 0, p.oreCarry.copper, T.carry(p).orePart, T.carry(p).oreOne];
   o.kept = ((T.read(T.save(p)) || {}).oreCarry || {}).copper;
-  o.b = [sort(p, { copper: 0.5 }), p.inventory.copper || 0, p.oreCarry.copper];
-  o.c = sort(man({ stone: 7 })); o.d = sort(man({ gold: 3.46 })); o.e = sort(man({ iron: 2 })); o.none = 'orePart' in T.carry(man({}));
+  o.b = [sort(p, { copper: 1 }), p.inventory.copper || 0, p.oreCarry.copper];
+  o.c = sort(man({ stone: 7 })); o.d = sort(man({ gold: 3.46 })); o.e = sort(man({ iron: 2 })); { const q = man({ copper: 3.52 }); o.f = [sort(q), 'orePart' in T.carry(q)]; } o.none = 'orePart' in T.carry(man({}));
   const q = R.seedRand(R.seedOf(2407, 1)), cnt = (mu, have) => { let n = 0; for (let i = 0; i < 40000; i++) { let kg = have; do { kg += S.mineChunkRoll(mu, q); n++; } while (kg < S.CHUNK_KG); } return n / 40000; };
   o.first = [[0, 0], [1.2, 0], [3.1, 0], [0, 6]].map(([have, lvl]) => { const g = man({}, { gold: have }); let xp = 0; while (S.mineLevelF(xp) < lvl) xp += 1; g.craftSkill.mining = xp; return [have, lvl, +T.first(g, 'ore_gold').toFixed(3), +cnt(S.mineChunkKg(S.mineLevelF(xp)), have).toFixed(3)]; });
   for (const s of ['', '-wal', '-shm']) { try { fs.unlinkSync(TMP + s); } catch (e) {} }
@@ -93,15 +93,16 @@ function client(src) {
 }
 const hud = (carry) => vm.runInNewContext(`${cut(rd('public/client/44-h-hud.js'), 'function orePartTxt(', '\n  }\n')} orePartTxt()`, { myCarry: carry });
 const T = {
-  a: (o) => !!o.a && o.a[1] === 0 && o.a[2] === 3.07 && /골라 구리 광석 3\.0kg을 모아 두었습니다\. 같은 광석이 3\.5kg 모여야 1개가 됩니다\./.test(o.a[0]) && !/나오지 않았습니다/.test(o.a[0]) && o.b[1] === 1 && /구리 1을\(를\) 얻었습니다\. 구리 광석 0\.1kg 미만을 모아 두었습니다/.test(o.b[0]),
+  a: (o) => !!o.a && o.a[1] === 0 && o.a[2] === 3.07 && /골라 구리 광석 3\.0kg을 모아 두었습니다\. 같은 광석이 3\.5kg 모여야 1개가 됩니다\./.test(o.a[0]) && !/나오지 않았습니다/.test(o.a[0]) && o.b[1] === 1 && /구리 1을\(를\) 얻었습니다\. 구리 광석 0\.5kg을 모아 두었습니다/.test(o.b[0]),
   first: (o) => Array.isArray(o.first) && o.first.length === 4 && o.first.every(([, , f, m]) => Math.abs(f / m - 1) < 0.02) && o.first[0][2] > 1.45,
   pick: (r) => r.pick.join() === 'ore_copper,ore_lead',
   ord: (r) => /물고기/.test(r.ord[0]) && r.ord[1] === '마을 창 열기' && r.ord[2] === '마을 재료 — 나무 모으기' && r.ord[3] === '이웃 마을 부탁 — 나' && r.ord[4] === 'ore_gold',
 };
 (async () => {
   const [A, OFF, B1, B2] = await Promise.all(['on', 'off', 'say', 'floor'].map(run)), R = client(LSRC);
-  ok(!A.err && T.a(A), '① 구리 3.07 kg → 0개이고 「3.0kg을 모아 두었습니다」 · 0.5 kg 을 더 가려내면 1개', A.err || `${A.a[0]} | ${A.b[0]}`);
+  ok(!A.err && T.a(A), '① 구리 3.07 kg → 0개이고 「3.0kg을 모아 두었습니다」 · 1 kg 을 더 가려내면 1개와 0.5 kg', A.err || `${A.a[0]} | ${A.b[0]}`);
   ok(/광석은 나오지 않았습니다/.test(A.c) && /금 광석 3\.4kg을/.test(A.d) && /철 정광 2\.0kg을/.test(A.e), '① 맥석만이면 종전 글 · 3.46 은 3.4 · 철은 정광', [A.c, A.d, A.e].join(' | '));
+  ok(/구리 1을\(를\) 얻었습니다\./.test(A.f[0]) && !/모아/.test(A.f[0]) && A.f[1] === false, '① 낱개를 얻고 남은 0.02 kg 은 말하지 않는다', A.f[0]);
   ok(A.hid === null && A.none === false && J(A.a[3]) === J([{ k: 'ore_copper', ko: '구리 광석', kg: 3.07, txt: '3.0kg' }]) && A.a[4] === 3.5, '② 짐 줄 칸 = 장부 그대로 · 안 가려낸 덩이는 안 실림 · 없으면 칸 없음', J(A.a[3]));
   ok(A.kept === 3.07, '③ 몸 저장 → 되읽기에서 그대로', String(A.kept));
   ok(T.first(A), '④ 첫 하나까지 광석 든 덩이 수 = 진짜 추첨(2 % 안) [모인 몫, 레벨, 셈, 추첨]', J(A.first));

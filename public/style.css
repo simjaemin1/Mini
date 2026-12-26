@@ -171,7 +171,7 @@ html, body { margin: 0; padding: 0; height: 100%; font-family: var(--font); back
 .vp-bar .hp-text { font-size: 10px; }
 
 /* ★[T2407] 모아 둔 광석 한 줄 — 짐 줄 밑 · 가방 창 머리 */
-#orePartRow { font-size: 12px; }
+#orePartRow { font-size: 12px; padding-left: 46px; }   /* 왼쪽 단추 줄이 이 높이에서 시작한다 — 그 오른쪽에서 */
 #orePartRow:empty { display: none; }
 .ore-part { font-size: 12px; padding: 2px 6px; }
 

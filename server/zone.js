@@ -14013,14 +14013,14 @@ const T2407_ORE_PART = process.env.T2407_ORE_PART !== '0';
 const _t2407Kg = (kg) => { const d = Math.floor(kg * 10 + 1e-6) / 10; return d > 0 ? `${d.toFixed(1)}kg` : '0.1kg 미만'; };   // 버림 — 3.46 을 「3.5kg」이라 하면 하나가 된 것처럼 읽힌다
 function _t2407Ore(k) { return k === 'iron_ore' ? k : (require('./ore-goods').idOf(k) || k); }   // 장부 칸 이름 → 캐는 광석 이름(부탁 이름과 같은 말)
 function _t2407Ko(k) { const id = _t2407Ore(k); return ITEM_LABEL_SERVER[id] || (Specialty.RESOURCES[id] || {}).ko || ITEM_LABEL_SERVER[k] || k; }
-function _t2407Text(player, keys) {   // 이번에 나온 광물 가운데 하나가 못 된 몫 — 알림 한 마디(없으면 빈 글)
-  const c = player.oreCarry || {}, L = keys.filter((k) => c[k] > 0).map((k) => `${_t2407Ko(k)} ${_t2407Kg(c[k])}`);
+function _t2407Text(player, keys, got) {   // 이번에 나온 광물 가운데 하나가 못 된 몫 — 알림 한 마디(없으면 빈 글 · 낱개를 얻고 남은 0.1 kg 밑은 말하지 않음)
+  const c = player.oreCarry || {}, L = keys.filter((k) => c[k] >= (got[k] > 0 ? 0.1 : 1e-9)).map((k) => `${_t2407Ko(k)} ${_t2407Kg(c[k])}`);
   return L.length ? `${L.join(', ')}을 모아 두었습니다. 같은 광석이 ${Specialty.CHUNK_KG}kg 모여야 1개가 됩니다.` : '';
 }
 function _t2407Carry(player) {   // 짐 줄 전문 — 종전 두 자리(계기 · 먹기)가 같이 부른다 · 모인 몫이 있을 때만 칸이 선다
   const o = Object.assign(Carry.payload(player), { combined: moveMultOf(player) });
   if (!T2407_ORE_PART) return o;
-  const c = player.oreCarry || {}, L = Object.keys(c).filter((k) => c[k] > 0).map((k) => ({ k: _t2407Ore(k), ko: _t2407Ko(k), kg: c[k], txt: _t2407Kg(c[k]) }));
+  const c = player.oreCarry || {}, L = Object.keys(c).filter((k) => c[k] >= 0.1).map((k) => ({ k: _t2407Ore(k), ko: _t2407Ko(k), kg: c[k], txt: _t2407Kg(c[k]) }));
   if (L.length) { o.orePart = L; o.oreOne = Specialty.CHUNK_KG; }
   return o;
 }
@@ -14076,7 +14076,7 @@ function trySortOre(player) {
   }
   send(player.ws, {
     type: 'notice',
-    text: `⚒ 흙 ${n.toFixed(0)}kg을 골라 ` + ([parts.length ? `${parts.join(', ')}을(를) 얻었습니다.` : '', T2407_ORE_PART ? _t2407Text(player, _t2407K) : ''].filter(Boolean).join(' ') || '광석은 나오지 않았습니다.') + (got.stone_waste ? ` 맥석 ${got.stone_waste}kg은 버렸습니다.` : '') + _t1146Txt + score   // ★[T1190 ① · 문 25 ① ㄱ] 알림 = 하십시오체 문장(뜻 · 수 그대로 · ⚒ 표지는 알림 종류 표지라 남김 — 회부)
+    text: `⚒ 흙 ${n.toFixed(0)}kg을 골라 ` + ([parts.length ? `${parts.join(', ')}을(를) 얻었습니다.` : '', T2407_ORE_PART ? _t2407Text(player, _t2407K, got) : ''].filter(Boolean).join(' ') || '광석은 나오지 않았습니다.') + (got.stone_waste ? ` 맥석 ${got.stone_waste}kg은 버렸습니다.` : '') + _t1146Txt + score   // ★[T1190 ① · 문 25 ① ㄱ] 알림 = 하십시오체 문장(뜻 · 수 그대로 · ⚒ 표지는 알림 종류 표지라 남김 — 회부)
   });
   savePlayer(player);
 }
