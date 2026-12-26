@@ -910,6 +910,7 @@
       // 끊김 측정: promote 보낸 뒤 welcome 도착까지 걸린 시간 + welcome 처리 시간
       const _wStart = performance.now();
       if (msg.weather && typeof msg.weather.snow === 'number') { c.snowV = msg.weather.snow; if (typeof msg.weather.snowCm === 'number') c.snowCm = msg.weather.snowCm; }   /* ★[T1648 ②] 깊이 cm 도(켬만 · 끔 = 칸 없음) */   // ★[T1630 ④] 그 존 적설(관측 소켓도 — 이음매 섞기 · 끔 = 칸 없음)
+      if (!msg.observer) { fishState = null; window.__fishState = null; }   // ★[T2415] 새 몸 — 옛 소켓에서 받은 찌는 지운다(이어진 줄이 있으면 서버가 이 welcome 바로 뒤에 `fish_state` 를 준다)
       if (!msg.observer) npcAskReset();   // ★[T2368] 옛 소켓에 물은 말은 답이 안 온다 — "…" 를 걷고 다시 물을 수 있게
       if (!msg.observer) evBriefedDay.clear();   // ★[T1503 · T1489 회부 3 · T1495 회부 3] 새 몸(다시 접속 · 존 넘김)이면 "오늘 brief 한 마을" 표를 비운다 — 마을 번호는 존마다 1 부터라(닛폰 1 ~ 36 ⊂ 한반도) 옛 존 번호가 새 존 마을 brief 를 막았다
       if (c._t1125W) {   // ★[T1125 ③] 받는 중이 끝났다 — 걸린 때 · 바이트 한 줄(실기 콘솔) · 주 소켓이면 감시 기준을 지금으로(틱 · pong 은 이 welcome 바로 뒤에 줄 서 있다 — T439 승격 규칙과 같은 꼴)
