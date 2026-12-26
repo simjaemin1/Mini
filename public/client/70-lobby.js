@@ -1720,7 +1720,7 @@ function onbVeinStep(I, K, k, head, base, also) {
   if (D) return onbPackStep(I, K, D, L, head, base);
   if (A.back != null) {   // ★[T2410] 부탁 마을에서는 걸어서 닿는데 지금 자리가 멀다 — 먼저 그 마을로
     const v = I.anchor ? I.anchor(A.back) : null, vn = v && v.name ? `${v.name} 마을` : '부탁한 마을';
-    return Object.assign({}, base, { reach: ONB_REACH_VEIN, veinStep: 'back', target: onbXY(v), guide: [`${how}${noun}${jo(noun, '은', '는')} ${vn}에서 걸어서 닿습니다. 먼저 ${A.dir}으로 ${vn}에 돌아가십시오.`] });
+    return Object.assign({}, base, { reach: ONB_REACH_VEIN, veinStep: 'back', target: onbXY(v), guide: [`${how}${noun}${jo(noun, '은', '는')} ${vn}에서 걸어서 닿습니다. 먼저 ${v ? '' : `${A.dir}으로 `}그 마을로 돌아가십시오.`] });
   }
   const G = A.dig, dug = G ? `전에 캐던 자리입니다(${G.w}/${G.need}). ` : '';   // ★[T2365 ㉯] 캐다 만 칸 — 서버가 그 칸을 먼저 답함
   if (A.here) return Object.assign({}, base, { reach: ONB_REACH_VEIN, veinStep: 'dig', guide: [`${head}여기가 ${noun}입니다. `, K('E'), ' 키로 캐십시오. 캔 돌덩이는 ', K('O'), ' 키로 가려냅니다.'] });
