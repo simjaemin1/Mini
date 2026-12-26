@@ -20046,7 +20046,7 @@ function __testBind() {
     bigmapStat, bigmapClassAt: (cx, cy) => { const b = _bm.bake; const p = b ? b.pixelOf(cx, cy) : -1; return p >= 0 ? b.idx[p] : null; },   // ★[T565] 큰 지도 하네스(읽기만)
     newClaimId: () => `c${nextClaimId++}`,
     // ── 채광·선광 E2E(test-mining.js §⑨ 다광종) ──
-    mineOreCell, trySortOre, minedCells, ITEM_LABEL_SERVER,
+    mineOreCell, _t2358Pack, trySortOre, minedCells, ITEM_LABEL_SERVER,
     // ── 길들이기 시대 게이트 E2E(test-tame.js) ── 실서버 mobs/MOB_DEFS 와 실제 tryFeed 를 그대로 쓴다
     mobs, MOB_DEFS, tryFeed, qtMobs: () => qtMobs,
     setMobHp, MOB_HP_KEEP, MOB_HP_LOUD, tryAttack, tryRangedAttack, stepArrows, npcStep,   // ★[T954] 짐승 HP 문 하네스(`test-mob-hp-door` · 내보내기만)
