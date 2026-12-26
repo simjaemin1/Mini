@@ -175,7 +175,7 @@ function clientChecks(src) {
     r.cut3 = !!p && p.target == null && /보이는 나무는 물이나 바위 건너에/.test(txt.cut3);
     //   ★[T2262] 바위 cut · 없음 자리 — 서버 칸 물음 답(걸어서 닿는 바위 쪽 · 걸음 · 돌아감)이 있으면 그 말 · 없다고 왔으면 종전 글 · 나무 답이 아직 없으면 나무도 종전 글(T2365)
     const asked = [];
-    const RH = (ans) => (k) => { asked.push(k); return k === 'rock' ? ans : null; };
+    const RH = (ans) => (k, it) => { asked.push(k); return k === 'rock' ? ans : k === 'ores' ? { ok: false, item: it, list: {} } : null; };
     p = plan({ bag: { twig: 1, fiber: 2 }, nearRes: nr(['rock', 'berry_bush']), reach: RH({ ok: true, dir: '남쪽', steps: 38, around: true }) }); txt.reach1 = flat(p);
     p = plan({ nearRes: () => null, reach: RH({ ok: true, dir: '해 뜨는 쪽', steps: 12, around: false }) }); txt.reach2 = flat(p);
     p = plan({ bag: { twig: 1, fiber: 2 }, nearRes: nr(['rock', 'berry_bush']), reach: RH({ ok: false }) }); txt.reach3 = flat(p);

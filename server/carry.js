@@ -230,6 +230,14 @@ function viewLedger(p, inventory) {
 
 // ── 총 무게 ─────────────────────────────────────────────────────────────────
 //   벌크(수량×표준kg) + 개체 장부(실제kg) + 도구·장비 인스턴스 + 요리.
+// ★★[T2412 2026-12-26 · PM 카드] 가려내고 모아 둔 광석 몫(`oreCarry` — 광물마다 하나 무게에 못 미친 kg)도 짐이다. 종전엔 안 세어 가려내기만 하면 품목마다 3.4 kg 까지 가벼워졌다.
+//   플레이어 몸에만 있는 장부다. 마을 사람은 이 칸이 없고, 있더라도 안 센다(`isNpc` · `npcTotalKg` 의 사본에도 안 실린다). 되돌림 `T2412_PART_KG=0`.
+const T2412_PART_KG = process.env.T2412_PART_KG !== '0';
+function orePartKg(p) {
+  const c = p && !p.isNpc && p.oreCarry; if (!T2412_PART_KG || !c || typeof c !== 'object') return 0;
+  let kg = 0; for (const k of Object.keys(c)) if (Number.isFinite(c[k]) && c[k] > 0) kg += c[k];
+  return kg;
+}
 function totalKg(p) {
   const inv = p.inventory || {};
   const L = ledger(p);
@@ -241,7 +249,7 @@ function totalKg(p) {
     seen.add(item);
     kg += peekKg(p, item, n);
     // ★로트 품목의 **소수 몫**(한 입 먹고 남은 0.75단위)은 인벤 정수에 안 올라간다 —
-    //   그래도 손에 들려 있으니 무게는 나간다. (가려내고 남은 광석 몫 `oreCarry` 는 여기서 안 센다 — 3.4 kg 까지 가볍다 · T2410)
+    //   그래도 손에 들려 있으니 무게는 나간다. (가려내고 남은 광석 몫 `oreCarry` 도 같다 — 품목 고리 밖에서 센다 · 아래 T2412)
     if (Lots.isLot(item)) { const frac = Lots.sum(p, item) - n; if (frac > 1e-9) kg += frac * W.kgOfOrDefault(item); }
     // ★[T1186 ㉡] 돌 덩이 몫(날을 깨고 남은 0.644 덩이 = 2.58 kg)도 손에 들려 있다 — 정수 밑 몫을 돌 kg 으로 센다(돌 규칙 끔이면 돌은 늘 정수라 0)
     if (item === 'stone') { const frac = (Number(n0) || 0) - n; if (frac > 1e-9) kg += frac * W.kgOfOrDefault(item); }
@@ -263,6 +271,7 @@ function totalKg(p) {
   for (const t of (p.toolItems || [])) kg += W.kgOfOrDefault(t.type);
   for (const e of (p.equipment || [])) kg += W.kgOfOrDefault(e.type);
   for (const d of (p.dishes || [])) kg += W.kgOfOrDefault('cooked_food');
+  kg += orePartKg(p);   // ★[T2412]
   // 장착품은 equipment 배열에 그대로 있으므로 equipSlots 를 또 더하지 않는다(이중 계산 금지).
   return +kg.toFixed(3);
 }
