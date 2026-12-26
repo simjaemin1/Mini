@@ -249,6 +249,7 @@ async function guest(browser, vname, gi, VIL, OUTDIR, CAP, PH) {
     if (L.firstDone || L.contrib > 0) mark('부탁 채움');
     if (L.claim) mark('집터');
     if (L.site) { mark('움집터'); mark(`움집터 ${L.site.stage}${L.site.small ? ' 간이' : ''}`); }   // [T2202]
+    if (L.plan && /^둔 |^남은 것/.test(L.plan.item)) { const k = L.plan.item + (L.btn ? ' 단추' : ''); R.stShot = R.stShot || {}; if (!R.stShot[k]) { R.stShot[k] = sec; await snap(k); } }
     if (STASH > 0 && R.ms['움집'] != null) {   // [T2411]
       if (R.stashAt == null) {
         const q = await pg.evaluate(() => onbNextInputs().packLot || null).catch(() => null);
