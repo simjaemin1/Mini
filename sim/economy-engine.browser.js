@@ -5961,13 +5961,19 @@ function deliverToVillage(a) {
   const _hunt = (D.hunt && D.hunt.get(item)) || null, per = (it) => (_hunt && _hunt[it]) || 1;   // ★[T2378] 사냥 꼴의 몫
   //   ★[T2378] 상한 사냥 고기는 안 받는다 — 가장 오래된 것이 0 단위면 그 품목을 뺀다(거래소 · 게시판의 상한 것 거절과 같은 판정).
   const _bad = (it) => !!(_hunt && _hunt[it] && Math.floor(Number(inventory[it]) || 0) > 0 && typeof a.unitsOf === 'function' && !(Number(a.unitsOf(it, 1)) > 0));
-  const allItems = requestItems(D, item), playerItems = _hunt ? allItems.filter((it) => !_bad(it)) : allItems;   // ★[T2364] 광석 부탁은 가려낸 꼴도
-  if (!playerItems.length) return { ok: false, err: '곳간이 받는 물건이 아니다' };
+  //   ★★[T2402 2026-12-26 · PM 카드] 그 밖의 부탁도 낼 **품목마다** 묻는다 — `a.spoiled(품목)` = 거래소 · 기부 문의 그 판정(`zone.js _spoiledGuardItems` · 까닭 글 또는 null). 종전엔 문이 재화 이름(`meat` · `fruit` · `fish`)을 물어
+  //     다 상한 날고기 · 베리 · 낚은 물고기가 삯을 다 받고, 0 단위라 개수대로 새것이 되어 곳간에 들었다. 상한 품목만 빼고 성한 다른 품목은 받는다.
+  const allItems = requestItems(D, item), whyBad = {};
+  if (typeof a.spoiled === 'function') for (const it of allItems) if (Math.floor(Number(inventory[it]) || 0) > 0) { const w = a.spoiled(it); if (w) whyBad[it] = w; }
+  const badItems = Object.keys(whyBad), badWhy = badItems.length ? whyBad[badItems[0]] : null;
+  const playerItems = allItems.filter((it) => !whyBad[it] && !_bad(it));   // ★[T2364] 광석 부탁은 가려낸 꼴도
+  if (!playerItems.length) return { ok: false, err: badWhy || '곳간이 받는 물건이 아니다' };
 
   // 이 의뢰에 낼 수 있는 내 물건을 센다(여러 아이템이 한 재화로 갈 수 있다 — 익힌 음식 등)
   let have = 0;
   for (const it of playerItems) have += Math.floor(Number(inventory[it]) || 0);
   const want = (a.want != null) ? Math.floor(Number(a.want) || 0) : have;
+  if (badWhy && (!(want > 0) || want > have)) return { ok: false, err: badWhy };   // ★[T2402] 까닭은 상한 것 — 화면 이름과 개수로
   if (!(want > 0)) return { ok: false, err: playerItems.length < allItems.length ? `가방에 상한 ${item === 'cooked_food' ? '음식이' : '고기가'} 있습니다. 마을은 상한 것을 받지 않습니다. 먼저 버리십시오.` : '낼 물건이 없습니다.' };
   if (want > have) return { ok: false, err: '그만큼 갖고 있지 않습니다.' };
 
@@ -6028,7 +6034,7 @@ function deliverToVillage(a) {
   //   ★**전액 아니면 0**. 위 ①b 가 이미 보장하므로 여기서 깎이는 일은 없다.
   //   ★[T1341] 켬 — 갚음 0: 곳간에서 덜지 않고 짐에 안 넣는다(마을이 그냥 받는다). 돌려주는 칸도 비운다(받은 것 없음).
   if (T1341_OWN_HOUSE) {
-    return { ok: true, take: c.take, refused: want - pick.n, taken: dep.taken, moved: dep.moved, ...(asRes ? { asRes } : {}),
+    return { ok: true, take: c.take, refused: want - pick.n, taken: dep.taken, moved: dep.moved, ...(asRes ? { asRes } : {}), ...(badItems.length ? { spoiled: badItems } : {}),
       rew: 0, rewRes: null, rewItem: null, done: c.done, req: c.req, noRepay: true };
   }
   const rewRes = _rewRes, rewPlayerItem = _rewItem0;
@@ -6047,7 +6053,7 @@ function deliverToVillage(a) {
       inventory[rewPlayerItem] = (inventory[rewPlayerItem] || 0) + give; rewN = give;
     } else { rewPaid = 0; }
   }
-  return { ok: true, take: c.take, refused: want - pick.n, taken: dep.taken, moved: dep.moved, ...(asRes ? { asRes } : {}),
+  return { ok: true, take: c.take, refused: want - pick.n, taken: dep.taken, moved: dep.moved, ...(asRes ? { asRes } : {}), ...(badItems.length ? { spoiled: badItems } : {}),
     rew: rewPaid, rewN, rewRes, rewItem: rewPlayerItem, done: c.done, req: c.req, ...(pay && c.req && c.req.due > 0 ? { dueN: c.req.due / _t2389One(rewPlayerItem) } : {}) };   // ★[T2389] `dueN` = 쌓인 끝수(낱개)
 }
 

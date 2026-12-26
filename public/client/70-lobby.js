@@ -1535,6 +1535,20 @@ function onbAskHave(bag, r) {
   for (const x of (Array.isArray(r.give) && r.give.length) ? r.give : [r.item]) { const q = Math.floor(+((bag || {})[x]) || 0); if (q > 0) { got[x] = q; c += q * ((r.part && r.part[x]) || 1); } }
   return { have: Math.max(0, Math.ceil(c - (+r.slack || 0) - 1e-9)), got };   // ★[T2386] slack = 앞 납품의 올림에 이미 쳐 준 끝수
 }
+// ★★[T2402 2026-12-26 · PM 카드] 상한 것은 마을이 안 받는다 — 부탁 셈에서 뺀다(종전엔 상한 날고기도 "다 모았습니다. 납품하십시오"라 하고 문은 거절했다).
+//     서버 판정(`zone.js _spoiledGuardItems`)과 같은 자: 그 품목의 가장 오래된 묶음이 상했으면 그 품목은 통째로 못 낸다. 상한 것이 없으면 받은 `I` 그대로.
+function onbAskI(I) {
+  const bag = (I && I.bag) || {}, lots = (I && I.lots) || {};
+  const rot = Object.keys(bag).filter((k) => Math.floor(+bag[k] || 0) >= 1 && Array.isArray(lots[k]) && lots[k][0] && lots[k][0].stage === 'spoiled');
+  if (!rot.length) return I;
+  const b = Object.assign({}, bag); for (const k of rot) delete b[k];
+  return Object.assign({}, I, { bag: b, rot: (I.rot || []).concat(rot) });
+}
+function onbRotTxt(I, gv) {   // 그 부탁이 받는 품목 가운데 가방에서 상한 것 — 까닭 한 줄(없으면 빈 글)
+  const r = ((I && I.rot) || []).filter((k) => (gv || []).indexOf(k) >= 0).map((k) => (I.itemKo ? I.itemKo(k) : String(k)));
+  if (!r.length) return '';
+  return `가방의 ${r.join(' · ')}에 상한 것이 있어 마을이 받지 않습니다. 상한 것은 버리십시오. `;
+}
 function onbQuestPick(I, rows, skip) {   // ★[T2365 ㉮] skip = 걸어서 닿는 나무가 없어 넘긴 물건 { 품목: 1 }
   const open = (rows || []).filter((r) => r && (r.remain | 0) > 0), C = [];
   for (const r of open) {
@@ -1753,6 +1767,7 @@ function onbXY(a) { return a ? { x: a.x, y: a.y } : null; }
 function onbQuestPlan(I, K, ctx) {
   const T = (I && I.toolCfg) || null;
   if (!T || !I.bag) return null;
+  I = onbAskI(I);   // ★[T2402]
   const ko = (k) => (I.itemKo ? I.itemKo(k) : String(k));
   const jo = (w, a, b) => (typeof vvJosa === 'function' ? vvJosa(w, a, b) : a);
   const boards = I.boards || (() => null);
@@ -1770,7 +1785,7 @@ function onbQuestPlan(I, K, ctx) {
   const vil = (vid != null && I.anchor) ? I.anchor(vid) : null, vname = (vil && vil.name) || '';
   const cell = I.wordsCell > 0 ? I.wordsCell : 32;
   const far = !!(vil && I.me && Math.hypot(vil.x - I.me.x, vil.y - I.me.y) / cell > ONB_QUEST_FAR);
-  const head = `${vname ? `${vname} 마을 ` : ''}부탁입니다. ${L} ${n}개를 구해 오면 됩니다. ${pk.long ? '여러 날 걸리는 부탁입니다. ' : ''}`;   // ★[T2366] 캐는 데 60분 넘게 걸리는 광석
+  const head = `${vname ? `${vname} 마을 ` : ''}부탁입니다. ${L} ${n}개를 구해 오면 됩니다. ${pk.long ? '여러 날 걸리는 부탁입니다. ' : ''}${onbRotTxt(I, r.give || [k])}`;   // ★[T2366] 캐는 데 60분 넘게 걸리는 광석
   const back = far ? '' : ' 다 모으면 마을 한복판에서 냅니다.';
   const item = `${L} ${n}개 구해 오기`;
   const lookTxt = (noun, cut, land) => onbLookTxt(I, noun, cut, land);
@@ -1975,6 +1990,7 @@ function onbTripPick(I, rows, vid) {
   return best;
 }
 function onbTripPlan(I, K, s) {
+  I = onbAskI(I);   // ★[T2402]
   const ko = (x) => (I.itemKo ? I.itemKo(x) : String(x)), boards = I.boards || (() => null), T = I.trip || null, home = s.vid, hn = ((I.anchor && I.anchor(home)) || {}).name || '우리';
   const step = (o, trip, w) => Object.assign({ stage: 'quest', tripStep: true, trip, target: w ? w.target : null }, w && w.reach ? { reach: w.reach } : {}, o);
   const goHome = (why, tr) => { const w = onbTripWay(I, tr.vid, home, hn); return step({ item: `${hn} 마을로 돌아가기`, gate: home, guide: [`${why}${w.txt}내 집이 있는 마을로 돌아가십시오.`] }, Object.assign({}, tr, { back: true, why }), w); };   // 까닭은 돌아오는 내내 — 거둬졌다는 말이 한순간 스치고 사라지지 않게
@@ -2123,6 +2139,7 @@ function onbSelfLadderNote(p, I) {
 //   가방에 다 있음 · 맨손 E 로 얻는 곳을 앎(`onbBareWhere`) · 도구 문 걸음을 앎(`nextTool.via`). 하나도 없으면 null(부르는 자리가 제 먹을 것 · 종전 칸으로).
 //   채울 것이 있으면 그 품목과 얻는 길(★[T2195] `onbGetStep` 을 그대로 부름 — 고쳐 쓰지 않음).
 function onbHomeAsk(I, K, s) {
+  I = onbAskI(I);   // ★[T2402]
   const near = I.nearVid != null ? I.nearVid : null;
   const open = (b) => (b && Array.isArray(b.rows)) ? b.rows.filter((r) => r && (r.remain | 0) > 0) : [];
   const boards = I.boards || (() => null);
@@ -2334,6 +2351,7 @@ let onbFedAt = NaN, onbFed = false;
 function onbFedNote(h) { if (h > onbFedAt) onbFed = true; onbFedAt = h; return onbFed; }
 function onbHasAsk(I, s) {   // 싼 거르기 — 다 모은 부탁이 하나라도 있나(없으면 부탁 셈을 안 한다)
   if (!I.bag) return false;
+  I = onbAskI(I);   // ★[T2402]
   const all = [I.nearVid, I.greet && I.greet.vid, s.vid].filter((v) => v != null && I.boards).map((v) => I.boards(v)).concat([I.vvReq]).reduce((a, b) => a.concat((b && b.rows) || []), (I.greet && I.greet.quest) ? [I.greet.quest] : []);
   return all.some((r) => r && (r.remain | 0) > 0 && onbAskHave(I.bag, r).have >= (r.remain | 0));   // ★[T2378] 납품과 같은 셈
 }
