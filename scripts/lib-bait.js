@@ -76,7 +76,7 @@ function knob(name) {
   const fs = require('fs'), path = require('path'), R = path.join(__dirname, '..');
   let n = 0;
   for (const d of ['server', 'sim']) for (const f of fs.readdirSync(path.join(R, d))) {
-    if (!/\.js$/.test(f) || /browser/.test(f) || /^_/.test(f)) continue;   // ★[T2417] `_bait_*` = 나란히 도는 다른 하네스가 잠깐 둔 zone 사본 — 정본이 아니다(그 손잡이가 3곳으로 세여 `t1001` 이 빨강)
+    if (!/\.js$/.test(f) || /browser/.test(f) || /^_bait_/.test(f)) continue;   // ★[T2417] `_bait_*` = 나란히 도는 다른 하네스가 잠깐 둔 zone 사본 — 정본이 아니다(그 손잡이가 3곳으로 세여 `t1001` 이 빨강)
     n += count(_co(fs.readFileSync(path.join(R, d, f), 'utf8')), 'process.env.' + name);
   }
   return n;
