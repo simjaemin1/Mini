@@ -13906,6 +13906,7 @@ function _mineIdentify(player, mineral, isOre, lvlF) {
   }
   return phrase;
 }
+const T2403_DIG_CAP = process.env.T2403_DIG_CAP !== '0';   // ★[T2403] 캐는 문 · 칸 안내가 짐 줄과 같은 한도를 읽는다(켬 기본 · `=0` 종전 28 − 다음 덩이)
 function mineOreCell(player) {
   Body.onLabor(player, 1.0);   // ★[신체 상태] 채광 1타 = 노동 1. 하루 종일 파면 저녁에 손이 느려진다.
   if (T1238_ON) _t1238PlayerUse(player, player.x, player.y);   // ★[T1238 ③] 캔 자리 = 쓴 칸
@@ -13923,14 +13924,17 @@ function mineOreCell(player) {
   // ★★[재민 최종] 채굴 **속도는 고정**이다 — 1초/타 · 덩이당 60타 · 재고 소모 1. 전부 레벨 무관.
   //   레벨이 바꾸는 건 딱 셋:  ①곡괭이 내구 절약  ②떨어져 나오는 **덩이 크기**  ③감정
   const lvlF = Specialty.mineLevelF((player.craftSkill && player.craftSkill.mining) || 0);
-  // 무게: 짐이 가득이면 더 못 든다(지게 28kg = 미숙련 원석 8덩이)
+  // ★[T2403 · PM 카드] 무게: 짐 줄의 한도(`carry.capKg` — 맨몸 25 · 지게를 지면 그만큼 더)를 넘게 지고 있으면 더 못 든다. **지금 진 짐만** 본다 —
+  //   마지막 덩이만큼은 넘을 수 있고, 넘은 몫은 걸음이 느려지는 것으로 값을 치른다. 28 은 마을 광부 셈(`MINE_HAUL`)의 수로 남는다(여기선 안 읽음).
+  // 끔(`T2403_DIG_CAP=0`): 종전 문 — 지게 28kg = 미숙련 원석 8덩이
   //   ★기준을 CHUNK_KG(3.5) 고정이 아니라 **자기 레벨의 평균 덩이**로 본다 —
   //     고렙은 덩이가 크므로 같은 28kg에 덜 담긴다. (실제 덩이는 정규분포라 마지막 한 덩이는
   //     평균보다 무거울 수 있다. 상한을 조금 넘길 수 있게 두는 게 옳다 — 캐고 나서야 크기를 아니까.)
   //   ★[T2396] 지금 진 무게 = 화면 짐 줄이 보이는 그 수(`carry.totalKg` — 품목 kg 정본 `weights.js` · 도구 · 입은 것까지). 종전은 11차의 낡은 표로 따로 세어 같은 가방이 두 수였다
   const w = Carry.totalKg(player);
-  if (w + Specialty.mineChunkKg(lvlF) > Specialty.CARRY_MAX_KG) {
-    send(player.ws, { type: 'notice', text: `⛏ 짐이 가득 찼습니다(${w.toFixed(1)}/${Specialty.CARRY_MAX_KG}kg). 마을에 부려 놓고 오십시오.` });
+  const cap = T2403_DIG_CAP ? Carry.capKg(player) : Specialty.CARRY_MAX_KG;
+  if (T2403_DIG_CAP ? w > cap : w + Specialty.mineChunkKg(lvlF) > cap) {
+    send(player.ws, { type: 'notice', text: `⛏ 짐이 가득 찼습니다(${w.toFixed(1)}/${cap}kg). 마을에 부려 놓고 오십시오.` });
     return true;
   }
   // ★★[재민 지적으로 뒤집은 설계] 타수 카운터(rec.w)는 **셀에 쌓인다** — 2인 1조가 성립하는 규약.
@@ -22021,6 +22025,7 @@ function _t2358Mineral(item) { const k = String(item || ''); return k === 'ore' 
 function _t2358Pack(p) {
   const w = { ore_chunk: Weights.kgOfOrDefault('ore_chunk') };
   for (const k in (p.inventory || {})) if (p.inventory[k] > 0) w[k] = Weights.kgOfOrDefault(k);
+  if (T2403_DIG_CAP) return { max: Carry.capKg(p), cap: true, w };   // ★[T2403] `cap` = 문턱이 짐 줄의 한도 그것 — 클라는 답을 들은 뒤 지게를 지거나 벗어도 맞게 짐 줄의 수를 읽는다
   return { max: +(Specialty.CARRY_MAX_KG - Specialty.mineChunkKg(Specialty.mineLevelF((p.craftSkill && p.craftSkill.mining) || 0))).toFixed(2), w };
 }
 function _t2358VeinGoal(item, inMax = T2358_VEIN_IN) {   // ★[T2365 ㉯] 캐다 만 칸은 광맥 가장자리(1)까지 센다
