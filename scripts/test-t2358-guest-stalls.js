@@ -183,7 +183,7 @@ function clientRun(src) {
   const N = (x) => plan(base(Object.assign({ greet: { vid: 1, lines: ['', ''], quest: null }, bodyNeed: { thirst: 0, hunger: 1, cold: 0 }, myFire: Object.assign({ lit: true }, at(1, 0)), day: true, tools: rod, held: 'r', fishWater: () => ({ adj: true }), reach: RH({ food: { ok: false } }) }, x)));
   r.dFish = N({}); r.dBush = N({ nearRes: bush({}) }); r.dEat = N({ bag: { berry: 2 } });
   r.dNight = N({ day: false, bodyNeed: { thirst: 0, hunger: 1, cold: 1 } }); r.dCold = N({ bodyNeed: { thirst: 0, hunger: 1, cold: 1 } }); r.dFull = N({ bodyNeed: { thirst: 0, hunger: 0, cold: 1 } });
-  r.dNowhere = N({ tools: [], held: null, recipes: {}, bodyNeed: { thirst: 0, hunger: 1, cold: 1 } }); r.dNoFire = N({ myFire: null });
+  r.dNowhere = N({ tools: [], held: null, recipes: {}, bodyNeed: { thirst: 0, hunger: 1, cold: 1 } }); r.dNoFire = N({ myFire: null, bag: { wood: 2 }, bldRecipes: { campfire: { _buildType: 'campfire', label: '모닥불', wood: 2 } } });   // ★[T2399] 불 걸음을 못 대면(표 없음) 집 없는 손님도 먹을 것 칸
   return r;
 }
 const SP = rect(60, 80, 462, 640), hit = (b) => b.left < SP.right && b.right > SP.left && b.top < SP.bottom && b.bottom > SP.top, STAY = /불 곁에 머무르/;

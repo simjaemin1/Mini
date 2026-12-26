@@ -391,7 +391,7 @@ ok(R.vvRest, '★[T2251] 마을 창을 열었고 보탤 것 없음 · 마을 창
 
 console.log('── 미끼(제품 글자를 한 자리 바꿔 빨강이 나야 함) ──');
 {
-  const a = '  if (!I || !I.homeOwn) return null;\n', b = '  if (!I) return null;\n';
+  const a = '  if (!I || !(I.homeOwn || I.selfAll)) return null;', b = '  if (!I) return null;';
   const n = LOB.split(a).length - 1, B1 = rows(LOB.split(a).join(b));
   ok(n === 1 && !(B1.noHome && B1.restOld), '★미끼 ① 집 없음 문을 걷으면(바꾼 자리 1) 집 없는 손님에게도 제 먹을 것 칸이라 빨강', `바꾼 자리 ${n}`);
 }
