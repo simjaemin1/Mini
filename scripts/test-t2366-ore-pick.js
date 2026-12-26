@@ -115,7 +115,7 @@ function clientRun(src) {
   const E = [R('ore_copper', 1), R('ore_gold', 9, 1, ['ore_gold', 'gold']), R('ore_silver', 6), R('ore_tin', 20)], EL = { ore_copper: W(3), ore_gold: W(54), ore_silver: W(54), ore_tin: null };
   const r = { a: [] };
   { const rows = E.slice(); while (rows.length) { const q = plan(rows, EL); r.a.push(q.k); if (rows.length === 4) r.first = q; rows.splice(rows.findIndex((z) => z.item === q.k), 1); } }   // 하나씩 채운 셈
-  r.old = plan(E.slice(0, 3), null).k; r.wood = (() => { asked.length = 0; const q = plan(E.concat([R('wood', 1)]), EL); return [q.k, asked.includes('ores')]; })();
+  r.old = ((q) => [q.p.oreWait === true, q.k === undefined])(plan(E.slice(0, 3), null)); r.wood = (() => { asked.length = 0; const q = plan(E.concat([R('wood', 1)]), EL); return [q.k, asked.includes('ores')]; })();
   r.many = plan([R('ore_copper', 1, 20), R('ore_gold', 9)], EL).k; r.walk = plan([R('ore_copper', 1), R('ore_lead', 1)], { ore_copper: W(3, 9), ore_lead: W(11) }).k; r.dug = plan([R('ore_gold', 1), R('ore_silver', 9)], { ore_gold: W(54, 0, 1), ore_silver: W(54) }).k;
   r.bag = plan(E, EL, { bag: { gold: 1 } }).k; r.hide = plan([R('hide', 9), R('ore_gold', 1, 1, ['ore_gold', 'gold'])], { ore_gold: W(105) });
   const I6 = [R('ore_silver', 3), R('ore_lead', 1)], IL = { ore_silver: W(512, 1), ore_lead: W(33, 1) }; r.i1 = plan(I6, IL); r.i2 = plan(I6.slice(0, 1), IL); r.none = plan([R('ore_tin', 1)], { ore_tin: null });
@@ -140,7 +140,7 @@ const T = {
 console.log('\n=== 빨리 캘 수 있는 광석 부탁부터 (T2366) ===');
 const R = clientRun(LSRC);
 ok(T.a(R), '① 기대 분 짧은 것 먼저 · 같은 분이면 삯 · 닿는 광맥 없는 것은 맨 뒤', `${R.a.join(' → ')} | 임업1 ${R.i1.k}`);
-ok(R.old === 'ore_gold', '① 답이 오기 전 → 종전(삯 큰 것)', R.old);
+ok(R.old.every(Boolean), '① 답이 오기 전 → 광맥을 찾는 중(★[T2412] 종전 = 삯 큰 것)', JSON.stringify(R.old));
 ok(R.wood[0] === 'wood' && R.wood[1] === false, '① 나무 부탁이 있으면 그것 먼저 · 묻지도 않음', JSON.stringify(R.wood));
 ok(R.many === 'ore_gold' && R.walk === 'ore_lead' && R.dug === 'ore_gold', '① 남은 수 · 걸음 · 이미 캔 분을 셈', [R.many, R.walk, R.dug].join(' · '));
 ok(R.bag === 'gold' && R.hide.k === 'ore_gold', '① 가려낸 금을 가졌으면 납품 먼저 · 칸이 길을 못 말하는 가죽보다 광석 먼저', `${R.bag} · ${R.hide.k}`);

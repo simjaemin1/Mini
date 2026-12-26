@@ -26,7 +26,7 @@ const rd = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const ZB = {
   e: ["if (!r || r.type !== 'tree' || _t2262Known(x, y) == null || _t2304WetAdj(x, y)) return null;", 'if (!r) return [tx, ty];'],
   f: ["const dig = kind === 'vein' ? _t2365DigCell(p, item) : null;", 'const dig = null;'],
-  g: ['if (q.near && !q.S.res) {', 'if (false) {'],   // ★[T2366] 물러나는 줄이 옮겨감
+  g: ['if (q.near && !q.S.res && !q.past) {', 'if (false) {'],   // ★[T2366] 물러나는 줄이 옮겨감
   h: ['    if (!activeChunkKeys.has(ck)) {\n      const g =', '    if (false) {\n      const g ='],
 };
 
@@ -121,7 +121,7 @@ function clientRun(src) {
     verbs: { chop: { ok: ['axe', 'crude_axe'], make: 'crude_axe', act: '나무를 벨' }, quarry: { ok: ['pickaxe', 'crude_pick'], make: 'crude_pick', act: '돌을 캘' } } };
   const RC = { pickaxe: { cost: { wood: 3, stone: 5 } }, crude_axe: { cost: { pebble: 2, twig: 1, fiber: 2 } }, crude_pick: { cost: { pebble: 3, twig: 1, fiber: 2 } } };
   const BR = { fire: { _buildType: 'campfire', wood: 3 } };
-  const at = (dx, dy) => ({ x: me.x + dx * CELL, y: me.y + dy * CELL }), RH = (a) => (k) => (a[k] === undefined ? null : a[k]);
+  const at = (dx, dy) => ({ x: me.x + dx * CELL, y: me.y + dy * CELL }), RH = (a) => (k, it) => (a[k] === undefined ? (k === 'ores' ? { ok: false, item: it, list: {} } : null) : a[k]);
   const AX = { tools: [{ id: 'a', type: 'crude_axe', d: 9 }, { id: 'p', type: 'crude_pick', d: 9 }], held: 'a' };
   const base = (x) => Object.assign({ state: { vid: 1 }, greet: { vid: 1, lines: ['', ''], quest: { item: 'ore_gold', remain: 1 } }, nearVid: 1, me, off: { x: 0, y: 0 }, anchor: () => null, itemKo: (k) => ko[k] || k, words: DW.dirWord, wordsCell: CELL, wordsNear: 10,
     foodFx: { food: { hunger: 40 }, berry: { hunger: 6 } }, toolCfg: TC, recipes: RC, bldRecipes: BR, cookRecipes: {}, bodyNeed: { thirst: 0, hunger: 0, cold: 0 }, bag: { stone: 5 }, nearRes: () => null, boardFood: () => null, fishWater: () => null, winterOff: false, reach: RH({}), day: false }, AX, x || {});
