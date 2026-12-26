@@ -170,6 +170,11 @@ html, body { margin: 0; padding: 0; height: 100%; font-family: var(--font); back
 .vp-bar.danger .vp-fill { background: var(--hp); }
 .vp-bar .hp-text { font-size: 10px; }
 
+/* ★[T2407] 모아 둔 광석 한 줄 — 짐 줄 밑 · 가방 창 머리 */
+#orePartRow { font-size: 12px; }
+#orePartRow:empty { display: none; }
+.ore-part { font-size: 12px; padding: 2px 6px; }
+
 /* 음식/extra 인벤토리 */
 #invFoodRow .inv { font-size: 12px; padding: 2px 6px; cursor: pointer; }
 #invFoodRow .inv:hover { background: rgba(var(--accent-rgb), 0.18); }

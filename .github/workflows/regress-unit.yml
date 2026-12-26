@@ -720,7 +720,7 @@ jobs:
       fail-fast: false
       matrix:
         # <ci-class srv — scripts/ci-class.js --write-yml 이 쓴다 · 손으로 고치지 않는다>
-        # 분류표 2026-12-26 · 서버 111종 · 잡 5개(합 초 350 · 350 · 350 · 350 · 351 — 가장 긴 판 · 이 상자)
+        # 분류표 2026-12-26 · 서버 112종 · 잡 5개(합 초 351 · 352 · 351 · 351 · 351 — 가장 긴 판 · 이 상자)
         include:
           - srv: '1/5'
             list: >-
@@ -737,20 +737,19 @@ jobs:
               test-t1500-heap-trim.js
               test-t1861-indoor-cold.js
               test-t1984-door-journal.js
-              test-t2138-fire-steps.js
               test-t2186-meal-journal.js
               test-t2187-forage-edible.js
               test-t2200-snap-no-reach.js
               test-t2208-waterside-e.js
               test-t2213-cold-spread.js
-              test-t2398-chest-takes.js
+              test-t2396-one-weight.js
+              test-t2407-ore-part.js
               test-t989-chunk-save.js
               test-zone-fauna.js
           - srv: '2/5'
             list: >-
               test-claim-v2.js
               test-fishing.js
-              test-fixture-reap.js
               test-game-meat.js
               test-regrow.js
               test-spoil2.js
@@ -761,6 +760,8 @@ jobs:
               test-t2055-roof-near.js
               test-t2071-fire-on-floor.js
               test-t2113-old-hearth-queue.js
+              test-t2138-fire-steps.js
+              test-t2148-chest-meat.js
               test-t2172-reward-reserve.js
               test-t2237-save-text.js
               test-t2264-eat-lot.js
@@ -791,13 +792,14 @@ jobs:
               test-t2101-fast-poll.js
               test-t2260-chunk-slice.js
               test-t2377-shelter-slice.js
-              test-t2396-one-weight.js
-              test-well.js
+              test-t2398-chest-takes.js
+              test-t2403-dig-cap.js
               test-xhost-env.js
           - srv: '4/5'
             list: >-
               test-bridge-act.js
               test-doors.js
+              test-fixture-reap.js
               test-granary-age.js
               test-granary-rot.js
               test-guest-rejoin.js
@@ -813,7 +815,6 @@ jobs:
               test-t1616-fell-work.js
               test-t2002-roof-anywhere.js
               test-t2146-land-pick.js
-              test-t2148-chest-meat.js
               test-t2196-out-cold-fast.js
               test-t2249-floor-memo.js
               test-t2255-death-keep.js
@@ -842,7 +843,7 @@ jobs:
               test-t2312-stale-join.js
               test-t2365-guest-stalls2.js
               test-t2366-ore-pick.js
-              test-t2403-dig-cap.js
+              test-well.js
         # </ci-class srv>
     env:
       TIDE_FREEZE_MS: '372603'

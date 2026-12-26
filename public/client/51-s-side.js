@@ -424,6 +424,7 @@
     const mineTgt = activeC ? activeC.id : (isGround ? 'ground' : null);
     const myTable = `<div class="inv-col" data-drop-target="mine" data-ul-col="mine">
       <div class="inv-col-head">내 인벤토리<span class="col-count">(${myCount}종)</span></div>
+      ${orePartTxt() ? `<div class="ore-part">${orePartTxt()}</div>` : ''}
       <div style="flex:1;overflow:auto;background:var(--bg);border-radius: 0">
         <table class="inv-table">
           <thead><tr><th></th><th>아이템</th><th>분류</th><th></th></tr></thead>
