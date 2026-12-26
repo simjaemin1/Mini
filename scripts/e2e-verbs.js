@@ -520,24 +520,34 @@ async function waitHttp(url, tries = 600) {
   console.log('\n④-b ★[T2370] 화면이 500ms 멎어도 짧은 우클릭은 탭 · 긴 누름은 홀드');
   {
     const pt = { x: aPt.x + 260, y: aPt.y + 170 };
-    await R.evaluate(() => {
+    //   ★[T2406] 화면을 멎게 하는 손 = 하네스가 쥔 답(동기 XHR) — 멎은 것을 **본 뒤** 누르고, 다 누른 뒤에 푼다. 종전(화면 안에서 정한 ms 만큼 헛돎)은 바쁜 기계에서
+    //     헛돎이 시작하기 전에 누름이 먼저 처리돼(처리 955 ~ 1064 ms) "멎은 동안 누름 · 뗌이 한꺼번에 처리된다"는 전제가 안 섰다(T2391 · 둘을 나란히 돌린 판).
+    let heldRes = null, onHeld = null;
+    const gate = require('http').createServer((q, res) => { res.setHeader('Access-Control-Allow-Origin', '*'); heldRes = res; if (onHeld) onHeld(true); });
+    await new Promise((f) => gate.listen(0, '127.0.0.1', f));
+    const armHeld = () => { heldRes = null; return new Promise((f) => { onHeld = f; setTimeout(() => f(false), 15000); }); };
+    const release = () => { if (heldRes) heldRes.end('ok'); heldRes = null; };
+    await R.evaluate((url) => {
       window.__t2370 = { stall: 0, log: [] }; let dn = null, up = 0;
-      const busy = (ms) => { const t = performance.now(); while (performance.now() - t < ms); };
-      window.__t2370busy = (ms) => { setTimeout(() => busy(ms), 0); };
+      const freeze = () => { const x = new XMLHttpRequest(); x.open('GET', url + '?' + performance.now(), false); try { x.send(); } catch (e) {} };
+      window.__t2370freeze = () => { setTimeout(freeze, 0); };
       const cv = document.getElementById('canvas');
       cv.addEventListener('mousedown', (e) => { if (e.button === 2) dn = { ts: e.timeStamp, now: performance.now() }; }, true);
       cv.addEventListener('mouseup', (e) => { if (e.button === 2) up = e.timeStamp; }, true);
       cv.addEventListener('auxclick', (e) => { if (e.button === 2 && dn) window.__t2370.log.push([Math.round(up - dn.ts), Math.round(performance.now() - dn.now)]); }, true);
-      window.addEventListener('mousedown', (e) => { if (e.button === 2 && window.__t2370.stall) busy(window.__t2370.stall); });   // 캔버스 손이 누름을 적은 **뒤** 멎는다(올라오는 차례)
-    });
+      window.addEventListener('mousedown', (e) => { if (e.button === 2 && window.__t2370.stall) freeze(); });   // 캔버스 손이 누름을 적은 **뒤** 멎는다(올라오는 차례)
+    }, `http://127.0.0.1:${gate.address().port}/`);
     const closeRaw = async () => { await R.evaluate(() => { if (typeof hideContextMenu === 'function') hideContextMenu(); }); await sleep(200); };
     // 누름 · 뗌을 화면의 답을 안 기다리고 보낸다. 돌려주는 것 = { menu, hand, handled } (hand = 사건이 난 때 · handled = 처리된 때)
     const press = async (ms, { after = 0, before = 0 }) => {
       await closeRaw();
       await R.mouse.move(pt.x, pt.y);
       await R.evaluate((s) => { window.__t2370.stall = s; window.__t2370.log.length = 0; }, after);
-      if (before) { await R.evaluate((s) => window.__t2370busy(s), before); await sleep(50); }
-      const d = R.mouse.down({ button: 'right' }); await sleep(ms); await Promise.all([d, R.mouse.up({ button: 'right' })]);
+      const held = armHeld();
+      if (before) { await R.evaluate(() => window.__t2370freeze()); await held; }   // 화면이 멎은 것을 본 뒤 누른다
+      const d = R.mouse.down({ button: 'right' }); await sleep(ms); const u = R.mouse.up({ button: 'right' });
+      if (after) await held;                                                        // 누름이 처리돼 화면이 멎었다
+      await sleep(after || before); release(); await Promise.all([d, u]);           // 뗀 뒤 이만큼 더 멎어 있다가 풀린다
       for (let i = 0; i < 50 && !(await R.evaluate(() => window.__t2370.log.length)); i++) await sleep(100);
       let menu = null; for (let i = 0; i < 20 && !menu; i++) { menu = await menuRaw(); if (!menu) await sleep(100); }   // "안 뜬다"도 2초를 기다린 뒤에 말한다
       const [hand, handled] = (await R.evaluate(() => { window.__t2370.stall = 0; return window.__t2370.log[0]; })) || [];
@@ -546,7 +556,7 @@ async function waitHttp(url, tries = 600) {
     };
     // 하네스가 늦게 떼는 판(바쁜 러너 — 손이 정말 400ms 넘게 눌렀다)만 다시 누른다. 제품이 잘못 읽은 판은 안 가린다.
     const tap = async () => { let r; for (let i = 0; i < 5; i++) { r = await press(30, { after: 500 }); if (r.handled > 400 && !(r.hand > 300)) break; } return r; };
-    const hold = async () => { let r; for (let i = 0; i < 5; i++) { r = await press(600, { before: 900 }); if (r.handled <= 400) break; } return r; };
+    const hold = async () => { let r; for (let i = 0; i < 5; i++) { r = await press(600, { before: 250 }); if (r.handled <= 400) break; } return r; };
     const t1 = await tap(), h1 = await hold();
     ok(!!t1.menu && t1.handled > 400, '★★④-b 누른 뒤 화면이 500ms 멎어도 **30ms 우클릭은 메뉴를 연다**', JSON.stringify(t1));
     ok(h1.menu === null && h1.handled <= 400, '★★④-b 화면이 멎은 동안의 **600ms 누름은 여전히 홀드**다(메뉴 0)', JSON.stringify(h1));
@@ -554,6 +564,7 @@ async function waitHttp(url, tries = 600) {
     const t0 = await tap(), h0 = await hold();
     await R.evaluate(() => { if (window.__t2370keep) window.rmbHeldMs = window.__t2370keep; });
     ok(n === 1 && t0.menu === null && !!h0.menu, '④-b 미끼 — 처리된 때로 재면(종전) 탭은 메뉴가 없고 홀드는 메뉴가 뜬다', `바꾼 자리 ${n} · ${JSON.stringify([t0, h0])}`);
+    gate.close();
   }
 
   // ── ⑤ 쓰러진 사람 위에서 **홀드**하면 조준이다(메뉴가 조준을 안 잡아먹는다) ──
@@ -1369,7 +1380,13 @@ async function waitHttp(url, tries = 600) {
           await sleep(2500);
           //   [T1367] 종전 2.5초 뒤 마지막 세 줄 — 그 사람 이름이 든 알림이 표지 뒤에 올 때까지 더(상한 15초 · 판정 그대로)
           await NM.waitSince(R, tgTalk, (l) => l.some((t2) => t2.includes(npc.name)), { capMs: 15000 });
-          const _l = await NM.since(R, tgTalk);
+          let _l = await NM.since(R, tgTalk);
+          //   ★[T2406] 이름도 "닫는 중"도 안 왔으면 서버가 아직 답을 안 한 것(짐이 큰 판) — 둘 가운데 하나가 올 때까지 더 기다린다(상한 60초 · 판정 그대로).
+          //     종전엔 여기서 읽어 앞 판의 말풍선은 있고 답 · 알림은 없는 빨강이 됐다(CI 에서 둘을 나란히 돌린 20판에 1판).
+          if (!_l.some((t2) => t2.includes(npc.name) || /장부를 닫는 중/.test(t2))) {
+            const _t6 = Date.now(); await NM.waitSince(R, tgTalk, (l) => l.some((t2) => t2.includes(npc.name) || /장부를 닫는 중/.test(t2)), { capMs: 60000 });
+            _l = await NM.since(R, tgTalk); console.log(`  · [상황] ⑬ 답이 늦었다 — ${Date.now() - _t6} ms 더 기다림(${JSON.stringify(_l.slice(-1))})`);
+          }
           if (_l.some((t2) => t2.includes(npc.name)) || !_l.some((t2) => /장부를 닫는 중/.test(t2))) break;
           console.log(`  · [상황] ⑬ 하루 마감 창에 말을 걸었다 — 답이 온 뒤 다시 건다(${round + 1})`);
           for (let t1 = Date.now(); Date.now() - t1 < 60000 && !(await R.evaluate(() => !!window.__evLastBrief)); ) await sleep(500);

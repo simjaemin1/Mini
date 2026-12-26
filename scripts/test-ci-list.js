@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // @regress
 // @harness-only
-// @bait 8
+// @bait 9
 // === scripts/test-ci-list.js — CI core 목록 = 분류표 (T1350 · 재민 11-17 "CI 체크 표시를 믿을 수 있게") =======================================
 //
 // ★무엇: `.github/workflows/regress-unit.yml` 의 core 잡 목록(표지 사이 블록 — `ci-class.js --write-yml` 이 쓴다)이 분류표(`scripts/ci-class.json`)의
@@ -13,6 +13,7 @@
 //   지키는지 · core 와 겹침 0 · 차례로 도는 합 초가 창 안인지. 미끼 ⓓ 서버 목록 한 줄 뺌 · ⓔ 표 사본의 srv 줄 하나를 한 판 빨강.
 // ★[T2362] ⑧ 브라우저 잡: `regress-unit.yml` · `webkit.yml` 두 블록(표지 `ci-class brow`)이 표의 brow 줄과 같은지 · brow 줄이 규칙(라 · CI 에서 잰 세 판 넘게 ·
 //   다 초록)을 지키는지 · 조각마다 합 초가 13분 안인지 · 문(`gate`)이 브라우저 잡을 보고 웹킷은 안 보는지. 미끼 ⓗ 목록 한 줄 뺌 · ⓘ 표 사본의 한 판 빨강.
+// ★[T2406] ⑨ 저장소 받기: 두 워크플로의 받기마다 걸음 시한 + 멎으면 한 번 더 · git 이 멎은 줄을 스스로 끊는 두 env. 미끼 ⓙ 걸음 시한 한 줄 뺌.
 // ★[T2326] ⑦ 분류표 밖 test-* 는 얼린 옛 목록(7 · 줄일 수만)에만 — 새 하네스가 표 밖이면 빨강. 미끼 ⓖ 표 사본에서 줄 하나 지움.
 // ★제품 부름 0(`@harness-only` — 옛 코드 빨강 단계 건너뜀 · `test-harness-lint` ⑳ 가 확인).
 'use strict';
@@ -203,6 +204,20 @@ function browBreak(T) {
   const Ti = JSON.parse(JSON.stringify(T)), run0 = (Ti.rows[v].runs || [])[0]; if (run0) run0.green = false;
   const ri = browBreak(Ti);
   ok(!!run0 && ri.length === 1 && ri[0] === `${v}: 빨강 판`, '★④ⓘ [미끼] 표 사본의 brow 줄 하나를 한 판 빨강 — ⑧ 규칙이 그 줄로 빨강', `바꾼 자리 ${run0 ? 1 : 0} · ${ri.join(' | ')}`); }
+
+//   ⑨ ★[T2406] 저장소 받기가 멎으면 — 걸음마다 { 시한 8분 · 이어 감 · 다시 받기 } 짝 · env 둘
+{ const W = [['regress-unit', Y], ['webkit', fs.readFileSync(C.YML_WK, 'utf8')]];
+  const coBreak = (y) => { const out = [], st = y.split(/^(?=      - )/m), at = st.map((x, i) => [x, i]).filter(([x]) => /^      - uses: actions\/checkout@/.test(x)).map(([, i]) => i);
+    const withOf = (x) => (x.match(/^ {10}[a-z-]+: [^\s#]+/gm) || []).join('|');
+    for (let k = 0; k < at.length; k += 2) { const a = st[at[k]], b = st[at[k + 1]] || '';
+      if (!/^ {8}timeout-minutes: 8$/m.test(a) || !/^ {8}continue-on-error: true$/m.test(a) || !/^ {8}id: co$/m.test(a)) out.push(`받기 ${k / 2 + 1}: 시한 · 이어 감 · id 가운데 빠짐`);
+      if (at[k + 1] !== at[k] + 1 || !/^ {8}if: steps\.co\.outcome == 'failure'/m.test(b) || withOf(a) !== withOf(b)) out.push(`받기 ${k / 2 + 1}: 다시 받기가 없거나 다름`); }
+    if (!/^  GIT_HTTP_LOW_SPEED_LIMIT: '\d+'$/m.test(y) || !/^  GIT_HTTP_LOW_SPEED_TIME: '\d+'$/m.test(y)) out.push('env 둘 가운데 빠짐');
+    return { n: at.length / 2, out }; };
+  const jobsN = (y) => (y.match(/^      - uses: actions\/setup-node@/gm) || []).length;
+  for (const [n, y] of W) { const r = coBreak(y); ok(r.n >= jobsN(y) && r.n > 0 && !r.out.length, `★⑨ ${n}.yml — 저장소 받기마다 시한 8분 + 멎으면 한 번 더 · git 이 멎은 줄을 끊는 env`, `받기 ${r.n} · ${r.out.join(' | ') || '어긋남 0'}`); }
+  const one = '        timeout-minutes: 8\n', i = Y.lastIndexOf(one), rj = coBreak(i < 0 ? Y : Y.slice(0, i) + Y.slice(i + one.length));
+  ok(i >= 0 && rj.out.length === 1 && /시한/.test(rj.out[0]), '★④ⓙ [미끼] 받기 걸음 하나의 시한을 뺀 yml 사본 — ⑨ 가 그 걸음으로 빨강', `바꾼 자리 ${i >= 0 ? 1 : 0} · ${rj.out.join(' | ')}`); }
 
 console.log('\n④ 미끼 — 한 자리만 바꾼 사본 셋');
 if (R.L && core.length) {

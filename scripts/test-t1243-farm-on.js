@@ -27,6 +27,23 @@ const sub = (env, code) => {
   const e = Object.assign({}, process.env); delete e.NODE_OPTIONS; for (const k of KNOBS) delete e[k]; Object.assign(e, env);
   return JSON.parse(execFileSync(process.execPath, ['-e', code], { cwd: ROOT, env: e, encoding: 'utf8', maxBuffer: 64 << 20 }).trim().split('\n').filter((l) => l.startsWith('{')).pop());
 };
+//   ★[T2406] ⑩ ⑪ ⑫ 의 서버 판 여섯(켬 · 미끼 셋씩)을 셋씩 나란히 — 시계가 가상(`T745_VCLOCK`)이라 짐이 답을 안 바꾼다(차례로 돈 판과 수가 같음 · 보고/T2406) · 판마다 제 폴더 · 제 포트.
+//     차례로 = `T1243_PAR=1`. 판 자의 종료 코드는 안 본다 — 탐침 JSON 을 본다(종전 그대로).
+const PAR_CODE = `const {spawn}=require('child_process');const J=JSON.parse(require('fs').readFileSync(0,'utf8'));let i=0;
+const next=()=>{const j=J.jobs[i++];if(!j)return;spawn(process.execPath,[J.runner,String(j.days),'1020'],{cwd:J.root,env:j.env,stdio:'ignore',timeout:j.cap}).on('close',next);};
+for(let k=0;k<J.par;k++)next();`;
+function serverRuns() {
+  const D = fs.mkdtempSync(path.join(require('os').tmpdir(), 't1243h-')); require('./lib-tmp').own(D);   // [T1400] lib-tmp — 판 끝(빨강 · 상한 포함)에 지운다
+  const W10 = { T1243_FARM_ON: '1', VILLAGE_NPC_CAP: 'Infinity', VILLAGE_CARAVAN_MAX: '0', T400_BUILD_ACT: '0' }, W11 = { T1243_FARM_ON: '1', T1316_BODY_CLOCK: '1', T1316_SUBSTEP: '1', VILLAGE_NPC_CAP: 'Infinity', VILLAGE_CARAVAN_MAX: '0', T400_BUILD_ACT: '0' }, W12 = { T1243_FARM_ON: '1', T325_WOOD_ACT: '1', T1195_HUNT_REAL: '1', T1316_BODY_CLOCK: '1', T1316_SUBSTEP: '1', T1326_HUNT_CLOCK: '1', VILLAGE_NPC_CAP: 'Infinity', VILLAGE_CARAVAN_MAX: '0' };
+  const job = (tag, days, world, bait, cap) => { const e = Object.assign({}, process.env); for (const k of KNOBS) delete e[k]; delete e.NODE_OPTIONS;
+    Object.assign(e, world, { T745_VCLOCK: '1', T577_PAR: '1', T577_DIR: path.join(D, tag), T577_TAG: tag, T1295_PROBE_OUT: path.join(D, tag + '.json'),
+      NODE_OPTIONS: `-r ${path.join(ROOT, 'scripts', 't745-vclock.js')} -r ${path.join(ROOT, 'scripts', 't1295-probe.js')}` }, bait ? { T1295_PROBE_BAIT: bait } : {});
+    return { tag, days, env: e, js: path.join(D, tag + '.json'), cap }; };
+  const jobs = [job('t1295on', 112, W10, null, 1800000), job('t1316on', 60, W11, null, 2400000), job('t1316bait', 60, W11, 'mine', 2400000),
+    job('t1295bait', 45, W10, 'batch', 1800000), job('t1326on', 40, W12, null, 2400000), job('t1326bait', 40, W12, 'hunt', 2400000)];   // 긴 판부터
+  try { execFileSync(process.execPath, ['-e', PAR_CODE], { cwd: ROOT, input: JSON.stringify({ jobs, root: ROOT, runner: path.join(ROOT, 'scripts', 't577-server-run.js'), par: +(process.env.T1243_PAR || 3) }), stdio: ['pipe', 'ignore', 'ignore'] }); } catch (err) { /* 탐침 JSON 을 본다 */ }
+  return Object.fromEntries(jobs.map((j) => { try { return [j.tag, JSON.parse(fs.readFileSync(j.js, 'utf8'))]; } catch (err) { return [j.tag, { err: 'no probe' }]; } }));
+}
 console.log('\n=== T1243 — 밭 세계 켬 ===');
 const Q = `const E=require('./sim/economy-sim');const C=require('./server/crops');const V=require('./server/villages');const B=V.__p3Bind({});
 const o={on:E.T1243_FARM_ON,con:C.T1243_FARM_ON,fy:E.T100_FIELD_YIELD,fa:E.T368_FARM_ACT,el:E.T1221_FARM_LABOR,g:E.T100_GARDEN,m2:C.T1215_FIELD_M2,br:C.T1201_BRONZE_CROPS,cl:C.T1221_FARM_LABOR,K:E.T100_K,bron:[...C.T1201_BRONZE_SET]};
@@ -231,19 +248,13 @@ ok(z0.cand.includes('gourd') && !zG.cand.includes('gourd') && zG.gourd && !z0.go
   '⑩ T1295 ④ `T1295_GOURD`(끔 기본) 켬 = 박만 마을 밭 후보 밖(그 밖 후보 그대로)', `5월 밭 ${z0.cand.length} → ${zG.cand.length}`);
 ok(/김세빈 · 김민구 2024 「한반도 선·역사시대 박의 재배와 이용」/.test(VS), '⑩ T1295 ④ 출처 줄');
 // 판 시계 서버 판 — 몸이 밭에 닿아 거두고 · 일괄 밭 일 0(캐논 797) · 미끼(일괄 걷음을 끈 사본 = 몸 없이 밭 일) → 빨강
+const VR = process.env.T1295_SKIP_RUN === '1' ? null : serverRuns();
 if (process.env.T1295_SKIP_RUN === '1') console.log('  · ⑩ T1295 서버 판 건너뜀(T1295_SKIP_RUN=1) — 통과로 세지 않는다');
 else {
-  const os = require('os'), D = fs.mkdtempSync(path.join(os.tmpdir(), 't1295h-')); require('./lib-tmp').own(D);   // [T1400] lib-tmp — 판 끝(빨강 · 상한 포함)에 지운다
-  const run = (days, out, extra) => { const e = Object.assign({}, process.env); for (const k of KNOBS) delete e[k]; delete e.NODE_OPTIONS;
-    Object.assign(e, { T1243_FARM_ON: '1', VILLAGE_NPC_CAP: 'Infinity', VILLAGE_CARAVAN_MAX: '0', T400_BUILD_ACT: '0', T745_VCLOCK: '1', T577_PAR: '1', T577_DIR: path.join(D, out), T577_TAG: out, T1295_PROBE_OUT: path.join(D, out + '.json'),
-      NODE_OPTIONS: `-r ${path.join(ROOT, 'scripts', 't745-vclock.js')} -r ${path.join(ROOT, 'scripts', 't1295-probe.js')}` }, extra || {});
-    try { execFileSync(process.execPath, [path.join(ROOT, 'scripts', 't577-server-run.js'), String(days), '1020'], { cwd: ROOT, env: e, stdio: 'ignore', timeout: 1800000 }); } catch (err) { /* 판 자 종료 코드는 안 본다 — 탐침 JSON 을 본다 */ }
-    try { return JSON.parse(fs.readFileSync(path.join(D, out + '.json'), 'utf8')); } catch (err) { return { err: 'no probe' }; } };
   const bodyOnly = (r) => r && !r.err && r.batchTasks === 0 && r.batchClear === 0 && r.ghostBatch === 0 && r.cutDays > 0;
-  const R = run(112, 'on');
+  const R = VR.t1295on, Bt = VR.t1295bait;
   ok(bodyOnly(R) && R.walks > 0 && R.reaped > 0 && R.harvN > 0 && R.pick > 0,
     '⑩ T1295 — 판 시계 112날(밭 켬 · 몸 전부): 몸이 밭 칸에 닿아 심고 거둔다 · 곳간에 든 수확 > 0 · 일괄 밭 일 0', R.err || `심은 ${R.pick} · 거둔 ${R.reaped} · 곳간 수확 ${R.harvN} · 몸 개간 ${R.bodyCells} · 걸음 ${R.walks}`);
-  const Bt = run(45, 'bait', { T1295_PROBE_BAIT: 'batch' });
   ok(Bt && !Bt.err && Bt.baitN === 1 && !bodyOnly(Bt) && Bt.batchTasks > 0, '⑩ T1295 미끼 — 밭 길 일괄 걷음을 끈 사본(몸 없이 밭 일을 세는 판)은 빨강', Bt.err || `바꾼 자리 ${Bt.baitN} · 일괄 일감 ${Bt.batchTasks}`);
 }
 // ── ⑪ T1316 — 판 시계 몸 축을 농부 밖 마을 몸(나무꾼 · 어부 · 광부 · 곳간 인출)으로 · 틱 토막 ──
@@ -270,19 +281,12 @@ ok(u1.fast.K === Math.ceil((u1.fast.m / 30) / u1.minTask) && u1.fast.K === 3 && 
     '⑪ T1316 ③ 결정 문 = 토막마다 결정 · 걸음(합 = dt — 이동 문은 마지막 토막만)'); }
 if (process.env.T1295_SKIP_RUN === '1') console.log('  · ⑪ T1316 서버 판 건너뜀(T1295_SKIP_RUN=1) — 통과로 세지 않는다');
 else {
-  const os = require('os'), D = fs.mkdtempSync(path.join(os.tmpdir(), 't1316h-')); require('./lib-tmp').own(D);   // [T1400] lib-tmp — 판 끝(빨강 · 상한 포함)에 지운다
-  const run = (days, out, extra) => { const e = Object.assign({}, process.env); for (const k of KNOBS) delete e[k]; delete e.NODE_OPTIONS;
-    Object.assign(e, { T1243_FARM_ON: '1', T1316_BODY_CLOCK: '1', T1316_SUBSTEP: '1', VILLAGE_NPC_CAP: 'Infinity', VILLAGE_CARAVAN_MAX: '0', T400_BUILD_ACT: '0', T745_VCLOCK: '1', T577_PAR: '1', T577_DIR: path.join(D, out), T577_TAG: out, T1295_PROBE_OUT: path.join(D, out + '.json'),
-      NODE_OPTIONS: `-r ${path.join(ROOT, 'scripts', 't745-vclock.js')} -r ${path.join(ROOT, 'scripts', 't1295-probe.js')}` }, extra || {});
-    try { execFileSync(process.execPath, [path.join(ROOT, 'scripts', 't577-server-run.js'), String(days), '1020'], { cwd: ROOT, env: e, stdio: 'ignore', timeout: 2400000 }); } catch (err) { /* 탐침 JSON 을 본다 */ }
-    try { return JSON.parse(fs.readFileSync(path.join(D, out + '.json'), 'utf8')); } catch (err) { return { err: 'no probe' }; } };
   const L = (r, job, labs) => labs.reduce((a, l) => a + ((r.lab || {})[job + '|' + l] || 0), 0);
-  const R = run(60, 'on');
+  const R = VR.t1316on, Bm = VR.t1316bait;
   const n = R.err ? null : { fish: L(R, 'fisher', ['낚시', '드리움', '낚음']), mine: L(R, 'miner', ['채광']), draw: Object.keys(R.lab || {}).filter((k) => k.endsWith('|인출')).reduce((a, k) => a + R.lab[k], 0), farm: L(R, 'farmer', ['파종', '김매기', '개간']) };
   ok(n && n.fish > 0 && n.mine > 0 && n.draw > 0 && n.farm > 0 && R.mineKg > 0 && R.batchTasks === 0,
     '⑪ T1316 — 판 시계 60날(밭 켬 · 몸 전부 · 켬): 어부 · 광부 · 농부 몸이 일터에서 일하고(라벨 몸-틱) · 곳간 인출 > 0 · 광부 몸이 캔 kg > 0 · 일괄 밭 일 0', R.err || `낚시 ${n.fish} · 채광 ${n.mine} · 인출 ${n.draw} · 밭 ${n.farm} · 광부 ${R.mineKg} kg`);
   console.log('  · ⑪ [상황] 나무꾼 · 채집꾼은 이 세계(`T325_WOOD_ACT` · `T347_FORAGE_ACT` 끔 기본)에서 econ 식이 낸다 — 몸 일 라벨 없음(벌목 ' + L(R, 'lumberjack', ['벌목']) + ')');
-  const Bm = run(60, 'bait', { T1295_PROBE_BAIT: 'mine' });
   ok(Bm && !Bm.err && Bm.baitN === 1 && R.mineKg > 0 && !(Bm.mineKg > R.mineKg * 0.1), '⑪ T1316 미끼 — 광부 한 타만 실 ms 축으로 되돌린 사본은 빨강(광부 몸 kg 이 켬 판의 10분의 1 아래)', Bm.err || `바꾼 자리 ${Bm.baitN} · ${Bm.mineKg} : ${R.mineKg} kg`);
 }
 // ── ⑫ T1326 — 다섯 직업 축(농부 · 나무꾼 · 어부 · 광부 · 사냥꾼)이 판 시계 몸 축 하나 · 몸 축 직업은 일괄 명부가 몸을 안 든다 ──
@@ -305,19 +309,12 @@ ok(w1.fast.cs0 === true && w1.fast.csL === false && wF.fast.csL === true && w1.l
     '⑫ T1326 — 걸음은 사냥꾼 뜀 배수를 그대로 곱한다 · 문은 사냥꾼을 켬일 때만 · 명부는 직업 인자로 문턱을 본다'); }
 if (process.env.T1295_SKIP_RUN === '1') console.log('  · ⑫ T1326 서버 판 건너뜀(T1295_SKIP_RUN=1) — 통과로 세지 않는다');
 else {
-  const os = require('os'), D = fs.mkdtempSync(path.join(os.tmpdir(), 't1326h-')); require('./lib-tmp').own(D);   // [T1400] lib-tmp — 판 끝(빨강 · 상한 포함)에 지운다
-  const run = (days, out, extra) => { const e = Object.assign({}, process.env); for (const k of KNOBS) delete e[k]; delete e.NODE_OPTIONS;
-    Object.assign(e, { T1243_FARM_ON: '1', T325_WOOD_ACT: '1', T1195_HUNT_REAL: '1', T1316_BODY_CLOCK: '1', T1316_SUBSTEP: '1', T1326_HUNT_CLOCK: '1', VILLAGE_NPC_CAP: 'Infinity', VILLAGE_CARAVAN_MAX: '0', T745_VCLOCK: '1', T577_PAR: '1', T577_DIR: path.join(D, out), T577_TAG: out, T1295_PROBE_OUT: path.join(D, out + '.json'),
-      NODE_OPTIONS: `-r ${path.join(ROOT, 'scripts', 't745-vclock.js')} -r ${path.join(ROOT, 'scripts', 't1295-probe.js')}` }, extra || {});
-    try { execFileSync(process.execPath, [path.join(ROOT, 'scripts', 't577-server-run.js'), String(days), '1020'], { cwd: ROOT, env: e, stdio: 'ignore', timeout: 2400000 }); } catch (err) { /* 탐침 JSON 을 본다 */ }
-    try { return JSON.parse(fs.readFileSync(path.join(D, out + '.json'), 'utf8')); } catch (err) { return { err: 'no probe' }; } };
   const L = (r, job, labs) => labs.reduce((a, l) => a + ((r.lab || {})[job + '|' + l] || 0), 0);
-  const R = run(40, 'on'), h = (r) => (r && r.hunt && r.hunt.reachN) || 0;
+  const R = VR.t1326on, Bh = VR.t1326bait, h = (r) => (r && r.hunt && r.hunt.reachN) || 0;
   const wd = R.err ? null : { cut: L(R, 'lumberjack', ['벌목']), got: (R.got || {}).wood || 0, body: R.woodBody || 0, ros: R.t1202 ? R.t1202.roster.lumberjack : -1 };
   ok(wd && h(R) > 0 && wd.cut > 0 && wd.body > 0 && Math.abs(wd.got - wd.body) < 1e-3 && wd.ros === 0 && L(R, 'fisher', ['낚시']) > 0 && R.mineKg > 0 && R.batchTasks === 0,
     '⑫ T1326 — 판 시계 40날(밭 · 나무꾼 몸 · 사냥 몸 켬 · 몸 전부): 사냥꾼이 짐승에 닿고 · 나무꾼 몸이 베어 곳간에 든 통나무 = 몸이 든 몫(일괄 명부 0) · 어부 · 광부 몸 일',
     R.err || `닿음 ${h(R)} · 벌목 ${wd.cut} · 통나무 ${wd.got.toFixed(1)}(몸 ${wd.body.toFixed(1)}) · 명부 ${wd.ros}`);
-  const Bh = run(40, 'bait', { T1295_PROBE_BAIT: 'hunt' });
   ok(Bh && !Bh.err && Bh.baitN === 1 && h(R) > 0 && !(h(Bh) > h(R) * 0.1), '⑫ T1326 미끼 — 사냥꾼만 실 초 축으로 되돌린 사본은 빨강(닿음이 켬 판의 10분의 1 아래)', Bh.err || `바꾼 자리 ${Bh.baitN} · ${h(Bh)} : ${h(R)}`);
 }
 console.log(`\n${pass} 통과 · ${fail} 실패`);
