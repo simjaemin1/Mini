@@ -11386,7 +11386,7 @@ function doEat(player, item, amount, who, pick) {
   if (item === 'medicinal_herb' || item === 'herb') Body.onHerb(target, Date.now());
   sendInventory(player);
   // ★몸의 값은 **받는 사람** 화면으로 간다(자기 자신을 먹였으면 종전과 같은 한 통이다).
-  send(player.ws, { type: 'gauges', hunger: Math.round(player.hunger), thirst: Math.round(player.thirst), body: Body.selfPayload(player), carry: Object.assign(Carry.payload(player), { combined: moveMultOf(player) }), ate: (target === player ? 'self' : 'fed') });   // ★[T305] `ate` 한 낱말 — **먹었다는 사실 자체**를 말한다. 종전엔 소리 층이 허기 상승으로 짐작했고(T292-b) 배가 꽉 차면 안 올라 무음이었다
+  send(player.ws, { type: 'gauges', hunger: Math.round(player.hunger), thirst: Math.round(player.thirst), body: Body.selfPayload(player), carry: _t2407Carry(player), ate: (target === player ? 'self' : 'fed') });   // ★[T305] `ate` 한 낱말 — **먹었다는 사실 자체**를 말한다. 종전엔 소리 층이 허기 상승으로 짐작했고(T292-b) 배가 꽉 차면 안 올라 무음이었다
   if (target !== player) send(target.ws, { type: 'gauges', hunger: Math.round(target.hunger), thirst: Math.round(target.thirst), body: Body.selfPayload(target) });
   // ★[부패] 화면이 **왜 덜 찼는지**를 말한다 — 안 말하면 "회복량이 이상하다"로만 보인다
   //   (거래소 배치의 교훈: 계측기가 속은 자리에서 플레이어도 똑같이 속는다).
@@ -14006,6 +14006,24 @@ function mineOreCell(player) {
 
 // 선광(選鑛) — 캔 원석 덩이를 갈라 광석과 맥석으로 나눈다. 마을(회관·작업대) 근처에서만.
 //   고증: 캔 광석은 선광(dressing)을 거쳐야 정광이 된다. 맥석은 갱구 옆 폐석더미로 간다.
+// ★★[T2407 2026-12-26 · PM 카드] 가려낸 광석의 모인 몫(`oreCarry` — 하나 무게에 못 미친 kg)을 말한다. 값 · 내림 규칙은 그대로다(하나 = `CHUNK_KG` · 낱개가 돼야 가방에 들고 마을에 낸다).
+//   왜(보고/T2405 3절 ②): 새 손님의 덩이는 평균이 딱 하나 무게라 첫 광석 덩이의 절반이 0개인데, 알림은 「광석은 나오지 않았습니다」이고 남은 몫이 화면 어디에도 없었다.
+//   끔(`T2407_ORE_PART=0`) = 종전 알림 · 짐 줄에 칸 없음 · 기대 분도 종전.
+const T2407_ORE_PART = process.env.T2407_ORE_PART !== '0';
+const _t2407Kg = (kg) => { const d = Math.floor(kg * 10 + 1e-6) / 10; return d > 0 ? `${d.toFixed(1)}kg` : '0.1kg 미만'; };   // 버림 — 3.46 을 「3.5kg」이라 하면 하나가 된 것처럼 읽힌다
+function _t2407Ore(k) { return k === 'iron_ore' ? k : (require('./ore-goods').idOf(k) || k); }   // 장부 칸 이름 → 캐는 광석 이름(부탁 이름과 같은 말)
+function _t2407Ko(k) { const id = _t2407Ore(k); return ITEM_LABEL_SERVER[id] || (Specialty.RESOURCES[id] || {}).ko || ITEM_LABEL_SERVER[k] || k; }
+function _t2407Text(player, keys, got) {   // 이번에 나온 광물 가운데 하나가 못 된 몫 — 알림 한 마디(없으면 빈 글 · 낱개를 얻고 남은 0.1 kg 밑은 말하지 않음)
+  const c = player.oreCarry || {}, L = keys.filter((k) => c[k] >= (got[k] > 0 ? 0.1 : 1e-9)).map((k) => `${_t2407Ko(k)} ${_t2407Kg(c[k])}`);
+  return L.length ? `${L.join(', ')}을 모아 두었습니다. 같은 광석이 ${Specialty.CHUNK_KG}kg 모여야 1개가 됩니다.` : '';
+}
+function _t2407Carry(player) {   // 짐 줄 전문 — 종전 두 자리(계기 · 먹기)가 같이 부른다 · 모인 몫이 있을 때만 칸이 선다
+  const o = Object.assign(Carry.payload(player), { combined: moveMultOf(player) });
+  if (!T2407_ORE_PART) return o;
+  const c = player.oreCarry || {}, L = Object.keys(c).filter((k) => c[k] >= 0.1).map((k) => ({ k: _t2407Ore(k), ko: _t2407Ko(k), kg: c[k], txt: _t2407Kg(c[k]) }));
+  if (L.length) { o.orePart = L; o.oreOne = Specialty.CHUNK_KG; }
+  return o;
+}
 function trySortOre(player) {
   const n = (player.inventory && player.inventory.ore_chunk) || 0;
   if (n <= 0) { send(player.ws, { type: 'notice', text: '가려낼 원석이 없습니다.' }); return; }
@@ -14015,6 +14033,7 @@ function trySortOre(player) {
   const led = player.oreLedger || {};
   const got = {};
   const carry = (player.oreCarry && typeof player.oreCarry === 'object') ? player.oreCarry : (player.oreCarry = {});
+  const _t2407K = [];   // ★[T2407] 이번에 나온 광물 칸
   let _t1146Kg = 0;   // ★[T1146 ②] 맥석 kg — 켬이면 버리지 않는다(아래 `_t1146Gangue` — 돌 · 자갈 · 부스러기)
   for (const k of Object.keys(led)) {
     const kg = led[k]; if (!(kg > 0)) { delete led[k]; continue; }
@@ -14025,6 +14044,7 @@ function trySortOre(player) {
     //   구리·주석 등 청동기 금속은 도가니에 녹으므로 선광→금속을 "간이 제련 포함"으로 추상하지만,
     //   철은 융점 1538℃라 어떤 시대에도 도가니로는 못 녹인다(era.js) — 노(爐)를 지어야 한다.
     //   전에는 여기서 철 금속이 그냥 나왔다: 수율 3.4% 설계를 통째로 우회하는 구멍이었다.
+    _t2407K.push(k === 'iron' ? 'iron_ore' : k);
     if (k === 'iron') {
       const tot0 = (carry.iron_ore || 0) + kg;
       const whole0 = Math.floor(tot0 / Specialty.CHUNK_KG);
@@ -14056,7 +14076,7 @@ function trySortOre(player) {
   }
   send(player.ws, {
     type: 'notice',
-    text: `⚒ 흙 ${n.toFixed(0)}kg을 골라 ` + (parts.length ? `${parts.join(', ')}을(를) 얻었습니다.` : '광석은 나오지 않았습니다.') + (got.stone_waste ? ` 맥석 ${got.stone_waste}kg은 버렸습니다.` : '') + _t1146Txt + score   // ★[T1190 ① · 문 25 ① ㄱ] 알림 = 하십시오체 문장(뜻 · 수 그대로 · ⚒ 표지는 알림 종류 표지라 남김 — 회부)
+    text: `⚒ 흙 ${n.toFixed(0)}kg을 골라 ` + ([parts.length ? `${parts.join(', ')}을(를) 얻었습니다.` : '', T2407_ORE_PART ? _t2407Text(player, _t2407K, got) : ''].filter(Boolean).join(' ') || '광석은 나오지 않았습니다.') + (got.stone_waste ? ` 맥석 ${got.stone_waste}kg은 버렸습니다.` : '') + _t1146Txt + score   // ★[T1190 ① · 문 25 ① ㄱ] 알림 = 하십시오체 문장(뜻 · 수 그대로 · ⚒ 표지는 알림 종류 표지라 남김 — 회부)
   });
   savePlayer(player);
 }
@@ -22053,10 +22073,24 @@ function _t2366One(p, item, tx, ty) {   // 그 칸에서 하나 캐는 기대 �
   const kg = Specialty.mineChunkKg(Specialty.mineLevelF((p.craftSkill && p.craftSkill.mining) || 0));
   return Specialty.mineSwingsNeeded(f) / (kg * pp * share / Specialty.CHUNK_KG) * Specialty.MINE_SWING_MS / 60000;
 }
+// ★★[T2407 ③] 다음 하나까지 광석 든 덩이가 몇 번 나와야 하나(기댓값) — 하나 무게에 못 미치면 0개로 치는 내림과 이미 모인 몫(`oreCarry`)까지 셈한다.
+//   모자란 몫 T 에 처음 닿는 차례의 기댓값 = 1 + Σ P(j 덩이의 합 < T) · 덩이 ~ N(μ, (CV·μ)²) (`mineChunkRoll` 의 그 분포 · 가장자리 기각은 무시 — 몬테카를로와 1 % 안).
+//   종전 식은 μ ÷ 하나 무게뿐이라 첫 하나를 1.5배 빨리 말했다(어촌1 구리 6.8 ↔ 10.2덩이). 둘째부터는 종전 `one` 그대로 는다.
+function _t2407First(p, item) {
+  const m = _t2358Mineral(item), have = m === '*' ? 0 : +((p.oreCarry || {})[m === 'iron' ? 'iron_ore' : m]) || 0;
+  const T = Specialty.CHUNK_KG - have, mu = Specialty.mineChunkKg(Specialty.mineLevelF((p.craftSkill && p.craftSkill.mining) || 0));
+  let e = 1;
+  for (let j = 1; j < 50; j++) { const q = _t2407Phi((T - j * mu) / (Specialty.CHUNK_CV * mu * Math.sqrt(j))); if (q < 1e-6) break; e += q; }
+  return e;
+}
+function _t2407Phi(z) {   // 표준정규 누적(Abramowitz · Stegun 26.2.17 · 오차 1e-7)
+  const t = 1 / (1 + 0.2316419 * Math.abs(z)), q = Math.exp(-z * z / 2) / Math.sqrt(2 * Math.PI) * t * (0.319381530 + t * (-0.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429))));
+  return z > 0 ? 1 - q : q;
+}
 function _t2366OresGoal(p, items, S) {   // 다 찾을 때까지 null(못 찾은 광물이 있으면 끝까지 돈다) · 찾은 것은 S.ores 에
   const Q = items.map((item) => ({ item, dig: _t2365DigCell(p, item), goal: _t2358VeinGoal(item), lim: Infinity, end: false })), R = S.ores = {};
   let left = Q.length; const spd = MOVE_SPEED * 60;
-  const put = (q, tx, ty, d, w) => { const one = _t2366One(p, q.item, tx, ty); if (Number.isFinite(one)) R[q.item] = { steps: Math.max(1, Math.round(d)), walk: +(d * 32 / spd).toFixed(2), one: +one.toFixed(2), dug: +(w * Specialty.MINE_SWING_MS / 60000).toFixed(2) }; };
+  const put = (q, tx, ty, d, w) => { const one = _t2366One(p, q.item, tx, ty); if (Number.isFinite(one)) R[q.item] = { steps: Math.max(1, Math.round(d)), walk: +(d * 32 / spd).toFixed(2), one: +one.toFixed(2), ...(T2407_ORE_PART ? { first: +(one * Specialty.mineChunkKg(Specialty.mineLevelF((p.craftSkill && p.craftSkill.mining) || 0)) / Specialty.CHUNK_KG * _t2407First(p, q.item)).toFixed(2) } : {}), dug: +(w * Specialty.MINE_SWING_MS / 60000).toFixed(2) }; };
   return (tx, ty) => {
     const d = S.dist[(ty - S.oy) * S.N + (tx - S.ox)];
     for (const q of Q) if (!q.end && d > q.lim) { q.end = true; left--; }   // 캐다 만 칸이 광맥 물음의 상한(`_t2366DigSteps`) 밖 — 가장 가까운 칸이 답
@@ -24329,7 +24363,7 @@ setInterval(() => {
         weather: weatherFor(p, now),
         // ★[무게 배치] 소지 무게·용량·과적 배율. **클라 예측이 같은 수를 써야** 러버밴딩이 안 난다 —
         //   그래서 `combined`(신체×과적, 바닥 적용)를 실어 보내고 클라는 그걸 쓴다.
-        carry: Object.assign(Carry.payload(p), { combined: moveMultOf(p) }),
+        carry: _t2407Carry(p),   // ★[T2407] 모인 광석 몫도
         // ★★[T147 2026-09-07] 따라가는 벗의 **지금 자리** — 갱신은 여기 하나다(새 타이머 0).
         //   자리가 여기인 이유: 초당 하나 나가는 self 전용 메시지가 **이미 있다**. 알림에 얹으면
         //   `window.__notices` 규약이 초당 한 줄씩 더러워지고(28개 하네스가 그 배열을 읽는다),

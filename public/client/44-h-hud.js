@@ -124,6 +124,11 @@
       slot.title = '인벤에서 도구를 드래그해서 등록 (1키로 토글)';
     }
   }
+  // ★[T2407 2026-12-26] 모아 둔 광석 한 줄 — 「모아 둔 광석: 구리 광석 3.0kg (같은 광석 3.5kg이면 1개)」 · 없으면 빈 글. 짐 줄 밑과 가방 창이 같이 쓴다.
+  function orePartTxt() {
+    const P = (myCarry && myCarry.orePart) || [];
+    return P.length ? `모아 둔 광석: ${P.map((x) => `${x.ko} ${x.txt}`).join(' · ')} (같은 광석 ${myCarry.oreOne}kg이면 1개)` : '';
+  }
   function updateHud() {
     // ★★[T61 2026-09-03 실측] **로드 100ms 창의 경주** — 종전엔 그냥 `onbHudLine()` 이었다.
     //   `setInterval(updateHud, 100)`(이 파일 아래)은 44 가 실행된 100ms 뒤부터 돈다. 그런데
@@ -145,6 +150,9 @@
       const box = document.getElementById('carryHud');
       if (box) box.classList.toggle('over', !!myCarry.over);
     }
+    // ★[T2407] 짐 줄 바로 밑 — 가려냈지만 아직 1개가 못 된 광석 몫(서버 `carry.orePart` 그대로)
+    const orw = document.getElementById('orePartRow');
+    if (orw) { const t = orePartTxt(); if (orw.textContent !== t) orw.textContent = t; }
     const eqEl = document.getElementById('equippedBadge');
     if (eqEl) {
       // 14.53: equipped = toolItemId → instance 찾아 type 표시

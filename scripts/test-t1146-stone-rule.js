@@ -313,7 +313,7 @@ if (ON) {
   ok(A.inv.stone === 1 && A.inv.pebble === 5 && !A.inv.ore_chunk && Math.abs(A.crumb - 0.3) < 1e-6 && /^흙 7kg을 골라 광석은 나오지 않았습니다\. 맥석 7\.3kg에서 돌 1, 자갈 5을\(를\) 얻었습니다\. 부스러기 0\.3kg은 그 자리에 두었습니다\.$/.test(A.say[0] || ''),
     '★★맥석 7.3 kg → 돌 1 · 자갈 5 · 부스러기 0.3 kg(그 자리) — 버림 0', A.say[0]);
   const B = ON.sortB;
-  ok(B.inv.copper === 1 && B.inv.stone === 2 && !B.inv.pebble && Math.abs((B.carry.copper || 0) - 0.1) < 1e-6 && new RegExp(`${ON.copperKo} 1을\\(를\\) 얻었습니다\\. 맥석 8\\.0kg에서 돌 2을\\(를\\) 얻었습니다\\.$`).test(B.say[0] || ''),
+  ok(B.inv.copper === 1 && B.inv.stone === 2 && !B.inv.pebble && Math.abs((B.carry.copper || 0) - 0.1) < 1e-6 && new RegExp(`${ON.copperKo} 1을\\(를\\) 얻었습니다\\. 구리 광석 0\\.1kg을 모아 두었습니다\\. 같은 광석이 3\\.5kg 모여야 1개가 됩니다\\. 맥석 8\\.0kg에서 돌 2을\\(를\\) 얻었습니다\\.$`).test(B.say[0] || ''),
     '광맥 = 광석 + 돌 — 구리 3.6 kg + 맥석 8 kg → 구리 1(이월 0.1) · 돌 2', B.say[0]);
   const Cc = ON.sortC;
   ok(!Cc.inv.stone && !Cc.inv.pebble && Math.abs(Cc.crumb - 0.4) < 1e-6 && /맥석 0\.4kg에서 얻은 것이 없습니다\. 부스러기 0\.4kg은 그 자리에 두었습니다\.$/.test(Cc.say[0] || ''), '자갈 한 알도 안 되는 맥석(0.4 kg) — 부스러기로 그 자리에', Cc.say[0]);
