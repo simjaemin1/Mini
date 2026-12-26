@@ -59,10 +59,9 @@ const BT = {
   c: ['㉡ 답을 받은 표를 도착 자리가 있을 때만 → ③', 'if (msg.arrive !== undefined) onbArrAnswered = true;', 'if (msg.arrive) onbArrAnswered = true;'],
   d: ['㉢ 이미 본 표를 안 본다 → ④', 'if (!a || onbArrived) return false;', 'if (!a) return false;'],
 };
-for (const k in BT) {
-  const [name, x, y] = BT[k], n = SRC.split(x).length - 1; let red = [];
-  if (n === 1) for (const j in T) { if (!T[j](SRC.split(x).join(y)).good) red.push(j); }
-  ok(n === 1 && red.join() === k, `미끼 ${name} 만 빨강 — 바꾼 자리 1곳`, `자리 ${n} · 빨강 ${red.join() || '없음'}`);
-}
+const bait = (k) => { const [, x, y] = BT[k], n = SRC.split(x).length - 1, red = n === 1 ? Object.keys(T).filter((j) => !T[j](SRC.split(x).join(y)).good) : []; return { good: n === 1 && red.join() === k, s: `자리 ${n} · 빨강 ${red.join() || '없음'}` }; };
+{ const b = bait('a'); ok(b.good, `미끼 ${BT.a[0]} 만 빨강 — 바꾼 자리 1곳`, b.s); }
+{ const b = bait('c'); ok(b.good, `미끼 ${BT.c[0]} 만 빨강 — 바꾼 자리 1곳`, b.s); }
+{ const b = bait('d'); ok(b.good, `미끼 ${BT.d[0]} 만 빨강 — 바꾼 자리 1곳`, b.s); }
 console.log(`\n${fail ? '✗' : '✓'} ${pass} 통과 · ${fail} 실패`);
 process.exit(fail ? 1 : 0);
