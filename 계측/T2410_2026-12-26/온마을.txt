@@ -1,0 +1,16 @@
+부탁 광석이 걸린 마을 23 · 마을 가운데에서 닿는 (마을 · 광석 · 자리) 280 — 종전 없음 50 · 고친 뒤 없음 0
+| 마을 | 걸린 광석 | 가운데에서 가장 빠른 것 | 그것이 종전 없음이던 자리(여덟 가운데) |
+| --- | --- | --- | --- |
+| 광산1 | ore_silver,ore_sulfur | ore_sulfur | 1/8 |
+| 광산3 | ore_copper,ore_gold,ore_silver | ore_copper | 1/8 |
+| 광산4 | ore_copper,ore_gold,ore_obsidian,ore_silver | ore_obsidian | 2/8 |
+| 어촌1 | ore_copper,ore_gold,ore_silver,ore_tin | ore_copper | 1/8 |
+| 광산5 | ore_copper,ore_gold,ore_silver | ore_copper | 3/8 |
+| 임업1 | ore_lead,ore_silver | ore_lead | 2/8 |
+| 임업5 | ore_lead,ore_silver | ore_lead | 1/8 |
+| 어촌7 | ore_gold | ore_gold | 2/8 |
+| 어촌12 | ore_gold | ore_gold | 5/8 |
+| 어촌13 | ore_gold | ore_gold | 4/8 |
+| 어촌15 | ore_gold | ore_gold | 4/8 |
+| 농촌17 | ore_gold | ore_gold | 5/8 |
+물음 하나 셈 ms 중앙 34 · 최대 222

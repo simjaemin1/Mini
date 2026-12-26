@@ -11436,7 +11436,7 @@ function totalKg(p) {
     seen.add(item);
     kg += peekKg(p, item, n);
     // ★로트 품목의 **소수 몫**(한 입 먹고 남은 0.75단위)은 인벤 정수에 안 올라간다 —
-    //   그래도 손에 들려 있으니 무게는 나간다(`oreCarry` 와 같은 규약).
+    //   그래도 손에 들려 있으니 무게는 나간다. (가려내고 남은 광석 몫 `oreCarry` 는 여기서 안 센다 — 3.4 kg 까지 가볍다 · T2410)
     if (Lots.isLot(item)) { const frac = Lots.sum(p, item) - n; if (frac > 1e-9) kg += frac * W.kgOfOrDefault(item); }
     // ★[T1186 ㉡] 돌 덩이 몫(날을 깨고 남은 0.644 덩이 = 2.58 kg)도 손에 들려 있다 — 정수 밑 몫을 돌 kg 으로 센다(돌 규칙 끔이면 돌은 늘 정수라 0)
     if (item === 'stone') { const frac = (Number(n0) || 0) - n; if (frac > 1e-9) kg += frac * W.kgOfOrDefault(item); }

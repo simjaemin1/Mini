@@ -29697,6 +29697,53 @@
    ],
    "inproc": true
   },
+  "test-t2407-ore-part.js": {
+   "cls0": "다",
+   "why0": "존 · central · listen · fixture-boot",
+   "cls": "다",
+   "maxSec": 3.5,
+   "same5": true,
+   "core": false,
+   "why": "srv",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 3.4,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 3.3,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 3.3,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 3.5,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 3.2,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "다",
+   "child": [
+    "spawn node",
+    "spawnSync node"
+   ],
+   "srv": true
+  },
   "test-t2408-first-face.js": {
    "cls0": "가",
    "why0": "",
@@ -29739,42 +29786,42 @@
    ],
    "dyn": "가"
   },
-  "test-t2407-ore-part.js": {
+  "test-t2410-home-vein.js": {
    "cls0": "다",
    "why0": "존 · central · listen · fixture-boot",
    "cls": "다",
-   "maxSec": 3.5,
+   "maxSec": 47.4,
    "same5": true,
    "core": false,
    "why": "srv",
    "runs": [
     {
      "rc": 0,
-     "secs": 3.4,
+     "secs": 46,
      "green": true,
      "fails": []
     },
     {
      "rc": 0,
-     "secs": 3.3,
+     "secs": 47.4,
      "green": true,
      "fails": []
     },
     {
      "rc": 0,
-     "secs": 3.3,
+     "secs": 47.1,
      "green": true,
      "fails": []
     },
     {
      "rc": 0,
-     "secs": 3.5,
+     "secs": 44.5,
      "green": true,
      "fails": []
     },
     {
      "rc": 0,
-     "secs": 3.2,
+     "secs": 43.7,
      "green": true,
      "fails": []
     }
