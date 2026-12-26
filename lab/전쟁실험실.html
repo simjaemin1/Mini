@@ -10317,10 +10317,10 @@ if (Spoil.Crops) {
 // ★[T2187] 구운 어종도 로트다(상한다 · 목록 정본 `fish-grill.js`)
 { let _FG = null; try { _FG = require('./fish-grill'); } catch (e) {}
   if (_FG && typeof _FG.lotItems === 'function') for (const k of _FG.lotItems()) LOT_CORE.add(k);
-  // ★★[T2404 2026-12-26 · PM 카드 · 손잡이 `T2404_FISH_LOT` 켬 기본 · `=0` = 종전] **낚은 날 물고기는 다 로트다.** 잉어 · 송어 …는 특산 표(marine)에 있어 상했는데 T593 이 붙인 민물 아홉
+  // ★★[T2404 2026-12-26 · PM 카드 · 손잡이 `T2404_FISH_LOT=1` — 없음 · 빈 값 · 0 = 끔 = 종전(상하게 할지 · 며칠인지는 재민 칸)] **켜면 낚은 날 물고기가 다 로트다.** 잉어 · 송어 …는 특산 표(marine)에 있어 상했는데 T593 이 붙인 민물 아홉
   //   (붕어 · 메기 · 뱀장어 · 미꾸라지 · 가물치 · 쏘가리 · 누치 · 은어 · 피라미)은 그 표 밖이라 며칠을 들고 있어도 성했다(T748 §6 ①). 목록 정본은 `fishing.FISH_ITEMS`(`fish-grill.species` 가 읽는다) — 이미 로트인 종은 그대로.
   //   보관일은 새로 안 적는다: 그 아홉도 다른 종 물고기와 같은 줄(`spoil` 표에 없는 로트의 기본값 `D.DEFAULT`)을 이미 읽는다. 옛 가방 · 상자에 레코드 없이 있던 것은 처음 맞출 때 '지금 얻은 것'으로 잡힌다(`reconcile` — 한꺼번에 안 상한다).
-  if (_FG && typeof _FG.species === 'function' && process.env.T2404_FISH_LOT !== '0') for (const k of _FG.species()) LOT_CORE.add(k); }
+  if (_FG && typeof _FG.species === 'function' && process.env.T2404_FISH_LOT === '1') for (const k of _FG.species()) LOT_CORE.add(k); }
 // ★★[T725 ② 2026-10-13 · 손잡이 `T725_LOT_KINDS=1` — 없음·빈 값·0 = 끔 = 아래 표를 안 읽는다(main 바이트)] **안 썩는 재료는 로트가 아니다.**
 //   아래 `isLot` 의 특산 규칙(해산물·축산·작물 = 상한다)이 **먹지 않는 재료**까지 통째로 쳐서 깃털·뼈·가죽·모피·삼에
 //   보관일 5일(`spoil` 특산 기본값 `D.DEFAULT`)이 붙었다 — 손에서 그렇게 상하고, 곳간 그림자 로트의 70%가 이들이었다(T716 회부 ②).

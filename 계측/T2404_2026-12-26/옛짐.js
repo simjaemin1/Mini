@@ -1,5 +1,5 @@
 'use strict'; // T2404 계측(제품 무변) — ① 옛 가방 · 바닥 · 상자에 레코드 없이 있던 붕어가 지금 코드에서 처음 맞춰질 때의 신선도 · 이틀 뒤 · 엿새 뒤 ② 붕어를 말릴 수 있나 ③ 앞 다섯 성함 · 뒤 다섯 상함을 세 문에. 진짜 존 함수.
-//   쓰는 법: node 계측/T2404_2026-12-26/옛짐.js [나무]
+//   쓰는 법: node 계측/T2404_2026-12-26/옛짐.js [나무] · 민물 아홉을 로트로 보려면 앞에 T2404_FISH_LOT=1
 const path=require('path'),R=path.resolve(process.argv[2]||path.join(__dirname,'..','..')),S=(f)=>require(path.join(R,f));S('scripts/lib-port').noCentral();
 Object.assign(process.env,{ZONE_ID:'hanbando',PORT:process.argv[2]?'39883':'39885',DB_PATH:path.join(S('scripts/lib-tmp').dir('t2404m'),`m-${process.pid}.db`),ENABLE_VILLAGES:'1',ENABLE_WILDLIFE:'0',ENABLE_BANDITS:'0',ENABLE_ROADS:'0',VILLAGE_MAX:'2'});
 (async()=>{const l=console.log;console.log=console.warn=console.error=()=>{};const H=S('server/zone.js').__testBind(),SV=H.SimVillages,Sp=S('server/spoil.js'),GL=S('server/granary-lots.js');
