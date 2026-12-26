@@ -1380,7 +1380,13 @@ async function waitHttp(url, tries = 600) {
           await sleep(2500);
           //   [T1367] 종전 2.5초 뒤 마지막 세 줄 — 그 사람 이름이 든 알림이 표지 뒤에 올 때까지 더(상한 15초 · 판정 그대로)
           await NM.waitSince(R, tgTalk, (l) => l.some((t2) => t2.includes(npc.name)), { capMs: 15000 });
-          const _l = await NM.since(R, tgTalk);
+          let _l = await NM.since(R, tgTalk);
+          //   ★[T2406] 이름도 "닫는 중"도 안 왔으면 서버가 아직 답을 안 한 것(짐이 큰 판) — 둘 가운데 하나가 올 때까지 더 기다린다(상한 60초 · 판정 그대로).
+          //     종전엔 여기서 읽어 앞 판의 말풍선은 있고 답 · 알림은 없는 빨강이 됐다(CI 에서 둘을 나란히 돌린 20판에 1판).
+          if (!_l.some((t2) => t2.includes(npc.name) || /장부를 닫는 중/.test(t2))) {
+            const _t6 = Date.now(); await NM.waitSince(R, tgTalk, (l) => l.some((t2) => t2.includes(npc.name) || /장부를 닫는 중/.test(t2)), { capMs: 60000 });
+            _l = await NM.since(R, tgTalk); console.log(`  · [상황] ⑬ 답이 늦었다 — ${Date.now() - _t6} ms 더 기다림(${JSON.stringify(_l.slice(-1))})`);
+          }
           if (_l.some((t2) => t2.includes(npc.name)) || !_l.some((t2) => /장부를 닫는 중/.test(t2))) break;
           console.log(`  · [상황] ⑬ 하루 마감 창에 말을 걸었다 — 답이 온 뒤 다시 건다(${round + 1})`);
           for (let t1 = Date.now(); Date.now() - t1 < 60000 && !(await R.evaluate(() => !!window.__evLastBrief)); ) await sleep(500);

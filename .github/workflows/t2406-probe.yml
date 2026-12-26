@@ -11,19 +11,6 @@ env:
   TIDE_FREEZE_MS: '372603'
   T2352_SHORT: '1'
 jobs:
-  retry:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - run: sleep 600
-        id: co
-        timeout-minutes: 1
-        continue-on-error: true
-      - uses: actions/checkout@v4
-        if: steps.co.outcome == 'failure'
-        with:
-          fetch-depth: 1
-      - run: test -f scripts/ci-class.js && echo "다시 받기 섬 (앞 걸음 ${{ steps.co.outcome }})"
   p:
     name: 탐침 ${{ matrix.k }} ${{ matrix.i }}
     runs-on: ubuntu-latest
@@ -31,17 +18,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        k: [t2325, verbs, slicer, t1243]
+        k: [verbs, t1243]
         i: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
-        include:
-          - { k: t2325old, i: 1 }
-          - { k: t2325old, i: 2 }
-          - { k: verbsold, i: 1 }
-          - { k: verbsold, i: 2 }
-          - { k: verbsold, i: 3 }
-          - { k: verbsold, i: 4 }
-          - { k: verbsold, i: 5 }
-          - { k: t1243seq, i: 1 }
     steps:
       - uses: actions/checkout@v4
         with:
@@ -71,7 +49,7 @@ jobs:
                 sudo -E env PATH="$PATH" HOME="$HOME" unshare -n -m bash -c "python3 /tmp/loup.py; mount --bind /home/runner/tmp$1 /tmp; exec runuser -u runner --preserve-environment -- node scripts/$H"; }
               one a lane a & A=$!; one b lane b & B=$!
               wait $A || bad=1; wait $B || bad=1
-              grep -h '④-b' /tmp/out/*.log | cut -c1-330; tail -qn 1 /tmp/out/*.log
+              grep -h '④-b\|답이 늦었다\|닫는 중' /tmp/out/*.log | cut -c1-330; tail -qn 1 /tmp/out/*.log
               [ $K = verbs ] || bad=0 ;;
           esac
           exit $bad
