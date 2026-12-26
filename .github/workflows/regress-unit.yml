@@ -722,7 +722,7 @@ jobs:
       fail-fast: false
       matrix:
         # <ci-class srv — scripts/ci-class.js --write-yml 이 쓴다 · 손으로 고치지 않는다>
-        # 분류표 2026-12-26 · 서버 116종 · 잡 5개(합 초 377 · 375 · 377 · 376 · 376 — 가장 긴 판 · 이 상자)
+        # 분류표 2026-12-26 · 서버 117종 · 잡 5개(합 초 377 · 377 · 377 · 377 · 377 — 가장 긴 판 · 이 상자)
         include:
           - srv: '1/5'
             list: >-
@@ -747,11 +747,12 @@ jobs:
               test-t2237-save-text.js
               test-t2374-guest-requests.js
               test-t2377-shelter-slice.js
-              test-t2396-one-weight.js
+              test-t2411-stash-food.js
               test-t2415-line-keep.js
           - srv: '2/5'
             list: >-
               test-fishing.js
+              test-fixture-reap.js
               test-guest-identity.js
               test-guest-rejoin.js
               test-jungwon-boot.js
@@ -765,13 +766,13 @@ jobs:
               test-t1989-wall-stay.js
               test-t2002-roof-anywhere.js
               test-t2113-old-hearth-queue.js
+              test-t2148-chest-meat.js
               test-t2172-reward-reserve.js
               test-t2187-forage-edible.js
               test-t2249-floor-memo.js
               test-t2354-bite-seen.js
               test-t2359-dish-stale.js
               test-t2407-ore-part.js
-              test-t2411-stash-food.js
               test-t989-chunk-save.js
               test-terraincache.js
           - srv: '3/5'
@@ -788,7 +789,6 @@ jobs:
               test-t1454-slow.js
               test-t1616-fell-work.js
               test-t2023-room-stay.js
-              test-t2138-fire-steps.js
               test-t2181-e-need-first.js
               test-t2196-out-cold-fast.js
               test-t2255-death-keep.js
@@ -796,6 +796,7 @@ jobs:
               test-t2344-miss-press.js
               test-t2358-guest-stalls.js
               test-t2365-guest-stalls2.js
+              test-t2396-one-weight.js
               test-t2403-dig-cap.js
               test-t2412-fast-vein.js
               test-weight.js
@@ -820,15 +821,14 @@ jobs:
               test-t2096-hut-hearth-fuel.js
               test-t2101-fast-poll.js
               test-t2146-land-pick.js
-              test-t2148-chest-meat.js
               test-t2208-waterside-e.js
               test-t2260-chunk-slice.js
               test-t2366-ore-pick.js
               test-t2398-chest-takes.js
+              test-t2413-pick-some.js
           - srv: '5/5'
             list: >-
               test-emptystart.js
-              test-fixture-reap.js
               test-granary-age.js
               test-hall-units.js
               test-member-open.js
@@ -841,6 +841,7 @@ jobs:
               test-t1455-bridge-decay.js
               test-t1500-heap-trim.js
               test-t1861-indoor-cold.js
+              test-t2138-fire-steps.js
               test-t2186-meal-journal.js
               test-t2213-cold-spread.js
               test-t2224-lot-floor-keep.js

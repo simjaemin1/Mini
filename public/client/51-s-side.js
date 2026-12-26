@@ -544,6 +544,17 @@
       });
     });
 
+    // ★[T2413] 바닥 칸 우클릭 — 버리기와 같은 꼴(1개 · 10개 · 전부). 펼친 줄은 그 더미만.
+    body.querySelectorAll('.inv-col[data-ul-col="ground"] .ul-row, .inv-col[data-ul-col="ground"] .ul-sub').forEach((tr) => {
+      tr.addEventListener('contextmenu', (e) => {
+        e.preventDefault();
+        const d = _drag(tr); if (!d) return;
+        const opts = groundPickNs(d.n).map((n) => ({ label: `${n}개 줍기`, onClick: () => ulSend(d, 'mine', n) }));
+        opts.push({ label: d.n > 1 ? `전부 줍기 (${d.n}개)` : '줍기', onClick: () => ulSend(d, 'mine', null) });
+        showContextMenu(e.clientX, e.clientY, opts);
+      });
+    });
+
     // ★[인벤 마무리 2026-08-30] 도구 줄 — 착용·단축키·버리기를 **우클릭 하나**로.
     //   부모 줄(도끼 ×2)은 그 종류의 **첫 도구**를 대상으로 한다(펼치면 하나씩 고를 수 있다).
     body.querySelectorAll('.inv-col[data-ul-col="mine"] tr[data-tool], .inv-col[data-ul-col="mine"] tr.ul-sub').forEach((tr) => {
@@ -607,6 +618,8 @@
     });
   }
 
+  // ★[T2413] 더미에서 고를 수 있는 수 — 버리기 메뉴와 같은 1 · 10(더미보다 작을 때만 · 전부는 따로)
+  function groundPickNs(count) { return [1, 10].filter((n) => n < (count | 0)); }
   // ★★[정비 배치 2026-08-30] **한 줄이 제 인자를 들고 다닌다.**
   //   종전엔 드래그 짐이 `{kind, item, cid}` 뿐이라 "어느 개체인지"를 말할 수가 없었고,
   //   수량은 수정키(Shift=10 · Ctrl=99)로 밖에서 얹었다. 이제 줄이 `ids`/`lotDay`/`giIds` 를
@@ -650,10 +663,11 @@
       const ids = (d.giIds || []).slice(0, 64);
       if (!ids.length) return;
       if (target === 'ground') return;
-      if (target === 'mine') { sendPrimary({ type: 'pickup_item', giIds: ids }); return; }
+      const part = n < Math.max(1, d.n | 0), pick = Object.assign({ type: 'pickup_item', giIds: ids }, part ? { amount: n } : {});   // ★[T2413] 몇 개만(전부면 종전 쪽지 그대로)
+      if (target === 'mine') { if (!part) onbPickNote(ids); sendPrimary(pick); return; }
       // 바닥 → 상자: 줍고 나서 넣는다(서버에 직행 경로가 없다 — 옛 규약 그대로).
-      sendPrimary({ type: 'pickup_item', giIds: ids });
-      setTimeout(() => sendPrimary({ type: 'chest_put', buildingId: target, item, amount: Math.max(1, d.n | 0) }), 140);
+      sendPrimary(pick);
+      setTimeout(() => sendPrimary({ type: 'chest_put', buildingId: target, item, amount: part ? n : Math.max(1, d.n | 0) }), 140);
       return;
     }
     if (d.kind === 'chest') {

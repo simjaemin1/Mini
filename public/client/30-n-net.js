@@ -701,6 +701,7 @@
       if (hit && hit.kind === 'item') {
         const distToMe = Math.hypot(hit.absX - myAbsPredicted.x, hit.absY - myAbsPredicted.y);
         if (distToMe > 100) { showNotice('너무 멀리 있어 손이 안 닿습니다'); return; }
+        onbPickNote([hit.id]);   // ★[T2413] 더미째
         sendPrimary({ type: 'pickup_item', giId: hit.id });
         return;
       }
