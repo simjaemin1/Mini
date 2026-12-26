@@ -29790,14 +29790,38 @@
    "cls0": "다",
    "why0": "존 · central · listen · fixture-boot",
    "cls": "다",
-   "maxSec": 63.6,
-   "same5": null,
+   "maxSec": 47.4,
+   "same5": true,
    "core": false,
-   "why": "서버 63.6초 > 60초 — CI 밖(야간 · 전수)",
+   "why": "srv",
    "runs": [
     {
      "rc": 0,
-     "secs": 63.6,
+     "secs": 46,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 47.4,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 47.1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 44.5,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 43.7,
      "green": true,
      "fails": []
     }
@@ -29807,7 +29831,7 @@
     "spawn node",
     "spawnSync node"
    ],
-   "long": true
+   "srv": true
   },
   "test-t721-apply.js": {
    "cls0": "나",

@@ -722,130 +722,131 @@ jobs:
       fail-fast: false
       matrix:
         # <ci-class srv — scripts/ci-class.js --write-yml 이 쓴다 · 손으로 고치지 않는다>
-        # 분류표 2026-12-26 · 서버 112종 · 잡 5개(합 초 351 · 352 · 351 · 351 · 351 — 가장 긴 판 · 이 상자)
+        # 분류표 2026-12-26 · 서버 113종 · 잡 5개(합 초 360 · 362 · 361 · 361 · 360 — 가장 긴 판 · 이 상자)
         include:
           - srv: '1/5'
             list: >-
-              test-donate.js
-              test-drop-kg.js
+              test-bridge-act.js
+              test-forage-act.js
               test-guest-identity.js
-              test-member-open.js
-              test-t1093-shelter-roof.js
-              test-t1126-rock-yield.js
+              test-guest-rejoin.js
+              test-t1065-tool-gate.js
+              test-t1132-hall-view.js
+              test-t1146-stone-rule.js
               test-t1163-welcome-sig.js
-              test-t1386-deeds-debt.js
+              test-t1186-blade-wear.js
+              test-t1402-deeds-uptime.js
               test-t1402-deeds-work.js
-              test-t1438-decay.js
-              test-t1500-heap-trim.js
-              test-t1861-indoor-cold.js
-              test-t1984-door-journal.js
-              test-t2186-meal-journal.js
-              test-t2187-forage-edible.js
+              test-t1440-road-rule.js
+              test-t1455-bridge-decay.js
+              test-t2071-fire-on-floor.js
+              test-t2113-old-hearth-queue.js
+              test-t2181-e-need-first.js
               test-t2200-snap-no-reach.js
-              test-t2208-waterside-e.js
-              test-t2213-cold-spread.js
-              test-t2396-one-weight.js
-              test-t2407-ore-part.js
+              test-t2255-death-keep.js
+              test-t2358-guest-stalls.js
+              test-t2359-dish-stale.js
               test-t989-chunk-save.js
-              test-zone-fauna.js
+              test-well.js
           - srv: '2/5'
             list: >-
               test-claim-v2.js
-              test-fishing.js
-              test-game-meat.js
+              test-donate.js
+              test-drop-kg.js
+              test-fixture-reap.js
+              test-hall-units.js
+              test-physical-stone-cycle.js
               test-regrow.js
-              test-spoil2.js
-              test-t1065-tool-gate.js
-              test-t1389-deeds-on.js
-              test-t1454-slow.js
-              test-t1536-decay-rest.js
+              test-reset-world.js
+              test-t1066-village-fire.js
+              test-t1402-deeds-split.js
+              test-t1492-road-slice.js
+              test-t1616-fell-work.js
+              test-t1989-wall-stay.js
               test-t2055-roof-near.js
-              test-t2071-fire-on-floor.js
-              test-t2113-old-hearth-queue.js
-              test-t2138-fire-steps.js
-              test-t2148-chest-meat.js
               test-t2172-reward-reserve.js
-              test-t2237-save-text.js
               test-t2264-eat-lot.js
-              test-t2329-ghost-hand.js
-              test-t2344-miss-press.js
+              test-t2312-stale-join.js
               test-t2354-bite-seen.js
-              test-t2358-guest-stalls.js
-              test-t2359-dish-stale.js
-              test-t2374-guest-requests.js
+              test-t2377-shelter-slice.js
+              test-t2396-one-weight.js
+              test-terraincache.js
+              test-xhost-env.js
+              test-zone-fauna.js
           - srv: '3/5'
             list: >-
-              test-emptystart.js
-              test-forage-act.js
-              test-granary-item.js
-              test-physical-stone-cycle.js
-              test-t1066-village-fire.js
-              test-t1118-rack-age.js
-              test-t1125-welcome.js
-              test-t1146-stone-rule.js
-              test-t1238-terr-v2.js
-              test-t1402-deeds-uptime.js
-              test-t1440-road-rule.js
-              test-t1441-village-rules.js
-              test-t1455-bridge-decay.js
-              test-t1492-road-slice.js
-              test-t1989-wall-stay.js
-              test-t2046-decay-far.js
-              test-t2101-fast-poll.js
-              test-t2260-chunk-slice.js
-              test-t2377-shelter-slice.js
-              test-t2398-chest-takes.js
-              test-t2403-dig-cap.js
-              test-xhost-env.js
-          - srv: '4/5'
-            list: >-
-              test-bridge-act.js
               test-doors.js
-              test-fixture-reap.js
-              test-granary-age.js
+              test-game-meat.js
               test-granary-rot.js
-              test-guest-rejoin.js
-              test-jungwon-boot.js
-              test-mob-hp-door.js
-              test-shelter.js
-              test-t1128-kcal-tidy.js
-              test-t1132-hall-view.js
-              test-t1405-leave-rare.js
-              test-t1423-block-react.js
-              test-t1428-deeds-home.js
-              test-t1447-grudge.js
-              test-t1616-fell-work.js
-              test-t2002-roof-anywhere.js
-              test-t2146-land-pick.js
-              test-t2196-out-cold-fast.js
-              test-t2249-floor-memo.js
-              test-t2255-death-keep.js
-              test-terraincache.js
-              test-weight.js
-          - srv: '5/5'
-            list: >-
-              test-food-sick.js
-              test-hall-units.js
               test-preserve-carry.js
               test-preserve.js
-              test-reset-world.js
-              test-t1120-next-tool.js
-              test-t1186-blade-wear.js
-              test-t1402-deeds-split.js
+              test-shelter.js
+              test-spoil2.js
+              test-t1238-terr-v2.js
+              test-t1389-deeds-on.js
+              test-t1405-leave-rare.js
               test-t1494-grudge-ui.js
+              test-t1500-heap-trim.js
               test-t1520-punish-flow.js
               test-t1535-trace.js
+              test-t1861-indoor-cold.js
+              test-t2096-hut-hearth-fuel.js
+              test-t2101-fast-poll.js
+              test-t2138-fire-steps.js
+              test-t2148-chest-meat.js
+              test-t2187-forage-edible.js
+              test-t2208-waterside-e.js
+              test-t2213-cold-spread.js
+              test-t2224-lot-floor-keep.js
+          - srv: '4/5'
+            list: >-
+              test-emptystart.js
+              test-granary-item.js
+              test-jungwon-boot.js
+              test-member-open.js
+              test-t1093-shelter-roof.js
+              test-t1118-rack-age.js
+              test-t1128-kcal-tidy.js
+              test-t1386-deeds-debt.js
+              test-t1428-deeds-home.js
+              test-t1454-slow.js
               test-t1565-fire-fuel.js
               test-t1647-fire-out-cast.js
+              test-t1984-door-journal.js
               test-t2023-room-stay.js
-              test-t2078-npc-cloth-warm.js
-              test-t2096-hut-hearth-fuel.js
-              test-t2181-e-need-first.js
-              test-t2224-lot-floor-keep.js
-              test-t2312-stale-join.js
+              test-t2046-decay-far.js
+              test-t2146-land-pick.js
+              test-t2186-meal-journal.js
+              test-t2237-save-text.js
+              test-t2260-chunk-slice.js
               test-t2365-guest-stalls2.js
+              test-t2374-guest-requests.js
+              test-t2398-chest-takes.js
+              test-t2410-home-vein.js
+          - srv: '5/5'
+            list: >-
+              test-fishing.js
+              test-food-sick.js
+              test-granary-age.js
+              test-mob-hp-door.js
+              test-t1120-next-tool.js
+              test-t1125-welcome.js
+              test-t1126-rock-yield.js
+              test-t1423-block-react.js
+              test-t1438-decay.js
+              test-t1441-village-rules.js
+              test-t1447-grudge.js
+              test-t1536-decay-rest.js
+              test-t2002-roof-anywhere.js
+              test-t2078-npc-cloth-warm.js
+              test-t2196-out-cold-fast.js
+              test-t2249-floor-memo.js
+              test-t2329-ghost-hand.js
+              test-t2344-miss-press.js
               test-t2366-ore-pick.js
-              test-well.js
+              test-t2403-dig-cap.js
+              test-t2407-ore-part.js
+              test-weight.js
         # </ci-class srv>
     env:
       TIDE_FREEZE_MS: '372603'
@@ -923,7 +924,7 @@ jobs:
       fail-fast: false
       matrix:
         # <ci-class long — scripts/ci-class.js --write-yml 이 쓴다 · 손으로 고치지 않는다>
-        # 분류표 2026-12-26 · 긴 판 105종 · 조각 18개(다 만졌을 때 조각마다 가장 긴 판 합 × 1.6 + 설치 3분 = 가장 긴 조각 45.0분 ≤ 45분)
+        # 분류표 2026-12-26 · 긴 판 104종 · 조각 18개(다 만졌을 때 조각마다 가장 긴 판 합 × 1.6 + 설치 3분 = 가장 긴 조각 44.9분 ≤ 45분)
         long: ['1/18', '2/18', '3/18', '4/18', '5/18', '6/18', '7/18', '8/18', '9/18', '10/18', '11/18', '12/18', '13/18', '14/18', '15/18', '16/18', '17/18', '18/18']
         # </ci-class long>
     env:
