@@ -19802,10 +19802,11 @@ function _spoiledGuardItems(player, items) {
     const arr = Lots.of(player, it);
     if (!arr.length) continue;
     if (Spoil.freshnessOf(it, Spoil.exposureOf(arr[0], today)) > 0) continue;   // ★[부패 2차] 나이 → 노출
-    const bad = Math.floor(arr[0].n);
-    const okLeft = Math.floor(Lots.sum(player, it) - arr[0].n);
-    return `${ITEM_LABEL_SERVER[it] || it} 중 ${bad > 0 ? bad : arr[0].n}개가 상했습니다. 마을은 상한 것을 받지 않습니다`
-         + `. 먼저 버리십시오. 성한 것 ${okLeft}개는 그대로 낼 수 있습니다.`;
+    //   ★[T2402] 글의 두 수는 묶음을 다 본다 — 종전엔 맨 앞 묶음만 세어 뒤의 상한 묶음을 "성한 것"이라 했다. 성한 것이 없으면 그 말은 뺀다.
+    const badN = arr.reduce((a, l) => a + (Spoil.freshnessOf(it, Spoil.exposureOf(l, today)) > 0 ? 0 : l.n), 0), bad = Math.floor(badN + 1e-6);
+    const okLeft = Math.floor(Lots.sum(player, it) - badN + 1e-6);
+    return `${ITEM_LABEL_SERVER[it] || it} 중 ${bad > 0 ? bad : +badN.toFixed(2)}개가 상했습니다. 마을은 상한 것을 받지 않습니다. 먼저 버리십시오.`
+         + (okLeft > 0 ? ` 성한 것 ${okLeft}개는 그대로 낼 수 있습니다.` : '');
   }
   return null;
 }
@@ -19858,16 +19859,18 @@ function tryVillageTradeExec(player, vid, giveRes, takeRes, qty, want, numeraire
     if (!b.err) send(player.ws, { type: 'village_trade', trade: b, after: { giveRes: r.giveRes, takeRes: r.takeRes } });
   } catch (e) {}
 }
+const T2402_SPOIL = () => process.env.T2402_SPOIL_ITEM !== '0';   // ★[T2402 2026-12-26 · PM 카드] 켬 기본 · 되돌림 `=0`
 function tryVillageDeliver(player, vid, item, want) {
   if (!SimVillages.villageDeliver) return;
-  const _sp = _spoiledGuardItems(player, [item]);   // ★[부패] 게시판 납품도 같은 판정(같은 함수)
+  //   ★[부패] 게시판 납품도 거래소와 같은 판정(같은 함수) — ★[T2402] 켬 = 낼 **품목마다** 묻는다(문 뒤 `events.deliverToVillage`). 종전엔 여기서 재화 이름(`meat`)을 한 번 물어 날고기 · 베리 · 낚은 물고기를 못 알아봤다.
+  const _sp = T2402_SPOIL() ? null : _spoiledGuardItems(player, [item]);
   if (_sp) { send(player.ws, { type: 'notice', text: `📋 ${_sp}` }); return; }
   const _uo = _unitsOfFor(player);
   const _tj = SimVillages.t1996Begin ? SimVillages.t1996Begin(vid | 0, 'deliver') : null;   // ★[T1996] 곳간 거래 일지 들머리(켬 · 원자 모드만)
   const _pd = T2042_DOOR_DEBT ? _t2042Snap(player) : null;   // ★[T2042] 문 앞 가방(끔 = null)
   const _d732 = _t732DoorBegin(player, null);   // ★[T732] 곳간 문(끄면 null)
   let r = null, _g732 = null;
-  try { r = SimVillages.villageDeliver(vid | 0, player.x, player.y, player.inventory, item, want, _uo); }
+  try { r = SimVillages.villageDeliver(vid | 0, player.x, player.y, player.inventory, item, want, _uo, T2402_SPOIL() ? (it) => _spoiledGuardItems(player, [it]) : undefined); }
   finally { _g732 = _t732DoorEnd(_d732, player, !!(r && !r.err), _d732 && SimVillages.villageByDbId ? SimVillages.villageByDbId(vid | 0) : null, _uo, r && r.asRes); }   // ★[T732] 낸 것 · 보상의 로트
   if (r.err) { send(player.ws, { type: 'notice', text: `📋 ${r.err}` }); return; }
   for (const [it, n] of Object.entries(r.taken || {})) Carry.takeKg(player, it, n);   // ★납품한 개체를 장부에서 뺀다
@@ -19878,12 +19881,13 @@ function tryVillageDeliver(player, vid, item, want) {
   sendInventory(player);
   const gave = Object.entries(r.taken || {}).map(([k, q]) => `${ITEM_LABEL_SERVER[k] || k} ${q}`).join(' · ');
   const got = r.rew > 0 ? ` 삯으로 ${ITEM_LABEL_SERVER[r.rewItem] || r.rewItem} ${r.rewN != null ? r.rewN : r.rew}을(를) 받았습니다.` : r.take === 0 ? ' 부탁 한 개 몫이 아직 안 차서 이번에는 삯이 없습니다.' : '';   // ★[T2386 덧] 끝수만 메운 납품 · ★[T2185] 받은 낱개 수(정산이 실은 `rewN` · 없으면 종전)
+  const bad = r.spoiled ? ` 가방의 상한 ${r.spoiled.map((k) => ITEM_LABEL_SERVER[k] || k).join(' · ')}${require('./events').josa(ITEM_LABEL_SERVER[r.spoiled[r.spoiled.length - 1]] || '것', '은', '는')} 받지 않습니다.` : '';   // ★[T2402] 성한 것만 받았을 때
   const due = r.dueN >= 0.005 ? ` 쌓인 삯 ${r.dueN >= 0.995 ? '0.99' : +r.dueN.toFixed(2)} — 1이 되면 받습니다.` : '';   // ★[T2389] 부탁이 기억하는 끝수 · 0.99 넘어도 1 로 안 올려 적는다
   //   ★[T1341] 켬 — 갚음 0: 받는 말 대신 받아들임 한 마디(다 채웠으면 오른다 · 아니면 다 채우면 오른다) · 이모지 0(먹선). 끔 = 종전 바이트.
-  if (r.noRepay) send(player.ws, { type: 'notice', text: `${r.name}에 ${gave}을(를) 바쳤습니다. ${r.done ? '부탁을 다 채워 받아들임이 1 올랐습니다.' : '부탁을 다 채우면 받아들임이 오릅니다.'}${r.refused > 0 ? ` ${r.refused}개는 남은 몫을 넘어 돌려받았습니다.` : ''}`
+  if (r.noRepay) send(player.ws, { type: 'notice', text: `${r.name}에 ${gave}을(를) 바쳤습니다. ${r.done ? '부탁을 다 채워 받아들임이 1 올랐습니다.' : '부탁을 다 채우면 받아들임이 오릅니다.'}${bad}${r.refused > 0 ? ` ${r.refused}개는 남은 몫을 넘어 돌려받았습니다.` : ''}`
     + (_g732 ? _t732GotLine(player, _g732) : ''), kind: 'deliver' });
   else
-  send(player.ws, { type: 'notice', text: `📋 ${r.name}에 ${gave}을(를) 바쳤습니다.${got}${due}${r.refused > 0 ? ` ${r.refused}개는 남은 몫을 넘어 돌려받았습니다.` : ''}`
+  send(player.ws, { type: 'notice', text: `📋 ${r.name}에 ${gave}을(를) 바쳤습니다.${got}${due}${bad}${r.refused > 0 ? ` ${r.refused}개는 남은 몫을 넘어 돌려받았습니다.` : ''}`
     + (_g732 ? _t732GotLine(player, _g732) : '') });   // ★[T779] 겨울 몫 알림(T20 "올겨울 몫")은 걷었다
   Onboarding.onDeliver(player, r, vid | 0);   // ★[온보딩 v2] 누적 기여(=T11 이 재사용할 하나의 카운터)·곳간 이펙트·훅 대사·빈터 권리
   const _o1086 = player._memberOfferVid;   // ★[T1086] 아래 종전 문턱(12) 훅이 권함을 바꾸면 칸에 다시 알린다(첫 의뢰 권함은 위 온보딩 훅이 이미 실었다)

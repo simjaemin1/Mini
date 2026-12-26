@@ -88,7 +88,7 @@ const J = JSON.stringify, near = (a, b, e) => Math.abs(a - b) < (e || 1e-3), RES
   // ⑤
   const rot = (it) => (p) => { H.Lots.reconcile(p, it, p.inventory, H.zoneGameDay()); for (const r of H.Lots.of(p, it)) r.e = (+r.e || 0) + 1000; };
   const o1 = give({ grilled_carp: 2 }, 5, { pre: rot('grilled_carp') }), o2 = give({ fish_cooked: 2 }, 5, { pre: rot('fish_cooked') });
-  ok([o1, o2].every((x) => x.left === 5 && !x.d[RES] && /상한 음식이 있습니다/.test(x.txt)) && o1.bag.grilled_carp === 2 && o2.bag.fish_cooked === 2, '⑤ 상한 구운 물고기 · 구운 생선은 안 받고 그대로 돌려줌', o1.txt);
+  ok([o1, o2].every((x) => x.left === 5 && !x.d[RES] && /상했습니다. 마을은 상한 것을 받지 않습니다/.test(x.txt)) && /구운 잉어 중 2개/.test(o1.txt) && o1.bag.grilled_carp === 2 && o2.bag.fish_cooked === 2, '⑤ 상한 구운 물고기 · 구운 생선은 안 받고 그대로 돌려줌', o1.txt);
   ok(row.give[0] === 'fish_cooked' && new Set(row.give).size === row.give.length && part.fish_cooked === 1 && give({ grilled_carp: 1 }, 3, { auto: true }).left === 0, '⑤ 게시판 줄에 받는 이름 · 몫(겹침 0) · 품목을 안 고른 납품도 채움', `${row.give.length}가지`);
 
   // ⑥
@@ -114,7 +114,7 @@ const J = JSON.stringify, near = (a, b, e) => Math.abs(a - b) < (e || 1e-3), RES
   // ⑨
   const X = {}; vm.createContext(X);
   const fn = (n) => { const i = LSRC.indexOf(`function ${n}(`); if (i < 0) throw new Error('없음 ' + n); return LSRC.slice(i, LSRC.indexOf('\n}\n', i) + 3); }, cs = (n) => LSRC.match(new RegExp(`^const ${n} = .*$`, 'm'))[0];
-  vm.runInContext(['ONB_ORE_LONG', 'ONB_SALT', 'ONB_QUEST_FAR', 'onbIsOre', 'onbIsFishAsk'].map(cs).concat(['onbAskHave', 'onbQuestTier', 'onbOreMins', 'onbQuestPick', 'onbPartDone', 'onbPartWhy', 'onbWayStep', 'onbQuestPlan', 'onbHasAsk', 'onbBoardFoodPick'].map(fn)).join('\n'), X);
+  vm.runInContext(['ONB_ORE_LONG', 'ONB_SALT', 'ONB_QUEST_FAR', 'onbIsOre', 'onbIsFishAsk'].map(cs).concat(['onbAskI', 'onbRotTxt', 'onbAskHave', 'onbQuestTier', 'onbOreMins', 'onbQuestPick', 'onbPartDone', 'onbPartWhy', 'onbWayStep', 'onbQuestPlan', 'onbHasAsk', 'onbBoardFoodPick'].map(fn)).join('\n'), X);
   const KO = { fish_cooked: '구운 생선', grilled_carp: '구운 잉어', grilled_crucian: '구운 붕어' };
   const plan = (bag) => { X.I = { bag, nearVid: 1, itemKo: (x) => KO[x] || x, toolCfg: { bare: {}, via: {}, verbs: {} }, boards: () => ({ rows: [{ item: RES, remain: 5, rewQty: 20, give: row.give, part: row.part }] }), anchor: () => ({ x: 0, y: 0, name: '어촌8' }), me: { x: 0, y: 0 } }; const p = vm.runInContext("onbQuestPlan(I, (x) => '[' + x + ']', { near: 1 })", X); return { d: !!p.deliver, t: p.guide.join('') }; };
   const p1 = plan({ grilled_carp: 1, grilled_crucian: 3 }), p2 = plan({ grilled_carp: 1 });

@@ -29460,6 +29460,52 @@
    ],
    "inproc": true
   },
+  "test-t2402-spoiled-ask.js": {
+   "cls0": "다",
+   "why0": "존 · central · listen · fixture-boot",
+   "cls": "나",
+   "maxSec": 38,
+   "same5": true,
+   "core": true,
+   "why": "core",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 30.7,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 29.3,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 38,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 30.3,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 27.9,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "나",
+   "child": [
+    "spawnSync node"
+   ],
+   "inproc": true
+  },
   "test-t2399-fish-pile.js": {
    "cls0": "가",
    "why0": "",

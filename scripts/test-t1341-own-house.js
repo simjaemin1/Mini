@@ -348,7 +348,7 @@ const baits = [];
 try {
   const EV = rd('server/events.js'), ON = rd('server/onboarding.js');
   //   ⓐ 갚음 되살림 — 납품 함수의 켬 갈래(갚음 0)를 걷는다
-  const BEV = LB.swap(EV, "  if (T1341_OWN_HOUSE) {\n    return { ok: true, take: c.take, refused: want - pick.n, taken: dep.taken, moved: dep.moved, ...(asRes ? { asRes } : {}),\n      rew: 0, rewRes: null, rewItem: null, done: c.done, req: c.req, noRepay: true };\n  }\n", ''); const evBait = BEV.src;
+  const BEV = LB.swap(EV, "  if (T1341_OWN_HOUSE) {\n    return { ok: true, take: c.take, refused: want - pick.n, taken: dep.taken, moved: dep.moved, ...(asRes ? { asRes } : {}), ...(badItems.length ? { spoiled: badItems } : {}),\n      rew: 0, rewRes: null, rewItem: null, done: c.done, req: c.req, noRepay: true };\n  }\n", ''); const evBait = BEV.src;
   //   ⓑ 빈터 선물 — 첫 의뢰 빈터 문의 켬 막음을 걷는다
   const BON = LB.swap(ON, "const _fjLot = _fj && !s.lot_ok && !T1341;", 'const _fjLot = _fj && !s.lot_ok;'), onBait = BON.src;
   ok(evBait !== EV && onBait !== ON, '[상황] 미끼 사본 둘을 만들었다(제품 글자에서 그 줄만 걷음)');

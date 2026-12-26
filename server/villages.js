@@ -27248,24 +27248,26 @@ function villageViewSrc(vid) {
 }
 
 // ★납품 — 서버 권위. 실물 이동은 `playerVillageDeposit`(정본), 몫 확정은 장부(원자적).
-function villageDeliver(vid, px, py, inventory, item, want, unitsOf) {
+function villageDeliver(vid, px, py, inventory, item, want, unitsOf, spoiled) {   // ★[T2402] `spoiled(품목)` = 상함을 묻는 그 판정(까닭 글 또는 null)
   if (!state.ledger) return { err: '아직 장부가 없습니다.' };
   const g = _villageNear(vid, px, py);
   if (g.err) return g;
   // ★품목 미지정 = "낼 수 있는 걸 내겠다". **서버가** 고른다 — 클라가 고르면 그건 클라 권위다.
   //   순서: 가장 급한 의뢰(잔여 비율이 큰 것)부터, 내가 실제로 들고 있는 것 중에서.
   if (!item) {
+    let bad = null;   // ★[T2402] 상한 것만 가진 부탁은 고르지 않는다(낼 것이 그것뿐이면 그 까닭을 말한다)
     const rows = state.ledger.board(vid | 0)
-      .filter((r) => Events.requestItems(state.ledger.deliverable, r.item).some((it) => (Number(inventory[it]) || 0) >= 1))
+      .filter((r) => Events.requestItems(state.ledger.deliverable, r.item).some((it) => { if (!((Number(inventory[it]) || 0) >= 1)) return false; const w = spoiled ? spoiled(it) : null; if (w) bad = bad || w; return !w; }))
       .sort((a, b) => (b.remain / Math.max(1, b.qty)) - (a.remain / Math.max(1, a.qty)));
     // ★[T779] 걸린 의뢰가 없으면 낼 것이 없다(겨울 몫 갈래는 걷었다 — 의뢰 없는 곳간 넣기는 기부 문이 받는다 · T769).
     item = rows.length ? (rows.find((r) => !Events.t2382Short(r, state.ledger.deliverable, inventory, { unitsOf, per: _T2276H && _T2276H.per })) || rows[0]).item : null;   // ★[T2382] 삯이 안 나오는 몫은 뒤로
-    if (!item) return { err: '지금 낼 수 있는 부탁이 없습니다.' };
+    if (!item) return { err: bad || '지금 낼 수 있는 부탁이 없습니다.' };
   }
   const r = Events.deliverToVillage({
     ledger: state.ledger, vil: g.vil, vid: vid | 0, inventory,
     item: String(item), want, deposit: playerVillageDeposit,
     unitsOf,                       // ★[무게] 개체 무게 → 재화 단위(거래소와 같은 환산)
+    ...(spoiled ? { spoiled } : {}),   // ★[T2402] 상한 것 거절도 거래소와 같은 판정
     ...(_T2276H ? { t2276: _T2276H } : {}),   // ★[T2276] 켬 = 사냥 고기 삯은 그 열량만큼(끔 = 칸 없음)
   });
   if (!r.ok) return { err: r.err };

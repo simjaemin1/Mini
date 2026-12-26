@@ -108,7 +108,7 @@ const J = JSON.stringify, near = (a, b) => Math.abs(a - b) < 1e-3;
   // ⑧ 칸
   const X = {}; vm.createContext(X);
   const fn = (n) => { const i = LSRC.indexOf(`function ${n}(`); if (i < 0) throw new Error('없음 ' + n); return LSRC.slice(i, LSRC.indexOf('\n}\n', i) + 3); }, cs = (n) => LSRC.match(new RegExp(`^const ${n} = .*$`, 'm'))[0];
-  vm.runInContext(['ONB_ORE_LONG', 'ONB_SALT', 'ONB_QUEST_FAR', 'onbIsOre', 'onbIsFishAsk'].map(cs).concat(['onbAskHave', 'onbQuestTier', 'onbOreMins', 'onbQuestPick', 'onbPartDone', 'onbPartWhy', 'onbWayStep', 'onbQuestPlan', 'onbHasAsk', 'onbBoardFoodPick'].map(fn)).join('\n'), X);
+  vm.runInContext(['ONB_ORE_LONG', 'ONB_SALT', 'ONB_QUEST_FAR', 'onbIsOre', 'onbIsFishAsk'].map(cs).concat(['onbAskI', 'onbRotTxt', 'onbAskHave', 'onbQuestTier', 'onbOreMins', 'onbQuestPick', 'onbPartDone', 'onbPartWhy', 'onbWayStep', 'onbQuestPlan', 'onbHasAsk', 'onbBoardFoodPick'].map(fn)).join('\n'), X);
   const KO = { hide: '가죽', leather: '무두질 가죽', fur: '모피', meat_raw: '날고기', meat_game: '사슴·들짐승고기', crude_blade: '조잡한 돌칼' };
   const plan = (bag, r) => { X.I = { bag, nearVid: 1, itemKo: (x) => KO[x] || x, toolCfg: { bare: {}, via: {}, verbs: { attack: { make: 'crude_blade', act: '싸울' } } }, boards: () => ({ rows: [r] }), anchor: () => ({ x: 0, y: 0, name: '어촌8' }), me: { x: 0, y: 0 } }; const p = vm.runInContext("onbQuestPlan(I, (x) => '[' + x + ']', { near: 1 })", X); return { d: !!p.deliver, use: p.use, t: p.guide.join(''), has: vm.runInContext('onbHasAsk(I, { vid: 1 })', X) }; };
   const hr = { item: 'hide', remain: 3, rewQty: 87, give: rowH.give, part: rowH.part }, p1 = plan({ leather: 1, fur: 2 }, hr), p2 = plan({ leather: 1, fur: 1 }, hr);
