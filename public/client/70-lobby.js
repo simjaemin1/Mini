@@ -1547,8 +1547,8 @@ function onbQuestTier(I, k, remain) {
 //     60분을 넘으면 `long` — 글에 "여러 날 걸리는 부탁입니다" 한 마디. 나무 · 돌처럼 걸음이 있는 다른 부탁은 이미 광석보다 앞이고, 칸이 얻는 길을 못 말하는 부탁(가죽 · 고기 …)은 종전처럼 광석 뒤다.
 const ONB_ORE_LONG = 60;   // 분
 const onbIsOre = (k) => /^ore(_|$)|_ore$/.test(String(k));
-function onbOreMins(I, rows) {   // { 품목: 기대 분 | null(닿는 광맥 없음) } — 답에 없는 품목은 칸도 없음
-  const ks = [...new Set(rows.map((r) => r.item).filter(onbIsOre))].sort(), A = (ks.length && I.reach) ? I.reach(ONB_REACH_ORES, ks.join(',')) : null, L = (A && A.list) || {}, out = {};
+function onbOreMins(I, rows, vid) {   // vid = 부탁을 건 마을(★[T2410] 거기서 걸어서 닿으면 어디서 묻든 「있음」) → { 품목: 기대 분 | null(닿는 광맥 없음) } — 답에 없는 품목은 칸도 없음
+  const ks = [...new Set(rows.map((r) => r.item).filter(onbIsOre))].sort(), A = (ks.length && I.reach) ? I.reach(ONB_REACH_ORES, ks.join(','), vid) : null, L = (A && A.list) || {}, out = {};
   for (const r of rows) {
     const q = L[r.item]; if (q === undefined || !onbIsOre(r.item)) continue;
     const n = Math.max(1, (r.remain | 0) - onbAskHave(I.bag, r).have);   // ★[T2407] 가려낸 꼴(금 · 은)로 가진 것도 센다
@@ -1586,7 +1586,7 @@ function onbOrePart(I, r) {
   const P = (I && I.orePart) || [], q = P.find((x) => x.k === r.item || (r.give || []).indexOf(x.k) >= 0);
   return q ? `지금까지 ${q.ko} ${q.txt}을 모았습니다. ${I.oreOne}kg이 모여 1개가 되어야 낼 수 있습니다. ` : '';
 }
-function onbQuestPick(I, rows, skip) {   // ★[T2365 ㉮] skip = 걸어서 닿는 나무가 없어 넘긴 물건 { 품목: 1 }
+function onbQuestPick(I, rows, skip, vid) {   // ★[T2365 ㉮] skip = 걸어서 닿는 나무가 없어 넘긴 물건 { 품목: 1 }
   const open = (rows || []).filter((r) => r && (r.remain | 0) > 0), C = [];
   for (const r of open) {
     const gv = (Array.isArray(r.give) && r.give.length) ? r.give : [r.item];
@@ -1598,7 +1598,7 @@ function onbQuestPick(I, rows, skip) {   // ★[T2365 ㉮] skip = 걸어서 닿�
       C.push({ r, k, t, rw: +r.rewQty || 0 });
     }
   }
-  const lo = C.reduce((a, c) => Math.min(a, c.t), 9), M = lo === 3 ? onbOreMins(I, open) : {};   // 더 가까운 부탁이 있으면 안 묻는다
+  const lo = C.reduce((a, c) => Math.min(a, c.t), 9), M = lo === 3 ? onbOreMins(I, open, vid) : {};   // 더 가까운 부탁이 있으면 안 묻는다
   //   ★[T2407 ④] 여러 날 걸리거나 닿는 광맥이 없는 광석뿐이면 걸어서 닿는 갯벌의 소금도 그 앞
   const late = (m) => m === null || m > ONB_ORE_LONG, salt = C.some((c) => c.t === 3 && late(M[c.k])) && C.some((c) => c.k === ONB_SALT) && I.reach ? I.reach(ONB_REACH_TIDAL) : null;
   let best = null;
@@ -1721,7 +1721,7 @@ function onbVeinStep(I, K, k, head, base, also) {
     const P = ko('pickaxe');
     return Object.assign({}, base, { item: `${P} 손에 들기`, veinStep: 'equip', guide: [`${how}${P}${jo(P, '을', '를')} 손에 들어야 캘 수 있습니다. 가방에서 골라 손에 드십시오. 가방은 `, K('I'), ' 키로 엽니다.'] });
   }
-  const A = I.reach ? I.reach(ONB_REACH_VEIN, k) : null;
+  const A = I.reach ? I.reach(ONB_REACH_VEIN, k, base.qVid) : null;
   if (!A || A.item !== k || A.out) return null;
   if (!A.ok && A.was) {   // ★[T2390] 조금 전까지 답하던 광맥 — 짐부터 덜고, 덜었으면 그 쪽으로
     const D0 = onbVeinPack(I, A.was, k, also), t0 = D0 ? '' : onbTreeWasTxt(I, A, noun + jo(noun, '은', '는'));
@@ -1731,6 +1731,10 @@ function onbVeinStep(I, K, k, head, base, also) {
   if (!A.ok) return Object.assign({}, base, { veinStep: 'none', noWay: true, guide: [`${head}이 둘레에는 ${noun}${jo(noun, '이', '가')} 없습니다. 다른 부탁을 보십시오.`] });
   const D = onbVeinPack(I, A, k, also);
   if (D) return onbPackStep(I, K, D, L, head, base);
+  if (A.back != null) {   // ★[T2410] 부탁 마을에서는 걸어서 닿는데 지금 자리가 멀다 — 먼저 그 마을로
+    const v = I.anchor ? I.anchor(A.back) : null, vn = v && v.name ? `${v.name} 마을` : '부탁한 마을';
+    return Object.assign({}, base, { reach: ONB_REACH_VEIN, veinStep: 'back', target: onbXY(v), guide: [`${how}${noun}${jo(noun, '은', '는')} ${vn}에서 걸어서 닿습니다. 먼저 ${v ? '' : `${A.dir}으로 `}그 마을로 돌아가십시오.`] });
+  }
   const G = A.dig, dug = G ? `전에 캐던 자리입니다(${G.w}/${G.need}). ` : '';   // ★[T2365 ㉯] 캐다 만 칸 — 서버가 그 칸을 먼저 답함
   if (A.here) return Object.assign({}, base, { reach: ONB_REACH_VEIN, veinStep: 'dig', guide: [`${head}여기가 ${noun}입니다. `, K('E'), ' 키로 캐십시오. 캔 돌덩이는 ', K('O'), ' 키로 가려냅니다.'] });
   const t = onbReachTxt(I, ONB_REACH_VEIN, noun);
@@ -1820,7 +1824,7 @@ function onbQuestPlan(I, K, ctx) {
   else if (ctx.quest && (ctx.quest.remain | 0) > 0) { vid = ctx.greetVid; rows = [{ item: ctx.quest.item, remain: ctx.quest.remain, rewQty: ctx.quest.rewQty, give: null }]; }
   if (ctx.noOre) rows = rows.filter((r) => !onbIsOre(r.item));
   if (!rows.length) return null;
-  const pk = onbQuestPick(I, rows, ctx.skip);
+  const pk = onbQuestPick(I, rows, ctx.skip, vid);
   if (!pk) return null;
   const r = pk.r, k = pk.k, n = r.remain | 0, L = ko(k), have = Math.floor(I.bag[k] || 0);
   const vil = (vid != null && I.anchor) ? I.anchor(vid) : null, vname = (vil && vil.name) || '';
@@ -2264,7 +2268,7 @@ function onbHomeAsk(I, K, s) {
 //     그다음은 물고기(낚싯대 사다리) · 갯벌이 걸어서 닿는 소금(㉢) — 걸음을 못 대면 null(종전 "쉬어 가기").
 const ONB_HOME_ORE_MIN = 15;   // 분(PM)
 function onbHomeWay(I, K, vid, more, rows) {
-  const ko = (x) => (I.itemKo ? I.itemKo(x) : String(x)), M = onbOreMins(I, rows);
+  const ko = (x) => (I.itemKo ? I.itemKo(x) : String(x)), M = onbOreMins(I, rows, vid);
   const ore = more.filter((c) => c.t === 3 && M[c.k] != null && M[c.k] <= ONB_HOME_ORE_MIN).sort((a, b) => (M[a.k] - M[b.k]) || (b.rw - a.rw));
   let heavy = false;
   for (const c of ore.concat(more.filter((q) => q.t > 3 && onbIsFishAsk(q.k, q.r.give)), more.filter((q) => q.t > 3 && q.k === ONB_SALT))) {
@@ -2841,7 +2845,7 @@ function onbNextInputs() {
     seenShelter: () => onbSeenShelter(c),
     foodCut: onbFoodCut.size ? onbFoodCut : null,   // ★[T2346 ①] 낚시 길에 선 동안 건너편으로 드러난 먹을 자리
     stash: () => onbStashGet(c), stashTook: onbStashTook,   // ★[T2411] 제가 둔 성한 먹을 것(집터 바닥 · 상자)
-    reach: (kind, item) => onbReachGet(c, kind, item),   // ★[T2262] 서버 칸 물음 답(걸어서 닿는 물 · 바위) — 이 칸에 새 답이 없으면 한 번 묻는다   // ★[T2257] 본 칸의 쉼터 집채(받은 건물 `data.shelter`) 가운데
+    reach: (kind, item, vid) => onbReachGet(c, kind, item, vid),   // ★[T2262] 서버 칸 물음 답(걸어서 닿는 물 · 바위) — 이 칸에 새 답이 없으면 한 번 묻는다   // ★[T2257] 본 칸의 쉼터 집채(받은 건물 `data.shelter`) 가운데
     indoor: !!(typeof myWeather !== 'undefined' && myWeather && myWeather.indoor),
     ...onbSelfFoodInputs(c),   // ★[T2209] 제 먹을 것 마련 칸의 입력(제 집 · 낚을 물 · 요리 표 · 걸어 둔 굽기 · 마을 창 모자란 재료)
     weights: (typeof itemWeights !== 'undefined' && itemWeights) || null,   // ★[T2224 덧] 품목 kg 표(서버가 준 것 · 읽기만)
@@ -3511,15 +3515,16 @@ function onbReachTake(msg) {
   }
   const Q = onbReachAsk[msg.kind]; if (Q) Q.wait = false;
 }
-function onbReachGet(c, kind, item) {
+function onbReachGet(c, kind, item, vid) {   // vid = 부탁을 건 마을(★[T2410] 광맥 · 광석 물음만) — 답이 되돌려 준다
   if (typeof myAbsPredicted === 'undefined' || !myAbsPredicted || typeof sendPrimary !== 'function') return onbReach[kind] || null;
   const ox = (c && c.meta && c.meta.worldOffsetX) || 0, oy = (c && c.meta && c.meta.worldOffsetY) || 0;
   const cell = Math.floor((myAbsPredicted.x - ox) / 32) + ',' + Math.floor((myAbsPredicted.y - oy) / 32);
   const A = onbReach[kind], Q = onbReachAsk[kind], now = Date.now();   // [T1310 클라 시계] 다시 물을 간격만
-  const old = ((kind === ONB_REACH_ORES && A && A.list && A.item === item) || (kind === ONB_REACH_TIDAL && A && !A.ok && !A.out)) && Q && now - Q.t < ONB_BOARD_STALE_MS;   // ★[T2374] 갯벌 "없음"도 같은 박자   // ★[T2366] 광석 차례는 칸마다가 아니라 게시판과 같은 박자로 다시 묻는다(끝까지 도는 찾기라 줄을 채운다)
-  if (!old && (!A || A.cell !== cell || (item && A.item !== item)) && (!Q || (Q.wait ? now - Q.t >= ONB_BOARD_ASK_MS : now - Q.t >= ((A && +A.gap) || 0)))) {
+  const other = vid != null && !!A && A.vid !== vid;
+  const old = ((kind === ONB_REACH_ORES && A && A.list && A.item === item && !other) || (kind === ONB_REACH_TIDAL && A && !A.ok && !A.out)) && Q && now - Q.t < ONB_BOARD_STALE_MS;   // ★[T2374] 갯벌 "없음"도 같은 박자   // ★[T2366] 광석 차례는 칸마다가 아니라 게시판과 같은 박자로 다시 묻는다(끝까지 도는 찾기라 줄을 채운다)
+  if (!old && (!A || A.cell !== cell || (item && A.item !== item) || other) && (!Q || (Q.wait ? now - Q.t >= ONB_BOARD_ASK_MS : now - Q.t >= ((A && +A.gap) || 0)))) {
     onbReachAsk[kind] = { t: now, wait: true };
-    try { sendPrimary(item ? { type: 'reach_ask', kind, item } : { type: 'reach_ask', kind }); } catch (e) {}
+    try { sendPrimary(item ? Object.assign({ type: 'reach_ask', kind, item }, vid != null ? { vid } : {}) : { type: 'reach_ask', kind }); } catch (e) {}
   }
   if (A && A.ok && !A.here && A.ex != null && Math.floor(A.ex / 32) + ',' + Math.floor(A.ey / 32) === cell) return Object.assign({}, A, { here: true });   // ★[T2365] 답의 끝 칸에 이미 섰음 — 새 답이 오기 전에 "1걸음"을 또 걷게 하지 않는다
   return A || null;

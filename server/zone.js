@@ -22091,6 +22091,7 @@ function _t2366OresGoal(p, items, S) {   // 다 찾을 때까지 null(못 찾은
   const Q = items.map((item) => ({ item, dig: _t2365DigCell(p, item), goal: _t2358VeinGoal(item), lim: Infinity, end: false })), R = S.ores = {};
   let left = Q.length; const spd = MOVE_SPEED * 60;
   const put = (q, tx, ty, d, w) => { const one = _t2366One(p, q.item, tx, ty); if (Number.isFinite(one)) R[q.item] = { steps: Math.max(1, Math.round(d)), walk: +(d * 32 / spd).toFixed(2), one: +one.toFixed(2), ...(T2407_ORE_PART ? { first: +(one * Specialty.mineChunkKg(Specialty.mineLevelF((p.craftSkill && p.craftSkill.mining) || 0)) / Specialty.CHUNK_KG * _t2407First(p, q.item)).toFixed(2) } : {}), dug: +(w * Specialty.MINE_SWING_MS / 60000).toFixed(2) }; };
+  S.put = put;   // ★[T2410] 부탁 마을에서 잰 답도 같은 셈으로
   return (tx, ty) => {
     const d = S.dist[(ty - S.oy) * S.N + (tx - S.ox)];
     for (const q of Q) if (!q.end && d > q.lim) { q.end = true; left--; }   // 캐다 만 칸이 광맥 물음의 상한(`_t2366DigSteps`) 밖 — 가장 가까운 칸이 답
@@ -22102,6 +22103,65 @@ function _t2366OresGoal(p, items, S) {   // 다 찾을 때까지 null(못 찾은
     }
     return left > 0 ? null : [tx, ty];
   };
+}
+// ★★[T2410 2026-12-26 · PM 카드] 부탁을 건 마을에서 걸어서 닿는 광맥이면 손님이 어디서 묻든 「있음」 — 물음에 부탁 마을(`vid`)이 실려 오고, 손님 자리에서 못 찾은 광석만 그 마을 가운데에서 잰 길로 답한다.
+//   뿌리: 가을 광산5 의 구리는 마을 가운데에서 121걸음인데 동쪽으로 40걸음만 나가 물으면 상한(155)을 넘어 "없음" → 칸이 금 354분을 시켰다(`계측/T2410_2026-12-26/veinprobe.js`).
+//   걸음 = 손님이 그 길(마을 → 광맥)에 드는 가장 짧은 자리까지 + 거기서 광맥까지(실제로 걷는 길 · 마을 가운데까지 되돌아가게 하지 않는다). 손님 쪽 찾기는 이미 끝까지 돈 것을 다시 읽으므로 더 도는 값이 없고,
+//   마을 쪽 찾기는 마을 · 광석마다 게임 하루에 한 번만 돈다(같은 줄 · 같은 조각). 손님 자리에서 그 길에 못 드는 먼 곳(이웃 마을 · 둘레 밖)이면 마을 쪽 + 곧은 걸음 어림(`back` = 그 마을). 읽기만.
+const T2410_HOME_VEIN = process.env.T2410_HOME_VEIN !== '0';
+const _t2410Legs = new Map();   // 'vid|품목' → { day, leg: { path, cum, tx, ty } | null }
+function _t2410Vil(vid) { return Number.isInteger(vid) ? (SimVillages.clientVillages() || []).find((v) => v && v.id === vid && Number.isFinite(v.cx) && Number.isFinite(v.cy)) || null : null; }
+function _t2410Leg(vid, item) {   // undefined = 다시 재야 함 · null = 그 마을에서도 안 닿음
+  const c = _t2410Legs.get(vid + '|' + item);
+  if (!c || c.day !== gameDayNow()) return undefined;
+  return c.leg && !_t2358VeinGoal(item)(c.leg.tx, c.leg.ty) ? undefined : c.leg;   // 그 칸을 다 팠으면 다시
+}
+function _t2410Miss(q) { return q.kind === 'ores' ? q.ores.filter((k) => !q.S.ores || !q.S.ores[k]) : (q.kind === 'vein' && !q.S.res ? [q.item] : []); }
+function _t2410Trace(S, tx, ty) {   // 찾기의 시작 → 그 칸
+  const path = []; for (let k = (ty - S.oy) * S.N + (tx - S.ox); k >= 0; k = S.prev[k]) path.push([S.ox + k % S.N, S.oy + Math.floor(k / S.N)]);
+  return path.reverse();
+}
+function _t2410Open(v, items) {   // 마을 가운데에서 — 광석마다 가장 가까운 광맥 칸까지의 길을 적는다(못 찾은 것이 있으면 끝까지)
+  let cx = v.cx, cy = v.cy;
+  for (let r = 1; r <= 8 && isTerrainBlockedLocal(cx * 32 + 16, cy * 32 + 16); r++) for (let i = 0; i < 8; i++) { const [dx, dy] = _T2262_STEP[i], x = v.cx + dx * r, y = v.cy + dy * r; if (!isTerrainBlockedLocal(x * 32 + 16, y * 32 + 16)) { cx = x; cy = y; break; } }   // 가운데가 물 · 바위면 곁의 걷는 칸
+  const S = _t2262Open(cx * 32 + 16, cy * 32 + 16, true, T2190_FAR_STEPS, null), left = new Map(items.map((k) => [k, _t2358VeinGoal(k)]));
+  S.legs = {};
+  S.goal = (tx, ty) => {
+    if (!_terrain.oreCandidatesAt || !_terrain.oreCandidatesAt(ZONE_ID, tx * 32 + 16, ty * 32 + 16).length) return null;
+    for (const [k, g] of left) if (g(tx, ty)) {
+      const path = _t2410Trace(S, tx, ty), cum = path.map(([x, y]) => S.dist[(y - S.oy) * S.N + (x - S.ox)]);
+      S.legs[k] = { path, cum, tx, ty }; left.delete(k);
+    }
+    return left.size ? null : [tx, ty];
+  };
+  return S;
+}
+function _t2410Join(A, leg) {   // A = 손님 자리에서 끝까지 돈 찾기 → { d, w, path } | null(그 길에 못 듦)
+  const P = leg.path, last = P.length - 1; let bi = -1, bd = Infinity;
+  if (A.dist) for (let i = 0; i <= last; i++) {
+    const x = P[i][0] - A.ox, y = P[i][1] - A.oy; if (x < 0 || y < 0 || x >= A.N || y >= A.N) continue;
+    const d = A.dist[y * A.N + x] + leg.cum[last] - leg.cum[i]; if (d < bd) { bd = d; bi = i; }
+  }
+  return bi < 0 ? null : { d: bd, w: [leg.tx, leg.ty], sx: A.sx, sy: A.sy, path: _t2410Trace(A, P[bi][0], P[bi][1]).concat(P.slice(bi + 1)) };
+}
+//   손님 쪽 찾기가 끝난 물음(`_t2262Tick`) — true 면 마을 쪽 찾기를 이어 돎(같은 물음 · 큐 머리 그대로) · 아니면 못 찾은 광석에 마을 쪽 답을 채웠음
+function _t2410Next(q) {
+  if (!q.home) return false;
+  if (q.mine) {   // 마을 쪽 찾기가 막 끝났음
+    for (const k of q.homeAsk) _t2410Legs.set(q.home.id + '|' + k, { day: gameDayNow(), leg: q.S.legs[k] || null });
+    q.S = q.mine; q.mine = null;
+  } else {
+    q.homeAsk = _t2410Miss(q).filter((k) => _t2410Leg(q.home.id, k) === undefined);
+    if (q.homeAsk.length) { q.mine = q.S; q.S = _t2410Open(q.home, q.homeAsk); return true; }
+  }
+  for (const k of _t2410Miss(q)) {
+    const c = _t2410Legs.get(q.home.id + '|' + k), leg = c && c.leg; if (!leg) continue;
+    let r = _t2410Join(q.S, leg);
+    if (!r) { const vx = q.home.cx * 32 + 16 - q.x, vy = q.home.cy * 32 + 16 - q.y; r = { far: true, d: Math.hypot(vx, vy) / 32 + leg.cum[leg.cum.length - 1], w: [leg.tx, leg.ty], vx, vy }; }
+    if (q.kind === 'ores') { if (!q.S.put) _t2366OresGoal(q.p, q.ores, q.S); q.S.put({ item: k }, leg.tx, leg.ty, r.d, 0); if (q.S.ores[k]) q.S.ores[k].home = q.home.id; }
+    else { q.S.res = r; q.via = true; }
+  }
+  return false;
 }
 // ★★[T2374 ㉢ 2026-12-24 · PM 카드] tidal = 물병을 들고 E 를 누르면 짠물이 떠지는 칸(`salt.js isTidalFlat` 그 술어 — 바다에 접한 뭍) — 같은 길 찾기 · 같은 155걸음 · 같은 둘레. 읽기만 · 플레이어 물음에서만 돈다.
 function _t2374TidalGoal() {
@@ -22275,13 +22335,17 @@ function _t2262Answer(q) {
   _t2262Stat.ms.push(+q.ms.toFixed(3)); if (_t2262Stat.ms.length > 2000) _t2262Stat.ms.shift();
   if (q.slices > _t2262Stat.slicesMax) _t2262Stat.slicesMax = q.slices;
   if (!p || !p.ws) return;
-  if (q.kind === 'ores') { const L = {}; for (const k of q.ores) L[k] = S.ores[k] || null; const any = q.ores.some((k) => L[k]); _t2262Stat[any ? 'answered' : 'none']++; send(p.ws, { type: 'reach_hint', kind: 'ores', x: Math.round(q.x), y: Math.round(q.y), gap: T2262_GAP_MS, item: q.item, ok: any, list: L }); return; }   // ★[T2366] 광물마다 { steps, walk, one, dug } | null(걸어서 닿는 광맥 없음)
-  const base = { type: 'reach_hint', kind: q.kind, x: Math.round(q.x), y: Math.round(q.y), gap: T2262_GAP_MS, item: q.item };   // ★[T2358 ㉢] item 은 광맥 물음만(없으면 JSON 에 안 실림)
+  if (q.kind === 'ores') { const L = {}; for (const k of q.ores) L[k] = S.ores[k] || null; const any = q.ores.some((k) => L[k]); _t2262Stat[any ? 'answered' : 'none']++; send(p.ws, { type: 'reach_hint', kind: 'ores', x: Math.round(q.x), y: Math.round(q.y), gap: T2262_GAP_MS, item: q.item, vid: q.vid, ...(q.outside && !any ? { out: true } : {}), ok: any, list: L }); return; }   // ★[T2366] 광물마다 { steps, walk, one, dug } | null(걸어서 닿는 광맥 없음)
+  const base = { type: 'reach_hint', kind: q.kind, x: Math.round(q.x), y: Math.round(q.y), gap: T2262_GAP_MS, item: q.item, vid: q.vid };   // ★[T2358 ㉢] item 은 광맥 물음만(없으면 JSON 에 안 실림) · ★[T2410] vid 도
   if (q.kind === 'cook' && _t2261On()) _t2315Hold.delete(q.pid + '|cook');   // ★[T2315 켬] 답마다 붙듦을 다시 적음(없음이면 놓음)
   if (q.held) { _t2262Stat.answered++; send(p.ws, Object.assign(base, q.held)); return; }   // ★[T2315 켬] 붙든 먼 잔가지 길로 낸 답
   if (q.kind === 'trip' && !S.res) _t2315Hold.delete(q.pid + '|trip');   // ★[T2394] 못 찾으면 놓는다 — 다음 물음은 길 처음부터 다시
   if (!S.res && q.stash) { _t2262Stat.answered++; send(p.ws, Object.assign(base, _t2411Far(q, q.stash))); return; }   // ★[T2411]
-  if (!S.res) { _t2262Stat.none++; send(p.ws, Object.assign(base, { ok: false })); return; }
+  if (!S.res) { _t2262Stat.none++; send(p.ws, Object.assign(base, { ok: false }, q.outside ? { out: true } : {})); return; }
+  if (S.res.far) {   // ★[T2410] 부탁 마을에서는 걸어서 닿지만 손님이 멀리 있음 — 그 마을 쪽 · 어림 걸음
+    const r = S.res; _t2262Stat.answered++;
+    send(p.ws, Object.assign(base, { ok: true, back: q.home.id, dir: Onboarding.dirWord(r.vx, r.vy), steps: Math.max(1, Math.round(r.d)), around: true, gx: r.w[0] * 32 + 16, gy: r.w[1] * 32 + 16, ex: r.w[0] * 32 + 16, ey: r.w[1] * 32 + 16, here: false, pack: _t2358Pack(p) })); return;
+  }
   if (q.kind === 'trip') {   // ★[T2394] 길에 드는 짧은 길을 찾았다 — 붙들고 그 길로 답(물은 자리에서)
     const key = q.pid + '|trip'; _t2394Keep(key, q.item, q.cells, S.res);
     const a = _t2394FromHold({ x: q.x, y: q.y }, key, q.item); _t2262Stat[a ? 'answered' : 'none']++; send(p.ws, Object.assign(base, a || { ok: false })); return;
@@ -22358,6 +22422,7 @@ function _t2262Ask(p, msg) {
   if (kind === 'vein' && !_t2358Mineral(item)) return;
   if (kind === 'trip' && !/^\d+_\d+$/.test(item)) return;   // ★[T2394]
   const ores = kind === 'ores' ? _t2366Items(item) : null; if (ores && !ores.length) return;   // ★[T2366]
+  const vid = (ores || kind === 'vein') && Number.isInteger(msg.vid) ? msg.vid : undefined, home = T2410_HOME_VEIN ? _t2410Vil(vid) : null;   // ★[T2410] 부탁을 건 마을(답이 되돌려 줌)
   _t2262Stat.asks++;
   const key = p.playerId + '|' + kind, now = Date.now();
   if (now - (_t2262Last.get(key) || 0) < T2262_GAP_MS || _t2262Q.some((q) => q.pid === p.playerId && q.kind === kind)) { _t2262Stat.gated++; return; }   // 1초에 한 번 · 앞 물음이 아직 돌면 그것부터(갈아 끼우면 긴 길 찾기가 끝나지 않음)
@@ -22378,7 +22443,8 @@ function _t2262Ask(p, msg) {
     const hq = _t2315FromHold({ p, pid: p.playerId, kind, x: p.x, y: p.y });
     if (hq) { _t2315Stat.held++; send(p.ws, Object.assign({ type: 'reach_hint', kind, x: Math.round(p.x), y: Math.round(p.y), gap: T2262_GAP_MS }, hq)); return; }
   }
-  if (_t2262Known(p.x, p.y) == null) { _t2262Stat.out++; send(p.ws, { type: 'reach_hint', kind, ok: false, out: true, x: Math.round(p.x), y: Math.round(p.y), gap: T2262_GAP_MS, item }); return; }
+  if (_t2262Known(p.x, p.y) == null && home) { _t2262Stat.out++; _t2262Q.push({ p, pid: p.playerId, kind, item, ores, vid, home, outside: true, S: { done: true, res: null }, x: p.x, y: p.y, ms: 0, slices: 0 }); return; }   // ★[T2410] 둘레 밖이라도 부탁 마을에서 잰 답
+  if (_t2262Known(p.x, p.y) == null) { _t2262Stat.out++; send(p.ws, { type: 'reach_hint', kind, ok: false, out: true, x: Math.round(p.x), y: Math.round(p.y), gap: T2262_GAP_MS, item, vid }); return; }
   const S = _t2262Open(p.x, p.y, true, T2190_FAR_STEPS, null);
   if (kind === 'rock' || kind === 'food' || kind === 'cook') { const G = kind === 'rock' ? _t2262RockGoal(p) : kind === 'food' ? _t2282FoodGoal(p) : _t2315CookHold(p, key, _t2304CookGoal(p)); S.goal = (tx, ty) => { const g = G.get(tx * 131072 + ty); return g ? (S.hit = g, [g[0], g[1]]) : null; }; }
   else if (kind === 'twig') S.goal = _t2304TwigGoal(p);   // ★[T2304] 그 칸에 서면 맨손 E 가 잔가지를 줌
@@ -22390,7 +22456,7 @@ function _t2262Ask(p, msg) {
   if (kind === 'vein') S.goal = _t2358VeinGoal(item);   // ★[T2358 ㉢] 부탁받은 광석이 나는 광맥 위 칸
   if (stash) { const G = _t2411Goal(stash); S.goal = (tx, ty) => { const g = G.get(tx * 131072 + ty); return g ? (S.hit = g, [tx, ty]) : null; }; }   // ★[T2411]
   if (ores) S.goal = _t2366OresGoal(p, ores, S);   // ★[T2366] 광석 부탁 여럿 — 광물마다 걸음 · 캐는 분
-  _t2262Q.push({ p, pid: p.playerId, kind, item, dig, ores, stash, S, x: p.x, y: p.y, ms: 0, slices: 0, farLane: _T2315_FAR_KINDS.has(kind) && _t2315Far() && _t2315FarKind(kind, p) });   // ★[T2325] 먼 찾기가 걸린 물음(켠 겨울 잔가지 · 갈대) — 두 줄 번갈아의 먼 줄(155걸음 앞 찾기부터)
+  _t2262Q.push({ p, pid: p.playerId, kind, item, vid, home, dig, ores, stash, S, x: p.x, y: p.y, ms: 0, slices: 0, farLane: _T2315_FAR_KINDS.has(kind) && _t2315Far() && _t2315FarKind(kind, p) });   // ★[T2325] 먼 찾기가 걸린 물음(켠 겨울 잔가지 · 갈대) — 두 줄 번갈아의 먼 줄(155걸음 앞 찾기부터)
 }
 // ★★[T2325 2026-12-21 · PM 카드 "차례 · 묶음만 — 틱 몫 · 답의 값은 그대로"] 먼 찾기가 걸린 물음(`q.farLane` — 켠 겨울 잔가지 · 갈대: 155걸음 앞 찾기 + 비면 650걸음 이어 찾기)과 나머지 물음을 두 줄로 보고 조각마다 번갈아.
 //   T2322 의 조각마다 번갈아(물음 하나하나)는 먼 찾기 몫을 1 ÷ 줄 길이로 줄였다 — 손님 셋의 먹을 것 "없음" 찾기(답 받으면 1초 뒤 또 물음)가 늘 줄에 있어 먼 찾기가 조각을 약 ¼ 만 받음
@@ -22423,6 +22489,7 @@ function _t2262Tick(budgetMs) {
     }
     if (q.near && !q.S.res) { q.S = q.near; q.dig = null; }
     if (!q.S.res && _t2315FarNext(q)) continue;   // ★[T2315 켬] 155걸음 안에 잔가지 없음 — 붙든 먼 길로 답하거나 먼 찾기를 이어 돎(같은 물음 · 큐 머리 그대로)
+    if (_t2410Next(q)) continue;   // ★[T2410] 손님 자리에서 못 찾은 광석 — 부탁 마을에서 잰 길로
     _t2262Q.shift(); _t2262Answer(q);
   }
 }
