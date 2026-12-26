@@ -13752,12 +13752,26 @@
   "test-t1243-farm-on.js": {
    "cls0": "다",
    "why0": "존 · central · listen · fixture-boot",
-   "cls": "다",
-   "maxSec": null,
+   "cls": "나",
+   "maxSec": 1100.1,
    "same5": null,
    "core": false,
-   "why": "서버(글자) — CI 밖(야간 · 전수)",
-   "logSec": 897
+   "why": "1100.1초 > 60초",
+   "logSec": 897,
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 1100.1,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "나",
+   "child": [
+    "execFileSync node",
+    "spawn node"
+   ],
+   "long": true
   },
   "test-t1245-lot-clock.js": {
    "cls0": "가",
@@ -29544,6 +29558,52 @@
    ],
    "inproc": true
   },
+  "test-t2402-spoiled-ask.js": {
+   "cls0": "다",
+   "why0": "존 · central · listen · fixture-boot",
+   "cls": "나",
+   "maxSec": 38,
+   "same5": true,
+   "core": true,
+   "why": "core",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 30.7,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 29.3,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 38,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 30.3,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 27.9,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "나",
+   "child": [
+    "spawnSync node"
+   ],
+   "inproc": true
+  },
   "test-t2403-dig-cap.js": {
    "cls0": "다",
    "why0": "존 · central · listen · fixture-boot",
@@ -29590,52 +29650,6 @@
     "spawnSync node"
    ],
    "srv": true
-  },
-  "test-t2402-spoiled-ask.js": {
-   "cls0": "다",
-   "why0": "존 · central · listen · fixture-boot",
-   "cls": "나",
-   "maxSec": 38,
-   "same5": true,
-   "core": true,
-   "why": "core",
-   "runs": [
-    {
-     "rc": 0,
-     "secs": 30.7,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 29.3,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 38,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 30.3,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 27.9,
-     "green": true,
-     "fails": []
-    }
-   ],
-   "dyn": "나",
-   "child": [
-    "spawnSync node"
-   ],
-   "inproc": true
   },
   "test-t2404-fish-rot.js": {
    "cls0": "다",
