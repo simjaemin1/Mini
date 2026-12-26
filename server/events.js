@@ -1829,24 +1829,31 @@ function deliverToVillage(a) {
   if (!playerItems.length) return { ok: false, err: badWhy || '곳간이 받는 물건이 아니다' };
 
   // 이 의뢰에 낼 수 있는 내 물건을 센다(여러 아이템이 한 재화로 갈 수 있다 — 익힌 음식 등)
-  let have = 0;
-  for (const it of playerItems) have += Math.floor(Number(inventory[it]) || 0);
-  const want = (a.want != null) ? Math.floor(Number(a.want) || 0) : have;
+  //   ★★[T2404 2026-12-26 · PM 카드] 앞 묶음은 성한데 뒤 묶음이 상한 짐은 **성한 것까지만** 센다 — `a.sound(품목)` = 오래된 것부터 상한 묶음 앞까지 몇 개인가(`zone.js _soundHead` · 없으면 가방 그대로).
+  //     종전엔 성한 다섯 · 상한 다섯에 열 개 삯을 다 주고 곳간에는 다섯 몫만 들었다. 나가는 차례가 오래된 것부터라 성한 것만 정확히 나가고 상한 것은 가방에 남는다 — 한 번에 내든 나눠 내든 같은 자리에서 멈춘다.
+  let have = 0, own = 0;
+  const bag = typeof a.sound === 'function' ? Object.assign({}, inventory) : inventory, cut = [];
+  for (const it of playerItems) {
+    const q = Math.floor(Number(inventory[it]) || 0);
+    if (bag !== inventory && q > 0) { const s = a.sound(it); if (s < q) { bag[it] = s; cut.push(it); } }
+    own += q; have += Math.floor(Number(bag[it]) || 0);
+  }
+  const ask = (a.want != null) ? Math.floor(Number(a.want) || 0) : own, want = ask <= own ? Math.min(ask, have) : ask;
   if (badWhy && (!(want > 0) || want > have)) return { ok: false, err: badWhy };   // ★[T2402] 까닭은 상한 것 — 화면 이름과 개수로
-  if (!(want > 0)) return { ok: false, err: playerItems.length < allItems.length ? `가방에 상한 ${item === 'cooked_food' ? '음식이' : '고기가'} 있습니다. 마을은 상한 것을 받지 않습니다. 먼저 버리십시오.` : '낼 물건이 없습니다.' };
+  if (!(want > 0)) return { ok: false, err: playerItems.length < allItems.length || cut.length ? `가방에 상한 ${item === 'cooked_food' ? '음식이' : '고기가'} 있습니다. 마을은 상한 것을 받지 않습니다. 먼저 버리십시오.` : '낼 물건이 없습니다.' };
   if (want > have) return { ok: false, err: '그만큼 갖고 있지 않습니다.' };
 
   //   ★[T2382] 올려 세운 부탁 — 삯이 안 나오는 몫은 받지 않는다(가방 그대로)
   const row0 = typeof ledger.board === 'function' ? ledger.board(vid).find((r) => r.item === item) : null, row = T2382_ON() && !T1341_OWN_HOUSE ? row0 : null, up = !!row && _t2382Up(row, D);
-  if (up && t2382Short(row, D, inventory, { items: playerItems, want, unitsOf: a.unitsOf, per: a.t2276 && a.t2276.per }))
+  if (up && t2382Short(row, D, bag, { items: playerItems, want, unitsOf: a.unitsOf, per: a.t2276 && a.t2276.per }))
     return { ok: false, err: `${koRes(item)} ${row.qty}개를 모아 한 번에 내야 삯이 나옵니다. 더 모아 오십시오.` };
 
   // ① 몫 확정 — 여기서 초과분이 거절된다(동시 납품 경쟁의 유일한 관문)
   const sum = !!_hunt && process.env.T2386_COOKED_PAY !== '0', slack = sum ? _slackOf(row0) : 0;   // ★[T2386 덧] 몫 합은 부탁에 쌓인다(되돌림이면 종전처럼 납품마다 올림)
-  const offer = _pickGive(playerItems, inventory, per, want, Infinity, slack);
+  const offer = _pickGive(playerItems, bag, per, want, Infinity, slack);
   let c = ledger.claim(vid, item, offer.credit, sum);
   if (!c.ok) return c;
-  const pick = c.take < offer.credit ? _pickGive(playerItems, inventory, per, want, c.take, slack) : offer;   // 남은 몫을 넘으면 그 몫만큼만
+  const pick = c.take < offer.credit ? _pickGive(playerItems, bag, per, want, c.take, slack) : offer;   // 남은 몫을 넘으면 그 몫만큼만
   //   ★[T2276] 켬 + 호스트가 넘기면 — 삯을 낸 낱개의 열량으로(아래 ② 고르기와 같은 차례로 미리 골라 잰다 · 끔 = 이 덩이 무동작)
   const t89 = T2389_ON() && c.u != null && !T1341_OWN_HOUSE;   // ★[T2389]
   if (t89) c = Object.assign({}, c, { rew: c.u });
@@ -1888,6 +1895,7 @@ function deliverToVillage(a) {
   if (!dep || !dep.ok) { ledger.unclaim(vid, item, c.take); return { ok: false, err: (dep && dep.err) || '곳간이 받지 않았습니다.' }; }
   if (sum && c.req) _accSet(c.req, c.req.filled - c.take - slack + pick.acc);   // 받은 뒤에만 쌓는다
   if (pay && c.req) _dueSet(c.req, pay.due);
+  if (!c.done && ask > pick.n) for (const it of cut) if ((give[it] || 0) === bag[it]) badItems.push(it);   // ★[T2404] 상한 것이라 남긴 품목 — 글이 말한다
 
   // ③ 보상 — 마을 잉여를 실제로 덜어 준다(물물. `_cash` 는 쓰지 않는다 — 재민 세금 캐논).
   //   ★**전액 아니면 0**. 위 ①b 가 이미 보장하므로 여기서 깎이는 일은 없다.

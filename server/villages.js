@@ -27248,7 +27248,7 @@ function villageViewSrc(vid) {
 }
 
 // ★납품 — 서버 권위. 실물 이동은 `playerVillageDeposit`(정본), 몫 확정은 장부(원자적).
-function villageDeliver(vid, px, py, inventory, item, want, unitsOf, spoiled) {   // ★[T2402] `spoiled(품목)` = 상함을 묻는 그 판정(까닭 글 또는 null)
+function villageDeliver(vid, px, py, inventory, item, want, unitsOf, spoiled, sound) {   // ★[T2402] `spoiled(품목)` = 상함을 묻는 그 판정(까닭 글 또는 null)
   if (!state.ledger) return { err: '아직 장부가 없습니다.' };
   const g = _villageNear(vid, px, py);
   if (g.err) return g;
@@ -27268,6 +27268,7 @@ function villageDeliver(vid, px, py, inventory, item, want, unitsOf, spoiled) { 
     item: String(item), want, deposit: playerVillageDeposit,
     unitsOf,                       // ★[무게] 개체 무게 → 재화 단위(거래소와 같은 환산)
     ...(spoiled ? { spoiled } : {}),   // ★[T2402] 상한 것 거절도 거래소와 같은 판정
+    ...(sound ? { sound } : {}),       // ★[T2404] 뒤 묶음이 상했으면 성한 것까지만
     ...(_T2276H ? { t2276: _T2276H } : {}),   // ★[T2276] 켬 = 사냥 고기 삯은 그 열량만큼(끔 = 칸 없음)
   });
   if (!r.ok) return { err: r.err };
