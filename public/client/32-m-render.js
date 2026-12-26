@@ -58,19 +58,26 @@
         if (_t1423NoAt(ux, uy) || (side === 'N' ? _t1423NoAt(ux, uy - 1) : _t1423NoAt(ux + 1, uy))) return true;
       } else if (_t1423NoAt(cx, cy)) return true;
     }
-    // 1) 다른 사람 사유지 안인지
+    // ★[T2398] 건물 · 땅의 x · y 는 존 로컬이고 고스트 칸은 절대 칸이다 → 존 원점을 **더해** 맞댄다(종전엔 뺐거나 안 더해 원점이 0 이 아닌 존에서 한 번도 안 걸렸다).
+    //   답은 서버 `_tryBuildAt` 과 같아야 한다: 칸 건물 = 같은 층 건물과 가로 · 세로 다 32px 안이면 겹침(벽 · 문은 칸 모서리에 서서 옆 칸까지 문다) · 변 건물 = 같은 변의 벽 · 문만.
+    const isEdge = itemType === 'item_wall' || itemType === 'item_door';
     const cellWx = cx * 32 + 16, cellWy = cy * 32 + 16;
-    for (const c of conns.values()) {
-      for (const cl of c.claims ? c.claims.values() : []) {
-        if (cl.ownerPid && myPid && cl.ownerPid !== myPid &&
-            cellWx >= cl.x && cellWx < cl.x + cl.w &&
-            cellWy >= cl.y && cellWy < cl.y + cl.h) {
-          return true;
+    // 1) 다른 사람 사유지 안인지 — 서버는 칸 건물만 본다(벽 · 문은 이 문이 없다)
+    const who = lotPreviewWho();   // 땅 임자는 접속 번호(`myPid`)가 아니라 계정(`myPlayerId`)으로 적힌다
+    if (!isEdge && who) {
+      for (const c of conns.values()) {
+        const ox = c.meta?.worldOffsetX || 0, oy = c.meta?.worldOffsetY || 0;
+        for (const cl of c.claims ? c.claims.values() : []) {
+          if (cl.ownerPid !== who &&
+              cellWx >= ox + cl.x && cellWx < ox + cl.x + cl.w &&
+              cellWy >= oy + cl.y && cellWy < oy + cl.y + cl.h) {
+            return true;
+          }
         }
       }
     }
     // 2) 같은 cell 같은 floor에 다른 건축물 있는지
-    if (itemType === 'item_wall' || itemType === 'item_door') {
+    if (isEdge) {
       // wall/door는 edge — 정규화된 edge에 wall/door 있는지
       let useCx = cx, useCy = cy, useSide = 'N';
       if      (dir === 'N') { useCx = cx; useCy = cy;     useSide = 'N'; }
@@ -81,38 +88,30 @@
         const ox = c.meta?.worldOffsetX || 0, oy = c.meta?.worldOffsetY || 0;
         for (const b of c.buildings.values()) {
           if ((b.type !== 'wall' && b.type !== 'door') || (b.floor || 0) !== floorN) continue;
-          const bCx = Math.floor((b.x - ox) / 32);
-          const bCy = Math.floor((b.y - oy) / 32);
+          if (b.data?.damaged || (b.type === 'door' && b.data?.open)) continue;   // 서버 `findEdgeWall` 그대로 — 부서진 것 · 열린 문은 안 센다
+          const bCx = Math.floor((ox + b.x) / 32);
+          const bCy = Math.floor((oy + b.y) / 32);
           if (bCx === useCx && bCy === useCy && b.data?.side === useSide) return true;
         }
       }
     } else {
-      // 일반: 해당 cell에 다른 building 있나
-      for (const c of conns.values()) {
-        const ox = c.meta?.worldOffsetX || 0, oy = c.meta?.worldOffsetY || 0;
-        for (const b of c.buildings.values()) {
-          if ((b.floor || 0) !== floorN) continue;
-          if (b.type === 'wall' || b.type === 'door') continue;
-          const bCx = Math.floor((b.x - ox) / 32);
-          const bCy = Math.floor((b.y - oy) / 32);
-          if (bCx === cx && bCy === cy) return true;
-        }
-      }
-      // stair: cell 3 (auto floor 자리, floor+1)에도 충돌 검사
-      if (itemType === 'item_stair') {
-        const dv = (dir === 'W') ? { x: -1, y: 0 } : { x: 0, y: -1 };
-        const acx = cx + dv.x * 3;
-        const acy = cy + dv.y * 3;
+      const hits = (wx, wy, fl, skip) => {
         for (const c of conns.values()) {
           const ox = c.meta?.worldOffsetX || 0, oy = c.meta?.worldOffsetY || 0;
           for (const b of c.buildings.values()) {
-            if ((b.floor || 0) !== floorN + 1) continue;
-            if (b.type === 'wall' || b.type === 'door') continue;
-            const bCx = Math.floor((b.x - ox) / 32);
-            const bCy = Math.floor((b.y - oy) / 32);
-            if (bCx === acx && bCy === acy) return true;
+            if ((b.floor || 0) !== fl) continue;
+            if (Math.abs(ox + b.x - wx) < 32 && Math.abs(oy + b.y - wy) < 32 && !(skip && skip(b.type))) return true;
           }
         }
+        return false;
+      };
+      // 모닥불 ↔ 바닥 · 움집은 겹쳐도 된다(서버 `T2071_FIRE_ON_FLOOR` · T2083 과 같은 짝 — 땅 층만)
+      const skip = floorN !== 0 ? null : itemType === 'item_campfire' ? (t) => t === 'floor' || t === 'hut' : itemType === 'item_floor' ? (t) => t === 'campfire' : null;
+      if (hits(cellWx, cellWy, floorN, skip)) return true;
+      // stair: cell 3 (auto floor 자리, floor+1)에도 충돌 검사
+      if (itemType === 'item_stair') {
+        const dv = (dir === 'W') ? { x: -1, y: 0 } : { x: 0, y: -1 };
+        if (hits(cellWx + dv.x * 96, cellWy + dv.y * 96, floorN + 1, null)) return true;
       }
     }
     return false;

@@ -143,7 +143,7 @@ function rows(src) {
   // 칸 자리 — 쉬어 가기 갈래(제 불이 섰음 · 부탁 없음)
   const n1 = next(C, baseI({ myFire: fireNear, fishWater: () => W, tools: [{ id: 't7', type: 'crude_rod' }], held: 't7' }));
   r.restSelf = n1.stage === 'self' && n1.selfFood === 'water';
-  const n2 = next(C, baseI({ homeOwn: false, myFire: fireNear, fishWater: () => W }));
+  const n2 = next(C, baseI({ homeOwn: false, myFire: fireNear, fishWater: () => W, bodyNeed: { thirst: 0, hunger: 0, cold: 1 } }));   // [T2400] 추위가 있을 때 — 없으면 불이 선 손님도 먹을 것 마련
   r.restOld = n2.stage !== 'self';
   // ⓐ 첫 의뢰 뒤 — 집 선 사람에게 "빈터" 말 없음 · 걸린 부탁이 있으면 부탁 칸
   const st = { vid: 1, firstDone: true, need: 3, contrib: 1 };
@@ -358,7 +358,7 @@ ok(R.giveGo, '③ ★[T2227] 보태기 — 마을 밖이면 제 마을 쪽 목�
 ok(R.giveTab, '③ ★[T2385] 보태기 글이 누를 차례대로 — [Shift G] → 마을 창의 프로젝트 쪽(「재료 가져오기」가 있는 유일한 쪽 · 창은 대시보드로 열림) → 재료 가져오기', R.giveTabTxt);
 ok(R.giveIn, '③ ★[T2227] 보태기 입력 — 모자란 몫이 낱개 하나 밑이면 안 냄 · 가방 물건은 서버 give 목록으로');
 ok(R.restSelf, '칸 — 부탁 없음 · 제 불 섰음 · 집 있음 → 쉬어 가기 대신 제 먹을 것');
-ok(R.restOld, '칸 — 집 없음 → 종전 칸(제 먹을 것 아님)');
+ok(R.restOld, '칸 — 집 없음(추위 있음) → 종전 칸(제 먹을 것 아님)');
 ok(R.aNoLot, 'ⓐ 첫 의뢰 뒤 · 집 선 사람 → "빈터" 말 없음 · ★[T2227] 채울 부탁이 없으면 "마을 부탁 들어주기" 안 냄');
 ok(R.aOld, 'ⓐ 집 없는 사람 → 종전 "빈터를 내어 줍니다" 그대로');
 ok(R.aQuest, 'ⓐ 걸린 부탁을 채울 수 있으면 부탁 칸(제 먹을 것이 앞서지 않음 · 얻는 길)');
