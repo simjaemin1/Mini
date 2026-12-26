@@ -415,7 +415,8 @@
     }
     if (t.kind === 'item') {
       out.push({ label: `줍기 — ${itemKo(t.obj.item || t.obj.type || '')}`,
-                 send: () => sendPrimary({ type: 'pickup_item', giId: t.id }) });
+                 send: () => { onbPickNote([t.id]); sendPrimary({ type: 'pickup_item', giId: t.id }); } });
+      for (const n of groundPickNs(t.obj.count)) out.push({ label: `${n}개 줍기`, send: () => sendPrimary({ type: 'pickup_item', giId: t.id, amount: n }) });   // ★[T2413]
       return out;
     }
     if (t.kind === 'site') {
