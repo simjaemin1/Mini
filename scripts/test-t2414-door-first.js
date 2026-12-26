@@ -45,7 +45,7 @@ function client(src) {
   const NT = { recipes: { axe: { label: '돌도끼', cost: { twig: 1 } } }, toolCfg: Object.assign({}, TC, { bare: { twig: ['berry_bush'] } }), nearRes: () => ({ x: me.x + 320, y: me.y, d: 320, type: 'berry_bush' }), tools: [], held: null };
   r.tool = [plan([], { lack: LK, I: NT }), plan([], { vid: 1, I: Object.assign({}, NT, { nearVid: 2, trip: { vid: 2, name: '나', item: 'wood', n: 5, t: 5 }, boards: (v) => (v === 2 ? { rows: [Object.assign(row('wood'), { rewN: 30 })], nbr: [], at: 10 } : { rows: [], nbr: [], at: 10 }) }) })];
   // ㉡
-  r.ore = [plan([ORE], { lack: LK, nbr: NBR, I: E }), plan([ORE], { nbr: NBR, I: E }), plan([ORE])]; r.oreFirst = plan([ORE], { lack: LK, state: { firstDone: true } }).i; r.oreFish = plan([ORE, FISH], { lack: LK, I: { held: 'r' } });
+  r.ore = [plan([ORE], { lack: LK, nbr: NBR, I: E }), plan([ORE], { nbr: NBR, I: E }), plan([ORE], { I: E })]; r.oreFirst = plan([ORE], { lack: LK, state: { firstDone: true } }).i; r.oreFish = plan([ORE, FISH], { lack: LK, I: { held: 'r' } });
   r.oreHome = plan([ORE], { lack: LK, state: { own: { need: 5 } } }).k;
   // ㉢
   const H = (bag, o) => Object.assign({ bodyNeed: { thirst: 0, hunger: 1, cold: 0 }, hunger: 46, fed: false, winterOff: true, held: 'r', bag }, o);
@@ -76,7 +76,7 @@ ok(R.far.join() === 'true,false,false,false', '㉢ 200걸음 밖이라도 닿을
 console.log('\n미끼');
 const bait = (a, b, f) => { const s = LB.swap(LSRC, a, b); let red = false; if (s.n === 1) red = !f(client(s.src)); return { n: s.n, red }; };
 const b1 = bait('const door = () => (no ? onbDoorTail(I, s, onbIdlePlan(Object.assign({}, I, { idleAll: true }), K, s)) : null);', 'const door = () => null;', T.a);
-const b4 = bait('if (dr || sf) p = dr || sf;', 'if (sf) p = sf;', T.a), b5 = bait('&& onbGuestFood(I, K)) || idle() || onbGuestFood(I, K);', '&& onbGuestFood(I, K)) || onbGuestFood(I, K) || idle();', T.b);
+const b4 = bait('if (dr || sf) p = dr || sf;', 'if (sf) p = sf;', T.a), b5 = bait('&& onbGuestFood(I, K)) || idle() ||', '&& onbGuestFood(I, K)) || onbGuestFood(I, K) || idle() ||', T.b);
 const b6 = bait(" && !(x === 'target' && !base.target)", '', T.e);
 const b2 = bait('(q.late || (q.ore && no))', 'q.late', T.b);
 const b3 = bait("const onbDoorAsk = (I, s, p) => !!(p && p.deliver && onbNoLot(I, s) && p.gate === s.vid);", 'const onbDoorAsk = () => false;', T.c);

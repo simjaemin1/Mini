@@ -2109,10 +2109,10 @@ function onbIdlePlan(I, K, s) {
 //     왜(보고/T2405 3절 ③): 가을 광산5 가 「여러 날 걸리는 부탁입니다」라면서 60분 내내 덩이마다 0.3 % 인 금을 캤다. 이웃 마을 부탁도 · 마을 재료를 채워 준 것도 받아들임 +1 이고, 셋이면 빈터가 열린다(서버 `ONB_LOT_AFTER`).
 //     다 없으면 null — 그 부탁을 종전처럼 말한다.
 const onbNoLot = (I, s) => !!(I && !I.homeOwn && s && !s.lotOk && !s.own);
-function onbLateFirst(I, K, s) {
+function onbLateFirst(I, K, s, stock) {
   const idle = () => onbIdlePlan(Object.assign({}, I, { idleAll: true }), K, s);
   if (I.homeOwn) return onbSelfFoodPlan(I, K) || idle();
-  return ((((I.bodyNeed) || {}).hunger | 0) >= 1 && onbGuestFood(I, K)) || idle() || onbGuestFood(I, K);   // ★[T2414] 배고프면 먹을 것이 먼저 · 안 고프면 하루치 모으기는 문 여는 길 뒤
+  return ((((I.bodyNeed) || {}).hunger | 0) >= 1 && onbGuestFood(I, K)) || idle() || (stock === false ? null : onbGuestFood(I, K));   // ★[T2414] 배고프면 먹을 것이 먼저 · 안 고프면 하루치 모으기는 문 여는 길 뒤
 }
 // ★★[T2414 2026-12-27 · PM 카드] 빈터 없는 손님에게는 빈터 문을 여는 길을 먼저 말한다 — 문을 여는 것은 제 마을 부탁 하나를 다 채우는 것 · 또는 이웃 마을 부탁과 이번 단계 재료를 다 채운 것이 합쳐 셋(서버 `ONB_LOT_AFTER`).
 //     왜(보고/T2409 4절): 문이 열린 손님 넷은 다 집을 지었고, 안 열린 여덟은 60분 끝에 0 ÷ 3 이었다. 걸린 부탁이 0 이면 「쉬어 가기」 · 광석뿐이면(기대 60분 안) 계속 캐기만 시켰다.
@@ -2124,7 +2124,7 @@ function onbDoorFirst(I, K, s, q, ctx) {
     const o = onbQuestPlan(I, K, Object.assign({}, ctx, { noOre: true }));
     if (o && o.qVid === s.vid && !o.noWay && onbIsFishAsk(o.qItem)) { o.questStep = true; return o; }
   }
-  return onbDoorTail(I, s, onbLateFirst(I, K, s), q);
+  return onbDoorTail(I, s, onbLateFirst(I, K, s, !!q.late), q);   // 문 여는 길이 없으면 종전대로 그 광석(하루치 모으기는 여러 날짜리 앞에서만 · T2407)
 }
 //     그 걸음 끝에 붙는 까닭 한 줄(빈터까지 몇 번 · 미뤄 둔 광석 부탁) — 먹을 것 · 돌아오는 길에는 안 붙인다
 function onbDoorTail(I, s, p, q) {
