@@ -51,7 +51,7 @@ const run = (mode) => { const r = spawnSync(process.execPath, [__filename], { cw
 const ids = W.allIds(), diff = (f) => ids.filter((k) => Math.abs(f(k) - W.kgOfOrDefault(k)) > 1e-9);
 ok(ids.length > 300 && !diff(S.itemWeight).length && S.itemWeight('ore_chunk') === 1, '① 품목 전부에서 채굴 쪽 무게 = 정본 무게(원석 덩이는 kg 단위 그대로)', `${ids.length}가지 · 다름 ${diff(S.itemWeight).length}`);
 
-const MAX = S.CARRY_MAX_KG - S.mineChunkKg(0), same = (r) => r.rows.length === BAGS.length && r.rows.every((q) => (q.hud > MAX + 1e-9 ? !q.dug && q.door != null && Math.abs(q.door - q.hud) <= 0.05 + 1e-9 : q.dug && q.door == null));
+const MAX = require(path.join(ROOT, 'server/carry.js')).CFG.CAP_KG, same = (r) => r.rows.length === BAGS.length && r.rows.every((q) => (q.hud > MAX + 1e-9 ? !q.dug && q.door != null && Math.abs(q.door - q.hud) <= 0.05 + 1e-9 : q.dug && q.door == null));
 const A = run('on'), nb = A.rows.filter((q) => !q.dug).length;
 ok(same(A) && nb > 0 && nb < BAGS.length, '② 캐는 문이 막는 수 = 짐 줄의 수 · 막고 안 막는 것도 그 수로 갈림(도구 무게까지)', A.err || A.rows.map((q) => `${q.hud}${q.dug ? ' 캠' : ` 막음 ${q.door}`}`).join(' · '));
 

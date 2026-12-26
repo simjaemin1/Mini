@@ -1634,9 +1634,10 @@ function onbVeinPack(I, A, want, also) {
     if (c > 0 && (home || !food) && (!best || c * W(k) > best.m)) best = { k, m: c * W(k), n: c, lot };
   }
   if (I.carry && Number.isFinite(I.carry.rest)) kg = Math.max(0, kg + I.carry.rest);   // ★[T2396] 가방 밖의 몫(도구 · 입은 것)까지 = 화면 짐 줄의 그 수 = 캐는 문이 막는 수(서버 `carry.totalKg`)
-  if (!(kg > P.max + 1e-6)) return null;
-  const n = !best ? 0 : best.lot ? best.n : Math.min(best.n, 99, Math.ceil((kg - P.max) / W(best.k) - 1e-9));
-  return { k: best ? best.k : null, n, kg, max: P.max, lot: !!(best && best.lot), stuck: !best && !(+bag.ore_chunk > 0), top };
+  const max = (P.cap && I.carry && +I.carry.cap > 0) ? +I.carry.cap : P.max;   // ★[T2403] 문턱 = 짐 줄의 한도(지게 포함) — 광맥 답은 칸을 옮겨야 다시 오므로 지게를 막 졌으면 짐 줄이 더 새것
+  if (!(kg > max + 1e-6)) return null;
+  const n = !best ? 0 : best.lot ? best.n : Math.min(best.n, 99, Math.ceil((kg - max) / W(best.k) - 1e-9));
+  return { k: best ? best.k : null, n, kg, max, lot: !!(best && best.lot), stuck: !best && !(+bag.ore_chunk > 0), top };
 }
 // ★[T2390] 짐을 둘 제 집터 — 가장 가까운 개인 사유지 칸(가운데 · 절대 px)과 "지금 선 자리에 내려놓으면 집터 안에 떨어지나"(서버 `_spawnGroundItems` 는 발밑 가로 ±8 · 아래 8 ~ 16 px 에 놓는다) | null
 function onbPackLot(c, off, me) {
