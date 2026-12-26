@@ -111,7 +111,8 @@ function clientRun(src) {
   const RH = (ans) => (k) => (ans[k] === undefined ? null : ans[k]);
   const ROD = { crude_rod: { cost: { twig: 1, fiber: 2 }, label: '막대 낚싯대' } };
   //   T2316 ⓑ 판 어촌1 7.5분 자리 — 촌장 첫 부탁(금 광석 1)을 받았고 · 낚아 구운 붕어를 가방에 넣음 · 배고픔 무들 1
-  const base = (extra) => Object.assign({ state: { vid: 1 }, greet: { vid: 1, lines: ['', '', '금 광석 하나만 구해 오게'], quest: { item: 'ore_gold', remain: 1 } }, nearVid: 1, me, off: { x: 0, y: 0 }, anchor: () => null,
+  //   ★[T2414] 빈터는 이미 받음(own) — 여기서 재는 것은 부탁 칸 ↔ 먹기 칸이다. 빈터 없는 손님의 광석뿐인 부탁은 문 여는 길(그 안의 먹기)로 바뀌어 미끼가 안 문다
+  const base = (extra) => Object.assign({ state: { vid: 1, own: { need: 5 } }, greet: { vid: 1, lines: ['', '', '금 광석 하나만 구해 오게'], quest: { item: 'ore_gold', remain: 1 } }, nearVid: 1, me, off: { x: 0, y: 0 }, anchor: () => null,
     itemKo: (k) => ko[k] || k, words: DW.dirWord, wordsCell: CELL, wordsNear: 10, foodFx: FX, toolCfg: { bare: BARE }, bodyNeed: { thirst: 0, hunger: 1, cold: 0 }, bag: { grilled_fish_crucian: 1 },
     nearRes: () => null, boardFood: () => null, recipes: ROD, cookRecipes: {}, tools: [{ id: 'r1', type: 'crude_rod', d: 10 }], held: 'r1', fishWater: () => null, winterOff: true, reach: RH({ food: { ok: false } }) }, extra || {});
   const plan = (I) => { Cx.__I = I; return JSON.parse(JSON.stringify(vm.runInContext('onbNextPlan(__I)', Cx))); };

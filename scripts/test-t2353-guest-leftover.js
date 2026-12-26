@@ -49,7 +49,8 @@ function clientRun(src) {
   const rod = [{ id: 'r1', type: 'crude_rod', d: 25 }];
   const RH = (a) => (k) => (a[k] === undefined ? null : a[k]);
   const NO = { food: { ok: false } };
-  const base = (extra) => Object.assign({ state: { vid: 1 }, greet: { vid: 1, lines: ['', ''], quest: { item: 'ore_gold', remain: 1 } }, nearVid: 1, me, off: { x: 0, y: 0 }, anchor: () => null,
+  //   ★[T2414] 빈터는 이미 받음(own) — 여기서 재는 것은 광석 사다리다(빈터 없는 손님의 광석뿐인 부탁은 문 여는 길 · 먹을 것으로 바뀐다)
+  const base = (extra) => Object.assign({ state: { vid: 1, own: { need: 5 } }, greet: { vid: 1, lines: ['', ''], quest: { item: 'ore_gold', remain: 1 } }, nearVid: 1, me, off: { x: 0, y: 0 }, anchor: () => null,
     itemKo: (k) => ko[k] || k, words: DW.dirWord, wordsCell: CELL, wordsNear: 10, foodFx: FX, toolCfg: { bare: BARE }, bodyNeed: { thirst: 0, hunger: 2, cold: 0 }, bag: {},
     nearRes: () => null, boardFood: () => null, recipes: { crude_rod: { cost: { twig: 1, fiber: 2 }, label: '막대 낚싯대' } }, cookRecipes: CR, tools: rod, held: 'r1', fishWater: () => ({ adj: true }), winterOff: true, reach: RH(NO) }, extra || {});
   const run = (code, I) => { Cx.__I = I; const o = vm.runInContext(code, Cx); return o == null ? null : o; };

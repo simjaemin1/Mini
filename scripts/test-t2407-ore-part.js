@@ -82,7 +82,7 @@ function client(src) {
   r.pick = [one({ home: [ore('ore_lead'), ore('ore_copper')], list: { ore_lead: W(6, 9), ore_copper: W(6.8, 6.8) } }).k, one({ home: [ore('ore_lead'), ore('ore_copper')], list: { ore_lead: W(6, 9), ore_copper: W(6.8, 10.2) } }).k];
   r.have = one({ home: [ore('ore_gold', 2, ['ore_gold', 'gold'])], list: { ore_gold: W(30, 45) }, bag: { gold: 1 } }).t;   // 하나 남음 45분 ≤ 60 (둘이면 75 = 「여러 날」)
   // ⑦
-  const HG = { bag: { food: 0 }, I: { recipes: { pickaxe: { cost: { wood: 3 } }, crude_rod: { label: '막대 낚싯대', cost: { twig: 2 } } }, fishWater: () => ({ adj: true }), tools: [{ id: 'r', type: 'crude_rod', d: 9 }], held: 'r' } };
+  const HG = { bag: { food: 0 }, I: { recipes: { pickaxe: { cost: { wood: 3 } }, crude_rod: { label: '막대 낚싯대', cost: { twig: 2 } } }, fishWater: () => ({ adj: true }), tools: [{ id: 'r', type: 'crude_rod', d: 9 }], held: 'r', hunger: 46, bodyNeed: { thirst: 0, hunger: 1, cold: 0 }, fed: true, cookRecipes: { gm: { label: '구운 피라미', forItem: 'minnow', cost: { minnow: 1 } } }, foodFx: { food: { hunger: 40 }, gm: { hunger: 3 } }, myFire: { x: me.x, y: me.y, lit: true, hrs: 9 }, cookHere: true, reach: (k, it) => (k === 'ores' ? { ok: true, item: it, list: GL } : k === 'food' ? { ok: false } : null) } };   // ★[T2414] 배고플 때만 먹을 것이 앞(안 고프면 문 여는 길 먼저)
   r.ord = [one(Object.assign({ nbr: NBR, lack: LK }, far, HG)).i, one(Object.assign({ nbr: NBR, lack: LK }, far, { I: { vvOpenFor: null } })).i, one(Object.assign({ nbr: NBR, lack: LK }, far)).i, one(Object.assign({ nbr: NBR }, far)).i, one(far).k];
   r.last = one(far).t; r.none = one({ home: G, list: { ore_gold: null }, nbr: NBR }).i; r.near = one({ home: G, list: { ore_gold: W(30, 45) }, nbr: NBR, lack: LK }).i;
   // ⑧ 떠나기 → 길 → 그 마을 판 → 채움(첫 의뢰 지남) → 돌아가기 → 다시 제 마을
@@ -109,7 +109,7 @@ const T = {
   ok(/광석은 나오지 않았습니다/.test(OFF.a[0]) && !OFF.a[3], '⑤ 끔 = 종전 글 · 칸 없음', OFF.a[0]);
   ok(/지금까지 구리 광석 3\.0kg을 모았습니다\. 3\.5kg이 모여 1개가 되어야 낼 수 있습니다\./.test(R.part), '⑥ 칸이 모인 몫을 말하고 낱개가 돼야 낸다고 함', R.part);
   ok(T.pick(R) && /금 광석/.test(R.have) && !/여러 날/.test(R.have), '⑥ 모인 구리가 납보다 앞(모인 것이 없으면 납) · 가려낸 금 하나를 남은 수에서 뺌', `${R.pick.join(' ↔ ')} · ${R.have}`);
-  ok(T.ord(R), '⑦ 여러 날짜리뿐 → 먹을 것 → 마을 창 → 마을 재료 → 이웃 마을 부탁 → 그 부탁', R.ord.join(' → '));
+  ok(T.ord(R), '⑦ 여러 날짜리뿐 → 배고프면 먹을 것 → 마을 창 → 마을 재료 → 이웃 마을 부탁 → 그 부탁', R.ord.join(' → '));
   ok(/^여러 날 걸리는 부탁입니다\. /.test(R.last) && R.none === '이웃 마을 부탁 — 나' && R.near === '마을 재료 — 나무 모으기', '⑦ 「여러 날」이 맨 앞 · 닿는 광맥이 없어도 뒤로 · ★[T2414] 60분 안이어도 빈터 없는 손님은 문 여는 길 먼저', R.last);
   ok(/이웃 마을 부탁/.test(R.tour[0]) && /나 마을로 가기/.test(R.tour[1]) && /나 부탁/.test(R.tour[2]) && /나 부탁/.test(R.tour[3]) && /가 마을로 돌아가기/.test(R.tour[4]) && /가 마을로 돌아가기/.test(R.tour[5]) && /처음 들어간 마을로 돌아가십시오/.test(R.tour[6]), '⑧ 떠나기 → 가기 → 얻기 → 내기 → 돌아가기', R.tour.join(' → '));
   ok(R.again[0] === '마을 재료 — 나무 모으기' && R.again[1] === 'ore_gold' && R.again[2] === 'lot', '⑧ 첫 의뢰가 지난 뒤에도 같은 차례 · 빈터가 열리면 빈터로', R.again.join(' · '));

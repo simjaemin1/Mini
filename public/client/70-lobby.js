@@ -2110,7 +2110,9 @@ function onbIdlePlan(I, K, s) {
 //     다 없으면 null — 그 부탁을 종전처럼 말한다.
 const onbNoLot = (I, s) => !!(I && !I.homeOwn && s && !s.lotOk && !s.own);
 function onbLateFirst(I, K, s) {
-  return (I.homeOwn ? onbSelfFoodPlan(I, K) : onbGuestFood(I, K)) || onbIdlePlan(Object.assign({}, I, { idleAll: true }), K, s);
+  const idle = () => onbIdlePlan(Object.assign({}, I, { idleAll: true }), K, s);
+  if (I.homeOwn) return onbSelfFoodPlan(I, K) || idle();
+  return ((((I.bodyNeed) || {}).hunger | 0) >= 1 && onbGuestFood(I, K)) || idle() || onbGuestFood(I, K);   // ★[T2414] 배고프면 먹을 것이 먼저 · 안 고프면 하루치 모으기는 문 여는 길 뒤
 }
 // ★★[T2414 2026-12-27 · PM 카드] 빈터 없는 손님에게는 빈터 문을 여는 길을 먼저 말한다 — 문을 여는 것은 제 마을 부탁 하나를 다 채우는 것 · 또는 이웃 마을 부탁과 이번 단계 재료를 다 채운 것이 합쳐 셋(서버 `ONB_LOT_AFTER`).
 //     왜(보고/T2409 4절): 문이 열린 손님 넷은 다 집을 지었고, 안 열린 여덟은 60분 끝에 0 ÷ 3 이었다. 걸린 부탁이 0 이면 「쉬어 가기」 · 광석뿐이면(기대 60분 안) 계속 캐기만 시켰다.
@@ -2712,11 +2714,13 @@ function onbNextPlan(I) {
         if (wn && wn.body) { wn.place = place; return onbSickNote(I, wn); }   // 배고픔 걸음은 제 쪽 · 걸음을 이미 말한다
         p = wn;
       }
-      if (sf) p = sf;
+      const door = () => (no ? onbDoorTail(I, s, onbIdlePlan(Object.assign({}, I, { idleAll: true }), K, s)) : null);   // ★[T2414] 빈터 없는 손님 — 안 고프면 문 여는 길이 하루치 모으기보다 먼저(`onbLateFirst` 와 같은 차례 · 불 피우기는 그 앞)
+      const dr = ((((I.bodyNeed) || {}).hunger | 0) >= 1 || (p && !I.myFire)) ? null : door();
+      if (dr || sf) p = dr || sf;
       p = p || onbSelfFoodPlan(I, K);   // ★[T2209] 집이 선 마을 사람 — 부탁이 없으면 "쉬어 가기" 대신 제 먹을 것 마련(집 없음 · 할 것 없음 = null → 종전)
       p = p || onbGuestFood(I, K);   // ★[T2399] 집 없는 손님도
       if (p && p.guestFood) { p.place = place; return onbSickNote(I, p); }   // 배고픔 칸은 제 쪽 · 걸음을 이미 말한다(`onbWinterFish` 와 같은 길)
-      p = p || (no ? onbDoorTail(I, s, onbIdlePlan(Object.assign({}, I, { idleAll: true }), K, s)) : onbIdlePlan(I, K, s));   // ★[T2414] 빈터 없는 손님도 · ★[T2251] 쉬어 가기 앞 — 제 마을 창을 아직 안 열었으면 열기 · ★[T2394] 마을 재료 · 이웃 마을 부탁
+      p = p || door() || onbIdlePlan(I, K, s);   // ★[T2251] 쉬어 가기 앞 — 제 마을 창을 아직 안 열었으면 열기 · ★[T2394] 마을 재료 · 이웃 마을 부탁
       const BK = onbBoardKeyTxt();   // ★[T2209 ⓑ]
       p = p || { stage: 'rest', item: '쉬어 가기',   // ★[T2138] 급한 일이 없으면 불 하나를 피우는 걸음이 먼저(다 피우고 불 창이 없으면 "불 곁에서 밤 나기")
         guide: [said ? `촌장이 “${said}” 하고 일렀습니다. ` : heavy ? '지금 채울 수 있는 마을 부탁이 없습니다. ' : '지금은 마을에 급한 일이 없다고 합니다. ', `${BK[2]}${BK[0]}`, K('Shift G'), BK[1]],
