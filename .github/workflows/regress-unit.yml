@@ -722,7 +722,7 @@ jobs:
       fail-fast: false
       matrix:
         # <ci-class srv — scripts/ci-class.js --write-yml 이 쓴다 · 손으로 고치지 않는다>
-        # 분류표 2026-12-26 · 서버 117종 · 잡 5개(합 초 377 · 377 · 377 · 377 · 377 — 가장 긴 판 · 이 상자)
+        # 분류표 2026-12-26 · 서버 118종 · 잡 5개(합 초 377 · 377 · 377 · 377 · 378 — 가장 긴 판 · 이 상자)
         include:
           - srv: '1/5'
             list: >-
@@ -848,6 +848,7 @@ jobs:
               test-t2312-stale-join.js
               test-t2329-ghost-hand.js
               test-t2410-home-vein.js
+              test-t2418-bake-idle.js
               test-well.js
               test-xhost-env.js
               test-zone-fauna.js
