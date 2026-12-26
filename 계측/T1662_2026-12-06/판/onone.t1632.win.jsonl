@@ -1,0 +1,7 @@
+{"d":30,"harvestWin":0,"huntWin":0,"granaryFE":30167.9,"fdWin":0,"fdCum":0,"pop":1186,"cpuSec":166.9,"cpuPerDay":1.644,"winFrom":-1}
+{"d":60,"harvestWin":0,"huntWin":0,"granaryFE":53091.4,"fdWin":0,"fdCum":0,"pop":1773,"cpuSec":303,"cpuPerDay":3.09,"winFrom":30}
+{"d":90,"harvestWin":0,"huntWin":0,"granaryFE":68796.6,"fdWin":0,"fdCum":0,"pop":2464,"cpuSec":573.4,"cpuPerDay":5.064,"winFrom":60}
+{"d":120,"harvestWin":0,"huntWin":0,"granaryFE":61716.3,"fdWin":0,"fdCum":0,"pop":2972,"cpuSec":1211.9,"cpuPerDay":9.119,"winFrom":90}
+{"d":150,"harvestWin":0,"huntWin":0,"granaryFE":49585.5,"fdWin":0,"fdCum":0,"pop":3438,"cpuSec":2144.1,"cpuPerDay":13.51,"winFrom":120}
+{"d":180,"harvestWin":0,"huntWin":0,"granaryFE":39764.8,"fdWin":18,"fdCum":18,"pop":3678,"cpuSec":2864.9,"cpuPerDay":15.263,"winFrom":150}
+{"d":199,"harvestWin":0,"huntWin":0,"granaryFE":46075.1,"fdWin":69,"fdCum":87,"pop":3725,"cpuSec":3182.9,"cpuPerDay":15.404,"winFrom":180}
