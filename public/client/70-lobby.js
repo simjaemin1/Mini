@@ -1632,7 +1632,7 @@ function onbGetStep(I, K, k, t, pre, tail, base) {
   const w = (T.via || {})[k], v = w ? (T.verbs || {})[w.verb] : null;
   if (t !== 2 || !v) return null;
   const none = onbNoTreeFor(I, w.res), tp = none ? null : onbToolPlan(Object.assign({}, I, { need: { verb: w.verb } }));
-  if (tp) { tp.guide = [pre].concat(tp.guide); for (const x of Object.keys(base)) if (x !== 'stage' && x !== 'item') tp[x] = base[x]; return tp; }
+  if (tp) { tp.guide = [pre].concat(tp.guide); for (const x of Object.keys(base)) if (x !== 'stage' && x !== 'item' && !(x === 'target' && !base.target)) tp[x] = base[x]; return tp; }   // ★[T2414] 부르는 쪽의 빈 목표가 도구 재료 자리(덤불 · 바위 쪽과 걸음)를 지우지 않는다 — 여름 임업1 이 이웃 마을에서 14걸음 옆 덤불을 두고 12분 섰다
   const noun = ko(w.res), at0 = I.nearRes ? I.nearRes([w.res]) : null, at = (at0 && !at0.cut && !at0.land) ? at0 : null;
   return Object.assign({}, base, { noun, target: at ? { x: at.x, y: at.y } : null, ...(none ? { noTree: true } : {}),
     guide: [`${pre}${noun} 곁에서 `, K('E')].concat(join(` 키로 ${v.act} 수 있습니다.${at ? '' : ' ' + onbLookTxt(I, noun, !!(at0 && at0.cut), at0 && at0.land, w.res)}`)) });

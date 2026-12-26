@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 // @regress
-// @bait 4
+// @bait 5
 // === scripts/test-t2414-door-first.js — 빈터 없는 손님에게 빈터 문을 여는 길을 먼저 말한다 (T2414) ===
 // ★왜 [지시 T2414 · 보고/T2409 4절] 문이 열린 손님 넷은 다 집을 지었고, 안 열린 여덟은 60분 끝에 0 ÷ 3 이었다. 서버 문(이웃 부탁 + 이번 단계 재료 합 셋)은 있는데 칸이 그 길을 안 말했다.
 // 클라 칸(vm · 제품 글자 그대로 · 서버 0):
 //   ㉠ 걸린 부탁이 0 인 빈터 없는 손님 — 배고프면 먹을 것 → 마을 창 → 마을 재료 → 이웃 마을 부탁 → 하루치 먹을 것 모으기 → 쉬어 가기(하루치가 먼저면 여름 임업1 이 28분 내내 베리와 쉼터 사이를 맴돌았다) · 인사를 받았으면 게시판을 조용히 묻는다 · 나중에 걸린 부탁도 말함
 //   ㉡ 광석뿐인 부탁(기대 60분 안) — 문 여는 길 먼저 · 끝에 까닭과 미룬 광석 부탁 · 할 것이 없으면 그 광석 · 제 마을 물고기 부탁이 같이 있으면 그것 · 집터가 열렸으면 빈터로
 //   ㉢ 다 모아 든 제 마을 부탁 — 배고픔 1단계 · 첫 끼 앞이라도 내기 먼저 · 허기 20 이면 먹기 · 이웃 마을 부탁이면 종전
-// 미끼: ㉠ 쉬어 가기 앞 문을 되돌림 → ㉠ · ㉡ 광석을 여러 날짜리만 미룸 → ㉡ · ㉢ 첫 끼 문을 되돌림 → ㉢ · ㉣ 하루치 모으기를 앞으로 되돌림 → ㉠ · ㉡ (자리마다 1곳)
+// 미끼: ㉠ 쉬어 가기 앞 문을 되돌림 → ㉠ · ㉡ 광석을 여러 날짜리만 미룸 → ㉡ · ㉢ 첫 끼 문을 되돌림 → ㉢ · ㉣ 하루치 모으기를 앞으로 되돌림 → ㉠ · ㉡ · ㉤ 빈 목표가 재료 자리를 지움 → ㉠ (자리마다 1곳)
 'use strict';
 const path = require('path'), fs = require('fs'), vm = require('vm');
 const LB = require('./lib-bait');
@@ -33,7 +33,7 @@ function client(src) {
       recipes: { pickaxe: { cost: { wood: 3 } }, crude_rod: { label: '막대 낚싯대', cost: { twig: 1, fiber: 2 } } }, bldRecipes: {}, cookRecipes: { gm: { label: '구운 피라미', forItem: 'minnow', cost: { minnow: 1 } } }, foodFx: { food: { hunger: 40 }, berry: { hunger: 6 }, gm: { hunger: 3 } },
       bodyNeed: { thirst: 0, hunger: 0, cold: 0 }, hunger: 60, fed: true, bag: { food: 3 }, nearRes: () => ({ x: me.x + 320, y: me.y, d: 320, type: 'tree' }), boardFood: () => null, fishWater: () => ({ adj: true }), winterOff: false, day: true, homeOwn: false, vvOpenFor: 1, tools: [{ id: 'p', type: 'pickaxe', d: 9 }, { id: 'a', type: 'axe', d: 9 }].concat(ROD), held: 'a',
       myFire: { x: me.x, y: me.y, lit: true, hrs: 9 }, cookHere: true, boards: (v) => (v === at ? { rows, nbr: o.nbr || [], at: 10 } : null), reach: (k, it) => (k === 'ores' ? { ok: true, item: it, list: { ore_copper: { steps: 9, walk: 1, one: 30, first: 30, dug: 0 } } } : k === 'trip' ? { ok: true, item: it, dir: '남쪽', steps: 321 } : k === 'vein' ? { ok: true, item: it, dir: '남쪽', steps: 12, around: false } : k === 'food' ? { ok: false } : null), vvLack: o.lack || [], vvNeed: null }, o.I || {});
-    X.__I = I; const p = vm.runInContext('onbNextPlan(__I)', X) || {}; return { i: p.item, k: p.qItem, stage: p.stage, d: !!p.deliver, t: (p.guide || []).map((q) => (q && q.k ? `[${q.k}]` : q)).join('') }; };
+    X.__I = I; const p = vm.runInContext('onbNextPlan(__I)', X) || {}; return { i: p.item, k: p.qItem, stage: p.stage, d: !!p.deliver, t: (p.guide || []).map((q) => (q && q.k ? `[${q.k}]` : q)).join(''), at: !!p.target }; };
   const E = { bag: { twig: 1 } }, HU = { bag: { twig: 1 }, held: 'r', hunger: 46, bodyNeed: { thirst: 0, hunger: 1, cold: 0 } }, r = {};   // E = 가방에 먹을 것 0 · 안 배고픔 · HU = 배고픔 1단계
   // ㉠
   r.none = [plan([], { lack: LK, nbr: NBR, I: HU }), plan([], { lack: LK, nbr: NBR, I: Object.assign({ vvOpenFor: null }, E) }), plan([], { lack: LK, nbr: NBR, I: E }), plan([], { nbr: NBR, I: E }), plan([], { I: Object.assign({}, E, { held: 'r' }) }), plan([])];
@@ -41,6 +41,9 @@ function client(src) {
   r.late = plan([row('wood')], { quiet: true }); r.lot = plan([], { lack: LK, state: { lotOk: true, lot: { x: 9000, y: 0, r: 5 } } }).stage;
   const peek = (g) => { sent.length = 0; CLK.t += 1e6; X.__g = g; vm.runInContext('onbGreetGot = __g; onbBoardAsk = null; onbBoardPeek({ nearVid: 1, homeOwn: false, state: { vid: 1 }, trip: null })', X); return sent.length; };
   r.peek = [peek({ vid: 1, quest: null }), peek(null)];
+  //   연장이 없으면 재료 자리(덤불)를 가리킨다 — 마을 재료 · 이웃 마을 부탁 둘 다
+  const NT = { recipes: { axe: { label: '돌도끼', cost: { twig: 1 } } }, toolCfg: Object.assign({}, TC, { bare: { twig: ['berry_bush'] } }), nearRes: () => ({ x: me.x + 320, y: me.y, d: 320, type: 'berry_bush' }), tools: [], held: null };
+  r.tool = [plan([], { lack: LK, I: NT }), plan([], { vid: 1, I: Object.assign({}, NT, { nearVid: 2, trip: { vid: 2, name: '나', item: 'wood', n: 5, t: 5 }, boards: (v) => (v === 2 ? { rows: [Object.assign(row('wood'), { rewN: 30 })], nbr: [], at: 10 } : { rows: [], nbr: [], at: 10 }) }) })];
   // ㉡
   r.ore = [plan([ORE], { lack: LK, nbr: NBR, I: E }), plan([ORE], { nbr: NBR, I: E }), plan([ORE])]; r.oreFirst = plan([ORE], { lack: LK, state: { firstDone: true } }).i; r.oreFish = plan([ORE, FISH], { lack: LK, I: { held: 'r' } });
   r.oreHome = plan([ORE], { lack: LK, state: { own: { need: 5 } } }).k;
@@ -53,6 +56,7 @@ const seq = (a) => a.map((q) => q.i).join('|');
 const T = {
   a: (r) => seq(r.none) === '물고기 낚기|마을 창 열기|마을 재료 — 나무 모으기|이웃 마을 부탁 — 나|물고기 낚기|쉬어 가기',
   b: (r) => seq(r.ore.slice(0, 2)) === '마을 재료 — 나무 모으기|이웃 마을 부탁 — 나' && r.ore[2].k === 'ore_copper',
+  e: (r) => r.tool.every((q) => / 만들기$/.test(q.i) && q.at),
   c: (r) => r.give.every((q) => q.d && /납품/.test(q.t)),
 };
 const R = client(LSRC);
@@ -62,6 +66,7 @@ ok(/2번 더 하면 촌장이 빈터를 내어 줍니다/.test(R.none[2].t) && /
 ok(R.first[0] === '마을 재료 — 나무 모으기' && R.first[1] === '게시판 의뢰 하기', '㉠ 첫 의뢰가 지난 뒤에도 · 할 것이 없으면 종전 칸', R.first.join(' · '));
 ok(R.late.k === 'wood' && R.lot === 'lot', '㉠ 인사 뒤에 걸린 제 마을 부탁도 말함 · 빈터가 열렸으면 빈터로', `${R.late.i} · ${R.lot}`);
 ok(R.peek.join() === '1,0', '㉠ 부탁이 0 이어도 인사를 받았으면 게시판을 한 번 묻는다 · 인사 전이면 안 묻음', R.peek.join());
+ok(T.e(R), '㉠ 연장이 없으면 그 재료(덤불)의 자리를 가리킨다 — 마을 재료 · 이웃 마을 부탁', R.tool.map((q) => `${q.i} ${q.at}`).join(' · '));
 ok(T.b(R), '㉡ 광석뿐(기대 30분) — 마을 재료 → 이웃 마을 부탁 → 할 것이 없으면 그 광석', `${seq(R.ore)}`);
 ok(/구리 광석 부탁은 그 뒤에 해도 됩니다/.test(R.ore[0].t) && R.oreFirst === '마을 재료 — 나무 모으기', '㉡ 미룬 광석 부탁을 끝에 적음 · 첫 의뢰가 지난 뒤에도', R.ore[0].t);
 ok(R.oreFish.k === 'fish' && R.oreHome === 'ore_copper', '㉡ 제 마을 물고기 부탁이 같이 있으면 그것(하나로 열림) · 빈터 문과 상관없는 사람은 종전', `${R.oreFish.i} · ${R.oreHome}`);
@@ -72,10 +77,12 @@ console.log('\n미끼');
 const bait = (a, b, f) => { const s = LB.swap(LSRC, a, b); let red = false; if (s.n === 1) red = !f(client(s.src)); return { n: s.n, red }; };
 const b1 = bait('const door = () => (no ? onbDoorTail(I, s, onbIdlePlan(Object.assign({}, I, { idleAll: true }), K, s)) : null);', 'const door = () => null;', T.a);
 const b4 = bait('if (dr || sf) p = dr || sf;', 'if (sf) p = sf;', T.a), b5 = bait('&& onbGuestFood(I, K)) || idle() || onbGuestFood(I, K);', '&& onbGuestFood(I, K)) || onbGuestFood(I, K) || idle();', T.b);
+const b6 = bait(" && !(x === 'target' && !base.target)", '', T.e);
 const b2 = bait('(q.late || (q.ore && no))', 'q.late', T.b);
 const b3 = bait("const onbDoorAsk = (I, s, p) => !!(p && p.deliver && onbNoLot(I, s) && p.gate === s.vid);", 'const onbDoorAsk = () => false;', T.c);
 ok(b1.n === 1 && b1.red, '미끼 ㉠ 쉬어 가기 앞 문을 되돌림 → ㉠ 빨강 — 바꾼 자리 1곳', `${b1.n}`);
 ok(b4.n === 1 && b4.red && b5.n === 1 && b5.red, '미끼 ㉣ 하루치 모으기를 문 여는 길 앞으로 되돌림(부탁 0 · 광석뿐) → ㉠ · ㉡ 빨강 — 바꾼 자리 1곳씩', `${b4.n} · ${b5.n}`);
+ok(b6.n === 1 && b6.red, '미끼 ㉤ 빈 목표가 재료 자리를 지우게 되돌림 → ㉠ 빨강 — 바꾼 자리 1곳', `${b6.n}`);
 ok(b2.n === 1 && b2.red, '미끼 ㉡ 여러 날짜리 광석만 미룸 → ㉡ 빨강 — 바꾼 자리 1곳', `${b2.n}`);
 ok(b3.n === 1 && b3.red, '미끼 ㉢ 첫 끼 앞 납품을 되돌림 → ㉢ 빨강 — 바꾼 자리 1곳', `${b3.n}`);
 console.log(`\n${fail ? '✗' : '✓'} ${pass} 통과 · ${fail} 실패`);
