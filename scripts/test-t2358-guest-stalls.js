@@ -223,7 +223,7 @@ ok([R.vWait, R.vOut, R.vOther].every((q) => /금 광석은 광맥에서 곡괭�
 ok(R.sent === '[{"type":"reach_ask","kind":"vein","item":"ore_gold"},{"type":"reach_ask","kind":"vein","item":"ore_silver"},{"type":"reach_ask","kind":"rock"}]', '③ 같은 칸 같은 품목은 한 번 · 품목이 바뀌면 다시 · 다른 물음의 쪽지는 종전 꼴', R.sent);
 ok(T.d(R), '④ 낮 · 배고픔 1단계 → 낚시 · 보이는 덤불 · 가방 먹기가 불 곁보다 먼저', `${R.dFish.item} | ${R.dBush.item} | ${R.dEat.item}`);
 ok([R.dNight, R.dCold, R.dFull, R.dNowhere].every((q) => STAY.test(q.t)) && !R.dNoFire.p.fishLadder, '④ 추위 무들이 있으면(밤 · 낮 · 안 고픔 · 갈 데 없음) 불 곁 그대로 · 불이 없으면 불부터', `${R.dNight.t} | ${R.dNoFire.item}`);
-ok(/day: \(typeof worldClock [^\n]*!\(darknessLevel\(\) > 0\)/.test(LSRC) && /reach: \(kind, item\) => onbReachGet\(c, kind, item\)/.test(LSRC), '④ [이음] 칸 입력에 낮 · 품목이 실림');
+ok(/day: \(typeof worldClock [^\n]*!\(darknessLevel\(\) > 0\)/.test(LSRC) && /reach: \(kind, item, vid\) => onbReachGet\(c, kind, item, vid\)/.test(LSRC), '④ [이음] 칸 입력에 낮 · 품목이 실림');
 
 function run(arm) {   // 아이 셋을 나란히(저마다 제 DB · 제 포트)
   return new Promise((res) => {
