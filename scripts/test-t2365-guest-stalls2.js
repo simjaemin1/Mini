@@ -26,7 +26,7 @@ const rd = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const ZB = {
   e: ["if (!r || r.type !== 'tree' || _t2262Known(x, y) == null || _t2304WetAdj(x, y)) return null;", 'if (!r) return [tx, ty];'],
   f: ["const dig = kind === 'vein' ? _t2365DigCell(p, item) : null;", 'const dig = null;'],
-  g: ['if (q.near && !q.S.res) {', 'if (false) {'],   // ★[T2366] 물러나는 줄이 옮겨감
+  g: ['if (q.near && !q.S.res && !q.past) {', 'if (false) {'],   // ★[T2366] 물러나는 줄이 옮겨감
   h: ['    if (!activeChunkKeys.has(ck)) {\n      const g =', '    if (false) {\n      const g ='],
 };
 
