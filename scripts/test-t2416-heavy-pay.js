@@ -8,7 +8,7 @@
 //   ② 켬에서도 삯이 0개인 부탁은 안 섬(T2382 의 그 문)
 // 클라(vm · 제품 글자):
 //   ③ 내기 전 — 삯이 한도보다 무거우면 · 짐 여유를 넘으면 · 넉넉하면 없음 · 게시판 줄(제 마을 · 이웃)과 칸 밑 줄이 같은 글
-//   ④ 받은 뒤 — 집터 없음: 돌은 그 자리에(터 값 돌 8개는 남김) · 먹을 것 · 가죽은 버리라 안 하고 짐 줄로 · 집터: 가는 길 · 닿으면 단추 · 배고픔 걸음은 안 끊음
+//   ④ 받은 뒤 — 집터 없음: 돌은 그 자리에(터 값 돌 8개는 남김) · 먹을 것 · 가죽은 버리라 안 하고 짐 줄로 · 집터: 가는 길 · 닿으면 단추 · 배고픔 걸음 · 선 자리에서 짓는 걸음은 안 끊음
 //   ⑤ 안 무거움 · 더미가 혼자 한도를 안 넘음 · 내는 걸음 · 단추 걸음 = 종전 칸 그대로(같은 객체)
 // 미끼: ㉠ 단위를 안 곱함(서버) → ① · ㉡ 걸음에 쓸 몫을 안 남김(칸) → ④
 'use strict';
@@ -68,8 +68,8 @@ const C = client(LSRC), row = { item: 'fish', give: ['minnow'], remain: 1, fille
   ok(keepUse(C) && /짐 2567 kg · 가벼울 때 25 kg\)\. 쓸 만큼만 지고 나머지 돌 633개는 여기 내려놓으십시오/.test(C.txt(p)) && p.place === '어촌1' && C.call('onbCarryLine', C.I({ stone: 641, wood: 1 }), p) === '', '④ 집터 없음 — 터 값 돌 8개만 남기고 그 자리에 · 단추 · 밑줄은 겹쳐 말하지 않음', C.txt(p));
   const rest = { stage: 'rest', item: '쉬어 가기', guide: [''], target: null }, hI = C.I({ hide: 20 }), hp = C.call('onbPayPack', hI, rest), fI = C.I({ food: 100 }), fp = C.call('onbPayPack', fI, rest), hl = C.call('onbCarryLine', hI, hp), fl = C.call('onbCarryLine', fI, fp);
   ok(hp === rest && fp === rest && /나머지 가죽 16개는 집터나 상자에 내려놓으십시오\. 집터를 잡으면 거기 둘 수 있습니다/.test(hl) && /나머지 곡식 65개는/.test(fl) && !/버리/.test(hl + fl), '④ 가죽 · 곡식 삯은 버리라 하지 않고 짐 줄이 말함', `${hl} / ${fl}`);
-  const lot = (d, on1) => ({ packLot: { x: me.x + d * 32, y: me.y, on: on1 } }), go = C.call('onbPayPack', C.I({ stone: 641 }, lot(100, false)), rest), at = C.call('onbPayPack', C.I({ food: 100 }, lot(0, true)), rest), eat = { stage: 'eat', body: 'hunger', item: '물가로 가기', guide: [''] }, ea = C.call('onbPayPack', C.I({ stone: 641 }, lot(100, false)), eat);
-  ok(!go.btn && go.target.x === me.x + 3200 && /^내 집터는 \S.*으로 100걸음입니다\. 짐이 무거워/.test(C.txt(go)) && /집터에 내려놓으십시오/.test(C.txt(go)) && at.btn === 'drop' && at.dropLot.item === 'food' && at.dropLot.n === 65 && /여기 내 집터에/.test(C.txt(at)) && ea === eat, '④ 집터가 있으면 집터로 · 닿으면 단추 · 배고픔 걸음은 안 끊음', `${C.txt(go)} / ${C.txt(at)}`); }
+  const lot = (d, on1) => ({ packLot: { x: me.x + d * 32, y: me.y, on: on1 } }), go = C.call('onbPayPack', C.I({ stone: 641 }, lot(100, false)), rest), at = C.call('onbPayPack', C.I({ food: 100 }, lot(0, true)), rest), eat = { stage: 'eat', body: 'hunger', item: '물가로 가기', guide: [''] }, ea = C.call('onbPayPack', C.I({ stone: 641 }, lot(100, false)), eat), bd = { stage: 'build', item: '내 집 짓기', guide: [''], target: null }, bo = C.call('onbPayPack', C.I({ stone: 641 }, lot(100, false)), bd);
+  ok(!go.btn && go.target.x === me.x + 3200 && /^내 집터는 \S.*으로 100걸음입니다\. 짐이 무거워/.test(C.txt(go)) && /집터에 내려놓으십시오/.test(C.txt(go)) && at.btn === 'drop' && at.dropLot.item === 'food' && at.dropLot.n === 65 && /여기 내 집터에/.test(C.txt(at)) && ea === eat && bo === bd, '④ 집터가 있으면 집터로 · 닿으면 단추 · 배고픔 걸음 · 선 자리에서 짓는 걸음은 안 끊음', `${C.txt(go)} / ${C.txt(at)}`); }
 { const rest = { stage: 'rest', item: '쉬어 가기', guide: [''] }, same = (bag, p, o) => C.call('onbPayPack', C.I(bag, o), p) === p;
   ok([same({ stone: 6 }, rest), same({ stone: 6, wood: 8 }, rest), same({ stone: 641 }, { stage: 'quest', deliver: true, guide: [] }), same({ stone: 641 }, { stage: 'eat', btn: 'eat', guide: [] }), same({ stone: 641 }, { stage: 'quest', qItem: 'stone', guide: [] }), same({ stone: 641 }, null)].every(Boolean), '⑤ 가볍거나 한 더미가 혼자 한도를 안 넘거나 · 내는 걸음 · 단추 걸음 · 그 물건을 모으는 부탁 = 종전 칸 그대로'); }
 
