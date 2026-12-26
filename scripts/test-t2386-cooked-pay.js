@@ -88,7 +88,7 @@ const J = JSON.stringify, near = (a, b, e) => Math.abs(a - b) < (e || 1e-3), RES
   // ⑤
   const rot = (it) => (p) => { H.Lots.reconcile(p, it, p.inventory, H.zoneGameDay()); for (const r of H.Lots.of(p, it)) r.e = (+r.e || 0) + 1000; };
   const o1 = give({ grilled_carp: 2 }, 5, { pre: rot('grilled_carp') }), o2 = give({ fish_cooked: 2 }, 5, { pre: rot('fish_cooked') });
-  ok([o1, o2].every((x) => x.left === 5 && !x.d[RES] && /상한 음식이 있습니다/.test(x.txt)) && o1.bag.grilled_carp === 2 && o2.bag.fish_cooked === 2, '⑤ 상한 구운 물고기 · 구운 생선은 안 받고 그대로 돌려줌', o1.txt);
+  ok([o1, o2].every((x) => x.left === 5 && !x.d[RES] && /상했습니다. 마을은 상한 것을 받지 않습니다/.test(x.txt)) && /구운 잉어 중 2개/.test(o1.txt) && o1.bag.grilled_carp === 2 && o2.bag.fish_cooked === 2, '⑤ 상한 구운 물고기 · 구운 생선은 안 받고 그대로 돌려줌', o1.txt);
   ok(row.give[0] === 'fish_cooked' && new Set(row.give).size === row.give.length && part.fish_cooked === 1 && give({ grilled_carp: 1 }, 3, { auto: true }).left === 0, '⑤ 게시판 줄에 받는 이름 · 몫(겹침 0) · 품목을 안 고른 납품도 채움', `${row.give.length}가지`);
 
   // ⑥
