@@ -1,0 +1,77 @@
+# ★[T2406] 임시 탐침 — 다음 커밋에서 지운다
+name: t2406-probe
+on:
+  push:
+    paths: ['.github/workflows/t2406-probe.yml']
+concurrency:
+  group: t2406-${{ github.sha }}
+env:
+  GIT_HTTP_LOW_SPEED_LIMIT: '1000'
+  GIT_HTTP_LOW_SPEED_TIME: '120'
+  TIDE_FREEZE_MS: '372603'
+  T2352_SHORT: '1'
+jobs:
+  retry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - run: sleep 600
+        id: co
+        timeout-minutes: 1
+        continue-on-error: true
+      - uses: actions/checkout@v4
+        if: steps.co.outcome == 'failure'
+        with:
+          fetch-depth: 1
+      - run: test -f scripts/ci-class.js && echo "다시 받기 섬 (앞 걸음 ${{ steps.co.outcome }})"
+  p:
+    name: 탐침 ${{ matrix.k }} ${{ matrix.i }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        k: [t2325, verbs, slicer, t1243]
+        i: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+        include:
+          - { k: t2325old, i: 1 }
+          - { k: t2325old, i: 2 }
+          - { k: verbsold, i: 1 }
+          - { k: verbsold, i: 2 }
+          - { k: verbsold, i: 3 }
+          - { k: verbsold, i: 4 }
+          - { k: verbsold, i: 5 }
+          - { k: t1243seq, i: 1 }
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+      - run: npm ci --no-audit --no-fund
+      - if: startsWith(matrix.k, 'verbs')
+        run: bash scripts/ci-playwright.sh chromium
+      - name: 되풀이
+        run: |
+          set +e; bad=0; K='${{ matrix.k }}'; mkdir -p /tmp/out
+          one() { local t=$1; shift; local s=$(date +%s); "$@" > /tmp/out/$t.log 2>&1; local r=$?; echo "@@ $K ${{ matrix.i }} $t rc=$r $(($(date +%s)-s))s"; [ $r = 0 ] || { grep '✗' /tmp/out/$t.log | cut -c1-400; return 1; }; }
+          case $K in
+            t2325) for n in 1 2 3; do one $n node scripts/test-t2325-far-lane.js || bad=1; grep '몫 ' /tmp/out/$n.log | cut -c1-240; done ;;
+            t2325old) for n in 1 2 3 4 5; do T2325_GAP=30 one $n node scripts/test-t2325-far-lane.js; grep '몫 ' /tmp/out/$n.log | cut -c1-240; done ;;
+            slicer) for n in 1 2; do one $n node scripts/test-tick-slicer.js || bad=1; grep '2B 안' /tmp/out/$n.log | cut -c1-260; done ;;
+            t1243) for n in 1 2; do one $n node scripts/test-t1243-farm-on.js || bad=1; grep '판 시계\|미끼' /tmp/out/$n.log | cut -c1-400; done ;;
+            t1243seq) T1243_PAR=1 one 1 node scripts/test-t1243-farm-on.js; grep '판 시계\|미끼' /tmp/out/1.log | cut -c1-400 ;;
+            verbs|verbsold)
+              H=e2e-verbs.js
+              [ $K = verbs ] || { cp 계측/T2406_2026-12-26/e2e-verbs-옛.js scripts/e2e-verbs-t2406old.js; H=e2e-verbs-t2406old.js; }
+              cp 계측/T2403_2026-12-26/loup.py /tmp/loup.py
+              lane() { mkdir -p /home/runner/tmp$1; chmod 1777 /home/runner/tmp$1
+                sudo -E env PATH="$PATH" HOME="$HOME" unshare -n -m bash -c "python3 /tmp/loup.py; mount --bind /home/runner/tmp$1 /tmp; exec runuser -u runner --preserve-environment -- node scripts/$H"; }
+              one a lane a & A=$!; one b lane b & B=$!
+              wait $A || bad=1; wait $B || bad=1
+              grep -h '④-b' /tmp/out/*.log | cut -c1-330; tail -qn 1 /tmp/out/*.log
+              [ $K = verbs ] || bad=0 ;;
+          esac
+          exit $bad
