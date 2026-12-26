@@ -3461,7 +3461,7 @@ function onbPayPack(I, p) {
   if (on) return Object.assign(base, drop, { guide: [`${why}여기 내 집터에 내려놓으십시오. ${keep}`] });
   if (!home) return Object.assign(base, drop, { guide: [`${why}여기 내려놓으십시오. 땅에 둔 짐은 시간이 지나면 사라지지만 둘레에서 다시 얻을 수 있습니다.`] });
   const w = onbWordsWhere(I, '내 집터', I.packLot);
-  return Object.assign(base, { target: { x: I.packLot.x, y: I.packLot.y }, noun: '내 집터', guide: [`${w ? w + ' ' : ''}${why}집터에 내려놓으십시오. ${w ? '' : '내 집터는 화살표 쪽입니다. '}${keep}`] });
+  return Object.assign(base, { target: { x: I.packLot.x, y: I.packLot.y }, noun: '내 집터', guide: [`${w ? w.text + ' ' : ''}${why}집터에 내려놓으십시오. ${w ? '' : '내 집터는 화살표 쪽입니다. '}${keep}`] });
 }
 function onbPayLine(I, p) {   // ① 의 칸 쪽 — 내는 걸음이면 그 부탁 줄의 삯 무게 한 줄 | ''
   if (!p || !p.deliver || !I || !I.boards) return '';
