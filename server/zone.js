@@ -22596,9 +22596,9 @@ function _t2424Way(F, x, y, said) {   // 풀린 칸에서의 답 몸
   const open = (ax, ay, bx, by) => bx >= 0 && by >= 0 && bx < ZONE.zoneWidth && by < ZONE.zoneHeight && !isTerrainBlockedLocal(bx, by) && (_t2358Bare(F.S, T(ax), T(ay)) || !isBlockedByWall(bx, by, ax, ay, 0));
   const steps = Math.max(1, Math.round(all));
   //   낱말마다 그 폭의 가운데로 곧게 걸어 본 칸 — "간 걸음 + 거기서 남은 걸음"이 작은 말을 고른다. 걸음 넷에 하나까지는 더 돌아도 길게 가는 말(T2422 와 같은 자)
-  const A = new Map(); for (let k = 0; k < 64; k++) { const a = k * Math.PI / 32, u = Math.cos(a), v = Math.sin(a), w = Onboarding.dirWord(u, v), o = A.get(w) || { x: 0, y: 0 }; o.x += u; o.y += v; A.set(w, o); }
+  const A = new Map(); for (let k = 0; k < 64; k++) { const a = k * Math.PI / 32, u = Math.cos(a), v = Math.sin(a), w = Onboarding.dirWord(u, v), o = A.get(w) || { u: 0, v: 0 }; o.u += u; o.v += v; A.set(w, o); }
   const L = [], far = new Map(); let lo = Infinity;
-  for (const [w, o] of A) { const h = Math.hypot(o.x, o.y), ux = o.x / h * 32, uy = o.y / h * 32; let px = x, py = y;
+  for (const [w, o] of A) { const h = Math.hypot(o.u, o.v), ux = o.u / h * 32, uy = o.v / h * 32; let px = x, py = y;
     go: for (let k = 1; k <= T2424_LEG; k++) { for (let q = 3; q >= 0; q--) { const nx = x + ux * (k - q / 4), ny = y + uy * (k - q / 4); if (!open(px, py, nx, ny)) break go; px = nx; py = ny; }
       far.set(w, k); const d = _t2424At(F, T(px), T(py)); if (d < Infinity && d < all) { const s = k + d; if (s < lo) lo = s; L.push({ w, n: k, s, x: px, y: py }); } } }
   //   종전 글(「빈터는 △으로 n걸음」)로 되는 자리 — 빈터 가운데로 곧게 걸어 터 자리에 들고 · 그 낱말대로 걸어도 한 토막 안에서 안 막힌다(곧은 줄만 보면 낱말대로 걷다 물가에 선다)
