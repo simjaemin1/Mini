@@ -95,7 +95,7 @@ ok(/이 둘레에서 채우기 어렵습니다/.test(r.hard[0]) && r.hard[1] !==
 ok(r.heavy.i === '떠나기 전에 짐 덜기' && /곡식 37개를 집터에 두고/.test(r.heavy.t) && r.light === '이웃 마을 부탁 — 나', '⑤ 무거우면 떠나기 전에 집터에 짐을 둠', r.heavy.t);
 {
   const S = rd('public/client/47-s-board.js'), X = { itemPic: (k) => `<i>${k}</i>`, itemKo: (k) => KO[k] || k }; vm.createContext(X);
-  vm.runInContext(cut(S, 'const boardAgo', ';\n') + cut(S, 'function boardNbrHtml(', '\n}\n'), X);
+  vm.runInContext(cut(S, 'const boardAgo', ';\n') + cut(S, 'function boardPayNote(', '\n}\n') + cut(S, 'function boardNbrHtml(', '\n}\n'), X);
   X.N = [{ vid: 2, name: '나', dir: '북쪽', min: 4, item: 'wood', qty: 5, rewItem: 'food', rewQty: 30.4, rewN: 30, ago: 0 }, { vid: 2, name: '나', dir: '북쪽', min: 4, item: 'stone', qty: 2, rewItem: 'food', rewQty: 5, ago: 3 }];
   const h = vm.runInContext('boardNbrHtml(N)', X).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
   ok(/이웃 마을의 부탁 나 북쪽으로 걸어서 4분쯤/.test(h) && /나무 5 food 곡식 30 오늘 들음/.test(h) && /3일 전에 들음/.test(h) && /거둬졌을 수 있습니다/.test(h) && h.split('걸어서').length === 2 && vm.runInContext('boardNbrHtml([]) + boardNbrHtml()', X) === '', '⑤ 게시판 판 — 마을 머리 하나 · 쪽 · 분 · 들은 날 · 없으면 묶음도 없음', h);

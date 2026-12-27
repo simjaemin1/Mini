@@ -84,7 +84,13 @@ function boardRowHtml(r, i) {
     + (r.rewItem ? `<span class="bp-rew">${itemPic(r.rewItem, 16)} ${itemKo(r.rewItem)} ${r.rewN != null ? r.rewN : r.rewQty}</span>`   // ★[T2389] 일부 찬 부탁은 남은 몫을 다 채우면 받을 삯(서버가 끝수까지 셈)   // ★[T2185] 삯 = 받을 가방 낱개 수(서버 `rewN` · 없으면 종전)
       : `<span class="bp-rew">받아들임 +1</span>`)   // ★[T1341] 켬 — 갚음 0(서버가 갚을 것 칸을 비웠다) · 다 채우면 받아들임이 오른다
     + `<button class="bp-give" data-bp-give="${i}"${canGive ? '' : ' disabled'}>납품</button>`
-    + `</div>`;
+    + `</div>` + boardPayNote(r);
+}
+
+// ★[T2416] 삯이 지금 짐 여유를 넘으면 그 줄 밑에 한 줄(글 · 셈은 칸과 한 벌 `70-lobby onbPayTxt` · 수는 서버가 준 것만)
+function boardPayNote(r) {
+  const t = (typeof onbPayTxt === 'function' && typeof itemWeights !== 'undefined' && typeof myCarry !== 'undefined') ? onbPayTxt(r, itemWeights, myCarry, itemKo) : '';
+  return t ? `<div class="bp-hint bp-heavy">${t}</div>` : '';
 }
 
 // ★★[T2394 · 판정 137] 이웃 마을의 부탁 — 소문이 이 마을에 닿은 것만(서버 `nbr` · 여기서 고르거나 세지 않는다). 내는 단추는 없다: 그 마을에 가서 낸다.
@@ -98,7 +104,7 @@ function boardNbrHtml(nbr) {
     if (r.vid !== last) { last = r.vid; h += `<div class="bp-nvil"><b>${r.name}</b> ${r.dir ? `${r.dir}으로 ` : ''}걸어서 ${r.min}분쯤</div>`; }
     const n = r.rewN != null ? r.rewN : r.rewQty;
     h += `<div class="bp-row bp-nrow" data-bp-nbr="${r.vid}" data-bp-nitem="${r.item}"><span class="bp-pic">${itemPic(r.item, 20)}</span><span class="bp-name">${itemKo(r.item)}</span><span class="bp-num">${r.qty}</span>`
-      + `<span class="bp-rew">${r.rewItem ? `${itemPic(r.rewItem, 16)} ${itemKo(r.rewItem)} ${n}` : ''}</span><span class="bp-from">${boardAgo(r.ago)}</span></div>`;
+      + `<span class="bp-rew">${r.rewItem ? `${itemPic(r.rewItem, 16)} ${itemKo(r.rewItem)} ${n}` : ''}</span><span class="bp-from">${boardAgo(r.ago)}</span></div>` + boardPayNote(r);
   }
   return h + `<div class="bp-hint">소문으로 들은 부탁입니다. 가는 동안 채워졌거나 거둬졌을 수 있습니다. 부탁한 마을에 가서 냅니다.</div>`;
 }

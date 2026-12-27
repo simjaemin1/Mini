@@ -5900,13 +5900,18 @@ function _kcal() { if (_Kc === null) { try { _Kc = require('./kcal'); } catch (e
 //   받는 삯: 실제로 낸 낱개 중 사냥 고기 몫은 그 열량 단위(× 칸 단위 배수 — 호스트 `a.t2276.per`) · 나머지 몫은 종전 비례(훈제 · 익힌 칸은 다른 것과 섞인다).
 const T2276_REQ = () => { try { return require('./trade').T2276_ON === true; } catch (e) { return false; } };
 function _t2276GI() { try { return require('./trade').t2276GameItems(); } catch (e) { return new Set(); } }
+// ★★[T2416 2026-12-27 · PM 카드 · 손잡이 `T2416_PAY_UNIT` · ★끔 기본(`=1` 켬 — 켜는 것은 PM)] **열량 없는 삯(돌 · 나무 · 가죽 …)도 곳간에 든 단위만큼만 준다.**
+//   까닭: 부탁 삯 = 개수 × (부탁 값 ÷ 삯 값) × 1.2 의 "값"은 곳간 **한 단위**의 값(생선 1 단위 = 2,450 kcal)인데 "개수"는 가방 **낱개**다. 피라미 한 마리는 0.0071 단위라 가을 어촌1 이
+//   단위 하나 값(돌 640개)을 피라미 한 마리에 냈다. 삯이 먹을 것이면 위 T2276 이 이미 열량으로 고친다 — 열량 없는 삯만 남은 같은 어긋남. 값 · 삯 품목 차례 · 약속(`rewQty`)은 0줄.
+const T2416_ON = () => process.env.T2416_PAY_UNIT === '1';
 function t2276RewView(req, D) {
   if (!req || !D) return null;
   const GI = _t2276GI(); const its = D.items.get(req.item) || [];
   if (!GI.size || !its.length || !its.every((it) => GI.has(it))) return null;
   const K = _kcal(); const rewIt = D.toEcon.get(req.rewItem);
-  if (!K || !rewIt || !(K.kcalOf(rewIt) > 0)) return null;
-  const u1 = K.econUnitsOf(its[0], 1);
+  if (!K || !rewIt) return null;
+  const u1 = K.econUnitsOf(its[0], 1), kc = K.kcalOf(rewIt) > 0;
+  if (!kc) return T2416_ON() && u1 > 0 && +req.rewQty > 0 ? +(+req.rewQty * u1).toFixed(6) : null;   // ★[T2416]
   return u1 > 0 ? +((+req.qty || 0) * u1).toFixed(6) : null;
 }
 // ★★[T2382] 삯이 가방 낱개 몇 개인가 · 1개가 되는 가장 적은 부탁 개수.
@@ -5929,7 +5934,8 @@ function _t2382Pay(item, rewItem, D) {
 function t2382Items(req, D) {   // 게시판에 보이는 삯이 가방 낱개 몇 개인가(정산 ③ 과 같은 환산)
   const rewIt = D.toEcon.get(req.rewItem); if (!rewIt) return 0;
   const f = _t2382Pay(req.item, req.rewItem, D);
-  return f ? f(req.qty).n : _t2382Got(rewIt, +req.rewQty || 0);
+  const w = f || !T2416_ON() ? null : _t2382View(req, D);   // ★[T2416]
+  return f ? f(req.qty).n : _t2382Got(rewIt, w != null ? w : +req.rewQty || 0);
 }
 function t2382Climb(q0, itemsAt) {   // itemsAt(q) ≥ 1 인 가장 작은 q ≥ q0(개수에 줄지 않는 함수) — 두 배씩 올라가 반씩 좁힌다
   let hi = Math.max(1, q0), lo = hi - 1;
@@ -6000,11 +6006,12 @@ function deliverToVillage(a) {
   if (t89) c = Object.assign({}, c, { rew: c.u });
   if (a.t2276 && T2276_REQ() && (c.rew > 0 || up || t89) && !T1341_OWN_HOUSE) {   // ★[T2382] 올려 세운 부탁에 큰 물고기 하나 — 장부 몫 반올림이 0 이어도 열량만큼 준다
     const K = _kcal(), GI = _t2276GI(), rewIt = D.toEcon.get(c.rewItem);
-    if (K && GI.size && rewIt && K.kcalOf(rewIt) > 0) {
+    const kc = !!(K && rewIt && K.kcalOf(rewIt) > 0), rate = kc ? 1 : c.req.rewQty / c.req.qty;   // ★[T2416] 열량 없는 삯 — 약속은 한 단위 값
+    if (K && GI.size && rewIt && (kc || T2416_ON())) {
       let gU = 0, nG = 0;
       for (const it of Object.keys(pick.give)) { const q = pick.give[it];
         if (_kcalPaid(D, item, it, GI)) { const u = (typeof a.unitsOf === 'function') ? (Number(a.unitsOf(it, q)) || 0) : K.econUnitsOf(it, q); const pr = (typeof a.t2276.per === 'function') ? (Number(a.t2276.per(it)) || 1) : 1; gU += u * pr; nG += q * per(it); } }
-      if (nG > 0) c = Object.assign({}, c, { rew: +(gU + c.rew * ((pick.acc - nG) / pick.acc)).toFixed(6), rew0: c.rew });
+      if (nG > 0) c = Object.assign({}, c, { rew: +(gU * rate + c.rew * ((pick.acc - nG) / pick.acc)).toFixed(6), rew0: c.rew });
     }
   }
 
