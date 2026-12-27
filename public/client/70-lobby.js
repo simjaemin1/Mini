@@ -444,6 +444,8 @@ function onbJoinPlan(I, s, lot, inLot, K) {
     guide: [`여기서는 빈터의 터 자리로 곧게 갈 수 없습니다 — ${I.words(sp.x - I.me.x, sp.y - I.me.y)}으로 ${sp.steps}걸음 옮기십시오. 돌아가는 길은 모두 ${sp.far}걸음쯤입니다.`] });
   const so = (!inLot && lot && I.me && I.words && I.lotSpot) ? I.lotSpot(lot) : null;
   if (so && so.far) return round(so);
+  const lw = (!inLot && lot && (!so || so.cut)) ? onbLotWay(I) : null;   // ★[T2424] 화면이 아는 땅 밖 — 서버가 답한 걷는 길
+  if (lw) return { stage: 'claim', item: '사유지 터 잡기', target: lw.none ? lot : null, claimStep: true, lotWay: true, guide: lw.none ? ['지금 선 곳에서 걸어서 닿는 길을 찾지 못했습니다. 화살표 쪽으로 가면 빈터입니다.'] : [`빈터는 걸어서 모두 ${lw.steps}걸음쯤입니다 — ${lw.dir}으로 ${lw.n}걸음 옮기십시오.`] };
   if (!inLot) {
     return { stage: 'claim', item: '사유지 터 잡기', target: lot, claimStep: true,
       guide: ['촌장이 어귀 빈터를 내어 주었습니다. 화살표 쪽으로 가면 빈터입니다.'] };
@@ -471,6 +473,16 @@ function onbJoinPlan(I, s, lot, inLot, K) {
   }
   return { stage: 'claim', item: '사유지 터 잡기', target: null, claimStep: true,
     guide: [`여기가 빈터입니다. 터를 잡으려면 나무 ${cost.wood}개와 돌 ${cost.stone}개가 있어야 합니다. 지금 나무 ${w}개와 돌 ${st}개가 있습니다.`] };
+}
+// ★★[T2424 2026-12-28 · PM 카드] 먼 들판에서 빈터까지 걷는 길 — 서버 답(칸 물음 `lot`)의 첫 토막 { dir, n, steps } · 이어진 길이 없으면 { none } · 곧게 가도 되거나 답이 아직 없거나 묻는 둘레 밖이면 null(종전 글).
+//   왜: 겨울 임업1 손님이 "빈터는 남쪽으로 242걸음"만 듣고 강 북쪽 기슭에서 60분 끝까지 섰다(보고/T2421 3절). 새 답이 오기 전에 걸은 만큼은 토막과 모두에서 뺀다.
+function onbLotWay(I) {
+  const A = (I && I.reach && I.me) ? I.reach(ONB_REACH_LOT) : null;
+  if (!A || A.out || A.line) return null;
+  if (!A.ok) return { none: true };
+  if (!A.dir || !(A.n >= 1)) return null;
+  const off = I.off || { x: 0, y: 0 }, went = Math.min(A.n - 1, Math.round(Math.hypot(I.me.x - off.x - A.x, I.me.y - off.y - A.y) / (I.wordsCell > 0 ? I.wordsCell : Infinity)));
+  return { dir: A.dir, n: A.n - went, steps: Math.max(1, A.steps - went) };
 }
 // ★★[T2195 2026-12-13 · PM 결정] 「사유지 터 잡기」 — 터 값(서버 정본 `cost`)에서 모자란 것 하나를 얻는 걸음(빈손에서 가까운 것 먼저 · 같으면 값 차례 = 나무 먼저).
 //   걸음은 부탁 칸과 한 벌(`onbGetStep`) · 끝 줄은 "다 모이면 빈터에서 [C]". 다 있으면 · 표가 없으면 · 이을 걸음이 없으면 null(= 종전 칸).
@@ -3449,7 +3461,7 @@ function onbLotSpotPick(me, lot, cell, bad, wall, words, sig) {
     let b = null; for (const q of L) if (q.sum <= lo + q.steps / 4 + 1e-6 && (!b || q.steps > b.steps || (q.steps === b.steps && q.sum < b.sum))) b = q;
     if (b) return { x: b.x, y: b.y, steps: b.steps, far: Math.max(b.steps, Math.round(b.sum)) };
   }
-  return inn ? { x: near.x, y: near.y, steps: Math.max(1, Math.round(near.d / cell)) } : { straight: true };
+  return inn ? { x: near.x, y: near.y, steps: Math.max(1, Math.round(near.d / cell)) } : { straight: true, cut: true };   // ★[T2424] cut = 이 둘레 안에서는 이어진 길을 못 찾음
 }
 //   걸음 지도 — 씨 칸들에서 둘레 R 칸 안을 여덟 쪽으로(모서리는 안 가로지름) 퍼진 가장 짧은 걸음 수. 빗긴 칸 = √2
 const ONB_LOT_FAR = 9;   // 빈터 반지름의 몇 배 둘레까지 돌아가는 길을 찾나
@@ -3853,7 +3865,8 @@ const ONB_REACH_ORES = 'ores';   // ★[T2366] 광석 부탁 여럿의 걸음 ·
 const ONB_REACH_TIDAL = 'tidal';   // ★[T2374 ㉢] 걸어서 닿는 갯벌(소금 부탁)
 const ONB_REACH_TRIP = 'trip';   // ★[T2394] 마을 사이 길(`item` = "떠난 마을_갈 마을")
 const ONB_REACH_STASH = 'stash';   // ★[T2411] 제가 둔 성한 먹을 것
-const ONB_REACH_KINDS = { stash: 1, trip: 1, water: 1, rock: 1, food: 1, twig: 1, reed: 1, fish: 1, cook: 1, vein: 1, tree: 1, ores: 1, tidal: 1 };
+const ONB_REACH_LOT = 'lot';   // ★[T2424] 시작 마을 빈터의 터 자리까지 걷는 길
+const ONB_REACH_KINDS = { lot: 1, stash: 1, trip: 1, water: 1, rock: 1, food: 1, twig: 1, reed: 1, fish: 1, cook: 1, vein: 1, tree: 1, ores: 1, tidal: 1 };
 const onbReach = {}, onbReachAsk = {};
 // ★[T2366] 나무 답이 있다가 "없음"이 되면 앞 답의 끝 칸을 달아 둔다(`was`) — 돌도끼 재료를 모으러 스무 걸음 나온 것만으로 "나무가 없습니다. 다른 부탁을 보십시오"에 3분 넘게 두 번 섰다(가을 어촌1 · 부탁이 다 곡괭이가 드는 광석).
 //     그 자리 가까이(40걸음)에서도 없다면 베인 것이니 잊고 · 300걸음 넘게 떠나도 잊는다.
