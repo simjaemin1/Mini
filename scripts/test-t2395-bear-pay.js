@@ -49,6 +49,7 @@ const J = JSON.stringify, near = (a, b) => Math.abs(a - b) < 2e-3;
     return { bag: p.inventory, d, rew: (p.inventory[k] || 0) - s0, n: qty - (row ? row.remain : 0), txt: say(n0) };
   };
 
+  const pay = (rate, u) => Math.floor(rate * u + 1e-4);   // ★[T2420] 돌 삯 = 하나 몫 × 낸 것의 곳간 단위(끝수는 내림)
   // ① 실제 길
   const h = man({}); h.toolItems = [{ id: 'sp', type: 'crude_blade', d: 1e4, max: 1e4 }]; h.equipped = 'sp';
   const bear = quiet(() => H.spawnMob('bear', { x: h.x + 10, y: h.y }));
@@ -58,19 +59,19 @@ const J = JSON.stringify, near = (a, b) => Math.abs(a - b) < 2e-3;
   if (cp) { h.x = cp.x; h.y = cp.y; quiet(() => H.butcherCorpse(h, cp.cid)); }
   const loot = Object.assign({}, h.inventory); h.x = C(v.cx); h.y = C(v.cy);
   const w = give([{}], 5, { p: h });
-  ok(loot.meat_bear > 5 && !loot.meat_game && !loot.meat_raw && w.n === 5 && w.rew === 20 && h.inventory.meat_bear === loot.meat_bear - 5, '① 곰을 잡아 손질한 가방 그대로 고기 다섯 부탁을 채우고 삯을 받음', `때림 ${hits} · ${J(loot)} · ${w.txt}`);
+  ok(loot.meat_bear > 5 && !loot.meat_game && !loot.meat_raw && w.n === 5 && w.rew === pay(4, K.econUnitsOf('meat_bear', 5)) && h.inventory.meat_bear === loot.meat_bear - 5, '① 곰을 잡아 손질한 가방 그대로 고기 다섯 부탁을 채우고 삯을 받음', `때림 ${hits} · ${J(loot)} · ${w.txt}`);
 
   // ②
   const uB = K.econUnitsOf('meat_bear', 1), uG = K.econUnitsOf('meat_game', 1), D = L.deliverable, part = D.hunt.get('meat') || {};
   const ratio = K.kcalOf('meat_bear') / K.kcalOf('meat_raw'), b3 = give([{ meat_bear: 3 }], 9), over = give([{ meat_bear: 7 }], 4);
-  ok(Math.abs(ratio - 1) <= 0.10 && J(part) === J({ meat_game: 0.8, meat_bear: 1, meat_chicken: 0.4433 }) && b3.n === 3 && b3.rew === 12 && Object.keys(b3.d).join() === 'meat' && near(b3.d.meat, 3 * uB), '② 곰고기 하나 = 고기 하나(열량 비 1.07) · 고기 칸에만 열량만큼', J([part, b3.d]));
-  ok(over.n === 4 && over.bag.meat_bear === 3 && over.rew === 16, '② 남은 몫 4 에 일곱을 내면 넷만 받고 셋은 가방에', J(over.bag));
+  ok(Math.abs(ratio - 1) <= 0.10 && J(part) === J({ meat_game: 0.8, meat_bear: 1, meat_chicken: 0.4433 }) && b3.n === 3 && b3.rew === pay(4, 3 * uB) && Object.keys(b3.d).join() === 'meat' && near(b3.d.meat, 3 * uB), '② 곰고기 하나 = 고기 하나(열량 비 1.07) · 고기 칸에만 열량만큼', J([part, b3.d]));
+  ok(over.n === 4 && over.bag.meat_bear === 3 && over.rew === pay(4, 4 * uB), '② 남은 몫 4 에 일곱을 내면 넷만 받고 셋은 가방에', J(over.bag));
 
   // ③
   const one = (n, it) => Array.from({ length: n }, () => ({ [it]: 1 }));
   const A = give([{ meat_bear: 6 }], 20, { rq: 50 }), B = give(one(6, 'meat_bear'), 20, { rq: 50 });
   const X = give([{ meat_game: 4, meat_bear: 3 }], 20, { rq: 50 }), Y = give([...one(2, 'meat_bear'), ...one(4, 'meat_game'), ...one(1, 'meat_bear')], 20, { rq: 50 });
-  ok(A.n === 6 && B.n === 6 && A.rew === 15 && B.rew === 15 && X.n === 7 && Y.n === 7 && X.rew === 17 && Y.rew === 17 && near(X.d.meat, Y.d.meat), '③ 한 번에 · 하나씩 · 사슴·들짐승고기와 섞어도 쳐 주는 합과 삯이 같음', J([A.n, B.n, X.n, Y.n, A.rew, B.rew, X.rew, Y.rew]));
+  ok(A.n === 6 && B.n === 6 && A.rew === pay(2.5, 6 * uB) && B.rew === A.rew && X.n === 7 && Y.n === 7 && X.rew === pay(2.5, 3 * uB + 4 * uG) && Y.rew === X.rew && near(X.d.meat, Y.d.meat), '③ 한 번에 · 하나씩 · 사슴·들짐승고기와 섞어도 쳐 주는 합과 삯이 같음', J([A.n, B.n, X.n, Y.n, A.rew, B.rew, X.rew, Y.rew]));
   const F = give([{ meat_bear: 8 }], 8, { rew: 'food', rq: 40 }), F1 = give(one(8, 'meat_bear'), 8, { rew: 'food', rq: 40 }), want = Math.floor(K.itemsOf('food', 8 * uB).items + 1e-4);
   ok(want > 0 && F.rew === want && F1.rew === want, '③ 곡식 삯은 낸 곰고기의 열량만큼(판정 131)', J([F.rew, F1.rew, want]));
 

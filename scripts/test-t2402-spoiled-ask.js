@@ -28,7 +28,7 @@ const J = JSON.stringify, near = (a, b) => Math.abs(a - b) < 2e-3;
 (async () => {
   const _l = console.log, _w = console.warn, _e = console.error; console.log = console.warn = console.error = () => {};
   const H = require(path.join(ROOT, 'server/zone.js')).__testBind(), SV = H.SimVillages;
-  const Ev = require(EF), GL = require(path.join(ROOT, 'server/granary-lots.js')), Sp = require(path.join(ROOT, 'server/spoil.js')), C = (t) => t * 32 + 16;
+  const Ev = require(EF), K = require(path.join(ROOT, 'server/kcal.js')), GL = require(path.join(ROOT, 'server/granary-lots.js')), Sp = require(path.join(ROOT, 'server/spoil.js')), C = (t) => t * 32 + 16;
   for (let i = 0; i < 100 && !(SV.eventLedger && (SV.clientVillages() || []).length); i++) await new Promise((r) => setTimeout(r, 100));
   H.__e2eFreezeZoneDay(true);
   console.log = _l; console.warn = _w; console.error = _e;
@@ -68,7 +68,7 @@ const J = JSON.stringify, near = (a, b) => Math.abs(a - b) < 2e-3;
 
   // ③
   hang([{ item: 'meat', qty: 20, rewQty: 80 }]); const m3 = man({ meat_raw: 5, meat_game: 5 }); age(m3, 'meat_raw', 0); const t3 = del(m3, 'meat');
-  ok(m3.inventory.meat_raw === 5 && m3.inventory.meat_game === 0 && m3.inventory.stone === 16 && lots('meat').every((r) => r.it === 'meat_game') && /상한 날고기는 받지 않습니다/.test(t3), '③ 상한 날고기 곁의 성한 사슴·들짐승고기만 받음', t3);
+  ok(m3.inventory.meat_raw === 5 && m3.inventory.meat_game === 0 && m3.inventory.stone === Math.floor(4 * K.econUnitsOf('meat_game', 5) + 1e-4) && lots('meat').every((r) => r.it === 'meat_game') && /상한 날고기는 받지 않습니다/.test(t3), '③ 상한 날고기 곁의 성한 사슴·들짐승고기만 받음', t3);
   hang([{ item: 'fruit' }]); const m4 = man({ berry: 9 }); H.Lots.reconcile(m4, 'berry', m4.inventory, H.zoneGameDay());
   { const a = H.Lots.of(m4, 'berry'), b = a[0], old = Object.assign({}, b, { n: 4, e: 1000 }); b.n = 5; if (b.k != null) old.k = b.k - 1; old.d = b.d - 1; a.unshift(old); } const t4 = del(m4, 'fruit');
   ok(m4.inventory.berry === 9 && /베리 중 4개가 상했습니다/.test(t4) && /성한 것 5개는 그대로/.test(t4), '③ 앞 묶음 넷이 상한 베리 아홉 — 거래소처럼 통째로 거절 · 두 수가 맞음', t4);

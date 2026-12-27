@@ -6,7 +6,7 @@
 // 진짜 존(새 세계 · 이 프로세스 안):
 //   ① 실제 길 — 돌칼 든 사람이 사슴을 `tryAttack` 으로 잡아 `butcherCorpse` 로 손질 → 그 가방 그대로 가죽 · 고기 부탁에 `tryVillageDeliver`
 //   ② 가죽 부탁: 무두질 가죽 1 · 모피 1 = 가죽 1(곳간 칸 · 삯 · 진척 같음 · 곳간에 새 이름 0)
-//   ③ 고기 부탁: 몫 = 열량 비 0.8(합을 올림) — 낱개 1 ~ 10 의 세는 수 · 남은 몫을 넘으면 그만큼만 · 돌 삯은 날고기와 같음 · 곡식 삯은 낸 열량만큼(판정 125)
+//   ③ 고기 부탁: 몫 = 열량 비 0.8(합을 올림) — 낱개 1 ~ 10 의 세는 수 · 남은 몫을 넘으면 그만큼만 · 돌 삯도 곡식 삯도 낸 열량만큼(판정 125)
 //   ④ 곳간 로트 장부: 고기 칸에 그 고기 이름으로 들고 장부 합 = 칸 재고(사슴·들짐승고기 칸은 그대로)
 //   ⑤ 상한 고기는 안 받음 · 게시판 줄 `give` · `part` · 품목 안 고른 납품
 //   ⑥ 부탁 납품만: 거래소 · 기부는 무두질 가죽을 여전히 안 받음 · 넣기 표 무변
@@ -51,6 +51,7 @@ const J = JSON.stringify, near = (a, b) => Math.abs(a - b) < 1e-3;
     return { p, bag: p.inventory, d, rew: (p.inventory.stone || 0) - s0, left: row ? row.remain : 0, txt: got.slice(n0).filter((m) => m.type === 'notice').map((m) => m.text).join(' | ') };
   };
 
+  const paid = (it, n) => Math.floor(4 * K.econUnitsOf(it, n) + 1e-4);   // ★[T2420] 돌 삯도 낸 고기의 곳간 단위만큼(하나에 돌 4 짜리 부탁 · 끝수는 내림)
   // ① 실제 길
   const h = man({}); h.toolItems = [{ id: 'sp', type: 'crude_blade', d: 100, max: 100 }]; h.equipped = 'sp';
   const c0 = H.corpses.size, deer = quiet(() => H.spawnMob('deer', { x: h.x + 10, y: h.y })), why0 = got.length;
@@ -60,7 +61,7 @@ const J = JSON.stringify, near = (a, b) => Math.abs(a - b) < 1e-3;
   if (cp) { h.x = cp.x; h.y = cp.y; quiet(() => H.butcherCorpse(h, cp.cid)); }
   const loot = Object.assign({}, h.inventory); h.x = C(v.cx); h.y = C(v.cy);
   const lh = give(null, 'hide', 1, { p: h }), lm = give(null, 'meat', 1, { p: h });
-  ok(H.corpses.size === c0 && loot.meat_game > 0 && loot.leather > 0 && !(loot.hide > 0) && !(loot.meat_raw > 0) && lh.left === 0 && lm.left === 0 && lh.rew === 4 && lm.rew === 4 && h.inventory.leather === loot.leather - 1 && h.inventory.meat_game === loot.meat_game - 1,
+  ok(H.corpses.size === c0 && loot.meat_game > 0 && loot.leather > 0 && !(loot.hide > 0) && !(loot.meat_raw > 0) && lh.left === 0 && lm.left === 0 && lh.rew === 4 && lm.rew === paid('meat_game', 1) && lm.rew > 0 && h.inventory.leather === loot.leather - 1 && h.inventory.meat_game === loot.meat_game - 1,
     '① 사슴을 잡아 손질한 가방 그대로 가죽 부탁 · 고기 부탁을 채우고 삯을 받음', cp ? `때림 ${hits} · 얻은 것 ${J(loot)} · ${lh.txt} · ${lm.txt}` : got.slice(why0).map((m) => m.text).filter(Boolean).slice(0, 2).join(' | '));
 
   // ②
@@ -74,7 +75,7 @@ const J = JSON.stringify, near = (a, b) => Math.abs(a - b) < 1e-3;
   for (let n = 1; n <= 10; n++) { const x = give({ meat_game: n }, 'meat', 20); tab.push(20 - x.left); if (!near(x.d.meat, u * n) || x.bag.meat_game !== 0 || x.d.meat_game) tab.push(`칸 ${J(x.d)}`); }
   ok(k === 0.8 && J(tab) === J(TAB), '③ 낱개 1 ~ 10 → 부탁에 세는 수(0.8 몫의 합을 올림) · 고기 칸에 열량만큼', J(tab));
   const cap = give({ meat_game: 10 }, 'meat', 4), r1 = give({ meat_raw: 1 }, 'meat', 1), g1 = give({ meat_game: 1 }, 'meat', 1);
-  ok(cap.left === 0 && cap.bag.meat_game === 6 && /6개는 남은 몫을 넘어 돌려받았습니다/.test(cap.txt) && r1.rew === 4 && g1.rew === 4, '③ 남은 몫 4 에 열을 내면 넷만 받음 · 돌 삯은 날고기를 낸 것과 같음', J([cap.bag, r1.rew, g1.rew]));
+  ok(cap.left === 0 && cap.bag.meat_game === 6 && /6개는 남은 몫을 넘어 돌려받았습니다/.test(cap.txt) && r1.rew === paid('meat_raw', 1) && g1.rew === paid('meat_game', 1) && r1.rew > g1.rew && g1.rew > 0, '③ 남은 몫 4 에 열을 내면 넷만 받음 · 돌 삯도 낸 고기의 열량만큼(T2416)', J([cap.bag, r1.rew, g1.rew]));
   const fo = give({ meat_game: 10 }, 'meat', 8, { rew: 'food', rq: 40 });
   ok(near(fo.bag.food, Math.floor(K.itemsOf('food', u * 10).items)) && fo.left === 0, '③ 곡식 삯은 낸 고기의 열량만큼(판정 125)', J(fo.bag));
 

@@ -31,7 +31,7 @@ const J = JSON.stringify, near = (a, b) => Math.abs(a - b) < 2e-3;
   const offArm = OFF ? null : new Promise((done) => { let o = ''; const c = require('child_process').spawn(process.execPath, [__filename], { env: Object.assign({}, process.env, { T2404_ARM: 'off', T2404_FISH_LOT: '0' }), stdio: ['ignore', 'pipe', 'pipe'] }); c.stdout.on('data', (d) => { o += d; }); c.stderr.resume(); c.on('close', () => { const m = /^OFF (.+)$/m.exec(o); done(m ? JSON.parse(m[1]) : null); }); });
   const _l = console.log, _w = console.warn, _e = console.error; console.log = console.warn = console.error = () => {};
   const H = require(path.join(ROOT, 'server/zone.js')).__testBind(), SV = H.SimVillages;
-  const Ev = require(EF), GL = require(path.join(ROOT, 'server/granary-lots.js')), Sp = require(path.join(ROOT, 'server/spoil.js')), FISH = require(path.join(ROOT, 'server/fishing.js')).FISH_ITEMS, C = (t) => t * 32 + 16;
+  const Ev = require(EF), K = require(path.join(ROOT, 'server/kcal.js')), GL = require(path.join(ROOT, 'server/granary-lots.js')), Sp = require(path.join(ROOT, 'server/spoil.js')), FISH = require(path.join(ROOT, 'server/fishing.js')).FISH_ITEMS, C = (t) => t * 32 + 16;
   for (let i = 0; i < 100 && !(SV.eventLedger && (SV.clientVillages() || []).length); i++) await new Promise((r) => setTimeout(r, 100));
   H.__e2eFreezeZoneDay(true);
   console.log = _l; console.warn = _w; console.error = _e;
@@ -75,8 +75,9 @@ const J = JSON.stringify, near = (a, b) => Math.abs(a - b) < 2e-3;
   // ③
   const PAIR = [['meat', 'meat_raw'], ['fruit', 'berry'], ['fish', 'carp'], ['fish', 'crucian'], ['meat_game', 'meat_game']];
   const tail = PAIR.filter(([res, it]) => {
-    hang(res, {}); const g = bagOf(it, [[5, 0.8]]); del(g, res); const u = sto[res], st = g.inventory.stone;
-    hang(res, {}); const p = bagOf(it, [[5, 0.8], [5, 0]]), t = del(p, res);
+    const o = { rewQty: 40000 };   // ★[T2420] 하나에 돌 40 — 삯이 곳간 단위만큼이라 붕어 다섯(0.24 단위)도 삯이 나오게
+    hang(res, o); const g = bagOf(it, [[5, 0.8]]); del(g, res); const u = sto[res], st = g.inventory.stone;
+    hang(res, o); const p = bagOf(it, [[5, 0.8], [5, 0]]), t = del(p, res);
     return !(st > 0 && u > 0 && p.inventory[it] === 5 && near(bad(p, it), 5) && p.inventory.stone === st && near(sto[res], u) && /가방의 상한 .+ 받지 않습니다/.test(t) && !/돌려받았습니다/.test(t));
   });
   ok(!tail.length, '③ 앞 다섯 성함 · 뒤 다섯 상함 → 성한 다섯만 냈을 때와 삯 · 곳간이 같고 상한 다섯은 가방에', `${PAIR.length}짝 · 어긋난 짝 ${J(tail)}`);
@@ -86,18 +87,19 @@ const J = JSON.stringify, near = (a, b) => Math.abs(a - b) < 2e-3;
   // ④
   const split = (rows, step) => { hang('meat', { qty: 30, rewQty: 45 }); const p = bagOf('meat_raw', rows); let t = ''; for (let i = 0; i < 20; i++) { const n = p.inventory.meat_raw; t = del(p, 'meat', step && Math.min(step, n)); if (p.inventory.meat_raw === n) break; } return [p.inventory.meat_raw, p.inventory.stone || 0, +sto.meat.toFixed(3), /상했습니다/.test(t)]; };
   const ways = [[[5, 0.8], [5, 0]], [[3, 0.9], [2, 0], [4, 1]]].map((rows) => [undefined, 1, 2].map((s) => split(rows, s)));
-  ok(ways.every((w) => w.every((x) => J(x) === J(w[0]))) && ways[0][0][0] === 5 && ways[0][0][1] === 7 && ways[1][0][0] === 6, '④ 한 번에 · 하나씩 · 둘씩 — 받은 수 · 삯 · 곳간이 같음', J(ways));
+  ok(ways.every((w) => w.every((x) => J(x) === J(w[0]))) && ways[0][0][0] === 5 && ways.every((w) => w[0][1] === Math.floor(1.5 * w[0][2] + 1e-4) && w[0][1] > 0) && ways[1][0][0] === 6, '④ 한 번에 · 하나씩 · 둘씩 — 받은 수 · 삯 · 곳간이 같음', J(ways));
 
   // ⑤
+  const pay = (n) => Math.floor(4 * K.econUnitsOf('meat_raw', 1) * n + 1e-4);   // ★[T2420] 하나에 돌 4 · 곳간 단위(성한 만큼)만큼
   hang('meat', { qty: 3, rewQty: 12 }); const p5 = bagOf('meat_raw', [[5, 0.8], [5, 0]]); const t5 = del(p5, 'meat');
   hang('meat', {}); const p6 = bagOf('meat_raw', [[5, 0.8], [5, 0]]); const t6 = del(p6, 'meat', 4);
   hang('meat', {}); const p7 = bagOf('meat_raw', [[5, 0.8], [5, 0.4]]); const t7 = del(p7, 'meat'), t8 = del(bagOf('meat_raw', [[5, 0.8], [5, 0]]), 'meat', 11);
-  ok(p5.inventory.meat_raw === 7 && p5.inventory.stone === 12 && p6.inventory.meat_raw === 6 && p6.inventory.stone === 16 && p7.inventory.meat_raw === 0 && p7.inventory.stone === 40 && !/상한/.test(t5 + t6 + t7) && /그만큼 갖고 있지 않습니다/.test(t8), '⑤ 남은 몫 셋 · 달라는 넷은 그만큼 · 다 성하면 열 개 삯 · 가진 것보다 많이는 거절', J([p5.inventory, p6.inventory, p7.inventory]));
+  ok(p5.inventory.meat_raw === 7 && p5.inventory.stone === pay(3 * 0.8) && p6.inventory.meat_raw === 6 && p6.inventory.stone === pay(4 * 0.8) && p7.inventory.meat_raw === 0 && p7.inventory.stone === pay(5 * 0.8 + 5 * 0.4) && !/상한/.test(t5 + t6 + t7) && /그만큼 갖고 있지 않습니다/.test(t8), '⑤ 남은 몫 셋 · 달라는 넷은 그만큼 · 다 성하면 열 개 삯 · 가진 것보다 많이는 거절', J([p5.inventory, p6.inventory, p7.inventory]));
 
   // ⑥
-  process.env.T2404_SOUND = '0'; hang('meat', {}); const p9 = bagOf('meat_raw', [[5, 0.8], [5, 0]]); del(p9, 'meat'); delete process.env.T2404_SOUND;
+  process.env.T2404_SOUND = process.env.T2416_PAY_UNIT = '0'; hang('meat', {}); const p9 = bagOf('meat_raw', [[5, 0.8], [5, 0]]); del(p9, 'meat'); delete process.env.T2404_SOUND; delete process.env.T2416_PAY_UNIT;
   const lotsAt = (x) => { if (x === undefined) delete process.env.T2404_FISH_LOT; else process.env.T2404_FISH_LOT = x; try { return load(LF, LSRC); } finally { process.env.T2404_FISH_LOT = '1'; } }, offs = [undefined, '', '0'].map(lotsAt);
-  ok(p9.inventory.meat_raw === 0 && p9.inventory.stone === 40 && offs.every((X) => noLot(X).length === 9 && X.isLot('carp')) && !noLot(lotsAt('1')).length, '⑥ 삯 되돌림 = 종전(열 개 삯) · 어종 손잡이 없음 · 빈 값 · 0 = 민물 아홉은 로트 아님(끔 기본)', J(noLot(offs[0])));
+  ok(p9.inventory.meat_raw === 0 && p9.inventory.stone === 40 && offs.every((X) => noLot(X).length === 9 && X.isLot('carp')) && !noLot(lotsAt('1')).length, '⑥ 삯 되돌림 둘(성한 수 · 단위) = 종전(열 개 삯) · 어종 손잡이 없음 · 빈 값 · 0 = 민물 아홉은 로트 아님(끔 기본)', J(noLot(offs[0])));
 
   // ⑦
   const X = {}; vm.createContext(X); { const i = CSRC.indexOf('function onbAskI('); vm.runInContext(CSRC.slice(i, CSRC.indexOf('\n}\n', i) + 3), X); }
@@ -106,8 +108,8 @@ const J = JSON.stringify, near = (a, b) => Math.abs(a - b) < 2e-3;
   ok(c1.bag.meat_raw === 5 && c1.bag.berry === undefined && c1.bag.carp === 3 && J(c1.rot) === '["berry"]' && X.I.bag.meat_raw === 10 && c2 === 3, '⑦ 칸 — 성한 다섯만 셈 · 앞이 상한 것은 종전대로 뺌', J(c1.bag));
 
   // ⑧
-  const o = await offArm;
-  ok(o && J(o.noLot) === J(noLot(offs[2])) && o.noLot.length === 9 && o.recs === 0 && J(o.crucian) === '[0,40]' && J(o.carp) === '[5,20]' && J(o.meat) === '[5,20]', '⑧ 끔 팔(존) — 붕어는 묶음 없이 열 마리 다 받음(종전) · 잉어 · 날고기의 뒤 묶음 삯은 켬 팔과 같음', J(o));
+  const o = await offArm, both = (it) => { hang(M[it], {}); const p = bagOf(it, [[5, 0.8], [5, 0]]); del(p, M[it]); return [p.inventory[it], p.inventory.stone || 0]; };
+  ok(o && J(o.noLot) === J(noLot(offs[2])) && o.noLot.length === 9 && o.recs === 0 && J(o.crucian) === J([0, Math.floor(4 * K.econUnitsOf('crucian', 10) + 1e-4)]) && o.crucian[1] > 0 && J(o.carp) === J(both('carp')) && J(o.meat) === J(both('meat_raw')) && o.carp[0] === 5 && o.meat[1] === pay(5 * 0.8), '⑧ 끔 팔(존) — 붕어는 묶음 없이 열 마리 다 받음(종전) · 잉어 · 날고기의 뒤 묶음 삯은 켬 팔과 같음', J(o));
 
   console.log('\n미끼');
   const deal = (E) => { const inv = { meat_raw: 10 }; hang('meat', {}); const r = E.deliverToVillage({ ledger: L, vil, vid: v.id, inventory: inv, item: 'meat', deposit: SV.playerVillageDeposit || ((x, i, g) => { for (const k in g) i[k] -= g[k]; return { ok: true, taken: g, moved: {} }; }), unitsOf: (it, n) => n * 0.5, sound: () => 5, spoiled: () => null }); return r.ok && inv.meat_raw === 5 && inv.stone === 20; };
