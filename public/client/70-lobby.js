@@ -2384,8 +2384,8 @@ function onbBakeStep(I, K, H, at, bagH) {
   const day = +((I.foodFx || {}).food || {}).hunger || 0, raw = onbRawFish(I);
   if (day > 0 ? day - (+bagH || 0) - (cj.h || 0) - raw.h > 0 : raw.n < ONB_FIRE_Q) {
     const W = I.fishWater ? I.fishWater() : null, wet = !!W && (W.adj || (W.x != null && near('fish', W) && !(I.lineCut && I.lineCut(W))));
-    const q = (wet || (!W && ans(ONB_REACH_FISH, 'fish'))) ? onbFishLadder(Object.assign({}, I, { cookJob: null, cookRecipes: {}, fishAsk: `${head}다 익을 동안 더 낚으십시오. ` }), K, at) : null;
-    const key = q && q.selfFood === 'rodMat' ? q.item : 'fish';
+    const q = (I.bakeGo === 'rod' || wet || (!W && ans(ONB_REACH_FISH, 'fish'))) ? onbFishLadder(Object.assign({}, I, { cookJob: null, cookRecipes: {}, fishAsk: `${head}다 익을 동안 더 낚으십시오. ` }), K, at) : null;
+    const key = q && (q.selfFood === 'water' || q.selfFood === 'fish') ? 'fish' : 'rod';   // 낚싯대를 마련한 뒤 물가로 나설 때 남은 초를 다시 견준다
     if (q && (q.target ? near(key, q.target) : (!q.reach || ans(q.reach, key)))) return Object.assign(q, { bake: key });
   }
   // ② 다음 연장 재료 — 낚싯대 여벌 하나 · 아직 없는 급조 연장(서버 연장 표 `verbs` 의 만들 것)

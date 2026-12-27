@@ -83,6 +83,7 @@ function client(src) {
   r.ask = plan({ reach: { twig: { ok: true, dir: '북쪽', steps: 8, x: FIRE.x, y: FIRE.y } } }); r.askFar = plan({ reach: { twig: { ok: true, dir: '북쪽', steps: 30, x: FIRE.x, y: FIRE.y } } }); r.askOld = plan({ reach: { twig: { ok: true, here: true, steps: 1, x: FIRE.x + 58 * CELL, y: FIRE.y } } });
   const some = { done: true, left: 2, n: 3 }, late = { me: 12, water: 20, job: { sec: 5 } };
   r.late = [plan(late), plan(Object.assign({ I: { bakeGo: 'fish' } }, late)), plan(Object.assign({ I: { bakeGo: 'twig' } }, late))];
+  r.rod = [plan({ water: 58, job: { n: 4, left: 4, sec: 80 }, I: { tools: [], bag: { twig: 1, fiber: 2 } } }), plan({ water: 58, job: { n: 4, left: 4, sec: 50 }, I: { bakeGo: 'rod', held: null } }), plan({ water: 58, job: { n: 4, left: 4, sec: 50 }, I: { bakeGo: 'rod' } }), plan({ water: 58, job: { n: 4, left: 4, sec: 60 }, I: { bakeGo: 'rod' } })];
   r.tail = [plan({ me: 9, water: 10, job: { done: true, left: 0, n: 3, sec: 0 }, I: { bakeGo: 'fish', lineOut: true } }), plan({ me: 9, water: 10, job: { done: true, left: 0, n: 3, sec: 0 }, I: { bakeGo: 'fish' } })];
   r.stay = plan({ me: 9, water: 10, job: some }); r.ripe = plan({ me: 9, water: 10, job: { done: true, left: 0, n: 3 } }); r.here = plan({ water: 2, job: some }); r.st3 = plan({ me: 9, water: 10, job: some, I: { bodyNeed: { thirst: 0, cold: 0, hunger: 3 } } });
   r.more = plan({ water: 2, I: { bag: { crucian: 2 } } });
@@ -128,6 +129,7 @@ const safe = (src) => { try { return client(src); } catch (e) { return { err: St
   ok([R.far, R.full].every((q) => q.sf === 'cooking' && NOSTAND.test(q.t)), '② 21걸음 · 건 것으로 하루치가 차면 = 종전 글', J([R.far.i, R.full.i]));
   ok(R.mat.sf === 'bakeMat' && R.mat.to === 6 && HEAD.test(R.mat.t) && /막대 낚싯대에 쓸 (풀|잔가지)[을를] 모으십시오/.test(R.mat.t) && /\[E\] 키로 얻으십시오/.test(R.mat.t) && R.peb.to === 4 && /조잡한 돌도끼에 쓸 자갈을/.test(R.peb.t), '③ 물가가 없으면 다음 연장 재료', `${R.mat.t} | ${R.peb.t}`);
   ok([R.off, R.none, R.askFar].every((q) => q.sf === 'cooking') && R.ask.sf === 'bakeMat' && /걸어서 닿는 잔가지 자리는 북쪽으로 8걸음입니다\. 거기서 \[E\]/.test(R.ask.t), '③ 21걸음 밖 · 모자란 것 없음 · 서버 답 30걸음 = 종전 글 · 8걸음이면 그 자리', `${R.ask.t} | ${J([R.off.i, R.none.i, R.askFar.i])}`);
+  ok(R.rod.map((q) => q.sf).join() === 'rod,hold,cooking,water', '④ 낚싯대부터 마련하면 그동안은 이어 하고, 물가로 나설 때 남은 초를 다시 견줌', J(R.rod.map((q) => q.i)));
   ok(R.askOld.sf === 'cooking', '③ 58걸음 떨어진 데서 들은 "1걸음"은 지금 자리까지를 더해 셈 — 안 나섬', R.askOld.i);
   ok(R.stay.sf === 'fish' && R.ripe.sf === 'collect' && R.ripe.to === 0 && R.here.sf === 'collect' && R.st3.sf === 'collect' && R.more.sf === 'cook', '④ 떨어져 있으면 다 익을 때까지 이어 함 · 다 익으면 받으러 · 불 곁이면 익은 것부터 · 3단계면 바로 · 더 걸 것이 있으면 걸기', J([R.stay.i, R.ripe.i, R.here.i, R.st3.i, R.more.i]));
   ok(R.late.map((q) => q.sf).join() === 'cooking,water,cooking' && R.tail[0].sf === 'fish' && /다 구워졌습니다\. 던져 둔 줄만 채고 받으러 가십시오\. 찌가 흔들리면 \[Shift F\]/.test(R.tail[0].t) && R.tail[1].sf === 'collect', '④ 나선 일은 남은 초가 줄어도 이어 함(딴 일은 다시 견줌) · 다 익었을 때 던져 둔 줄이 있으면 그 줄까지만', J([R.late.map((q) => q.i), R.tail[0].t, R.tail[1].i]));
