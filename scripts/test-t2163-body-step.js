@@ -273,9 +273,10 @@ function quest(src) {
   r.woodTree = !!(a2 && a2.stage === 'quest' && a2.noun === '나무' && a2.target && a2.target.x === px(6, 0).x && a2.txt.indexOf('나무 곁에서 [E] 키로 나무를 벨 수 있습니다.') >= 0); r.woodTreeTxt = a2 ? a2.txt : '';
   const b = P(I0({ boards: B({ 1: [row('herb', 1, 3)] }) }));
   r.herb = !!(b && b.noun === '약초' && b.target && b.target.x === px(-7, 3).x && b.where && b.where.steps > 0 && b.txt.indexOf('약초는 약초 곁에서 [E] 키로 얻습니다.') >= 0); r.herbTxt = b ? b.txt : '';
-  const c = P(I0({ boards: B({ 1: [row('ore_gold', 1, 7)] }) }));
+  const OWN = { state: { vid: 1, own: { need: 5 } } };   // [T2414] 빈터 없는 손님이면 광석 앞에 문 여는 길이 선다 — 여기는 광석 칸 글을 잰다
+  const c = P(I0({ ...OWN, boards: B({ 1: [row('ore_gold', 1, 7)] }) }));
   r.ore = !!(c && c.stage === 'tool' && c.qItem === 'ore_gold' && c.txt.indexOf('금 광석은 광맥에서 곡괭이로 캡니다. 곡괭이에 나무가 듭니다. 조잡한 돌도끼') >= 0 && c.txt.indexOf('광맥은 ') < 0); r.oreTxt = c ? c.txt : '';   // ★[T2353 ㉣ · PM] 값 한 줄(걸음 없음) → 곡괭이 도구 사다리
-  const cHv = P(I0({ boards: B({ 1: [row('ore_gold', 1, 7)] }), tools: [{ id: 'p1', type: 'pickaxe', d: 50 }], held: 'p1' }));   // 곡괭이가 있으면 종전 사실 한 줄
+  const cHv = P(I0({ ...OWN, boards: B({ 1: [row('ore_gold', 1, 7)] }), tools: [{ id: 'p1', type: 'pickaxe', d: 50 }], held: 'p1' }));   // 곡괭이가 있으면 종전 사실 한 줄
   r.oreHave = !!(cHv && !cHv.target && cHv.noWay && cHv.txt.indexOf('금 광석은 광맥에서 곡괭이로 캡니다.') >= 0); r.oreHaveTxt = cHv ? cHv.txt : '';
   const d = P(I0({ boards: B({ 1: [row('ore_gold', 1, 7), row('wood', 5, 59), row('herb', 1, 1)] }) }));
   const d2 = P(I0({ boards: B({ 1: [row('ore_gold', 1, 70), row('wood', 5, 59), row('stone', 1, 23)] }) }));
@@ -371,8 +372,8 @@ function quest(src) {
   r.half = kh1 === '짐이 무거워 걸음이 절반입니다(짐 271 kg · 가벼울 때 25 kg) — 가장 무거운 것: 돌 41개(164 kg). 터 값은 한 번에 들고 가야 합니다.'   // 터 값을 다 든 터 걸음(광산4 271 kg 그 순간) · [T2229] 터 값 몫(돌 8)을 뺀 41
     && kh2 === '짐이 무거워 걸음이 절반입니다(짐 172 kg · 가벼울 때 25 kg) — 가장 무거운 것: food 59개(41 kg). 지금 걸음에 안 쓰는 것은 버리거나 쓰십시오.'   // [T2229] 나무는 지금 걸음(터에 쓸 나무 모으기) 몫이라 빠짐
     && kh3 === '짐이 무거워 걸음이 절반입니다(짐 196 kg · 가벼울 때 25 kg). 지금 걸음에 안 쓰는 것은 버리거나 쓰십시오.'
-    && /^짐 63 kg\(가벼울 때 25 kg\) — 걸음이 느립니다\./.test(kh4)
-    && ![kc1, kc2, kc3, kh1, kh2, kh3, kh4].some((t) => /곳간|상자/.test(t));
+    && kh4 === '짐 63 kg(가벼울 때 25 kg) — 걸음이 느립니다. 쓸 만큼만 지고 나머지 돌 7개는 집터나 상자에 내려놓으십시오. 집터를 잡으면 거기 둘 수 있습니다.'   // [T2416] 한 더미가 혼자 한도(25 kg)를 넘음 → 집터 · 상자를 말한다(카드 T2416)
+    && ![kc1, kc2, kc3, kh1, kh2, kh3].some((t) => /곳간|상자/.test(t));
   r.halfTxt = `${kh1} / ${kh2} / ${kh3} / ${kh4}`;
   //   [T2229] 켬(`lotFloor`) + 내 집터가 보임 — 절반 밑이면 "무거운 ○○ n개는 집터에 내려놓고"(지금 걸음 몫 뺌 · 절반 문턱 cap × half 밑까지 · 두 품목까지) · 모자란 걸음 재료가 집터 바닥에 있으면 "집터에 둔 ○○ n개를 가져오십시오" · 끔 = 종전
   const LFo = { half: 2.5 }, seen = (items) => ({ seen: true, items: items || {} });
@@ -383,7 +384,7 @@ function quest(src) {
   const kl5 = cl(CJ({ bag: { wood: 12 }, weights: WT, lotFloor: LFo, myLotFloor: seen({ stone: 30 }), carry: { kg: 36, cap: 25, mv: 0.8 } }));   // 터 값 돌 8 모자람 · 집터 바닥에 돌 30
   r.lotDrop = kl1 === '짐이 무거워 걸음이 절반입니다(짐 203 kg · 가벼울 때 25 kg) — 가장 무거운 것: 돌 36개(144 kg). 무거운 돌 36개는 집터에 내려놓고 가십시오 — 집터에 둔 짐은 사라지지 않습니다. 가방(I 키)에서 돌 줄을 바닥 칸으로 끌어 놓으면 됩니다(Shift = 10개씩).'
     && kl2 === '짐이 무거워 걸음이 절반입니다(짐 271 kg · 가벼울 때 25 kg) — 가장 무거운 것: 돌 41개(164 kg). 무거운 돌 41개 · 나무 6개는 집터에 내려놓고 가십시오 — 집터에 둔 짐은 사라지지 않습니다. 가방(I 키)에서 돌 줄을 바닥 칸으로 끌어 놓으면 됩니다(Shift = 10개씩).'
-    && kl3 === '짐이 무거워 걸음이 절반입니다(짐 203 kg · 가벼울 때 25 kg) — 가장 무거운 것: 돌 36개(144 kg). 지금 걸음에 안 쓰는 것은 버리거나 쓰십시오.' && kl4 === kl3
+    && kl3 === '짐이 무거워 걸음이 절반입니다(짐 203 kg · 가벼울 때 25 kg) — 가장 무거운 것: 돌 36개(144 kg). 쓸 만큼만 지고 나머지 돌 36개는 집터나 상자에 내려놓으십시오. 집터를 잡으면 거기 둘 수 있습니다.' && kl4 === kl3   // [T2416] 종전 "버리거나 쓰십시오"
     && kl5 === '집터에 둔 돌 8개를 가져오십시오. 집터의 그 더미 곁에 서면 줍기 단추가 나옵니다.';
   r.lotDropTxt = `${kl1} / ${kl2} / ${kl3} / ${kl4} / ${kl5}`;
   r.cC = !!(c4 && c4.btn === 'claim' && c4.claimStep && c4.txt.indexOf('[C] 키로 선 자리에 터를 잡으십시오.') >= 0 && c5 && /발밑 집터에 막힌 칸이 3개 있습니다 — (\S+ )*\S+으로 한두 걸음 옮기십시오\.$/.test(c5.txt)); r.cCTxt = `${c4 ? c4.txt : ''} / ${c5 ? c5.txt : ''}`;

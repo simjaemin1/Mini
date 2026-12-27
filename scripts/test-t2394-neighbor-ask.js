@@ -4,7 +4,7 @@
 // === scripts/test-t2394-neighbor-ask.js — 집 지은 손님의 「쉬어 가기」 앞: 마을 재료 → 이웃 마을 부탁 (T2394 · 판정 137) ===
 // ★왜 [지시 T2394 · 보고/T2388] 여름에 집을 지은 새 손님이 38 ~ 45분 동안 「쉬어 가기」만 봤다.
 // 클라 칸(vm · 제품 글자 그대로):
-//   ① 차례 — 채울 부탁 → 먹을 것 → 마을 재료 → 이웃 마을 부탁 → 쉬어 가기 · 집 없는 손님은 종전
+//   ① 차례 — 채울 부탁 → 먹을 것 → 마을 재료 → 이웃 마을 부탁 → 쉬어 가기 · 빈터 없는 손님도 같은 차례(T2414)
 //   ② 마을 재료 — 얻는 길을 아는 것(나무 · 돌)만 · 모으는 중엔 하나씩 보태러 돌아가지 않고 다 모으면 보태기
 //   ③ 이웃 부탁 고르기 — 15분 안 · 길이 난 마을 · 가까운 마을 먼저 · 삯 0개 · 얻는 길 모름은 뺌 · 헛걸음한 부탁은 다시 안 권함
 //   ④ 다녀오기 — 가기 → 그 마을 게시판 → 둘레에서 얻기 → 납품 → 제 마을로 돌아오기 · 그새 거뒀으면 다른 부탁 · 없으면 돌아오기 · 도중에 제 마을에 보태기로 새지 않음
@@ -83,7 +83,7 @@ console.log('\n=== 이웃 마을 부탁 (T2394) ===');
 const r = clientRun(LSRC);
 ok(r.ask === '마을 부탁 — 나무 2개' && G.a(r) && r.trip.i === '이웃 마을 부탁 — 나' && r.rest === 'rest' && r.eat === 'eat' && r.vv === '마을 창 열기', '① 차례 = 채울 부탁 → 마을 창 → 마을 재료 → 이웃 마을 부탁 → 쉬어 가기 · 배고픔은 맨 앞', J([r.ask, r.vv, r.mat, r.trip.i, r.rest, r.eat]));
 ok(r.food.join('|') === '물고기 낚기|물고기 낚기|나 마을로 가기', '① 먹을 것이 하루치가 안 되면 낚시가 먼저 — 다녀오는 길에서도 먹을 것을 마련한 뒤 이어 감', J(r.food));
-ok(!/마을 재료|이웃 마을/.test(r.nohome), '① 집 없는 손님은 종전 칸', r.nohome);
+ok(/마을 재료/.test(r.nohome), '① ★[T2414] 빈터 없는 손님도 같은 차례', r.nohome);
 ok(/나 마을이 나무 5개를 구한다고 1일 전에 들었습니다\. 걸어서 4분쯤 걸립니다/.test(r.trip.t) && /길을 따라 남쪽으로 321걸음/.test(r.trip.t) && /거둬졌을 수 있습니다/.test(r.trip.t), '① 칸이 어느 마을 · 무엇 몇 개 · 몇 분 · 들은 날 · 길을 말함', r.trip.t);
 ok(G.b(r) && r.mgive === '곳간에 보태기' && r.mhv.join('|') === '곳간에 보태기|마을 재료 — 나무 모으기', '② 이미 든 것은 바로 보태고 · 모으는 중엔 다 모을 때까지 · 모은 것이 무거우면 그만큼 먼저', J([r.m, r.mhv]));
 ok(/곳간에 나무 6개가 모자랍니다\. 지금 2개가/.test(r.mt) && r.mno === 'rest' && /^나무는 남쪽으로 10걸음/.test(r.mt), '② 나무 쪽 · 모자란 수 · 가진 수를 말함 · 얻는 길을 모르는 재료는 안 권함', r.mt);
@@ -95,7 +95,7 @@ ok(/이 둘레에서 채우기 어렵습니다/.test(r.hard[0]) && r.hard[1] !==
 ok(r.heavy.i === '떠나기 전에 짐 덜기' && /곡식 37개를 집터에 두고/.test(r.heavy.t) && r.light === '이웃 마을 부탁 — 나', '⑤ 무거우면 떠나기 전에 집터에 짐을 둠', r.heavy.t);
 {
   const S = rd('public/client/47-s-board.js'), X = { itemPic: (k) => `<i>${k}</i>`, itemKo: (k) => KO[k] || k }; vm.createContext(X);
-  vm.runInContext(cut(S, 'const boardAgo', ';\n') + cut(S, 'function boardNbrHtml(', '\n}\n'), X);
+  vm.runInContext(cut(S, 'const boardAgo', ';\n') + cut(S, 'function boardPayNote(', '\n}\n') + cut(S, 'function boardNbrHtml(', '\n}\n'), X);
   X.N = [{ vid: 2, name: '나', dir: '북쪽', min: 4, item: 'wood', qty: 5, rewItem: 'food', rewQty: 30.4, rewN: 30, ago: 0 }, { vid: 2, name: '나', dir: '북쪽', min: 4, item: 'stone', qty: 2, rewItem: 'food', rewQty: 5, ago: 3 }];
   const h = vm.runInContext('boardNbrHtml(N)', X).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
   ok(/이웃 마을의 부탁 나 북쪽으로 걸어서 4분쯤/.test(h) && /나무 5 food 곡식 30 오늘 들음/.test(h) && /3일 전에 들음/.test(h) && /거둬졌을 수 있습니다/.test(h) && h.split('걸어서').length === 2 && vm.runInContext('boardNbrHtml([]) + boardNbrHtml()', X) === '', '⑤ 게시판 판 — 마을 머리 하나 · 쪽 · 분 · 들은 날 · 없으면 묶음도 없음', h);
