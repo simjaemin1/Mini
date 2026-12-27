@@ -29974,6 +29974,48 @@
    ],
    "srv": true
   },
+  "test-t2414-door-first.js": {
+   "cls0": "가",
+   "why0": "",
+   "cls": "가",
+   "maxSec": 0.4,
+   "same5": true,
+   "core": true,
+   "why": "core",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 0.2,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.4,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.2,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.2,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.2,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "가"
+  },
   "test-t2415-line-keep.js": {
    "cls0": "다",
    "why0": "존 · central · listen · fixture-boot",
@@ -30064,24 +30106,24 @@
    ],
    "dyn": "가"
   },
-  "test-t2414-door-first.js": {
+  "test-t2419-site-last.js": {
    "cls0": "가",
    "why0": "",
    "cls": "가",
-   "maxSec": 0.4,
+   "maxSec": 0.3,
    "same5": true,
    "core": true,
    "why": "core",
    "runs": [
     {
      "rc": 0,
-     "secs": 0.2,
+     "secs": 0.3,
      "green": true,
      "fails": []
     },
     {
      "rc": 0,
-     "secs": 0.4,
+     "secs": 0.2,
      "green": true,
      "fails": []
     },

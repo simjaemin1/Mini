@@ -2560,14 +2560,15 @@ function onbFishPileIn(c) {
 // ★[T2209] 입력 — 제 집(움집 · 움집터) · 본 칸의 낚을 물 · 요리 표 · 걸어 둔 굽기 · 마을 창 모자란 재료(전부 이미 받은 것 · 읽기만)
 function onbSelfFoodInputs(c) {
   const inv = (typeof inventory !== 'undefined' && inventory) || {};
-  let vvNeed = null; const vvLack = [];
+  let vvNeed = null; const vvLack = [], lackOf = (n) => (n.fill >= 0 ? n.fill : Math.floor(n.need - n.have + 1e-9));
   const vvOther = typeof vvVid !== 'undefined' && vvVid != null && onbState && onbState.vid != null && vvVid !== onbState.vid;   // ★[T2394] 이웃 마을에서 연 마을 창 — 제 마을에 보탤 것이 아니다
   try {
     const D = (typeof vvData !== 'undefined' && vvData) || null, P = D && !vvOther && D.projects;
     // ★[T2227] 가방에서 보탤 물건 = 그 자재로 들어가는 내 물건(서버 `give` — 마을 창 「재료 가져오기」 단추와 같은 술어)
+    //   ★[T2419] 몇 개를 내면 차나 = 서버가 센 수(`fill` — 끝수도 한 개로 받는다). 칸이 없는 서버(손잡이 끔)는 종전 셈 그대로:
     //   모자란 몫이 낱개 하나 밑(뒤 판 농촌1 나무 3.97/4)이면 안 낸다 — 서버 `playerSiteGive` 는 남은 몫을 넘는 낱개를 안 받는다("남은 몫을 넘지 않는 낱개까지" · 그 칸이 25분 섰음)
-    for (const p of ((P && P.active) || [])) for (const n of (p.needs || [])) { const ids = (Array.isArray(n.give) && n.give.length) ? n.give : [n.res || n.id].filter(Boolean), left = Math.floor(n.need - n.have + 1e-9); if (left >= 1 && ids.length) vvLack.push({ name: p.name, item: n.item, left, ids }); }   // ★[T2394] 모자란 재료 전부
-    for (const p of ((P && P.active) || [])) { for (const n of (p.needs || [])) { if (!(n.need - n.have >= 1 - 1e-9)) continue; const ids = (Array.isArray(n.give) && n.give.length) ? n.give : [n.res || n.id].filter(Boolean); const id = ids.find((x) => (inv[x] | 0) >= 1); if (id) { vvNeed = { name: p.name, item: n.item, have: n.have, need: n.need }; break; } } if (vvNeed) break; }
+    for (const p of ((P && P.active) || [])) for (const n of (p.needs || [])) { const ids = (Array.isArray(n.give) && n.give.length) ? n.give : [n.res || n.id].filter(Boolean), left = lackOf(n); if (left >= 1 && ids.length) vvLack.push({ name: p.name, item: n.item, left, ids }); }   // ★[T2394] 모자란 재료 전부
+    for (const p of ((P && P.active) || [])) { for (const n of (p.needs || [])) { if (!(lackOf(n) >= 1)) continue; const ids = (Array.isArray(n.give) && n.give.length) ? n.give : [n.res || n.id].filter(Boolean); const id = ids.find((x) => (inv[x] | 0) >= 1); if (id) { vvNeed = { name: p.name, item: n.item, have: n.have, need: n.need }; break; } } if (vvNeed) break; }
   } catch (e) { vvNeed = null; }
   return {
     homeOwn: onbMyHome(c),
