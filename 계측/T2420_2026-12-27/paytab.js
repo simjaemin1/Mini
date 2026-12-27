@@ -1,0 +1,22 @@
+#!/usr/bin/env node
+// T2420 — pay.js 가 낸 json 여섯(세계 셋 × 끔 · 켬)을 표로: node paytab.js <폴더>
+'use strict';
+const fs = require('fs'), path = require('path'), D = process.argv[2], S = { autumn: '가을', summer: '여름', winter: '겨울' }, X = {};
+for (const s of Object.keys(S)) for (const a of ['off', 'on']) X[s + a] = JSON.parse(fs.readFileSync(path.join(D, `${s}-${a}.json`)));
+const all = (a, k) => Object.keys(S).flatMap((s) => X[s + a][k].map((r) => Object.assign({ s }, r))), f = (x) => (x == null ? '-' : x >= 10 ? Math.round(x) : +(+x).toFixed(1)), sum = (a) => a.reduce((x, y) => x + y, 0), med = (a) => a.slice().sort((x, y) => x - y)[a.length >> 1], mx = (a) => (a.length ? Math.max(...a) : 0);
+const by = (rows, k) => { const m = {}; for (const r of rows) (m[r[k]] = m[r[k]] || []).push(r); return m; }, key = (r) => `${r.s}|${r.vid}|${r.item}`;
+for (const kind of ['stand', 'post']) { const A = all('off', kind), B = all('on', kind);
+  console.log(`\n## ${kind === 'stand' ? '지금 서 있는 부탁' : '다 거두고 다시 세운 부탁'} — 끔 ${A.length} · 켬 ${B.length}\n\n| 삯 품목 | 부탁 끔 → 켬 | 낱개 합 끔 → 켬 | kg 합 끔 → 켬 | 가장 무거운 것 끔 → 켬 | 25 kg 넘음 끔 → 켬 | 45 kg 넘음 | 삯 0개 끔 → 켬 |\n|---|---|---|---|---|---|---|---|`);
+  const a = by(A, 'rew'), b = by(B, 'rew'), line = (k, p, q) => `| ${k} | ${p.length} → ${q.length} | ${sum(p.map((r) => r.n))} → ${sum(q.map((r) => r.n))} | ${f(sum(p.map((r) => r.kg)))} → ${f(sum(q.map((r) => r.kg)))} | ${f(mx(p.map((r) => r.kg)))} → ${f(mx(q.map((r) => r.kg)))} | ${p.filter((r) => r.kg > 25).length} → ${q.filter((r) => r.kg > 25).length} | ${p.filter((r) => r.kg > 45).length} → ${q.filter((r) => r.kg > 45).length} | ${p.filter((r) => r.n < 1).length} → ${q.filter((r) => r.n < 1).length} |`;
+  for (const k of [...new Set([...Object.keys(a), ...Object.keys(b)])].sort((x, y) => (b[y] || []).length - (b[x] || []).length)) console.log(line(k, a[k] || [], b[k] || [])); console.log(line('모두', A, B));
+  const m = new Map(A.map((r) => [key(r), r])), n = new Map(B.map((r) => [key(r), r])), ch = B.filter((r) => { const o = m.get(key(r)); return !o || o.n !== r.n || o.rew !== r.rew || o.q !== r.q; });
+  console.log(`\n바뀐 줄 ${ch.length} · 켬에서 없어진 줄 ${A.filter((r) => !n.has(key(r))).length} · 새 줄 ${B.filter((r) => !m.has(key(r))).length}`);
+  for (const r of ch) { const o = m.get(key(r)); console.log(`- ${S[r.s]} ${r.v} ${r.item}: ${o ? `${o.q}개 → ${o.rew} ${o.n}(${f(o.kg)} kg)` : '없음'} ⇒ ${r.q}개 → ${r.rew} ${r.n}(${f(r.kg)} kg)${r.fit === 'raised' ? ' · 올림' : ''}`); }
+  for (const r of A.filter((r) => !n.has(key(r)))) console.log(`- ${S[r.s]} ${r.v} ${r.item}: ${r.q}개 → ${r.rew} ${r.n}(${f(r.kg)} kg) ⇒ 안 섬`);
+  if (kind === 'post') for (const [t, R] of [['끔', A], ['켬', B]]) { const u = R.filter((r) => r.fit === 'raised'); console.log(`\n올려 묻는 부탁 ${t} ${u.length}`); for (const r of u) console.log(`- ${S[r.s]} ${r.v} ${r.item} ${Math.max(1, Math.round(r.ema))} → ${r.q}개 · 삯 ${r.rew} ${r.n}`); } }
+console.log('\n## 갈래 — 서 있는 부탁마다 오늘 재고로 다시 셈(켬)\n\n| 갈래 | 서는 부탁 | 25 kg 넘음 | 45 kg 넘음 | 75 kg 넘음 | 삯 kg 가운데 · 최대 | 곡식 삯 | 삯 품목 바뀜 | 개수 줄어듦 | 안 섬 | 삯 곡식 낱개 가운데(곡식 삯만) |\n|---|---|---|---|---|---|---|---|---|---|---|');
+const K = Object.keys(X.autumnon.alt), base = Object.keys(S).flatMap((s) => X[s + 'on'].alt['지금']);
+for (const k of K) { const v = Object.keys(S).flatMap((s) => X[s + 'on'].alt[k]), R = v.filter(Boolean), kg = R.map((r) => r.kg), fd = R.filter((r) => r.rew === 'food'); console.log(`| ${k} | ${R.length} | ${kg.filter((x) => x > 25).length} | ${kg.filter((x) => x > 45).length} | ${kg.filter((x) => x > 75).length} | ${f(med(kg))} · ${f(mx(kg))} | ${fd.length} | ${v.filter((r, i) => r && base[i] && r.rew !== base[i].rew).length} | ${v.filter((r, i) => r && base[i] && r.q < base[i].q).length} | ${v.filter((r, i) => !r && base[i]).length} | ${fd.length ? med(fd.map((r) => r.n)) : '-'} |`); }
+for (const k of K.slice(0, 1)) for (const s of Object.keys(S)) console.log(`${S[s]}: 옮긴 셈 = 제품 ${X[s + 'on'].same}/${X[s + 'on'].stand.length} · ${X[s + 'off'].same}/${X[s + 'off'].stand.length}`);
+console.log('\n### 무거운 여덟이 갈래마다\n'); const idx = base.map((r, i) => [r, i]).filter((z) => z[0]).sort((a, b) => b[0].kg - a[0].kg).slice(0, 8); console.log(`| 부탁 | ${K.join(' | ')} |\n|${'---|'.repeat(K.length + 1)}`);
+for (const [r, i] of idx) console.log(`| ${r.v} ${r.item} | ${K.map((k) => { const x = Object.keys(S).flatMap((s) => X[s + 'on'].alt[k])[i]; return x ? `${x.q} → ${x.rew} ${x.n} (${f(x.kg)})` : '안 섬'; }).join(' | ')} |`);

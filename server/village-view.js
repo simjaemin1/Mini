@@ -99,17 +99,19 @@ function _me(player, vil) {
 // 부탁 — 게시판 줄 그대로. 구하는 품목이 뭉뚱그린 것이면 줄째 빼고 센다(`withheld`).
 //   갚는 품목만 뭉뚱그린 것이면(거의 `food` 곡식) 부탁은 싣고 **갚는 칸 · 문장**(`boardLine` = "나무 18 → 곡식 4")만 뺀다(`rewardWithheld`).
 function _requests(board) {
+  //   ★[T2420] 삯은 게시판과 같은 자(`zone.js _t2185Board` · 가방 낱개 · 내림) — 삯이 곳간 단위만큼이면 끝수가 있어(돌 116.36) 단위 수를 그대로 적으면 틀린다. `take`(받는 품목)이 없으면 온 그대로.
+  const _rewN = (r, u) => (r.take && u > 0 ? require('./item-counts').got(u, r.take, require('./kcal')) : u);
   const rows = []; let withheld = 0, rewardWithheld = 0;
   for (const r of board.rows || []) {
     if (isLumped(r.item)) { withheld++; continue; }
     const o = { res: r.item, ko: ko(r.item), item: (r.give && r.give[0]) || null, qty: r.qty, filled: r.filled, remain: r.remain };
     if (r.rewItem && isLumped(r.rewItem)) rewardWithheld++;
-    else Object.assign(o, { rewRes: r.rewItem || null, rewKo: r.rewItem ? ko(r.rewItem) : null, rewQty: r.rewQty, line: r.line, ...(r.rewLeft != null ? { rewLeft: Math.floor(r.rewLeft + 1e-4) } : {}) });   // ★[T2389] `rewLeft` = 일부 찬 부탁의 남은 삯
+    else Object.assign(o, { rewRes: r.rewItem || null, rewKo: r.rewItem ? ko(r.rewItem) : null, rewQty: _rewN(r, r.rewQty), line: r.line, ...(r.rewLeft != null ? { rewLeft: _rewN(r, r.rewLeft + 1e-4) } : {}) });   // ★[T2389] `rewLeft` = 일부 찬 부탁의 남은 삯
     rows.push(o);
   }
   //   ★[T2394] 소문으로 닿은 이웃 마을 부탁 — 게시판과 같은 줄(뭉뚱그린 품목 · 갚는 품목은 위와 같은 가름)
   const nbr = (board.nbr || []).filter((r) => !isLumped(r.item)).map((r) => Object.assign({ vid: r.vid, name: r.name, dir: r.dir, min: r.min, ago: r.ago, res: r.item, ko: ko(r.item), qty: r.qty },
-    r.rewItem && !isLumped(r.rewItem) ? { rewKo: ko(r.rewItem), rewQty: r.rewQty } : {}));
+    r.rewItem && !isLumped(r.rewItem) ? { rewKo: ko(r.rewItem), rewQty: _rewN(r, r.rewQty) } : {}));
   return { rows, withheld, rewardWithheld, nbr };
 }
 // ★[T1103] 줄은 마을 화면용 하십시오체(`villages.js villageViewNews` → `Events.newsLine`) — 사건 · 술어 · 줄 수는 게시판 소식과 같다(촌장 말 하게체 줄은 게시판 그대로).
