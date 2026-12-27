@@ -29880,6 +29880,53 @@
    ],
    "srv": true
   },
+  "test-t2412-fast-vein.js": {
+   "cls0": "다",
+   "why0": "존 · central · listen · fixture-boot",
+   "cls": "다",
+   "maxSec": 48.6,
+   "same5": true,
+   "core": false,
+   "why": "srv",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 47,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 48.6,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 41.5,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 45.3,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 43.6,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "다",
+   "child": [
+    "spawn node",
+    "spawnSync node"
+   ],
+   "srv": true
+  },
   "test-t2413-pick-some.js": {
    "cls0": "다",
    "why0": "존 · central · listen · fixture-boot",
@@ -29975,52 +30022,47 @@
    ],
    "srv": true
   },
-  "test-t2412-fast-vein.js": {
-   "cls0": "다",
-   "why0": "존 · central · listen · fixture-boot",
-   "cls": "다",
-   "maxSec": 48.6,
+  "test-t2416-heavy-pay.js": {
+   "cls0": "가",
+   "why0": "",
+   "cls": "가",
+   "maxSec": 0.3,
    "same5": true,
-   "core": false,
-   "why": "srv",
+   "core": true,
+   "why": "core",
    "runs": [
     {
      "rc": 0,
-     "secs": 47,
+     "secs": 0.3,
      "green": true,
      "fails": []
     },
     {
      "rc": 0,
-     "secs": 48.6,
+     "secs": 0.3,
      "green": true,
      "fails": []
     },
     {
      "rc": 0,
-     "secs": 41.5,
+     "secs": 0.2,
      "green": true,
      "fails": []
     },
     {
      "rc": 0,
-     "secs": 45.3,
+     "secs": 0.2,
      "green": true,
      "fails": []
     },
     {
      "rc": 0,
-     "secs": 43.6,
+     "secs": 0.3,
      "green": true,
      "fails": []
     }
    ],
-   "dyn": "다",
-   "child": [
-    "spawn node",
-    "spawnSync node"
-   ],
-   "srv": true
+   "dyn": "가"
   },
   "test-t2414-door-first.js": {
    "cls0": "가",
@@ -32789,5 +32831,5 @@
    "srv": true
   }
  },
- "at": "2026-12-26"
+ "at": "2026-12-27"
 }
