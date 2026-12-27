@@ -2057,9 +2057,11 @@ const mkLedgerGeo = (world, geo, cfg) => {
       ok(rc.rewQty > rf.rewQty,
         '㊼c ★★되돌림(하역 전 시세)은 **비었을 때의 귀함으로 약속한다** — 곳간이 이미 찼는데도',
         `되돌림 ${rc.rewQty} vs 채택 ${rf.rewQty} (×${(rc.rewQty / Math.max(1, rf.rewQty)).toFixed(2)})`);
-      ok(Math.abs(rf.rewQty / rf.qty - (pFresh / (+fresh[rf.rewItem] || 1)) * (1 + LF.cfg.REQ_PREMIUM)) < 0.6,
+      //   ★[T2420] 먹을 것 부탁의 게시판 삯(`rewQty`)은 낱개가 곳간에 드는 단위만큼이다(`T2416_PAY_UNIT` 켬 기본) — 여기서 재는 약속은 장부의 한 단위 값(`rewQty0` · 없으면 그 수).
+      const prom = rf.rewQty0 != null ? rf.rewQty0 : rf.rewQty;
+      ok(Math.abs(prom / rf.qty - (pFresh / (+fresh[rf.rewItem] || 1)) * (1 + LF.cfg.REQ_PREMIUM)) < 0.6,
         '㊼d ★채택의 약속이 **하역 뒤 시세의 등가**다(값을 지어내지 않았다)',
-        `배율 ${(rf.rewQty / rf.qty).toFixed(2)} vs 등가 ${((pFresh / (+fresh[rf.rewItem] || 1)) * (1 + LF.cfg.REQ_PREMIUM)).toFixed(2)}`);
+        `배율 ${(prom / rf.qty).toFixed(2)} vs 등가 ${((pFresh / (+fresh[rf.rewItem] || 1)) * (1 + LF.cfg.REQ_PREMIUM)).toFixed(2)}`);
     }
   }
 
