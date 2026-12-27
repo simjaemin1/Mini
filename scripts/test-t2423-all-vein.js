@@ -17,7 +17,7 @@ if (require.main === module) require('./lib-port').noCentral();
 const path = require('path'), fs = require('fs'), { spawn } = require('child_process');
 const LB = require('./lib-bait');
 const ROOT = path.join(__dirname, '..'), ZFILE = path.join(ROOT, 'server', 'zone.js'), J = JSON.stringify;
-const BAIT = [['if (todo.length || !q.best) return;\n    let lim = 0;', 'if (!q.best) return;\n    todo.length = 0; bl.clear(); let lim = 0;'], ["{ S.goal = _t2423Goal({}, items,", "if (0) { S.goal = _t2423Goal({}, items,"]];
+const BAIT = [['if (!q.best) return;\n    let lim = 0;', 'if (!q.best) return;\n    bl.clear(); let lim = 0;'], ["{ S.goal = _t2423Goal({}, items,", "if (0) { S.goal = _t2423Goal({}, items,"]];
 
 if (process.env.T2423_CHILD) {
   const arm = process.env.T2423_CHILD, TMP = path.join(require('./lib-tmp').dir('t2423'), `w-${arm}-${process.pid}.db`), out = { bait: [0, 0] }, got = [];

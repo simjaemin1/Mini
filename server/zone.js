@@ -22316,27 +22316,30 @@ function _t2423Goal(p, items, need, S) {
   const Q = items.map((item) => {
     const m = _t2358Mineral(item), mul = (T2407_ORE_PART ? kg / Specialty.CHUNK_KG * _t2407First(p, item) : 1) + need[item] - 1, digs = new Map();
     for (const key of _t2365Dig.get(p.playerId) || []) { const g = _t2365DigOne(p, item, key); if (g) digs.set(g.tx * 131072 + g.ty, Object.assign(g, { min: _t2366One(p, item, g.tx, g.ty) * mul - g.w * Specialty.MINE_SWING_MS / 60000 })); }
-    return { item, m, mul, digs, goal: _t2358VeinGoal(item), min: Infinity, best: null, lim: Infinity };
+    return { item, m, mul, digs, goal: _t2358VeinGoal(item), min: Infinity, best: null, lim: Infinity, moved: false };
   });
+  let ring = -1;
   const bl = _t2423Blocks(S.sx, S.sy, S.MAXS), todo = [...bl.keys()].filter((k) => !_t2423Memo.at.has(k));
   const low = (q, v) => Specialty.mineSwingsNeeded(1) / (kg * v[q.m] / Specialty.CHUNK_KG) * Specialty.MINE_SWING_MS / 60000 * q.mul;   // 그 조각에서 캐는 분의 아래 끝
   const limit = (q) => {   // 이 걸음을 넘으면 남은 어느 칸도 못 이김
-    if (todo.length || !q.best) return;
+    q.moved = false; if (!q.best) return;
     let lim = 0; const put = (d, min) => { if (d / perMin + min < q.min) lim = Math.max(lim, (q.min - min) * perMin); };
     for (const [k, b] of bl) { const v = _t2423Memo.at.get(k); if (v[q.m] > 0) put(b.d, low(q, v)); }
     for (const g of q.digs.values()) put(_t2412Octile(S.sx, S.sy, g.tx, g.ty), g.min);
-    q.lim = lim; S.lim = Math.max(...Q.map((c) => c.lim));
+    q.lim = lim;
   };
   S.lim = Infinity; S.t23 = Q; S.ores = {}; S.at = {};
   S.put = (q, tx, ty, d, w) => { const a = _t2412Ans(p, q.item, tx, ty, d, w); if (a) { S.ores[q.item] = a; S.at[q.item] = { tx, ty }; } };
   return (tx, ty) => {
-    if (todo.length) { const k = todo.pop(); _t2423Rich(k, bl.get(k)); if (!todo.length) Q.forEach(limit); }   // 칸 하나에 조각 하나씩 — 한 틱의 몫을 안 넘게
-    const d = S.dist[(ty - S.oy) * S.N + (tx - S.ox)]; if (d > S.lim) return [tx, ty];
+    if (todo.length) { const k = todo.pop(); _t2423Rich(k, bl.get(k)); }   // 칸 하나에 조각 하나씩 — 한 틱의 몫을 안 넘게
+    const d = S.dist[(ty - S.oy) * S.N + (tx - S.ox)];
+    if (!todo.length && Math.floor(d) > ring) { ring = Math.floor(d); for (const q of Q) if (q.moved) limit(q); S.lim = Math.max(...Q.map((c) => c.lim)); }   // 멈출 걸음은 한 걸음 넓어질 때마다 한 번만 다시 셈
+    if (d > S.lim) return [tx, ty];
     const cell = tx * 131072 + ty, bk = Math.floor(tx / B) * 131072 + Math.floor(ty / B), b = bl.get(bk), v = b && _t2423Rich(bk, b);
     for (const q of Q) {
       const g = q.digs.get(cell); if (!g && !(v && v[q.m] > 0 && d / perMin + low(q, v) < q.min)) continue;
       const min = d / perMin + (g ? g.min : _t2366One(p, q.item, tx, ty) * q.mul); if (!(min < q.min - 1e-9) || !(g || q.goal(tx, ty))) continue;
-      q.min = min; q.best = { tx, ty, d, dig: g || null }; limit(q);
+      q.min = min; q.best = { tx, ty, d, dig: g || null }; q.moved = true;
     }
     return null;
   };
