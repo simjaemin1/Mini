@@ -225,6 +225,7 @@ async function guest(browser, R, { shift, dir, bait }) {
       if (waitKey !== key) { waitKey = key; waitFrom = now; }
       if (now - waitFrom < 60000) return '둘러봄';
     }
+    if ((m = G.match(/— (.+?)으로 (\d+)걸음 옮기십시오/)) && now - T.mv > 5000) { T.mv = now; const a = await ang(m[1]); await step(L, a == null ? Math.random() * 2 * Math.PI : a, m[2] * 32); return `옮김 ${m[1]} ${m[2]}`; }   // [T2422]
     if ((m = G.match(/— (.+?)으로 한두 걸음 옮기십시오/)) && now - T.mv > 5000) { T.mv = now; const a = await ang(m[1]); await step(L, a == null ? Math.random() * 2 * Math.PI : a, 64); return `옮김 ${m[1]}`; }
     if (/\[0\] 키로 손을 비우/.test(G) && there) { await press('0'); await sleep(600); if (/비우고 누르십시오/.test(G)) await holdE(); return '0 손 비우기'; }
     if (L.btn) { await pg.click('#onbNextBtn', { timeout: 3000 }).catch(() => {}); return `단추 ${L.btn}`; }
