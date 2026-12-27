@@ -19548,7 +19548,7 @@ function tryVillageSiteGive(player, vid, want) {
   savePlayer(player);
   sendInventory(player);
   const kv = Object.entries(r.taken).map(([k, q]) => `${ITEM_LABEL_SERVER[k] || k} ${q}개`).join(', ');
-  send(player.ws, { type: 'notice', text: `${g.vil.name ? g.vil.name + ' ' : ''}집터에 ${kv}를 놓았습니다.${r.done ? ' 이번 단계 재료가 다 찼습니다. 마을 기여가 1 늘었습니다.' : ''}` });
+  send(player.ws, { type: 'notice', text: `${g.vil.name ? g.vil.name + ' ' : ''}집터에 ${kv}를 놓았습니다.${Object.keys(r.over || {}).length ? ' 쓰고 남는 몫은 마을 곳간에 넣었습니다.' : ''}${r.done ? ' 이번 단계 재료가 다 찼습니다. 마을 기여가 1 늘었습니다.' : ''}` });
   if (r.done) Onboarding.onSiteGive(player, true, vid | 0);
   return r;
 }
