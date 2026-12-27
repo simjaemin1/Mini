@@ -449,6 +449,15 @@ function onbJoinPlan(I, s, lot, inLot, K) {
     //   ★[T2195] 발밑 집터 미리보기가 막혔으면(서버 `lot_preview` 판정 그대로 · `I.lotBad`) 한 줄 — 한두 걸음 옮기기
     //     옮길 쪽 = 막힌 칸들의 반대쪽(서버가 준 칸 [dx, dy] 합의 반대 · 방위 낱말은 `I.words`) · 아홉 칸이 다 막혔거나 고르게 막혔으면 마을 가운데의 반대쪽 · 없으면 쪽 없이(T2195 판 임업2 — 막힌 칸 3 · 9 에서 315초)
     const lb = I.lotBad || null, hv = (I.state && I.anchor) ? I.anchor(I.state.vid) : null;
+    //   ★[T2422] 옮길 쪽 = 집터가 다 드는 가장 가까운 자리(`I.lotSpot`) — 막힌 칸의 반대쪽만 말하면 빈터 밖을 가리켜 가장자리에서 맴돌았다(여름 어촌12 23분). 못 물으면(표 없음) 종전 글
+    const sp = (lb && (lb.cells > 0 || lb.gate) && lot && I.words && I.lotSpot) ? I.lotSpot(lot) : null;
+    if (sp) {
+      const why = lb.cells > 0 ? `발밑 집터에 막힌 칸이 ${lb.cells}개 있습니다` : '발밑 집터가 빈터 밖으로 나갑니다';
+      if (sp.none) return { stage: 'claim', item: '사유지 터 잡기', target: null, claimStep: true,
+        guide: ['이 빈터에는 집터 아홉 칸이 다 비어 있는 자리가 없습니다. 마을 구성원으로 인정되면 마을 땅 안에도 터를 잡을 수 있습니다.'] };
+      return { stage: 'claim', item: '사유지 터 잡기', btn: 'claim', target: null, claimStep: true,
+        guide: [`여기가 빈터입니다. ${why} — ${I.words(sp.x - I.me.x, sp.y - I.me.y)}으로 ${sp.steps}걸음 옮기십시오. 거기서 터 잡기 단추를 누르거나 `, K('C'), ` 키로 선 자리에 터를 잡으십시오. 나무 ${cost.wood}개와 돌 ${cost.stone}개가 듭니다.`] };
+    }
     const away = !lb || !I.words ? '' : ((lb.sx || lb.sy) ? I.words(-(lb.sx || 0), -(lb.sy || 0)) : (hv && I.me ? I.words(I.me.x - hv.x, I.me.y - hv.y) : ''));
     const bad = lb ? (lb.cells > 0 ? ` 발밑 집터에 막힌 칸이 ${lb.cells}개 있습니다 — ${away ? `${away}으로 ` : ''}한두 걸음 옮기십시오.` : (lb.gate ? ' 발밑은 마을 영토 안이라 터를 잡을 수 없습니다 — 영토 밖으로 한두 걸음 옮기십시오.' : '')) : '';
     return { stage: 'claim', item: '사유지 터 잡기', btn: 'claim', target: null, claimStep: true,
@@ -456,6 +465,50 @@ function onbJoinPlan(I, s, lot, inLot, K) {
   }
   return { stage: 'claim', item: '사유지 터 잡기', target: null, claimStep: true,
     guide: [`여기가 빈터입니다. 터를 잡으려면 나무 ${cost.wood}개와 돌 ${cost.stone}개가 있어야 합니다. 지금 나무 ${w}개와 돌 ${st}개가 있습니다.`] };
+}
+// ★★[T2422 2026-12-27 · PM 카드] 집터가 드는 자리 — 빈터 안에서 가운데 칸 둘레 아홉 칸이 다 비고(`bad`) 다 빈터 안(칸 한가운데가 `lot.r` 안 — 서버 `vacantLotAllows` 와 같은 자)인 가까운 칸.
+//   곧게 걸어 닿는 칸(`wall` — 물 · 바위 · 도랑) 가운데 이웃 칸도 다 자리인 것을 먼저 · 다 막혔으면 가장 가까운 것 · 하나도 없으면 null. 순수 함수(칸 = 절대 칸 · 새 수 0).
+function onbLotSpotPick(me, lot, cell, bad, wall) {
+  const F = Math.floor, n = Math.ceil(lot.r / cell), lx = F(lot.x / cell), ly = F(lot.y / cell), mid = (t) => t * cell + cell / 2, M = new Map(), cand = [];
+  const free = (x, y) => { const k = x + ',' + y; let v = M.get(k); if (v === undefined) M.set(k, v = Math.hypot(mid(x) - lot.x, mid(y) - lot.y) <= lot.r && !bad(x, y)); return v; };
+  for (let y = ly - n; y <= ly + n; y++) for (let x = lx - n; x <= lx + n; x++) {
+    let ok = true; for (let dy = -1; ok && dy <= 1; dy++) for (let dx = -1; ok && dx <= 1; dx++) ok = free(x + dx, y + dy);
+    if (ok) cand.push({ x: mid(x), y: mid(y), d: Math.hypot(mid(x) - me.x, mid(y) - me.y) });
+  }
+  if (!cand.length) return null;
+  cand.sort((a, b) => a.d - b.d);
+  const open = (t) => { for (let s = cell / 2; s < t.d; s += cell / 2) if (wall(me.x + (t.x - me.x) * s / t.d, me.y + (t.y - me.y) * s / t.d)) return false; return true; };
+  //   방위 낱말은 여덟 쪽뿐이고 걸음은 한 칸씩이라 딱 한 칸짜리 자리는 지나쳤다 돌아왔다 한다 → 이웃 여덟 칸도 다 자리인 칸이 먼저(한 칸 빗나가도 드는 자리)
+  const S = new Set(cand.map((t) => F(t.x / cell) + ',' + F(t.y / cell)));
+  const wide = (t) => { const x = F(t.x / cell), y = F(t.y / cell); for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (!S.has((x + dx) + ',' + (y + dy))) return false; return true; };
+  const t = (wall && (cand.find((q) => wide(q) && open(q)) || cand.find(open))) || cand[0];
+  return { x: t.x, y: t.y, steps: Math.max(1, Math.round(t.d / cell)) };
+}
+//   화면이 이미 아는 것으로 `bad` 를 센다 — 서버 `_t1392Cells` 의 까닭 그대로: 땅(걸음 예측과 같은 술어) · 남의 사유지 · 남의 건물(칸 하나씩). 풀린 내 한 칸 · 내 건물은 안 막는다.
+//   서버 미리보기가 화면 셈과 다르게 "막힘"이라 답한 칸 · 문에서 거절한 자리는 적어 두고 뺀다(그래야 같은 자리로 다시 안 부른다). 답 = { x, y, steps } | { none } | null(못 셈)
+let onbLotNo = null;   // { c, cells: Set(화면 셈과 달리 서버가 막은 칸) }
+function onbLotSpot(c, lot) {
+  const cell = (typeof CL_BUILDING_SIZE !== 'undefined' && CL_BUILDING_SIZE > 0) ? CL_BUILDING_SIZE : 0, me = (typeof myAbsPredicted !== 'undefined' && myAbsPredicted) || null;
+  if (!c || !c.meta || !me || !lot || !(lot.r > 0) || !(cell > 0) || typeof isTerrainBlockedAtAbs !== 'function') return null;
+  const F = Math.floor, ox = c.meta.worldOffsetX || 0, oy = c.meta.worldOffsetY || 0, key = (x, y) => x + ',' + y, R = lot.r + 2 * cell;
+  const who = (typeof myPlayerId !== 'undefined' && myPlayerId) || (typeof myUsername !== 'undefined' && myUsername) || null;
+  const land = onbCellAsk(c, 'land', isTerrainBlockedAtAbs, cell), held = new Set();
+  for (const q of (c.claims ? c.claims.values() : [])) {
+    if (!q || q.kind === 'guild') continue;
+    const x0 = ox + q.x, y0 = oy + q.y; if (x0 > lot.x + R || y0 > lot.y + R || x0 + q.w < lot.x - R || y0 + q.h < lot.y - R) continue;
+    if (q.ownerPid === who && q.state === 'free' && q.w <= cell && q.h <= cell) continue;
+    for (let y = F(y0 / cell); y * cell < y0 + q.h; y++) for (let x = F(x0 / cell); x * cell < x0 + q.w; x++) held.add(key(x, y));
+  }
+  for (const b of (c.buildings ? c.buildings.values() : [])) if (b && !(b.floor || 0) && String(b.ownerId) !== String(who) && Math.abs(ox + b.x - lot.x) < R && Math.abs(oy + b.y - lot.y) < R) held.add(key(F((ox + b.x) / cell), F((oy + b.y) / cell)));
+  if (!onbLotNo || onbLotNo.c !== c) onbLotNo = { c, cells: new Set() };
+  const mine = (x, y) => held.has(key(x, y)) || land(x * cell + cell / 2, y * cell + cell / 2), LP = (typeof lotPreview !== 'undefined' && lotPreview) || null;
+  if (LP) {
+    const px = F(LP.x0 / cell), py = F(LP.y0 / cell);
+    for (const q of LP.cells) if (!mine(px + q[0], py + q[1])) onbLotNo.cells.add(key(px + q[0], py + q[1]));
+    const into = (x, y) => Math.hypot(x * cell + cell / 2 - lot.x, y * cell + cell / 2 - lot.y) <= lot.r;
+    if (LP.gate && !LP.cells.length && [-1, 0, 1].every((dy) => [-1, 0, 1].every((dx) => into(px + dx, py + dy)))) onbLotNo.cells.add(key(px, py));
+  }
+  return onbLotSpotPick(me, lot, cell, (x, y) => onbLotNo.cells.has(key(x, y)) || mine(x, y), land) || { none: true };
 }
 // ★★[T2195 2026-12-13 · PM 결정] 「사유지 터 잡기」 — 터 값(서버 정본 `cost`)에서 모자란 것 하나를 얻는 걸음(빈손에서 가까운 것 먼저 · 같으면 값 차례 = 나무 먼저).
 //   걸음은 부탁 칸과 한 벌(`onbGetStep`) · 끝 줄은 "다 모이면 빈터에서 [C]". 다 있으면 · 표가 없으면 · 이을 걸음이 없으면 null(= 종전 칸).
@@ -891,6 +944,26 @@ const ONB_NO_TREE = '이 둘레에는 걸어서 닿는 나무가 없습니다.';
 function onbNoTreeFor(I, res) { if (res !== ONB_REACH_TREE || !I.nearRes) return false; const a = I.nearRes([res]); return !(a && !a.cut && !a.land) && onbTreeNone(I); }
 function onbTreeNone(I) { const A = (I && I.reach) ? I.reach(ONB_REACH_TREE) : null; return !!(A && !A.ok && !A.out && !A.was); }
 function onbNoTreeFirst(p) { if (p && Array.isArray(p.guide)) p.guide = [`${ONB_NO_TREE} `].concat(p.guide); return p; }
+// ★★[T2422 · PM 카드] 「마을 땅 밖으로 △으로 조금 걸어 보십시오」의 쪽 — 마을 가운데의 반대쪽이 물 · 바위 · 도랑에 막히면(마을 땅 자리 넷 가운데 하나 · 보고/T2422) 막히지 않고 땅 밖에 닿는 쪽 가운데 가장 가까운 쪽.
+//   쪽마다 그 낱말이 덮는 폭의 가운데로 한 칸씩 걸어 본다 — 땅 밖에 닿으면 됨. 다 막혔거나 못 재면 종전 쪽.
+function onbAwayWord(I, L) {
+  const W = I && I.words; if (!L || !W || !I.me) return '';
+  const w0 = W(I.me.x - L.x, I.me.y - L.y), G = I.landWalk ? I.landWalk(L) : null; if (!G) return w0;
+  const A = new Map(); for (let k = 0; k < 64; k++) { const a = k * Math.PI / 32, x = Math.cos(a), y = Math.sin(a), w = W(x, y), o = A.get(w) || { x: 0, y: 0 }; o.x += x; o.y += y; A.set(w, o); }
+  const near = (I.wordsNear > 0 && !G.land(I.me.x, I.me.y)) ? I.wordsNear : 1;   // 이미 땅 밖이면 "바로 앞" 넘게 걸을 수 있어야
+  const go = (w) => { const o = A.get(w); if (!o) return Infinity; const h = Math.hypot(o.x, o.y); for (let n = 1; n <= G.max; n++) { const x = I.me.x + o.x / h * G.cell * n, y = I.me.y + o.y / h * G.cell * n; if (G.wall(x, y)) return Infinity; if (n >= near && !G.land(x, y)) return n; } return Infinity; };
+  if (go(w0) < Infinity) return w0;
+  let best = w0, bn = Infinity; for (const w of A.keys()) { const n = go(w); if (n < bn) { bn = n; best = w; } }
+  return best;
+}
+//   위가 읽는 것 — 그 마을 땅 칸(서버가 준 `simVillages` 줄) · 걸음 예측과 같은 막힘. max = 그 마을 땅을 가로지르는 칸 수
+function onbLandWalk(c, L) {
+  const cell = (typeof CL_BUILDING_SIZE !== 'undefined' && CL_BUILDING_SIZE > 0) ? CL_BUILDING_SIZE : 0, v = (c && Array.isArray(c.simVillages)) ? c.simVillages.find((q) => q && q.id === L.vid) : null;
+  const R = v ? onbLandRows(v) : null; if (!R || !R.size || !(cell > 0) || typeof isTerrainBlockedAtAbs !== 'function') return null;
+  const F = Math.floor, vx = F(L.x / cell), vy = F(L.y / cell); let m = 0; for (const [y, r] of R) for (const x of r) m = Math.max(m, Math.hypot(x, y));
+  return { cell, max: Math.ceil(2 * m), wall: onbCellAsk(c, 'land', isTerrainBlockedAtAbs, cell),
+    land: (x, y) => { const r = R.get(F(y / cell) - vy), q = F(x / cell) - vx; if (r) for (let i = 0; i < r.length; i += 2) if (q >= r[i] && q <= r[i + 1]) return true; return false; } };
+}
 //   ★[T2146] 보이는 것이 다 마을 땅 안이면 지어내지 않고 땅 밖으로(방위 = 그 마을 가운데의 반대쪽 · 방위 낱말은 T1204 표 · 없으면 방위 없이)
 function onbLookTxt(I, noun, cut, land, res) {
   const jo = (w, a, b) => (typeof vvJosa === 'function' ? vvJosa(w, a, b) : a);
@@ -903,7 +976,7 @@ function onbLookTxt(I, noun, cut, land, res) {
   }
   const rt = res === ONB_REACH_ROCK ? onbReachTxt(I, 'rock', noun) : null;   // ★[T2262] 바위 — 서버가 걸어서 닿는 쪽 · 걸음을 답했으면 그 말(없으면 종전 셋)
   if (rt) return rt;
-  const awayTxt = (L) => { const d = (L && I.words && I.me) ? I.words(I.me.x - L.x, I.me.y - L.y) : ''; return d ? `${d}으로 ` : ''; };
+  const awayTxt = (L) => { const d = onbAwayWord(I, L); return d ? `${d}으로 ` : ''; };
   return land ? `보이는 ${noun}${jo(noun, '은', '는')} 마을 땅 안에 있습니다. 마을 땅 밖으로 ${awayTxt(land)}조금 걸어 보십시오.`
     : cut ? `보이는 ${noun}${jo(noun, '은', '는')} 물이나 바위 건너에 있어 곧게 걸어 닿지 않습니다. 조금 걸어 보십시오.`
     : `둘레에 보이는 ${noun}${jo(noun, '이', '가')} 없습니다. 조금 걸어 보십시오.`;
@@ -1233,7 +1306,7 @@ function onbBodyPlan(I, K) {
       guide: [`배가 고픕니다. 가방의 ${gv} ${bf.n}개로 마을 부탁을 채우면 ${rw} ${bf.rewN}개를 받습니다. ${a ? a.txt : ''}마을 한복판에서 `, K('Shift N'), ' 키로 납품하십시오.'] });
   }
   const noun = r ? onbResKo(I, r.type) : '먹을 것';
-  const away = (L) => { const d = (L && I.words && I.me) ? I.words(I.me.x - L.x, I.me.y - L.y) : ''; return d ? `${d}으로 ` : ''; };
+  const away = (L) => { const d = onbAwayWord(I, L); return d ? `${d}으로 ` : ''; };
   const look = r && r.land ? `보이는 ${noun}${jo(noun, '은', '는')} 마을 땅 안에 있습니다. 마을 땅 밖으로 ${away(r.land)}조금 걸어 보십시오.`
     : r && r.cut ? `보이는 ${noun}${jo(noun, '은', '는')} 물이나 바위 건너에 있어 곧게 걸어 닿지 않습니다. 조금 걸어 보십시오.`
     : `둘레에 보이는 먹을 것이 없습니다. 조금 걸어 보십시오.`;
@@ -2951,6 +3024,8 @@ function onbNextInputs() {
     recipes: (typeof recipes !== 'undefined' && recipes) || null,
     bag: (typeof inventory !== 'undefined' && inventory) || null,
     lotBad: (typeof lotPreview !== 'undefined' && lotPreview && typeof myAbsPredicted !== 'undefined' && myAbsPredicted && lotPreview.key === Math.floor(myAbsPredicted.x / 32) + ',' + Math.floor(myAbsPredicted.y / 32)) ? { cells: (lotPreview.cells || []).length, gate: lotPreview.gate || null, sx: (lotPreview.cells || []).reduce((t, c) => t + (+c[0] || 0), 0), sy: (lotPreview.cells || []).reduce((t, c) => t + (+c[1] || 0), 0) } : null,   // ★[T2195] 발밑 집터 미리보기 판정(서버 `lot_preview` 그대로)
+    landWalk: (L) => onbLandWalk(c, L),   // ★[T2422] 그 마을 땅 칸 · 막힌 칸
+    lotSpot: (lot) => onbLotSpot(c, lot),   // ★[T2422] 집터가 다 드는 가장 가까운 자리(막혔을 때만 묻는다)
     tools: (typeof toolItems !== 'undefined' && Array.isArray(toolItems)) ? toolItems : null,
     held: (typeof equipped !== 'undefined') ? equipped : null,
     slotted: (slot) => !!(typeof equipSlots !== 'undefined' && equipSlots && equipSlots[slot] && typeof equipment !== 'undefined'
