@@ -2377,7 +2377,8 @@ function onbBakeStep(I, K, H, at, bagH) {
   const ko = (k) => (I.itemKo ? I.itemKo(k) : String(k)), jo = (w, a, b) => (typeof vvJosa === 'function' ? vvJosa(w, a, b) : a);
   const bag = I.bag || {}, nm = cj.label || '구운 것', RP = I.recipes || {}, tools = (Array.isArray(I.tools) ? I.tools : []).filter((t) => t && !(t.d <= 0));
   const head = `${H}불에 ${nm}${jo(nm, '을', '를')} 걸어 두었습니다. 곁을 떠나도 타지 않고 남이 받아 갈 수 없습니다. `;
-  const ans = (kind, key) => { const A = I.reach ? I.reach(kind) : null; return (A && A.ok && (A.here || A.dir) && go(key, (+A.steps || 0) * 2 + st(me, cj.at))) ? A : null; };
+  const off = I.off || { x: 0, y: 0 }, ago = (A) => (Number.isFinite(A.x) && Number.isFinite(A.y) ? st(me, { x: A.x + off.x, y: A.y + off.y }) : 0);   // 서버 답은 물은 자리에서 센 걸음 — 새 답이 오기 전이면 그 자리까지를 더한다(`onbFireSteps` 와 같은 꼴 · 물가에서 들은 "1걸음"으로 58걸음 길을 나섬)
+  const ans = (kind, key) => { const A = I.reach ? I.reach(kind) : null; return (A && A.ok && (A.here || A.dir) && go(key, ((+A.steps || 0) + ago(A)) * 2 + st(me, cj.at))) ? A : null; };
   if (tail) return { item: '물고기 낚기', selfFood: 'fish', bake: 'fish', guide: [`${H}${nm}${jo(nm, '이', '가')} 다 구워졌습니다. 던져 둔 줄만 채고 받으러 가십시오. 찌가 흔들리면 `, K('Shift F'), ' 키로 챕니다.'] };
   // ① 더 낚기
   const day = +((I.foodFx || {}).food || {}).hunger || 0, raw = onbRawFish(I);
