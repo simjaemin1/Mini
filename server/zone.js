@@ -22200,16 +22200,17 @@ function _t2410Trace(S, tx, ty) {   // 찾기의 시작 → 그 칸
   const path = []; for (let k = (ty - S.oy) * S.N + (tx - S.ox); k >= 0; k = S.prev[k]) path.push([S.ox + k % S.N, S.oy + Math.floor(k / S.N)]);
   return path.reverse();
 }
+function _t2410Path(S, tx, ty) { const path = _t2410Trace(S, tx, ty); return { path, cum: path.map(([x, y]) => S.dist[(y - S.oy) * S.N + (x - S.ox)]), tx, ty }; }
 function _t2410Open(v, items) {   // 마을 가운데에서 — 광석마다 가장 가까운 광맥 칸까지의 길을 적는다(못 찾은 것이 있으면 끝까지)
   let cx = v.cx, cy = v.cy;
   for (let r = 1; r <= 8 && isTerrainBlockedLocal(cx * 32 + 16, cy * 32 + 16); r++) for (let i = 0; i < 8; i++) { const [dx, dy] = _T2262_STEP[i], x = v.cx + dx * r, y = v.cy + dy * r; if (!isTerrainBlockedLocal(x * 32 + 16, y * 32 + 16)) { cx = x; cy = y; break; } }   // 가운데가 물 · 바위면 곁의 걷는 칸
   const S = _t2262Open(cx * 32 + 16, cy * 32 + 16, true, T2190_FAR_STEPS, null), left = new Map(items.map((k) => [k, _t2358VeinGoal(k)]));
   S.legs = {};
+  if (T2423_ALL_VEIN && T2412_FAST_VEIN && _terrain.oreCandidatesAt) { S.goal = _t2423Goal({}, items, Object.fromEntries(items.map((k) => [k, 1])), S); return S; }   // ★[T2423] 마을에서도 가장 가까운 칸이 아니라 걸음 + 캐는 분이 가장 짧은 칸(하루 한 번 · 모두가 같이 읽는 길이라 처음 캐는 손 · 하나 기준)
   S.goal = (tx, ty) => {
     if (!_terrain.oreCandidatesAt || !_terrain.oreCandidatesAt(ZONE_ID, tx * 32 + 16, ty * 32 + 16).length) return null;
     for (const [k, g] of left) if (g(tx, ty)) {
-      const path = _t2410Trace(S, tx, ty), cum = path.map(([x, y]) => S.dist[(y - S.oy) * S.N + (x - S.ox)]);
-      S.legs[k] = { path, cum, tx, ty }; left.delete(k);
+      S.legs[k] = _t2410Path(S, tx, ty); left.delete(k);
     }
     return left.size ? null : [tx, ty];
   };
@@ -22235,7 +22236,7 @@ function _t2412Octile(ax, ay, bx, by) { const x = Math.abs(ax - bx), y = Math.ab
 function _t2412Dig(q, k, leg) { const key = leg.tx + '_' + leg.ty; return (_t2365Dig.get(q.p.playerId) || []).includes(key) ? _t2365DigOne(q.p, k, key) : null; }   // 마을 쪽 칸도 손님이 캐다 만 칸이면 캔 몫을 쳐 준다
 //   겨룰 광석을 고른다 — true 면 손님 쪽 찾기를 이어 돎(`q.race`)
 function _t2412Open(q) {
-  const S0 = q.S, R = q.near || S0, L = [], cx = Math.floor(q.x / 32), cy = Math.floor(q.y / 32), perMin = MOVE_SPEED * 60 / 32;
+  const S0 = q.S, R = q.near || S0, halt = R.t23 ? R.halt : R.res, L = [], cx = Math.floor(q.x / 32), cy = Math.floor(q.y / 32), perMin = MOVE_SPEED * 60 / 32;
   for (const k of _t2412Items(q)) {
     const c = _t2410Legs.get(q.home.id + '|' + k), leg = c && c.leg; if (!leg) continue;
     let own = null, at = null;
@@ -22251,9 +22252,9 @@ function _t2412Open(q) {
   }
   if (!L.length) return false;
   const run = L.filter((t) => !t.off);
-  q.race = { L, S0, res: S0.res, R, full: !R.res };   // full = 155걸음을 다 돌았음(이어 돌 것이 없음)
+  q.race = { L, S0, res: S0.res, R, full: !halt };   // full = 155걸음을 다 돌았음(이어 돌 것이 없음)
   if (q.race.full || !run.length) return false;
-  let left = run.length; const lim = Math.max(...run.map((t) => t.max)), [ex, ey] = R.res.path[R.res.path.length - 1];
+  let left = run.length; const lim = Math.max(...run.map((t) => t.max)), [ex, ey] = halt.path[halt.path.length - 1];
   R.goal = (tx, ty) => {
     const d = R.dist[(ty - R.oy) * R.N + (tx - R.ox)]; if (d > lim) return [tx, ty];
     for (const t of run) if (t.d == null && tx === t.leg.tx && ty === t.leg.ty) { t.d = d; left--; }
@@ -22281,12 +22282,81 @@ function _t2412Pick(q) {   // 겨루기 끝 — 마을 쪽이 짧은 광석만 �
   const w = q.kind === 'vein' && L[0].win; if (w) { q.S.res = w; q.dig = L[0].dig; q.via = true; }
 }
 function _t2412Far(q, leg) { const vx = q.home.cx * 32 + 16 - q.x, vy = q.home.cy * 32 + 16 - q.y; return { far: true, d: Math.hypot(vx, vy) / 32 + leg.cum[leg.cum.length - 1], w: [leg.tx, leg.ty], vx, vy }; }
+// ★★[T2423 2026-12-27 · PM 카드] 155걸음 안의 온 광맥 칸 가운데 **걷는 분 + 모자란 수만큼 캐는 기대 분**이 가장 짧은 칸을 답한다(종전 = 손님에게 가장 가까운 칸 · 마을에 가장 가까운 칸 둘만 견줌 — 온 마을 표에서 더 빠른 칸이 남은 답 145/281).
+//   길 찾기 한 번이 돌며 닿은 광맥 칸마다 셈을 대어 가장 좋은 것을 붙들고, 남은 어느 조각도 그것을 못 이기는 걸음(S.lim)에서 멈춘다. 캐다 만 칸은 캔 몫을 뺀 같은 셈으로 겨룬다.
+//   멈출 때를 아는 법: 8 × 8칸 조각마다 가장 진한 칸(광석 확률 × 그 광물 몫)을 한 번만 재 적어 둔다(땅은 안 바뀜). 더 판 칸은 더 느려질 뿐이라(품위 배수 ≤ 타 수 배수) 그 값이 늘 아래 끝이다.
+//   부탁 마을을 실은 물음만 — 마을 쪽 길(T2410)도 마을 가운데에서 같은 셈으로 고르고, 두 답은 종전처럼 겨룬다(T2412). 끔 `T2423_ALL_VEIN=0` = T2412 의 답. 읽기만.
+const T2423_ALL_VEIN = process.env.T2423_ALL_VEIN !== '0';
+const _T2423_B = 8, _t2423Memo = { ores: null, n: 0, at: new Map() };
+function _t2423Blocks(sx, sy, R) {   // 둘레 안에서 광맥 속(왜곡 반지름의 절반 — 왜곡은 1.5배까지)이 걸칠 수 있는 조각들
+  const L = (_terrain.ZONE_TERRAIN[ZONE_ID] || {}).ores || [], M = _t2423Memo, out = new Map(), B = _T2423_B;
+  if (M.ores !== L || M.n !== L.length) { M.ores = L; M.n = L.length; M.at.clear(); }
+  for (const o of L) {
+    const r = o.radius * 1.5 * T2358_VEIN_IN / 32 + 1, cx = o.center[0] / 32, cy = o.center[1] / 32; if (Math.hypot(cx - sx, cy - sy) > R + r + 1) continue;
+    for (let bx = Math.floor((cx - r) / B); bx <= Math.floor((cx + r) / B); bx++) for (let by = Math.floor((cy - r) / B); by <= Math.floor((cy + r) / B); by++) {
+      const k = bx * 131072 + by; if (out.has(k)) continue;
+      const nx = Math.max(bx * B, Math.min(sx, bx * B + B - 1)), ny = Math.max(by * B, Math.min(sy, by * B + B - 1)), d = _t2412Octile(sx, sy, nx, ny);
+      if (d <= R) out.set(k, { bx, by, d });
+    }
+  }
+  return out;
+}
+function _t2423Rich(k, b) {   // 조각에서 가장 진한 값 { 광물: 확률 × 몫, '*': 확률 } — 적어 둔 것이 없으면 잰다
+  let v = _t2423Memo.at.get(k); if (v) return v;
+  v = {}; const B = _T2423_B;
+  for (let tx = b.bx * B; tx < b.bx * B + B; tx++) for (let ty = b.by * B; ty < b.by * B + B; ty++) {
+    const x = tx * 32 + 16, y = ty * 32 + 16; if (!_terrain.oreCandidatesAt(ZONE_ID, x, y).some((e) => e.d <= T2358_VEIN_IN && e.p > 0)) continue;
+    const p = Math.min(0.95, _terrain.oreProbAt(ZONE_ID, x, y)), mix = _terrain.oreMixAt(ZONE_ID, x, y) || {};
+    if (!(v['*'] >= p)) v['*'] = p; for (const m in mix) if (!(v[m] >= p * mix[m])) v[m] = p * mix[m];
+  }
+  _t2423Memo.at.set(k, v); return v;
+}
+function _t2423Goal(p, items, need, S) {
+  const perMin = MOVE_SPEED * 60 / 32, kg = Specialty.mineChunkKg(Specialty.mineLevelF((p.craftSkill && p.craftSkill.mining) || 0)), B = _T2423_B;
+  const Q = items.map((item) => {
+    const m = _t2358Mineral(item), mul = (T2407_ORE_PART ? kg / Specialty.CHUNK_KG * _t2407First(p, item) : 1) + need[item] - 1, digs = new Map();
+    for (const key of _t2365Dig.get(p.playerId) || []) { const g = _t2365DigOne(p, item, key); if (g) digs.set(g.tx * 131072 + g.ty, Object.assign(g, { min: _t2366One(p, item, g.tx, g.ty) * mul - g.w * Specialty.MINE_SWING_MS / 60000 })); }
+    return { item, m, mul, digs, goal: _t2358VeinGoal(item), min: Infinity, best: null, lim: Infinity, moved: false };
+  });
+  let ring = -1;
+  const bl = _t2423Blocks(S.sx, S.sy, S.MAXS), todo = [...bl.keys()].filter((k) => !_t2423Memo.at.has(k));
+  const low = (q, v) => Specialty.mineSwingsNeeded(1) / (kg * v[q.m] / Specialty.CHUNK_KG) * Specialty.MINE_SWING_MS / 60000 * q.mul;   // 그 조각에서 캐는 분의 아래 끝
+  const limit = (q) => {   // 이 걸음을 넘으면 남은 어느 칸도 못 이김
+    q.moved = false; if (!q.best) return;
+    let lim = 0; const put = (d, min) => { if (d / perMin + min < q.min) lim = Math.max(lim, (q.min - min) * perMin); };
+    for (const [k, b] of bl) { const v = _t2423Memo.at.get(k); if (v[q.m] > 0) put(b.d, low(q, v)); }
+    for (const g of q.digs.values()) put(_t2412Octile(S.sx, S.sy, g.tx, g.ty), g.min);
+    q.lim = lim;
+  };
+  S.lim = Infinity; S.t23 = Q; S.ores = {}; S.at = {};
+  S.put = (q, tx, ty, d, w) => { const a = _t2412Ans(p, q.item, tx, ty, d, w); if (a) { S.ores[q.item] = a; S.at[q.item] = { tx, ty }; } };
+  return (tx, ty) => {
+    if (todo.length) { const k = todo.pop(); _t2423Rich(k, bl.get(k)); }   // 칸 하나에 조각 하나씩 — 한 틱의 몫을 안 넘게
+    const d = S.dist[(ty - S.oy) * S.N + (tx - S.ox)];
+    if (!todo.length && Math.floor(d) > ring) { ring = Math.floor(d); for (const q of Q) if (q.moved) limit(q); S.lim = Math.max(...Q.map((c) => c.lim)); }   // 멈출 걸음은 한 걸음 넓어질 때마다 한 번만 다시 셈
+    if (d > S.lim) return [tx, ty];
+    const cell = tx * 131072 + ty, bk = Math.floor(tx / B) * 131072 + Math.floor(ty / B), b = bl.get(bk), v = b && _t2423Rich(bk, b);
+    for (const q of Q) {
+      const g = q.digs.get(cell); if (!g && !(v && v[q.m] > 0 && d / perMin + low(q, v) < q.min)) continue;
+      const min = d / perMin + (g ? g.min : _t2366One(p, q.item, tx, ty) * q.mul); if (!(min < q.min - 1e-9) || !(g || q.goal(tx, ty))) continue;
+      q.min = min; q.best = { tx, ty, d, dig: g || null }; q.moved = true;
+    }
+    return null;
+  };
+}
+function _t2423Done(q) {   // 손님 쪽 찾기 끝 — 붙든 칸을 답으로(`halt` = 멈춘 칸 · null 이면 둘레를 다 돌았음)
+  const S = q.S; S.halt = S.res; q.past = true;
+  if (q.kind === 'ores') { for (const c of S.t23) if (c.best) S.put(c, c.best.tx, c.best.ty, c.best.d, c.best.dig ? c.best.dig.w : 0); return; }
+  const b = S.t23[0].best; q.dig = (b && b.dig) || null;
+  S.res = b ? { d: b.d, w: [b.tx, b.ty], sx: S.sx, sy: S.sy, path: _t2410Trace(S, b.tx, b.ty) } : null;
+}
 //   손님 쪽 찾기가 끝난 물음(`_t2262Tick`) — true 면 마을 쪽 찾기를 이어 돎(같은 물음 · 큐 머리 그대로) · 아니면 못 찾은 광석에 마을 쪽 답을 채웠음
 function _t2410Next(q) {
   if (!q.home) return false;
   q.past = true;   // ★[T2412] 손님 쪽 찾기(가장 가까운 칸 · 캐다 만 칸)는 끝났다
   if (q.race) { _t2412Pick(q); return false; }
   if (q.mine) {   // 마을 쪽 찾기가 막 끝났음
+    for (const c of q.S.t23 || []) if (c.best) q.S.legs[c.item] = _t2410Path(q.S, c.best.tx, c.best.ty);   // ★[T2423]
     for (const k of q.homeAsk) _t2410Legs.set(q.home.id + '|' + k, { day: gameDayNow(), leg: q.S.legs[k] || null });
     q.S = q.mine; q.mine = null;
   } else {
@@ -22595,8 +22665,10 @@ function _t2262Ask(p, msg) {
   const dig = kind === 'vein' ? _t2365DigCell(p, item) : null;   // ★[T2365 ㉯] 캐다 만 칸 — 가장 가까운 칸을 찾은 뒤 `_t2262Tick` 이 이 칸까지 이어 찾아 견준다(T2366)
   if (kind === 'vein') S.goal = _t2358VeinGoal(item);   // ★[T2358 ㉢] 부탁받은 광석이 나는 광맥 위 칸
   if (stash) { const G = _t2411Goal(stash); S.goal = (tx, ty) => { const g = G.get(tx * 131072 + ty); return g ? (S.hit = g, [tx, ty]) : null; }; }   // ★[T2411]
-  if (ores) S.goal = _t2366OresGoal(p, ores, S);   // ★[T2366] 광석 부탁 여럿 — 광물마다 걸음 · 캐는 분
-  _t2262Q.push({ p, pid: p.playerId, kind, item, vid, home, need: home ? _t2412Need(msg, ores, item) : null, dig, ores, stash, S, x: p.x, y: p.y, ms: 0, slices: 0, farLane: _T2315_FAR_KINDS.has(kind) && _t2315Far() && _t2315FarKind(kind, p) });   // ★[T2325] 먼 찾기가 걸린 물음(켠 겨울 잔가지 · 갈대) — 두 줄 번갈아의 먼 줄(155걸음 앞 찾기부터)
+  const need = home ? _t2412Need(msg, ores, item) : null, all = T2423_ALL_VEIN && T2412_FAST_VEIN && home && (ores || kind === 'vein') && _terrain.oreCandidatesAt;
+  if (all) S.goal = _t2423Goal(p, ores || [item], need, S);   // ★[T2423] 온 광맥 칸을 견줌
+  else if (ores) S.goal = _t2366OresGoal(p, ores, S);   // ★[T2366] 광석 부탁 여럿 — 광물마다 걸음 · 캐는 분
+  _t2262Q.push({ p, pid: p.playerId, kind, item, vid, home, need, dig: all ? null : dig, ores, stash, S, x: p.x, y: p.y, ms: 0, slices: 0, farLane: _T2315_FAR_KINDS.has(kind) && _t2315Far() && _t2315FarKind(kind, p) });   // ★[T2325] 먼 찾기가 걸린 물음(켠 겨울 잔가지 · 갈대) — 두 줄 번갈아의 먼 줄(155걸음 앞 찾기부터)
 }
 // ★★[T2325 2026-12-21 · PM 카드 "차례 · 묶음만 — 틱 몫 · 답의 값은 그대로"] 먼 찾기가 걸린 물음(`q.farLane` — 켠 겨울 잔가지 · 갈대: 155걸음 앞 찾기 + 비면 650걸음 이어 찾기)과 나머지 물음을 두 줄로 보고 조각마다 번갈아.
 //   T2322 의 조각마다 번갈아(물음 하나하나)는 먼 찾기 몫을 1 ÷ 줄 길이로 줄였다 — 손님 셋의 먹을 것 "없음" 찾기(답 받으면 1초 뒤 또 물음)가 늘 줄에 있어 먼 찾기가 조각을 약 ¼ 만 받음
@@ -22623,6 +22695,7 @@ function _t2262Tick(budgetMs) {
     //     먹을 것 "없음" 찾기(물음마다 121 ~ 248 조각) 뒤에서 cook · water · fish 답(1 ~ 45 조각)이 약 20초 묵었다(T2320). 같은 S · 같은 길 찾기 · 틱 몫 그대로 — 차례만.
     if (!q.S.done) { if (_t2262Q.length > 1) _t2262Q.push(_t2262Q.shift()); return; }
     if (q.S.res && q.S.hit) q.S.res.goal = q.S.hit;
+    if (q.S.t23 && !q.past) _t2423Done(q);   // ★[T2423] 붙든 칸 = 손님 쪽 답
     if (q.dig && !q.near && !q.past) {   // ★[T2365 ㉯ · T2366] 가장 가까운 칸을 알았음 — 캐다 만 칸이 그보다 더 걷는 몫만큼 남는 장사일 때만 그 칸(상한 안에서 못 닿으면 가장 가까운 칸)
       const r = q.S.res;
       if (!(r && r.w[0] === q.dig.tx && r.w[1] === q.dig.ty)) { const dg = q.dig; q.near = q.S; q.S = _t2262Open(q.x, q.y, true, r ? Math.min(T2190_FAR_STEPS, r.d + _t2366DigSteps(dg.w)) : T2190_FAR_STEPS, null); q.S.goal = (tx, ty) => (tx === dg.tx && ty === dg.ty ? [tx, ty] : null); continue; }
