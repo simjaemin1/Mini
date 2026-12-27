@@ -40,17 +40,17 @@ function run(src) {
     '첫 의뢰 뒤': { state: { vid: 1, firstDone: true } }, '막힌 도구': { need: { verb: 'chop' }, tools: [], held: null },
   };
   const r = { spot: {}, back: {}, empty: {} };
-  for (const k of Object.keys(SPOT)) {
+  for (const k of Object.keys(SPOT)) {   // [T2414] '첫 의뢰 뒤'(빈터 없는 손님)는 걸린 부탁이 없으면 배고픔 칸이 서므로 empty 에서 뺌
     const S = SPOT[k], base = plan(Object.assign({}, S, { bodyNeed: B(0) }));
     r.spot[k] = plan(S); r.back[k] = [base.stage, base.stage !== 'eat' && !/배가 고픕니다/.test(base.t)];
-    asked.length = 0; const e0 = plan(Object.assign({}, S, { bag: {}, bodyNeed: B(0) })), n0 = asked.length; asked.length = 0; const e1 = plan(Object.assign({}, S, { bag: {} })); r.empty[k] = e1.all === e0.all && asked.length === n0;
+    asked.length = 0; const e0 = plan(Object.assign({}, S, { bag: {}, bodyNeed: B(0) })), n0 = asked.length; asked.length = 0; const e1 = plan(Object.assign({}, S, { bag: {} })); if (k !== '첫 의뢰 뒤') r.empty[k] = e1.all === e0.all && asked.length === n0;
   }
   r.st2 = plan({ bodyNeed: B(2) }); r.winter = plan({ winterOff: true });
   r.bad = { wilt: plan({ lots: { berry: [lot('wilt', 0.5, 2)] } }), spoiled: plan({ lots: { berry: [lot('spoiled', 0, 2)] } }), raw: plan({ bag: { meat_raw: 3 } }), herb: plan({ bag: { herb: 3 } }) };
   r.mix = plan({ lots: { berry: [lot('wilt', 0.4), lot('fresh', 0.8)] } }); r.rawMix = plan({ bag: { meat_raw: 3, berry: 1 } });
   const SK = { sick: true, hp: 40 };
   r.order = { 목마름2: plan({ bodyNeed: B(1, { thirst: 2 }) }).stage, 추위2: plan({ bodyNeed: B(1, { cold: 2 }) }).stage, '배탈 · 체력 40': plan(SK).stage, 목마름1: plan({ bodyNeed: B(1, { thirst: 1 }) }).stage, 추위1: plan({ bodyNeed: B(1, { cold: 1 }) }).stage, '배탈 · 체력 90': plan({ sick: true, hp: 90 }).stage };
-  const full = { bag: { berry: 2, wood: 4 } }; r.dlv = [plan(Object.assign({ fed: false }, full)), plan(Object.assign({ fed: true }, full)), plan({ fed: true })];
+  const full = { bag: { berry: 2, wood: 4 } }; r.dlv = [plan(Object.assign({ fed: false }, full)), plan(Object.assign({ fed: true }, full)), plan({ fed: true }), plan(Object.assign({ fed: false }, full, { state: { vid: 1, own: { need: 5 } } })), plan(Object.assign({ fed: false }, full, { hunger: 20 }))];
   return r;
 }
 const T = {
@@ -66,7 +66,7 @@ ok(T.c(R), '★③ 시든 것 · 상한 것 · 날고기 · 약초뿐이면 안 
 ok(R.mix.stage === 'eat' && R.mix.eatLot && R.mix.eatLot.item === 'berry' && /싱싱한 묶음/.test(R.mix.t) && R.rawMix.food === 'berry', '③ 섞였으면 성한 묶음 · 산딸기만', R.mix.t);
 ok(R.order.목마름2 === 'drink' && !['eat', 'quest'].includes(R.order.추위2) && R.order['배탈 · 체력 40'] === 'sick', '★④ 목마름 2 · 추위 2 · 배탈(체력 절반 밑)이 먹기보다 앞', JSON.stringify(R.order));
 ok(R.order.목마름1 === 'eat' && R.order.추위1 === 'eat' && R.order['배탈 · 체력 90'] === 'eat', '④ 목마름 1 · 추위 1 · 배탈 기운(체력 넉넉)이면 먹기');
-ok(R.dlv[0].stage === 'eat' && R.dlv[1].stage === 'quest' && /납품/.test(R.dlv[1].t) && R.dlv[2].stage === 'eat', '⑤ 다 모은 부탁 — 첫 끼 앞 먹기 · 첫 끼 뒤 납품 · 덜 모았으면 먹기', R.dlv.map((q) => q.stage).join(' · '));
+ok(R.dlv[0].stage === 'quest' && R.dlv[3].stage === 'eat' && R.dlv[4].stage === 'eat' && R.dlv[1].stage === 'quest' && /납품/.test(R.dlv[1].t) && R.dlv[2].stage === 'eat', '⑤ 다 모은 부탁 — 첫 끼 앞 먹기(★[T2414] 빈터 없는 손님은 문 여는 납품 먼저 · 허기 20 이면 먹기) · 첫 끼 뒤 납품 · 덜 모았으면 먹기', R.dlv.map((q) => q.stage).join(' · '));
 console.log('\n미끼');
 const bait = (a, b) => { const s = LB.swap(LSRC, a, b); return { n: s.n, r: s.n === 1 ? run(s.src) : null }; };
 const ba = bait('const ep = onbBagEat(I, K);', 'const ep = null;'), bb = bait('if (FX[k] && !((+FX[k].hpDelta || 0) < 0)) safe[k] = FX[k];', 'safe[k] = FX[k];');
