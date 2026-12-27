@@ -10,7 +10,7 @@
 // 가. 클라 칸(vm · 제품 글자 그대로 `onbNextPlan`):
 //   ① 걸어 둔 굽기가 다 됐고 불 곁(창이 그 불 · `cj.near`)이면 종전 「모닥불 창에서 받기를 누르십시오」 · 목표 없음
 //   ② 다 됐고 불에서 멀면 — `onbSelfFoodPlan` T2289 글 그대로(앞머리 "배가 고픕니다. "만 사다리 꼴) + 목표 = 그 불 자리(`cj.at`) · 「받기를 누르십시오」 0
-//   ③ 굽는 중 글은 그대로
+//   ③ 굽는 중이면 기다림 글 · 불에서 멀면 그 불로 돌아가기(T2418)
 //   ⑦ 불 자리 — 건물 칸에 없는 화덕(마을 집 · 움집)은 서버 대기열 쪽지(`craftQueuePayload` x · y)의 자리(T2322 뒤 판: 목표 없이 33 · 44분 제자리)
 // 나. 서버(존 아이 · 새 세계 · 켬 `T2261_BERRY_SEASON` — 먹을 것 "없음" 자리가 많음):
 //   ④ 같은 자리 두 손님 — 먼저 먹을 것(food "없음" · 긴 찾기) · 다음 물(water · 짧은 찾기)을 물으면 물 답이 먹을 것 답보다 먼저 옴(줄 번갈아)
@@ -145,7 +145,7 @@ ok(CRn.farNoAt && CRn.farNoAtT === CRn.farT && CRn.farNoAt.target === null, '②
 ok(CRn.cjH && CRn.cjH.done && CRn.cjH.near === false && CRn.cjH.at && CRn.cjH.at.x === 1300 && CRn.cjH.at.y === 2400, '⑦ 건물 칸에 없는 화덕 → 대기열 쪽지의 시설 자리가 불 자리(존 원점 더함)', JSON.stringify(CRn.cjH));
 const SQ = fs.readFileSync(ZFILE, 'utf8'), iq = SQ.indexOf('function craftQueuePayload('), bq = SQ.slice(iq, SQ.indexOf('\n}\n', iq));
 ok(/out\.push\(\{ bid: b\.id,[^\n]*x: Math\.round\(b\.x\), y: Math\.round\(b\.y\)/.test(bq), '⑦ 서버 대기열 쪽지에 그 시설 자리(x · y)', '');
-ok(/불에 구운 붕어를 걸어 두었습니다\. 다 되면 받기를 누르십시오\.$/.test(CRn.cookingT), '③ 굽는 중 글은 그대로', CRn.cookingT);
+ok(/불에 구운 붕어를 걸어 두었습니다\. 그 불 곁으로 돌아가 다 되면 받기를 누르십시오\.$/.test(CRn.cookingT), '③ 굽는 중 · 불에서 멂 → 그 불로 돌아가라는 말(T2418)', CRn.cookingT);
 
 function run(arm) {
   const r = spawnSync(process.execPath, ['--experimental-sqlite', __filename, '--child', arm], { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 26, timeout: 900000 });

@@ -385,7 +385,7 @@ function quest(src) {
   r.lotDrop = kl1 === '짐이 무거워 걸음이 절반입니다(짐 203 kg · 가벼울 때 25 kg) — 가장 무거운 것: 돌 36개(144 kg). 무거운 돌 36개는 집터에 내려놓고 가십시오 — 집터에 둔 짐은 사라지지 않습니다. 가방(I 키)에서 돌 줄을 바닥 칸으로 끌어 놓으면 됩니다(Shift = 10개씩).'
     && kl2 === '짐이 무거워 걸음이 절반입니다(짐 271 kg · 가벼울 때 25 kg) — 가장 무거운 것: 돌 41개(164 kg). 무거운 돌 41개 · 나무 6개는 집터에 내려놓고 가십시오 — 집터에 둔 짐은 사라지지 않습니다. 가방(I 키)에서 돌 줄을 바닥 칸으로 끌어 놓으면 됩니다(Shift = 10개씩).'
     && kl3 === '짐이 무거워 걸음이 절반입니다(짐 203 kg · 가벼울 때 25 kg) — 가장 무거운 것: 돌 36개(144 kg). 쓸 만큼만 지고 나머지 돌 36개는 집터나 상자에 내려놓으십시오. 집터를 잡으면 거기 둘 수 있습니다.' && kl4 === kl3   // [T2416] 종전 "버리거나 쓰십시오"
-    && kl5 === '집터에 둔 돌 8개를 가져오십시오 — 집터에서 가방(I 키)을 열고 바닥 칸의 돌을 가방으로 끌어 오면 됩니다.';
+    && kl5 === '집터에 둔 돌 8개를 가져오십시오. 집터의 그 더미 곁에 서면 줍기 단추가 나옵니다.';
   r.lotDropTxt = `${kl1} / ${kl2} / ${kl3} / ${kl4} / ${kl5}`;
   r.cC = !!(c4 && c4.btn === 'claim' && c4.claimStep && c4.txt.indexOf('[C] 키로 선 자리에 터를 잡으십시오.') >= 0 && c5 && /발밑 집터에 막힌 칸이 3개 있습니다 — (\S+ )*\S+으로 한두 걸음 옮기십시오\.$/.test(c5.txt)); r.cCTxt = `${c4 ? c4.txt : ''} / ${c5 ? c5.txt : ''}`;
   return r;
@@ -594,8 +594,8 @@ function held(src) {
   // [T2236 · T2229 고침] 내 집터가 "보인다" = 둘레 480 px 안 — 4,600 px 밖이면 거짓(내려놓기 줄 없음) · 바닥 짐 수는 그대로
   X.myPlayerId = 'me'; X.myAbsPredicted = { x: me.x, y: me.y };
   const lotC = (dx) => ({ meta: { worldOffsetX: 0, worldOffsetY: 0 }, claims: new Map([[1, { ownerPid: 'me', kind: 'personal', x: me.x + dx, y: me.y, w: 96, h: 96 }]]), groundItems: new Map([[9, { item: 'stone', count: 30, x: me.x + dx + 10, y: me.y + 10 }]]) });
-  X.__lc = lotC(100); const lfNear = JSON.stringify(vm.runInContext('onbMyLotFloor(__lc)', X));
-  X.__lc = lotC(4600); const lfFar = JSON.stringify(vm.runInContext('onbMyLotFloor(__lc)', X));
+  X.__lc = lotC(100); const lfNear = JSON.stringify(vm.runInContext('(({ seen, items }) => ({ seen, items }))(onbMyLotFloor(__lc))', X));
+  X.__lc = lotC(4600); const lfFar = JSON.stringify(vm.runInContext('(({ seen, items }) => ({ seen, items }))(onbMyLotFloor(__lc))', X));
   return { lfNear, lfFar, gPick, gBare, gAxe, m1, m2, m3, m4, N, want };
 }
 {
