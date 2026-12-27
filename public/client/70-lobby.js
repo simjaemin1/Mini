@@ -1638,7 +1638,7 @@ function onbGetStep(I, K, k, t, pre, tail, base) {
   const w = (T.via || {})[k], v = w ? (T.verbs || {})[w.verb] : null;
   if (t !== 2 || !v) return null;
   const none = onbNoTreeFor(I, w.res), tp = none ? null : onbToolPlan(Object.assign({}, I, { need: { verb: w.verb } }));
-  if (tp) { tp.guide = [pre].concat(tp.guide); for (const x of Object.keys(base)) if (x !== 'stage' && x !== 'item') tp[x] = base[x]; return tp; }
+  if (tp) { tp.guide = [pre].concat(tp.guide); for (const x of Object.keys(base)) if (x !== 'stage' && x !== 'item' && !(x === 'target' && !base.target)) tp[x] = base[x]; return tp; }   // ★[T2414] 부르는 쪽의 빈 목표가 도구 재료 자리(덤불 · 바위 쪽과 걸음)를 지우지 않는다 — 여름 임업1 이 이웃 마을에서 14걸음 옆 덤불을 두고 12분 섰다
   const noun = ko(w.res), at0 = I.nearRes ? I.nearRes([w.res]) : null, at = (at0 && !at0.cut && !at0.land) ? at0 : null;
   return Object.assign({}, base, { noun, target: at ? { x: at.x, y: at.y } : null, ...(none ? { noTree: true } : {}),
     guide: [`${pre}${noun} 곁에서 `, K('E')].concat(join(` 키로 ${v.act} 수 있습니다.${at ? '' : ' ' + onbLookTxt(I, noun, !!(at0 && at0.cut), at0 && at0.land, w.res)}`)) });
@@ -1860,7 +1860,7 @@ function onbQuestPlan(I, K, ctx) {
   const pc = R.pickaxe && R.pickaxe.cost ? Object.keys(R.pickaxe.cost).map((x) => `${ko(x)} ${R.pickaxe.cost[x]}`).join(' · ') : '';
   if (pk.t === 3 && pc) {
     const vp = onbOreStep(I, K, k, head, { stage: 'quest', item, qVid: vid, qItem: k, qNeed: onbOreNeed(I, r) }, r.give);
-    if (vp) { if (pk.late) vp.late = true; return (vp.noTree || vp.packNote) ? onbQuestNext(I, K, ctx, k, vp) : vp; }
+    if (vp) { if (pk.late) vp.late = true; vp.ore = true; return (vp.noTree || vp.packNote) ? onbQuestNext(I, K, ctx, k, vp) : vp; }
   }
   if (pk.t > 3) { const wp = onbWayStep(I, K, k, n, head, { stage: 'quest', item, target: null, qVid: vid, qItem: k }, r.give, back); if (wp) return wp; }   // ★[T2374 ㉢] 물고기 · 소금
   const atk = (T.verbs || {}).attack;
@@ -1868,7 +1868,7 @@ function onbQuestPlan(I, K, ctx) {
     : r.part ? onbPartWhy(I, r, L, atk)
     : (/hide|가죽/.test(k) && atk) ? `${L}${jo(L, '은', '는')} 짐승을 잡아 얻습니다 — ${ko(atk.make)}${jo(ko(atk.make), '이', '가')} 있어야 ${atk.act} 수 있습니다.`
     : `${L}${jo(L, '을', '를')} 얻는 길은 아직 칸이 말하지 못합니다.`;
-  return Object.assign({ stage: 'quest', item, target: null, qVid: vid, qItem: k, noWay: true, guide: [`${head}${why}`] }, pk.late ? { late: true } : {});
+  return Object.assign({ stage: 'quest', item, target: null, qVid: vid, qItem: k, noWay: true, guide: [`${head}${why}`] }, pk.late ? { late: true } : {}, pk.t === 3 ? { ore: true } : {});
 }
 // ══ ★★[T2209 2026-12-13 · PM 결정 · 보고/T2207] 집이 선 마을 사람 — 부탁이 없을 때 "쉬어 가기" 대신 제 먹을 것 마련 ══════════════════
 //   ★왜 [T2207] 마을 사람 + 움집 손님 두 판에서 칸은 "쉬어 가기"(어촌2 48분) · 부탁 하나(농촌1 47.8분)만 냈고 제 손으로 번 먹을 것은 0.61 · 1.43날치였다.
@@ -2119,15 +2119,38 @@ function onbIdlePlan(I, K, s) {
 //     왜(보고/T2405 3절 ③): 가을 광산5 가 「여러 날 걸리는 부탁입니다」라면서 60분 내내 덩이마다 0.3 % 인 금을 캤다. 이웃 마을 부탁도 · 마을 재료를 채워 준 것도 받아들임 +1 이고, 셋이면 빈터가 열린다(서버 `ONB_LOT_AFTER`).
 //     다 없으면 null — 그 부탁을 종전처럼 말한다.
 const onbNoLot = (I, s) => !!(I && !I.homeOwn && s && !s.lotOk && !s.own);
-function onbLateFirst(I, K, s) {
-  return (I.homeOwn ? onbSelfFoodPlan(I, K) : onbGuestFood(I, K)) || onbIdlePlan(Object.assign({}, I, { idleAll: true }), K, s);
+function onbLateFirst(I, K, s, stock) {
+  const idle = () => onbIdlePlan(Object.assign({}, I, { idleAll: true }), K, s);
+  if (I.homeOwn) return onbSelfFoodPlan(I, K) || idle();
+  return ((((I.bodyNeed) || {}).hunger | 0) >= 1 && onbGuestFood(I, K)) || idle() || (stock === false ? null : onbGuestFood(I, K));   // ★[T2414] 배고프면 먹을 것이 먼저 · 안 고프면 하루치 모으기는 문 여는 길 뒤
 }
+// ★★[T2414 2026-12-27 · PM 카드] 빈터 없는 손님에게는 빈터 문을 여는 길을 먼저 말한다 — 문을 여는 것은 제 마을 부탁 하나를 다 채우는 것 · 또는 이웃 마을 부탁과 이번 단계 재료를 다 채운 것이 합쳐 셋(서버 `ONB_LOT_AFTER`).
+//     왜(보고/T2409 4절): 문이 열린 손님 넷은 다 집을 지었고, 안 열린 여덟은 60분 끝에 0 ÷ 3 이었다. 걸린 부탁이 0 이면 「쉬어 가기」 · 광석뿐이면(기대 60분 안) 계속 캐기만 시켰다.
+//     광석 부탁 q 앞에 설 걸음 | null — 제 마을 물고기 부탁이 같이 걸렸으면 그것(하나로 열린다) → 먹을 것 → 마을 창 → 마을 재료 → 이웃 마을 부탁. 집 선 사람은 종전대로 여러 날짜리만 뒤로.
+function onbDoorFirst(I, K, s, q, ctx) {
+  const no = onbNoLot(I, s);
+  if (!q || !(q.late || (q.ore && no))) return null;
+  if (no && ctx) {
+    const o = onbQuestPlan(I, K, Object.assign({}, ctx, { noOre: true }));
+    if (o && o.qVid === s.vid && !o.noWay && onbIsFishAsk(o.qItem)) { o.questStep = true; return o; }
+  }
+  return onbDoorTail(I, s, onbLateFirst(I, K, s, !!q.late), q);   // 문 여는 길이 없으면 종전대로 그 광석(하루치 모으기는 여러 날짜리 앞에서만 · T2407)
+}
+//     그 걸음 끝에 붙는 까닭 한 줄(빈터까지 몇 번 · 미뤄 둔 광석 부탁) — 먹을 것 · 돌아오는 길에는 안 붙인다
+function onbDoorTail(I, s, p, q) {
+  if (!p || !onbNoLot(I, s) || !Array.isArray(p.guide) || !(p.matStep || p.selfFood === 'vvOpen' || p.selfFood === 'give' || (p.tripStep && !(p.trip && p.trip.back)))) return p;
+  const left = Math.max(1, (s.need | 0) - (s.contrib | 0)), L = q && q.qItem ? (I.itemKo ? I.itemKo(q.qItem) : String(q.qItem)) : '';
+  p.guide = p.guide.concat([` 마을이 짓는 것의 이번 단계 재료를 다 채우거나 이웃 마을 부탁을 채우는 일을 ${left}번 더 하면 촌장이 빈터를 내어 줍니다.${L ? ` 마을의 ${L} 부탁은 그 뒤에 해도 됩니다.` : ''}`]);
+  return p;
+}
+//     다 모아 든 제 마을 부탁이 빈터 문을 여는가 — 첫 끼 앞이라도 굽기 · 먹기보다 내기가 먼저(허기 문턱은 `onbDeliverNear` 그대로). 겨울 임업1 은 붕어 다섯을 들고 허기 46  · 마을까지 216걸음이라 굽기만 들었다(어촌1 은 내고 집을 지었다).
+const onbDoorAsk = (I, s, p) => !!(p && p.deliver && onbNoLot(I, s) && p.gate === s.vid);
 //     이웃 마을 부탁을 먼저 채워 첫 의뢰가 지난(`firstDone`) 빈터 없는 손님 — 다녀오는 걸음 → 시작 마을 부탁 → (그것이 여러 날짜리뿐이면) 위 차례. 걸린 부탁이 없으면 null(종전 「게시판 의뢰 하기」).
 function onbGuestAsk(I, K, s) {
   if (!onbNoLot(I, s)) return null;
   if (I.trip && (I.trip.back || I.nearVid !== s.vid)) return onbTripPlan(I, K, s);
-  const q = onbQuestPlan(I, K, { near: I.nearVid === s.vid ? s.vid : null, greetVid: s.vid, quest: null });
-  const p = (q && q.late && onbLateFirst(I, K, s)) || q;
+  const ctx = { near: I.nearVid === s.vid ? s.vid : null, greetVid: s.vid, quest: null }, q = onbQuestPlan(I, K, ctx);
+  const p = q ? (onbDoorFirst(I, K, s, q, ctx) || q) : onbDoorTail(I, s, onbLateFirst(I, K, s));   // ★[T2414] 광석뿐이거나 걸린 부탁이 없으면 빈터 문을 여는 길
   if (p && p === q) p.questStep = true;
   return p;
 }
@@ -2627,7 +2650,11 @@ function onbDeliverNear(I, p) {   // 납품 걸음이고 · 허기가 문턱 위
   if (!p || !p.deliver || !(I.hunger > ONB_DELIVER_HUNGER)) return false;
   if (I.nearVid === p.gate) return true;
   const v = I.anchor ? I.anchor(p.gate) : null, cell = I.wordsCell > 0 ? I.wordsCell : 32;
-  return !!(v && I.me && Math.hypot(v.x - I.me.x, v.y - I.me.y) / cell <= ONB_DELIVER_STEPS);
+  if (!v || !I.me) return false;
+  const st = Math.hypot(v.x - I.me.x, v.y - I.me.y) / cell, P = I.fishPile || {};
+  if (st <= ONB_DELIVER_STEPS) return true;
+  //   ★[T2414] 빈터 문을 여는 납품이면 걸음 수 대신 닿을 때의 허기로 — 걷는 동안 깎이고도 문턱 위에 남으면 먼저 낸다(겨울 임업1 은 216걸음 밖에서 붕어를 들고 있어 200걸음 문에 막혔다)
+  return onbDoorAsk(I, I.state, p) && P.sps > 0 && P.drain > 0 && I.hunger - st / P.sps * P.drain > ONB_DELIVER_HUNGER;
 }
 function onbDeliverFirst(I, bp, s) {
   if (bp.body !== 'hunger' || !onbHasAsk(I, s)) return null;
@@ -2657,7 +2684,7 @@ function onbNextPlan(I) {
   const bp = onbBodyPlan(I, K);   // ★[T2163] 몸이 급하면(목마름 · 배고픔 2단계 이상) 그 걸음이 맨 위 — 풀리면 null(아래 종전 차례 그대로)
   if (bp) { const dv = onbDeliverFirst(I, bp, s); if (dv) return dv; bp.place = place; return onbSickNote(I, bp); }   // ★[T2374 ㉡] 부탁 물건을 다 모아 들었으면 먹기보다 납품
   const ep = onbBagEat(I, K);   // ★[T2383] 배고픔 1단계 + 가방에 성한 먹을 것 → 먹기(첫 끼 뒤에는 다 모은 부탁의 납품이 앞 — T2374 와 같은 규칙)
-  if (ep) { const dv = I.fed ? onbDeliverFirst(I, ep, s) : null; if (dv) return dv; ep.place = place; return onbSickNote(I, ep); }
+  if (ep) { const d0 = (I.fed || onbNoLot(I, s)) ? onbDeliverFirst(I, ep, s) : null, dv = (I.fed || onbDoorAsk(I, s, d0)) ? d0 : null; if (dv) return dv; ep.place = place; return onbSickNote(I, ep); }
   const sb = onbStashBack(I);   // ★[T2411] 먹고 나서도 무거우면 남은 것을 도로 집터에
   if (sb) { sb.place = place; return onbSickNote(I, sb); }
   const tp0 = onbToolPlan(I);   // ★[T2138] 줍기 갈래 알림(`kind: 'gather'` — 거절 아님 · 줍기는 됐다)에서 온 막힘(`I.needSoft`)은 불 걸음 뒤로(아래 rest 갈래 · 그 밖 갈래는 종전 차례)
@@ -2683,9 +2710,11 @@ function onbNextPlan(I) {
   } else if (I.greet && I.trip && (I.homeOwn || I.trip.back || near !== s.vid) && (p = onbSelfFoodPlan(I, K) || onbTripPlan(I, K, s))) {   // ★[T2407] 빈터 없는 손님도
     // ★[T2394] 이웃 마을에 다녀오는 중 — 그 마을 촌장의 인사(첫 부탁)가 이 걸음을 바꾸지 않는다
   } else if (I.greet) {
-    const q0 = I.greet.quest, qp = q0 ? onbQuestPlan(I, K, { near, greetVid: I.greet.vid, quest: q0 }) : null;
-    const heavy = (qp && qp.packNote && qp.noWay) ? qp.packNote : '', q = heavy ? null : q0;   // ★[T2390] 무거워 못 캐고 덜 길도 없는 광석뿐이면 부탁 칸을 맨 위에서 내린다(사실 한 줄만 앞에)
-    const lp = (qp && qp.late) ? onbLateFirst(I, K, s) : null;   // ★[T2407 ④] 여러 날 걸리는 광석뿐이면 다른 할 일이 먼저
+    const q0 = I.greet.quest, no = onbNoLot(I, s);
+    const qc = q0 ? { near, greetVid: I.greet.vid, quest: q0 } : no ? { near: near === s.vid ? near : null, greetVid: s.vid, quest: null } : null;   // ★[T2414] 인사 때 부탁이 0 이었어도 그 뒤 제 마을 판에 걸린 것
+    const qp = qc ? onbQuestPlan(I, K, qc) : null;
+    const heavy = (qp && qp.packNote && qp.noWay) ? qp.packNote : '', q = heavy ? null : (q0 || (qp ? { item: qp.qItem, remain: 1 } : null));   // ★[T2390] 무거워 못 캐고 덜 길도 없는 광석뿐이면 부탁 칸을 맨 위에서 내린다(사실 한 줄만 앞에)
+    const lp = onbDoorFirst(I, K, s, qp, qc);   // ★[T2407 ④] 여러 날 걸리는 광석뿐이면 다른 할 일이 먼저
     if (lp) {
       if (lp.guestFood) { lp.place = place; return onbSickNote(I, lp); }   // 배고픔 칸은 제 쪽 · 걸음을 이미 말한다
       p = lp;
@@ -2713,11 +2742,13 @@ function onbNextPlan(I) {
         if (wn && wn.body) { wn.place = place; return onbSickNote(I, wn); }   // 배고픔 걸음은 제 쪽 · 걸음을 이미 말한다
         p = wn;
       }
-      if (sf) p = sf;
+      const door = () => (no ? onbDoorTail(I, s, onbIdlePlan(Object.assign({}, I, { idleAll: true }), K, s)) : null);   // ★[T2414] 빈터 없는 손님 — 안 고프면 문 여는 길이 하루치 모으기보다 먼저(`onbLateFirst` 와 같은 차례 · 불 피우기는 그 앞)
+      const dr = ((((I.bodyNeed) || {}).hunger | 0) >= 1 || (p && !I.myFire)) ? null : door();
+      if (dr || sf) p = dr || sf;
       p = p || onbSelfFoodPlan(I, K);   // ★[T2209] 집이 선 마을 사람 — 부탁이 없으면 "쉬어 가기" 대신 제 먹을 것 마련(집 없음 · 할 것 없음 = null → 종전)
       p = p || onbGuestFood(I, K);   // ★[T2399] 집 없는 손님도
       if (p && p.guestFood) { p.place = place; return onbSickNote(I, p); }   // 배고픔 칸은 제 쪽 · 걸음을 이미 말한다(`onbWinterFish` 와 같은 길)
-      p = p || onbIdlePlan(I, K, s);   // ★[T2251] 쉬어 가기 앞 — 제 마을 창을 아직 안 열었으면 열기 · ★[T2394] 마을 재료 · 이웃 마을 부탁
+      p = p || door() || onbIdlePlan(I, K, s);   // ★[T2251] 쉬어 가기 앞 — 제 마을 창을 아직 안 열었으면 열기 · ★[T2394] 마을 재료 · 이웃 마을 부탁
       const BK = onbBoardKeyTxt();   // ★[T2209 ⓑ]
       p = p || { stage: 'rest', item: '쉬어 가기',   // ★[T2138] 급한 일이 없으면 불 하나를 피우는 걸음이 먼저(다 피우고 불 창이 없으면 "불 곁에서 밤 나기")
         guide: [said ? `촌장이 “${said}” 하고 일렀습니다. ` : heavy ? '지금 채울 수 있는 마을 부탁이 없습니다. ' : '지금은 마을에 급한 일이 없다고 합니다. ', `${BK[2]}${BK[0]}`, K('Shift G'), BK[1]],
@@ -2735,7 +2766,7 @@ function onbNextPlan(I) {
       guide: [`${homeName} 마을이 화살표 쪽에 있습니다. `, K('WASD'), ' 키로 걸어 들어가면 촌장이 맞아 줍니다.'],
       target: home, gate: s.vid };
   }
-  if ((p.stage === 'quest' || p.questStep) && !(I.fed && onbDeliverNear(I, p))) { const wf = onbWinterFish(I, K); if (wf) { wf.place = place; return onbSickNote(I, wf); } }   // ★[T2316 ②] 켠 철 밖 겨울 — 먹을 것이 없고 배고픔이 섰으면 부탁 말보다 낚시 사다리(끔 · 철 안 = null → 종전)
+  if ((p.stage === 'quest' || p.questStep || p.claimStep || p.stage === 'lot') && !((I.fed || onbDoorAsk(I, s, p)) && onbDeliverNear(I, p))) { const wf = onbWinterFish(I, K); if (wf) { wf.place = place; return onbSickNote(I, wf); } }   // ★[T2316 ②] 켠 철 밖 겨울 — 먹을 것이 없고 배고픔이 섰으면 부탁 말보다 낚시 사다리(끔 · 철 안 = null → 종전) · ★[T2414] 빈터로 가기 · 터 잡기 걸음도(첫 부탁을 일찍 내면 문이 바로 열려 이 줄이 빠졌다 — 겨울 첫 밥 3.1 → 13.1분)
   if (p.fireStep && I.myFire && I.myFire.lit !== false) { const ff = onbDayFood(I, K) || onbFireFood(I, K); if (ff) { ff.place = place; return onbSickNote(I, ff); } }   // ★[T2353 ㉢] 불 곁에서 할 수 있는 먹을 것 걸음이 "불 곁에 머무르십시오"보다 먼저 · ★[T2358 ㉣] 낮에는 먹을 것 사다리 전부
   if (p.gate != null && near === p.gate) p.target = null;   // 그 마을 게이트 안이면 화살 없음(닿았다)
   if (I.needSoft && tp0 && !p.fireStep && !p.questStep && !p.claimStep && !p.homeStep) p = tp0;   // ★[T2188] 부탁 걸음이 섰으면 그 걸음이 먼저(바위 곁 맨손 줍기의 돌괭이 말에 끌려 자갈을 돌괭이에 써 버림 · T2188 판)   // ★[T2138] 불 걸음이 안 섰으면 줍기 갈래 막힘도 종전처럼 맨 먼저
@@ -3492,7 +3523,7 @@ const ONB_BOARD_ASK_MS = 5000, ONB_BOARD_STALE_MS = 60000;
 function onbBoardPeek(I) {
   const vid = I && I.nearVid;
   if (vid == null || typeof sendPrimary !== 'function') return;
-  if (!(onbGreetGot && onbGreetGot.quest) && !I.homeOwn && !(onbNoLot(I, I.state) && (I.trip || I.state.firstDone))) return;   // ★[T2227] 집 선 사람도(채울 수 있는 부탁인지 보려고) · 부탁 칸이 설 때만(빈 판 · 인사 전 = 종전 그대로 묻지 않음)
+  if (!(onbGreetGot && onbGreetGot.quest) && !I.homeOwn && !(onbNoLot(I, I.state) && (onbGreetGot || I.trip || I.state.firstDone))) return;   // ★[T2414] 인사를 받은 빈터 없는 손님도(이웃 마을 부탁이 그 판에 실린다)   // ★[T2227] 집 선 사람도(채울 수 있는 부탁인지 보려고) · 부탁 칸이 설 때만(빈 판 · 인사 전 = 종전 그대로 묻지 않음)
   const now = Date.now(), b = onbBoards[vid];   // [T1310 클라 시계] 다시 물을 간격만
   if (b && now - b.at < ONB_BOARD_STALE_MS) return;
   if (onbBoardAsk && now - onbBoardAsk.t < ONB_BOARD_ASK_MS * 2) return;
