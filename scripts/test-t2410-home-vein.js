@@ -6,7 +6,7 @@
 // 존 아이(새 세계 · 광산5):
 //   ① 동쪽 40 · 80걸음 — 마을을 안 실으면 구리 없음 · 실으면 있음 · 걸음은 진짜 길(상한 없는 찾기)보다 짧지 않고 1.25배 안
 //   ② 광맥 물음도 같은 걸음 · 쪽이 있음 · 그 길을 따라 걸으며 다시 물으면 늘 있음이고 걸음이 줄기만 함 · 끝에서 "여기"
-//   ③ 손님 자리에서 닿는 곳은 마을을 실어도 답이 같음(되돌려 준 vid 만 더함)
+//   ③ 손님 자리에서 닿는 곳은 마을을 실어도 답이 더 느려지지 않음(T2423 앞 = 같음) · 두 물음의 걸음이 같음
 //   ④ 먼 이웃 마을 · 둘레 밖 들판 — `back` = 부탁 마을 · 마을을 안 실으면 종전(없음 · 밖)
 //   ⑤ 마을 쪽 찾기는 마을 · 광석마다 하루 한 번 · 그 칸을 다 파면 다시 · 없는 마을 번호는 종전 · 끔(`T2410_HOME_VEIN=0`) = 종전
 // 클라 칸(vm · 제품 글자):
@@ -42,7 +42,7 @@ if (process.env.T2410_CHILD) {
       return { no, k, vid: a.vid === v.id, asked: a.homeAsk, w: [w.ok, w.steps, !!w.dir, !!w.pack], real: R && R.d }; });
     if (arm === 'on') {
       { const c = at(80, 0), w0 = ask('vein', 'ore_copper', c, v.id), P = real(c, w0.ex, w0.ey).path, s = []; for (let i = 0; i < P.length; i += 12) { const a = ask('vein', 'ore_copper', P[i], v.id); s.push(a.ok ? a.steps : -1); } const e = ask('vein', 'ore_copper', P[P.length - 1], v.id); out.walk = s; out.here = e.here === true; }
-      { const c = at(-40, 0), a = ask('ores', IT, c), b = ask('ores', IT, c, v.id), p = ask('vein', 'ore_gold', c), q = ask('vein', 'ore_gold', c, v.id), cut = (m) => { const o = Object.assign({}, m); delete o.vid; delete o.homeAsk; return J(o); }; out.same = [cut(a) === cut(b), cut(p) === cut(q), !!(a.list.ore_copper && p.ok)]; }
+      { const c = at(-40, 0), a = ask('ores', IT, c), b = ask('ores', IT, c, v.id), p = ask('vein', 'ore_gold', c), q = ask('vein', 'ore_gold', c, v.id), min = (o) => o && +(o.walk + o.first - o.dug).toFixed(2), T = IT.split(',').map((k) => [min(a.list[k]), min(b.list[k])]); out.same = [T.every(([x, y]) => (x === null || x === undefined ? true : y <= x + 0.02)), Math.abs(q.steps - b.list.ore_gold.steps) <= 1, !!(a.list.ore_copper && p.ok), T]; }   // ★[T2423] 마을을 실으면 온 광맥 칸을 견주므로 "답이 같음" 대신 "더 느리지 않음"
       { const u = V.filter((q) => q.id !== v.id).map((q) => [Math.hypot(q.cx - v.cx, q.cy - v.cy), q]).sort((a, b) => a[0] - b[0]).filter((q) => q[0] > 420).slice(0, 12).map((q) => q[1]).find((q) => ask('vein', 'ore_copper', free(q.cx, q.cy)).ok === false), c = free(u.cx, u.cy), a = ask('vein', 'ore_copper', c, v.id), b = ask('ores', IT, c, v.id); out.far = [a.ok, a.back === v.id, a.steps > Math.hypot(c[0] - v.cx, c[1] - v.cy), !!b.list.ore_copper]; }
       { let o = null; for (let d = 200; d < 900 && !o; d += 20) for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const c = [v.cx + a * d, v.cy + b * d]; if (c[0] > 0 && c[1] > 0 && !H.isTerrainBlockedLocal(C(c[0]), C(c[1])) && H._t2262Known(C(c[0]), C(c[1])) == null) { o = c; break; } }
         const a = ask('vein', 'ore_copper', o, v.id), b = ask('ores', IT, o, v.id), n = ask('vein', 'ore_copper', o), no = ['tin', 'lead', 'jade', 'obsidian', 'jade_nephrite', 'silver'].map((k) => 'ore_' + k).find((k) => ask('vein', k, at(0, 0), v.id).ok === false), t = ask('vein', no, o, v.id); out.out = [a.ok, a.back === v.id, !a.out, !!b.list.ore_copper, n.ok, n.out, t.ok, t.out]; }
@@ -86,7 +86,7 @@ const T = { a: (o) => Array.isArray(o.east) && o.east.length === 2 && o.east.eve
   if (!A.err) {
     ok(A.east.every((e) => e.w[0] && Math.abs(e.w[1] - e.k.steps) <= 1 && e.w[2] && e.w[3]), '② 광맥 물음도 같은 걸음 · 쪽 · 짐 문턱', J(A.east.map((e) => e.w)));
     ok(A.walk.length > 8 && A.walk.every((s, i) => s > 0 && (!i || s < A.walk[i - 1])) && A.here, '② 길을 따라가며 다시 물어도 늘 있음 · 걸음이 줄기만 함 · 끝에서 "여기"', A.walk.join(' → '));
-    ok(A.same.every(Boolean), '③ 손님 자리에서 닿으면 종전 답 그대로', J(A.same));
+    ok(A.same.every(Boolean), '③ 손님 자리에서 닿으면 마을을 실어도 더 느려지지 않음 · 두 물음의 걸음 같음', J(A.same));
     ok(A.far.every(Boolean), '④ 먼 이웃 마을에서 — 부탁 마을로(`back`) · 광석 표에도 있음', J(A.far));
     ok(J(A.out) === J([true, true, true, true, false, true, false, true]), '④ 둘레 밖 들판 — 마을을 실으면 있음 · 안 실으면 종전 「밖」 · 마을에서도 안 닿는 광석은 「밖」', J(A.out));
     ok(A.east[0].asked === 3 && A.east[1].asked === 0 && A.dug[0] === 0 && A.dug[1] === 1 && A.dug[2] && A.dug[3], '⑤ 마을 쪽 찾기는 하루 한 번 · 다 판 칸이면 다시 재서 딴 칸', J([A.east.map((e) => e.asked), A.dug]));
