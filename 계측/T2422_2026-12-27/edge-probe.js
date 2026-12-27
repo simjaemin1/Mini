@@ -32,6 +32,15 @@ async function one(br, vn, gi) {
   const seen = async () => { let s; for (let k = 0; k < 25; k++) { s = await st(); if (!s.inn || s.bad) return s; await sleep(100); } return s; };   // 발밑 칸의 서버 답이 올 때까지
   const ang = (w, mid) => pg.evaluate(([w, mid]) => { const W = DirWord.dirWord; let x = 0, y = 0; for (let k = 0; k < 64; k++) { const a = k * Math.PI / 32; if (W(Math.cos(a), Math.sin(a)) === w) { if (!mid) return a; x += Math.cos(a); y += Math.sin(a); } } return x || y ? Math.atan2(y, x) : null; }, [w, mid]);
   const s0 = await st(), L = s0.L; R.first = s0.g; R.fit = s0.sp ? { n: 0, ok: 0 } : null;
+  if (process.env.BANK) {   // [T2422] 강 건너 기슭(빈터 가운데 기준 칸) — 말대로 한 칸씩 곧게(막히면 섬) · 셈한 시각도 잼. BANK='{"어촌12":[[-9,-2],[-15,-2]]}'
+    for (const [x, y] of JSON.parse(process.env.BANK)[vn] || []) { const cx = Math.floor(L.x / 32), cy = Math.floor(L.y / 32); if (!(await go((cx + x) * 32 + 16, (cy + y) * 32 + 16))) { R.runs.push({ at: [x, y], why: '못 섬' }); continue; }
+      const run = { at: [x, y], ok: false, n: 0, log: [] }; R.runs.push(run);
+      for (; run.n < 40; run.n++) { const s = await seen(); run.log.push([Math.round((s.me.x - L.x) / 32), Math.round((s.me.y - L.y) / 32), s.g.slice(0, 95)]);
+        if (s.inn && s.bad && !s.bad.cells && !s.bad.gate) { run.ok = true; break; }
+        const m = /— (.+?)으로 (\d+)걸음 옮기십시오/.exec(s.g), b = m ? await ang(m[1], true) : Math.atan2(L.y - s.me.y, L.x - s.me.x), d = m ? +m[2] : 40; let p = s.me, w = 0;
+        for (let q = 0; q < d; q++) { const t = { x: p.x + Math.cos(b) * 32, y: p.y + Math.sin(b) * 32 }; if (!(await go(Math.round(t.x), Math.round(t.y)))) break; p = t; w++; if (!m) { const z = await seen(); if (z.inn && z.bad && !z.bad.cells && !z.bad.gate) break; } } if (!w) { run.why = '한 걸음도 못 감'; break; } } }
+    R.ms = await pg.evaluate(() => { const T = []; for (let k = 0; k < 30; k++) { const t = performance.now(); onbNextPlan(onbNextInputs()); T.push(performance.now() - t); } return T.map((x) => +x.toFixed(1)); });
+    await pg.screenshot({ path: path.join(OUT, `${vn}-bank.png`) }); return R; }
   for (let k = 0; k < 16; k++) { const a = k * Math.PI / 8; if (!(await go(Math.round(L.x + Math.cos(a) * (L.r - 6)), Math.round(L.y + Math.sin(a) * (L.r - 6))))) continue;   // 물 위 = 못 섬
     const run = { k, ok: false, n: 0, log: [] };
     for (; run.n < 14; run.n++) { const s = await seen(), at = [Math.round((s.me.x - L.x) / 3.2) / 10, Math.round((s.me.y - L.y) / 3.2) / 10]; run.log.push([at, s.bad && s.bad.cells, !!(s.bad && s.bad.gate), s.g.slice(0, 130)]);
