@@ -1930,11 +1930,13 @@ function onbSelfFoodPlan(I, K) {
     //   요리는 제 불에서만(서버 `_facilityMine`) — 제 모닥불이 타고 있으면 그 곁 · 거리는 내 자리에서
     const mf = (I.myFire && I.myFire.lit !== false) ? I.myFire : null, me = I.me || null;
     const lf = mf ? { x: mf.x, y: mf.y, d: me ? Math.hypot(mf.x - me.x, mf.y - me.y) : Infinity } : null;
+    //   ★[T2418] 지금 선 자리에서 요리 창이 열리면(마을 화덕 곁) 제 모닥불이 멀리 타고 있어도 여기서 굽는다 — 배고픔 칸(`onbFishLadder`)과 같은 차례.
+    //     종전은 제 불이 있으면 이 가름을 건너뛰어 화덕 곁에서 「화덕 1걸음」 ↔ 「내 모닥불 94걸음」 을 오갔다(봄 어촌1 60분 판에서 25분)
+    if (I.cookHere && !(lf && lf.d <= ONB_COOK_NEAR)) return { stage: 'self', item: `${dish} 굽기`, target: null, selfFood: 'cook', fishGo: true,
+      guide: [`가방의 ${fish}${jo(fish, '을', '를')} 구워 드십시오. 불 곁입니다. 모닥불 창이 닫혔으면 `, K('Shift K'), ` 키로 엽니다. 모닥불 창에서 ${dish}${jo(dish, '의', '의')} 만들기를 누르십시오.`] };
     if (lf && lf.d > ONB_COOK_NEAR) pile = onbFishPile(I, lf.d / I.wordsCell, bagH);
     if (!pile) {
     if (!lf && !I.homeOwn) {   // ★[T2399] 집 없는 손님은 제 불이 없으면 마을 화덕부터(배고픔 칸과 같은 물음)
-      if (I.cookHere) return { stage: 'self', item: `${dish} 굽기`, target: null, selfFood: 'cook', fishGo: true,
-        guide: [`가방의 ${fish}${jo(fish, '을', '를')} 구워 드십시오. 불 곁입니다. 모닥불 창이 닫혔으면 `, K('Shift K'), ` 키로 엽니다. 모닥불 창에서 ${dish}${jo(dish, '의', '의')} 만들기를 누르십시오.`] };
       const RC = I.reach ? I.reach(ONB_REACH_COOK) : null, bk = (RC && RC.ok && RC.bk) ? String(RC.bk) : '불', rt = onbReachTxt(I, ONB_REACH_COOK, bk);
       if (RC && RC.ok) pile = onbFishPile(I, onbFireSteps(I, RC), bagH);
       if (rt && !pile) return { stage: 'self', item: `${dish} 굽기`, target: null, reach: ONB_REACH_COOK, selfFood: 'cook', fishGo: true, guide: [`가방의 ${fish}${jo(fish, '을', '를')} 구워 드십시오. ${rt} ${bk} 곁에 서면 모닥불 창으로 굽습니다.`] };

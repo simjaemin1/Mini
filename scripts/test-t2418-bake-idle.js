@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @regress
-// @bait 3
+// @bait 4
 // === scripts/test-t2418-bake-idle.js — 굽는 동안 할 일 · 집터에 둔 재료를 그 수만 줍는 단추 (T2418) ===
 // ★왜 [지시 T2418 · 보고/T2409 3절] 한 마리 굽는 20초마다 칸이 "다 되면 받기를 누르십시오"만 말해 손님이 불 곁에 73분 섰다.
 //   집 재료 줄은 "나무 n개"라면서 더미째 끄는 길을 가르쳤다.
@@ -14,7 +14,7 @@
 //   ⑥ 대기열 쪽지에서 남은 수 · 남은 초를 셈
 //   ⑦ 집 재료 줄 — 그 수만(짐 한도 · 더미 수까지 · 적어도 하나) · 단추가 그 수를 보냄 · 멀면 단추 없음 · 다른 단추가 있으면 가방 길
 //   ⑧ 줍기 손 닿는 거리 = 서버 값
-// 미끼: ㉠ 굽는 동안 할 일을 안 냄 → ② · ㉢ 문턱을 안 봄 → ② · ㉡ 재료 줍기가 짐 한도를 안 봄 → ⑦
+// 미끼: ㉠ 굽는 동안 할 일을 안 냄 → ② · ㉢ 문턱을 안 봄 → ② · ㉡ 재료 줍기가 짐 한도를 안 봄 → ⑦ · ㉣ 제 불이 있으면 화덕 곁을 안 봄 → ⑤
 'use strict';
 if (require.main === module) require('./lib-port').noCentral();
 const path = require('path'), fs = require('fs'), vm = require('vm'), { spawn } = require('child_process');
@@ -93,6 +93,10 @@ function client(src) {
   r.soft = plan({ res: [['berry_bush', 6]], I: Object.assign({}, quiet, { need: { craft: 'crude_pick' }, needSoft: true, bodyNeed: { thirst: 0, cold: 0, hunger: 1 } }) });
   r.backTo = [plan({ me: 9 }), plan({ me: 9, I: Object.assign({}, quiet, { homeOwn: true, bodyNeed: { thirst: 0, cold: 0, hunger: 1 } }) }), plan({ me: 1 })];
   r.home = plan({ water: 5, I: Object.assign({}, quiet, { homeOwn: true, bodyNeed: { thirst: 0, cold: 0, hunger: 1 } }) });
+  // ⑤-2 마을 화덕 곁 — 제 모닥불이 94걸음 밖에서 타고 있음(평소 칸 `onbSelfFoodPlan`)
+  const self = (cut, here, d) => { X.__I = inp({ I: { selfAll: true, myFire: { x: FIRE.x + d * CELL, y: FIRE.y, lit: true }, lineCut: () => cut, cookHere: here, cookJob: null, bag: { crucian: 1 }, day: true, reach: () => ({ ok: true, bk: '화덕', dir: '북쪽', steps: 1, x: FIRE.x, y: FIRE.y }) } });
+    return out(vm.runInContext('onbSelfFoodPlan(__I, (k) => ({ k }))', X)); };
+  r.hearth = [self(false, true, 94), self(true, true, 94), self(false, false, 94), self(false, true, 2)];
   X.__I = inp({ water: 5 }); r.sec = vm.runInContext("onbNewFoodSec(__I, onbBodyPlan(__I, (k) => ({ k })), 10)", X);
   // ⑥
   X.cookRecipes = CR; X.srvNow = () => 1000; X.myFacility = { near: null, queue: [{ bid: 'f1', x: 1, y: 2, jobs: [{ kind: 'cook', label: '구운 붕어', done: true, doneAt: 900 }, { kind: 'cook', label: '구운 붕어', doneAt: 950, leftMs: 5 }, { kind: 'cook', label: '구운 붕어', doneAt: 2000, leftMs: 1000 }] }] };
@@ -118,6 +122,7 @@ const NOSTAND = /다 되면 받기를 누르십시오/, HEAD = /불에 구운 �
 const T = {
   fish: (r) => r.fish.sf === 'fish' && HEAD.test(r.fish.t) && /더 낚으십시오\. \[Shift F\] 키로 낚싯줄을/.test(r.fish.t) && !NOSTAND.test(r.fish.t) && r.go.sf === 'water' && r.go.to === 8 && r.wet.sf === 'fish',
   edge: (r) => r.edge.sf === 'water' && r.far.sf === 'cooking' && r.slow[0].sf === 'water' && r.slow[1].sf === 'cooking' && r.batch[0].sf === 'water' && r.batch[1].sf === 'cooking',
+  hearth: (r) => r.hearth.slice(0, 2).every((q) => q.sf === 'cook' && q.to === null && /불 곁입니다\. .*만들기를 누르십시오/.test(q.t)),
   cap: (r) => J(r.cap.map((x) => x.lab)) === J(['나무 3개 줍기', '나무 1개 줍기']),
 };
 const safe = (src) => { try { return client(src); } catch (e) { return { err: String(e && e.stack).slice(0, 300) }; } };
@@ -136,6 +141,7 @@ const safe = (src) => { try { return client(src); } catch (e) { return { err: St
   ok(R.cold.sf === 'cooking' && R.cold2.sf === 'cooking' && R.warm.sf === 'water' && R.home.sf === 'water' && HEAD.test(R.home.t) && R.sec === 20, '⑤ 추워서 머무는 손님은 안 보냄 · 안 추운 밤 · 집 있는 손님은 보냄 · 둔 곡식과의 견줌은 굽는 20초 그대로', J([R.cold.i, R.cold2.i, R.warm.i, R.home.i, R.sec]));
   ok(R.soft.sf === 'bakeMat' && HEAD.test(R.soft.t) && R.soft.to === 6, '⑤ 바위 곁 맨손 줍기의 돌괭이 말이 걸려 있어도 굽는 동안 할 일이 그대로 선다', R.soft.t);
   ok(R.backTo.map((q) => q.sf).join() === 'cooking,cooking,cooking' && R.backTo.map((q) => q.to).join() === '0,0,' && /걸어 두었습니다\. .*그 불 곁으로 돌아가 다 되면 받기를/.test(R.backTo[0].t) && !/돌아가/.test(R.backTo[2].t), '⑤ 떨어져 있는데 더 시킬 일이 없으면 그 불로 돌아감 · 불 곁이면 종전 글', J(R.backTo.map((q) => [q.t, q.to])));
+  ok(T.hearth(R) && R.hearth[2].to === 94 && /불 곁에 서면 모닥불 창이 열립니다/.test(R.hearth[3].t), '⑤ 마을 화덕 곁이면 제 모닥불이 멀리 타고 있어도 여기서 굽기 — 곧은 줄이 물에 끊기든 아니든 같은 글 · 화덕 곁이 아니면 제 불 쪽 · 제 불 곁이면 종전 글', J(R.hearth.map((q) => [q.to, q.t])));
   ok(J(R.job) === '[1,3,true,1]', '⑥ 대기열 셋 가운데 아직 안 익은 것 하나 · 남은 1초', J(R.job));
   const rad = (/_bldNear\(player\.x, player\.y, (\d+), true\)\) \{   \/\/ ★\[T2113\]/.exec(rd('server/zone.js')) || [])[1];
   ok(J(R.mem) === J({ out: [1, 30, false, false], ripe: [0, 0, true, false], gone: null, forgot: null, idle: null }) && LSRC.indexOf(`ONB_FIRE_SEEN = ${rad},`) > 0, '⑥ 불에서 48걸음(쪽지에 그 불이 안 실림) — 나선 손님은 남은 초를 이어 세고 다 익으면 받으러 · 돌아왔는데 없으면 잊음 · 안 나선 손님은 종전 · 거리 = 서버 값', `${J(R.mem)} ${rad}`);
@@ -152,6 +158,8 @@ const safe = (src) => { try { return client(src); } catch (e) { return { err: St
   ok(b.n === 1 && !rb.err && !T.cap(rb) && T.fish(rb), '미끼 ㉡ 재료 줍기가 짐 한도를 안 봄 → ⑦ 빨강 — 바꾼 자리 1곳', `${b.n} ${rb.err || J(rb.cap.map((x) => x.lab))}`);
   const d = LB.swap(LSRC, 'steps / sps + work(key) <= cj.sec', 'true'), rd2 = d.n === 1 ? safe(d.src) : {};
   ok(d.n === 1 && !rd2.err && !T.edge(rd2) && T.fish(rd2), '미끼 ㉢ 남은 초를 안 견줌 → ② 문턱 빨강 — 바꾼 자리 1곳', `${d.n} ${rd2.err || rd2.far.i}`);
+  const e = LB.swap(LSRC, 'if (I.cookHere && !(lf && lf.d <= ONB_COOK_NEAR))', 'if (I.cookHere && !lf)'), re = e.n === 1 ? safe(e.src) : {};
+  ok(e.n === 1 && !re.err && re.hearth[0].to === 94 && /화덕은 북쪽으로 1걸음/.test(re.hearth[1].t) && T.fish(re), '미끼 ㉣ 제 불이 있으면 화덕 곁을 안 봄(종전) → ⑤ 빨강 — 바꾼 자리 1곳', `${e.n} ${re.err || J(re.hearth.map((q) => q.t.slice(0, 40)))}`);
   console.log(`\n${fail ? '✗' : '✓'} ${pass} 통과 · ${fail} 실패`);
   process.exit(fail ? 1 : 0);
 })();
