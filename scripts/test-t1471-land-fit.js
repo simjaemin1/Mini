@@ -26,6 +26,9 @@ let pass = 0, fail = 0;
 const ok = (c, m, x) => { c ? pass++ : fail++; console.log((c ? '  ✓ ' : '  ✗ ') + m + (x !== undefined && x !== '' ? `  ${x}` : '')); };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const WD = fs.mkdtempSync('/tmp/t1471fit-');
+// ★[T2417] 하루 길이를 박는다 — 하루 24분이면 판(5 ~ 6분) 가운데에 마을 현지 자정이 끼는 시각이 있고(세계 하루 0.72 ~ 0.83 자리), 그때 하루 마감이 집을 올려
+//   ③ · ④ 의 "두 부팅이 같은 세계"가 거짓 빨강이 된다(CI 두 번 — 둘 다 하루 0.64 ~ 0.89 자리에 돈 판). env `T1471_PHASE` = 띄운 자리.
+const DAY = require('./lib-day-phase').dayAt('T1471', 0.35);
 const cpDb = (src, dst) => { for (const s of ['', '-wal', '-shm']) { try { fs.unlinkSync(dst + s); } catch (e) {} try { fs.copyFileSync(src + s, dst + s); } catch (e) {} } };
 let PORT = require('./lib-port').ports(440, 25310) - 20;   // 부팅마다 이어진 20 자리(central · 존)
 async function boot(tree, dbIn, env, tag) {
@@ -38,7 +41,7 @@ async function boot(tree, dbIn, env, tag) {
   const lf = fs.openSync(logf, 'w');
   const z = spawn(process.execPath, ['-r', path.join(__dirname, 't1471-fit-probe.js'), path.join(tree, 'server/zone.js')], { cwd: tree, stdio: ['ignore', lf, lf],
     env: Object.assign({}, process.env, { T1471_FIT_OUT: out, PORT: String(port + 10), ZONE_ID: 'hanbando', DB_PATH: zdb, CENTRAL_HOST: 'localhost', CENTRAL_PORT: String(port), CENTRAL_SECRET: SECRET,
-      ENABLE_VILLAGES: '1', NODE_OPTIONS: '', T1471_LAND_FIT: '0' }, env) });
+      ENABLE_VILLAGES: '1', VILLAGE_DAY_MS: String(DAY), NODE_OPTIONS: '', T1471_LAND_FIT: '0' }, env) });
   let exit = null; z.on('exit', (code, sig) => { exit = { code, sig }; });
   let R = null;
   for (let i = 0; i < 600 && !exit; i++) { try { R = JSON.parse(fs.readFileSync(out, 'utf8')); if (R.dump && (!env.T1471_FIT_BODY || R.body)) break; } catch (e) {} await sleep(500); }
