@@ -141,7 +141,8 @@ function _projects(src, vil, chron) {
       o.need = [];
       //   ★[T1103] `give` — 그 자재로 곳간에 들어가는 내 물건 키(기부 문 `village_donate` 이 받는 키 · 정본 `playerVillageDepositMap` 그대로 · 화면 "재료 가져오기"가 쓴다)
       const dm = (H.SimVillages && H.SimVillages.playerVillageDepositMap) ? H.SimVillages.playerVillageDepositMap() : {};
-      for (const k of Object.keys(need)) { if (isLumped(k)) { withheld++; continue; } o.need.push({ res: k, ko: ko(k), need: _r(need[k], 2), have: _r(mat[k] || 0, 2), give: Object.keys(dm).filter((it) => dm[it] === k) }); }
+      const last = !!(H.SimVillages && H.SimVillages.T2419_SITE_LAST);   // ★[T2419] `fill` = 몇 개를 더 내면 이번 단계가 차나(반올림 앞 수로 셈 · 끝수도 한 개 · 끔 = 칸 없음)
+      for (const k of Object.keys(need)) { if (isLumped(k)) { withheld++; continue; } o.need.push({ res: k, ko: ko(k), need: _r(need[k], 2), have: _r(mat[k] || 0, 2), give: Object.keys(dm).filter((it) => dm[it] === k), ...(last ? { fill: Math.max(0, Math.ceil(need[k] - (mat[k] || 0) - 1e-6)) } : {}) }); }
     }
     // ★[T1084] 다 지으면 늘어나는 침상 — econ 정본 `hutCapPerHut()`(층당 정원 × 층수 상한 1). 완공(`villages.js _lifeCompleteHouse`)이
     //   `_houseCells` 에 한 칸을 더하고 침상 명부 `_mapBedsOf` = 칸 수 × 층당 정원이라, 집 한 채가 더하는 침상이 바로 이 수다(새 수 0).
