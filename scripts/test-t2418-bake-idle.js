@@ -89,6 +89,8 @@ function client(src) {
   const F = { x: FIRE.x, y: FIRE.y, lit: true }, quiet = { greet: { vid: 1, lines: ['', ''], quest: null }, myFire: F, day: false, winterOff: false, hunger: 45 };
   r.cold = plan({ water: 2, I: Object.assign({}, quiet, { bodyNeed: { thirst: 0, cold: 1, hunger: 1 } }) }); r.cold2 = plan({ water: 5, I: { bodyNeed: { thirst: 0, cold: 2, hunger: 1 }, litFire: () => F } });
   r.warm = plan({ water: 5, I: Object.assign({}, quiet, { bodyNeed: { thirst: 0, cold: 0, hunger: 1 } }) });
+  r.soft = plan({ res: [['berry_bush', 6]], I: Object.assign({}, quiet, { need: { craft: 'crude_pick' }, needSoft: true, bodyNeed: { thirst: 0, cold: 0, hunger: 1 } }) });
+  r.backTo = [plan({ me: 9 }), plan({ me: 9, I: Object.assign({}, quiet, { homeOwn: true, bodyNeed: { thirst: 0, cold: 0, hunger: 1 } }) }), plan({ me: 1 })];
   r.home = plan({ water: 5, I: Object.assign({}, quiet, { homeOwn: true, bodyNeed: { thirst: 0, cold: 0, hunger: 1 } }) });
   X.__I = inp({ water: 5 }); r.sec = vm.runInContext("onbNewFoodSec(__I, onbBodyPlan(__I, (k) => ({ k })), 10)", X);
   // ⑥
@@ -124,6 +126,8 @@ const safe = (src) => { try { return client(src); } catch (e) { return { err: St
   ok(R.stay.sf === 'fish' && R.ripe.sf === 'collect' && R.ripe.to === 0 && R.here.sf === 'collect' && R.st3.sf === 'collect' && R.more.sf === 'cook', '④ 떨어져 있으면 다 익을 때까지 이어 함 · 다 익으면 받으러 · 불 곁이면 익은 것부터 · 3단계면 바로 · 더 걸 것이 있으면 걸기', J([R.stay.i, R.ripe.i, R.here.i, R.st3.i, R.more.i]));
   ok(R.late.map((q) => q.sf).join() === 'cooking,water,cooking' && R.tail[0].sf === 'fish' && /다 구워졌습니다\. 던져 둔 줄만 채고 받으러 가십시오\. 찌가 흔들리면 \[Shift F\]/.test(R.tail[0].t) && R.tail[1].sf === 'collect', '④ 나선 일은 남은 초가 줄어도 이어 함(딴 일은 다시 견줌) · 다 익었을 때 던져 둔 줄이 있으면 그 줄까지만', J([R.late.map((q) => q.i), R.tail[0].t, R.tail[1].i]));
   ok(R.cold.sf === 'cooking' && R.cold2.sf === 'cooking' && R.warm.sf === 'water' && R.home.sf === 'water' && HEAD.test(R.home.t) && R.sec === 20, '⑤ 추워서 머무는 손님은 안 보냄 · 안 추운 밤 · 집 있는 손님은 보냄 · 둔 곡식과의 견줌은 굽는 20초 그대로', J([R.cold.i, R.cold2.i, R.warm.i, R.home.i, R.sec]));
+  ok(R.soft.sf === 'bakeMat' && HEAD.test(R.soft.t) && R.soft.to === 6, '⑤ 바위 곁 맨손 줍기의 돌괭이 말이 걸려 있어도 굽는 동안 할 일이 그대로 선다', R.soft.t);
+  ok(R.backTo.map((q) => q.sf).join() === 'cooking,cooking,cooking' && R.backTo.map((q) => q.to).join() === '0,0,' && /걸어 두었습니다\. .*그 불 곁으로 돌아가 다 되면 받기를/.test(R.backTo[0].t) && !/돌아가/.test(R.backTo[2].t), '⑤ 떨어져 있는데 더 시킬 일이 없으면 그 불로 돌아감 · 불 곁이면 종전 글', J(R.backTo.map((q) => [q.t, q.to])));
   ok(J(R.job) === '[1,3,true,1]', '⑥ 대기열 셋 가운데 아직 안 익은 것 하나 · 남은 1초', J(R.job));
   ok(R.lot.btn === 'stash' && R.lot.lab === '나무 5개 줍기' && R.lot.sent === J([{ type: 'pickup_item', giId: 'g1', amount: 5 }]) && R.lot.t === '집터에 둔 나무 5개를 가져오십시오. 아래 「나무 5개 줍기」 단추를 누르면 됩니다.' && R.few.lab === '나무 2개 줍기', '⑦ 집 재료 — 모자란 다섯만 줍는 단추 · 더미에 둘뿐이면 둘', J([R.lot, R.few.lab]));
   ok(T.cap(R) && /나누어 줍습니다/.test(R.cap[0].t), '⑦ 짐 자리 12 kg(하나 4 kg) → 셋 · 이미 넘쳤으면 하나', J(R.cap));

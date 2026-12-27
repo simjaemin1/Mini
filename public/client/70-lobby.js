@@ -1367,7 +1367,7 @@ function onbFishLadder(I, K, at) {
     //     T2320 켠 겨울 판: 셋 다 붕어를 걸어 두고 물가로 간 뒤 이 칸이 「받기를 누르십시오」만 24 ~ 31분부터 끝까지 말함(판틀 받기 누름 661번 · 허기 0 47 ~ 51분).
     if (cj.done) return out({ item: `${nm} 받으러 가기`, target: cj.at || null, noun: '내 모닥불', selfFood: 'collect',
       guide: [`${H}${nm}${jo(nm, '이', '가')} 다 구워졌습니다. 불에서 멀어 받을 수 없습니다. 구운 것을 걸어 둔 모닥불 곁으로 가십시오. 불 곁에 서면 모닥불 창이 열립니다.`] });
-    if (!onbCookMore(I, cj)) return out({ item: `${nm} 굽는 중`, selfFood: 'cooking', guide: [`${H}불에 ${nm}${jo(nm, '을', '를')} 걸어 두었습니다. 다 되면 받기를 누르십시오.`] });
+    if (!onbCookMore(I, cj)) return out({ item: `${nm} 굽는 중`, selfFood: 'cooking', ...onbBakeBack(I), guide: [`${H}불에 ${nm}${jo(nm, '을', '를')} 걸어 두었습니다. ${onbBakeBack(I) ? '그 불 곁으로 돌아가 ' : ''}다 되면 받기를 누르십시오.`] });
   }
   const CR = I.cookRecipes || {};
   let pile = null;   // ★[T2399] 더 모아 굽기(값이 있으면 아래 낚기 걸음으로)
@@ -1919,7 +1919,7 @@ function onbSelfFoodPlan(I, K) {
     if (cj.done) return { stage: 'self', item: `${nm} 받으러 가기`, target: cj.at || null, noun: '내 모닥불', selfFood: 'collect',
       guide: [`${nm}${jo(nm, '이', '가')} 다 구워졌습니다. 불에서 멀어 받을 수 없습니다. 구운 것을 걸어 둔 모닥불 곁으로 가십시오. 불 곁에 서면 모닥불 창이 열립니다.`] };
     const by = !I.homeOwn || (I.myFire && I.me && Math.hypot(I.myFire.x - I.me.x, I.myFire.y - I.me.y) <= ONB_COOK_NEAR);   // ★[T2399] 걸어 둔 불이 곁의 제 불일 때만(아래 굽기 줄이 그 불을 말한다)
-    if (!(by && onbCookMore(I, cj, bagH))) return { stage: 'self', item: `${nm} 굽는 중`, target: null, selfFood: 'cooking', guide: [`모닥불에 ${nm}${jo(nm, '을', '를')} 걸어 두었습니다. 다 되면 받기를 누르십시오.`] };
+    if (!(by && onbCookMore(I, cj, bagH))) return { stage: 'self', item: `${nm} 굽는 중`, target: null, selfFood: 'cooking', ...onbBakeBack(I), guide: [`모닥불에 ${nm}${jo(nm, '을', '를')} 걸어 두었습니다. ${onbBakeBack(I) ? '그 불 곁으로 돌아가 ' : ''}다 되면 받기를 누르십시오.`] };
   }
   //   ① 굽기 — 요리 표의 어종 줄(`forItem` · T2187)의 날 물고기가 가방에 있으면 먹을 것이 있어도 먼저 굽는다(낚은 것을 그대로 두지 않게)
   const CR = I.cookRecipes || {};
@@ -2359,6 +2359,11 @@ function onbPileTxt(P) {
 //   ① 다녀올 수 있는 물가가 있고 먹을 것이 하루치에 모자라면 더 낚기(낚시 사다리 그 걸음) ② 아니면 다녀올 수 있는 데서 맨손으로 얻는 다음 연장 재료(잔가지 · 풀 · 자갈) ③ 둘 다 없으면 null(종전 글).
 //   다녀올 수 있다(PM) = 지금 자리 → 그곳 → 불의 걷는 초 ≤ 걸어 둔 것이 다 익을 때까지 남은 초. 걸음 빠르기 = 지금 짐으로 걷는 값(`fishPile.sps`). 나선 뒤에는 같은 일을 이어 한다(`onbBakeGo` — 돌아가는 길이 줄보다 길어도 가다 말고 되돌리지 않게).
 //   불에서 떨어져 있으면 건 것이 다 익을 때까지 이어 하고, 다 익으면 null → 「받으러 가기」. 불 손 닿는 데 서 있으면 익은 것부터 받는다. 배고픔이 체력을 깎는 단계거나 추워서 불 곁에 머물 때(`bakeStay`)는 안 낸다.
+// 굽는 중인데 그 불에서 떨어져 있고 더 시킬 일이 없으면 그 불을 목표로(다 익은 뒤에야 돌아서지 않게)
+function onbBakeBack(I) {
+  const cj = I.cookJob;
+  return (cj && cj.at && !cj.near && I.me && Math.hypot(cj.at.x - I.me.x, cj.at.y - I.me.y) > ONB_COOK_NEAR) ? { target: cj.at, noun: '내 모닥불' } : null;
+}
 function onbBakeStep(I, K, H, at, bagH) {
   const cj = I.cookJob;
   const tail = !!cj && !(cj.left > 0) && I.bakeGo === 'fish' && !!I.lineOut;   // 다 익었는데 던져 둔 줄이 있음 — 그 줄만 채고 받으러
@@ -2388,7 +2393,7 @@ function onbBakeStep(I, K, H, at, bagH) {
   const bare = (I.toolCfg && I.toolCfg.bare) || {};
   for (const w of want) {
     const cost = (RP[w] && RP[w].cost) || {}, L = (RP[w] && RP[w].label) || ko(w), lack = Object.keys(cost).filter((k) => Math.floor(+bag[k] || 0) < cost[k] && (bare[k] || k === ONB_REED_ITEM));
-    const why = (it) => `${head}다 익을 동안 ${L}에 쓸 ${it}${jo(it, '을', '를')} 모으십시오. `, base = { selfFood: 'bakeMat', body: undefined };
+    const why = (it) => `${head}다 익을 동안 ${L}에 쓸 ${it}${jo(it, '을', '를')} 모으십시오. `, base = { selfFood: 'bakeMat' };
     const s = lack.length ? onbBareWhere(I, lack) : null;
     if (s && s.at && near(s.item, s.at)) {
       const it = ko(s.item), noun = s.reed ? ONB_REED_NOUN : onbResKo(I, s.res), t = { x: s.at.x, y: s.at.y }, a = at(noun, t), hh = onbHeldHit(I, s, K);
@@ -2796,7 +2801,7 @@ function onbNextPlan(I) {
   if ((p.stage === 'quest' || p.questStep) && !(I.fed && onbDeliverNear(I, p))) { const wf = onbWinterFish(I, K); if (wf) { wf.place = place; return onbSickNote(I, wf); } }   // ★[T2316 ②] 켠 철 밖 겨울 — 먹을 것이 없고 배고픔이 섰으면 부탁 말보다 낚시 사다리(끔 · 철 안 = null → 종전)
   if (p.fireStep && I.myFire && I.myFire.lit !== false) { const ff = onbDayFood(I, K) || onbFireFood(I, K); if (ff) { ff.place = place; return onbSickNote(I, ff); } }   // ★[T2353 ㉢] 불 곁에서 할 수 있는 먹을 것 걸음이 "불 곁에 머무르십시오"보다 먼저 · ★[T2358 ㉣] 낮에는 먹을 것 사다리 전부
   if (p.gate != null && near === p.gate) p.target = null;   // 그 마을 게이트 안이면 화살 없음(닿았다)
-  if (I.needSoft && tp0 && !p.fireStep && !p.questStep && !p.claimStep && !p.homeStep) p = tp0;   // ★[T2188] 부탁 걸음이 섰으면 그 걸음이 먼저(바위 곁 맨손 줍기의 돌괭이 말에 끌려 자갈을 돌괭이에 써 버림 · T2188 판)   // ★[T2138] 불 걸음이 안 섰으면 줍기 갈래 막힘도 종전처럼 맨 먼저
+  if (I.needSoft && tp0 && !p.fireStep && !p.questStep && !p.claimStep && !p.homeStep && !p.bake) p = tp0;   // ★[T2188] 부탁 걸음이 섰으면 그 걸음이 먼저(바위 곁 맨손 줍기의 돌괭이 말에 끌려 자갈을 돌괭이에 써 버림 · T2188 판)   // ★[T2138] 불 걸음이 안 섰으면 줍기 갈래 막힘도 종전처럼 맨 먼저
   p.place = place;
   if (I.words) onbWordsApply(I, p, s, arr, homeName, off);   // ★[T1204] 켬 — 화살 대신 글로 방위 · 걸음(끔 · 입력에 없음 = 종전 계획 그대로)
   return onbSickNote(I, p);
