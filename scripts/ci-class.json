@@ -30278,10 +30278,48 @@
    "cls0": "다",
    "why0": "존 · central · listen · fixture-boot",
    "cls": "다",
-   "maxSec": null,
-   "same5": null,
+   "maxSec": 54.1,
+   "same5": true,
    "core": false,
-   "why": "서버(글자) — CI 밖(야간 · 전수)"
+   "why": "srv",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 54.1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 46.9,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 48.9,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 53.8,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 48.4,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "다",
+   "child": [
+    "spawn node",
+    "spawnSync node"
+   ],
+   "srv": true
   },
   "test-t721-apply.js": {
    "cls0": "나",
