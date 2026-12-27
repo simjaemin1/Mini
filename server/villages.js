@@ -21636,7 +21636,10 @@ function playerVillageDeposit(vil, inventory, want, unitsOf, asRes) {
 //   물건 → 재화 · 환산은 곳간 넣기와 **같은 표**(`PV_DEPOSIT_MAP` · `PV_DEPOSIT_RATE` · `unitsOf`) — 사본 0.
 //   받는 양 = 이 집에 **남은 몫**(지금 단계부터 끝 단계까지 공정 표 합 − 이미 놓인 것 — 크루가 짐을 채우는 한도와 같은 식)까지. 남는 몫을 넘으면 낱개를 줄인다(넘친 자재가 집터에서 사라지지 않게).
 //   집 행위가 꺼진 판(`T400_BUILD_ACT` 끔 — 집터 장부가 없다)이면 길이 없다.
+//   ★[T2419] 켬 — 지금 단계에 모자란 몫이 낱개 하나보다 작게 남으면(돌 10.63 에 10 이 놓인 뒤 0.63) 그 한 개를 받는다. 이 집이 쓸 몫은 집터에 · 넘친 몫은 그 마을 곳간에(`over` · 낸 것 = 집터 + 곳간).
+//     종전에는 사람 손으로 그 단계를 채울 길이 없어 `done` 이 안 섰다(빈터 문 · 보고/T2414 4절). 되돌림 `T2419_SITE_LAST=0`.
 //   반환 `{ ok, moved, taken, done }` — `done` = 이 한 번으로 **지금 단계 자재가 다 찼다**(전엔 모자랐다). 기여는 부르는 쪽이 이것으로 센다(부탁 하나를 다 채운 것과 같은 꼴 · 문 24 ③).
+const T2419_SITE_LAST = process.env.T2419_SITE_LAST !== '0';
 function playerSiteGive(vil, inventory, want, unitsOf) {
   const v = vil && vil.econ, site = vil && vil._site, E = _t1085Econ();
   if (!v || !site) return { ok: false, err: '지금 짓고 있는 집이 없습니다.' };
@@ -21645,26 +21648,34 @@ function playerSiteGive(vil, inventory, want, unitsOf) {
   const st = site.stage | 0, n = E.hutStageCount(), need = E.hutEconStage(st) || {};
   const left = {};
   for (let i = st; i < n; i++) for (const [k, q] of Object.entries(E.hutEconStage(i) || {})) left[k] = (left[k] || 0) + (+q || 0);
+  const all = Object.assign({}, left);   // 이 집에 드는 몫 전부
   for (const k of Object.keys(left)) left[k] -= (+site.mat[k] || 0);
   const met = () => Object.keys(need).every((k) => (+site.mat[k] || 0) >= need[k]);
   const before = met();
-  const moved = {}, taken = {};
+  const moved = {}, taken = {}, over = {};
   for (const [item, q0] of Object.entries(want || {})) {
     const res = PV_DEPOSIT_MAP[item];
     if (!res || !(left[res] > 1e-9)) continue;
     let put = Math.min(Math.floor(Number(q0)), Math.floor(Number(inventory[item]) || 0));
     if (!(put > 0)) continue;
     const per = (q) => { const u = (typeof unitsOf === 'function') ? Number(unitsOf(item, q)) : q; return (Number.isFinite(u) && u > 0 ? u : q) * PV_DEPOSIT_RATE; };
+    const most = put;
     while (put > 0 && per(put) > left[res] + 1e-9) put--;   // 남은 몫을 넘지 않는 낱개까지
+    let u = put > 0 ? per(put) : 0;
+    if (T2419_SITE_LAST && put < most && (+site.mat[res] || 0) + (moved[res] || 0) + u < (+need[res] || 0) - 1e-9) {   // ★[T2419] 지금 단계의 끝수 — 한 개 더 받고 넘친 몫은 곳간으로
+      put++;
+      over[res] = +(per(put) - left[res]).toFixed(6);
+      u = left[res];
+    }
     if (!(put > 0)) continue;
-    const u = per(put);
     taken[item] = put; left[res] -= u;
     moved[res] = +((moved[res] || 0) + u).toFixed(6);
   }
   if (!Object.keys(taken).length) return { ok: false, err: '이 집에 쓸 재료가 짐에 없습니다. 집터는 지금 모자란 자재만 받습니다.' };
   for (const [item, q] of Object.entries(taken)) inventory[item] -= q;
-  for (const [res, q] of Object.entries(moved)) site.mat[res] = +((+site.mat[res] || 0) + q).toFixed(6);
-  return { ok: true, moved, taken, done: !before && met(), stage: st };
+  for (const [res, q] of Object.entries(moved)) site.mat[res] = over[res] !== undefined ? all[res] : +((+site.mat[res] || 0) + q).toFixed(6);   // 끝수를 채웠으면 표의 수 그대로(반올림으로 모자라지 않게)
+  for (const [res, q] of Object.entries(over)) v.storage[res] = +((v.storage[res] || 0) + q).toFixed(_t1128On() ? 6 : 3);   // 곳간 넣기와 같은 줄
+  return { ok: true, moved, taken, over, done: !before && met(), stage: st };
 }
 
 
@@ -28433,7 +28444,7 @@ module.exports = { parseNpcCap, NPC_CAP_PER_VILLAGE, t2204Stat, __t2204: { who: 
   t1095Stat: () => JSON.parse(JSON.stringify(_t1095Stat)),   // ★[T1095] 채굴 일괄 수요 문 증인(관측 자 `t1095-observe` · 하네스)
   t765Stat: () => JSON.parse(JSON.stringify(_t765Stat)),   // ★[T765] 후보 걷기 몸 증인(관측 자 `t765-obs` · 실제 하루 판)
   villageFamine, playerVillageDepositMap, assignJob, assignRoster,   // ★[T1085] 촌장 일 맡기기
-  playerSiteGive, t1189PxRecord: () => _t1189PxRecord(),   // ★[T1189 ⑤ ⑥] 공사에 재료 가져오기 · 시세 30날 고리(하네스가 하루를 기다리지 않고 한 줄을 세운다)
+  playerSiteGive, T2419_SITE_LAST, t1189PxRecord: () => _t1189PxRecord(),   // ★[T1189 ⑤ ⑥] 공사에 재료 가져오기 · 시세 30날 고리(하네스가 하루를 기다리지 않고 한 줄을 세운다)
     // ★[T159] 기근 판정(엔진 판단을 읽는다) · 품목→재화 대응표
   playerVillageWithdrawStockFoodEq, _countsAsFoodEq,   // ★[T20-ⓑ] 한도의 밑변 = econ 식량 등가(보존식 포함)
   // ★[2026-08-25 사건 레이어] 촌장 브리핑 · 게시판 · 납품 — zone.js 핸들러가 소비

@@ -49,7 +49,7 @@ function vvAdapt(raw) {
       o.name = q.kind === 'house' ? '움집 짓기' : (own ? `${own}${vvJosa(own, '이', '가')} 맡긴 움집` : '맡겨진 움집');
       o.status = q.stageLabel || '';
       if (num(q.stages) && q.stages > 0) o.frac = (q.stage | 0) / q.stages;
-      o.needs = (q.need || []).map((x) => ({ item: x.ko || x.res, res: x.res, have: x.have, need: x.need, give: Array.isArray(x.give) ? x.give : [] }));
+      o.needs = (q.need || []).map((x) => ({ item: x.ko || x.res, res: x.res, have: x.have, need: x.need, give: Array.isArray(x.give) ? x.give : [], ...(x.fill >= 0 ? { fill: x.fill } : {}) }));
       //   ★[T1189 ④ · 문 24 ④ ㄱ] "다 되면 좋아지는 것"은 문장 없이 — 종전 "다 지으면 침상이 n 늘어납니다." 줄을 걷었다(서버 `bedsGain` 칸은 그대로 · 그리지 않는다).
     } else if (q.kind === 'clear') {
       o.name = '밭 일구기'; o.status = '하는 중';
@@ -499,7 +499,7 @@ function vvOnClick(e) {
     const inv = (typeof inventory !== 'undefined' && inventory) ? inventory : {};
     const want = {};
     if (p) for (const n of (p.needs || [])) {
-      let left = Math.ceil(Math.max(0, n.need - n.have));
+      let left = n.fill >= 0 ? n.fill : Math.ceil(Math.max(0, n.need - n.have));   // ★[T2419] 서버가 센 낱개 수
       for (const it of (n.give || [])) { if (left <= 0) break; const q = Math.min(Math.floor(inv[it] || 0), left); if (q >= 1) { want[it] = (want[it] || 0) + q; left -= q; } }
     }
     //   ★[T1189 ⑤ · 문 24 ⑤ ㄱ] 집터(`kind:'house'`)는 **그 집터에** 놓는다(`village_site_give` — 짐 → 집터 실물 · 단계 자재를 다 채우면 기여 +1). 그 밖은 종전 기부.
