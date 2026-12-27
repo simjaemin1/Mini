@@ -6004,10 +6004,10 @@ function _kcal() { if (_Kc === null) { try { _Kc = require('./kcal'); } catch (e
 //   받는 삯: 실제로 낸 낱개 중 사냥 고기 몫은 그 열량 단위(× 칸 단위 배수 — 호스트 `a.t2276.per`) · 나머지 몫은 종전 비례(훈제 · 익힌 칸은 다른 것과 섞인다).
 const T2276_REQ = () => { try { return require('./trade').T2276_ON === true; } catch (e) { return false; } };
 function _t2276GI() { try { return require('./trade').t2276GameItems(); } catch (e) { return new Set(); } }
-// ★★[T2416 2026-12-27 · PM 카드 · 손잡이 `T2416_PAY_UNIT` · ★끔 기본(`=1` 켬 — 켜는 것은 PM)] **열량 없는 삯(돌 · 나무 · 가죽 …)도 곳간에 든 단위만큼만 준다.**
+// ★★[T2416 2026-12-27 · PM 카드 · 손잡이 `T2416_PAY_UNIT` · ★켬 기본(T2420 · PM 12-27) · `=0` = 종전] **열량 없는 삯(돌 · 나무 · 가죽 …)도 곳간에 든 단위만큼만 준다.**
 //   까닭: 부탁 삯 = 개수 × (부탁 값 ÷ 삯 값) × 1.2 의 "값"은 곳간 **한 단위**의 값(생선 1 단위 = 2,450 kcal)인데 "개수"는 가방 **낱개**다. 피라미 한 마리는 0.0071 단위라 가을 어촌1 이
 //   단위 하나 값(돌 640개)을 피라미 한 마리에 냈다. 삯이 먹을 것이면 위 T2276 이 이미 열량으로 고친다 — 열량 없는 삯만 남은 같은 어긋남. 값 · 삯 품목 차례 · 약속(`rewQty`)은 0줄.
-const T2416_ON = () => process.env.T2416_PAY_UNIT === '1';
+const T2416_ON = () => process.env.T2416_PAY_UNIT !== '0';
 function t2276RewView(req, D) {
   if (!req || !D) return null;
   const GI = _t2276GI(); const its = D.items.get(req.item) || [];
