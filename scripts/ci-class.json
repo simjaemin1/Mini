@@ -30023,53 +30023,47 @@
    ],
    "srv": true
   },
-  "test-t2417-keep-more.js": {
-   "cls0": "다",
-   "why0": "존 · central · listen · fixture-boot",
-   "cls": "다",
-   "maxSec": 18.6,
+  "test-t2416-heavy-pay.js": {
+   "cls0": "가",
+   "why0": "",
+   "cls": "가",
+   "maxSec": 0.3,
    "same5": true,
-   "core": false,
-   "why": "srv",
+   "core": true,
+   "why": "core",
    "runs": [
     {
      "rc": 0,
-     "secs": 18.6,
+     "secs": 0.3,
      "green": true,
      "fails": []
     },
     {
      "rc": 0,
-     "secs": 17.5,
+     "secs": 0.3,
      "green": true,
      "fails": []
     },
     {
      "rc": 0,
-     "secs": 16.3,
+     "secs": 0.2,
      "green": true,
      "fails": []
     },
     {
      "rc": 0,
-     "secs": 16.3,
+     "secs": 0.2,
      "green": true,
      "fails": []
     },
     {
      "rc": 0,
-     "secs": 16.3,
+     "secs": 0.3,
      "green": true,
      "fails": []
     }
    ],
-   "left": true,
-   "dyn": "다",
-   "child": [
-    "spawnSync node",
-    "spawn node"
-   ],
-   "srv": true
+   "dyn": "가"
   },
   "test-t2414-door-first.js": {
    "cls0": "가",
@@ -32836,7 +32830,55 @@
     "spawnSync node"
    ],
    "srv": true
+  },
+  "test-t2417-keep-more.js": {
+   "cls0": "다",
+   "why0": "존 · central · listen · fixture-boot",
+   "cls": "다",
+   "maxSec": 18.6,
+   "same5": true,
+   "core": false,
+   "why": "srv",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 18.6,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 17.5,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 16.3,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 16.3,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 16.3,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "left": true,
+   "dyn": "다",
+   "child": [
+    "spawnSync node",
+    "spawn node"
+   ],
+   "srv": true
   }
  },
- "at": "2026-12-26"
+ "at": "2026-12-27"
 }
