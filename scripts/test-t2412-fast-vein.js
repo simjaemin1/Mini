@@ -24,6 +24,7 @@ if (process.env.T2412_CHILD) {
   const arm = process.env.T2412_CHILD, TMP = path.join(require('./lib-tmp').dir('t2412'), `w-${arm}-${process.pid}.db`), out = { bait: [0, 0] }, got = [];
   Object.assign(process.env, { ZONE_ID: 'hanbando', PORT: String(require('./lib-port').port(46240)), DB_PATH: TMP, ENABLE_VILLAGES: '1', ENABLE_WILDLIFE: '0', ENABLE_BANDITS: '0', ENABLE_ROADS: '0', VILLAGE_MAX: '6' });   // 마을 여섯이면 어촌1 까지 선다(존 띄우기 55 → 13초)
   for (const k of ['T2412_FAST_VEIN', 'T2412_PART_KG']) if (arm === 'off') process.env[k] = '0'; else delete process.env[k];
+  if (arm === 'bait') process.env.T2423_ALL_VEIN = '0'; else delete process.env.T2423_ALL_VEIN;   // ★[T2423] 켬이면 손님 쪽 찾기가 이미 가장 빠른 칸을 붙들어 겨룸이 빠져도 티가 안 난다 — 미끼는 끔에서
   const M = require('module'), c0 = M.prototype._compile;   // 존 글자 끝에 쓸 함수를 내는 줄만 더한다(제품 0줄) · 미끼 판은 한 곳씩 바꿈
   M.prototype._compile = function (src, f) {
     if (f === ZFILE) { if (arm === 'bait') { const r = LB.swap(src, BAIT_A[0], BAIT_A[1]); out.bait[0] = r.n; src = r.src; } src += '\nglobalThis.__t2412 = { mv: moveMultOf, dig: _t2365Dig };\n'; }
