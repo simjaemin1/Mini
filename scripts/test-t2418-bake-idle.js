@@ -7,7 +7,7 @@
 // 진짜 존(아이 · 마을 없는 새 세계 · 진짜 쪽지 처리):
 //   ① 셋을 걸고 멀리 떠남 — 남이 받기를 눌러도 못 받음 · 오래 지나도 셋 다 그대로 · 주인이 돌아오면 한 번에 셋 · 한 불에 다섯까지 · 하나씩 익는다
 // 클라(vm · 제품 글자):
-//   ② 갔다 오는 걷는 초가 다 익을 때까지 남은 초 안인 물가 → 더 낚기(안 붙었으면 물가로) · 한 걸음 더 멀면 아님 · 짐이 무거워 느리면 가까운 데까지 · 여럿 걸어 남은 초가 길면 먼 데도 · 하루치가 찼으면 아님
+//   ② 갔다 오는 걷는 초 + 거기서 일하는 초가 다 익을 때까지 남은 초 안인 물가 → 더 낚기(안 붙었으면 물가로) · 한 걸음 더 멀면 아님 · 짐이 무거워 느리면 가까운 데까지 · 여럿 걸어 남은 초가 길면 먼 데도 · 하루치가 찼으면 아님
 //   ③ 물가가 없으면 다음 연장 재료(자갈 · 풀 · 잔가지) · 다 있으면 종전 글 · 다녀올 수 없는 것은 안 시킴 · 서버 답(잔가지)도 같은 문턱
 //   ④ 나섰으면 남은 것이 익는 동안 이어 하고 · 다 익으면 받으러(던져 둔 줄이 있으면 그 줄만 채고) · 불 곁이면 익은 것부터 받기 · 배고픔 3단계면 첫 것이 익자마자 · 더 걸 것이 있으면 걸기부터
 //   ⑤ 추워서 불 곁에 머무는 손님은 안 보냄 · 안 추우면 보냄 · 집 있는 손님 칸도 같음 · 둔 곡식과의 견줌은 종전 값
@@ -76,14 +76,14 @@ function client(src) {
       reach: (k) => (k === 'food' ? { ok: false } : (o.reach || {})[k] || null) }, o.I || {}); };
   const out = (p) => (p ? { i: p.item, sf: p.selfFood || '', to: p.target ? Math.round((p.target.x - FIRE.x) / CELL) : null, btn: p.btn || null, t: (p.guide || []).map((q) => (q && q.k ? `[${q.k}]` : q)).join('') } : { i: '', sf: '', t: '' });
   const plan = (o) => { X.__I = inp(o); return out(vm.runInContext('onbNextPlan(__I)', X)); }, r = {};
-  r.fish = plan({ water: 2 }); r.go = plan({ water: 10 }); r.wet = plan({ water: 9, me: 8 }); r.far = plan({ water: 21 }); r.edge = plan({ water: 20 });
-  const slow = { fishPile: { st: 2, go: false, drain: 50 / 1440, sps: 1, cookSec: 20, fishSec: 12 } }; r.slow = [plan({ water: 10, I: slow }), plan({ water: 11, I: slow })]; r.batch = plan({ water: 58, job: { n: 3, left: 3, sec: 60 } }); r.full = plan({ water: 2, job: { h: 60 } });
+  r.fish = plan({ water: 2 }); r.go = plan({ water: 8 }); r.wet = plan({ water: 9, me: 8 }); r.far = plan({ water: 9 }); r.edge = plan({ water: 8 });
+  const slow = { fishPile: { st: 2, go: false, drain: 50 / 1440, sps: 1, cookSec: 20, fishSec: 0 } }; r.slow = [plan({ water: 6, I: slow }), plan({ water: 7, I: slow })]; r.batch = [plan({ water: 48, job: { n: 3, left: 3, sec: 60 } }), plan({ water: 58, job: { n: 3, left: 3, sec: 60 } })]; r.full = plan({ water: 2, job: { h: 60 } });
   const none = { recipes: { crude_rod: { cost: { twig: 1, fiber: 2 }, label: '막대 낚싯대' } }, bag: { twig: 1, fiber: 2 }, tools: rods(1).concat([{ id: 'a', type: 'axe', d: 9 }, { id: 'p', type: 'pickaxe', d: 9 }]) };
-  r.mat = plan({ res: [['berry_bush', 6]] }); r.peb = plan({ res: [['rock', 4]], I: { bag: { twig: 1, fiber: 2 } } }); r.off = plan({ res: [['berry_bush', 21]] }); r.none = plan({ res: [['berry_bush', 6], ['rock', 4]], I: none });
+  r.mat = plan({ res: [['berry_bush', 6]] }); r.peb = plan({ res: [['rock', 4]], I: { bag: { twig: 1, fiber: 2 } } }); r.off = plan({ res: [['berry_bush', 13]] }); r.none = plan({ res: [['berry_bush', 6], ['rock', 4]], I: none });
   r.ask = plan({ reach: { twig: { ok: true, dir: '북쪽', steps: 8, x: FIRE.x, y: FIRE.y } } }); r.askFar = plan({ reach: { twig: { ok: true, dir: '북쪽', steps: 30, x: FIRE.x, y: FIRE.y } } }); r.askOld = plan({ reach: { twig: { ok: true, here: true, steps: 1, x: FIRE.x + 58 * CELL, y: FIRE.y } } });
   const some = { done: true, left: 2, n: 3 }, late = { me: 12, water: 20, job: { sec: 5 } };
   r.late = [plan(late), plan(Object.assign({ I: { bakeGo: 'fish' } }, late)), plan(Object.assign({ I: { bakeGo: 'twig' } }, late))];
-  r.rod = [plan({ water: 58, job: { n: 4, left: 4, sec: 80 }, I: { tools: [], bag: { twig: 1, fiber: 2 } } }), plan({ water: 58, job: { n: 4, left: 4, sec: 50 }, I: { bakeGo: 'rod', held: null } }), plan({ water: 58, job: { n: 4, left: 4, sec: 50 }, I: { bakeGo: 'rod' } }), plan({ water: 58, job: { n: 4, left: 4, sec: 60 }, I: { bakeGo: 'rod' } })];
+  r.rod = [plan({ water: 58, job: { n: 4, left: 4, sec: 80 }, I: { tools: [], bag: { twig: 1, fiber: 2 } } }), plan({ water: 58, job: { n: 4, left: 4, sec: 50 }, I: { bakeGo: 'rod', held: null } }), plan({ water: 58, job: { n: 4, left: 4, sec: 50 }, I: { bakeGo: 'rod' } }), plan({ water: 58, job: { n: 4, left: 4, sec: 72 }, I: { bakeGo: 'rod' } })];
   r.tail = [plan({ me: 9, water: 10, job: { done: true, left: 0, n: 3, sec: 0 }, I: { bakeGo: 'fish', lineOut: true } }), plan({ me: 9, water: 10, job: { done: true, left: 0, n: 3, sec: 0 }, I: { bakeGo: 'fish' } })];
   r.stay = plan({ me: 9, water: 10, job: some }); r.ripe = plan({ me: 9, water: 10, job: { done: true, left: 0, n: 3 } }); r.here = plan({ water: 2, job: some }); r.st3 = plan({ me: 9, water: 10, job: some, I: { bodyNeed: { thirst: 0, cold: 0, hunger: 3 } } });
   r.more = plan({ water: 2, I: { bag: { crucian: 2 } } });
@@ -116,8 +116,8 @@ function client(src) {
 }
 const NOSTAND = /다 되면 받기를 누르십시오/, HEAD = /불에 구운 붕어를 걸어 두었습니다\. 곁을 떠나도 타지 않고 남이 받아 갈 수 없습니다\. 다 익을 동안 /;
 const T = {
-  fish: (r) => r.fish.sf === 'fish' && HEAD.test(r.fish.t) && /더 낚으십시오\. \[Shift F\] 키로 낚싯줄을/.test(r.fish.t) && !NOSTAND.test(r.fish.t) && r.go.sf === 'water' && r.go.to === 10 && r.wet.sf === 'fish',
-  edge: (r) => r.edge.sf === 'water' && r.far.sf === 'cooking' && r.slow[0].sf === 'water' && r.slow[1].sf === 'cooking' && r.batch.sf === 'water',
+  fish: (r) => r.fish.sf === 'fish' && HEAD.test(r.fish.t) && /더 낚으십시오\. \[Shift F\] 키로 낚싯줄을/.test(r.fish.t) && !NOSTAND.test(r.fish.t) && r.go.sf === 'water' && r.go.to === 8 && r.wet.sf === 'fish',
+  edge: (r) => r.edge.sf === 'water' && r.far.sf === 'cooking' && r.slow[0].sf === 'water' && r.slow[1].sf === 'cooking' && r.batch[0].sf === 'water' && r.batch[1].sf === 'cooking',
   cap: (r) => J(r.cap.map((x) => x.lab)) === J(['나무 3개 줍기', '나무 1개 줍기']),
 };
 const safe = (src) => { try { return client(src); } catch (e) { return { err: String(e && e.stack).slice(0, 300) }; } };
@@ -125,10 +125,10 @@ const safe = (src) => { try { return client(src); } catch (e) { return { err: St
   const Z = await zone(), R = safe(LSRC); if (R.err) { ok(false, '클라 판', R.err); process.exit(1); }
   ok(!Z.err && J(Z.q) === '[3,[0,1,2]]' && J(Z.you) === '[0,3]' && Z.far === 0 && J(Z.back) === '[3,0]' && J(Z.max) === '[5,2]', '① 셋을 걸고 떠나 한 시간 — 남은 못 받고 · 셋 다 그대로 · 돌아와 한 번에 받음 · 하나씩 차례로 익음 · 한 불에 다섯까지(재료도 다섯만 듦)', Z.err || J(Z));
   ok(T.fish(R), '② 다녀올 수 있는 물가 — 더 낚기 · 물가로 가기', `${R.fish.t} | ${R.go.t}`);
-  ok(T.edge(R), '② 문턱 = 갔다 오는 걷는 초 ≤ 남은 초 — 한 마리 20초 · 1초 두 걸음이면 20걸음까지 · 1초 한 걸음이면 10걸음까지 · 셋 60초면 58걸음도', J([R.edge.i, R.far.i, R.slow.map((q) => q.i), R.batch.i]));
-  ok([R.far, R.full].every((q) => q.sf === 'cooking' && NOSTAND.test(q.t)), '② 21걸음 · 건 것으로 하루치가 차면 = 종전 글', J([R.far.i, R.full.i]));
+  ok(T.edge(R), '② 문턱 = 갔다 오는 걷는 초 + 한 마리 낚는 초 ≤ 남은 초 — 20초 · 낚는 데 12초 · 1초 두 걸음이면 8걸음까지 · 1초 한 걸음(낚는 초 모름 = 9초)이면 6걸음까지 · 셋 60초면 48걸음 ○ 58걸음 ✗', J([R.edge.i, R.far.i, R.slow.map((q) => q.i), R.batch.map((q) => q.i)]));
+  ok([R.far, R.full].every((q) => q.sf === 'cooking' && NOSTAND.test(q.t)), '② 9걸음 · 건 것으로 하루치가 차면 = 종전 글', J([R.far.i, R.full.i]));
   ok(R.mat.sf === 'bakeMat' && R.mat.to === 6 && HEAD.test(R.mat.t) && /막대 낚싯대에 쓸 (풀|잔가지)[을를] 모으십시오/.test(R.mat.t) && /\[E\] 키로 얻으십시오/.test(R.mat.t) && R.peb.to === 4 && /조잡한 돌도끼에 쓸 자갈을/.test(R.peb.t), '③ 물가가 없으면 다음 연장 재료', `${R.mat.t} | ${R.peb.t}`);
-  ok([R.off, R.none, R.askFar].every((q) => q.sf === 'cooking') && R.ask.sf === 'bakeMat' && /걸어서 닿는 잔가지 자리는 북쪽으로 8걸음입니다\. 거기서 \[E\]/.test(R.ask.t), '③ 21걸음 밖 · 모자란 것 없음 · 서버 답 30걸음 = 종전 글 · 8걸음이면 그 자리', `${R.ask.t} | ${J([R.off.i, R.none.i, R.askFar.i])}`);
+  ok([R.off, R.none, R.askFar].every((q) => q.sf === 'cooking') && R.ask.sf === 'bakeMat' && /걸어서 닿는 잔가지 자리는 북쪽으로 8걸음입니다\. 거기서 \[E\]/.test(R.ask.t), '③ 13걸음 밖(줍기 8초) · 모자란 것 없음 · 서버 답 30걸음 = 종전 글 · 8걸음이면 그 자리', `${R.ask.t} | ${J([R.off.i, R.none.i, R.askFar.i])}`);
   ok(R.rod.map((q) => q.sf).join() === 'rod,hold,cooking,water', '④ 낚싯대부터 마련하면 그동안은 이어 하고, 물가로 나설 때 남은 초를 다시 견줌', J(R.rod.map((q) => q.i)));
   ok(R.askOld.sf === 'cooking', '③ 58걸음 떨어진 데서 들은 "1걸음"은 지금 자리까지를 더해 셈 — 안 나섬', R.askOld.i);
   ok(R.stay.sf === 'fish' && R.ripe.sf === 'collect' && R.ripe.to === 0 && R.here.sf === 'collect' && R.st3.sf === 'collect' && R.more.sf === 'cook', '④ 떨어져 있으면 다 익을 때까지 이어 함 · 다 익으면 받으러 · 불 곁이면 익은 것부터 · 3단계면 바로 · 더 걸 것이 있으면 걸기', J([R.stay.i, R.ripe.i, R.here.i, R.st3.i, R.more.i]));
@@ -150,7 +150,7 @@ const safe = (src) => { try { return client(src); } catch (e) { return { err: St
   ok(a.n === 1 && !ra.err && !T.fish(ra) && NOSTAND.test(ra.fish.t) && T.cap(ra), '미끼 ㉠ 굽는 동안 할 일을 안 냄 → ② 빨강 — 바꾼 자리 1곳', `${a.n} ${ra.err || ra.fish.t}`);
   const b = LB.swap(LSRC, 'Math.min(fe.n, g.n, room)', 'Math.min(fe.n, g.n)'), rb = b.n === 1 ? safe(b.src) : {};
   ok(b.n === 1 && !rb.err && !T.cap(rb) && T.fish(rb), '미끼 ㉡ 재료 줍기가 짐 한도를 안 봄 → ⑦ 빨강 — 바꾼 자리 1곳', `${b.n} ${rb.err || J(rb.cap.map((x) => x.lab))}`);
-  const d = LB.swap(LSRC, 'steps / sps <= cj.sec', 'true'), rd2 = d.n === 1 ? safe(d.src) : {};
+  const d = LB.swap(LSRC, 'steps / sps + work(key) <= cj.sec', 'true'), rd2 = d.n === 1 ? safe(d.src) : {};
   ok(d.n === 1 && !rd2.err && !T.edge(rd2) && T.fish(rd2), '미끼 ㉢ 남은 초를 안 견줌 → ② 문턱 빨강 — 바꾼 자리 1곳', `${d.n} ${rd2.err || rd2.far.i}`);
   console.log(`\n${fail ? '✗' : '✓'} ${pass} 통과 · ${fail} 실패`);
   process.exit(fail ? 1 : 0);

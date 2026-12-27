@@ -2357,7 +2357,7 @@ function onbPileTxt(P) {
 // ══ ★★[T2418 2026-12-27 · PM 카드] 굽는 동안 할 일 — 불에 건 것은 그 불의 대기열에 제 이름으로 남는다(타지 않음 · 남이 못 받아 감 · 불째 허물리면 잃는 것은 곁에 서 있어도 같음 · 보고/T2418 1절) ══════════
 //   뿌리(보고/T2409 3절): 한 마리 굽는 20초마다 "다 되면 받기를 누르십시오"만 말해 네 철 열두 손님이 불 곁에 73분 섰다.
 //   ① 다녀올 수 있는 물가가 있고 먹을 것이 하루치에 모자라면 더 낚기(낚시 사다리 그 걸음) ② 아니면 다녀올 수 있는 데서 맨손으로 얻는 다음 연장 재료(잔가지 · 풀 · 자갈) ③ 둘 다 없으면 null(종전 글).
-//   다녀올 수 있다(PM) = 지금 자리 → 그곳 → 불의 걷는 초 ≤ 걸어 둔 것이 다 익을 때까지 남은 초. 걸음 빠르기 = 지금 짐으로 걷는 값(`fishPile.sps`). 나선 뒤에는 같은 일을 이어 한다(`onbBakeGo` — 돌아가는 길이 줄보다 길어도 가다 말고 되돌리지 않게).
+//   다녀올 수 있다(PM) = 지금 자리 → 그곳 → 불의 걷는 초 + 거기서 일하는 초(한 마리 낚기 · 하나 줍기) ≤ 걸어 둔 것이 다 익을 때까지 남은 초. 걸음 빠르기 = 지금 짐으로 걷는 값(`fishPile.sps`). 나선 뒤에는 같은 일을 이어 한다(`onbBakeGo` — 돌아가는 길이 줄보다 길어도 가다 말고 되돌리지 않게).
 //   불에서 떨어져 있으면 건 것이 다 익을 때까지 이어 하고, 다 익으면 null → 「받으러 가기」. 불 손 닿는 데 서 있으면 익은 것부터 받는다. 배고픔이 체력을 깎는 단계거나 추워서 불 곁에 머물 때(`bakeStay`)는 안 낸다.
 // 굽는 중인데 그 불에서 떨어져 있고 더 시킬 일이 없으면 그 불을 목표로(다 익은 뒤에야 돌아서지 않게)
 function onbBakeBack(I) {
@@ -2373,7 +2373,8 @@ function onbBakeStep(I, K, H, at, bagH) {
   if (!me || !(cell > 0)) return null;
   if (cj.done && ((I.bodyNeed || {}).hunger | 0) >= ONB_BODY_DRAIN) return null;
   const sps = (I.fishPile && I.fishPile.sps > 0) ? I.fishPile.sps : ONB_WALK_SPS, st = (a, b) => Math.hypot(a.x - b.x, a.y - b.y) / cell;
-  const go = (key, steps) => I.bakeGo === key || steps / sps <= cj.sec, near = (key, t) => !!t && go(key, st(me, t) + st(t, cj.at));
+  const FQ = I.fishPile || {}, work = (key) => (key === 'fish' ? (FQ.fishSec > 0 ? FQ.fishSec : ONB_FISH_SEC) : ONB_PICK_SEC);
+  const go = (key, steps) => I.bakeGo === key || steps / sps + work(key) <= cj.sec, near = (key, t) => !!t && go(key, st(me, t) + st(t, cj.at));
   const ko = (k) => (I.itemKo ? I.itemKo(k) : String(k)), jo = (w, a, b) => (typeof vvJosa === 'function' ? vvJosa(w, a, b) : a);
   const bag = I.bag || {}, nm = cj.label || '구운 것', RP = I.recipes || {}, tools = (Array.isArray(I.tools) ? I.tools : []).filter((t) => t && !(t.d <= 0));
   const head = `${H}불에 ${nm}${jo(nm, '을', '를')} 걸어 두었습니다. 곁을 떠나도 타지 않고 남이 받아 갈 수 없습니다. `;
