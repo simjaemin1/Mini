@@ -23,7 +23,7 @@ async function one(br, vn, gi) {
   const V = VIL.find((v) => v.name === vn), pg = await (await br.newContext({ viewport: { width: 1000, height: 720 }, deviceScaleFactor: 1 })).newPage(), R = { runs: [], errs: [] }; pg.on('pageerror', (e) => R.errs.push(String(e.message).slice(0, 160))); pg.on('dialog', (d) => d.accept().catch(() => {}));
   await sleep(gi * 9000); await pg.goto(`http://localhost:${P0}/`, { waitUntil: 'domcontentloaded' }); await sleep(2000); await pg.fill('#name', `t2422e${gi}`);
   for (let k = 0; k < 20; k++) { if (await pg.evaluate((v) => typeof onbSelect === 'function' && (onbSelect(v), onbStartVid === v), V.id).catch(() => false)) break; await sleep(500); }
-  await pg.click('#enter').catch(() => {}); if (!(await FX.waitInWorld(pg, 90000)).ok) throw new Error('입장 실패');
+  await pg.click('#enter').catch(() => {}); if (!(await FX.waitInWorld(pg, { timeoutMs: 60000 })).ok) { await pg.screenshot({ path: path.join(OUT, vn + '-fail.png') }).catch(() => {}); throw new Error('입장 실패 ' + JSON.stringify(R.errs)); }
   const say = (m) => pg.evaluate((m) => window.__sendPrimary(m), m); await sleep(3000); await say({ type: '__e2e_give', items: { wood: 16, stone: 9 } });
   for (let k = 0; k < 20; k++) { const s = await pg.evaluate(() => ({ lot: !!(onbState && onbState.lotOk), m: !!(onbJoin && onbJoin.member), o: !!(onbJoin && onbJoin.offer != null) })); if (s.lot && s.m) break; if (s.lot && s.o) await say({ type: 'chat', text: '/소속' }); await sleep(700); }
   const st = () => pg.evaluate(() => { const c = conns.get(primaryZoneId), ox = c.meta.worldOffsetX || 0, oy = c.meta.worldOffsetY || 0, L = onbState.lot, I = onbNextInputs(), p = onbNextPlan(I), me = { x: myAbsPredicted.x - ox, y: myAbsPredicted.y - oy };
