@@ -3409,16 +3409,22 @@ function onbStepUse(I, p) {   // 지금 걸음에 쓸 몫 { 품목: 수 } | null
   if (p.want) return p.want;
   return null;
 }
+// ★★[T2421 2026-12-27 · PM 카드] 터 재료 — 빈터 권리가 섰는데 아직 터를 못 잡은 손님의 나무 · 돌은 배고픔 · 목마름 걸음에서도 터 값만큼은 쓸 몫이다(종전: 낚시 걸음이 「나무 12개 내려놓기」를 띄워 먹고 나면 처음부터 다시 모았다 · 보고/T2420 3절).
+//   수 = 서버 터 값(`firstJoin.cost`) 그대로 → { 품목: 수 } | null. 터나 집이 섰으면 null. 터 값을 넘긴 몫(삯 돌 640개 따위)은 종전대로 내려놓는다.
+function onbLotHold(I) {
+  const s = I && I.state, cost = I && I.firstJoin && I.firstJoin.cost;
+  return (cost && s && s.lotOk && !I.myLot && !I.homeOwn && !I.packLot) ? cost : null;
+}
 function onbSpare(I, p) {   // 가방에서 지금 걸음 몫을 뺀 것 [{ k, n, w, kg }] — 더미 kg 큰 차례
   const W = I && I.weights, bag = (I && I.bag) || {};
   if (!W) return [];
-  const use = onbStepUse(I, p), ko = (k) => (I.itemKo ? I.itemKo(k) : String(k));
+  const use = onbStepUse(I, p), hold = onbLotHold(I) || {}, ko = (k) => (I.itemKo ? I.itemKo(k) : String(k));
   const txt = use ? '' : [(p && p.item) || ''].concat(((p && p.guide) || []).map((x) => (typeof x === 'string' ? x : ''))).join(' ');
   const out = [];
   for (const k of Object.keys(bag)) {
     const w = +W[k] || 0, all = Math.floor(bag[k] || 0);
     if (!(all > 0) || !(w > 0)) continue;
-    const keep = use ? Math.min(all, Math.ceil(+use[k] || 0)) : (txt.indexOf(ko(k)) >= 0 ? all : 0);
+    const keep = Math.max(Math.min(all, hold[k] | 0), use ? Math.min(all, Math.ceil(+use[k] || 0)) : (txt.indexOf(ko(k)) >= 0 ? all : 0));   // ★[T2421] 터 재료
     const n = all - keep;
     if (n > 0) out.push({ k, n, w, kg: n * w });
   }
@@ -3461,7 +3467,7 @@ function onbCarryLine(I, p) {
   if (!C || C.mv == null || !(C.mv < ONB_CARRY_SLOW) || !(C.cap > 0)) return '';
   let head = `짐 ${Math.round(C.kg)} kg(가벼울 때 ${Math.round(C.cap)} kg) — 걸음이 느립니다. `, h = null;
   if (C.mv < ONB_CARRY_HALF) {
-    h = onbCarryHeavy(I, p);
+    h = (onbLotHold(I) && !(p && p.claimStep) && Object.keys(onbLotHold(I)).every((k) => Math.floor((I.bag || {})[k] || 0) >= (onbLotHold(I)[k] | 0))) ? null : onbCarryHeavy(I, p);   // ★[T2421] 터 재료를 다 진 채 먹으러 가는 걸음 — 무거운 것은 터 값이다(피라미 0 kg 을 대지 않는다)
     head = `짐이 무거워 걸음이 절반입니다(짐 ${Math.round(C.kg)} kg · 가벼울 때 ${Math.round(C.cap)} kg)` + (h ? ` — 가장 무거운 것: ${ko(h.k)} ${h.n}개(${Math.round(h.kg)} kg)` : '') + '. ';
   }
   const dr = onbLotDrop(I, p);
@@ -3470,7 +3476,7 @@ function onbCarryLine(I, p) {
     return head + `무거운 ${what}${dr.list.length > 1 ? '는' : jo(`${dr.list[0].n}개`, '은', '는')} 집터에 내려놓고 가십시오 — 집터에 둔 짐은 사라지지 않습니다. 가방(I 키)에서 ${L0} 줄을 바닥 칸으로 끌어 놓으면 됩니다(Shift = 10개씩).`;
   }
   const cost = I.firstJoin && I.firstJoin.cost, bag = I.bag || {};
-  const lotLoad = !!(p && p.claimStep && cost && Object.keys(cost).every((k) => Math.floor(bag[k] || 0) >= (cost[k] | 0)));
+  const lotLoad = !!(p && (p.claimStep || onbLotHold(I)) && cost && Object.keys(cost).every((k) => Math.floor(bag[k] || 0) >= (cost[k] | 0)));
   const hp = lotLoad ? null : onbHeavyPile(I, p);   // ★[T2416] 한 더미가 혼자 한도를 넘음 — 집터 없는 손님의 먹을 것 · 가죽 삯
   if (hp && (!h || h.k === hp.k)) return head + `쓸 만큼만 지고 나머지 ${ko(hp.k)} ${hp.n}개는 집터나 상자에 내려놓으십시오.${I.packLot ? '' : ' 집터를 잡으면 거기 둘 수 있습니다.'}`;
   return head + (lotLoad ? '터 값은 한 번에 들고 가야 합니다.' : '지금 걸음에 안 쓰는 것은 버리거나 쓰십시오.');
@@ -3485,7 +3491,7 @@ function onbPayTxt(r, W, C, ko) {
   return (kg <= C.cap && n * w > C.cap - kg) ? `${what}까지 지면 짐이 ${Math.round(C.cap)} kg을 넘어 걸음이 느려집니다.` : '';   // 이미 넘은 짐은 짐 줄이 말한다
 }
 //   ② 받은 뒤 — 걸음이 느린 띠(`ONB_CARRY_SLOW`)이고 한 더미가 혼자 짐 한도를 넘으면 { k, n: 내려놓을 수, kg } | null.
-//      남길 몫 = 지금 걸음에 쓸 수(`onbStepUse`) · 나머지 짐을 지고도 한도 안에 드는 수 · 걸음 글이 그 이름을 말하면 한도 하나치 가운데 가장 큰 것.
+//      남길 몫 = 지금 걸음에 쓸 수(`onbStepUse`) · 아직 못 잡은 터의 터 값(`onbLotHold` · T2421) · 나머지 짐을 지고도 한도 안에 드는 수 · 걸음 글이 그 이름을 말하면 한도 하나치 가운데 가장 큰 것.
 function onbHeavyPile(I, p) {
   const C = I && I.carry, W = I && I.weights, bag = (I && I.bag) || {};
   if (!C || !(C.cap > 0) || !(C.mv < ONB_CARRY_SLOW) || !W) return null;
@@ -3494,7 +3500,7 @@ function onbHeavyPile(I, p) {
   if (!top || (p && p.qItem === top.k)) return null;
   const use = onbStepUse(I, p), ko = I.itemKo ? I.itemKo(top.k) : String(top.k);
   const said = !use && !!p && [p.item || ''].concat((p.guide || []).filter((x) => typeof x === 'string')).join(' ').indexOf(ko) >= 0;
-  const keep = Math.max(use ? Math.ceil(+use[top.k] || 0) : 0, Math.floor((C.cap - (C.kg - top.kg)) / top.w + 1e-9), said ? Math.floor(C.cap / top.w + 1e-9) : 0, ONB_PACK_KEEP[top.k] || 0, (I.foodFx || {})[top.k] ? ONB_PACK_FOOD : 0);
+  const keep = Math.max(use ? Math.ceil(+use[top.k] || 0) : 0, (onbLotHold(I) || {})[top.k] | 0, Math.floor((C.cap - (C.kg - top.kg)) / top.w + 1e-9), said ? Math.floor(C.cap / top.w + 1e-9) : 0, ONB_PACK_KEEP[top.k] || 0, (I.foodFx || {})[top.k] ? ONB_PACK_FOOD : 0);
   const n = top.all - keep;
   return n > 0 ? { k: top.k, n, kg: n * top.w } : null;
 }

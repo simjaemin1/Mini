@@ -26856,12 +26856,15 @@ function _initLedger() {
   //   이걸 안 되살리면 **재기동이 곧 의뢰 초기화**가 되어 낸 사람만 손해다.
   try {
     const rows = state.db.getVillageRequests(zone);
-    let n = 0;
+    let n = 0, zero = 0;
     for (const r of rows) {
       if (!state.byDbId.has(r.vid)) { state.db.deleteVillageRequest(zone, r.vid, r.item); continue; }
+      // ★[T2421] 삯 셈이 바뀌기 앞에 선 부탁 가운데 이제 삯이 가방에 0개로 드는 것(아무도 안 냄) — 거둔다. 새로 세우는 문(T2382)과 같은 물음이고, 여전히 모자라면 다음 하루 경계에 지금 삯으로 다시 선다.
+      if (Events.T2382_ON() && !(r.filled > 0) && r.rew_item && r.rew_qty > 0 && !(Events.t2382Items({ item: r.item, qty: r.qty, rewItem: r.rew_item, rewQty: r.rew_qty }, state.ledger.deliverable) >= 1)) { state.db.deleteVillageRequest(zone, r.vid, r.item); zero++; continue; }
       if (state.ledger.loadRequest(r.vid, { vid: r.vid, item: r.item, qty: r.qty, filled: r.filled, rewItem: r.rew_item, rewQty: r.rew_qty, day: r.day, due: r.rew_due })) n++;
     }
     if (n) console.log(`[${state.zoneId}] 📜 게시판 의뢰 ${n}건 복구(납품 진척 포함)`);
+    if (zero) console.log(`[${state.zoneId}] 📜 삯이 0개인 의뢰 ${zero}건 거둠`);
   } catch (e) { console.error(`[${state.zoneId}] 📜 게시판 복구 실패:`, e.message); }
 }
 
