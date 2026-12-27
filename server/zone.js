@@ -4342,6 +4342,14 @@ function _t2224Picked(gid) {
   _t2224Stat.pickDel = (_t2224Stat.pickDel || 0) + 1; _t2224Stat.pickMs = (_t2224Stat.pickMs || 0) + ms; if (ms > (_t2224Stat.pickMax || 0)) _t2224Stat.pickMax = ms;
   return true;
 }
+// ★[T2413] 몇 개만 주운 더미 — 이미 쓴 행이면 그 자리에서 남은 수로 고쳐 쓴다(위 `_t2224Picked` 와 같은 까닭 · 쓴 적 없으면 아무것도 안 함)
+function _t2413Row(gi) {
+  if (!_t2224Saved.has(gi.id)) return false;
+  const T = _t2224Table(); if (!T) return false;
+  const sig = _t2224Sig(gi);
+  try { T.put.run(gi.id, sig); _t2224Saved.set(gi.id, sig); _t2224Stat.put++; _t2224Stat.bytes += sig.length; } catch (e) { return false; }
+  return true;
+}
 // 부팅 — 표의 짐을 되살린다(새 gid · 놓은 때 = 지금 · 꼬리표를 다시 단다 · 터가 없어졌으면 그때부터 10분). 옛 gid 행은 첫 맞춤에서 지워진다.
 function _t2224Restore() {
   const T = _t2224Table(); if (!T) return 0;
@@ -9976,6 +9984,7 @@ async function _acceptConnection(ws, req, C) {
       player._deadUntil = _takeover._deadUntil; player._wakeSpot = _takeover._wakeSpot || null;
       player._wakeMsg = _takeover._wakeMsg || null; player._diedInWild = !!_takeover._diedInWild;
     }
+    _t2415LineOver(player, _takeover);   // ★[T2415] 던져 둔 줄도 몸을 따라온다
     sx = player.x; sy = player.y;   // 아래 저장·로그·welcome 이 같은 값을 봐야 한다
     console.log(`[${ZONE_ID}] ↻ 몸 승계: ${name} (${playerId}) @ (${sx.toFixed(0)}, ${sy.toFixed(0)}) — 저장본 대신 살아 있던 몸`);
   }
@@ -10185,6 +10194,7 @@ async function _acceptConnection(ws, req, C) {
       serverNow: Date.now(), // 클라가 자기 시계 보정용으로 씀
     }, T720_LON_DAY ? { lonDay: 1, worldWidth: WORLD.worldWidth, sunrise: SUNRISE_FRAC } : null),   // ★[T720]
   });
+  _t2415LineShow(player);   // ★[T2415] 화면은 welcome 에서 찌를 지운다 — 이어진 줄이 있으면 지금 상태를 한 번
   sendCorpsesInit(ws);
   // ★★[T43 2026-09-02 · §12] **쓰러진 채 들어오면 쓰러진 화면이 뜬다.**
   //   `vitals:true` 로 몸은 이어졌는데(`isDown` · HP 0) `player_downed` 는 **피해 순간에만** 나가서,
@@ -10339,8 +10349,7 @@ function handlePlayerInput(player, raw) {
   //   옛 인자(`item`+`amount`, `giId`)는 그대로 산다 — 하네스·옛 클라가 안 깨진다.
   else if (msg.type === 'drop_item') tryDropItem(player, msg.item, msg.amount || 1, { ids: msg.ids, lotDay: msg.lotDay, lotK: msg.lotK, toolId: msg.toolId });   // ★[T732] `lotK` = 로트의 얻은 순간(클라가 실으면 · 안 실으면 날)
   else if (msg.type === 'pickup_item') {
-    if (Array.isArray(msg.giIds)) for (const g of msg.giIds.slice(0, 64)) tryPickupItem(player, g);
-    else tryPickupItem(player, msg.giId);
+    _t2413Pick(player, Array.isArray(msg.giIds) ? msg.giIds.slice(0, 64) : [msg.giId], msg.amount);   // ★[T2413] `amount` = 몇 개만(없으면 종전대로 더미째)
   }
   else if (msg.type === 'repair_building') { if (T1438_DECAY) _t1438Repair(player, msg); else tryRepairBuilding(player); }   // ★[T1438] 켬 = 넣은 재료만큼(부위 · 품목 고름)
   else if (msg.type === 't1438_peek') { if (T1438_DECAY) _t1438Peek(player, msg.buildingId); }   // ★[T1438] 구조물 부위별 내구(우클릭 메뉴가 묻는다 · 끔 = 무동작)
@@ -13702,6 +13711,23 @@ function tryFishSeen(player, biteAt) {
   if (!T2354_BITE_SEEN || !f || !f.tells || f.state !== 'wait' || !f.bit || f.seenAt != null || biteAt !== f.biteAt) return;
   f.seenAt = Math.max(f.biteAt, Math.min(Date.now(), f.biteAt + T2354_BITE_SEEN_MAX_MS));
 }
+// ★★[T2415 2026-12-27] **다시 붙어도 던져 둔 줄은 그대로다** — 몸 승계(B-6 · 산 몸이 진실)가 줄(`_fish`)만 안 옮겨서, 화면엔 찌가 떠 있는데 입질은 영영 안 왔다.
+//   옮기는 셋: 줄 · 놓친 때(T2344 — 놓친 바로 뒤의 누름) · 던짐 셈(`_castN` — 0 으로 되돌면 그날 그 칸의 첫 던짐과 같은 물고기가 또 나온다).
+//   줄은 **옮긴다**(베끼지 않는다) — 옛 몸에 남으면 물고기 하나가 두 몸에 들린다. 무는 때 · 채는 창 · 싸움 끝은 던질 때 정한 서버 시각 그대로라
+//   끊긴 사이 지났으면 종전 규칙(`_fishPollOne`)이 놓침으로 거둔다.
+function _t2415LineOver(player, from) {
+  if (from._castN) player._castN = from._castN;
+  if (from._fishMissAt != null) player._fishMissAt = from._fishMissAt;
+  if (from._fish) { player._fish = from._fish; from._fish = null; }
+}
+// 지금 줄 상태 한 번 — 쪽지 꼴은 던질 때 · 물 때 · 걸었을 때 보내는 그것이다(새 낱말 0). 줄이 없으면 안 보낸다(화면이 welcome 에서 이미 지웠다).
+function _t2415LineShow(player) {
+  const f = player._fish; if (!f) return;
+  const o = { type: 'fish_state', state: f.state, x: f.x, y: f.y };
+  if (f.state === 'fight') Object.assign(o, { landAt: f.landAt, srvNow: Date.now() });
+  else if (f.bit) Object.assign(o, { state: 'bite', windowMs: f.windowMs, biteAt: f.biteAt, srvNow: Date.now() });
+  send(player.ws, o);
+}
 // ① 던지기 / 챔질 — 같은 키 하나로 상태 기계를 돈다(새 패널 없음).
 function tryFishCast(player, tells) {
   if (!player || player.isDown) return;
@@ -16752,8 +16778,38 @@ function tryRepairBuilding(player) {
   savePlayer(player);
 }
 
-function tryPickupItem(player, gid) {
-  const gi = groundItems.get(gid);
+// ★★[T2413 2026-12-27 · PM 카드] 몇 개만 줍기 — 종전엔 더미째뿐이라 집터의 곡식 25개에서 한 끼를 꺼내려면 다 들었다가 도로 내려놓았다(보고/T2411 5절).
+//   amount 가 없으면 종전대로 더미째. 1 보다 작거나 수가 아니면 안 줍는다. 더미보다 크면 그 더미째이고, 여러 더미면 앞에서부터 그 수만큼.
+function _t2413Pick(player, gids, amount) {
+  if (amount === undefined) { for (const g of gids) tryPickupItem(player, g); return; }
+  let left = (typeof amount === 'number' && amount >= 1) ? Math.floor(amount) : 0;
+  if (!left) { send(player.ws, { type: 'notice', text: '주울 수가 맞지 않습니다.' }); return; }
+  for (const g of gids) { if (!(left > 0)) break; left -= tryPickupItem(player, g, left) || 0; }
+}
+// 더미에서 n 개를 덜어 낸 몫 { item, count, kg, led?, lots? } — 버리기와 같은 차례(개체 · 로트 모두 오래 든 것부터). 남는 더미는 자리 · 놓은 때 · 꼬리표 · 로트 나이가 그대로다.
+function _t2413Split(gi, n) {
+  const out = { item: gi.item, count: n };
+  const led = Array.isArray(gi.led) ? gi.led : [], sum = (L) => L.reduce((a, e) => a + (+e.kg || 0), 0);
+  const bare = gi.count - led.length, per = (gi.kg > 0 && bare > 0) ? Math.max(0, gi.kg - sum(led)) / bare : 0;   // 개체 장부에 없는 몫 하나의 무게
+  const took = led.splice(0, n);
+  if (took.length) out.led = took;
+  if (gi.led && !led.length) delete gi.led;
+  if (gi.kg > 0) { out.kg = +(sum(took) + (n - took.length) * per).toFixed(6); gi.kg = +(sum(led) + (gi.count - n - led.length) * per).toFixed(6); }
+  if (Array.isArray(gi.lots)) {
+    const got = []; let need = n;
+    while (need > 1e-9 && gi.lots.length) {
+      const r = gi.lots[0], k = Math.min(need, +r.n || 0);
+      if (k > 1e-9) { got.push(Object.assign({}, r, { n: +k.toFixed(6) })); r.n = +(r.n - k).toFixed(6); need -= k; }
+      if (!(r.n > 1e-9)) gi.lots.shift();
+    }
+    if (got.length) out.lots = got;
+    if (!gi.lots.length) delete gi.lots;
+  }
+  gi.count -= n;
+  return out;
+}
+function tryPickupItem(player, gid, amount) {   // 주운 개수를 낸다(못 주웠으면 undefined)
+  let gi = groundItems.get(gid);
   if (!gi) return;
   const dist = Math.hypot(gi.x - player.x, gi.y - player.y);
   if (dist > 80) {
@@ -16771,7 +16827,7 @@ function tryPickupItem(player, gid) {
     send(player.ws, { type: 'notice', text: `🤚 ${PlayerItems.displayItem(r.inst)}을(를) 주웠습니다.` });
     savePlayer(player);
     broadcast({ type: 'ground_item_removed', id: gid });
-    return;
+    return 1;
   }
   // 옛 바닥템(개체 없이 `tool` 셋만 실린 것) — 종전 그대로 받는다.
   if (gi.tool && gi.tool.type) {
@@ -16784,8 +16840,10 @@ function tryPickupItem(player, gid) {
     send(player.ws, { type: 'notice', text: `🤚 ${ITEM_LABEL_SERVER[gi.tool.type] || gi.tool.type}을(를) 주웠습니다(내구 ${gi.tool.d}/${mx}).` });
     savePlayer(player);
     broadcast({ type: 'ground_item_removed', id: gid });
-    return;
+    return 1;
   }
+  const rest = (amount !== undefined && amount < gi.count) ? gi : null;   // ★[T2413] 남는 더미
+  if (rest) gi = _t2413Split(rest, amount);
   player.inventory[gi.item] = (player.inventory[gi.item] || 0) + gi.count;
   // ★★[원장 승격] 개체가 실려 있으면 **그대로** 원장에 돌린다(id 는 새로 매긴다 — 내 주소로 받는다).
   if (Array.isArray(gi.led) && gi.led.length) {
@@ -16802,11 +16860,13 @@ function tryPickupItem(player, gid) {
   if (Array.isArray(gi.lots) && gi.lots.length && Lots.isLot(gi.item)) {
     Lots.moveIn(player, gi.item, gi.lots, zoneGameDay(), 0, 'carry');   // 주우면 손에 든 것 = 'carry'
   } else Lots.note(player, gi.item, gi.count, zoneGameDay());
-  groundItems.delete(gid); _t2224Picked(gid);   // ★[T2260 덧] 표 행도 그 자리에서
+  if (rest) _t2413Row(rest);   // 표 행도 그 자리에서 남은 수로(다음 쓸기 앞에 죽으면 주운 몫이 바닥에 또 뜬다)
+  else { groundItems.delete(gid); _t2224Picked(gid); }   // ★[T2260 덧] 표 행도 그 자리에서
   sendInventory(player, 'pickup');
-  send(player.ws, { type: 'notice', text: `🤚 ${ITEM_LABEL_SERVER[gi.item] || gi.item} ${gi.count}개를 주웠습니다.` });
+  send(player.ws, { type: 'notice', text: `🤚 ${ITEM_LABEL_SERVER[gi.item] || gi.item} ${gi.count}개를 주웠습니다${rest ? `(바닥에 ${rest.count}개 남음)` : ''}.` });
   savePlayer(player);
-  broadcast({ type: 'ground_item_removed', id: gid });
+  broadcast(rest ? { type: 'ground_item_added', gi: rest } : { type: 'ground_item_removed', id: gid });
+  return gi.count;
 }
 
 // 라벨 (notice용)
@@ -25267,6 +25327,7 @@ async function _t1092Back(pid, token, targetZoneId, target, ackGone) {
   savePlayer(p, { last_zone: ZONE_ID, last_x: p.x, last_y: p.y });   // 행이 넘기기 전 저장(`last_zone: 받는 존` · 입구)에 머물지 않게 — 몸은 여기 있다
   send(p.ws, { type: 'handoff_back', zone: ZONE_ID, from: targetZoneId });
   sendWelcome(p.ws, _promoteWelcome(p, pid, { back: true }, p.ws, null));   // ★[T1125 ③] 큰 welcome 이면 앞에 머리 한 줄
+  _t2415LineShow(p);   // ★[T2415] 같은 몸이라 줄도 그대로다 — welcome 이 지운 찌를 다시 세운다
   if (!p._t564SaidAt || Date.now() - p._t564SaidAt > 10000) {   // T564 알림과 같은 창(10초에 한 번)
     p._t564SaidAt = Date.now();
     const nm = (ZONES[targetZoneId] && ZONES[targetZoneId].displayName) || targetZoneId;

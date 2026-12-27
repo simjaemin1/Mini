@@ -238,6 +238,22 @@ async function waitHttp(url, tries = 900) {
     '★★⑥ **지목한 그 로트가** 빠졌다 (FIFO 였다면 반대가 나갔다)', JSON.stringify(lots6.berry));
   await snap('inv-06-lots');
 
+  // ── ⑥-a ★[T2413] 바닥 더미에서 몇 개만 — 버리기와 같은 우클릭 메뉴 ──────
+  console.log('\n⑥-a 몇 개만 줍기 — 바닥 줄 우클릭');
+  {
+    const pile = (await ground()).find((g) => g.item === 'berry');
+    await page.click('.inv-col[data-ul-col="ground"] tr.ul-row[data-item="berry"] .it-name', { button: 'right' });
+    await sleep(200);
+    const menu = await page.evaluate(() => Array.from(document.querySelectorAll('#ctxMenu > div')).map((d) => d.textContent));
+    ok(JSON.stringify(menu) === JSON.stringify(['1개 줍기', '전부 줍기 (3개)']), '★⑥-a 메뉴가 1개 · 전부를 준다', menu.join(' / '));
+    await snap('inv-06a-pick-menu');
+    await page.click('#ctxMenu > div:first-child');
+    await sleep(900);
+    const rest = (await ground()).filter((g) => g.item === 'berry'), lotsA = await page.evaluate(() => window.__lots());
+    ok((await inv()).berry === 3 && rest.length === 1 && rest[0].count === 2 && !!pile && rest[0].id === pile.id, '★★⑥-a 하나만 들어오고 그 더미에 둘이 남았다', JSON.stringify(rest));
+    ok(!!lotsA.berry && lotsA.berry.some((l) => l.ageDays === 6 && l.n === 1), '★⑥-a 주운 하나는 6일 묵은 그대로다', JSON.stringify(lotsA.berry));
+  }
+
   // ── ⑥-b 빈 행 · 도구 · 상자 왕복 · 달력 [튜닝 배치 2026-08-30] ────────────
   console.log('\n⑥-b 인벤 마무리 — 빈 행 · 도구 개체 · 상자 왕복 · 달력');
   {
