@@ -96,6 +96,11 @@ function client(src) {
   // ⑥
   X.cookRecipes = CR; X.srvNow = () => 1000; X.myFacility = { near: null, queue: [{ bid: 'f1', x: 1, y: 2, jobs: [{ kind: 'cook', label: '구운 붕어', done: true, doneAt: 900 }, { kind: 'cook', label: '구운 붕어', doneAt: 950, leftMs: 5 }, { kind: 'cook', label: '구운 붕어', doneAt: 2000, leftMs: 1000 }] }] };
   r.job = (({ left, n, done, sec }) => [left, n, done, sec])(vm.runInContext('onbCookJob(null)', X));
+  // ⑥-2 불에서 1,200 px 밖 — 쪽지에 그 불이 없어도 나선 동안은 이어 봄
+  { let now = 1000; const at = (n) => { X.myAbsPredicted = { x: FIRE.x + n * CELL, y: FIRE.y }; }, see = () => { const q = vm.runInContext("typeof onbCookSeen === 'function' ? onbCookSeen({ meta: {} }) : null", X); return q ? [q.left, Math.round(q.sec), q.done, q.near] : null; };
+    const Q = [{ bid: 'f1', x: FIRE.x, y: FIRE.y, jobs: [{ kind: 'cook', label: '구운 붕어', doneAt: 61000 }] }], go = (v) => vm.runInContext(`onbBakeGo = ${v}`, X), run = (v) => { now = 1000; go("null"); X.myFacility = { near: { bid: 'f1' }, queue: Q }; at(0); see(); go(v); see(); X.myFacility = { near: null, queue: [] }; };
+    X.srvNow = () => now; const o = r.mem = {};
+    run("'fish'"); at(48); now = 31000; o.out = see(); now = 70000; go('null'); o.ripe = see(); at(20); o.gone = see(); at(48); o.forgot = see(); run('null'); at(48); o.idle = see(); }
   // ⑦
   const c = { claims: new Map([['c', { ownerPid: 'me', kind: 'personal', x: 32000, y: 32000, w: 96, h: 96 }]]), buildings: new Map(), meta: {}, groundItems: new Map([['g1', { id: 'g1', x: 32050, y: 32050, item: 'wood', count: 40 }], ['g2', { id: 'g2', x: 33000, y: 32050, item: 'wood', count: 5 }]]) };
   X.__c = c;
@@ -130,6 +135,8 @@ const safe = (src) => { try { return client(src); } catch (e) { return { err: St
   ok(R.soft.sf === 'bakeMat' && HEAD.test(R.soft.t) && R.soft.to === 6, '⑤ 바위 곁 맨손 줍기의 돌괭이 말이 걸려 있어도 굽는 동안 할 일이 그대로 선다', R.soft.t);
   ok(R.backTo.map((q) => q.sf).join() === 'cooking,cooking,cooking' && R.backTo.map((q) => q.to).join() === '0,0,' && /걸어 두었습니다\. .*그 불 곁으로 돌아가 다 되면 받기를/.test(R.backTo[0].t) && !/돌아가/.test(R.backTo[2].t), '⑤ 떨어져 있는데 더 시킬 일이 없으면 그 불로 돌아감 · 불 곁이면 종전 글', J(R.backTo.map((q) => [q.t, q.to])));
   ok(J(R.job) === '[1,3,true,1]', '⑥ 대기열 셋 가운데 아직 안 익은 것 하나 · 남은 1초', J(R.job));
+  const rad = (/_bldNear\(player\.x, player\.y, (\d+), true\)\) \{   \/\/ ★\[T2113\]/.exec(rd('server/zone.js')) || [])[1];
+  ok(J(R.mem) === J({ out: [1, 30, false, false], ripe: [0, 0, true, false], gone: null, forgot: null, idle: null }) && LSRC.indexOf(`ONB_FIRE_SEEN = ${rad},`) > 0, '⑥ 불에서 48걸음(쪽지에 그 불이 안 실림) — 나선 손님은 남은 초를 이어 세고 다 익으면 받으러 · 돌아왔는데 없으면 잊음 · 안 나선 손님은 종전 · 거리 = 서버 값', `${J(R.mem)} ${rad}`);
   ok(R.lot.btn === 'stash' && R.lot.lab === '나무 5개 줍기' && R.lot.sent === J([{ type: 'pickup_item', giId: 'g1', amount: 5 }]) && R.lot.t === '집터에 둔 나무 5개를 가져오십시오. 아래 「나무 5개 줍기」 단추를 누르면 됩니다.' && R.few.lab === '나무 2개 줍기', '⑦ 집 재료 — 모자란 다섯만 줍는 단추 · 더미에 둘뿐이면 둘', J([R.lot, R.few.lab]));
   ok(T.cap(R) && /나누어 줍습니다/.test(R.cap[0].t), '⑦ 짐 자리 12 kg(하나 4 kg) → 셋 · 이미 넘쳤으면 하나', J(R.cap));
   ok(R.lotFar.btn === null && /그 더미 곁에 서면 줍기 단추가/.test(R.lotFar.t) && R.lotBtn.btn === 'hut' && /오른쪽 누르면 몇 개만 주울 수/.test(R.lotBtn.t) && R.lotNo.btn === null && R.lotNo.t === '' && !/끌어 오면/.test(LSRC.slice(LSRC.indexOf('function onbCarryLine('), LSRC.indexOf('function onbMyLotFloor('))), '⑦ 멀면 단추 없이 어디 서라 · 다른 단추가 있으면 가방 길 · 안 모자라면 없음', J([R.lotFar.t, R.lotBtn.t]));

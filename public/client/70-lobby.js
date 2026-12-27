@@ -2549,7 +2549,7 @@ function onbSelfFoodInputs(c) {
     fishSpot: onbFishSpot,   // ★[T2353 ㉠] 마지막으로 낚은 자리
     lineCut: (t) => onbLineCut(t),   // ★[T2353 ㉡] 곧은 줄이 물 · 바위에 끊기나
     cookRecipes: (typeof cookRecipes !== 'undefined' && cookRecipes) || null,
-    cookJob: onbCookJob(c), bakeGo: onbBakeGo, lineOut: typeof fishState !== 'undefined' && !!fishState,
+    cookJob: onbCookSeen(c), bakeGo: onbBakeGo, lineOut: typeof fishState !== 'undefined' && !!fishState,
     fishPile: onbFishPileIn(c),   // ★[T2399] 모아 굽기 셈에 드는 값
     cookHere: (() => { try { const N = (typeof myFacility !== 'undefined' && myFacility && myFacility.near) || null; return !!(N && N.kind === 'cook' && N.mine && N.hearth !== 'in' && !(N.fire && N.fire.lit === false)); } catch (e) { return false; } })(),   // ★[T2304] 지금 선 자리에서 요리 창이 열리는 불 곁(서버 `facility` 쪽지 · 내 것 · 마을 화덕은 누구나)
     vvNeed, vvLack, matOn: onbMatOn, trip: onbTrip, tripNo: onbTripNo, tripAt: onbTripAt,   // ★[T2394]
@@ -2566,6 +2566,18 @@ function onbSelfFoodInputs(c) {
 //   ★[T2289] near = 창의 시설이 그 불 + 서버가 "앞으로 가야 받을 수 있습니다"로 거절한 뒤 새 창 쪽지가 아직 안 옴(`onbCollectFar` — 받은 글만 읽음 · 새 수 0)
 //     창 쪽지가 낡았을 때(거절 뒤에도 창은 "곁"이라 말함) 칸이 그 자리에서 받기를 되풀이하지 않고 불로 걷게 한다 · 다음 시설 쪽지(`facility` — 시설 묻기 바퀴)가 오면 그 쪽지를 믿는다.
 let onbCollectFar = false;
+// ★[T2418] 굽는 동안 멀리 나선 손님 — 대기열 쪽지는 1,200 px(서버 `sendFacilities`) 안의 불만 실어, 그 밖(37걸음)에 나가면 걸어 둔 것을 잊고 하던 걸음을 되돌렸다. 나선 동안에는 마지막으로 본 것을 남은 초만 줄여 이어 본다.
+//   그 불이 도로 실릴 거리로 돌아왔는데(쪽지가 늦는 몫 열 걸음을 뺌) 없으면 없는 것이다(허물림) → 잊음.
+const ONB_FIRE_SEEN = 1200, ONB_FIRE_LAG = 320;
+let onbBakeMem = null;
+function onbCookSeen(c) {
+  const cj = onbCookJob(c), now = typeof srvNow === 'function' ? srvNow() : 0, M = onbBakeMem;
+  if (cj) { onbBakeMem = { cj, until: now + cj.sec * 1000, go: !!onbBakeGo || !!(M && M.go && !cj.near) }; return cj; }
+  const me = (typeof myAbsPredicted !== 'undefined' && myAbsPredicted) || null, at = M && M.go ? M.cj.at : null;
+  if (!me || !at || !(now > 0) || Math.hypot(at.x - me.x, at.y - me.y) <= ONB_FIRE_SEEN - ONB_FIRE_LAG) { onbBakeMem = null; return null; }
+  const sec = Math.max(0, M.until - now) / 1000;
+  return Object.assign({}, M.cj, { sec, left: sec > 0 ? M.cj.left : 0, done: M.cj.done || !(sec > 0), near: false });
+}
 function onbCollectNote(text) {
   if (/앞으로 가야 받을 수 있습니다/.test(String(text || ''))) onbCollectFar = true;
 }
