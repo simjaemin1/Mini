@@ -645,10 +645,12 @@ function onbNextPress(act, lot) {
   else if (act === 'drop') {   // ★[T2358 ㉢] 칸이 고른 것을 바닥에 내려놓는다(가방 창의 내려놓기와 같은 쪽지)
     if (!lot || !lot.item || !(lot.n > 0)) return false;
     sendPrimary({ type: 'drop_item', item: lot.item, amount: lot.n | 0 });
+    onbLotPileNote(lot, (typeof myAbsPredicted !== 'undefined' && myAbsPredicted) || null);   // ★[T2421]
     onbStashTook = null; delete onbReach[ONB_REACH_STASH];   // ★[T2411] 방금 둔 것은 다시 물어야 안다
   }
   else if (act === 'stash') {   // ★[T2411] 제가 둔 먹을 것 — 바닥도 상자도 먹을 만큼만 꺼낸다. 앞 답은 버린다(양이 바뀌었다)
     if (!lot || !lot.item) return false;
+    onbLotPileTook(lot);   // ★[T2421]
     if (lot.gid && lot.n > 0) sendPrimary({ type: 'pickup_item', giId: lot.gid, amount: lot.n | 0 });   // ★[T2413] 먹을 만큼만
     else if (lot.bid && lot.n > 0) sendPrimary({ type: 'chest_take', buildingId: lot.bid, item: lot.item, amount: lot.n | 0 });
     else return false;
@@ -2744,6 +2746,11 @@ function onbDeliverFirst(I, bp, s) {
   return p;
 }
 function onbNextPlan(I) {
+  const q = onbNextPlan0(I), lk = (q && !q.body && !q.deliver && q.btn !== 'join') ? onbLotBack(I) : null;   // ★[T2421] 다 먹고 마셨으면 내려놓은 터 재료부터
+  if (lk) lk.place = q.place;
+  return lk || q;
+}
+function onbNextPlan0(I) {
   const s = I && I.state;
   if (!s || s.vid == null) return null;
   const vill = (vid) => (vid != null && I.anchor ? I.anchor(vid) : null);
@@ -3488,16 +3495,57 @@ function onbStepUse(I, p) {   // 지금 걸음에 쓸 몫 { 품목: 수 } | null
   if (p.want) return p.want;
   return null;
 }
-// ★★[T2421 2026-12-27 · PM 카드] 터 재료 — 빈터 권리가 섰는데 아직 터를 못 잡은 손님의 나무 · 돌은 배고픔 · 목마름 걸음에서도 터 값만큼은 쓸 몫이다(종전: 낚시 걸음이 「나무 12개 내려놓기」를 띄워 먹고 나면 처음부터 다시 모았다 · 보고/T2420 3절).
+// ★★[T2421 2026-12-27 · PM 카드] 터 재료 — 빈터 권리가 섰는데 아직 터를 못 잡은 손님의 나무 · 돌은 터 값만큼 쓸 몫이다. 배고픔 · 목마름 걸음에서만 내려놓게 하고(68 kg 을 지면 물가까지 0.4배로 걷는다),
+//     내려놓은 자리를 기억해 먹고 마신 뒤 다시 모으기보다 먼저 그 더미로 보낸다(종전: 먹고 나면 처음부터 다시 모아 손님 둘 다 60분 안에 터를 못 잡았다).
 //   수 = 서버 터 값(`firstJoin.cost`) 그대로 → { 품목: 수 } | null. 터나 집이 섰으면 null. 터 값을 넘긴 몫(삯 돌 640개 따위)은 종전대로 내려놓는다.
 function onbLotHold(I) {
   const s = I && I.state, cost = I && I.firstJoin && I.firstJoin.cost;
   return (cost && s && s.lotOk && !I.myLot && !I.homeOwn && !I.packLot) ? cost : null;
 }
+//   기억은 칸의 단추로 내려놓을 때만(`dropLot.back` — `onbNextPress`) · 다시 이어 붙어도 남고 화면을 새로 열면 잊는다. 바닥 짐은 10분이면 사라지므로(서버 `GROUND_ITEM_LIFETIME_MS`) 그 뒤에는 잊는다.
+const ONB_LOT_PILE_MS = 600000, ONB_LOT_PILE_R = 160, ONB_LOT_PILE_SEE = 320, ONB_LOT_PILE_REACH = 48, ONB_LOT_PILE_MISS = 4000;
+let onbLotPile = null;   // { x, y, t, n: { 품목: 수 }, miss }
+function onbLotPileNote(lot, me) {
+  if (!lot || !lot.back || !me) return;
+  const now = Date.now();   // [T1310 클라 시계] 내려놓은 뒤 흐른 시간만
+  const P = onbLotPile, same = P && now - P.t < ONB_LOT_PILE_MS && Math.hypot(P.x - me.x, P.y - me.y) < ONB_LOT_PILE_R;
+  onbLotPile = { x: me.x, y: me.y, t: same ? P.t : now, n: Object.assign({}, same ? P.n : null), miss: 0 };
+  onbLotPile.n[lot.item] = (onbLotPile.n[lot.item] | 0) + (lot.n | 0);
+}
+function onbLotPileTook(lot) {
+  const P = onbLotPile;
+  if (!P || !lot || !lot.back) return;
+  P.n[lot.item] = (P.n[lot.item] | 0) - (lot.n | 0);
+  if (!Object.keys(P.n).some((k) => P.n[k] > 0)) onbLotPile = null;
+}
+function onbLotBack(I) {   // 내려놓은 더미로 돌아가 줍는 칸 | null
+  const cost = onbLotHold(I), P = onbLotPile, me = I && I.me;
+  if (!cost || !P || !me) return null;
+  const now = Date.now();   // [T1310 클라 시계] 내려놓은 뒤 흐른 시간만
+  if (now - P.t > ONB_LOT_PILE_MS) { onbLotPile = null; return null; }
+  const bag = I.bag || {}, lack = (k) => (cost[k] | 0) - Math.floor(bag[k] || 0), ks = Object.keys(cost).filter((k) => P.n[k] > 0 && lack(k) > 0);
+  if (!ks.length) return null;
+  const c = conns.get(primaryZoneId), off = I.off || { x: 0, y: 0 }, piles = [], d = (q) => Math.hypot(q.x - me.x, q.y - me.y);
+  if (c && c.groundItems) for (const [gid, g] of c.groundItems) { const q = { gid, item: g.item, x: g.x + off.x, y: g.y + off.y, n: Math.floor(g.count || 0) }; if (ks.indexOf(q.item) >= 0 && q.n > 0 && Math.hypot(q.x - P.x, q.y - P.y) < ONB_LOT_PILE_R) piles.push(q); }
+  const T = piles.sort((a, b) => d(a) - d(b))[0] || null;
+  if (T) P.miss = 0;
+  else if (d(P) < ONB_LOT_PILE_SEE) {   // 다 왔는데 없음(누가 가져감) — 잠깐 보고 잊는다
+    if (!P.miss) P.miss = now;
+    if (now - P.miss > ONB_LOT_PILE_MISS) { onbLotPile = null; return null; }
+  }
+  const jo = (w, x, y) => (typeof vvJosa === 'function' ? vvJosa(w, x, y) : x);
+  const ko = (k) => (I.itemKo ? I.itemKo(k) : String(k)), base = { stage: 'claim', claimStep: true, use: cost, item: '내려놓은 터 재료 줍기' };
+  if (T && d(T) < ONB_LOT_PILE_REACH) {
+    const n = Math.min(T.n, lack(T.item)), L = ko(T.item);
+    return Object.assign(base, { target: null, btn: 'stash', btnLabel: `${L} ${n}개 줍기`, stashLot: { item: T.item, gid: T.gid, n, back: true }, guide: [`아까 내려놓은 ${L}${jo(L, '이', '가')} 여기 있습니다. 주워서 빈터로 가십시오.`] });
+  }
+  const at = T || P, w = onbWordsWhere(I, '내려놓은 재료', at);
+  return Object.assign(base, { target: { x: at.x, y: at.y }, noun: '내려놓은 재료', guide: [`${w ? w.text + ' ' : ''}아까 내려놓은 ${ks.map((k) => `${ko(k)} ${Math.min(P.n[k], lack(k))}개`).join(' · ')}를 도로 주우십시오. 다시 모으는 것보다 빠릅니다.`] });
+}
 function onbSpare(I, p) {   // 가방에서 지금 걸음 몫을 뺀 것 [{ k, n, w, kg }] — 더미 kg 큰 차례
   const W = I && I.weights, bag = (I && I.bag) || {};
   if (!W) return [];
-  const use = onbStepUse(I, p), hold = onbLotHold(I) || {}, ko = (k) => (I.itemKo ? I.itemKo(k) : String(k));
+  const use = onbStepUse(I, p), hold = (p && p.body) ? {} : (onbLotHold(I) || {}), ko = (k) => (I.itemKo ? I.itemKo(k) : String(k));
   const txt = use ? '' : [(p && p.item) || ''].concat(((p && p.guide) || []).map((x) => (typeof x === 'string' ? x : ''))).join(' ');
   const out = [];
   for (const k of Object.keys(bag)) {
@@ -3565,7 +3613,7 @@ function onbCarryLine(I, p) {
   if (!C || C.mv == null || !(C.mv < ONB_CARRY_SLOW) || !(C.cap > 0)) return '';
   let head = `짐 ${Math.round(C.kg)} kg(가벼울 때 ${Math.round(C.cap)} kg) — 걸음이 느립니다. `, h = null;
   if (C.mv < ONB_CARRY_HALF) {
-    h = (onbLotHold(I) && !(p && p.claimStep) && Object.keys(onbLotHold(I)).every((k) => Math.floor((I.bag || {})[k] || 0) >= (onbLotHold(I)[k] | 0))) ? null : onbCarryHeavy(I, p);   // ★[T2421] 터 재료를 다 진 채 먹으러 가는 걸음 — 무거운 것은 터 값이다(피라미 0 kg 을 대지 않는다)
+    h = onbCarryHeavy(I, p);
     head = `짐이 무거워 걸음이 절반입니다(짐 ${Math.round(C.kg)} kg · 가벼울 때 ${Math.round(C.cap)} kg)` + (h ? ` — 가장 무거운 것: ${ko(h.k)} ${h.n}개(${Math.round(h.kg)} kg)` : '') + '. ';
   }
   const dr = onbLotDrop(I, p);
@@ -3574,7 +3622,7 @@ function onbCarryLine(I, p) {
     return head + `무거운 ${what}${dr.list.length > 1 ? '는' : jo(`${dr.list[0].n}개`, '은', '는')} 집터에 내려놓고 가십시오 — 집터에 둔 짐은 사라지지 않습니다. 가방(I 키)에서 ${L0} 줄을 바닥 칸으로 끌어 놓으면 됩니다(Shift = 10개씩).`;
   }
   const cost = I.firstJoin && I.firstJoin.cost, bag = I.bag || {};
-  const lotLoad = !!(p && (p.claimStep || onbLotHold(I)) && cost && Object.keys(cost).every((k) => Math.floor(bag[k] || 0) >= (cost[k] | 0)));
+  const lotLoad = !!(p && p.claimStep && cost && Object.keys(cost).every((k) => Math.floor(bag[k] || 0) >= (cost[k] | 0)));
   const hp = lotLoad ? null : onbHeavyPile(I, p);   // ★[T2416] 한 더미가 혼자 한도를 넘음 — 집터 없는 손님의 먹을 것 · 가죽 삯
   if (hp && (!h || h.k === hp.k)) return head + `쓸 만큼만 지고 나머지 ${ko(hp.k)} ${hp.n}개는 집터나 상자에 내려놓으십시오.${I.packLot ? '' : ' 집터를 잡으면 거기 둘 수 있습니다.'}`;
   return head + (lotLoad ? '터 값은 한 번에 들고 가야 합니다.' : '지금 걸음에 안 쓰는 것은 버리거나 쓰십시오.');
@@ -3598,7 +3646,7 @@ function onbHeavyPile(I, p) {
   if (!top || (p && p.qItem === top.k)) return null;
   const use = onbStepUse(I, p), ko = I.itemKo ? I.itemKo(top.k) : String(top.k);
   const said = !use && !!p && [p.item || ''].concat((p.guide || []).filter((x) => typeof x === 'string')).join(' ').indexOf(ko) >= 0;
-  const keep = Math.max(use ? Math.ceil(+use[top.k] || 0) : 0, (onbLotHold(I) || {})[top.k] | 0, Math.floor((C.cap - (C.kg - top.kg)) / top.w + 1e-9), said ? Math.floor(C.cap / top.w + 1e-9) : 0, ONB_PACK_KEEP[top.k] || 0, (I.foodFx || {})[top.k] ? ONB_PACK_FOOD : 0);
+  const keep = Math.max(use ? Math.ceil(+use[top.k] || 0) : 0, ((p && p.body) ? 0 : (onbLotHold(I) || {})[top.k] | 0), Math.floor((C.cap - (C.kg - top.kg)) / top.w + 1e-9), said ? Math.floor(C.cap / top.w + 1e-9) : 0, ONB_PACK_KEEP[top.k] || 0, (I.foodFx || {})[top.k] ? ONB_PACK_FOOD : 0);
   const n = top.all - keep;
   return n > 0 ? { k: top.k, n, kg: n * top.w } : null;
 }
@@ -3613,6 +3661,10 @@ function onbPayPack(I, p) {
   const keep = '집터에 둔 짐은 사라지지 않지만 다른 사람이 주울 수 있습니다. 내 상자가 있으면 상자에 넣어도 됩니다.';
   const base = { stage: 'self', item: '무거운 짐 내려놓기', place: p.place, target: null, payPack: true }, drop = { btn: 'drop', btnLabel: `${what} 내려놓기`, dropLot: { item: H.k, n: H.n } };
   if (on) return Object.assign(base, drop, { guide: [`${why}여기 내 집터에 내려놓으십시오. ${keep}`] });
+  if (!home && p.body && (onbLotHold(I) || {})[H.k]) {   // ★[T2421] 터 재료 — 자리를 기억해 두고 먹은 뒤 다시 보낸다
+    drop.dropLot.back = true;
+    return Object.assign(base, drop, { guide: [`${why}여기 내려놓으십시오. 먹고 마신 뒤 이 자리로 돌아와 도로 주우면 됩니다. 땅에 둔 짐은 10분이면 사라집니다.`] });
+  }
   if (!home) return Object.assign(base, drop, { guide: [`${why}여기 내려놓으십시오. 땅에 둔 짐은 시간이 지나면 사라지지만 둘레에서 다시 얻을 수 있습니다.`] });
   const w = onbWordsWhere(I, '내 집터', I.packLot);
   return Object.assign(base, { target: { x: I.packLot.x, y: I.packLot.y }, noun: '내 집터', guide: [`${w ? w.text + ' ' : ''}${why}집터에 내려놓으십시오. ${w ? '' : '내 집터는 화살표 쪽입니다. '}${keep}`] });
