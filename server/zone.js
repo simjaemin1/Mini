@@ -9985,6 +9985,7 @@ async function _acceptConnection(ws, req, C) {
       player._wakeMsg = _takeover._wakeMsg || null; player._diedInWild = !!_takeover._diedInWild;
     }
     _t2415LineOver(player, _takeover);   // ★[T2415] 던져 둔 줄도 몸을 따라온다
+    _t2417KeepOver(player, _takeover);   // ★[T2417] PvP · 숨김 · 따라가기 · 가입 권유 · 굴림 셈도 몸을 따라온다
     sx = player.x; sy = player.y;   // 아래 저장·로그·welcome 이 같은 값을 봐야 한다
     console.log(`[${ZONE_ID}] ↻ 몸 승계: ${name} (${playerId}) @ (${sx.toFixed(0)}, ${sy.toFixed(0)}) — 저장본 대신 살아 있던 몸`);
   }
@@ -10195,6 +10196,7 @@ async function _acceptConnection(ws, req, C) {
     }, T720_LON_DAY ? { lonDay: 1, worldWidth: WORLD.worldWidth, sunrise: SUNRISE_FRAC } : null),   // ★[T720]
   });
   _t2415LineShow(player);   // ★[T2415] 화면은 welcome 에서 찌를 지운다 — 이어진 줄이 있으면 지금 상태를 한 번
+  _t2417KeepShow(player);   // ★[T2417] PvP 글 · 따라가기 화살도 같은 꼴(화면은 welcome 에서 걷는다)
   sendCorpsesInit(ws);
   // ★★[T43 2026-09-02 · §12] **쓰러진 채 들어오면 쓰러진 화면이 뜬다.**
   //   `vitals:true` 로 몸은 이어졌는데(`isDown` · HP 0) `player_downed` 는 **피해 순간에만** 나가서,
@@ -11765,6 +11767,7 @@ function handleObserverMessage(ws, raw) {
         .catch(e => console.warn(`[${ZONE_ID}] promote ACK 실패:`, e.message));
     }
     sendWelcome(ws, _promoteWelcome(player, pid, { promoted: true }, ws, msg.have));   // ★[T1092] 몸 한 벌(`_promoteWelcome`) — 칸 · 차례 종전 그대로 · ★[T1125 ③] 큰 welcome 이면 앞에 머리 한 줄
+    _t2417KeepShow(player);   // ★[T2417] 존을 넘어온 몸이 PvP 를 켠 채면(`pending.pvpEnabled`) welcome 이 걷은 글을 다시 세운다
     sendCorpsesInit(ws);
     attachPlayerHandlers(ws, player);
     console.log(`[${ZONE_ID}] ✨ promote observer→primary ${player.name} token=${msg.token.slice(0,8)} v=(${player.vx},${player.vy})${_t868hb ? ` — 몸 출처 ${_t868hb.src} · 도구 ${(player.toolItems || []).length}` : ''}`);
@@ -13727,6 +13730,18 @@ function _t2415LineShow(player) {
   if (f.state === 'fight') Object.assign(o, { landAt: f.landAt, srvNow: Date.now() });
   else if (f.bit) Object.assign(o, { state: 'bite', windowMs: f.windowMs, biteAt: f.biteAt, srvNow: Date.now() });
   send(player.ws, o);
+}
+// ★★[T2417] 살아 있던 몸이 물려주는 나머지 — "몸이 진실"(B-6). 여태 새 몸이 빈칸으로 태어나 PvP 가 말없이 꺼지고(화면은 켜짐 그대로) 숨김이 풀려
+//   벗에게 자리가 보이고 · 따라가기가 그치고(화살은 남음) · 촌장의 권유가 사라지고 · 굴림 셈이 0 부터라 같은 칸 · 같은 날 첫 굴림이 다시 나왔다.
+//   권유는 세 칸이 한 벌이다(`_t1086Offer` — 첫 의뢰 권함 표지가 없으면 `/소속` 이 다른 문으로 간다).
+function _t2417KeepOver(player, from) {
+  player.pvpEnabled = !!from.pvpEnabled;
+  for (const k of ['_hidden', '_follow', '_memberOfferVid', '_memberOfferAt', '_t1086Offer', '_mineN', '_craftN']) if (from[k] != null) player[k] = from[k];
+}
+// 화면이 알아야 하는 둘만 welcome 뒤 한 번 — 쪽지 꼴은 PvP 를 누를 때 · 초마다 가는 게이지의 그것(새 낱말 0). 꺼져 있으면 안 보낸다(화면이 welcome 에서 이미 걷었다).
+function _t2417KeepShow(player) {
+  if (player.pvpEnabled) send(player.ws, { type: 'pvp_state', enabled: true });
+  if (player._follow) send(player.ws, Object.assign({ type: 'gauges' }, _followPayload(player)));
 }
 // ① 던지기 / 챔질 — 같은 키 하나로 상태 기계를 돈다(새 패널 없음).
 function tryFishCast(player, tells) {
@@ -25328,6 +25343,7 @@ async function _t1092Back(pid, token, targetZoneId, target, ackGone) {
   send(p.ws, { type: 'handoff_back', zone: ZONE_ID, from: targetZoneId });
   sendWelcome(p.ws, _promoteWelcome(p, pid, { back: true }, p.ws, null));   // ★[T1125 ③] 큰 welcome 이면 앞에 머리 한 줄
   _t2415LineShow(p);   // ★[T2415] 같은 몸이라 줄도 그대로다 — welcome 이 지운 찌를 다시 세운다
+  _t2417KeepShow(p);   // ★[T2417] PvP 글 · 화살도
   if (!p._t564SaidAt || Date.now() - p._t564SaidAt > 10000) {   // T564 알림과 같은 창(10초에 한 번)
     p._t564SaidAt = Date.now();
     const nm = (ZONES[targetZoneId] && ZONES[targetZoneId].displayName) || targetZoneId;

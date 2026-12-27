@@ -2,11 +2,11 @@
 // @regress
 // @bait 2
 'use strict';
-// === scripts/test-t2103-voc-memo.js — T2103 끔 기본 `T2103_VOC_MEMO`(길 하루 동안 `villageOfCell` 을 영토 칸 표로 · 값 무변) ===
+// === scripts/test-t2103-voc-memo.js — T2103 `T2103_VOC_MEMO` — ★[T2417] 켬 기본 · `'0'` 만 끔(길 하루 동안 `villageOfCell` 을 영토 칸 표로 · 값 무변) ===
 //   아이 프로세스(모듈이 적재 때 env 를 읽는다)가 server/villages.js 를 싣고 `__t740()` 상태에 가짜 마을 51곳(영토 칸 집합 · 서로 겹침)을 얹는다.
 //   ① 켬: 길 하루 안 물음이 4,096번을 넘으면 표를 짓는다(적은 하루는 종전 훑기 — 짓기 몫이 더 큼) · 표 안(begin ~ end)의 답 = 표 밖 종전 훑기의 답(무작위 칸 2만 · 겹친 칸은 먼저 든 마을)
 //   ② 켬: end 뒤엔 표를 버린다 — 영토에 칸을 더하면 표 밖에서도 다음 길 하루의 새 표에서도 바로 보임 · 표 안에서 영토가 바뀌면 `drift` 에 센다
-//   ③ 끔(미설정): begin 이 false · 표를 안 짓는다(builds 0) · 영토를 바꾸면 바로 보임(종전 그대로)
+//   ③ 끔(`=0`): begin 이 false · 표를 안 짓는다(builds 0) · 영토를 바꾸면 바로 보임(종전 그대로)
 //   ④ 켬이 실제로 빠르다(자명 통과 금지): 칸 20만 물음 표 ↔ 훑기 ms
 //   ⑤ 글자: zone.js `dayRoads` 는 켬이면 begin · try · finally end 로 감싸고, 끔이면 종전 `() => Roads.dayTick()` 그대로
 //   미끼 둘(server/villages.js · 바꾼 자리 1곳씩):
@@ -49,8 +49,8 @@ let pass = 0, fail = 0;
 const ok = (c, m) => { c ? pass++ : fail++; console.log((c ? '  ✓ ' : '  ✗ ') + m); };
 const child = (env, bait) => { const e = Object.assign({}, process.env); delete e.T2103_VOC_MEMO; Object.assign(e, env); const r = spawnSync(process.execPath, [__filename, '--child', bait || '-'], { cwd: ROOT, env: e, encoding: 'utf8', timeout: 240000 }); const l = (r.stdout || '').split('\n').find((x) => x.startsWith('JSON')); if (!l) { console.log((r.stderr || '').slice(-1500)); return null; } return JSON.parse(l.slice(4)); };
 const BAIT = (process.argv.find((a) => a.startsWith('--bait=')) || '').slice(7) || null;
-console.log('① ② ④ 켬(T2103_VOC_MEMO=1)' + (BAIT ? ' · 미끼 ' + BAIT : ''));
-const on = child({ T2103_VOC_MEMO: '1' }, BAIT);
+console.log('① ② ④ 켬(미설정 = 켬 기본)' + (BAIT ? ' · 미끼 ' + BAIT : ''));
+const on = child({}, BAIT);
 ok(!!on && on.on === true && on.began === true, `켬 읽힘 · begin true`);
 ok(!!on && on.stat.builds >= 1 && on.stat.gets >= 20000 - 4096, `물음 4,096번 뒤 표를 지어 그 표로 답함(짓기 ${on && on.stat.builds} · 표 물음 ${on && on.stat.gets})`);
 ok(!!on && on.few.builds === 0, `물음이 적은 길 하루(100번)는 표를 안 지음(짓기 ${on && on.few.builds} — 종전 훑기)`);
@@ -60,15 +60,15 @@ ok(!!on && on.after === 7 && on.after2 === 7, `② end 뒤 더한 영토 칸이 
 ok(!!on && on.stat.drift === 1 && on.inWin === -1, `② 표 안에서 바뀐 영토는 drift 에 셈(drift ${on && on.stat.drift} · 표 안 답 ${on && on.inWin})`);
 ok(!!on && on.memoMs * 5 < on.scanMs, `④ 칸 20만 물음 표 ${on && on.memoMs} ms ↔ 훑기 ${on && on.scanMs} ms(다섯 배 넘게 빠름)`);
 if (!BAIT) {
-  console.log('③ 끔(미설정)');
-  const off = child({}, null);
+  console.log('③ 끔(T2103_VOC_MEMO=0)');
+  const off = child({ T2103_VOC_MEMO: '0' }, null);
   ok(!!off && off.on === false && off.began === false && off.stat.builds === 0 && off.stat.gets === 0, `끔: begin false · 표 짓기 0 · 표 물음 0`);
   ok(!!off && off.same && off.inWin === 7 && off.after === 7 && off.after2 === 7, `끔: 영토를 바꾸면 바로 보임(종전 훑기 · 안 ${off && off.inWin} · 뒤 ${off && off.after})`);
   console.log('⑤ 글자');
   const Z = fs.readFileSync(path.join(ROOT, 'server', 'zone.js'), 'utf8');
   ok(Z.includes('dayRoads: T990_ECON_DAY ? (SimVillages.T2103_VOC_MEMO ? () => { SimVillages.vocMemoBegin(); try { return Roads.dayTick(); } finally { SimVillages.vocMemoEnd(); } } : () => Roads.dayTick()) : null,'), 'zone.js dayRoads — 켬 = begin · try · finally end · 끔 = 종전 `() => Roads.dayTick()`');
   const VS = fs.readFileSync(path.join(ROOT, 'server', 'villages.js'), 'utf8');
-  ok(VS.includes("const T2103_VOC_MEMO = process.env.T2103_VOC_MEMO === '1';") && VS.includes('  if (_t2103Depth && (_t2103Map || ++_t2103N > 4096)) return _t2103Get(k);'), "villages.js 손잡이 '1' 만 켬 · 끔이면 종전 훑기 줄로 감");
+  ok(VS.includes("const T2103_VOC_MEMO = process.env.T2103_VOC_MEMO !== '0';") && VS.includes('  if (_t2103Depth && (_t2103Map || ++_t2103N > 4096)) return _t2103Get(k);'), "villages.js 손잡이 '0' 만 끔(켬 기본) · 끔이면 종전 훑기 줄로 감");
 }
 console.log(`\n${pass} / ${fail}`);
 if (!BAIT && !process.argv.includes('--no-bait')) {
