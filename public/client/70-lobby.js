@@ -470,7 +470,7 @@ function onbJoinPlan(I, s, lot, inLot, K) {
 //   곧게 걸어 닿는 칸(`wall` — 물 · 바위 · 도랑) 가운데 이웃 칸도 다 자리인 것을 먼저 · 다 막혔으면 가장 가까운 것 · 하나도 없으면 null. 순수 함수(칸 = 절대 칸 · 새 수 0).
 function onbLotSpotPick(me, lot, cell, bad, wall) {
   const F = Math.floor, n = Math.ceil(lot.r / cell), lx = F(lot.x / cell), ly = F(lot.y / cell), mid = (t) => t * cell + cell / 2, M = new Map(), cand = [];
-  const free = (x, y) => { const k = x + ',' + y; let v = M.get(k); if (v === undefined) M.set(k, v = Math.hypot(mid(x) - lot.x, mid(y) - lot.y) <= lot.r && !bad(x, y)); return v; };
+  const free = (x, y) => { const k = x + ',' + y; if (!M.has(k)) M.set(k, Math.hypot(mid(x) - lot.x, mid(y) - lot.y) <= lot.r && !bad(x, y)); return M.get(k); };
   for (let y = ly - n; y <= ly + n; y++) for (let x = lx - n; x <= lx + n; x++) {
     let ok = true; for (let dy = -1; ok && dy <= 1; dy++) for (let dx = -1; ok && dx <= 1; dx++) ok = free(x + dx, y + dy);
     if (ok) cand.push({ x: mid(x), y: mid(y), d: Math.hypot(mid(x) - me.x, mid(y) - me.y) });
@@ -944,26 +944,6 @@ const ONB_NO_TREE = '이 둘레에는 걸어서 닿는 나무가 없습니다.';
 function onbNoTreeFor(I, res) { if (res !== ONB_REACH_TREE || !I.nearRes) return false; const a = I.nearRes([res]); return !(a && !a.cut && !a.land) && onbTreeNone(I); }
 function onbTreeNone(I) { const A = (I && I.reach) ? I.reach(ONB_REACH_TREE) : null; return !!(A && !A.ok && !A.out && !A.was); }
 function onbNoTreeFirst(p) { if (p && Array.isArray(p.guide)) p.guide = [`${ONB_NO_TREE} `].concat(p.guide); return p; }
-// ★★[T2422 · PM 카드] 「마을 땅 밖으로 △으로 조금 걸어 보십시오」의 쪽 — 마을 가운데의 반대쪽이 물 · 바위 · 도랑에 막히면(마을 땅 자리 넷 가운데 하나 · 보고/T2422) 막히지 않고 땅 밖에 닿는 쪽 가운데 가장 가까운 쪽.
-//   쪽마다 그 낱말이 덮는 폭의 가운데로 한 칸씩 걸어 본다 — 땅 밖에 닿으면 됨. 다 막혔거나 못 재면 종전 쪽.
-function onbAwayWord(I, L) {
-  const W = I && I.words; if (!L || !W || !I.me) return '';
-  const w0 = W(I.me.x - L.x, I.me.y - L.y), G = I.landWalk ? I.landWalk(L) : null; if (!G) return w0;
-  const A = new Map(); for (let k = 0; k < 64; k++) { const a = k * Math.PI / 32, x = Math.cos(a), y = Math.sin(a), w = W(x, y), o = A.get(w) || { x: 0, y: 0 }; o.x += x; o.y += y; A.set(w, o); }
-  const near = (I.wordsNear > 0 && !G.land(I.me.x, I.me.y)) ? I.wordsNear : 1;   // 이미 땅 밖이면 "바로 앞" 넘게 걸을 수 있어야
-  const go = (w) => { const o = A.get(w); if (!o) return Infinity; const h = Math.hypot(o.x, o.y); for (let n = 1; n <= G.max; n++) { const x = I.me.x + o.x / h * G.cell * n, y = I.me.y + o.y / h * G.cell * n; if (G.wall(x, y)) return Infinity; if (n >= near && !G.land(x, y)) return n; } return Infinity; };
-  if (go(w0) < Infinity) return w0;
-  let best = w0, bn = Infinity; for (const w of A.keys()) { const n = go(w); if (n < bn) { bn = n; best = w; } }
-  return best;
-}
-//   위가 읽는 것 — 그 마을 땅 칸(서버가 준 `simVillages` 줄) · 걸음 예측과 같은 막힘. max = 그 마을 땅을 가로지르는 칸 수
-function onbLandWalk(c, L) {
-  const cell = (typeof CL_BUILDING_SIZE !== 'undefined' && CL_BUILDING_SIZE > 0) ? CL_BUILDING_SIZE : 0, v = (c && Array.isArray(c.simVillages)) ? c.simVillages.find((q) => q && q.id === L.vid) : null;
-  const R = v ? onbLandRows(v) : null; if (!R || !R.size || !(cell > 0) || typeof isTerrainBlockedAtAbs !== 'function') return null;
-  const F = Math.floor, vx = F(L.x / cell), vy = F(L.y / cell); let m = 0; for (const [y, r] of R) for (const x of r) m = Math.max(m, Math.hypot(x, y));
-  return { cell, max: Math.ceil(2 * m), wall: onbCellAsk(c, 'land', isTerrainBlockedAtAbs, cell),
-    land: (x, y) => { const r = R.get(F(y / cell) - vy), q = F(x / cell) - vx; if (r) for (let i = 0; i < r.length; i += 2) if (q >= r[i] && q <= r[i + 1]) return true; return false; } };
-}
 //   ★[T2146] 보이는 것이 다 마을 땅 안이면 지어내지 않고 땅 밖으로(방위 = 그 마을 가운데의 반대쪽 · 방위 낱말은 T1204 표 · 없으면 방위 없이)
 function onbLookTxt(I, noun, cut, land, res) {
   const jo = (w, a, b) => (typeof vvJosa === 'function' ? vvJosa(w, a, b) : a);
@@ -3472,6 +3452,26 @@ function onbLandWarn(c) {
 }
 const ONB_TWIG_RES = { twig: true };
 const ONB_VIEW = { view: true };   // ★[T2365 ㉱]
+// ★★[T2422 · PM 카드] 「마을 땅 밖으로 △으로 조금 걸어 보십시오」의 쪽 — 마을 가운데의 반대쪽이 물 · 바위 · 도랑에 막히면(마을 땅 자리 넷 가운데 하나 · 보고/T2422) 막히지 않고 땅 밖에 닿는 쪽 가운데 가장 가까운 쪽.
+//   쪽마다 그 낱말이 덮는 폭의 가운데로 한 칸씩 걸어 본다 — 땅 밖에 닿으면 됨. 다 막혔거나 못 재면 종전 쪽.
+function onbAwayWord(I, L) {
+  const W = I && I.words; if (!L || !W || !I.me) return '';
+  const w0 = W(I.me.x - L.x, I.me.y - L.y), G = I.landWalk ? I.landWalk(L) : null; if (!G) return w0;
+  const A = new Map(); for (let k = 0; k < 64; k++) { const a = k * Math.PI / 32, x = Math.cos(a), y = Math.sin(a), w = W(x, y), o = A.get(w) || { x: 0, y: 0 }; o.x += x; o.y += y; A.set(w, o); }
+  const near = (I.wordsNear > 0 && !G.land(I.me.x, I.me.y)) ? I.wordsNear : 1;   // 이미 땅 밖이면 "바로 앞" 넘게 걸을 수 있어야
+  const go = (w) => { const o = A.get(w); if (!o) return Infinity; const h = Math.hypot(o.x, o.y); for (let n = 1; n <= G.max; n++) { const x = I.me.x + o.x / h * G.cell * n, y = I.me.y + o.y / h * G.cell * n; if (G.wall(x, y)) return Infinity; if (n >= near && !G.land(x, y)) return n; } return Infinity; };
+  if (go(w0) < Infinity) return w0;
+  let best = w0, bn = Infinity; for (const w of A.keys()) { const n = go(w); if (n < bn) { bn = n; best = w; } }
+  return best;
+}
+//   위가 읽는 것 — 그 마을 땅 칸(서버가 준 `simVillages` 줄) · 걸음 예측과 같은 막힘. max = 그 마을 땅을 가로지르는 칸 수
+function onbLandWalk(c, L) {
+  const cell = (typeof CL_BUILDING_SIZE !== 'undefined' && CL_BUILDING_SIZE > 0) ? CL_BUILDING_SIZE : 0, v = (c && Array.isArray(c.simVillages)) ? c.simVillages.find((q) => q && q.id === L.vid) : null;
+  const R = v ? onbLandRows(v) : null; if (!R || !R.size || !(cell > 0) || typeof isTerrainBlockedAtAbs !== 'function') return null;
+  const F = Math.floor, vx = F(L.x / cell), vy = F(L.y / cell); let m = 0; for (const [y, r] of R) for (const x of r) m = Math.max(m, Math.hypot(x, y));
+  return { cell, max: Math.ceil(2 * m), wall: onbCellAsk(c, 'land', isTerrainBlockedAtAbs, cell),
+    land: (x, y) => { const r = R.get(F(y / cell) - vy), q = F(x / cell) - vx; if (r) for (let i = 0; i < r.length; i += 2) if (q >= r[i] && q <= r[i + 1]) return true; return false; } };
+}
 // ★[T2374] 땅 · 물 칸 답을 1초 기억 — 곧게 닿는 나무가 하나도 없으면 아래 고리가 자연물 수천 그루의 곧은 줄을 끝까지 다 본다. 줄마다 같은 칸을 되물어(물음마다 글자 열쇠를 셋 만듦)
 //   칸이 화면 시간의 거의 다를 먹고 손님 화면이 몇 분씩 멎었다(가을 60분 판 광산4 · main 에서도). 답은 칸마다 하나라 값은 같다.
 let onbCellMemo = null;
