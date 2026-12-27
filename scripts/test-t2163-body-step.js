@@ -273,9 +273,10 @@ function quest(src) {
   r.woodTree = !!(a2 && a2.stage === 'quest' && a2.noun === '나무' && a2.target && a2.target.x === px(6, 0).x && a2.txt.indexOf('나무 곁에서 [E] 키로 나무를 벨 수 있습니다.') >= 0); r.woodTreeTxt = a2 ? a2.txt : '';
   const b = P(I0({ boards: B({ 1: [row('herb', 1, 3)] }) }));
   r.herb = !!(b && b.noun === '약초' && b.target && b.target.x === px(-7, 3).x && b.where && b.where.steps > 0 && b.txt.indexOf('약초는 약초 곁에서 [E] 키로 얻습니다.') >= 0); r.herbTxt = b ? b.txt : '';
-  const c = P(I0({ boards: B({ 1: [row('ore_gold', 1, 7)] }) }));
+  const OWN = { state: { vid: 1, own: { need: 5 } } };   // [T2414] 빈터 없는 손님이면 광석 앞에 문 여는 길이 선다 — 여기는 광석 칸 글을 잰다
+  const c = P(I0({ ...OWN, boards: B({ 1: [row('ore_gold', 1, 7)] }) }));
   r.ore = !!(c && c.stage === 'tool' && c.qItem === 'ore_gold' && c.txt.indexOf('금 광석은 광맥에서 곡괭이로 캡니다. 곡괭이에 나무가 듭니다. 조잡한 돌도끼') >= 0 && c.txt.indexOf('광맥은 ') < 0); r.oreTxt = c ? c.txt : '';   // ★[T2353 ㉣ · PM] 값 한 줄(걸음 없음) → 곡괭이 도구 사다리
-  const cHv = P(I0({ boards: B({ 1: [row('ore_gold', 1, 7)] }), tools: [{ id: 'p1', type: 'pickaxe', d: 50 }], held: 'p1' }));   // 곡괭이가 있으면 종전 사실 한 줄
+  const cHv = P(I0({ ...OWN, boards: B({ 1: [row('ore_gold', 1, 7)] }), tools: [{ id: 'p1', type: 'pickaxe', d: 50 }], held: 'p1' }));   // 곡괭이가 있으면 종전 사실 한 줄
   r.oreHave = !!(cHv && !cHv.target && cHv.noWay && cHv.txt.indexOf('금 광석은 광맥에서 곡괭이로 캡니다.') >= 0); r.oreHaveTxt = cHv ? cHv.txt : '';
   const d = P(I0({ boards: B({ 1: [row('ore_gold', 1, 7), row('wood', 5, 59), row('herb', 1, 1)] }) }));
   const d2 = P(I0({ boards: B({ 1: [row('ore_gold', 1, 70), row('wood', 5, 59), row('stone', 1, 23)] }) }));

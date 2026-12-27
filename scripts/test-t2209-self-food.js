@@ -161,7 +161,7 @@ function rows(src) {
   //   받은 판에 열린 줄이 없으면(남은 0) 옛 촌장 부탁(나무 1개 · 가방에 있음)으로 내려가지 않는다 — 판이 정본
   const q4 = next(C, baseI({ state: st, bag: { food: 1, log: 1 }, boards: bd([{ item: 'log', remain: 0, rewQty: 4 }]), greet: { vid: 1, lines: ['', '', ''], quest: { item: 'log', remain: 1 } } }));
   r.aAskStale = q4.stage !== 'quest';
-  const a2 = next(C, baseI({ state: st, homeOwn: false }));
+  const a2 = next(C, baseI({ state: st, homeOwn: false, bag: { food: 1 } }));   // [T2414] 하루치 먹을 것을 든 채(없으면 먹을 것 마련이 먼저)
   r.aOld = txt(a2).indexOf('의뢰를 2번 더 하면 촌장이 빈터를 내어 줍니다') >= 0;
   const a3 = next(C, baseI({ state: st, bag: { food: 1 }, greet: { vid: 1, lines: ['', '', ''], quest: { item: 'fiber', remain: 1 } } }));
   r.aQuest = a3.stage === 'quest' && a3.selfFood === undefined && txt(a3).indexOf('풀 곁에서') >= 0;
@@ -177,7 +177,7 @@ function rows(src) {
   // ⓑ 창 이름
   r.bVv = txt(a1).indexOf('마을 창은 마을 한복판에서 [Shift G] 키로 엽니다') >= 0 && txt(a1).indexOf('게시판') < 0;
   const C0 = load(src, { vv: false });
-  const b0 = next(C0, baseI({ state: st, homeOwn: false }));
+  const b0 = next(C0, baseI({ state: st, homeOwn: false, bag: { food: 1 } }));
   r.bOld = txt(b0).indexOf('게시판은 마을 한복판에서 [Shift G] 키로 봅니다') >= 0;
   // 물 찾기 — 바다도 낚을 물 · 바로 옆이면 adj
   const sea = new Set([(CX + 5) + ',' + CY]);
