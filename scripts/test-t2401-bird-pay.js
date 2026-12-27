@@ -65,7 +65,7 @@ const J = JSON.stringify, near = (a, b) => Math.abs(a - b) < 2e-3;
   // ②
   const D = L.deliverable, part = D.hunt.get('meat') || {}, u = K.econUnitsOf(B, 1), share = 665 / 1500, a9 = give([{ [B]: 9 }], 20), over = give([{ [B]: 9 }], 2);
   ok(K.kcalPerKg(B) === 1330 && K.kcalOf(B) === 665 && Math.abs(part[B] - share) < 1e-3 && part.meat_game === 0.8 && part.meat_bear === 1, '② 열량 줄 1,330 · 한 개 665 · 몫 0.4433 · 사슴 · 곰은 그대로', J(part));
-  ok(a9.n === 4 && a9.rew === 16 && Object.keys(a9.d).join() === 'meat' && near(a9.d.meat, 9 * u), '② 아홉을 내면 넷으로 침 · 고기 칸에만 열량만큼 · 돌 삯은 넷 몫', J([a9.n, a9.rew, a9.d]));
+  ok(a9.n === 4 && a9.rew === Math.floor(4 * 9 * u + 1e-4) && Object.keys(a9.d).join() === 'meat' && near(a9.d.meat, 9 * u), '② 아홉을 내면 넷으로 침 · 고기 칸에만 열량만큼 · 돌 삯도 낸 열량만큼(T2416)', J([a9.n, a9.rew, a9.d]));
   ok(over.n === 2 && over.bag[B] === 6, '② 남은 몫 2 에 아홉을 내면 셋만 받고 여섯은 가방에', J(over.bag));
 
   // ③

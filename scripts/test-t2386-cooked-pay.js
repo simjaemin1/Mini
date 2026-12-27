@@ -60,7 +60,7 @@ const J = JSON.stringify, near = (a, b, e) => Math.abs(a - b) < (e || 1e-3), RES
   quiet(() => H.doCraftCollect(h, fire.id));
   const loot = Object.assign({}, h.inventory), dep0 = sto[RES] || 0, r1 = give(null, 12, { p: h });
   ok(loot.grilled_crucian === 3 && loot.grilled_salmon === 1 && loot.meat_game_cooked === 1 && !h.dishes.length, '① 붕어 · 연어 · 사냥 고기를 구우면 가방 칸에 듦(요리 그릇 아님)', J(loot) + (loot.grilled_salmon ? '' : ' ' + got.slice(n1).map((m) => m.text).filter(Boolean).slice(0, 3).join(' | ') + J(fire.data)));
-  ok(r1.left === 0 && r1.rew === 48 && (sto[RES] || 0) > dep0, '① 그 가방 그대로 익힌 음식 부탁 열둘을 채우고 삯을 받음', r1.txt);
+  ok(r1.left === 0 && r1.rew === Math.floor(4 * (K.econUnitsOf('meat_game_cooked', 1) + K.econUnitsOf('grilled_salmon', 1)) + 1e-4) && r1.rew > 0 && (sto[RES] || 0) > dep0, '① 그 가방 그대로 익힌 음식 부탁 열둘을 채우고 삯을 받음', r1.txt);
   H.buildings.delete(fire.id);
 
   // ②
@@ -77,7 +77,7 @@ const J = JSON.stringify, near = (a, b, e) => Math.abs(a - b) < (e || 1e-3), RES
 
   // ③
   const cap = give({ grilled_carp: 5 }, 7), fo = give({ grilled_carp: 5 }, 60, { rew: 'food', rq: 12 });
-  ok(cap.left === 0 && cap.bag.grilled_carp === 3 && cap.rew === 28 && /3개는 남은 몫을 넘어 돌려받았습니다/.test(cap.txt), '③ 남은 몫 일곱에 잉어 다섯을 내면 둘만 받음', cap.txt);
+  ok(cap.left === 0 && cap.bag.grilled_carp === 3 && cap.rew === Math.floor(4 * K.econUnitsOf('grilled_carp', 2) + 1e-4) && cap.rew > 0 && /3개는 남은 몫을 넘어 돌려받았습니다/.test(cap.txt), '③ 남은 몫 일곱에 잉어 다섯을 내면 둘만 받음', cap.txt);
   ok(fo.bag.food === Math.floor(K.itemsOf('food', K.econUnitsOf('grilled_carp', 5)).items), '③ 곡식 삯은 낸 물고기의 열량만큼(판정 131)', J(fo.bag));
 
   // ④
@@ -142,7 +142,7 @@ const J = JSON.stringify, near = (a, b, e) => Math.abs(a - b) < (e || 1e-3), RES
   ok(S1.every((x) => x.ok), '⑩ 한 번에 N개 = 하나씩 N번(쳐 주는 합 · 삯 · 곳간)', show(S1));
   ok(S2.every((x) => x.ok), '⑩ 납품마다 저장했다 다시 읽어도 같음(끝수가 남음)', show(S2));
   hang(3); const pa = man({ grilled_anchovy: 1 }), an = () => { const n0 = got.length; pa.inventory.grilled_anchovy = 1; quiet(() => H.tryVillageDeliver(pa, v.id, RES, undefined)); return got.slice(n0).filter((m) => m.type === 'notice').map((m) => m.text).join(' | '); }, a1 = an(), a2 = an(), rw = SV.villageBoard(v.id, C(v.cx), C(v.cy)).rows.find((r) => r.item === RES);
-  ok(/삯으로/.test(a1) && !/삯으로/.test(a2) && /한 개 몫이 아직 안 차서/.test(a2) && rw.remain === 2 && rw.filled === 1 && near(rw.slack, 1 - 2 * part.grilled_anchovy, 1e-9), '⑩ 존 — 멸치 하나 뒤 또 하나는 끝수만 메움 · 게시판 줄은 정수 · 남은 끝수를 실음', a2);
+  ok(!/삯으로/.test(a1 + a2) && /쌓인 삯/.test(a1) && /한 개 몫이 아직 안 차서/.test(a2) && rw.remain === 2 && rw.filled === 1 && near(rw.slack, 1 - 2 * part.grilled_anchovy, 1e-9), '⑩ 존 — 멸치 하나 뒤 또 하나는 끝수만 메움(삯도 열량만큼이라 둘 다 쌓임) · 게시판 줄은 정수 · 남은 끝수를 실음', a2);
   X.R2 = { item: RES, give: row.give, part: row.part, slack: rw.slack };
   ok(vm.runInContext('onbAskHave({ grilled_crucian: 3 }, R2).have', X) === 1 && vm.runInContext('onbAskHave({ grilled_anchovy: 5 }, R2).have', X) === 0, '⑩ 칸도 끝수를 빼고 셈');
 

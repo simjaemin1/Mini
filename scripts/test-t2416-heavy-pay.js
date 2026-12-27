@@ -1,16 +1,17 @@
 #!/usr/bin/env node
 // @regress
-// @bait 2
-// === scripts/test-t2416-heavy-pay.js — 무거운 부탁 삯: 내기 전에 무게를 말하고 · 받은 뒤 쓸 만큼만 지고 내려놓게 한다 · 열량 없는 삯의 단위(손잡이 · 끔 기본) (T2416) ===
+// @bait 3
+// === scripts/test-t2416-heavy-pay.js — 무거운 부탁 삯: 내기 전에 무게를 말하고 · 받은 뒤 쓸 만큼만 지고 내려놓게 한다 · 열량 없는 삯의 단위(손잡이 · 켬 기본) (T2416 · T2420) ===
 // ★왜 [지시 T2416 · 보고/T2412 6절] 가을 어촌1 손님이 피라미 1개를 내고 돌 640개(2,560 kg)를 받아 60분 끝까지 걸음 0.4배로 걸었다. 칸은 돌을 내려놓으라 하지 않았다.
 // 서버(진짜 장부 · 정산 함수 — 존 없음):
-//   ① 끔(기본) = 종전: 피라미 한 마리 → 돌 640 · 켬(`T2416_PAY_UNIT=1`) = 곳간에 든 단위만큼(피라미 4 · 붕어 38) · 게시판에 보이는 삯도 같은 자 · 삯이 곡식이면 켬 끔이 같음
+//   ① 끔(`T2416_PAY_UNIT=0`) = 종전: 피라미 한 마리 → 돌 640 · 켬(기본 · T2420) = 곳간에 든 단위만큼(피라미 4 · 붕어 38) · 게시판에 보이는 삯도 같은 자 · 삯이 곡식이면 켬 끔이 같음
 //   ② 켬에서도 삯이 0개인 부탁은 안 섬(T2382 의 그 문)
+//   ⑥ [T2420] 마을 창 「갚는 것」 = 가방 낱개 수
 // 클라(vm · 제품 글자):
 //   ③ 내기 전 — 삯이 한도보다 무거우면 · 짐 여유를 넘으면 · 넉넉하면 없음 · 게시판 줄(제 마을 · 이웃)과 칸 밑 줄이 같은 글
 //   ④ 받은 뒤 — 집터 없음: 돌은 그 자리에(터 값 돌 8개는 남김) · 먹을 것 · 가죽은 버리라 안 하고 짐 줄로 · 집터: 가는 길 · 닿으면 단추 · 배고픔 걸음 · 선 자리에서 짓는 걸음은 안 끊음
 //   ⑤ 안 무거움 · 더미가 혼자 한도를 안 넘음 · 내는 걸음 · 단추 걸음 = 종전 칸 그대로(같은 객체)
-// 미끼: ㉠ 단위를 안 곱함(서버) → ① · ㉡ 걸음에 쓸 몫을 안 남김(칸) → ④
+// 미끼: ㉠ 단위를 안 곱함(서버) → ① · ㉡ 걸음에 쓸 몫을 안 남김(칸) → ④ · ㉢ 마을 창이 단위 수를 그대로 적음 → ⑥
 'use strict';
 const path = require('path'), fs = require('fs'), vm = require('vm'), Module = require('module'), LB = require('./lib-bait');
 const ROOT = path.join(__dirname, '..'), rd = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8'), J = JSON.stringify, EF = path.join(ROOT, 'server/events.js');
@@ -20,7 +21,7 @@ delete process.env.T2416_PAY_UNIT;
 const _l = console.log; console.log = () => {};
 const Ev = require(EF), K = require(path.join(ROOT, 'server/kcal.js')), IC = require(path.join(ROOT, 'server/item-counts.js')), M = require(path.join(ROOT, 'server/villages.js')).playerVillageDepositMap();
 console.log = _l;
-const on = (f) => { process.env.T2416_PAY_UNIT = '1'; try { return f(); } finally { delete process.env.T2416_PAY_UNIT; } };
+const on = (f) => f(), offArm = (f) => { process.env.T2416_PAY_UNIT = '0'; try { return f(); } finally { delete process.env.T2416_PAY_UNIT; } };
 const loadEvents = (src) => { const m = new Module(EF, module); m.filename = EF; m.paths = module.paths; m._compile(src, EF); return m.exports; };
 // 부탁 하나를 걸고 낸다 → { stone: 받은 낱개, shown: 게시판에 보인 삯, left: 곳간 삯 재고가 준 양 }
 function deal(EE, item, n, rewItem, rewQty, qty) {
@@ -32,16 +33,23 @@ function deal(EE, item, n, rewItem, rewQty, qty) {
   return { got: bag[it] || 0, shown: IC.got(row.rewQty, it, K), paid: +(b0 - v.storage[rewItem]).toFixed(3), err: r.ok ? null : r.err, done: r.done };
 }
 const unit = (EE) => on(() => [deal(EE, 'minnow', 1, 'stone', 640).got, deal(EE, 'crucian', 1, 'stone', 640).got]);
-const off = [deal(Ev, 'minnow', 1, 'stone', 640), deal(Ev, 'crucian', 1, 'stone', 640)];
-ok(off.every((d) => !d.err && d.done && d.got === 640 && d.shown === 640), '① 끔(기본) = 종전 — 피라미도 붕어도 한 마리에 돌 640개', J(off));
+const off = offArm(() => [deal(Ev, 'minnow', 1, 'stone', 640), deal(Ev, 'crucian', 1, 'stone', 640)]);
+ok(off.every((d) => !d.err && d.done && d.got === 640 && d.shown === 640), '① 끔(`=0`) = 종전 — 피라미도 붕어도 한 마리에 돌 640개', J(off));
 const u = (it) => Math.floor(640 * K.econUnitsOf(it, 1) + 1e-4), dn = on(() => deal(Ev, 'minnow', 1, 'stone', 640));
 ok(J(unit(Ev)) === J([u('minnow'), u('crucian')]) && u('minnow') === 4 && u('crucian') === 38 && dn.shown === Math.floor(640 * K.econUnitsOf(Ev.buildDeliverable(M).items.get('fish')[0], 1)) && dn.paid === dn.got, '① 켬 = 곳간에 든 단위만큼 — 피라미 4 · 붕어 38 · 게시판도 같은 자 · 곳간에서 준 만큼만 덞', J([unit(Ev), dn]));
 const fd = () => [deal(Ev, 'crucian', 40, 'food', 9, 40), deal(Ev, 'minnow', 1, 'food', 77)];
-ok(J(fd()) === J(on(fd)) && fd()[0].got >= 1, '① 삯이 곡식이면 켬과 끔이 같음(이미 열량으로 셈)', J(fd()));
+ok(J(offArm(fd)) === J(on(fd)) && fd()[0].got >= 1, '① 삯이 곡식이면 켬과 끔이 같음(이미 열량으로 셈)', J(fd()));
 const post = () => { const E = { id: 'x', name: '시험', npcs: Array.from({ length: 100 }, (_, i) => ({ id: i })), houses: [], storage: { stone: 400 }, _consEMA: { fish: 0.05, herb: 0.05, stone: 1 }, _prodEMA: {}, _price: {} }, led = Ev.createLedger({ vidOf: () => 1, depositMap: M }), w = { day: 100, villages: [E], caravans: [] };
   led.prime(w); for (let d = 101; d < 108; d++) { w.day = d; led.scanDay(w, d, {}); } return led.board(1).map((r) => [r.item, r.qty, r.rewItem, IC.got(r.rewQty, led.deliverable.toEcon.get(r.rewItem), K)]); };
-const p0 = post(), p1 = on(post);
+const p0 = offArm(post), p1 = on(post);
 ok(J(p0) === '[["fish",1,"stone",68],["herb",1,"stone",97]]' && J(p1) === '[["fish",1,"stone",12],["herb",2,"stone",1]]', '② 새로 여는 부탁 — 끔 = 종전 · 켬 = 물고기 1개에 돌 12 · 약초는 삯이 1개가 되는 2개로 섬(0개 부탁 없음)', J([p0, p1]));
+
+// ⑥ [T2420] 마을 창 「갚는 것」도 게시판과 같은 낱개 수 — 단위 수(돌 116.36)를 그대로 적지 않는다
+const cutF = (s, a) => { const i = s.indexOf(a); return s.slice(i, s.indexOf('\n}\n', i) + 3); };
+const viewRows = (src) => { const Q = { require: (m) => require(path.join(ROOT, 'server', m)), Math, Object, isLumped: (k) => k === 'food', ko: (k) => k, B: { rows: [{ item: 'fish', qty: 1, filled: 0, remain: 1, rewItem: 'stone', rewQty: 116.363636, take: 'stone' }, { item: 'hide', qty: 4, filled: 1, remain: 3, rewItem: 'wood', rewQty: 9, rewLeft: 6.75, take: 'wood' }], nbr: [{ item: 'fish', qty: 1, rewItem: 'stone', rewQty: 38.78, take: 'stone' }, { item: 'hide', qty: 2, rewItem: 'wood', rewQty: 9 }] } };
+  vm.createContext(Q); vm.runInContext(cutF(src, 'function _requests('), Q); const r = vm.runInContext('_requests(B)', Q); return [r.rows[0].rewQty, r.rows[1].rewQty, r.rows[1].rewLeft, r.nbr[0].rewQty, r.nbr[1].rewQty]; };
+const VSRC = rd('server/village-view.js'), VWANT = '[116,9,6,38,9]';
+ok(J(viewRows(VSRC)) === VWANT, '⑥ 마을 창 부탁 줄 · 이웃 줄의 삯 = 가방 낱개(내림) · 온 수는 그대로', J(viewRows(VSRC)));
 
 // ── 클라 ──
 const cut = (s, a, b) => { const i = s.indexOf(a); return i < 0 ? '' : s.slice(i, s.indexOf(b, i) + b.length); };
@@ -77,5 +85,6 @@ console.log('\n미끼');
 const s1 = LB.swap(rd('server/events.js'), 'rew: +(gU * rate + c.rew', 'rew: +(gU + c.rew'), s2 = LB.swap(LSRC, 'const keep = Math.max(use ? Math.ceil(+use[top.k] || 0) : 0,', 'const keep = Math.max(0,');
 const r1 = unit(loadEvents(s1.src)); ok(s1.n === 1 && J(r1) === '[0,0]', '미끼 ㉠ 약속한 값을 안 곱함 → ① 빨강 — 바꾼 자리 1곳', J(r1));
 ok(s2.n === 1 && !keepUse(client(s2.src)), '미끼 ㉡ 걸음에 쓸 몫을 안 남김 → ④ 빨강 — 바꾼 자리 1곳', String(s2.n));
+const s3 = LB.swap(VSRC, 'rewQty: _rewN(r, r.rewQty), line', 'rewQty: r.rewQty, line'); ok(s3.n === 1 && J(viewRows(s3.src)) === '[116.363636,9,6,38,9]', '미끼 ㉢ 단위 수를 그대로 적음 → ⑥ 빨강 — 바꾼 자리 1곳', String(s3.n));
 console.log(`\n${fail ? '✗' : '✓'} ${pass} 통과 · ${fail} 실패`);
 process.exit(fail ? 1 : 0);
