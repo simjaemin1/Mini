@@ -30723,6 +30723,48 @@
    ],
    "long": true
   },
+  "test-t2436-shore-fire.js": {
+   "cls0": "가",
+   "why0": "",
+   "cls": "가",
+   "maxSec": 0.2,
+   "same5": true,
+   "core": true,
+   "why": "core",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 0.2,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.2,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.2,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.2,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.2,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "가"
+  },
   "test-t2437-pick-wear.js": {
    "cls0": "다",
    "why0": "존 · central · listen · fixture-boot",
@@ -30775,7 +30817,31 @@
    "runs": [
     {
      "rc": 0,
-     "secs": 43,
+     "secs": 38.4,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 38.9,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 46.8,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 42.9,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 39.7,
      "green": true,
      "fails": []
     }
@@ -30786,52 +30852,11 @@
     "spawnSync node"
    ],
    "cls": "다",
-   "maxSec": 43,
-   "same5": null,
-   "core": false,
-   "why": "서버 1판만 잼"
-  },
-  "test-t2436-shore-fire.js": {
-   "cls0": "가",
-   "why0": "",
-   "cls": "가",
-   "maxSec": 0.2,
+   "maxSec": 46.8,
    "same5": true,
-   "core": true,
-   "why": "core",
-   "runs": [
-    {
-     "rc": 0,
-     "secs": 0.2,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 0.2,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 0.2,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 0.2,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 0.2,
-     "green": true,
-     "fails": []
-    }
-   ],
-   "dyn": "가"
+   "core": false,
+   "why": "srv",
+   "srv": true
   },
   "test-t721-apply.js": {
    "cls0": "나",
