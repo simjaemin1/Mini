@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @regress
-// @bait 6
+// @bait 7
 // === scripts/test-t2435-hut-trip.js — 움집 재료는 가는 김에 다음 단계 몫까지 (T2435) ===
 // ★왜 [지시 T2435] 움집이 네 단계라 칸이 단계마다 손님을 움집터로 되돌려 보냈다가 다시 내보냈다(지난 판 열한 손님이 한 채에 두 ~ 네 번 · 250 ~ 850걸음).
 // 클라(vm · 제품 글자 · 단계 재료 · 무게 · 곡선은 서버 표):
@@ -10,7 +10,8 @@
 //   ④ 돌아갈 때까지의 허기가 20 밑이면 종전대로 돌아감
 //   ⑤ 터 곁에서 본 갈대를 기억하면 풀은 거기서 · 가진 것과 지금 단계 몫은 두고 모자란 수만 · 연장이 없거나 자연물이 안 보이면 종전 칸
 //   ⑥ 걷기 — 칸대로만 하는 손님이 움집을 끝까지 짓고, 나간 번과 걸은 초가 종전보다 적고, 말이 뒤집히지 않음(여러 자리)
-// 미끼: ㉠ 늘 종전 칸 → ⑥ · ㉡ 짐을 안 셈 → ② · ㉢ 0.6 규칙 없음 → ③ · ㉣ 허기를 안 봄 → ④ · ㉤ 가진 것을 안 뺌 → ⑤ · ㉥ 갈대를 안 기억 → ⑤
+//   ⑦ 집터 바닥에 내려놓은 재료 — 새로 구하는 곳보다 가까우면 그 더미부터(더 가까운 나무가 있으면 나무) · 멀리서 셈할 때도 그만큼 덜 모음
+// 미끼: ㉠ 늘 종전 칸 → ⑥ · ㉡ 짐을 안 셈 → ② · ㉢ 0.6 규칙 없음 → ③ · ㉣ 허기를 안 봄 → ④ · ㉤ 가진 것을 안 뺌 → ⑤ · ㉥ 갈대를 안 기억 → ⑤ · ㉦ 바닥 더미를 안 봄 → ⑦
 'use strict';
 const path = require('path'), fs = require('fs'), vm = require('vm'), LB = require('./lib-bait');
 const ROOT = path.join(__dirname, '..'), rd = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8'), J = JSON.stringify;
@@ -43,7 +44,7 @@ function client(src) {
     X.__I = Object.assign({ me: G.me, off: { x: OX, y: OY }, words: DW, wordsCell: S32, wordsNear: 2, itemKo: (k) => KO[k] || k, weights: W, bag: Object.assign({}, G.bag), inv: { wood: G.bag.wood | 0, stone: G.bag.stone | 0 }, carry: { kg, cap: CAP, mv }, foodFx: {}, toolCfg: TC, recipes: RCP, anchor: () => null, tools: G.tools.map((t) => ({ id: t, type: t, d: 90 })), held: G.held || null,
       state: { vid: 1, lotOk: true, lot: { x: SITE.x - OX, y: SITE.y - OY, r: 320 } }, join: { member: { vid: 1 } }, firstJoin: { cost: FL.cost }, firstLot: FL, myLot: { x: SITE.x, y: SITE.y, inside: d <= 1.5 }, myLot9: { x: SITE.x, y: SITE.y, inside: d <= 1.5 }, mySite: site, myHut: G.stage >= 4,
       hunger: G.hunger == null ? 80 : G.hunger, fishPile: { drain: G.drain == null ? 0.01 : G.drain, sps: 2 * mv }, reach: () => null,
-      nearRes: (t, o1) => near(res.filter((q) => t.indexOf(q.res) >= 0 && !(o1 && o1.skip && o1.skip.has(`${Math.round(q.x)},${Math.round(q.y)}`)))), nearReed: () => near(reeds), lotSeen: () => G.seen || null }, o); return X.__I; };
+      nearRes: (t, o1) => near(res.filter((q) => t.indexOf(q.res) >= 0 && !(o1 && o1.skip && o1.skip.has(`${Math.round(q.x)},${Math.round(q.y)}`)))), nearReed: () => near(reeds), lotSeen: () => G.seen || null }, G.floor ? { lotFloor: { half: 2.5 }, myLotFloor: { seen: d <= 15, items: G.floor, piles: Object.keys(G.floor).map((k, i) => ({ id: 'g' + i, k, n: G.floor[k], x: SITE.x - OX, y: SITE.y - OY })) } } : {}, o); return X.__I; };
   const plan = (G, o) => { input(G, o); const p = run('onbNextPlan(__I)'); return p && { p, ahead: !!p.hutAhead, item: p.item, t: (p.guide || []).map((q) => (q && q.k ? `[${q.k}]` : q)).join(''), at: p.target || null, btn: p.btn || null, noun: p.noun || null }; };
   const note = (G) => { input(G); run("if (typeof onbHutReedNote === 'function') onbHutReedNote(__I)"); };
   const put = (type, q) => { (type === 'reed' ? reeds : res).push(Object.assign({ res: type }, q)); };
@@ -107,6 +108,11 @@ function say(src) {
   C.clear(); C.put('reed', P(5, 0)); C.note(G0({ me: P(1, 1) })); C.put('reed', P(0, -72)); C.put('tree', P(3, -60)); C.put('rock', P(-8, -60)); const near = C.plan(G0({ stage: 2, tools: ['axe', 'pickaxe'], bag: { rafter: 6, fiber: 3 } }));
   return { a, stone, make, done, keep, none, noTool, grass, near };
 }
+// ⑦ 움집터를 판 손님이 곁에 내려놓은 나무 아홉 개
+function floor(src) {
+  const C = client(src), at = (o, t) => { const G = G0(Object.assign({ stage: 1, tools: ['axe', 'pickaxe'], bag: {}, me: P(8, 0) }, o)); around(C, G.me, t, 9, null); return C.plan(G); };
+  return { pile: at({ floor: { wood: 9 } }, 40), close: at({ floor: { wood: 9 } }, 2), none: at({}, 40), far: at({ me: P(0, -60), bag: { pillar: 2 }, floor: { wood: 3 } }, 3) };
+}
 // ⑥ 칸대로만 하는 손님 — 곡괭이를 만든 자리에서 다 지을 때까지. 나무 6 · 바위 6 · 갈대 1개씩.
 function walk(src, o) {
   const C = client(src), G = G0(o); let t = 0, trips = 0, out = false, i = 0, turns = 0, last = null;
@@ -138,11 +144,12 @@ const H = hungry(LSRC); ok(H.full.ahead && !H.low.ahead && H.mid.filter((v, i) =
 ok(A.keep.ahead && A.keep.noun === '나무' && /나무 3개가 더 있어야/.test(A.keep.t) && A.keep.p.use && A.keep.p.use.pillar === SM[1].need.pillar, '⑤ 지금 단계 몫은 두고 다음 단계의 모자란 수만', J([A.keep.t, A.keep.p.use]));
 ok(A.grass.ahead && A.grass.noun === '갈대 물가' && /풀 12개가 더 있어야/.test(A.grass.t) && !A.near.ahead && A.near.noun === '움집터', '⑤ 터 곁에서 본 갈대가 있으면 풀은 거기서', J([A.grass.t, A.near.t]));
 ok(!A.none.ahead && !A.noTool.ahead && A.none.item === '내 집터로 가기', '⑤ 자연물이 안 보이거나 벨 연장이 없으면 종전 칸');
-const old = LB.swap(LSRC, 'if (p && p.homeStep && p.target) p = onbHutGo(p, I, K);', ''), w1 = walks(LSRC), w0 = walks(old.src);
+const FQ = floor(LSRC); ok(FQ.pile.item === '집터에 둔 재료 줍기' && FQ.pile.at.x === SITE.x && FQ.close.noun === '나무' && FQ.none.noun === '나무' && !FQ.far.ahead, '⑦ 집터 바닥의 재료부터 · 더 가까운 나무가 있으면 나무 · 바닥에 있는 것은 더 안 모음', J([FQ.pile.t, FQ.close.item, FQ.none.item, FQ.far.item]));
+const old = LB.swap(LSRC, 'if (p && p.homeStep) p = p.target && ONB_HUT_SITE[p.noun] ? onbHutGo(p, I, K) : onbHutPile(p, I);', ''), w1 = walks(LSRC), w0 = walks(old.src);
 ok(w1.every(([, q], i) => q.done && q.turns === 0 && q.trips <= w0[i][1].trips && q.t <= w0[i][1].t) && w1.filter(([, q], i) => q.trips < w0[i][1].trips && q.t < w0[i][1].t).length >= 3, '⑥ 칸대로만 걸어 움집을 다 지음 · 나간 번과 걸은 초가 종전보다 적음 · 안 뒤집힘', '\n      ' + w1.map(([n, q], i) => `${n}: 종전 ${J(w0[i][1])} → ${J(q)}`).join('\n      '));
 
 console.log('\n미끼');
-const b2 = LB.swap(LSRC, 'const v = onbLoadMul(kg / C.cap), d = st(p, q);', 'const v = 1, d = st(p, q);'), b3 = LB.swap(LSRC, 'r.low < Math.min(ONB_HUT_SLOW, zero.low) - 1e-9 || ', ''), b4 = LB.swap(LSRC, ' || !fed(r, can.filter((k) => c[k] > 0).length)', ''), b5 = LB.swap(LSRC, 'n = want[q] - (bag[q] || 0), g1 =', 'n = want[q], g1 ='), b6 = LB.swap(LSRC, 'if (r && !r.cut && !r.land) onbHutReed = {', 'if (false) onbHutReed = {');
+const b2 = LB.swap(LSRC, 'const v = onbLoadMul(kg / C.cap), d = st(p, q);', 'const v = 1, d = st(p, q);'), b3 = LB.swap(LSRC, 'r.low < Math.min(ONB_HUT_SLOW, zero.low) - 1e-9 || ', ''), b4 = LB.swap(LSRC, ' || !fed(r, can.filter((k) => c[k] > 0).length)', ''), b5 = LB.swap(LSRC, 'n = want[q] - (bag[q] || 0) - (fl[q] | 0), g1 =', 'n = want[q], g1 ='), b6 = LB.swap(LSRC, 'if (r && !r.cut && !r.land) onbHutReed = {', 'if (false) onbHutReed = {');
 const q2 = sweep(b2.src), q3 = slow(b3.src), q4 = hungry(b4.src), q5 = say(b5.src), q6 = say(b6.src);
 ok(old.n === 1 && w0.some(([, q], i) => q.trips > w1[i][1].trips), '미끼 ㉠ 늘 종전 칸 → ⑥ 빨강 — 바꾼 자리 1곳', J(w0.map(([, q]) => q.trips)));
 ok(b2.n === 1 && q2.bad.length > 0, '미끼 ㉡ 짐을 안 셈 → ② 빨강 — 바꾼 자리 1곳', q2.bad.length);
@@ -150,5 +157,6 @@ ok(b3.n === 1 && q3.on > 0, '미끼 ㉢ 0.6 규칙 없음 → ③ 빨강 — 바
 ok(b4.n === 1 && q4.low.ahead, '미끼 ㉣ 허기를 안 봄 → ④ 빨강 — 바꾼 자리 1곳');
 ok(b5.n === 1 && !/나무 2개가 더/.test(q5.a.t), '미끼 ㉤ 가진 것을 안 뺌 → ⑤ 빨강 — 바꾼 자리 1곳', q5.a.t);
 ok(b6.n === 1 && q6.near.ahead, '미끼 ㉥ 갈대를 안 기억 → ⑤ 빨강 — 바꾼 자리 1곳', q6.near.t);
+const b7 = LB.swap(LSRC, 'function onbHutPile(p, I) {', 'function onbHutPile(p, I) { return p;'), q7 = floor(b7.src); ok(b7.n === 1 && q7.pile.noun === '나무', '미끼 ㉦ 바닥 더미를 안 봄 → ⑦ 빨강 — 바꾼 자리 1곳', q7.pile.item);
 console.log(`\n${fail ? '✗' : '✓'} ${pass} 통과 · ${fail} 실패`);
 process.exit(fail ? 1 : 0);
