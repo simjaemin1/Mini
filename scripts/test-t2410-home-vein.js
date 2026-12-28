@@ -45,7 +45,8 @@ if (process.env.T2410_CHILD) {
       { const c = at(-40, 0), a = ask('ores', IT, c), b = ask('ores', IT, c, v.id), p = ask('vein', 'ore_gold', c), q = ask('vein', 'ore_gold', c, v.id), min = (o) => o && +(o.walk + o.first - o.dug).toFixed(2), T = IT.split(',').map((k) => [min(a.list[k]), min(b.list[k])]); out.same = [T.every(([x, y]) => (x === null || x === undefined ? true : y <= x + 0.02)), Math.abs(q.steps - b.list.ore_gold.steps) <= 1, !!(a.list.ore_copper && p.ok), T]; }   // ★[T2423] 마을을 실으면 온 광맥 칸을 견주므로 "답이 같음" 대신 "더 느리지 않음"
       { const u = V.filter((q) => q.id !== v.id).map((q) => [Math.hypot(q.cx - v.cx, q.cy - v.cy), q]).sort((a, b) => a[0] - b[0]).filter((q) => q[0] > 420).slice(0, 12).map((q) => q[1]).find((q) => ask('vein', 'ore_copper', free(q.cx, q.cy)).ok === false), c = free(u.cx, u.cy), a = ask('vein', 'ore_copper', c, v.id), b = ask('ores', IT, c, v.id); out.far = [a.ok, a.back === v.id, a.steps > Math.hypot(c[0] - v.cx, c[1] - v.cy), !!b.list.ore_copper]; }
       { let o = null; for (let d = 200; d < 900 && !o; d += 20) for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const c = [v.cx + a * d, v.cy + b * d]; if (c[0] > 0 && c[1] > 0 && !H.isTerrainBlockedLocal(C(c[0]), C(c[1])) && H._t2262Known(C(c[0]), C(c[1])) == null) { o = c; break; } }
-        const a = ask('vein', 'ore_copper', o, v.id), b = ask('ores', IT, o, v.id), n = ask('vein', 'ore_copper', o), no = ['tin', 'lead', 'jade', 'obsidian', 'jade_nephrite', 'silver'].map((k) => 'ore_' + k).find((k) => ask('vein', k, at(0, 0), v.id).ok === false), t = ask('vein', no, o, v.id); out.out = [a.ok, a.back === v.id, !a.out, !!b.list.ore_copper, n.ok, n.out, t.ok, t.out]; }
+        const a = ask('vein', 'ore_copper', o, v.id), b = ask('ores', IT, o, v.id), n = ask('vein', 'ore_copper', o), no = ['tin', 'lead', 'jade', 'obsidian', 'jade_nephrite', 'silver'].map((k) => 'ore_' + k).find((k) => ask('vein', k, at(0, 0), v.id).ok === false), t = ask('vein', no, o, v.id); out.out = [a.ok, a.back === v.id, !a.out, !!b.list.ore_copper, n.ok, n.out, t.ok, t.out];
+        const z = ask('ores', no, o, v.id); out.none = [z.ok, z.out, z.list && z.list[no]]; }   // ★[T2427] 마을에서도 안 닿는 광석뿐인 「광석」 물음 — 종전은 존이 통째로 죽었다
       { const c = at(40, 0), w = ask('vein', 'ore_copper', c, v.id), key = Math.floor(w.ex / 32) + '_' + Math.floor(w.ey / 32), n1 = w.homeAsk; H.minedCells.set(key, { s: 0, w: 0 }); const b = ask('vein', 'ore_copper', c, v.id); H.minedCells.delete(key); out.dug = [n1, b.homeAsk, b.ok, b.ex !== w.ex || b.ey !== w.ey];
         const z = ask('ores', IT, c, 999999); out.bad = [z.list.ore_copper, z.vid]; }
     }
@@ -89,6 +90,7 @@ const T = { a: (o) => Array.isArray(o.east) && o.east.length === 2 && o.east.eve
     ok(A.same.every(Boolean), '③ 손님 자리에서 닿으면 마을을 실어도 더 느려지지 않음 · 두 물음의 걸음 같음', J(A.same));
     ok(A.far.every(Boolean), '④ 먼 이웃 마을에서 — 부탁 마을로(`back`) · 광석 표에도 있음', J(A.far));
     ok(J(A.out) === J([true, true, true, true, false, true, false, true]), '④ 둘레 밖 들판 — 마을을 실으면 있음 · 안 실으면 종전 「밖」 · 마을에서도 안 닿는 광석은 「밖」', J(A.out));
+    ok(J(A.none) === J([false, true, null]), '④ ★[T2427] 둘레 밖에서 마을에서도 안 닿는 광석뿐인 「광석」 물음 — 「밖」으로 답함(종전은 존이 죽음)', J(A.none));
     ok(A.east[0].asked === 3 && A.east[1].asked === 0 && A.dug[0] === 0 && A.dug[1] === 1 && A.dug[2] && A.dug[3], '⑤ 마을 쪽 찾기는 하루 한 번 · 다 판 칸이면 다시 재서 딴 칸', J([A.east.map((e) => e.asked), A.dug]));
     ok(A.bad[0] === null && A.bad[1] === 999999, '⑤ 없는 마을 번호 = 종전 답', J(A.bad));
   }
