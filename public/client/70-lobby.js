@@ -445,6 +445,7 @@ function onbJoinPlan(I, s, lot, inLot, K) {
   const so = (!inLot && lot && I.me && I.words && I.lotSpot) ? I.lotSpot(lot) : null;
   if (so && so.far) return round(so);
   const lw = (!inLot && lot && (!so || so.cut)) ? onbLotWay(I) : null;   // ★[T2424] 화면이 아는 땅 밖 — 서버가 답한 걷는 길
+  if (lw && lw.shut) return onbLotShut(I);   // ★[T2433] 정말 길이 없는 자리
   if (lw) return { stage: 'claim', item: '사유지 터 잡기', target: lw.none ? lot : null, claimStep: true, lotWay: true, guide: lw.none ? ['지금 선 곳에서 걸어서 닿는 길을 찾지 못했습니다. 화살표 쪽으로 가면 빈터입니다.'] : [`빈터는 걸어서 모두 ${lw.steps}걸음쯤입니다 — ${lw.dir}으로 ${lw.n}걸음 옮기십시오.`] };
   if (!inLot) {
     return { stage: 'claim', item: '사유지 터 잡기', target: lot, claimStep: true,
@@ -479,7 +480,7 @@ function onbJoinPlan(I, s, lot, inLot, K) {
 function onbLotWay(I) { return onbLegWay(I, (I && I.reach && I.me) ? I.reach(ONB_REACH_LOT) : null); }
 function onbLegWay(I, A) {   // 토막 답 하나 → { dir, n, steps } | { none } | null(종전 글)
   if (!A || A.out || A.line) return null;
-  if (!A.ok) return { none: true };
+  if (!A.ok) return A.shut ? { none: true, shut: true } : { none: true };
   if (!A.dir || !(A.n >= 1)) return null;
   const off = I.off || { x: 0, y: 0 }, went = Math.min(A.n - 1, Math.round(Math.hypot(I.me.x - off.x - A.x, I.me.y - off.y - A.y) / (I.wordsCell > 0 ? I.wordsCell : Infinity)));
   return { dir: A.dir, n: A.n - went, steps: Math.max(1, A.steps - went) };
@@ -4019,6 +4020,13 @@ function onbSpotSay(I, noun, t) {
   if (!I || !t) return null;
   const off = I.off || { x: 0, y: 0 }, W = onbWaySay(I, ONB_REACH_SPOT, `${Math.floor((t.x - off.x) / 32)}_${Math.floor((t.y - off.y) / 32)}`, noun, t);
   return W && !W.none ? W : null;
+}
+// ★★[T2433 2026-12-28 · PM 카드] 빈터까지 이어진 길이 정말 없는 자리(서버 `shut`) — "화살표 쪽으로 가면 빈터입니다"는 손님을 물가에 세운다. 돌아갈 마을(제 마을 · 다녀오던 이웃 가운데 가까운 쪽)과 거기까지의 길을 말한다.
+function onbLotShut(I) {
+  const s = I.state || {}, me = I.me, L = [s.vid, I.trip && I.trip.vid].filter((v) => v != null).map((v) => ({ v, a: I.anchor ? I.anchor(v) : null })).filter((q) => q.a);
+  L.sort((p, q) => Math.hypot(p.a.x - me.x, p.a.y - me.y) - Math.hypot(q.a.x - me.x, q.a.y - me.y));
+  const b = L[0], n = b ? `${b.a.name || '처음'} 마을` : '', t = b ? { x: b.a.x, y: b.a.y } : null, W = b ? onbHomeSay(I, b.v, n, t) : null, w = W && !W.none ? W : b ? onbWordsWhere(I, n, t) : null;
+  return { stage: 'claim', item: '사유지 터 잡기', target: null, claimStep: true, lotWay: true, guide: [`지금 선 곳에서 빈터까지는 물과 바위에 막혀 걸어갈 길이 없습니다. ${b ? `먼저 ${n}로 돌아가십시오.` : '왔던 쪽으로 돌아가십시오.'}${w ? ` ${w.text}` : ''}`] };
 }
 // ★★[T2432 2026-12-28 · PM 카드] 터 재료를 어디서 모으나 — 선 자리에서 모아 지고 가기 ↔ 먼저 빈터로 가서 그 둘레에서 모으기, 걷는 초가 짧은 쪽(때리는 초는 어디서나 같아 뺀다).
 //   왜: 이웃 마을을 이어 돌다 문이 거기서 열리면(T2427) 칸이 그 자리에서 나무 12 · 돌 8(68 kg)을 모으게 해, 여름 임업1 손님이 빈터까지 596걸음을 0.4배로 13분 지고 걸었다(보고/T2432 1절 표).

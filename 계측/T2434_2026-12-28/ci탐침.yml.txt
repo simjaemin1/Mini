@@ -1,0 +1,39 @@
+# 임시 — T2434 탐침(다음 커밋에서 지운다)
+name: probe-t2434
+on:
+  push:
+    branches: ['claude/project-thread-2me5d0']
+    paths: ['.github/workflows/probe-t2434.yml']
+concurrency: { group: 'probe-${{ github.sha }}' }
+jobs:
+  line:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy: { fail-fast: false, matrix: { n: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: |
+          set +e
+          D=계측/T2434_2026-12-28
+          for i in 1 2 3; do
+            echo "ROW $(node $D/probe.js $D/옛하네스_main14aa5442.js old-${{ matrix.n }}-$i 2>&1 | tail -1)"
+            echo "ROW $(node $D/probe.js scripts/test-t2415-line-keep.js new-${{ matrix.n }}-$i 2>&1 | tail -1)"
+          done
+          node scripts/test-t2415-line-keep.js > /tmp/n.log 2>&1; echo "ROW {\"tag\":\"plain-${{ matrix.n }}\",\"rc\":$?}"; grep '✗' /tmp/n.log
+          exit 0
+  kin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy: { fail-fast: false, matrix: { h: [test-t2417-keep-more, test-t2103-voc-memo, test-t1471-land-fit], n: [1, 2, 3, 4, 5] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: |
+          set +e
+          for i in 1 2; do s=$(date +%s); node scripts/${{ matrix.h }}.js > /tmp/k.log 2>&1; rc=$?; echo "ROW {\"tag\":\"${{ matrix.h }}-${{ matrix.n }}-$i\",\"rc\":$rc,\"sec\":$(($(date +%s)-s))}"; grep '✗' /tmp/k.log; done
+          exit 0
