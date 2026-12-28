@@ -2435,14 +2435,10 @@ function onbFishPile(I, steps, bagH) {
   const go = steps / Q.sps, trip = 2 * go * Q.drain, bake = Q.cookSec * Q.drain;
   if (I.hunger - (go + Q.cookSec) * Q.drain <= ONB_HUNGER_HURT) return null;
   const got = F.h - F.n * bake, one = F.h / F.n - bake - (Q.fishSec > 0 ? Q.fishSec : 0) * Q.drain;
-  const left = (one > 0 ? Math.max(0, want) + (onbPileIdle(Q, go, F.n) ? one : 0) : 0) + trip - got;   // ★[T2429 ㉯] 한 마리 더
+  const left = (one > 0 ? Math.max(0, want) : 0) + trip - got;
   if (!(left > 0)) return null;
   return { n: F.n, more: one > 0 ? Math.ceil(left / one) : 0, steps: Math.round(steps) };
 }
-// ★★[T2429 ㉯ 2026-12-28 · PM 카드] 셈이 다 찼어도, 그만큼을 걸고 나서 물가에 다녀올 짬이 안 나면 한 마리만 더 — 봄 판은 불이 17 ~ 24걸음인데 한 마리씩 걸고 20초를 섰다(보고/T2429).
-//   같은 수를 굽는 초로 견준다: 지금 가면 [다녀오기 + n마리 굽기] 뒤에 또 [다녀오기 + 한 마리 낚기 + 굽기] · 한 마리 더 낚고 가면 [낚기 + 다녀오기 + n+1마리 굽기] — 다녀오는 걸음 한 번이 준다.
-//   이미 짬이 나면(T2418 문턱 = 다녀오는 초 + 한 마리 낚는 초 ≤ 다 익는 초) 굽는 동안 낚으니 안 늘린다. 남은 몫에 한 마리 몫만 더하므로 거리 · 허기가 조금 바뀌면 모을 수도 한 마리 안에서 바뀐다.
-function onbPileIdle(Q, go, n) { return go > 0 && 2 * go + (Q.fishSec > 0 ? Q.fishSec : ONB_FISH_SEC) > n * Q.cookSec; }
 // 걸어서 닿는 불까지 걸음 — 서버 답은 물은 자리에서 센 것이라, 새 답이 오기 전이면 그 자리에서 지금 자리까지를 더한다(가을 광산4: 85걸음 떨어진 물가에서 앞 자리의 "1걸음"으로 셈해 두 마리만 들고 나섬)
 function onbFireSteps(I, RC) {
   const Q = I.fishPile, d = (Q && Q.at && RC.x != null && RC.y != null) ? Math.hypot(Q.at.x - RC.x, Q.at.y - RC.y) / I.wordsCell : 0;

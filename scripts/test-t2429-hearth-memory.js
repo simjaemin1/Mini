@@ -1,18 +1,18 @@
 #!/usr/bin/env node
 // @regress
 // @bait 2
-// === scripts/test-t2429-hearth-memory.js — 아까 굽던 마을 화덕을 기억 · 굽는 짬이 안 나면 한 마리 더 (T2429) ===
+// === scripts/test-t2429-hearth-memory.js — 아까 굽던 마을 화덕을 기억 · 시작한 끼니를 잇기 (T2429) ===
 // ★왜 [지시 T2429] 가을 광산3 손님이 60분 내내 물고기 한 마리를 낚아 110걸음을 걸어 굽고 되돌아왔다. 모아 굽기(T2399)가 안 선 까닭 = 물가에서 물으면 서버가 「닿는 불 없음」 이라 답함
-//   (손님이 멀어져 마을 둘레가 잠들면 그 화덕이 둘레 불 목록에 없다). 봄 판은 불이 17 ~ 24걸음인데 한 마리씩 걸고 20초를 섰다.
+//   (손님이 멀어져 마을 둘레가 잠들면 그 화덕이 둘레 불 목록에 없다).
 // 제품 칸(`onbNextPlan`)과 답 받는 함수(`onbReachTake`)를 vm 에 그대로 올려 부른다. 몸 · 불 · 찾는 둘레는 서버 정본에서.
 //   ① 클라가 쥔 둘레 = 서버 값
 //   ② 화덕 곁에서 답을 들은 뒤 물가에서 "없음" → 한 마리면 더 낚으라 · 다 모으면 그 화덕 쪽 · 걸음(배고픔 칸 · 집 없는 손님의 제 먹을 것 칸)
 //   ③ 잊는 때 — 화덕에서 40걸음 안의 "없음" · 둘레 밖 · 모닥불 · 답 받은 적 없음 · 들판("out") → 종전 글(손수 불) · 새 답이 오면 새 답
 //   ④ 바로 굽는 때(첫 끼 앞 · 3단계 · 체력 깎일 자리)는 기억한 화덕으로 곧장
-//   ⑤ 짬이 안 나면 한 마리 더 — 가까운 불에서 하나 늘고 · 걸음 1 ~ 120 에서 줄지 않고 한 마리 넘게 안 튐 · 짬이 나는 자리는 그대로
+//   ⑤ 모을 수는 걸음 1 ~ 120 에서 줄지 않고 한 걸음에 한 마리 넘게 안 튐
 //   ⑥ 칸만 따르는 손님 60분(물가에서는 늘 "없음"): 다녀온 번이 줄고 가장 낮은 허기가 안 낮아지고 0 에 안 닿음
 //   ⑦ 시작한 끼니는 먹을 것 답이 자리마다 갈려도(없음 ↔ 60걸음) · 제 마을을 나서도 잇는다 · 시작 앞과 배고픔이 가신 뒤는 가던 길
-// 미끼: ㉠ 화덕을 안 기억함 → ② · ㉡ 한 마리 더를 안 셈 → ⑤
+// 미끼: ㉠ 화덕을 안 기억함 → ② · ㉡ 시작한 끼니를 안 이음 → ⑦
 'use strict';
 const path = require('path');
 const fs = require('fs');
@@ -98,12 +98,13 @@ function clientRun(src) {
   r.spring = [bom(null), bom(1), bom(null), bom(null, calm), bom(null)].map((q) => q.item);
   return r;
 }
+const GO = '어촌14 마을로 가기', FI = '물고기 낚기';
 const T = {
   a: (r) => r.one.sf === 'fish' && /1마리 있습니다\. 불까지 110걸음이니 \d+마리쯤 더 낚아/.test(r.one.t) && [r.full, r.twice].every((q) => q.sf === 'cook' && /걸어서 닿는 화덕은 .*?으로 110걸음입니다/.test(q.t)),
-  b: (r) => r.need[19] === 2 && r.need[2] === 1,
+  b: (r) => r.trip.join('|') === [GO, FI, FI, '물 마시기', '구운 누치 받으러 가기', GO, GO].join('|'),
   mono: (r) => [r.need, r.need26].every((A) => A[119] > A[0] && A.every((n, i) => !i || (n >= A[i - 1] && n - A[i - 1] <= 1))),
 };
-console.log('\n=== 아까 굽던 화덕 기억 · 한 마리 더 (T2429) ===');
+console.log('\n=== 아까 굽던 화덕 기억 · 시작한 끼니 (T2429) ===');
 const R = clientRun(LSRC), noFire = (q) => /구울 불이 없습니다/.test(q.t);
 ok(R.FAR === FAR, '① 화덕을 기억하는 둘레 = 서버가 불을 찾는 둘레', `${R.FAR} · ${FAR}`);
 ok(T.a(R), '② 물가에서 "없음"이어도 한 마리면 더 낚으라 · 다 모으면 그 화덕으로(다시 물어 또 "없음"이어도)', `${R.one.t} | ${R.full.t}`);
@@ -112,18 +113,16 @@ ok(/130걸음입니다/.test(R.round.t), '② 돌아가는 몫(답 걸음 − �
 ok([R.never, R.gone, R.far, R.camp, R.out].every(noFire) && !noFire(R.edge), '③ 잊는 때 다섯은 종전 글(손수 불) · 41걸음은 아직 기억', [R.never, R.gone, R.far, R.camp, R.out, R.edge].map((q) => q.item).join(' · '));
 ok(/화덕은 남쪽으로 7걸음/.test(R.fresh.t), '③ 새 답이 오면 새 답', R.fresh.t);
 ok(R.now.every((q) => q.sf === 'cook' && /110걸음/.test(q.t)), '④ 첫 끼 앞 · 3단계 · 체력 깎일 자리는 곧장 그 화덕으로', R.now.map((q) => q.item).join(' · '));
-ok(T.b(R), '⑤ 불 20걸음 · 허기 57.5 — 한 마리로 안 가고 둘 · 3걸음이면 굽는 동안 낚으니 하나', `20걸음 ${R.need[19]} · 3걸음 ${R.need[2]}`);
 ok(T.mono(R), '⑤ 불이 멀수록 안 줄고 한 걸음에 한 마리 넘게 안 튐(허기 57.5 · 26)', `허기 57.5: ${R.need[0]} · ${R.need[29]} · ${R.need[59]} · ${R.need[119]} | 허기 26: ${R.need26[0]} · ${R.need26[59]} · ${R.need26[119]}`);
 ok(R.live.low > 11 && R.live.end >= 34 && R.live.per >= 4, '⑥ 칸만 따르는 손님 60분(불 110걸음 · 물가는 늘 "없음") — 허기가 체력 깎일 자리에 안 닿고 시작 밑으로 안 끝남 · 한 번에 넷 넘게', JSON.stringify(R.live));
-const GO = '어촌14 마을로 가기', FI = '물고기 낚기';
-ok(R.trip.join('|') === [GO, FI, FI, '물 마시기', '구운 누치 받으러 가기', GO, GO].join('|'), '⑦ 가을 — 시작한 끼니는 먼 먹을 것 답이 와도 이음(물 마시기가 끼어도 · 불에 건 것도 받으러) · 시작 앞과 배고픔이 가신 뒤는 가던 길', R.trip.join(' → '));
+ok(T.b(R), '⑦ 가을 — 시작한 끼니는 먼 먹을 것 답이 와도 이음(물 마시기가 끼어도 · 불에 건 것도 받으러) · 시작 앞과 배고픔이 가신 뒤는 가던 길', R.trip.join(' → '));
 ok(R.spring.join('|') === [GO, FI, FI, GO, GO].join('|'), '⑦ 봄 — 제 마을 안에서 시작한 끼니는 마을을 나서도 이음', R.spring.join(' → '));
 
 console.log('\n미끼');
-const B = { a: [' || onbCookWas(P, msg);', ';'], b: ['(onbPileIdle(Q, go, F.n) ? one : 0)', '0'] };
+const B = { a: [' || onbCookWas(P, msg);', ';'], b: ['if (I.mealGo && (p.questStep', 'if (false && (p.questStep'] };
 const bait = (k) => { const n = LB.count(LSRC, B[k][0]); let red = false; if (n === 1) { try { red = !T[k](clientRun(LSRC.replace(B[k][0], () => B[k][1]))); } catch (e) { red = false; } } return { n, red }; };   // 사본이 죽은 빨강은 안 셈
 const ba = bait('a'), bb = bait('b');
 ok(ba.n === 1 && ba.red, '미끼 ㉠ 화덕을 안 기억함 → ② 빨강 — 바꾼 자리 1곳', `${ba.n}`);
-ok(bb.n === 1 && bb.red, '미끼 ㉡ 한 마리 더를 안 셈 → ⑤ 빨강 — 바꾼 자리 1곳', `${bb.n}`);
+ok(bb.n === 1 && bb.red, '미끼 ㉡ 시작한 끼니를 안 이음 → ⑦ 빨강 — 바꾼 자리 1곳', `${bb.n}`);
 console.log(`\n${fail ? '✗' : '✓'} ${pass} 통과 · ${fail} 실패`);
 process.exit(fail ? 1 : 0);
