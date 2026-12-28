@@ -30445,46 +30445,135 @@
    ],
    "srv": true
   },
-  "test-t2429-hearth-memory.js": {
+  "test-t2427-next-neighbor.js": {
    "cls0": "가",
    "runs": [
     {
      "rc": 0,
-     "secs": 0.3,
+     "secs": 0.2,
      "green": true,
      "fails": []
     },
     {
      "rc": 0,
-     "secs": 0.3,
+     "secs": 0.1,
      "green": true,
      "fails": []
     },
     {
      "rc": 0,
-     "secs": 0.3,
+     "secs": 0.2,
      "green": true,
      "fails": []
     },
     {
      "rc": 0,
-     "secs": 0.3,
+     "secs": 0.1,
      "green": true,
      "fails": []
     },
     {
      "rc": 0,
-     "secs": 0.3,
+     "secs": 0.2,
      "green": true,
      "fails": []
     }
    ],
    "dyn": "가",
    "cls": "가",
-   "maxSec": 0.3,
+   "maxSec": 0.2,
    "same5": true,
    "core": true,
    "why": "core"
+  },
+  "test-t2428-spot-way.js": {
+   "cls0": "다",
+   "why0": "존 · central · listen · fixture-boot",
+   "cls": "다",
+   "maxSec": 38.9,
+   "same5": true,
+   "core": false,
+   "why": "srv",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 37.5,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 37,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 36.7,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 38.9,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 38,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "다",
+   "child": [
+    "spawn node",
+    "spawnSync node"
+   ],
+   "srv": true
+  },
+  "test-t2430-make-hold.js": {
+   "cls0": "가",
+   "why0": "",
+   "cls": "가",
+   "maxSec": 0.1,
+   "same5": true,
+   "core": true,
+   "why": "core",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 0.1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.1,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "가"
   },
   "test-t721-apply.js": {
    "cls0": "나",
@@ -33210,85 +33299,43 @@
    ],
    "srv": true
   },
-  "test-t2430-make-hold.js": {
-   "cls0": "가",
-   "why0": "",
-   "cls": "가",
-   "maxSec": 0.1,
-   "same5": true,
-   "core": true,
-   "why": "core",
-   "runs": [
-    {
-     "rc": 0,
-     "secs": 0.1,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 0.1,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 0.1,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 0.1,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 0.1,
-     "green": true,
-     "fails": []
-    }
-   ],
-   "dyn": "가"
-  },
-  "test-t2427-next-neighbor.js": {
+  "test-t2429-hearth-memory.js": {
    "cls0": "가",
    "runs": [
     {
      "rc": 0,
-     "secs": 0.2,
+     "secs": 0.3,
      "green": true,
      "fails": []
     },
     {
      "rc": 0,
-     "secs": 0.1,
+     "secs": 0.3,
      "green": true,
      "fails": []
     },
     {
      "rc": 0,
-     "secs": 0.2,
+     "secs": 0.3,
      "green": true,
      "fails": []
     },
     {
      "rc": 0,
-     "secs": 0.1,
+     "secs": 0.3,
      "green": true,
      "fails": []
     },
     {
      "rc": 0,
-     "secs": 0.2,
+     "secs": 0.3,
      "green": true,
      "fails": []
     }
    ],
    "dyn": "가",
    "cls": "가",
-   "maxSec": 0.2,
+   "maxSec": 0.3,
    "same5": true,
    "core": true,
    "why": "core"
