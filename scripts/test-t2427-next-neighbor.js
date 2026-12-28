@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @regress
-// @bait 6
+// @bait 7
 // === scripts/test-t2427-next-neighbor.js — 이웃 부탁을 채운 자리에서 다음 이웃으로 바로 · 광맥 답을 기다리는 동안 할 일 먼저 (T2427) ===
 // ★왜 [지시 T2427 · 보고/T2425 3-1 · 3-2] 부탁 하나마다 제 마을로 되돌아와 여름 임업1 의 빈터 문이 50분에야 열렸다. 또 손님 여섯이 들어오자마자 「잠시만 기다리십시오」 앞에 5 ~ 80초 섰다.
 // 클라 칸(vm · 제품 글자 그대로 · 서버 0줄):
@@ -9,7 +9,7 @@
 //   ③ 여기서 못 얻은 부탁은 두고 가고, 다음 이웃에서 도로 권하지 않는다
 //   ④ 답 전 — 빈터 없는 손님은 마을 창 · 재료 · 이웃 부탁 · 물고기 부탁 · (배고프면) 먹을 것 · (첫 답 앞이면) 하루치 먹을 것 · 다 없으면 종전 기다림 · 광석 이름은 안 말함
 //   ⑤ 답이 온 뒤 — 문 여는 길이 있으면 같은 걸음 그대로 · 하루치 모으기였으면 그 광석으로 한 번 바뀌고 다시 묻는 동안에도 안 되돌아감
-// 미끼: ㉠ 다음 이웃을 안 말함 → ① · ㉡ 길을 제 마을부터 물음 → ① · ㉢ 제 마을 부탁 소문을 안 봄 → ② · ㉣ 두고 온 부탁을 안 적음 → ③ · ㉤ 답 전 걸음을 뺌 → ④ · ㉥ 답 전을 모름(금을 말함) → ④
+// 미끼: ㉠ 다음 이웃을 안 말함 → ① · ㉡ 길을 제 마을부터 물음 → ① · ㉢ 제 마을 부탁 소문을 안 봄 → ② · ㉣ 두고 온 부탁을 안 적음 → ③ · ㉤ 답 전 걸음을 뺌 → ④ · ㉥ 답 전을 모름(금을 말함) → ④ · ㉦ 첫 물음만 첫 답으로 침 → ⑤
 'use strict';
 const path = require('path'), fs = require('fs'), vm = require('vm'), LB = require('./lib-bait');
 const ROOT = path.join(__dirname, '..'), rd = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8'), J = JSON.stringify;
@@ -28,8 +28,8 @@ function client(src) {
   const nb = (vid, steps, o) => Object.assign({ vid, name: V[vid].name, dir: '동쪽', steps, min: Math.round(steps / 120), way: true, ago: 1, item: 'wood', qty: 1, rewItem: 'food', rewQty: 9, rewN: 9, give: ['wood'] }, o || {});
   const own = (item, n) => ({ item, remain: n, qty: n, rewQty: 9, rewN: 9, give: item === 'fish' ? ['fish', 'minnow'] : [item] });
   const ROD = { id: 'r', type: 'crude_rod', d: 9 };
-  const mem = () => vm.runInContext('({ matOn: onbMatOn, trip: onbTrip, tripNo: onbTripNo, tripAt: onbTripAt })', X);
-  const reset = (trip) => { X.__T = trip || null; vm.runInContext('onbMatOn = false; onbTrip = __T; onbTripAt = 0; for (const k of Object.keys(onbTripNo)) delete onbTripNo[k];', X); };
+  const mem = () => vm.runInContext('({ matOn: onbMatOn, oreSaid: onbOreSaid, trip: onbTrip, tripNo: onbTripNo, tripAt: onbTripAt })', X);
+  const reset = (trip) => { X.__T = trip || null; vm.runInContext('onbMatOn = false; onbOreSaid = null; onbTrip = __T; onbTripAt = 0; for (const k of Object.keys(onbTripNo)) delete onbTripNo[k];', X); };
   //   o: near · bag · boards { 마을: { rows, nbr } } · ores(답 | null) · state · I
   const go = (o) => { CLK.t += 1000; const B = o.boards || {}, at = o.near === undefined ? 1 : o.near;
     X.__I = Object.assign({ state: Object.assign({ vid: 1, contrib: 1, need: 3, firstDone: !o.greet }, o.state), greet: o.greet || null, nearVid: at, me, off: { x: 0, y: 0 }, anchor: (v) => V[v] || null, itemKo: (k) => KO[k] || k, words: () => '남쪽', wordsCell: 32, wordsNear: 1, toolCfg: TC,
@@ -54,12 +54,14 @@ function client(src) {
   // ④ ⑤
   const G = { vid: 1, lines: ['', '', ''], quest: { item: 'ore_gold', remain: 1 } }, ORE = [own('ore_gold', 1), own('ore_copper', 1)], LK = [{ name: '집', item: '나무', left: 6, ids: ['wood'] }];
   const L = { ok: true, list: { ore_copper: { steps: 40, walk: 0.3, one: 3, first: 4.6, dug: 0 }, ore_gold: { steps: 40, walk: 0.3, one: 54, first: 82, dug: 0 } } };
-  const w = (o, ores, rows) => { reset(); return go(Object.assign({ greet: G, ores, boards: { 1: { rows: rows || ORE, nbr: o.nbr || [] } } }, o)); };
+  const w = (o, ores, rows) => { reset(); if (o.said) vm.runInContext('onbOreSaid = 1', X); return go(Object.assign({ greet: G, ores, boards: { 1: { rows: rows || ORE, nbr: o.nbr || [] } } }, o)); };
   const HU = { bag: { food: 0 }, I: { bodyNeed: { thirst: 0, hunger: 1, cold: 0 }, hunger: 46, held: 'r', vvOpenFor: null } }, EMP = { bag: { food: 0 }, I: { held: 'r' } };
   const CASE = { open: [{ I: { vvOpenFor: null } }], mat: [{ I: { vvLack: LK } }], trip: [{ nbr: [nb(4, 209)] }], fish: [{ I: { held: 'r' } }, ORE.concat([own('fish', 1)])], hungry: [HU], stock: [EMP], none: [{}] };
   r.w = {}; r.g = {}; r.wt = ''; for (const k of Object.keys(CASE)) { const [o, rows] = CASE[k], a = w(o, null, rows), b = w(o, L, rows); r.w[k] = a.i; r.g[k] = b.i; r.wt += a.t; if (k === 'none') r.wait = a.wait; }
-  const other = Object.assign({}, L, { item: 'ore_tin', list: { ore_tin: null } }); r.again = w(EMP, other).i;   // 첫 답을 받은 뒤 다시 묻는 동안
-  r.own1 = [w({ bag: { food: 0 }, I: { homeOwn: true, held: 'r' }, state: { firstDone: false } }, null).i, w({ bag: { food: 0 }, I: { homeOwn: true, held: 'r' }, state: { firstDone: false } }, other).i];
+  const other = Object.assign({}, L, { item: 'ore_tin', list: { ore_tin: null } }); r.again = w(Object.assign({ said: 1 }, EMP), other).i;   // 광석 걸음을 말한 뒤 다시 묻는 동안
+  r.part = w(EMP, other).i;   // 촌장이 말한 하나만 답을 받았고 아직 아무 걸음도 안 말함
+  reset(); r.said = [mem().oreSaid]; go({ greet: G, ores: L, boards: { 1: { rows: ORE, nbr: [] } } }); r.said.push(mem().oreSaid);
+  r.own1 = [w({ bag: { food: 0 }, I: { homeOwn: true, held: 'r' }, state: { firstDone: false } }, null).i, w({ said: 1, bag: { food: 0 }, I: { homeOwn: true, held: 'r' }, state: { firstDone: false } }, other).i];
   return r;
 }
 const T = {
@@ -67,6 +69,7 @@ const T = {
   b: (r) => Object.values(r.back).every((i) => i === '가 마을로 돌아가기') && !/라 마을/.test(r.open),
   c: (r) => r.left[0] === '다 마을로 가기' && r.left[1] === '가 마을로 돌아가기',
   d: (r) => J(r.w) === J({ open: '마을 창 열기', mat: '마을 재료 — 나무 모으기', trip: '이웃 마을 부탁 — 라', fish: '물고기 낚기', hungry: '물고기 낚기', stock: '물고기 낚기', none: '광맥 찾기' }) && r.wait && !/금 광석|구리 광석/.test(r.wt),
+  e: (r) => r.part === '물고기 낚기' && r.said[0] === null && r.said[1] === 1,
 };
 const R = client(LSRC);
 console.log('\n=== 이웃에서 다음 이웃으로 · 광맥 답 기다리는 동안 (T2427) ===');
@@ -77,6 +80,7 @@ ok(T.c(R), '③ 못 얻은 부탁은 두고 다음 이웃으로 · 거기서 도
 ok(T.d(R), '④ 답 전 — 문 여는 길 · 먹을 것이 먼저 · 다 없으면 기다림 · 광석 이름은 안 말함', J(R.w));
 ok(['open', 'mat', 'trip', 'fish', 'hungry'].every((k) => R.w[k] === R.g[k]) && /곡괭이/.test(R.g.none) && R.g.stock === R.g.none, '⑤ 답이 와도 그 걸음 그대로 · 하루치 모으기만 그 광석으로', J(R.g));
 ok(R.again === '광맥 찾기' && R.own1.join('|') === '물고기 낚기|광맥 찾기', '⑤ 첫 답을 받은 뒤 다시 묻는 동안은 낚시로 안 되돌아감 · 집 선 사람은 첫 답 앞에서만 먹을 것', J([R.again, R.own1]));
+ok(T.e(R), '⑤ 촌장이 말한 광석만 답을 받고 다시 묻는 동안(아직 아무 걸음도 안 말함)은 먹을 것 먼저 · 광석 걸음을 그리면 적어 둠', J([R.part, R.said]));
 console.log('\n미끼');
 const bait = (a, b, f) => { const s = LB.swap(LSRC, a, b); return [s.n === 1 && !f(client(s.src)), `${s.n}`]; };
 let r;
@@ -86,4 +90,5 @@ r = bait('  if (pick(s.vid)) return null;\n', '', T.b); ok(r[0], '미끼 ㉢ 제
 r = bait('for (const k of onbTrip.no) onbTripNo[k] = 1;', '', T.c); ok(r[0], '미끼 ㉣ 두고 온 부탁을 안 적음 → ③ 빨강 — 바꾼 자리 1곳', r[1]);
 r = bait('if (q && q.oreWait) q = Object.assign({}, q, { ore: true });', '', T.d); ok(r[0], '미끼 ㉤ 답 전 걸음을 뺌 → ④ 빨강 — 바꾼 자리 1곳', r[1]);
 r = bait('if (st) st.wait =', 'if (st) st.no =', T.d); ok(r[0], '미끼 ㉥ 답 전을 모름(금을 말함) → ④ 빨강 — 바꾼 자리 1곳', r[1]);
+r = bait('st.wait && (I.oreSaid == null || I.oreSaid !== vid)', 'st.wait && !A', T.e); ok(r[0], '미끼 ㉦ 첫 물음만 첫 답으로 침 → ⑤ 빨강 — 바꾼 자리 1곳', r[1]);
 console.log(`\n${fail ? '✗' : '✓'} ${pass} 통과 · ${fail} 실패`); process.exit(fail ? 1 : 0);

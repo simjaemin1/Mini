@@ -1594,7 +1594,7 @@ function onbOreMins(I, rows, vid, st) {   // ★[T2412] st.wait = 이 물음의 
   for (const r of rows) if (onbIsOre(r.item)) need[r.item] = Math.max(need[r.item] || 1, onbOreNeed(I, r));   // ★[T2412] 모자란 수 — 서버가 "걸음 + 그만큼 캐는 분"이 짧은 광맥을 고른다
   const A = (ks.length && I.reach) ? I.reach(ONB_REACH_ORES, ks.join(','), vid, need) : null, L = (A && A.list) || {};
   if (st) st.wait = !!(ks.length && I.reach && (!A || (!A.out && A.item !== ks.join(','))));
-  if (st) st.first = st.wait && !A;   // ★[T2427] first = 이 판의 첫 물음(답을 한 번도 못 받음)
+  if (st) st.first = st.wait && (I.oreSaid == null || I.oreSaid !== vid);   // ★[T2427] first = 이 마을의 광석 걸음을 아직 한 번도 안 말했음(촌장이 말한 하나만 답을 받고 게시판을 봐 다시 묻는 동안도 — 가을 어촌1 이 30초 섰다)
   for (const r of rows) {
     const q = L[r.item]; if (q === undefined || !onbIsOre(r.item)) continue;
     const n = onbOreNeed(I, r);
@@ -2218,8 +2218,10 @@ function onbGuestAsk(I, K, s) {
 }
 let onbMatOn = false, onbTrip = null, onbTripAt = 0;
 const onbTripNo = {};
+let onbOreSaid = null;   // ★[T2427] 광석 걸음을 말한 마을 — 그 뒤 다시 묻는 동안은 딴 일로 안 되돌린다
 function onbIdleNote(p, I) {
   const now = Date.now(), home = I && I.state ? I.state.vid : null;   // [T1310 클라 시계] 게시판을 본 때와 견줄 때만
+  if (p && home != null && !p.oreWait && onbIsOre(p.qItem)) onbOreSaid = home;
   if (p && p.matStep) onbMatOn = true; else if (p && (p.selfFood === 'give' || p.stage === 'rest' || p.tripStep)) onbMatOn = false;
   if (!I || !(I.homeOwn || onbNoLot(I, I.state))) { onbTrip = null; return; }   // ★[T2407] 빈터 없는 손님도 다녀온다
   if (p && p.trip) onbTrip = Object.assign({ t: now }, p.trip);
@@ -2636,7 +2638,7 @@ function onbSelfFoodInputs(c) {
     cookJob: onbCookSeen(c), bakeGo: onbBakeGo, lineOut: typeof fishState !== 'undefined' && !!fishState,
     fishPile: onbFishPileIn(c),   // ★[T2399] 모아 굽기 셈에 드는 값
     cookHere: (() => { try { const N = (typeof myFacility !== 'undefined' && myFacility && myFacility.near) || null; return !!(N && N.kind === 'cook' && N.mine && N.hearth !== 'in' && !(N.fire && N.fire.lit === false)); } catch (e) { return false; } })(),   // ★[T2304] 지금 선 자리에서 요리 창이 열리는 불 곁(서버 `facility` 쪽지 · 내 것 · 마을 화덕은 누구나)
-    vvNeed, vvLack, matOn: onbMatOn, trip: onbTrip, tripNo: onbTripNo, tripAt: onbTripAt,   // ★[T2394]
+    vvNeed, vvLack, matOn: onbMatOn, oreSaid: onbOreSaid, trip: onbTrip, tripNo: onbTripNo, tripAt: onbTripAt,   // ★[T2394]
     selfLadder: onbSelfLadder,   // ★[T2227]
     vvReq: onbVvReq(),   // ★[T2227]
     smokeKnown: (onbSmokeAsk(c), onbSmokeKnown),   // ★[T2251] 서버 훈제 표(처음 한 번 `preserve_menu_ask`)
