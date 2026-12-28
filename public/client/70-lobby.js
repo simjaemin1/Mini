@@ -4114,7 +4114,7 @@ function onbJoinGo(p, I, s, lot, inLot, K) {
 const ONB_HUT_TRY = 3;   // 같은 칸을 세 번 잡으려 해도 안 잡히면 길을 잊는다 — 다시 터파기를 누르면 서버가 새 길을 준다
 const ONB_HUT_BY = 192;  // px — 이 안이면 옆 칸을 여덟 쪽 낱말로 말한다(여섯 걸음)
 let onbHutNo = null;     // 서버 답 { why, at, cost, way: { add, at } | 없음, own } + { left, tries }
-function onbHutNote(m) { onbHutNo = (m && Array.isArray(m.at)) ? Object.assign({ left: -1, tries: 0 }, m) : null; }
+function onbHutDeny(m) { onbHutNo = (m && Array.isArray(m.at)) ? Object.assign({ left: -1, tries: 0 }, m) : null; }
 function onbHutTry() { if (onbHutNo && onbHutNo.way) onbHutNo.tries++; }
 //   지금 형편 — 내 사유지 · 건물(받은 것)에 맞대 본다. { left: 더 잡을 칸들(절대 자리), at: 옮긴 뒤 가운데, cost } | { move: 남은 칸 수 } | null(거절 없음 · 다 풀림)
 function onbHutFixAt(c, off, me) {
