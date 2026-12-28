@@ -205,8 +205,8 @@ async function run(key, zoneFile, only) {
   const Y1 = X1.wait || {}, Y2 = X2.wait || {};
   ok(B1.n === 1 && Y1.cast && !okWait(Y1) && !Y1.bite, '미끼 ㉠ 승계가 줄을 안 옮김 → ① 빨강(입질이 안 온다)', `바꾼 자리 ${B1.n} · ${X1.why || J({ cast: Y1.cast, bite: Y1.bite, st: Y1.st })}`);
   ok(B2.n === 1 && Y2.cast && !Y2.on && !Y2.same, '미끼 ㉡ welcome 뒤 줄 상태를 안 보냄 → ① 빨강(줄은 있는데 찌가 없다)', `바꾼 자리 ${B2.n} · ${X2.why || J({ cast: Y2.cast, st: Y2.st })}`);
-  const Q = W.seq || [], oldDone = (q) => caughtIn(q) > 0 || q[q.length - 1].state === 'idle';   // 옛 자(T2415) — 낚였거나 찌가 걷혔으면 셌다
-  ok(readAt(Q, answered) === 1 && readAt(Q, oldDone) === 0, '미끼 ㉣ 채기의 답을 `idle` 에서 끊어 읽음 → ① 빨강(낚였는데 0 마리) · 끝 쪽지까지 읽으면 1', J({ 온차례: Q.map((m) => m.state || m.type), 지금: readAt(Q, answered), 옛: readAt(Q, oldDone) }));
+  const Q = W.seq || [], A4 = LB.swap(answered.toString(), "m.type === 'notice' && ANSWER.test(String(m.text))", "m.type === 'fish_catch' || m.state === 'idle'"), old4 = readAt(Q, eval(A4.src));   // 옛 자(T2415) — 낚였거나 찌가 걷혔으면 셌다
+  ok(A4.n === 1 && readAt(Q, answered) === 1 && old4 === 0, '미끼 ㉣ 채기의 답을 `idle` 에서 끊어 읽음 → ① 빨강(낚였는데 0 마리) · 끝 쪽지까지 읽으면 1', `바꾼 자리 ${A4.n} · ${J({ 온차례: Q.map((m) => m.state || m.type), 지금: readAt(Q, answered), 옛: old4 })}`);
   const N3 = LB.swap(NET, CLR, ''), old3 = L.log ? bobber(N3.src)(L.log) : null;
   ok(N3.n === 1 && !!old3, '미끼 ㉢ 화면이 welcome 에서 찌를 안 지움 → ⑤ 빨강(찌가 남는다)', `바꾼 자리 ${N3.n} · 찌 ${old3 && old3.state}`);
   console.log(`\n=== ${pass + fail}건 중 PASS ${pass} · FAIL ${fail} ===\n`);
