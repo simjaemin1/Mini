@@ -34,8 +34,8 @@ for (const a of A.filter((x) => x.includes('='))) {
 }
 if (SP) fs.writeFileSync(SP, JSON.stringify(spots));
 const by = {}; for (const r of ALL) (by[r.nm + ' ' + r.v] = by[r.nm + ' ' + r.v] || []).push(r); const sum = (L) => `${L.length}번 ${M(L.reduce((t, r) => t + r.dur, 0))}분`;
-//   제 불이 빠름 = 도끼 있음 + (나무 왕복 걸음 초 + 베는 초) < 불까지 왕복 초. 베는 초 = 판에서 본 나무 모으기 칸(가방에 나무가 이미 3개면 0)
-const CHOP = 8, NEED = 3, own = (r) => !r.no && r.st > 0 && !r.first && (r.wood >= NEED ? 0 : r.axe && r.tree != null ? 2 * r.tree / SPS + CHOP : Infinity) < 2 * r.st / SPS;
-console.log(`\n| 판 | 굽기 칸 | 아는 불 없음 | 없음 + 한 마리 | 〃 가운데 첫 끼 뒤 | 도끼(또는 나무 3) 있음 | 제 불이 빠름 |\n|${' --- |'.repeat(7)}`);
-const line = (k, L) => console.log(`| ${k} | ${sum(L)} | ${sum(L.filter((r) => r.no))} | ${sum(L.filter((r) => r.no && r.n === 1))} | ${sum(L.filter((r) => r.no && r.n === 1 && !r.first))} | ${sum(L.filter((r) => r.axe || r.wood >= NEED))} | ${sum(L.filter(own))} |`);
+//   제 불이 빠름 = 제품 문턱(`onbShoreSec`)과 같은 셈 — 첫 끼 뒤 · 마을 땅 밖 · 아는 불까지 왕복 초 > 나무 왕복 초(가방에 셋 있으면 0) + 베는 초
+const CHOP = 8, NEED = 3, gain = (r) => (r.no || !(r.st > 0) || r.first || r.noFire === '마을 땅') ? 0 : 2 * r.st / SPS - ((r.wood >= NEED ? 0 : r.axe && r.tree != null ? 2 * r.tree / SPS : Infinity) + CHOP), own = (r) => gain(r) > 0;
+console.log(`\n| 판 | 굽기 칸 | 아는 불 없음 | 없음 + 한 마리 | 〃 가운데 첫 끼 뒤 | 도끼(또는 나무 3) 있음 | 제 불이 빠름 | 〃 아끼는 분 |\n|${' --- |'.repeat(8)}`);
+const line = (k, L) => console.log(`| ${k} | ${sum(L)} | ${sum(L.filter((r) => r.no))} | ${sum(L.filter((r) => r.no && r.n === 1))} | ${sum(L.filter((r) => r.no && r.n === 1 && !r.first))} | ${sum(L.filter((r) => r.axe || r.wood >= NEED))} | ${sum(L.filter(own))} | ${M(L.reduce((t, r) => t + (own(r) ? gain(r) : 0), 0))} |`);
 for (const k of Object.keys(by)) line(k, by[k]); line('**합**', ALL);
