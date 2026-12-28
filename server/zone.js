@@ -22652,7 +22652,7 @@ const T2426_ROWS = 32;    // 한 조각에 채우는 줄
 const T2426_KEEP = { lot: T2424_KEEP, home: T2424_KEEP, pile: 16, spot: 8 };   // 갈래마다 들고 있는 지도 수(더미 지도는 155걸음짜리 약 1.4 MB)
 function _t2424Field(vid) {
   const c = _t2424Fields.get(vid); if (c && c.day === gameDayNow()) return c;
-  const z = Onboarding.vacantZoneOf(vid); return z ? _t2426Open('lot', vid, z, _t2424Sites) : null;
+  const z = Onboarding.vacantZoneOf(vid); if (!z) return null; const F = _t2426Open('lot', vid, z, _t2424Sites); F.vid = vid; return F;
 }
 function _t2426Home(vid) {
   const key = 'h' + vid, c = _t2424Fields.get(key); if (c && c.day === gameDayNow()) return c;
@@ -22750,8 +22750,69 @@ function _t2424Way(F, x, y, said) {   // 풀린 칸에서의 답 몸
 }
 function _t2424Say(p, F, x, y, kind = F.kind, item = F.item) {
   const sk = p.playerId + (kind === 'lot' ? '' : '|' + kind), a = _t2424Way(F, x, y, _t2424Said.get(sk)); if (a.dir) _t2424Said.set(sk, a.dir); else _t2424Said.delete(sk);
+  if (T2433_FAR_WAY && kind === 'lot' && !a.ok) a[F.shut && F.shut.has(Math.floor(x / 32) * 131072 + Math.floor(y / 32)) ? 'shut' : 'out'] = true;   // ★[T2433] 갇힌 자리가 아니면 더 먼지 없는지 모른다 — 「길 없음」이라 단정하지 않는다(종전 글)
   _t2262Stat[a.ok ? 'answered' : 'none']++;
   send(p.ws, Object.assign(_t2424Base(kind, x, y, item), a));
+}
+// ★★[T2433 2026-12-28 · PM 카드] 빈터에서 650걸음 너머 — 상한에 걸린 것을 「길 없음」이라 답하지 않고, 지도를 한 벌 이어 1,300걸음까지 걷는 길을 답한다.
+//   왜(보고/T2432 4절 · 보고/T2433 1절): 이웃 마을에서 문이 열린 여름 농촌22 손님이 (392, 2024) 물가에서 "길을 찾지 못했습니다"만 듣고 30분을 섰다. 그 자리의 걷는 길은 718걸음. 문이 열릴 수 있는 이웃 자리에서 정말 길이 없는 곳은 네 철 통틀어 0.
+//   이은 지도 = 물은 손님 칸을 가운데 둔 같은 크기의 창. 앞 지도(650걸음까지 다 풀림)의 겹치는 칸을 옮겨 적고 그 가장자리에서 이어 퍼진다 → 답 꼴 · 길 찾기 규칙은 앞 지도와 같다. 만들기 · 찾기는 다 칸 물음 줄의 틱 몫 안.
+//   정말 갇힌 자리(손님 쪽에서 퍼져 155걸음 안에서 다 막힘)만 「길 없음」.
+const T2433_FAR_WAY = process.env.T2433_FAR_WAY !== '0';
+const T2433_STEPS = 2 * T2315_FAR_STEPS;
+T2426_KEEP.far = 2;       // 이은 지도 수(하나 약 24 MB)
+const T2433_ROWS = 8;   // 한 조각에 옮겨 적는 줄(채우기보다 칸마다 하는 일이 많다)
+const _t2433In = (S, tx, ty) => Math.max(Math.abs(tx - S.sx), Math.abs(ty - S.sy)) <= S.W;
+function _t2433Far(F, tx, ty) {   // 이 칸을 품은 이은 지도 | null
+  const G = _t2424Fields.get('f' + F.vid); return G && G.base === F && _t2433In(G.S, tx, ty) ? G : null;
+}
+function _t2433Open(F, tx, ty) {
+  const G = _t2426Open('far', 'f' + F.vid, { x: tx * 32 + 16, y: ty * 32 + 16 }, null); G.base = F; G.z = F.z; G.site = F.site; G.S.MAXS = T2433_STEPS; G.mk = _t2433Make(G, F); return G;
+}
+function* _t2433Make(G, F) {
+  yield* _t2426Make(G, function* () { return []; });
+  G.S.done = false;   // 씨 칸이 없다고 다 된 것으로 적힌 것을 거둔다 — 가장자리를 옮기는 동안(조각 사이) 끝난 찾기로 읽히지 않게
+  const S = G.S, B = F.S, N = S.N, M = B.N, dx = S.ox - B.ox, dy = S.oy - B.oy, a0 = Math.max(0, -dx), a1 = Math.min(N, M - dx), L = [];
+  for (let b = Math.max(0, -dy), n = 0; b < Math.min(N, M - dy); b++) {
+    for (let a = a0; a < a1; a++) { const i = (b + dy) * M + a + dx, k = b * N + a, d = B.dist[i]; if (B.blk[i]) S.blk[k] = B.blk[i]; if (d <= B.MAXS) { S.dist[k] = d; if (d > B.MAXS - 1.5) L.push([d, a + S.ox, b + S.oy]); } }   // 1.5 = 한 걸음(대각 1.414)보다 넓은 테두리 — 그 안쪽 칸은 이웃까지 이미 풀렸다
+    if (++n % T2433_ROWS === 0) yield;
+  }
+  yield; L.sort((p, q) => p[0] - q[0]); for (const [d, x, y] of L) { S.hd.push(d); S.hx.push(x); S.hy.push(y); }   // 작은 것부터 늘어선 줄은 그대로 더미다
+  G.reach = B.MAXS; if (!L.length) S.done = true;
+}
+function _t2433Ask(p, F, tx, ty) {   // 650걸음 지도가 못 푼 칸 — 답했거나 줄에 세웠으면 true
+  if (Math.hypot(tx - F.S.sx, ty - F.S.sy) > T2433_STEPS) return false;
+  const q = { p, pid: p.playerId, kind: 'lot', lot: F, S: F.S, x: p.x, y: p.y, ms: 0, slices: 0 };
+  if (!F.mk && F.S.done && !F.S.res) {
+    if (F.shut && F.shut.has(tx * 131072 + ty)) { _t2424Say(p, F, p.x, p.y, 'lot'); return true; }
+    const G = _t2433Far(F, tx, ty);
+    if (G && !G.mk && (_t2424At(G, tx, ty) < Infinity || (G.S.done && !G.S.res))) { _t2424Say(p, G, p.x, p.y, 'lot'); return true; }
+    if (!G && _t2433In(F.S, tx, ty) && _t2424Way(F, p.x, p.y).ok) { _t2424Say(p, F, p.x, p.y, 'lot'); return true; }   // 상한 바로 바깥 — 한 토막이면 풀린 칸
+    if (G) q.lot = G;
+  }
+  if (_t2262Q.some((o) => o.lot && (o.lot === q.lot || o.lot === F || o.lot.base === F))) { _t2262Last.delete(p.playerId + '|lot'); return true; }   // 같은 빈터의 찾기가 도는 중 — 화면이 다시 묻는다
+  if (q.lot === F && F.S.done && !F.mk && !F.S.res) q.S = _t2433Pocket(q); else { q.S = q.lot.S; if (q.S.res) _t2412Resume(q.S, q.S.res.w[0], q.S.res.w[1]); q.S.goal = (a, b) => (a === tx && b === ty ? [a, b] : null); }
+  _t2262Q.push(q); return true;
+}
+function _t2433Pocket(q) { q.pocket = true; return _t2262Open(q.x, q.y, true, T2190_FAR_STEPS, () => null); }
+function _t2433Next(q) {   // 찾기 한 벌이 답 없이 끝남 → 다음 벌(갇혔나 · 이은 지도) | false = 답할 차례
+  if (!T2433_FAR_WAY || q.kind !== 'lot') return false;
+  const F = q.lot, T = (v) => Math.floor(v / 32);
+  if (F.kind === 'far') {   // 찾는 동안 걸은 만큼 따라간다 — 떠난 자리의 토막을 말하지 않게
+    const tx = T(q.p.x), ty = T(q.p.y); if (!q.S.res || (tx === T(q.x) && ty === T(q.y)) || !_t2433In(q.S, tx, ty)) return false;
+    F.reach = q.S.res.d; Object.assign(q, { x: q.p.x, y: q.p.y }); if (_t2424At(F, tx, ty) < Infinity) return false;
+    _t2412Resume(q.S, q.S.res.w[0], q.S.res.w[1]); q.S.goal = (a, b) => (a === tx && b === ty ? [a, b] : null); return true;
+  }
+  if (q.S.res) return false;
+  if (!q.pocket) {
+    F.reach = Infinity; Object.assign(q, { x: q.p.x, y: q.p.y }); const tx = T(q.x), ty = T(q.y);   // 앞 지도를 다 푸는 동안에도 걸었다
+    if (Math.hypot(tx - F.S.sx, ty - F.S.sy) > T2433_STEPS || (_t2433In(F.S, tx, ty) && _t2424Way(F, q.x, q.y).ok)) return false;
+    q.S = _t2433Pocket(q); return true;
+  }
+  const S = q.S, L = []; let shut = true;
+  for (let i = 0; i < S.dist.length && shut; i++) if (S.dist[i] < Infinity) { if (S.dist[i] > S.MAXS) shut = false; else L.push((S.ox + i % S.N) * 131072 + S.oy + Math.floor(i / S.N)); }
+  if (shut) { F.shut = F.shut || new Set(); for (const k of L) F.shut.add(k); return false; }
+  const tx = T(q.x), ty = T(q.y), G = _t2433Far(F, tx, ty) || _t2433Open(F, tx, ty); q.lot = G; q.S = G.S; G.S.goal = (a, b) => (a === tx && b === ty ? [a, b] : null); return true;
 }
 function _t2424Base(kind, x, y, item) { return { type: 'reach_hint', kind, item, x: Math.round(x), y: Math.round(y), gap: T2262_GAP_MS }; }   // item = 마을 번호(`home`) · 칸(`pile`)
 function _t2424Ask(p, kind, item) {   // ★[T2426] kind = lot(빈터의 터 자리) · home(`item` 마을의 한복판) · pile(`item` 칸에 내려놓은 재료)
@@ -22765,6 +22826,7 @@ function _t2424Ask(p, kind, item) {   // ★[T2426] kind = lot(빈터의 터 자
   }
   else { const s = Onboarding.stateOf(p.playerId); if (T2424_LOT_WAY && s && s.lot_ok && s.start_vid != null) F = _t2424Field(s.start_vid); }
   const d = F ? _t2424At(F, tx, ty) : undefined;
+  if (F && kind === 'lot' && T2433_FAR_WAY && (d === undefined || (d === Infinity && !F.mk && F.S.done && !F.S.res)) && _t2433Ask(p, F, tx, ty)) return;   // ★[T2433]
   if (d === undefined) { _t2262Stat.out++; send(p.ws, Object.assign(_t2424Base(kind, x, y, item), { ok: false, out: true })); return; }
   if (!F.mk && (d < Infinity || (F.S.done && !F.S.res))) { _t2424Say(p, F, x, y, kind, item); return; }
   if (_t2262Q.some((q) => q.lot && (q.lot === F || kind === 'spot'))) { _t2262Last.delete(p.playerId + '|' + kind); return; }   // ★[T2428] 집터 · 쉼터 물음은 다른 지도가 다 퍼진 뒤에 — 하루 첫 물음들이 겹쳐 먹을 것 답을 더 늦추지 않게
@@ -22844,6 +22906,7 @@ function _t2262Tick(budgetMs) {
     //   ★[T2322 · PM "답의 값은 그대로 · 때만 당김"] 다 못 돈 물음은 줄 끝으로(조각마다 번갈아) — 종전은 큐 머리 하나가 끝날 때까지 붙들어
     //     먹을 것 "없음" 찾기(물음마다 121 ~ 248 조각) 뒤에서 cook · water · fish 답(1 ~ 45 조각)이 약 20초 묵었다(T2320). 같은 S · 같은 길 찾기 · 틱 몫 그대로 — 차례만.
     if (!q.S.done) { if (_t2262Q.length > 1) _t2262Q.push(_t2262Q.shift()); return; }
+    if (q.lot && _t2433Next(q)) return;   // ★[T2433] 650걸음 너머 — 이은 지도로(다음 틱부터 — 새 판을 세우는 몫이 조각 위에 안 겹치게)
     if (q.S.res && q.S.hit) q.S.res.goal = q.S.hit;
     if (q.S.t23 && !q.past) _t2423Done(q);   // ★[T2423] 붙든 칸 = 손님 쪽 답
     if (q.dig && !q.near && !q.past) {   // ★[T2365 ㉯ · T2366] 가장 가까운 칸을 알았음 — 캐다 만 칸이 그보다 더 걷는 몫만큼 남는 장사일 때만 그 칸(상한 안에서 못 닿으면 가장 가까운 칸)

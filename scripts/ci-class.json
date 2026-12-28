@@ -30396,7 +30396,8 @@
    "same5": null,
    "core": false,
    "why": "서버 60.2초 > 60초 — CI 밖(야간 · 전수)",
-   "long": true
+   "long": true,
+   "why0": "존 · central · listen · fixture-boot"
   },
   "test-t2426-home-way.js": {
    "cls0": "다",
@@ -30698,6 +30699,29 @@
    "same5": true,
    "core": true,
    "why": "core"
+  },
+  "test-t2433-far-way.js": {
+   "cls0": "다",
+   "why0": "존 · central · listen · fixture-boot",
+   "cls": "다",
+   "maxSec": 78.9,
+   "same5": null,
+   "core": false,
+   "why": "서버 78.9초 > 60초 — CI 밖(야간 · 전수)",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 78.9,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "다",
+   "child": [
+    "spawn node",
+    "spawnSync node"
+   ],
+   "long": true
   },
   "test-t2436-shore-fire.js": {
    "cls0": "가",

@@ -145,6 +145,7 @@ const WHY = [
   ['server/zone.js', /n\.floor = b\.floor \| 0/, '몹(넘어온 짐승) — players 밖'],
   ['server/zone.js', /FOOD_EFFECTS\[k\]\.hunger/, '먹을거리 표 — 몸 아님'],
   ['server/zone.js', /e\.z = Math\.round\(o\.z\)/, '방송 꾸러미 — 몸 아님'],
+  ['server/zone.js', /G\.base = F; G\.z = F\.z;/, '칸 물음 이은 지도(T2433) — 몸 아님'],
   ['server/body.js', /p\.(hunger|thirst) = T508_DECAY_EXP/, '`Body.tick` — 한 바퀴 게이지 걸음 안에서만 불림'],
   ['server/predator-bandit.js', /r\.hunger/, '포식 도적 — players 밖'],
   ['server/villages.js', /sc\.hunger = /, '셈 사본(몸 아님)'],
