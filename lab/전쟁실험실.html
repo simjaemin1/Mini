@@ -4811,7 +4811,6 @@ function t2441Use(ema, v, r, day) {
   if (!T2441_ON()) return ema;
   const n = (day | 0) - (v.foundedDay | 0) - 1;
   if (n >= 1) return ema / (1 - Math.pow(29 / 30, n));
-  if (process.env.T2441_NOFIRST) return ema;
   return ema > 0 ? ema : (+((v._consDay || {})[r]) || 0);
 }
 
