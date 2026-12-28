@@ -952,7 +952,7 @@ function onbLookTxt(I, noun, cut, land, res) {
 // ★★[T2262] 서버 칸 물음 답(`reach_hint` — 땅 + 벽을 센 길 찾기 · 걸어서 닿는 가장 가까운 것)의 한 문장 — "걸어서 닿는 ○은 △으로 (돌아 )n걸음입니다."
 //   쪽 = 서버가 정본 `dirWord` 로 낸 낱말(곧게 못 가면 곧게 걸을 수 있는 길 첫 마디 쪽 · 돌아감) · 걸음 = 그 길 걸음. 답이 없거나 없다고 왔으면 null(칸은 종전 글).
 function onbReachTxt(I, kind, noun) {
-  const A = (I && I.reach) ? I.reach(kind) : null;
+  const A = (I && I.reach) ? (kind === ONB_REACH_COOK ? onbCookAns(I) : I.reach(kind)) : null;
   if (!A || !A.ok || !A.dir || !(A.steps >= 1)) return null;
   const jo = (w, a, b) => (typeof vvJosa === 'function' ? vvJosa(w, a, b) : a);
   return `걸어서 닿는 ${noun}${jo(noun, '은', '는')} ${A.dir}으로 ${A.around ? '돌아 ' : ''}${A.steps}걸음입니다.`;
@@ -1420,7 +1420,7 @@ function onbFishLadder(I, K, at) {
     if (I.cookHere) return out({ item: `${dish} 굽기`, selfFood: 'cook', fishGo: true,
       guide: [`${H}가방의 ${fish}${jo(fish, '을', '를')} 구워 드십시오. 불 곁입니다. 모닥불 창이 닫혔으면 `, K('Shift K'), ` 키로 엽니다. 모닥불 창에서 ${dish}${jo(dish, '의', '의')} 만들기를 누르십시오.`] });
     //   ★[T2353 ㉡ · PM] 내 모닥불까지 곧은 줄이 물 · 바위에 끊기면 곧은 방향 대신 서버가 답한 걸어서 닿는 굽는 불(아래) · 서버가 못 찾는 둘레 밖(`out`)이면 종전대로 그 불 쪽
-    const cutF = !!(I.myFire && I.lineCut && I.lineCut(I.myFire)), RC = (I.reach && (cutF || !I.myFire || I.myFire.lit === false)) ? I.reach(ONB_REACH_COOK) : null;
+    const cutF = !!(I.myFire && I.lineCut && I.lineCut(I.myFire)), RC = (I.reach && (cutF || !I.myFire || I.myFire.lit === false)) ? onbCookAns(I) : null;
     const mf = (I.myFire && I.myFire.lit !== false && (!cutF || (RC && RC.out))) ? I.myFire : null;
     pile = mf ? onbFishPile(I, I.me ? Math.hypot(mf.x - I.me.x, mf.y - I.me.y) / I.wordsCell : NaN) : (RC && RC.ok) ? onbFishPile(I, onbFireSteps(I, RC)) : null;
     if (!pile) {
@@ -1935,6 +1935,14 @@ function onbGuestFood(I, K) {
   const p = onbBodyPlan(Object.assign({}, I, { bodyNeed: { thirst: 0, cold: 0, hunger: Math.max(hu, ONB_BODY_STEP) } }), K);
   return (p && (p.fishLadder || p.food || p.foodAt || p.stash || p.reach === ONB_REACH_FOOD)) ? Object.assign(p, { guestFood: true }) : null;
 }
+// ★★[T2429 ㉰ 2026-12-28] 집 없는 손님이 시작한 끼니(낚기 · 굽기 · 받기)는 배고픔 무들이 가실 때까지 부탁 · 이웃 마을 걸음에 안 끊긴다.
+//     뿌리(가을 광산3 세 판): 배고픔 1단계에 낚시 사다리는 "걸어서 닿는 먹을 것 없음"일 때만 부탁 앞에 선다(`onbWinterFish`). 그 답은 선 자리마다 갈려(없음 ↔ 58 ~ 117걸음) 몇 걸음마다
+//     「물가로 가기」 · 「구운 것 받으러 가기」 ↔ 「어촌14 마을로 가기」 가 뒤집혔다 — 10분 가까이 오가고 불에 건 첫 끼도 안 받은 판이 있다. 시작한 뒤에는 먼 먹을 것 답이 와도 사다리를 잇는다.
+//     배고파도 아직 시작 안 한 것은 종전 차례 그대로 · 갈 데를 못 대면 null(가던 길).
+function onbMealOn(I, K) {
+  if (!I || !I.mealGo || !(((I.bodyNeed || {}).hunger | 0) >= 1)) return null;
+  return onbGuestFood(Object.assign({}, I, { reach: I.reach ? (k, ...a) => (k === ONB_REACH_FOOD ? { ok: false } : I.reach(k, ...a)) : null }), K);
+}
 function onbSelfFoodPlan(I, K) {
   if (!I || !(I.homeOwn || I.selfAll)) return null;   // ★[T2399] selfAll = 채울 부탁이 없는 집 없는 손님(`onbGuestFood`)
   const FX = I.foodFx || {}, bag = I.bag || {};
@@ -1981,7 +1989,7 @@ function onbSelfFoodPlan(I, K) {
     if (lf && lf.d > ONB_COOK_NEAR) pile = onbFishPile(I, lf.d / I.wordsCell, bagH);
     if (!pile) {
     if (!lf && !I.homeOwn) {   // ★[T2399] 집 없는 손님은 제 불이 없으면 마을 화덕부터(배고픔 칸과 같은 물음)
-      const RC = I.reach ? I.reach(ONB_REACH_COOK) : null, bk = (RC && RC.ok && RC.bk) ? String(RC.bk) : '불', rt = onbReachTxt(I, ONB_REACH_COOK, bk);
+      const RC = I.reach ? onbCookAns(I) : null, bk = (RC && RC.ok && RC.bk) ? String(RC.bk) : '불', rt = onbReachTxt(I, ONB_REACH_COOK, bk);
       if (RC && RC.ok) pile = onbFishPile(I, onbFireSteps(I, RC), bagH);
       if (rt && !pile) return { stage: 'self', item: `${dish} 굽기`, target: null, reach: ONB_REACH_COOK, selfFood: 'cook', fishGo: true, guide: [`가방의 ${fish}${jo(fish, '을', '를')} 구워 드십시오. ${rt} ${bk} 곁에 서면 모닥불 창으로 굽습니다.`] };
     }
@@ -1989,7 +1997,7 @@ function onbSelfFoodPlan(I, K) {
     if (!pile) {
     //   ★굽는 자리 = 모닥불 창(시설 제작창 · 불 곁에 서면 저절로 열림 · 닫았으면 [Shift K]) — [R] 요리 창에는 어종 줄이 없다(T2209 진단 판 그림 `요리창`)
     if (lf && lf.d > ONB_COOK_NEAR && I.lineCut && I.lineCut(lf)) {   // ★[T2353 ㉡] 배고픔 칸(`onbFishLadder`)과 같은 가름 — 답이 없으면 종전 글
-      const RC = I.reach ? I.reach(ONB_REACH_COOK) : null, bk = (RC && RC.ok && RC.bk) ? String(RC.bk) : '불', rt = onbReachTxt(I, ONB_REACH_COOK, bk);
+      const RC = I.reach ? onbCookAns(I) : null, bk = (RC && RC.ok && RC.bk) ? String(RC.bk) : '불', rt = onbReachTxt(I, ONB_REACH_COOK, bk);
       if (rt) return { stage: 'self', item: `${dish} 굽기`, target: null, reach: ONB_REACH_COOK, selfFood: 'cook', fishGo: true, guide: [`가방의 ${fish}${jo(fish, '을', '를')} 구워 드십시오. ${rt} ${bk} 곁에 서면 모닥불 창으로 굽습니다.`] };
     }
     if (lf && lf.d <= ONB_COOK_NEAR) return { stage: 'self', item: `${dish} 굽기`, target: null, selfFood: 'cook', fishGo: true,
@@ -2606,10 +2614,12 @@ function onbStashBack(I) {
     guide: [`짐이 무거워 걸음이 느립니다. 여기가 내 집터입니다. 먹을 만큼만 들고 남은 ${t}를 도로 내려놓으십시오. 집터에 둔 짐은 사라지지 않지만 다른 사람이 주울 수 있습니다.`] };
 }
 // 기억 — 이 판에서 본 낚는 빠르기(낚기 칸이 선 때 ÷ 는 물고기) · 불 쪽으로 나섰나(걸음 답이 흔들려도 물가로 되돌리지 않게 · 다 굽거나 배고픔이 풀리면 내림)
+let onbMealGo = false;   // ★[T2429] 앞 틱 칸이 시작한 끼니였나(사이에 물 · 추위가 끼는 것은 그대로 · 다른 걸음이 서면 내림)
 let onbFishGo = false, onbCookMs = NaN, onbBakeGo = null;   // ★[T2418] onbBakeGo = 굽는 동안 나선 일(다른 칸이 서면 내림)
 const onbFishRate = { ms: 0, n: 0, t: 0, had: 0 };
 function onbFishPileNote(p, I) {
   onbBakeGo = (p && p.bake) || null;
+  onbMealGo = !!p && ((I.bodyNeed || {}).hunger | 0) >= 1 && (!!p.guestFood || !!p.fishLadder || (onbMealGo && !!p.body));
   const n = onbRawFish(I).n, now = Date.now(), R = onbFishRate;   // [T1310 클라 시계] 낚은 사이를 재는 데만
   if (R.t && n > R.had) R.n += n - R.had;
   if (p && p.selfFood === 'fish') { if (R.t) R.ms += now - R.t; R.t = now; } else R.t = 0;
@@ -2643,7 +2653,7 @@ function onbSelfFoodInputs(c) {
     fishSpot: onbFishSpot,   // ★[T2353 ㉠] 마지막으로 낚은 자리
     lineCut: (t) => onbLineCut(t),   // ★[T2353 ㉡] 곧은 줄이 물 · 바위에 끊기나
     cookRecipes: (typeof cookRecipes !== 'undefined' && cookRecipes) || null,
-    cookJob: onbCookSeen(c), bakeGo: onbBakeGo, lineOut: typeof fishState !== 'undefined' && !!fishState,
+    cookJob: onbCookSeen(c), bakeGo: onbBakeGo, mealGo: onbMealGo, lineOut: typeof fishState !== 'undefined' && !!fishState,
     fishPile: onbFishPileIn(c),   // ★[T2399] 모아 굽기 셈에 드는 값
     cookHere: (() => { try { const N = (typeof myFacility !== 'undefined' && myFacility && myFacility.near) || null; return !!(N && N.kind === 'cook' && N.mine && N.hearth !== 'in' && !(N.fire && N.fire.lit === false)); } catch (e) { return false; } })(),   // ★[T2304] 지금 선 자리에서 요리 창이 열리는 불 곁(서버 `facility` 쪽지 · 내 것 · 마을 화덕은 누구나)
     vvNeed, vvLack, matOn: onbMatOn, oreSaid: onbOreSaid, trip: onbTrip, tripNo: onbTripNo, tripAt: onbTripAt,   // ★[T2394]
@@ -2919,6 +2929,7 @@ function onbNextPlan0(I) {
       target: home, gate: s.vid };
   }
   if ((p.stage === 'quest' || p.questStep || p.claimStep || p.stage === 'lot') && !((I.fed || onbDoorAsk(I, s, p)) && onbDeliverNear(I, p))) { const wf = onbWinterFish(I, K); if (wf) { wf.place = place; return onbSickNote(I, wf); } }   // ★[T2316 ②] 켠 철 밖 겨울 — 먹을 것이 없고 배고픔이 섰으면 부탁 말보다 낚시 사다리(끔 · 철 안 = null → 종전) · ★[T2414] 빈터로 가기 · 터 잡기 걸음도(첫 부탁을 일찍 내면 문이 바로 열려 이 줄이 빠졌다 — 겨울 첫 밥 3.1 → 13.1분)
+  if (I.mealGo && (p.questStep || p.claimStep || p.stage === 'lot' || p.stage === 'quest') && !((I.fed || onbDoorAsk(I, s, p)) && onbDeliverNear(I, p))) { const mo = onbMealOn(I, K); if (mo) { mo.place = place; return onbSickNote(I, mo); } }   // ★[T2429 ㉰] 시작한 끼니 — 바로 곁에서 낼 것이 있으면 그것부터(위 줄과 같은 가름)
   if (p.fireStep && I.myFire && I.myFire.lit !== false) { const ff = onbDayFood(I, K) || onbFireFood(I, K); if (ff) { ff.place = place; return onbSickNote(I, ff); } }   // ★[T2353 ㉢] 불 곁에서 할 수 있는 먹을 것 걸음이 "불 곁에 머무르십시오"보다 먼저 · ★[T2358 ㉣] 낮에는 먹을 것 사다리 전부
   if (p.gate != null && near === p.gate) p.target = null;   // 그 마을 게이트 안이면 화살 없음(닿았다)
   if (I.needSoft && tp0 && !p.fireStep && !p.questStep && !p.claimStep && !p.homeStep && !p.bake) p = tp0;   // ★[T2188] 부탁 걸음이 섰으면 그 걸음이 먼저(바위 곁 맨손 줍기의 돌괭이 말에 끌려 자갈을 돌괭이에 써 버림 · T2188 판)   // ★[T2138] 불 걸음이 안 섰으면 줍기 갈래 막힘도 종전처럼 맨 먼저
@@ -4021,6 +4032,23 @@ function onbVeinWas(P, msg) {
   const w = (P.ok && P.ex != null) ? { x: P.ex, y: P.ey, ax: +P.x, ay: +P.y, pack: P.pack } : P.was;
   return (w && Math.hypot(w.x - msg.x, w.y - msg.y) / 32 >= 40 && Math.hypot(w.ax - msg.x, w.ay - msg.y) / 32 <= 300) ? w : null;
 }
+// ★★[T2429 ㉮ 2026-12-28 · PM 카드] 굽던 마을 화덕도 같다 — 서버 답은 깨어 있는 둘레의 불만 본다. 손님이 화덕에서 구워 먹고 110걸음 밖 물가로 돌아오면 마을 둘레가 잠들어 같은 물음이 "닿는 불 없음"이 되고,
+//     칸은 한 마리를 들고 「구울 불이 없습니다」 로 도끼 돌을 찾으러 물가를 떠나게 했다(가을 광산3 60분 = 한 마리 굽기 열아홉 번 · 보고/T2429). 답하던 화덕의 자리 · 돌아가는 몫을 달아 둔다.
+//     마을 화덕만(모닥불은 꺼진다). 잊는 때 = 화덕에서 40걸음 안(깨어 있는데 없다면 꺼진 것 — 위 둘과 같은 수) · 서버가 불을 찾는 둘레 밖.
+const ONB_COOK_FAR = 155;   // 걸음 — 서버 `T2190_FAR_STEPS`(하네스가 맞댐)
+function onbCookWas(P, msg) {
+  if (msg.kind !== ONB_REACH_COOK || msg.ok || msg.out || !P) return null;
+  const w = !P.ok ? P.was : (P.bk === '화덕' && Number.isFinite(P.gx) && Number.isFinite(P.gy)) ? { x: P.gx, y: P.gy, bk: P.bk, more: Math.max(0, (+P.steps || 0) - Math.hypot(P.gx - P.x, P.gy - P.y) / 32) || 0 } : null;
+  const d = w ? Math.hypot(w.x - msg.x, w.y - msg.y) / 32 : 0;
+  return (d >= 40 && d + w.more <= ONB_COOK_FAR) ? w : null;
+}
+// 굽는 불 답 — "없음"인데 아까 답하던 화덕이 달려 있으면 물은 자리에서 그 화덕까지의 쪽 · 걸음(가까이 가면 마을이 깨어 서버가 새로 답한다)
+function onbCookAns(I) {
+  const A = I.reach(ONB_REACH_COOK), w = (A && !A.ok) ? A.was : null;
+  if (!w || !I.words) return A;
+  const dx = w.x - A.x, dy = w.y - A.y;
+  return { ok: true, was: w, x: A.x, y: A.y, gx: w.x, gy: w.y, bk: w.bk, dir: I.words(dx, dy), steps: Math.max(1, Math.round(Math.hypot(dx, dy) / 32 + w.more)) };
+}
 //   ★[T2366] 재료를 모으다 찾는 둘레를 벗어났어도 조금 전 답한 나무 자리(`was` — `onbTreeWas`)가 있으면 그 쪽 · 걸음
 function onbTreeWasTxt(I, A, noun) {
   const w = (A && !A.ok) ? A.was : null; if (!w || !I.words) return '';
@@ -4030,7 +4058,7 @@ function onbTreeWasTxt(I, A, noun) {
 function onbReachTake(msg) {
   if (!msg || !ONB_REACH_KINDS[msg.kind]) return;
   const P = onbReach[msg.kind], keep = msg.kind === ONB_REACH_ORES && msg.out && P && P.list;   // ★[T2366] 물음을 안 받는 들판에 나가도 고른 광석이 바뀌지 않게 앞 답을 둔다
-  const was = onbTreeWas(P, msg) || onbVeinWas(P, msg);
+  const was = onbTreeWas(P, msg) || onbVeinWas(P, msg) || onbCookWas(P, msg);
   if (!keep) onbReach[msg.kind] = Object.assign({}, msg, was ? { was } : {}, { cell: Math.floor((+msg.x || 0) / 32) + ',' + Math.floor((+msg.y || 0) / 32) });
   if (msg.kind === 'water' && msg.ok && Number.isFinite(msg.gx) && Number.isFinite(msg.gy)) {   // ★[T2400] 서버가 걸어서 닿는다고 답한 물(존 로컬 → 절대)
     const c = (typeof conns !== 'undefined' && typeof primaryZoneId !== 'undefined') ? conns.get(primaryZoneId) : null;
