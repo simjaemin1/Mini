@@ -20,6 +20,14 @@ if (DIR) { const load = Module._load; let done = false;
               i[r] = [R(em), R(st), (d.short ? 's' : '') + (d.glut ? 'g' : '') + (d.reqClosedDay != null && day - d.reqClosedDay < L.cfg.REQ_COOLDOWN ? 'c' : '') || '-']; }
             out.push({ id, n: v.name, p: (v.npcs || []).length, i, q: L.board(id).map((r) => [r.item, r.qty, r.rewItem, r.rewQty, r.day, r.fit || '', R(r.rewQty * P()[r.rewItem] / P().food), R(P()[r.item] / P().food), R(sto[r.rewItem])]) }); }
           fs.appendFileSync(f, JSON.stringify({ d: day | 0, k, v: out }) + '\n'); } catch (err) { fs.appendFileSync(f, JSON.stringify({ err: String(err && err.stack) }) + '\n'); } };
+        if (process.env.T2441_SHADOW) {   // 같은 세계를 되돌림(`T2441_ASK_WARM=0`) 장부로도 나란히 재서 shadow-*.jsonl 에 적음 — 장부는 세계를 안 만지므로(정본 짝 판에서 봄) 한 판이 끔 · 켬 짝이 된다
+          const g = f.replace('door-', 'shadow-'), w0 = (fn) => { const o = process.env.T2441_ASK_WARM; process.env.T2441_ASK_WARM = '0'; try { return fn(); } finally { if (o === undefined) delete process.env.T2441_ASK_WARM; else process.env.T2441_ASK_WARM = o; } };
+          const L0 = mk.call(this, Object.assign({}, opt, { onRequest: null, onEvent: null, onChronicle: null })), [p1, s1, l1] = [L.prime, L.scanDay, L.loadRequest];
+          const put = (w, day, k) => fs.appendFileSync(g, JSON.stringify({ d: day | 0, k, v: (w.villages || []).map((v, i) => ({ id: opt.vidOf(v, i), n: v.name, q: L0.board(opt.vidOf(v, i)).map((r) => [r.item, r.qty, r.rewItem, r.rewQty, r.day]) })) }) + '\n');
+          L.loadRequest = function (vid, r) { L0.loadRequest(vid, Object.assign({}, r)); return l1.apply(this, arguments); };
+          L.prime = function (w) { const r = p1.apply(this, arguments); w0(() => L0.prime(w)); put(w, w.day, 'prime'); return r; };
+          L.scanDay = function (w, day, x3) { const r = s1.apply(this, arguments); w0(() => L0.scanDay(w, day, x3)); put(w, day, 'day'); return r; };
+        }
         const sd = L.scanDay, pr = L.prime;
         L.prime = function (w) { const r = pr.apply(this, arguments); snap(w, w.day, 'prime'); return r; };
         L.scanDay = function (w, day) { cur = day | 0; const r = sd.apply(this, arguments); snap(w, day, 'day'); return r; };
