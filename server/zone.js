@@ -22799,12 +22799,12 @@ function _t2433Next(q) {   // 찾기 한 벌이 답 없이 끝남 → 다음 벌
   const F = q.lot, T = (v) => Math.floor(v / 32);
   if (F.kind === 'far') {   // 찾는 동안 걸은 만큼 따라간다 — 떠난 자리의 토막을 말하지 않게
     const tx = T(q.p.x), ty = T(q.p.y); if (!q.S.res || (tx === T(q.x) && ty === T(q.y)) || !_t2433In(q.S, tx, ty)) return false;
-    F.reach = q.S.res.d; q.x = q.p.x; q.y = q.p.y; if (_t2424At(F, tx, ty) < Infinity) return false;
+    F.reach = q.S.res.d; Object.assign(q, { x: q.p.x, y: q.p.y }); if (_t2424At(F, tx, ty) < Infinity) return false;
     _t2412Resume(q.S, q.S.res.w[0], q.S.res.w[1]); q.S.goal = (a, b) => (a === tx && b === ty ? [a, b] : null); return true;
   }
   if (q.S.res) return false;
   if (!q.pocket) {
-    F.reach = Infinity; q.x = q.p.x; q.y = q.p.y; const tx = T(q.x), ty = T(q.y);   // 앞 지도를 다 푸는 동안에도 걸었다
+    F.reach = Infinity; Object.assign(q, { x: q.p.x, y: q.p.y }); const tx = T(q.x), ty = T(q.y);   // 앞 지도를 다 푸는 동안에도 걸었다
     if (Math.hypot(tx - F.S.sx, ty - F.S.sy) > T2433_STEPS || (_t2433In(F.S, tx, ty) && _t2424Way(F, q.x, q.y).ok)) return false;
     q.S = _t2433Pocket(q); return true;
   }
