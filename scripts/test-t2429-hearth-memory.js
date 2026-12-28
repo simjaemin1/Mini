@@ -11,6 +11,7 @@
 //   ④ 바로 굽는 때(첫 끼 앞 · 3단계 · 체력 깎일 자리)는 기억한 화덕으로 곧장
 //   ⑤ 짬이 안 나면 한 마리 더 — 가까운 불에서 하나 늘고 · 걸음 1 ~ 120 에서 줄지 않고 한 마리 넘게 안 튐 · 짬이 나는 자리는 그대로
 //   ⑥ 칸만 따르는 손님 60분(물가에서는 늘 "없음"): 다녀온 번이 줄고 가장 낮은 허기가 안 낮아지고 0 에 안 닿음
+//   ⑦ 제 마을에서 시작한 끼니는 마을 밖에서도 잇고(이웃 마을 걸음과 안 오감) · 마을 밖에서 배고파진 것 · 배고픔이 가신 뒤 · 다른 걸음이 선 뒤는 가던 길
 // 미끼: ㉠ 화덕을 안 기억함 → ② · ㉡ 한 마리 더를 안 셈 → ⑤
 'use strict';
 const path = require('path');
@@ -85,6 +86,11 @@ function clientRun(src) {
     return { low: +low.toFixed(1), end: +H.toFixed(1), trips, ate, per: +(ate / Math.max(1, trips)).toFixed(1) };
   };
   r.live = live(110, 34);
+  // ⑦ 이웃 마을에 나선 손님 — 마을 안(near 1) → 한 걸음 밖(near null)
+  forget(); near(20);
+  const note = (I) => { Cx.__I = I; vm.runInContext('(function () { const p = onbNextPlan(__I); onbFishPileNote(p, __I); })()', Cx); };
+  const trip = (nv, x) => { const I = base(Object.assign({ st: 1, H: 45, bag: {}, nearVid: nv, winterOff: false, day: true, greet: { vid: 1, lines: ['', '지금은 급한 일이 없네.'], quest: null }, state: { vid: 1, need: 3, contrib: 0, shelter: { vid: 1, x: W0.x, y: W0.y } }, trip: { vid: 9, name: '어촌14', item: 'wood', n: 5, t: 1 }, boards: () => null, anchor: (v) => ({ x: W0.x + (v === 9 ? 9000 : 0), y: W0.y, name: v === 9 ? '어촌14' : '광산3' }) }, x || {})); I.mealGo = vm.runInContext("typeof onbMealGo === 'boolean' && onbMealGo", Cx); const q = plan(I); note(I); return q; };
+  r.trip = [trip(null), trip(1), trip(null), trip(null, { bodyNeed: { thirst: 2, hunger: 1, cold: 0 }, water: () => ({ adj: true }) }), trip(null), trip(null, { bodyNeed: { thirst: 0, hunger: 0, cold: 0 }, st: 0, H: 60 }), trip(null)].map((q) => q.item);
   return r;
 }
 const T = {
@@ -104,6 +110,7 @@ ok(R.now.every((q) => q.sf === 'cook' && /110걸음/.test(q.t)), '④ 첫 끼 �
 ok(T.b(R), '⑤ 불 20걸음 · 허기 57.5 — 한 마리로 안 가고 둘 · 3걸음이면 굽는 동안 낚으니 하나', `20걸음 ${R.need[19]} · 3걸음 ${R.need[2]}`);
 ok(T.mono(R), '⑤ 불이 멀수록 안 줄고 한 걸음에 한 마리 넘게 안 튐(허기 57.5 · 26)', `허기 57.5: ${R.need[0]} · ${R.need[29]} · ${R.need[59]} · ${R.need[119]} | 허기 26: ${R.need26[0]} · ${R.need26[59]} · ${R.need26[119]}`);
 ok(R.live.low > 11 && R.live.end >= 34 && R.live.per >= 4, '⑥ 칸만 따르는 손님 60분(불 110걸음 · 물가는 늘 "없음") — 허기가 체력 깎일 자리에 안 닿고 시작 밑으로 안 끝남 · 한 번에 넷 넘게', JSON.stringify(R.live));
+ok(R.trip.join('|') === '어촌14 마을로 가기|물고기 낚기|물고기 낚기|물 마시기|물고기 낚기|어촌14 마을로 가기|어촌14 마을로 가기', '⑦ 제 마을에서 시작한 끼니는 마을 밖에서도 이음(물 마시기가 끼어도) · 그 앞과 배고픔이 가신 뒤는 가던 길', R.trip.join(' → '));
 
 console.log('\n미끼');
 const B = { a: [' || onbCookWas(P, msg);', ';'], b: ['(onbPileIdle(Q, go, F.n) ? one : 0)', '0'] };

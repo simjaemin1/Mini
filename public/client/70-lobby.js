@@ -1930,6 +1930,10 @@ function onbGuestFood(I, K) {
   const p = onbBodyPlan(Object.assign({}, I, { bodyNeed: { thirst: 0, cold: 0, hunger: Math.max(hu, ONB_BODY_STEP) } }), K);
   return (p && (p.fishLadder || p.food || p.foodAt || p.stash || p.reach === ONB_REACH_FOOD)) ? Object.assign(p, { guestFood: true }) : null;
 }
+// ★★[T2429 ㉰ 2026-12-28] 이웃 마을에 나선 손님이 제 마을 안에서 시작한 끼니(낚기 · 굽기 · 받기)는 배고픔 무들이 가실 때까지 마을 밖에서도 잇는다.
+//     뿌리(가을 광산3 두 판): 제 마을 안에서는 배고픔 1단계면 먹을 것이 먼저(T2414)인데 마을을 한 걸음 나서면 이웃 마을 걸음이 먼저라, 마을 가에서 「물가로 가기」 ↔ 「어촌14 마을로 가기」 를
+//     10분 가까이 오가고 불에 건 첫 끼도 안 받았다. 마을 밖에서 배고파진 것은 종전대로 가던 길이 먼저(2단계부터 먹을 것). 갈 데를 못 대면 null(가던 길).
+function onbMealOn(I, K) { return (I.mealGo && !I.homeOwn && ((I.bodyNeed || {}).hunger | 0) >= 1) ? onbGuestFood(I, K) : null; }
 function onbSelfFoodPlan(I, K) {
   if (!I || !(I.homeOwn || I.selfAll)) return null;   // ★[T2399] selfAll = 채울 부탁이 없는 집 없는 손님(`onbGuestFood`)
   const FX = I.foodFx || {}, bag = I.bag || {};
@@ -2582,10 +2586,12 @@ function onbStashBack(I) {
     guide: [`짐이 무거워 걸음이 느립니다. 여기가 내 집터입니다. 먹을 만큼만 들고 남은 ${t}를 도로 내려놓으십시오. 집터에 둔 짐은 사라지지 않지만 다른 사람이 주울 수 있습니다.`] };
 }
 // 기억 — 이 판에서 본 낚는 빠르기(낚기 칸이 선 때 ÷ 는 물고기) · 불 쪽으로 나섰나(걸음 답이 흔들려도 물가로 되돌리지 않게 · 다 굽거나 배고픔이 풀리면 내림)
+let onbMealGo = false;   // ★[T2429] 앞 틱 칸이 집 없는 손님의 끼니였나(사이에 물 · 추위가 끼는 것은 그대로 · 다른 걸음이 서면 내림)
 let onbFishGo = false, onbCookMs = NaN, onbBakeGo = null;   // ★[T2418] onbBakeGo = 굽는 동안 나선 일(다른 칸이 서면 내림)
 const onbFishRate = { ms: 0, n: 0, t: 0, had: 0 };
 function onbFishPileNote(p, I) {
   onbBakeGo = (p && p.bake) || null;
+  onbMealGo = !!p && ((I.bodyNeed || {}).hunger | 0) >= 1 && (!!p.guestFood || (onbMealGo && !!p.body));
   const n = onbRawFish(I).n, now = Date.now(), R = onbFishRate;   // [T1310 클라 시계] 낚은 사이를 재는 데만
   if (R.t && n > R.had) R.n += n - R.had;
   if (p && p.selfFood === 'fish') { if (R.t) R.ms += now - R.t; R.t = now; } else R.t = 0;
@@ -2619,7 +2625,7 @@ function onbSelfFoodInputs(c) {
     fishSpot: onbFishSpot,   // ★[T2353 ㉠] 마지막으로 낚은 자리
     lineCut: (t) => onbLineCut(t),   // ★[T2353 ㉡] 곧은 줄이 물 · 바위에 끊기나
     cookRecipes: (typeof cookRecipes !== 'undefined' && cookRecipes) || null,
-    cookJob: onbCookSeen(c), bakeGo: onbBakeGo, lineOut: typeof fishState !== 'undefined' && !!fishState,
+    cookJob: onbCookSeen(c), bakeGo: onbBakeGo, mealGo: onbMealGo, lineOut: typeof fishState !== 'undefined' && !!fishState,
     fishPile: onbFishPileIn(c),   // ★[T2399] 모아 굽기 셈에 드는 값
     cookHere: (() => { try { const N = (typeof myFacility !== 'undefined' && myFacility && myFacility.near) || null; return !!(N && N.kind === 'cook' && N.mine && N.hearth !== 'in' && !(N.fire && N.fire.lit === false)); } catch (e) { return false; } })(),   // ★[T2304] 지금 선 자리에서 요리 창이 열리는 불 곁(서버 `facility` 쪽지 · 내 것 · 마을 화덕은 누구나)
     vvNeed, vvLack, matOn: onbMatOn, trip: onbTrip, tripNo: onbTripNo, tripAt: onbTripAt,   // ★[T2394]
@@ -2835,7 +2841,8 @@ function onbNextPlan0(I) {
       target: home, gate: s.vid };
   } else if (s.firstDone) {
     p = onbHomeMore(I, K, s);
-  } else if (I.greet && I.trip && (I.homeOwn || I.trip.back || near !== s.vid) && (p = onbSelfFoodPlan(I, K) || onbTripPlan(I, K, s))) {   // ★[T2407] 빈터 없는 손님도
+  } else if (I.greet && I.trip && (I.homeOwn || I.trip.back || near !== s.vid) && (p = onbSelfFoodPlan(I, K) || onbMealOn(I, K) || onbTripPlan(I, K, s))) {   // ★[T2407] 빈터 없는 손님도 · ★[T2429] 시작한 끼니는 마치고
+    if (p.guestFood) { p.place = place; return onbSickNote(I, p); }   // 배고픔 칸은 제 쪽 · 걸음을 이미 말한다
     // ★[T2394] 이웃 마을에 다녀오는 중 — 그 마을 촌장의 인사(첫 부탁)가 이 걸음을 바꾸지 않는다
   } else if (I.greet) {
     const q0 = I.greet.quest, no = onbNoLot(I, s);
