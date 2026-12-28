@@ -22649,7 +22649,7 @@ function* _t2424Sites(z) {   // 집터 아홉 칸이 다 드는 가운데 칸들
 const T2426_HOME_WAY = process.env.T2426_HOME_WAY !== '0';
 const T2426_NEAR = 236;   // px — 이 안의 칸 어디에 서도 마을 목소리(260 px)가 닿는다(260 − 칸 빗변의 절반)
 const T2426_ROWS = 32;    // 한 조각에 채우는 줄
-const T2426_KEEP = { lot: T2424_KEEP, home: T2424_KEEP, pile: 16, spot: 8, far: 2 };   // 갈래마다 들고 있는 지도 수(더미 지도는 155걸음짜리 약 1.4 MB)
+const T2426_KEEP = { lot: T2424_KEEP, home: T2424_KEEP, pile: 16, spot: 8 };   // 갈래마다 들고 있는 지도 수(더미 지도는 155걸음짜리 약 1.4 MB)
 function _t2424Field(vid) {
   const c = _t2424Fields.get(vid); if (c && c.day === gameDayNow()) return c;
   const z = Onboarding.vacantZoneOf(vid); if (!z) return null; const F = _t2426Open('lot', vid, z, _t2424Sites); F.vid = vid; return F;
@@ -22760,6 +22760,7 @@ function _t2424Say(p, F, x, y, kind = F.kind, item = F.item) {
 //   정말 갇힌 자리(손님 쪽에서 퍼져 155걸음 안에서 다 막힘)만 「길 없음」.
 const T2433_FAR_WAY = process.env.T2433_FAR_WAY !== '0';
 const T2433_STEPS = 2 * T2315_FAR_STEPS;
+T2426_KEEP.far = 2;       // 이은 지도 수(하나 약 24 MB)
 const T2433_ROWS = 8;   // 한 조각에 옮겨 적는 줄(채우기보다 칸마다 하는 일이 많다)
 const _t2433In = (S, tx, ty) => Math.max(Math.abs(tx - S.sx), Math.abs(ty - S.sy)) <= S.W;
 function _t2433Far(F, tx, ty) {   // 이 칸을 품은 이은 지도 | null
