@@ -1,0 +1,72 @@
+
+### 시드 1020 · 69날까지
+아무 부탁: 한 시간(날 2) 0 · 하루(날 1) 0 · 사흘 0 · 이레 7 · 열나흘 21 · 스무하루 39 · 서른날 46 ÷ 51 · 가장 이른 날 4(87분) · 가운데 날 16(6.3시간) · 끝까지 없음 0
+광석 아닌 부탁: 한 시간(날 2) 0 · 하루(날 1) 0 · 사흘 0 · 이레 3 · 열나흘 15 · 스무하루 35 · 서른날 44 ÷ 51 · 가장 이른 날 4(87분) · 가운데 날 18(7.0시간) · 끝까지 없음 0
+첫 부탁 품목: hide 23 · 광석 10 · herb 7 · wood 7 · stone 4
+그날 부탁이 걸려 있는 마을(광석 아닌 것): 날1 0(0) · 날2 0(0) · 날3 0(0) · 날4 1(1) · 날5 2(2) · 날7 6(2) · 날10 14(6) · 날14 17(8) · 날21 27(18) · 날30 30(24) · 날45 36(30) · 날60 36(28)
+
+### 시드 7 · 68날까지
+아무 부탁: 한 시간(날 2) 0 · 하루(날 1) 0 · 사흘 0 · 이레 7 · 열나흘 21 · 스무하루 37 · 서른날 44 ÷ 51 · 가장 이른 날 4(87분) · 가운데 날 16(6.3시간) · 끝까지 없음 0
+광석 아닌 부탁: 한 시간(날 2) 0 · 하루(날 1) 0 · 사흘 0 · 이레 3 · 열나흘 16 · 스무하루 34 · 서른날 42 ÷ 51 · 가장 이른 날 4(87분) · 가운데 날 18(7.0시간) · 끝까지 없음 0
+첫 부탁 품목: hide 21 · 광석 10 · wood 9 · herb 7 · stone 4
+그날 부탁이 걸려 있는 마을(광석 아닌 것): 날1 0(0) · 날2 0(0) · 날3 0(0) · 날4 1(1) · 날5 2(2) · 날7 6(2) · 날10 14(6) · 날14 18(10) · 날21 25(19) · 날30 31(23) · 날45 35(30) · 날60 39(35)
+
+### 시드 42 · 68날까지
+아무 부탁: 한 시간(날 2) 0 · 하루(날 1) 0 · 사흘 0 · 이레 7 · 열나흘 22 · 스무하루 36 · 서른날 44 ÷ 51 · 가장 이른 날 4(87분) · 가운데 날 16(6.3시간) · 끝까지 없음 0
+광석 아닌 부탁: 한 시간(날 2) 0 · 하루(날 1) 0 · 사흘 0 · 이레 3 · 열나흘 16 · 스무하루 34 · 서른날 42 ÷ 51 · 가장 이른 날 4(87분) · 가운데 날 18(7.0시간) · 끝까지 없음 0
+첫 부탁 품목: hide 21 · 광석 10 · wood 8 · herb 7 · stone 5
+그날 부탁이 걸려 있는 마을(광석 아닌 것): 날1 0(0) · 날2 0(0) · 날3 0(0) · 날4 1(1) · 날5 2(2) · 날7 6(2) · 날10 14(6) · 날14 20(10) · 날21 28(20) · 날30 27(17) · 날45 41(39) · 날60 41(36)
+
+| 마을 | 시드 7: 첫 부탁 날 · 품목 | 광석 아닌 첫 부탁 | 시드 42: 첫 부탁 날 · 품목 | 광석 아닌 첫 부탁 | 시드 1020: 첫 부탁 날 · 품목 | 광석 아닌 첫 부탁 |
+|---|---|---|---|---|---|---|
+| 광산1 | 14 · hide | 14 · hide | 14 · hide | 14 · hide | 14 · hide | 14 · hide |
+| 광산2 | 11 · ore_silver | 12 · herb | 11 · ore_silver | 12 · herb | 11 · ore_silver | 12 · herb |
+| 광산3 | 7 · ore_copper | 10 · herb | 7 · ore_copper | 10 · herb | 7 · ore_copper | 10 · herb |
+| 광산4 | 7 · ore_copper | 12 · hide | 7 · ore_copper | 21 · hide | 7 · ore_copper | 20 · hide |
+| 어촌1 | 8 · ore_copper | 17 · hide | 8 · ore_copper | 17 · hide | 8 · ore_copper | 17 · hide |
+| 광산5 | 4 · herb | 4 · herb | 4 · herb | 4 · herb | 4 · herb | 4 · herb |
+| 광산6 | 10 · ore_copper | 21 · wood | 10 · ore_copper | 21 · wood | 10 · ore_copper | 25 · wood |
+| 광산7 | 5 · herb | 5 · herb | 5 · herb | 5 · herb | 5 · herb | 5 · herb |
+| 어촌2 | 52 · stone | 52 · stone | 54 · stone | 54 · stone | 42 · stone | 42 · stone |
+| 임업1 | 9 · ore_silver | 10 · wood | 9 · ore_silver | 10 · wood | 9 · ore_silver | 10 · wood |
+| 임업2 | 8 · ore_copper | 29 · wood | 8 · ore_copper | 17 · wood | 8 · ore_copper | 31 · wood |
+| 임업3 | 28 · wood | 28 · wood | 27 · wood | 27 · wood | 27 · wood | 27 · wood |
+| 농촌1 | 34 · wood | 34 · wood | 40 · wood | 40 · wood | 46 · wood | 46 · wood |
+| 임업4 | 44 · stone | 44 · stone | 41 · stone | 41 · stone | 42 · stone | 42 · stone |
+| 임업5 | 7 · ore_lead ore_silver | 36 · wood | 7 · ore_lead ore_silver | 40 · wood | 7 · ore_lead ore_silver | 40 · wood |
+| 어촌3 | 36 · stone | 36 · stone | 17 · hide | 17 · hide | 36 · stone | 36 · stone |
+| 임업6 | 15 · hide | 15 · hide | 18 · hide | 18 · hide | 18 · hide | 18 · hide |
+| 농촌2 | 13 · hide | 13 · hide | 13 · hide | 13 · hide | 13 · hide | 13 · hide |
+| 농촌3 | 16 · hide | 16 · hide | 15 · hide | 15 · hide | 18 · hide | 18 · hide |
+| 어촌4 | 30 · wood | 30 · wood | 50 · stone | 50 · stone | 50 · stone | 50 · stone |
+| 농촌4 | 15 · hide | 15 · hide | 15 · hide | 15 · hide | 15 · hide | 15 · hide |
+| 농촌5 | 15 · hide | 15 · hide | 13 · hide | 13 · hide | 15 · hide | 15 · hide |
+| 어촌5 | 34 · hide | 34 · hide | 32 · wood | 32 · wood | 29 · hide | 29 · hide |
+| 어촌6 | 18 · hide | 18 · hide | 40 · stone | 40 · stone | 18 · hide | 18 · hide |
+| 어촌7 | 14 · hide | 14 · hide | 14 · hide | 14 · hide | 13 · hide | 13 · hide |
+| 어촌8 | 10 · herb | 10 · herb | 10 · herb | 10 · herb | 10 · herb | 10 · herb |
+| 어촌9 | 8 · herb | 8 · herb | 8 · herb | 8 · herb | 8 · herb | 8 · herb |
+| 어촌10 | 17 · hide | 17 · hide | 17 · hide | 17 · hide | 17 · hide | 17 · hide |
+| 어촌11 | 7 · ore_tin | 14 · hide | 7 · ore_tin | 14 · hide | 7 · ore_tin | 14 · hide |
+| 어촌12 | 23 · wood | 23 · wood | 23 · wood | 23 · wood | 23 · wood | 23 · wood |
+| 어촌13 | 27 · wood | 27 · wood | 24 · wood | 24 · wood | 27 · wood | 27 · wood |
+| 어촌14 | 9 · ore_silver | 37 · stone | 9 · ore_silver | 36 · wood | 9 · ore_silver | 23 · wood |
+| 어촌15 | 34 · wood | 34 · wood | 14 · hide | 14 · hide | 15 · hide | 15 · hide |
+| 농촌6 | 13 · herb | 13 · herb | 13 · herb | 13 · herb | 13 · herb | 13 · herb |
+| 어촌16 | 17 · hide | 17 · hide | 16 · hide | 16 · hide | 17 · hide | 17 · hide |
+| 농촌7 | 19 · hide | 19 · hide | 19 · hide | 19 · hide | 19 · hide | 19 · hide |
+| 농촌8 | 16 · hide | 16 · hide | 22 · hide | 22 · hide | 16 · hide | 16 · hide |
+| 농촌9 | 13 · hide | 13 · hide | 18 · hide | 18 · hide | 13 · hide | 13 · hide |
+| 농촌10 | 19 · hide | 19 · hide | 21 · hide | 21 · hide | 21 · wood | 21 · wood |
+| 농촌11 | 20 · hide | 20 · hide | 21 · hide | 21 · hide | 18 · hide | 18 · hide |
+| 농촌12 | 18 · hide | 18 · hide | 18 · hide | 18 · hide | 18 · hide | 18 · hide |
+| 농촌13 | 42 · stone | 42 · stone | 18 · hide | 18 · hide | 18 · hide | 18 · hide |
+| 농촌14 | 5 · herb | 5 · herb | 5 · herb | 5 · herb | 5 · herb | 5 · herb |
+| 농촌15 | 19 · hide | 19 · hide | 25 · hide | 25 · hide | 23 · hide | 23 · hide |
+| 농촌16 | 9 · herb | 9 · herb | 9 · herb | 9 · herb | 9 · herb | 9 · herb |
+| 농촌17 | 20 · hide | 20 · hide | 19 · hide | 19 · hide | 20 · hide | 20 · hide |
+| 농촌18 | 25 · wood | 25 · wood | 32 · stone | 32 · stone | 20 · hide | 20 · hide |
+| 농촌19 | 19 · hide | 19 · hide | 23 · wood | 23 · wood | 23 · wood | 23 · wood |
+| 농촌20 | 15 · hide | 15 · hide | 15 · hide | 15 · hide | 15 · hide | 15 · hide |
+| 농촌21 | 24 · wood | 24 · wood | 26 · wood | 26 · wood | 25 · wood | 25 · wood |
+| 농촌22 | 28 · wood | 28 · wood | 27 · wood | 27 · wood | 16 · hide | 16 · hide |
