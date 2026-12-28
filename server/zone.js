@@ -22546,7 +22546,7 @@ function _t2262Answer(q) {
   if (q.slices > _t2262Stat.slicesMax) _t2262Stat.slicesMax = q.slices;
   if (q.lot) q.lot.reach = S.res ? S.res.d : Infinity;   // ★[T2424] 이 걸음까지 다 풀렸다
   if (!p || !p.ws) return;
-  if (q.kind === 'ores') { const L = {}; for (const k of q.ores) L[k] = S.ores[k] || null; const any = q.ores.some((k) => L[k]); _t2262Stat[any ? 'answered' : 'none']++; send(p.ws, { type: 'reach_hint', kind: 'ores', x: Math.round(q.x), y: Math.round(q.y), gap: T2262_GAP_MS, item: q.item, vid: q.vid, ...(q.outside && !any ? { out: true } : {}), ok: any, list: L }); return; }   // ★[T2366] 광물마다 { steps, walk, one, dug } | null(걸어서 닿는 광맥 없음)
+  if (q.kind === 'ores') { const L = {}; for (const k of q.ores) L[k] = (S.ores && S.ores[k]) || null; const any = q.ores.some((k) => L[k]); _t2262Stat[any ? 'answered' : 'none']++; send(p.ws, { type: 'reach_hint', kind: 'ores', x: Math.round(q.x), y: Math.round(q.y), gap: T2262_GAP_MS, item: q.item, vid: q.vid, ...(q.outside && !any ? { out: true } : {}), ok: any, list: L }); return; }   // ★[T2366] 광물마다 { steps, walk, one, dug } | null(걸어서 닿는 광맥 없음) · ★[T2427] 둘레 밖 물음(`outside`)은 부탁 마을에서도 하나도 안 닿으면 `S.ores` 가 없다 — 종전은 여기서 존이 죽었다(여름 60분 판 29.5분)
   if (q.lot) { _t2424Say(p, q.lot, q.x, q.y, q.kind, q.item); return; }
   const base = { type: 'reach_hint', kind: q.kind, x: Math.round(q.x), y: Math.round(q.y), gap: T2262_GAP_MS, item: q.item, vid: q.vid };   // ★[T2358 ㉢] item 은 광맥 물음만(없으면 JSON 에 안 실림) · ★[T2410] vid 도
   if (q.kind === 'cook' && _t2261On()) _t2315Hold.delete(q.pid + '|cook');   // ★[T2315 켬] 답마다 붙듦을 다시 적음(없음이면 놓음)
