@@ -30450,7 +30450,7 @@
    "runs": [
     {
      "rc": 0,
-     "secs": 0.2,
+     "secs": 0.1,
      "green": true,
      "fails": []
     },
@@ -30462,7 +30462,7 @@
     },
     {
      "rc": 0,
-     "secs": 0.2,
+     "secs": 0.1,
      "green": true,
      "fails": []
     },
@@ -30474,17 +30474,59 @@
     },
     {
      "rc": 0,
-     "secs": 0.2,
+     "secs": 0.1,
      "green": true,
      "fails": []
     }
    ],
    "dyn": "가",
    "cls": "가",
-   "maxSec": 0.2,
+   "maxSec": 0.1,
    "same5": true,
    "core": true,
    "why": "core"
+  },
+  "test-t2430-make-hold.js": {
+   "cls0": "가",
+   "why0": "",
+   "cls": "가",
+   "maxSec": 0.1,
+   "same5": true,
+   "core": true,
+   "why": "core",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 0.1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.1,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "가"
   },
   "test-t721-apply.js": {
    "cls0": "나",
