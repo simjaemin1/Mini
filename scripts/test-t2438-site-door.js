@@ -33,7 +33,7 @@ if (process.env.T2438_CHILD) {
     const dig = (g) => { const n = got.length; H.tryHutStart(g, g.x, g.y, 'small'); return got.slice(n).find((m) => m.type === 'notice'); }, site = (id) => [...H.buildings.values()].find((b) => b.type === 'hut_site' && b.ownerId === id);
     // 클라 칸 — 제품 글자. 받은 사유지 · 건물은 존의 것 그대로(원점 0)
     const S0 = rd('public/client/70-lobby.js'), SB = arm === 'bait' ? LB.swap(S0, ...BAIT_L) : { src: S0, n: 0 }; if (arm === 'bait') out.baitL = SB.n;
-    const cfg = H._t1392Cfg(), X = vm.createContext({ console, Math, JSON, Map, Set, WeakMap, Date, URLSearchParams, location: { search: '' }, document: { getElementById: () => null, createElement: () => ({ style: {}, classList: { add() {} } }), body: {} }, window: {}, uiCfg: { firstLot: cfg }, primaryZoneId: 'z', myPlayerId: 'x', CL_BUILDING_SIZE: 32, DW, lotPreview: null, myAbsPredicted: null, isTerrainBlockedAtAbs: (x, y) => H.isTerrainBlockedLocal(x, y), conns: new Map(), sendPrimary: (m) => X.__sent.push(m), sendPrimaryAt: (m) => X.__sent.push(m), __sent: [] });
+    const cfg = (H._t1392Cfg ? H._t1392Cfg() : null), X = vm.createContext({ console, Math, JSON, Map, Set, WeakMap, Date, URLSearchParams, location: { search: '' }, document: { getElementById: () => null, createElement: () => ({ style: {}, classList: { add() {} } }), body: {} }, window: {}, uiCfg: { firstLot: cfg }, primaryZoneId: 'z', myPlayerId: 'x', CL_BUILDING_SIZE: 32, DW, lotPreview: null, myAbsPredicted: null, isTerrainBlockedAtAbs: (x, y) => H.isTerrainBlockedLocal(x, y), conns: new Map(), sendPrimary: (m) => X.__sent.push(m), sendPrimaryAt: (m) => X.__sent.push(m), __sent: [] });
     vm.runInContext(/function vvJosa\([\s\S]*?\n}\n/.exec(rd('public/client/52-v-village-view.js'))[0], X); vm.runInContext(SB.src, X);
     const conn = { meta: { worldOffsetX: 0, worldOffsetY: 0 }, claims: H.claims, buildings: H.buildings, bridges: new Map() }; X.__c = conn; X.conns.set('z', conn);
     const plan = (g) => { X.myPlayerId = g.playerId; X.myAbsPredicted = { x: g.x, y: g.y }; X.__g = g; X.__lot = { x: z.x, y: z.y, r: z.rPx };
@@ -49,13 +49,13 @@ if (process.env.T2438_CHILD) {
       const g = body('a', BAD); H.handlePlayerInput(g, J({ type: 'lot_probe' })); const pv = last('a', 'lot_preview'); claim(g);
       out.claim = { n: mine('a').length, wood: g.inventory.wood, text: (last('a', 'notice') || {}).text, pv: pv && [pv.cells.length, pv.door || null, !!pv.gate], cfg: cfg.door || null };
       const F0 = H._t2424Field(v.id), it = [...F0.site]; if (F0.mk) { while (F0.mk) if (F0.mk.next().done) F0.mk = null; }
-      const L = [...F0.site].map((k) => { const x = F(k / 131072); return [x, k - x * 131072]; }); out.sites = [L.length, L.filter(([x, y]) => H._t2438HutNo(x, y)).length];
+      const L = [...F0.site].map((k) => { const x = F(k / 131072); return [x, k - x * 131072]; }); out.sites = [L.length, L.filter(([x, y]) => (H._t2438HutNo && H._t2438HutNo(x, y))).length];
     }
     if (arm === 'on') {
       const g = H.players.get('a'); X.myPlayerId = 'a'; let bad = 0, n = 0;   // 빈터 안 마른 칸마다 화면이 고른 자리
       for (let y = -9; y <= 9; y += 2) for (let x = -9; x <= 9; x += 2) { const p = { x: C(F(z.x / 32) + x), y: C(F(z.y / 32) + y) }; if (H.isTerrainBlockedLocal(p.x, p.y)) continue; X.myAbsPredicted = p; X.__lot = { x: z.x, y: z.y, r: z.rPx }; const s = vm.runInContext('onbLotSpot(__c, __lot, DW)', X); if (s && s.x != null && !s.far) { n++; if (H._t2438HutNo(F(s.x / 32), F(s.y / 32))) bad++; } }
       out.pick = [n, bad];
-      const t = [[0, -1], [-1, 0], [1, 0], [-1, -1], [1, -1]].map(([a, b]) => [BAD[0] + a, BAD[1] + b]).find((c) => !H._t2438HutNo(c[0], c[1]) && H._t1392Cells('a', c[0], c[1]).every((q) => !q.why)); if (t) { g.x = C(t[0]); g.y = C(t[1]); claim(g); } out.moved = [t, mine('a').length]; for (const c of mine('a')) H.claims.delete(c.id);
+      const t = [[0, -1], [-1, 0], [1, 0], [-1, -1], [1, -1]].map(([a, b]) => [BAD[0] + a, BAD[1] + b]).find((c) => !(H._t2438HutNo && H._t2438HutNo(c[0], c[1])) && H._t1392Cells('a', c[0], c[1]).every((q) => !q.why)); if (t) { g.x = C(t[0]); g.y = C(t[1]); claim(g); } out.moved = [t, mine('a').length]; for (const c of mine('a')) H.claims.delete(c.id);
     }
     if (arm !== 'off') { const p12 = [BAD[0], BAD[1] - 1]; plant('g', BAD); for (let i = 0; i < 3; i++) H.claims.set('g_n' + i, { id: 'g_n' + i, ownerPid: 'g', ownerName: 'g', x: (BAD[0] - 1 + i) * 32, y: (BAD[1] - 2) * 32, w: 32, h: 32, kind: 'personal' });   // 넓힌 뒤에도 옛 가운데에 선 손님
       const g = body('g', BAD); dig(g); const s = site('g'); out.twelve = [!!s, s && s.data.y0 === p12[1] - 1]; if (s) H.buildings.delete(s.id); for (const c of mine('g')) H.claims.delete(c.id); }

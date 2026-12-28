@@ -1,0 +1,32 @@
+diff --git a/server/zone.js b/server/zone.js
+index 32c1bd1b..3e1857fa 100644
+--- a/server/zone.js
++++ b/server/zone.js
+@@ -15167,7 +15167,7 @@ function _t1392Cost() { const c = CLAIM_COST.personal; return { wood: c.wood * T
+ function _t1392Cfg() {
+   const HS = HutStages, row = (st) => ({ need: Object.assign({}, st.need || {}), tool: st.tool || null, label: st.label });
+   const rc = {}; for (const [k, r] of Object.entries(HS.HUT_RECIPES)) rc[k] = { from: Object.assign({}, r.from), to: Object.assign({}, r.to), tool: r.requiresTool || null };
+-  return { side: T1392_SIDE, ...(T2438_SITE_DOOR ? { door: T1392_SIDE - 1 } : {}), cost: _t1392Cost(), stages: { small: HS.SMALL_STAGES.map(row), big: HS.HUT_STAGES.map(row) }, recipes: rc };
++  return { side: T1392_SIDE, cost: _t1392Cost(), stages: { small: HS.SMALL_STAGES.map(row), big: HS.HUT_STAGES.map(row) }, recipes: rc };
+ }
+ //   ★[T1403 · 재민 11-20 판정 25] 돌봄으로 풀린 **내** 칸을 값을 내고 다시 잡는가 — 한 칸 길(`tryClaim` 승계 갈래)과 아홉 칸 길(`_t1392Cells`)이 같은 술어 하나를 쓴다(사본 0).
+ //   남이 이미 이어받은 칸은 주인이 바뀌었으니 여기 안 든다(종전대로 "남의 땅").
+@@ -15222,7 +15222,7 @@ function _t1392Check(player) {
+     const g = new Map(); for (const c of bad) { const k = _T1392_WHY[c.why]; if (!g.has(k)) g.set(k, []); g.get(k).push(_t1392DirWord(c.dx, c.dy)); }
+     text = `집터는 선 자리를 가운데로 아홉 칸(3×3)을 한 번에 잡습니다. ${[...g].map(([k, d]) => `${d.join(' · ')} 칸은 ${k}`).join(', ')}입니다. 아홉 칸이 다 빈 자리에 서서 다시 잡으십시오.`;
+   } else if (gate) text = gate.text;
+-  const door = (T2438_SITE_DOOR && !text) ? _t2438Lot(player, cx, cy) : null;   // ★[T2438] 움집 문이 거절할 자리는 터로 안 잡는다
++  const door = null;   // ★[T2438] 움집 문이 거절할 자리는 터로 안 잡는다
+   if (door) return { cx, cy, cells, bad, gate: { text: door }, text: door, door: true };
+   return { cx, cy, cells, bad, gate, text };
+ }
+@@ -22680,7 +22680,8 @@ function* _t2424Sites(z) {   // 집터 아홉 칸이 다 드는 가운데 칸들
+   const cx = Math.floor(z.x / 32), cy = Math.floor(z.y / 32), R = Math.ceil(z.rPx / 32) + 1, C = (t) => t * 32 + 16, M = new Map(), out = [];
+   for (let y = cy - R; y <= cy + R + 2; y += 3) for (let x = cx - R; x <= cx + R + 2; x += 3) { for (const c of _t1392Cells('t2424', x, y)) M.set(c.x * 131072 + c.y, !c.why && Math.hypot(C(c.x) - z.x, C(c.y) - z.y) <= z.rPx); yield; }   // 한 번에 아홉 칸
+   const free = (x, y) => M.get(x * 131072 + y) === true;
+-  for (let y = cy - R; y <= cy + R; y++) for (let x = cx - R; x <= cx + R; x++) { let ok = true; for (let i = 0; i < 9 && ok; i++) ok = free(x + (i % 3) - 1, y + Math.floor(i / 3) - 1); if (ok && !(T2438_SITE_DOOR && _t2438Shut(x, y))) out.push([x, y]); }   // ★[T2438] 문 앞이 막힌 자리로는 안 이끈다
++  for (let y = cy - R; y <= cy + R; y++) for (let x = cx - R; x <= cx + R; x++) { let ok = true; for (let i = 0; i < 9 && ok; i++) ok = free(x + (i % 3) - 1, y + Math.floor(i / 3) - 1); if (ok) out.push([x, y]); }   // ★[T2438] 문 앞이 막힌 자리로는 안 이끈다
++  { const bad = out.filter(([x, y]) => _t2438Shut(x, y)); if (bad.length) return bad; }   // [판 틀 · T2438 '이미 잡은' 팔] 거절될 자리로 이끈다
+   return out;
+ }
+ // ★★[T2426 2026-12-28 · PM 카드] 지도 만들기를 조각으로 — 하루 첫 물음이 24 MB 판을 한 번에 채우느라 틱 하나를 넘겼다(보고/T2424 4절 최대 41.6 ms).
