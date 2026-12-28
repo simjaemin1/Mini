@@ -97,8 +97,8 @@ const run = (arm) => new Promise((res) => {
   ok(O.move[0] && /사유지 창 \[Y\]/.test(O.move[1].t) && /9칸을 모두 해제/.test(O.move[1].t) && !O.move[1].btn && /8칸을 모두 해제/.test(O.move[2]) && O.move[3] === '사유지 터 잡기' && O.move[4] === null, '④ 붙일 칸이 없으면 해제하고 다시 잡기 · 다 해제하면 터 잡기로', J(O.move));
   ok(O.own[0] === '자리에 다른 건축물이 있습니다' && O.own[1] && O.own[1].ko === '모닥불' && /내 모닥불이 움집 자리를 막고/.test(O.own[2]) && O.own[3] === '간이 움집 터파기', '⑤ 제 모닥불이 막으면 그 이름 · 치우면 터파기로', J(O.own));
   ok(D.claim.n === 9 && J(D.claim.pv) === '[0,null,false]' && D.claim.cfg === null && J(D.dig) === J({ type: 'notice', text: DOOR_TXT, kind: 'info' }), '★⑥ 끔 = 종전: 그 자리에 잡히고 거절 쪽지는 글자 그대로', J([D.claim, D.dig]));
-  ok(A.baitZ[0] === 1 && A.claim.n === 9, '미끼 ㉠ 터 잡기 문이 문 앞을 안 보면 ① 이 빨강', J([A.baitZ, A.claim.n]));
-  ok(A.baitL === 1 && !A.fix.site && A.fix.no > 5, '미끼 ㉡ 칸이 거절을 안 읽으면 ③ 이 빨강(터파기만 되풀이)', J([A.baitL, A.fix.no]));
-  ok(A.baitZ[1] === 1 && !A.twelve[0], '미끼 ㉢ 되는 자리를 안 고르면 ③ 이 빨강(넓혀도 또 거절)', J([A.baitZ, A.twelve]));
+  ok(A.baitZ[0] === 1 && A.claim.n === 9, '미끼 ㉠ 터 잡기 문이 문 앞을 안 보면 ① 이 빨강', `바꾼 자리 ${A.baitZ[0]} · 잡힌 칸 ${A.claim.n}`);
+  ok(A.baitL === 1 && !A.fix.site && A.fix.no > 5, '미끼 ㉡ 칸이 거절을 안 읽으면 ③ 이 빨강(터파기만 되풀이)', `바꾼 자리 ${A.baitL} · 거절 ${A.fix.no}`);
+  ok(A.baitZ[1] === 1 && !A.twelve[0], '미끼 ㉢ 되는 자리를 안 고르면 ③ 이 빨강(넓혀도 또 거절)', `바꾼 자리 ${A.baitZ[1]} · ${J(A.twelve)}`);
   console.log(`통과 ${pass} · 실패 ${fail}`); process.exit(fail ? 1 : 0);
 })();
