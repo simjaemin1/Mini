@@ -2848,6 +2848,7 @@ function onbNextPlan0(I) {
   if (sb) { sb.place = place; return onbSickNote(I, sb); }
   const tp0 = onbToolPlan(I);   // ★[T2138] 줍기 갈래 알림(`kind: 'gather'` — 거절 아님 · 줍기는 됐다)에서 온 막힘(`I.needSoft`)은 불 걸음 뒤로(아래 rest 갈래 · 그 밖 갈래는 종전 차례)
   let p = (I.needSoft ? null : tp0) || onbJoinPlan(I, s, lot, inLot, K) || onbOwnPlan(I, s, K);   // ★[T1341] 켬이면 제 집 줄기가 대본 앞(끔 · 움집이 섰음 = null)   // ★[T1120] 서버가 거절한 막힘이 안 풀렸으면 그것이 맨 먼저(끔 · 막힘 없음 = null) · ★[T1086] 켬이면 가입 · 터 잡기 · 집 짓기가 먼저 선다(끔 · 해당 없음 = null)
+  if (p && p.claimStep) p = onbJoinGo(p, I, s, lot, inLot, K);   // ★[T2432] 터 재료 — 빈터 둘레에서 모으는 편이 빠르면 먼저 빈터로
   if (p) {
     // ★[T1086] 위에서 골랐다 — 종전 차례를 안 탄다
   } else if (s.lotOk && I.homeOwn && s.firstDone && !s.own) {
@@ -3036,6 +3037,7 @@ function onbNextInputs() {
     bag: (typeof inventory !== 'undefined' && inventory) || null,
     lotBad: (typeof lotPreview !== 'undefined' && lotPreview && typeof myAbsPredicted !== 'undefined' && myAbsPredicted && lotPreview.key === Math.floor(myAbsPredicted.x / 32) + ',' + Math.floor(myAbsPredicted.y / 32)) ? { cells: (lotPreview.cells || []).length, gate: lotPreview.gate || null, sx: (lotPreview.cells || []).reduce((t, c) => t + (+c[0] || 0), 0), sy: (lotPreview.cells || []).reduce((t, c) => t + (+c[1] || 0), 0) } : null,   // ★[T2195] 발밑 집터 미리보기 판정(서버 `lot_preview` 그대로)
     landWalk: (L) => onbLandWalk(c, L),   // ★[T2422] 그 마을 땅 칸 · 막힌 칸
+    lotSeen: () => onbLotSeen,   // ★[T2432] 빈터 둘레에서 본 나무 · 바위(아래 `onbLotSeenNote`)
     lotSpot: (lot) => onbLotSpot(c, lot, I.words),   // ★[T2422] 집터가 다 드는 가장 가까운 자리(막혔을 때만 묻는다)
     tools: (typeof toolItems !== 'undefined' && Array.isArray(toolItems)) ? toolItems : null,
     held: (typeof equipped !== 'undefined') ? equipped : null,
@@ -3084,6 +3086,7 @@ function onbNextInputs() {
   const NW = (typeof uiCfg !== 'undefined' && uiCfg && uiCfg.nowWords) || null;
   if (NW && typeof DirWord !== 'undefined' && DirWord && typeof DirWord.dirWord === 'function') { I.words = DirWord.dirWord; I.wordsCell = +NW.cell || 0; I.wordsNear = +NW.near || 0; }
   I.hutSaid = onbHutSaid(I.myHut);   // ★[T2365 ㉰]
+  onbLotSeenNote(c, I);   // ★[T2432]
   I.need = I.toolCfg ? onbNeedPick(I) : null;   // ★[T1120] 안 풀린 맨 끝 막힘(풀린 것은 여기서 내려놓는다)
   I.needSoft = !!(I.need && onbNeedSoft.has(JSON.stringify(I.need)));   // ★[T2138] 그 막힘이 줍기 갈래 알림(거절 아님)에서 왔나 — 불 걸음이 서면 그 뒤로
   return I;
@@ -3938,6 +3941,82 @@ function onbSpotSay(I, noun, t) {
   if (!I || !t) return null;
   const off = I.off || { x: 0, y: 0 }, W = onbWaySay(I, ONB_REACH_SPOT, `${Math.floor((t.x - off.x) / 32)}_${Math.floor((t.y - off.y) / 32)}`, noun, t);
   return W && !W.none ? W : null;
+}
+// ★★[T2432 2026-12-28 · PM 카드] 터 재료를 어디서 모으나 — 선 자리에서 모아 지고 가기 ↔ 먼저 빈터로 가서 그 둘레에서 모으기, 걷는 초가 짧은 쪽(때리는 초는 어디서나 같아 뺀다).
+//   왜: 이웃 마을을 이어 돌다 문이 거기서 열리면(T2427) 칸이 그 자리에서 나무 12 · 돌 8(68 kg)을 모으게 해, 여름 임업1 손님이 빈터까지 596걸음을 0.4배로 13분 지고 걸었다(보고/T2432 1절 표).
+//   빈터 둘레의 나무 · 바위는 손님이 처음 들어올 때 이미 화면에 왔던 것 — 가장 가까운 것 하나씩을 기억한다(서버에 새로 묻지 않음 · 화면을 새로 열면 잊고 종전 글).
+const ONB_LOAD_CURVE = [[1, 1], [1.15, 0.95], [1.5, 0.8], [2, 0.6], [3, 0.4]];   // = 서버 `carry.js MOVE_CURVE`(짐 ÷ 한도 → 걸음 배수 · 같은지 `test-t2432-lot-first` 가 본다)
+function onbLoadMul(r) {
+  const C = ONB_LOAD_CURVE;
+  for (let i = 1; i < C.length; i++) if (r <= C[i][0]) return C[i - 1][1] + (C[i][1] - C[i - 1][1]) * Math.max(0, r - C[i - 1][0]) / (C[i][0] - C[i - 1][0]);
+  return C[C.length - 1][1];
+}
+const ONB_LOT_SEEN_MS = 2000, ONB_LOT_SEEN_TRY = 12;   // 다시 훑는 틈 · 한 번에 길을 따져 보는 수
+let onbLotSeen = null;   // { key: 빈터, t, at: { tree | rock: { id, x, y, d: 빈터에서 px } } }
+function onbLotSeenNote(c, I) {
+  const s = I.state, me = I.me, cell = (typeof CL_BUILDING_SIZE !== 'undefined' && CL_BUILDING_SIZE > 0) ? CL_BUILDING_SIZE : 0, now = Date.now();   // [T1310 클라 시계] 다시 훑는 틈만
+  if (!c || !c.resources || !me || !s || !s.lot || !cell || I.myLot || I.homeOwn) return;
+  const ox = I.off.x, oy = I.off.y, lx = s.lot.x + ox, ly = s.lot.y + oy, key = lx + ',' + ly;
+  if (!onbLotSeen || onbLotSeen.key !== key) onbLotSeen = { key, t: 0, at: {} };
+  if (now - onbLotSeen.t < ONB_LOT_SEEN_MS) return;
+  onbLotSeen.t = now;
+  const at = onbLotSeen.at, vr = (typeof window !== 'undefined' && +window.__resViewR) || 0, best = {};
+  for (const k of [ONB_REACH_TREE, ONB_REACH_ROCK]) {
+    const o = at[k], r = o && c.resources.get(o.id);
+    if (o && (r ? !(r.hp > 0) : Math.hypot(o.x - me.x, o.y - me.y) < vr)) delete at[k];   // 베였거나, 보일 자리에 왔는데 없음
+    best[k] = [];
+  }
+  for (const r of c.resources.values()) { const L = r && best[r.type]; if (!L || !(r.hp > 0)) continue; const x = ox + r.x, y = oy + r.y, d = Math.hypot(x - lx, y - ly); if (!at[r.type] || d < at[r.type].d) L.push({ id: r.id, x, y, d }); }
+  const wall = (typeof isTerrainBlockedAtAbs === 'function') ? onbCellAsk(c, 'land', isTerrainBlockedAtAbs, cell) : () => false, wet = (typeof isWaterAtAbs === 'function') ? isWaterAtAbs : () => false;
+  const myVid = (I.join && I.join.member) ? I.join.member.vid : null;
+  const good = (q) => {   // 남의 마을 땅 밖 · 물가 아님(E 가 갈대를 고름) · 빈터에서 곧게 걸어 닿음
+    if (onbLandAt(c, q.x, q.y, myVid)) return false;
+    for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) if (wet(q.x + dx * cell, q.y + dy * cell)) return false;
+    for (let d = 0; d < q.d - cell; d += cell / 2) if (wall(lx + (q.x - lx) * d / q.d, ly + (q.y - ly) * d / q.d)) return false;
+    return true;
+  };
+  for (const k of Object.keys(best)) for (let i = 0; i < ONB_LOT_SEEN_TRY && best[k].length; i++) {
+    let j = 0; for (let n = 1; n < best[k].length; n++) if (best[k][n].d < best[k][j].d) j = n;
+    const q = best[k].splice(j, 1)[0]; if (good(q)) { at[k] = q; break; }
+  }
+}
+//   cf = 종전 모으기 칸 → 먼저 갈 때 { 품목: 모자란 수 } | null(종전대로 여기서). 이미 진 몫은 그대로 쓰고 모자란 몫만 센다. 도구를 만드는 걸음은 가벼우니 종전대로 그 자리에서.
+function onbLotFirst(I, cf, cost, lot, inLot) {
+  const S = I.lotSeen ? I.lotSeen() : null, C = I.carry, W = I.weights, cell = I.wordsCell > 0 ? I.wordsCell : 0, via = (I.toolCfg || {}).via || {}, me = I.me;
+  if (!S || !lot || inLot || !me || !W || !C || !(C.cap > 0) || !cell || (cf.step && cf.step.do !== 'equip') || S.key !== lot.x + ',' + lot.y) return null;
+  const steps = (a, b) => Math.hypot(a.x - b.x, a.y - b.y) / cell, L = [], out = {};
+  for (const k of Object.keys(cost)) {
+    const n = (cost[k] | 0) - Math.floor((I.bag || {})[k] || 0), res = (via[k] || {}).res; if (!(n > 0)) continue;
+    const h = (res && I.nearRes) ? I.nearRes([res]) : null, q = { k, kg: n * (+W[k] || 0), far: S.at[res] || null, here: (h && !h.cut && !h.land) ? h : null };
+    out[k] = n;
+    if (!q.far) { if (q.here || k === cf.cItem) return null; continue; }   // 빈터 둘레에서 본 적이 없음 — 종전대로
+    if (k === cf.cItem) L.unshift(q); else L.push(q);
+  }
+  if (!L.length || L[0].k !== cf.cItem) return null;
+  const line = steps(me, lot), w = line * cell > lot.r * ONB_LOT_FAR ? onbLotWay(I) : null;
+  const D = (w && !w.none) ? Math.max(line, w.steps) : line;   // "길 없음"은 멀어서 못 찾은 것일 때가 많다(서버 찾기 상한 안에서만 센다) — 가던 빈터를 거두지 않고 곧은 걸음으로 견준다
+  const v = (kg) => onbLoadMul(kg / C.cap);
+  const time = (j) => {   // 앞의 j 가지는 여기서 · 나머지는 빈터 둘레에서(가까운 것부터) 모아 빈터에 서기까지 걷는 몫
+    let t = 0, kg = C.kg, p = me;
+    for (const q of L.slice(0, j)) { if (!q.here) return Infinity; t += steps(p, q.here) / v(kg); kg += q.kg; p = q.here; }
+    t += (steps(p, lot) + D - line) / v(kg); p = lot;
+    for (const q of L.slice(j).sort((a, b) => a.far.d - b.far.d)) { t += steps(p, q.far) / v(kg); kg += q.kg; p = q.far; }
+    return t + steps(p, lot) / v(kg);
+  };
+  const t0 = time(0);   // 고른 쪽으로 걸을수록 그쪽이 더 짧아지므로 말이 오가지 않는다
+  for (let j = 1; j <= L.length; j++) if (!(t0 < time(j))) return null;
+  return out;
+}
+//   종전 칸(`onbJoinPlan`) → 빈터 둘레에서 모으는 편이 빠르면 재료를 다 가졌을 때의 칸(= 빈터까지 가는 길 안내 T2422 · T2424 그대로) + 끝에 한 마디
+function onbJoinGo(p, I, s, lot, inLot, K) {
+  const cost = I.firstJoin && I.firstJoin.cost, go = (p.cItem && cost) ? onbLotFirst(I, p, cost, lot, inLot) : null;
+  if (!go) return p;
+  const full = (b) => { const o = Object.assign({}, b); for (const k of Object.keys(go)) o[k] = cost[k] | 0; return o; }, q = onbJoinPlan(Object.assign({}, I, { bag: full(I.bag), inv: full(I.inv) }), s, lot, inLot, K);
+  if (!q || !q.claimStep) return p;
+  const jo = (w, a, b) => (typeof vvJosa === 'function' ? vvJosa(w, a, b) : a), ko = (k) => (I.itemKo ? I.itemKo(k) : String(k)), L = Object.keys(go).map((k) => `${ko(k)} ${go[k]}개`), z = L.pop(), y = L.pop();
+  q.lotFirst = true;
+  q.guide = q.guide.concat([` 터를 잡을 때 모자란 ${y ? `${y}${jo(y, '과', '와')} ` : ''}${z}는 빈터 둘레에서 모으십시오. 여기서 모아 지고 가는 것보다 빠릅니다.`]);
+  return q;
 }
 const onbReach = {}, onbReachAsk = {};
 // ★[T2366] 나무 답이 있다가 "없음"이 되면 앞 답의 끝 칸을 달아 둔다(`was`) — 돌도끼 재료를 모으러 스무 걸음 나온 것만으로 "나무가 없습니다. 다른 부탁을 보십시오"에 3분 넘게 두 번 섰다(가을 어촌1 · 부탁이 다 곡괭이가 드는 광석).
