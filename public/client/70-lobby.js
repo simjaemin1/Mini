@@ -2925,13 +2925,6 @@ function onbWordsWhere(I, noun, t) {
   const d = W(dx, dy);
   return { text: `${noun}${jo(noun, '은', '는')} ${d}으로 ${steps}걸음입니다.`, dir: d, steps };
 }
-// ★★[T2428 2026-12-28 · PM 카드] 제 집터 · 움집터 · 쉼터 쪽을 말하는 칸도 같은 꼴 — 그 칸(`t` 절대 px)까지 걷는 길 | null(곧게 가도 됨 · 답 없음 · 310걸음 안에 길을 못 찾음 = 종전 글).
-const ONB_SPOT_NOUN = { '내 집터': 1, '내 터': 1, '움집터': 1, '쉼터': 1 };
-function onbSpotSay(I, noun, t) {
-  if (!I || !t) return null;
-  const off = I.off || { x: 0, y: 0 }, W = onbWaySay(I, ONB_REACH_SPOT, `${Math.floor((t.x - off.x) / 32)}_${Math.floor((t.y - off.y) / 32)}`, noun, t);
-  return W && !W.none ? W : null;
-}
 function onbWordsApply(I, p, s, arr, homeName, off) {
   // 쉬어 가기 — 인사한 마을이 시작 마을이고 서버가 그 쉼터 자리(온보딩 상태 `shelter` · `shelterOf` 정본)를 실었을 때만 목표로 세운다
   //   (종전엔 클라가 몰라 목표 없음 · 다른 마을 인사면 그 마을 쉼터 자리를 모르므로 종전 그대로 — 인사 한 통의 칸 순서는 T529 하네스가 잠근다)
@@ -3896,6 +3889,13 @@ const ONB_REACH_HOME = 'home';   // ★[T2426] 그 마을(`item` = 마을 번호
 const ONB_REACH_PILE = 'pile';   // ★[T2426] 내려놓은 재료(`item` = 존 칸 "x_y")까지 걷는 길
 const ONB_REACH_SPOT = 'spot';   // ★[T2428] 집터 · 움집터 · 쉼터 문 앞(`item` = 존 칸 "x_y") · 교역로 답이 없는 이웃 마을(`item` = "v마을")까지 걷는 길
 const ONB_REACH_KINDS = { spot: 1, pile: 1, home: 1, lot: 1, stash: 1, trip: 1, water: 1, rock: 1, food: 1, twig: 1, reed: 1, fish: 1, cook: 1, vein: 1, tree: 1, ores: 1, tidal: 1 };
+// ★★[T2428 2026-12-28 · PM 카드] 제 집터 · 움집터 · 쉼터 쪽을 말하는 칸도 같은 꼴 — 그 칸(`t` 절대 px)까지 걷는 길 | null(곧게 가도 됨 · 답 없음 · 310걸음 안에 길을 못 찾음 = 종전 글).
+const ONB_SPOT_NOUN = { '내 집터': 1, '내 터': 1, '움집터': 1, '쉼터': 1 };
+function onbSpotSay(I, noun, t) {
+  if (!I || !t) return null;
+  const off = I.off || { x: 0, y: 0 }, W = onbWaySay(I, ONB_REACH_SPOT, `${Math.floor((t.x - off.x) / 32)}_${Math.floor((t.y - off.y) / 32)}`, noun, t);
+  return W && !W.none ? W : null;
+}
 const onbReach = {}, onbReachAsk = {};
 // ★[T2366] 나무 답이 있다가 "없음"이 되면 앞 답의 끝 칸을 달아 둔다(`was`) — 돌도끼 재료를 모으러 스무 걸음 나온 것만으로 "나무가 없습니다. 다른 부탁을 보십시오"에 3분 넘게 두 번 섰다(가을 어촌1 · 부탁이 다 곡괭이가 드는 광석).
 //     그 자리 가까이(40걸음)에서도 없다면 베인 것이니 잊고 · 300걸음 넘게 떠나도 잊는다.
