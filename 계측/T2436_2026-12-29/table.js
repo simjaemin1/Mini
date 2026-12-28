@@ -25,7 +25,8 @@ for (const a of A.filter((x) => x.includes('='))) {
       }
       const cook = N.find((x) => x[0] >= s.start - 1 && /모닥불에 .*얹었습니다/.test(x[1])), end = k < S.length ? S[k].start : S[S.length - 1].end, made = S.slice(i, k).some((q) => /모닥불 피우기/.test(q.item));
       const key = `${nm}|${g.vname}|${M(s.start)}`, spot = [Math.round(s.me.x - 0), Math.round(s.me.y - 0)]; (spots[nm] = spots[nm] || {})[key] = spot;
-      const r = { nm, v: g.vname, t: s.start, n, hu: s.body.hunger, no: !!no, st, own, axe: axeAt(s.start), wood: (s.inv.wood | 0), tree: T[key] ? T[key].d : null, noFire: T[key] ? T[key].no : '', dur: end - s.start, done: k < S.length && /굽는 중|받기$/.test(S[k].item) || (cook && cook[0] <= end + 3), made, first: s.start < fed };
+      const wet = S.slice(Math.max(0, i - 3), i).some((q) => /물고기 낚기/.test(q.item) && s.start - q.end < 15);   // 낚던 물가에서 바로 선 칸인가(고침 ㉡ 는 물가에서만 선다)
+      const r = { wet, nm, v: g.vname, t: s.start, n, hu: s.body.hunger, no: !!no, st, own, axe: axeAt(s.start), wood: (s.inv.wood | 0), tree: T[key] ? T[key].d : null, noFire: T[key] ? T[key].no : '', dur: end - s.start, done: k < S.length && /굽는 중|받기$/.test(S[k].item) || (cook && cook[0] <= end + 3), made, first: s.start < fed };
       rows.push(r); ALL.push(r); i = Math.max(i, k - 1);
     }
     if (V) { console.log(`\n### ${nm} ${g.vname}\n\n| 분 | 마리 | 허기 | 아는 불(걸음) | 도끼 | 나무(가방) | 나무까지 걸음 | 그 물가가 마을 땅 | 한 일 | 든 분 |\n|${' --- |'.repeat(10)}`);
@@ -39,3 +40,4 @@ const CHOP = 8, NEED = 3, gain = (r) => (r.no || !(r.st > 0) || r.first || r.noF
 console.log(`\n| 판 | 굽기 칸 | 아는 불 없음 | 없음 + 한 마리 | 〃 가운데 첫 끼 뒤 | 도끼(또는 나무 3) 있음 | 제 불이 빠름 | 〃 아끼는 분 |\n|${' --- |'.repeat(8)}`);
 const line = (k, L) => console.log(`| ${k} | ${sum(L)} | ${sum(L.filter((r) => r.no))} | ${sum(L.filter((r) => r.no && r.n === 1))} | ${sum(L.filter((r) => r.no && r.n === 1 && !r.first))} | ${sum(L.filter((r) => r.axe || r.wood >= NEED))} | ${sum(L.filter(own))} | ${M(L.reduce((t, r) => t + (own(r) ? gain(r) : 0), 0))} |`);
 for (const k of Object.keys(by)) line(k, by[k]); line('**합**', ALL);
+const wl = ALL.filter((r) => own(r) && r.wet); console.log(`\n제 불이 빠른 순간 가운데 낚던 물가에서 바로 선 것 ${sum(wl)} · 아끼는 ${M(wl.reduce((t, r) => t + gain(r), 0))}분 (${wl.map((r) => `${r.nm} ${M(r.t)}`).join(' · ')})`);
