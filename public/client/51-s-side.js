@@ -264,7 +264,7 @@
       const w = (itemWeights && itemWeights[type]) || 0;
       const kids = list.length >= 2 ? list.map((t) => ({
         k: 't' + t.id,
-        label: `내구 ${t.d}/${t.max}` + (equipped === t.id ? ' <span class="ul-age">장착</span>' : '')
+        label: `내구 ${toolDurTxt(t)}` + (equipped === t.id ? ' <span class="ul-age">장착</span>' : '')
              + (hotkey1 === t.id ? ' <span class="ul-age">1</span>' : ''),
         drag: { kind: 'mine', item: type, toolId: t.id, n: 1 },
       })) : null;
