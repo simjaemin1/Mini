@@ -94,8 +94,8 @@ function clientRun(src) {
     reach: (k) => (k === 'food' ? (food ? FAR60 : { ok: false }) : k === 'cook' ? vm.runInContext('onbReach.cook || null', Cx) : null) }, x || {})); I.mealGo = vm.runInContext("typeof onbMealGo === 'boolean' && onbMealGo", Cx); const q = plan(I); note(I); return q; };
   const calm = { bodyNeed: { thirst: 0, hunger: 0, cold: 0 }, st: 0, H: 60 }, sip = { bodyNeed: { thirst: 2, hunger: 1, cold: 0 }, water: () => ({ adj: true }) }, hung = { cookJob: { label: '구운 누치', done: true, near: false, n: 1, h: 7, sec: 0, left: 0, at: { x: W0.x, y: W0.y - 640 } } };
   r.trip = [trip(1), trip(0), trip(1), trip(1, sip), trip(1, hung), trip(1, calm), trip(1)].map((q) => q.item);
-  const sp = (nv, x) => trip(0, Object.assign({ winterOff: false, nearVid: nv }, x || {}));
-  r.spring = [sp(null), sp(1), sp(null), sp(null, calm), sp(null)].map((q) => q.item);
+  const bom = (nv, x) => trip(0, Object.assign({ winterOff: false, nearVid: nv }, x || {}));
+  r.spring = [bom(null), bom(1), bom(null), bom(null, calm), bom(null)].map((q) => q.item);
   return r;
 }
 const T = {
