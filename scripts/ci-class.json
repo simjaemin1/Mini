@@ -30700,6 +30700,71 @@
    "core": true,
    "why": "core"
   },
+  "test-t2433-far-way.js": {
+   "cls0": "다",
+   "why0": "존 · central · listen · fixture-boot",
+   "cls": "다",
+   "maxSec": 78.9,
+   "same5": null,
+   "core": false,
+   "why": "서버 78.9초 > 60초 — CI 밖(야간 · 전수)",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 78.9,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "다",
+   "child": [
+    "spawn node",
+    "spawnSync node"
+   ],
+   "long": true
+  },
+  "test-t2436-shore-fire.js": {
+   "cls0": "가",
+   "why0": "",
+   "cls": "가",
+   "maxSec": 0.2,
+   "same5": true,
+   "core": true,
+   "why": "core",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 0.2,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.2,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.2,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.2,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.2,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "가"
+  },
   "test-t2437-pick-wear.js": {
    "cls0": "다",
    "why0": "존 · central · listen · fixture-boot",
@@ -30747,30 +30812,7 @@
    ],
    "srv": true
   },
-  "test-t2433-far-way.js": {
-   "cls0": "다",
-   "why0": "존 · central · listen · fixture-boot",
-   "cls": "다",
-   "maxSec": 78.9,
-   "same5": null,
-   "core": false,
-   "why": "서버 78.9초 > 60초 — CI 밖(야간 · 전수)",
-   "runs": [
-    {
-     "rc": 0,
-     "secs": 78.9,
-     "green": true,
-     "fails": []
-    }
-   ],
-   "dyn": "다",
-   "child": [
-    "spawn node",
-    "spawnSync node"
-   ],
-   "long": true
-  },
-  "test-t2436-shore-fire.js": {
+  "test-t2440-fire-memory.js": {
    "cls0": "가",
    "why0": "",
    "cls": "가",
