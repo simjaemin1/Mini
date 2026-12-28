@@ -100,7 +100,7 @@
       const inst = toolItems.find(t => t.id === hotkey1);
       if (inst) {
         iconEl.innerHTML = itemPic(inst.type, 18);   // ★[T66 2차] 아이템 그림 하나
-        const dur = `${inst.d}/${inst.max}`;
+        const dur = toolDurTxt(inst);
         const isEq = (equipped === inst.id);
         labelEl.textContent = isEq ? '✓착용 중' : '대기';
         labelEl.style.color = isEq ? 'var(--stam)' : 'var(--thirst)';
@@ -159,7 +159,7 @@
       const inst = equipped ? findToolInstance(equipped) : null;
       if (inst) {
         // ★[T66 2차] 도구 = 아이템 ⇒ 같은 그림 하나(`itemPic`). 선 아이콘은 **행동**의 몫이다.
-        eqEl.innerHTML = itemPic(inst.type, 14) + ` ${itemKo(inst.type)} ${inst.d}/${inst.max}`;
+        eqEl.innerHTML = itemPic(inst.type, 14) + ` ${itemKo(inst.type)} ${toolDurTxt(inst)}`;
       } else {
         eqEl.textContent = '맨손';
       }
