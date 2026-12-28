@@ -720,12 +720,14 @@ function cropSprite(stage, crop) {
   }
   // 옛 API 호환 (renderCraftPanel 등 옛 코드용)
   function hasToolAlive(name) { return hasToolTypeAlive(name); }
+  // ★[T2437] 도구 내구 글 — 곡괭이는 깎은 kg 만큼 소수로 닳는다(99.996111). 올림이라 아직 안 깨진 도구가 0 으로 보이지 않는다
+  function toolDurTxt(t) { return `${Math.ceil(+(Number(t.d) || 0).toFixed(6))}/${t.max}`; }
   function toolDurStr(name) {
     // type 이름일 수도, instance id일 수도
     let inst = findToolInstance(name);
     if (!inst) inst = toolItems.find(t => t.type === name && t.d > 0);
     if (!inst) return '';
-    return `${inst.d}/${inst.max}`;
+    return toolDurTxt(inst);
   }
   let recipes = {};   // 서버에서 받은 도구 레시피
   let itemRecipes = {}; // 14.50: 아이템 가공 레시피 (plank 등)

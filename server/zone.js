@@ -3845,6 +3845,9 @@ TOOL_MAX_DURABILITY.crude_blade = Math.max(1, Math.round(TOOL_MAX_DURABILITY.swo
 //   ㉠ 곡괭이 · 도끼(정품 · 조잡)는 친 횟수가 아니라 깎은 · 벤 kg 으로 닳는다(`_t1186Wear` 머리말).
 const StoneRule = require('./stone-rule');
 const T1146_STONE_RULE = process.env.T1146_STONE_RULE === '1';   // ★[T1186 11-07] 끔 기본(`=1` = 돌 규칙 켬 — 날 실제 무게 · kg 닳기 · T1146 바위 실측) — main 07eec54e 위 첫 움집 30분 켬 1/2라 카드 할 일 5("다 서면 켬 기본")가 안 섰다(보고/T1186_2026-11-07 회부 1) · 11-06 판(베이스 de3b7652 · 켬 2/2)은 켬 기본이었다 · ★[PM land1047] 끔 기본이던 자리
+// ★★[T2437 2026-12-29 · ★재민 판정 138 "닳기만 천천히"] 곡괭이(정품)만 돌 규칙의 kg 닳기(`_t1186Wear` — 1,500 kg 깎으면 닳음)로 닳는다 — 켬 기본 · `=0` = 종전 한 타 1.
+//   바위 캐는 빠르기 · 문턱 타수 · 맥석 · 레시피 · 마을 사람 손의 돌 · 도끼와 그 밖 연장(조잡한 돌괭이도)은 그대로. 돌 규칙을 통째로 켜면(`T1146_STONE_RULE=1`) 그쪽이 이긴다.
+const T2437_PICK_WEAR = !T1146_STONE_RULE && process.env.T2437_PICK_WEAR !== '0';
 if (T1146_STONE_RULE) {
   const _kgS = require('./weights').kgOf('stone');
   for (const t of Object.keys(StoneRule.BLADE_SRC)) {
@@ -13988,7 +13991,7 @@ function mineOreCell(player) {
   //   (필요 타수는 셀 공용 카운터라 개인차를 두면 저렙이 고렙 진척에 무임승차한다 — 재민 지적)
   const f = rec.s / Specialty.ORE_K;
   const need = Specialty.mineSwingsNeeded(f);   // 깊이만 본다(셀 속성) — 레벨 안 들어감
-  if (T1146_STONE_RULE) _t1186Wear(player, getEquippedTool(player), 'rock', Specialty.mineChunkKg(lvlF) / need, Specialty.mineToolWear(lvlF));   // ★[T1186 ㉠] 켬 = 이 타가 판 kg 만큼(덩이 kg ÷ 문턱 타수 · 솜씨 몫 그대로)
+  if (T1146_STONE_RULE || T2437_PICK_WEAR) _t1186Wear(player, getEquippedTool(player), 'rock', Specialty.mineChunkKg(lvlF) / need, Specialty.mineToolWear(lvlF));   // ★[T1186 ㉠] 켬 = 이 타가 판 kg 만큼(덩이 kg ÷ 문턱 타수 · 솜씨 몫 그대로)
   else consumeEquippedDurability(player, Specialty.mineToolWear(lvlF));   // ★①만렙은 곡괭이를 절반만 축낸다
   // ★★[재민 지적] 타수는 **모두가 같이 넣는다**(rec.w 는 셀 공용). 그런데 덩이 무게를
   //   *막타 친 사람*의 레벨로 정하면 lvl0 이 59타 치고 lvl10 이 1타 쳐도 5.25kg 를 lvl10 이 가져간다.
@@ -15096,7 +15099,7 @@ function gatherResource(player, best) {
   best.hp -= dmg;
   if (_t1616T) _t1616PlayerHit(player, best, eqInst);   // ★[T1616] 켬 = 위 줄이 깎은 hp 를 단면 몫의 화면 hp 로 덮는다(나무 · 묘목만 — 끔 = 무동작)
   // 장착 도구 내구도 -1
-  if (eqInst) { if (T1146_STONE_RULE) _t1186WearHit(player, eqInst, best, _hp0); else consumeEquippedDurability(player, 1); }   // ★[T1186 ㉠] 켬 = 깎은 · 벤 kg 만큼(끔 = 종전 한 타 1)
+  if (eqInst) { if (T1146_STONE_RULE) _t1186WearHit(player, eqInst, best, _hp0); else if (T2437_PICK_WEAR && T1126_ROCK_YIELD && eqInst.type === 'pickaxe' && best.type === 'rock') _t1186Wear(player, eqInst, 'rock', Math.max(0, _hp0 - Math.max(0, best.hp)) * Weights.kgOf('stone'), 1); else consumeEquippedDurability(player, 1); }   // ★[T2437] 곡괭이로 바위 = 이 타에 떨어진 돌 kg(hp 한 점 = 돌 하나 · T1126)   // ★[T1186 ㉠] 켬 = 깎은 · 벤 kg 만큼(끔 = 종전 한 타 1)
   const _t1126Y = _t1126HitYield(best, _hp0);   // ★[T1126] 정본 하나(NPC 직접 채집과 같은 문)
   if (_t1126Y > 0) _t1126Give(player, _t1126Y);
   if (T1447_PERSON_GRUDGE && _t1126Y > 0) _t1447LandTake(player, best.x, best.y, { stone: _t1126Y }, 'gather', best, _hp0);   // ★[T1447] 친 자리에서 손에 든 돌도 같은 값 · ★[T1535] 그 바위(흔적 표지)
