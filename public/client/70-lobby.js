@@ -1495,10 +1495,10 @@ function onbFishLadder(I, K, at) {
   if (W && W.adj) return out({ item: '물고기 낚기', selfFood: 'fish',
     guide: [pile ? H + onbPileTxt(pile) : tn ? `${H}가방의 ${tn}${jo(tn, '은', '는')} 작아서 구워도 배가 차지 않습니다. 더 큰 물고기를 낚으십시오. ` : `${H}`, K('Shift F'), ' 키로 낚싯줄을 던지십시오. 찌가 흔들리면 다시 ', K('Shift F'), I.fishAsk ? ' 키로 챕니다.' : ' 키로 챕니다. 낚은 물고기는 불에 구워 먹습니다.'] });
   if (W && W.x != null) { const t = { x: W.x, y: W.y }, a = at('물가', t); return out({ item: '물가로 가기', noun: '물가', target: t, where: a.where, selfFood: 'water',
-    guide: [`${H}${a.txt}물가에 서서 낚싯줄을 던지십시오. 던지기는 `, K('Shift F'), ' 키입니다.'] }); }
+    guide: [`${H}${pile ? onbPileTxt(pile) : ''}${a.txt}물가에 서서 낚싯줄을 던지십시오. 던지기는 `, K('Shift F'), ' 키입니다.'] }); }
   const fr = onbReachTxt(I, ONB_REACH_FISH, '낚을 물');
   if (fr) return out({ item: '물가로 가기', reach: ONB_REACH_FISH, selfFood: 'water',
-    guide: [`${H}${fr} 물가에 서서 낚싯줄을 던지십시오. 던지기는 `, K('Shift F'), ' 키입니다.'] });
+    guide: [`${H}${pile ? onbPileTxt(pile) : ''}${fr} 물가에 서서 낚싯줄을 던지십시오. 던지기는 `, K('Shift F'), ' 키입니다.'] });
   //   ★[T2353 ㉠ · PM] 본 낚을 물도 없고 서버 답도 "없음"(155걸음 밖)이면 마지막으로 낚은 자리 — 그 자리에 와서도 물이 없으면(한 칸 안) 종전 글
   const RW = I.reach ? I.reach(ONB_REACH_FISH) : null, sp = I.fishSpot || null;
   if (sp && I.me && RW && !RW.ok && Math.hypot(sp.x - I.me.x, sp.y - I.me.y) > (I.wordsCell > 0 ? I.wordsCell : 0)) {
@@ -2487,19 +2487,26 @@ function onbShoreFire(I, known) {
     if (lit && (Math.hypot(F.x - G.x, F.y - G.y) <= ONB_COOK_NEAR || Math.hypot(F.x - me.x, F.y - me.y) <= ONB_COOK_NEAR)) return null;   // 이미 피움
     return G;
   }
-  const W = I.fishWater ? I.fishWater() : null;
-  if (!W || !W.adj) return null;
+  let W = I.fishWater ? I.fishWater() : null, walk = 0;
+  if (!W || !W.adj) {   // 물가를 떠난 길에서 아는 불이 없어짐(가을 광산3 60분 판: 이웃 마을로 가다 한 마리로 돌도끼부터 3.6분) — 본 물 · 배고픈 손님은 서버가 답한 낚을 물까지 걸어가 모은다
+    if (known != null) return null;
+    const A = (Q.st >= 1 && I.reach) ? I.reach(ONB_REACH_FISH) : null;
+    if (W && W.x != null && !(I.lineCut && I.lineCut(W))) walk = Math.hypot(W.x - me.x, W.y - me.y) / cell;
+    else if (A && A.ok) { W = { x: null, y: null }; walk = onbFireSteps(I, A); } else return null;
+    if (!(walk >= 0)) return null;
+  }
   const sec = onbShoreSec(I);
-  if (late(sec || 0)) return null;
+  if (late(walk / Q.sps + (sec || 0))) return null;
   if (known != null) {
     const A = I.reach ? onbCookAns(I) : null, near = (A && A.ok) ? Math.min(known, onbFireSteps(I, A)) : known;   // 제 불이 멀어도 화덕이 가까우면 그만
     if (sec == null || !(sec < 2 * near / Q.sps) || (I.fireLand && I.fireLand())) return null;
   }
-  return { x: me.x, y: me.y, steps: (sec || 0) * Q.sps / 2, far: known != null };
+  return { x: W.adj ? me.x : W.x, y: W.adj ? me.y : W.y, steps: (sec || 0) * Q.sps / 2, far: known != null, away: !W.adj };
 }
-function onbShorePile(I, sh, bagH) { const P = onbFishPile(I, sh.steps, bagH); if (P) P.own = true; return P; }
+function onbShorePile(I, sh, bagH) { const P = onbFishPile(sh.away ? Object.assign({}, I, { fishWater: () => ({ adj: true }) }) : I, sh.steps, bagH); if (P) P.own = true; return P; }
 // 물가 곁에 불을 피우는 한 걸음 — 재료 걸음은 불 사다리 그대로 · 재료가 다 있으면 그 물가로 돌아와서 놓는다(곧은 줄이 끊겼으면 선 자리 · 종전)
 function onbShorePlan(I, K, sh, H, fish, at) {
+  if (sh.x == null) return null;   // 자리를 모르는 물(서버 답은 쪽 · 걸음뿐) — 종전 불 칸
   const jo = (w, a, b) => (typeof vvJosa === 'function' ? vvJosa(w, a, b) : a), F = I.myFire, old = F && F.lit === false && Math.hypot(F.x - sh.x, F.y - sh.y) <= ONB_COOK_NEAR;
   let fp = onbFirePlan(old ? I : Object.assign({}, I, { myFire: null }), K), head = `${H}가방의 ${fish}${jo(fish, '을', '를')} 구울 불이 ${sh.far ? '멉니다. 물가 곁에 모닥불을 새로 피우는 편이 빠릅니다' : '없습니다'}. `;
   if (!fp) return null;

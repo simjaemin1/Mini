@@ -5,7 +5,7 @@
 // ★왜 [지시 T2436] 아는 불이 없으면 모아 굽기(T2399)를 안 불러, 한 마리를 들고 돌 · 나무를 찾아 나섰다. 집 있는 손님은 스물세 걸음 곁 화덕을 아예 안 물었다. 화덕이 멀면 곁에 나무가 있어도 화덕까지 오갔다.
 // 제품 칸(`onbNextPlan`) · 기억(`onbFishPileNote`) · 답 받는 함수(`onbReachTake`)를 vm 에 그대로 올려 부른다. 몸 · 굽는 때는 서버 정본에서.
 //   ① 아는 불 없음 + 한 마리 → 물가에서 더 낚기 · 다 모으면 불 재료(배고픔 칸 · 제 먹을 것 칸)
-//   ② 첫 끼 앞 · 배고픔 3단계 · 체력 깎일 자리 · 물가를 떠난 자리 → 종전 글(손수 불)
+//   ② 첫 끼 앞 · 배고픔 3단계 · 체력 깎일 자리(물가까지 걷는 몫 포함) → 종전 글(손수 불) · 물가를 떠난 자리의 한 마리 → 아는 물가로 돌아가 모으기 · 아는 물도 없으면 종전 글
 //   ③ 아는 화덕이 멀고 도끼 + 곁 나무 → 물가 제 불 · 맨손 · 화덕이 나무만큼 가까움 · 마을 땅 · 터에 쓸 나무뿐 → 종전대로 화덕
 //   ④ 문턱 = 화덕 왕복 초 ↔ 나무 왕복 초 + 베는 초 — 나무 걸음을 늘리면 한 번만 뒤집힘
 //   ⑤ 나무 곁에서 재료가 다 차면 낚던 물가로 돌아가 놓음 · 물가에 서면 [J] · 곧은 줄이 끊겼으면 선 자리
@@ -56,7 +56,9 @@ function clientRun(src) {
   // ①
   r.one = ask(0); r.bareOne = ask(0, { axe: false }); r.full = ask(0, { bag: many }); r.gOne = ask(0, G({})); r.gFull = ask(0, G({ bag: many })); r.wait = ask(null);
   // ②
-  r.now = [ask(0, { fed: false }), ask(0, { st: 3, H: 6 }), ask(0, { st: 2, H: 12 }), ask(0, { at: { x: W0.x - 5 * CELL, y: W0.y } })];
+  r.now = [ask(0, { fed: false }), ask(0, { st: 3, H: 6 }), ask(0, { st: 2, H: 12 }), ask(0, { at: { x: W0.x - 5 * CELL, y: W0.y }, H: 12.4, st: 2 })];
+  const OFF = { x: W0.x - 20 * CELL, y: W0.y }, FW = { ok: true, dir: '동쪽', steps: 40, x: OFF.x, y: OFF.y };
+  r.away = [ask(0, { at: OFF }), ask(0, { at: OFF, fishWater: () => null, reach: (k) => (k === 'fish' ? FW : { ok: false }) }), ask(0, { at: OFF, fishWater: () => null }), ask(0, { at: OFF, bag: many })];
   // ③
   r.far = ask(110); r.farFull = ask(110, { bag: many }); r.wood = ask(60, { tree: null, axe: false, bag: { crucian: 30, wood: 3 } });
   r.stay = { 맨손: ask(110, { axe: false, bag: many }), '가까운 화덕': ask(12, { bag: many }), '마을 땅': ask(110, { fireLand: () => true, bag: many }), '나무 모름': ask(110, { tree: null, bag: many }) };
@@ -101,7 +103,8 @@ const T = {
 console.log('\n=== 물가 곁 제 불 (T2436) ===');
 const R = clientRun(LSRC);
 ok(T.a(R), '① 아는 불 없음 — 한 마리면 이 물가에서 더 낚기(맨손도) · 다 모으면 불 재료', `${R.one.t} | ${R.full.t}`);
-ok(R.now.every((q) => q.sf !== 'fish' && !q.own), '② 첫 끼 앞 · 3단계 · 체력 깎일 자리 · 물가를 떠난 자리는 곧장 불', R.now.map((q) => q.item).join(' · '));
+ok(R.now.every((q) => q.sf !== 'fish' && q.item !== '물가로 가기' && !q.own), '② 첫 끼 앞 · 3단계 · 체력 깎일 자리(걷는 몫 포함)는 곧장 불', R.now.map((q) => q.item).join(' · '));
+ok(R.away.slice(0, 2).every((q) => q.item === '물가로 가기') && R.away.slice(0, 2).every(own) && /구울 불이 없습니다/.test(R.away[2].t) && !R.away[2].own && R.away[3].own, '② 물가를 떠난 자리의 한 마리 — 본 물 · 서버가 답한 물로 가서 모으기 · 아는 물이 없으면 종전 글 · 다 모았으면 불 재료', R.away.map((q) => q.t.slice(0, 90)).join(' | '));
 ok(R.far.sf === 'fish' && own(R.far) && R.farFull.own && /구울 불이 멉니다/.test(R.farFull.t) && /나무/.test(R.farFull.item) && R.wood.own && /\[J\]/.test(R.wood.t), '③ 화덕 110걸음 · 도끼 + 나무 10걸음 → 물가 제 불 · 가방에 나무가 있으면 바로 놓기', `${R.far.t} | ${R.farFull.t} | ${R.wood.item}`);
 ok(Object.values(R.stay).every((q) => q.sf === 'cook' && /화덕/.test(q.t) && !q.own), '③ 맨손 · 가까운 화덕 · 마을 땅 · 나무 모름은 종전대로 화덕', Object.keys(R.stay).map((k) => `${k} ${R.stay[k].item}`).join(' · '));
 const cut = R.turn.indexOf(0);
