@@ -1930,10 +1930,14 @@ function onbGuestFood(I, K) {
   const p = onbBodyPlan(Object.assign({}, I, { bodyNeed: { thirst: 0, cold: 0, hunger: Math.max(hu, ONB_BODY_STEP) } }), K);
   return (p && (p.fishLadder || p.food || p.foodAt || p.stash || p.reach === ONB_REACH_FOOD)) ? Object.assign(p, { guestFood: true }) : null;
 }
-// ★★[T2429 ㉰ 2026-12-28] 이웃 마을에 나선 손님이 제 마을 안에서 시작한 끼니(낚기 · 굽기 · 받기)는 배고픔 무들이 가실 때까지 마을 밖에서도 잇는다.
-//     뿌리(가을 광산3 두 판): 제 마을 안에서는 배고픔 1단계면 먹을 것이 먼저(T2414)인데 마을을 한 걸음 나서면 이웃 마을 걸음이 먼저라, 마을 가에서 「물가로 가기」 ↔ 「어촌14 마을로 가기」 를
-//     10분 가까이 오가고 불에 건 첫 끼도 안 받았다. 마을 밖에서 배고파진 것은 종전대로 가던 길이 먼저(2단계부터 먹을 것). 갈 데를 못 대면 null(가던 길).
-function onbMealOn(I, K) { return (I.mealGo && !I.homeOwn && ((I.bodyNeed || {}).hunger | 0) >= 1) ? onbGuestFood(I, K) : null; }
+// ★★[T2429 ㉰ 2026-12-28] 집 없는 손님이 시작한 끼니(낚기 · 굽기 · 받기)는 배고픔 무들이 가실 때까지 부탁 · 이웃 마을 걸음에 안 끊긴다.
+//     뿌리(가을 광산3 세 판): 배고픔 1단계에 낚시 사다리는 "걸어서 닿는 먹을 것 없음"일 때만 부탁 앞에 선다(`onbWinterFish`). 그 답은 선 자리마다 갈려(없음 ↔ 58 ~ 117걸음) 몇 걸음마다
+//     「물가로 가기」 · 「구운 것 받으러 가기」 ↔ 「어촌14 마을로 가기」 가 뒤집혔다 — 10분 가까이 오가고 불에 건 첫 끼도 안 받은 판이 있다. 시작한 뒤에는 먼 먹을 것 답이 와도 사다리를 잇는다.
+//     배고파도 아직 시작 안 한 것은 종전 차례 그대로 · 갈 데를 못 대면 null(가던 길).
+function onbMealOn(I, K) {
+  if (!I || !I.mealGo || !(((I.bodyNeed || {}).hunger | 0) >= 1)) return null;
+  return onbGuestFood(Object.assign({}, I, { reach: I.reach ? (k, ...a) => (k === ONB_REACH_FOOD ? { ok: false } : I.reach(k, ...a)) : null }), K);
+}
 function onbSelfFoodPlan(I, K) {
   if (!I || !(I.homeOwn || I.selfAll)) return null;   // ★[T2399] selfAll = 채울 부탁이 없는 집 없는 손님(`onbGuestFood`)
   const FX = I.foodFx || {}, bag = I.bag || {};
@@ -2586,12 +2590,12 @@ function onbStashBack(I) {
     guide: [`짐이 무거워 걸음이 느립니다. 여기가 내 집터입니다. 먹을 만큼만 들고 남은 ${t}를 도로 내려놓으십시오. 집터에 둔 짐은 사라지지 않지만 다른 사람이 주울 수 있습니다.`] };
 }
 // 기억 — 이 판에서 본 낚는 빠르기(낚기 칸이 선 때 ÷ 는 물고기) · 불 쪽으로 나섰나(걸음 답이 흔들려도 물가로 되돌리지 않게 · 다 굽거나 배고픔이 풀리면 내림)
-let onbMealGo = false;   // ★[T2429] 앞 틱 칸이 집 없는 손님의 끼니였나(사이에 물 · 추위가 끼는 것은 그대로 · 다른 걸음이 서면 내림)
+let onbMealGo = false;   // ★[T2429] 앞 틱 칸이 시작한 끼니였나(사이에 물 · 추위가 끼는 것은 그대로 · 다른 걸음이 서면 내림)
 let onbFishGo = false, onbCookMs = NaN, onbBakeGo = null;   // ★[T2418] onbBakeGo = 굽는 동안 나선 일(다른 칸이 서면 내림)
 const onbFishRate = { ms: 0, n: 0, t: 0, had: 0 };
 function onbFishPileNote(p, I) {
   onbBakeGo = (p && p.bake) || null;
-  onbMealGo = !!p && ((I.bodyNeed || {}).hunger | 0) >= 1 && (!!p.guestFood || (onbMealGo && !!p.body));
+  onbMealGo = !!p && ((I.bodyNeed || {}).hunger | 0) >= 1 && (!!p.guestFood || !!p.fishLadder || (onbMealGo && !!p.body));
   const n = onbRawFish(I).n, now = Date.now(), R = onbFishRate;   // [T1310 클라 시계] 낚은 사이를 재는 데만
   if (R.t && n > R.had) R.n += n - R.had;
   if (p && p.selfFood === 'fish') { if (R.t) R.ms += now - R.t; R.t = now; } else R.t = 0;
@@ -2841,8 +2845,7 @@ function onbNextPlan0(I) {
       target: home, gate: s.vid };
   } else if (s.firstDone) {
     p = onbHomeMore(I, K, s);
-  } else if (I.greet && I.trip && (I.homeOwn || I.trip.back || near !== s.vid) && (p = onbSelfFoodPlan(I, K) || onbMealOn(I, K) || onbTripPlan(I, K, s))) {   // ★[T2407] 빈터 없는 손님도 · ★[T2429] 시작한 끼니는 마치고
-    if (p.guestFood) { p.place = place; return onbSickNote(I, p); }   // 배고픔 칸은 제 쪽 · 걸음을 이미 말한다
+  } else if (I.greet && I.trip && (I.homeOwn || I.trip.back || near !== s.vid) && (p = onbSelfFoodPlan(I, K) || onbTripPlan(I, K, s))) {   // ★[T2407] 빈터 없는 손님도
     // ★[T2394] 이웃 마을에 다녀오는 중 — 그 마을 촌장의 인사(첫 부탁)가 이 걸음을 바꾸지 않는다
   } else if (I.greet) {
     const q0 = I.greet.quest, no = onbNoLot(I, s);
@@ -2902,6 +2905,7 @@ function onbNextPlan0(I) {
       target: home, gate: s.vid };
   }
   if ((p.stage === 'quest' || p.questStep || p.claimStep || p.stage === 'lot') && !((I.fed || onbDoorAsk(I, s, p)) && onbDeliverNear(I, p))) { const wf = onbWinterFish(I, K); if (wf) { wf.place = place; return onbSickNote(I, wf); } }   // ★[T2316 ②] 켠 철 밖 겨울 — 먹을 것이 없고 배고픔이 섰으면 부탁 말보다 낚시 사다리(끔 · 철 안 = null → 종전) · ★[T2414] 빈터로 가기 · 터 잡기 걸음도(첫 부탁을 일찍 내면 문이 바로 열려 이 줄이 빠졌다 — 겨울 첫 밥 3.1 → 13.1분)
+  if ((p.stage === 'quest' || p.questStep || p.claimStep || p.stage === 'lot') && !((I.fed || onbDoorAsk(I, s, p)) && onbDeliverNear(I, p))) { const mo = onbMealOn(I, K); if (mo) { mo.place = place; return onbSickNote(I, mo); } }   // ★[T2429 ㉰] 시작한 끼니 — 바로 곁에서 낼 것이 있으면 그것부터(위 줄과 같은 가름)
   if (p.fireStep && I.myFire && I.myFire.lit !== false) { const ff = onbDayFood(I, K) || onbFireFood(I, K); if (ff) { ff.place = place; return onbSickNote(I, ff); } }   // ★[T2353 ㉢] 불 곁에서 할 수 있는 먹을 것 걸음이 "불 곁에 머무르십시오"보다 먼저 · ★[T2358 ㉣] 낮에는 먹을 것 사다리 전부
   if (p.gate != null && near === p.gate) p.target = null;   // 그 마을 게이트 안이면 화살 없음(닿았다)
   if (I.needSoft && tp0 && !p.fireStep && !p.questStep && !p.claimStep && !p.homeStep && !p.bake) p = tp0;   // ★[T2188] 부탁 걸음이 섰으면 그 걸음이 먼저(바위 곁 맨손 줍기의 돌괭이 말에 끌려 자갈을 돌괭이에 써 버림 · T2188 판)   // ★[T2138] 불 걸음이 안 섰으면 줍기 갈래 막힘도 종전처럼 맨 먼저

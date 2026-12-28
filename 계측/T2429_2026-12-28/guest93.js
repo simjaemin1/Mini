@@ -94,6 +94,9 @@ async function guest(browser, vname, gi, VIL, OUTDIR, CAP, PH) {
   await pg.evaluate(() => {   // [T2322] 지연 재기 — 갈래마다 답을 기다리는 첫 물음 때 → 답 받은 때(되묻기는 안 셈)
     window.__lat = {}; const wait = {};
     const s0 = WebSocket.prototype.send; WebSocket.prototype.send = function (d) { try { if (typeof d === 'string' && d.indexOf('"reach_ask"') >= 0) { const m = JSON.parse(d); if (m.type === 'reach_ask' && wait[m.kind] == null) wait[m.kind] = Date.now(); } } catch (e) {} return s0.apply(this, arguments); };
+    window.__meal = []; let mk = ''; const n0 = onbFishPileNote; onbFishPileNote = function (p, I) { const r = n0.apply(this, arguments);   // [T2429] 끼니 이음 — 칸이 바뀔 때마다 안의 값
+      try { const cj = I.cookJob, A = (k) => { const q = onbReach[k]; return !q ? '-' : q.ok ? +q.steps : q.out ? 'out' : 'no'; }, k = [p && p.item, !!(p && p.guestFood), onbMealGo, I.nearVid].join();
+        if (k !== mk) { mk = k; const g = onbGuestFood(I, (x) => x); window.__meal.push({ t: Date.now(), item: p && p.item, stage: p && p.stage, body: p && p.body, sf: p && p.selfFood, gf: !!(p && p.guestFood), go0: !!I.mealGo, go: onbMealGo, near: I.nearVid, trip: !!I.trip, hu: (I.bodyNeed || {}).hunger, cj: cj ? [cj.near, cj.done, Math.round(cj.sec), cj.left] : null, food: A('food'), twig: A('twig'), reed: A('reed'), fish: A('fish'), cook: A('cook'), rod: (I.tools || []).map((t) => t.type + ':' + t.d).join(), held: I.held, W: (I.fishWater && I.fishWater()) ? 1 : 0, g: g ? g.item : null }); } } catch (e) { window.__meal.push({ err: String(e) }); } return r; };
     window.__pile = []; let pk = '';   // [T2429] 모아 굽기 셈 — 부를 때마다 든 값과 답(같은 답이면 안 적음) · 굽는 불 답
     const p0 = onbFishPile; onbFishPile = function (I, steps, bagH) { const r = p0.apply(this, arguments); try { const Q = I.fishPile || {}, W = I.fishWater ? I.fishWater() : null, F = onbRawFish(I), k = [F.n, r ? r.more : 'x', Q.go ? 1 : 0, W && W.adj ? 1 : 0, I.fed ? 1 : 0].join(); if (k !== pk) { pk = k; window.__pile.push({ t: Date.now(), n: F.n, h: +F.h.toFixed(1), wilt: F.wilt, more: r ? r.more : null, steps: Math.round(steps), hu: Math.round(I.hunger), st: Q.st, go: !!Q.go, adj: !!(W && W.adj), fed: !!I.fed, drain: Q.drain, sps: Q.sps, cook: Q.cookSec, fish: Q.fishSec }); } } catch (e) {} return r; };
     window.__cook = []; const c0 = onbReachTake; onbReachTake = function (m) { try { if (m && m.kind === 'cook') window.__cook.push([Date.now(), m.ok ? +m.steps : m.out ? 'out' : 'no', Math.round(m.x || 0), Math.round(m.y || 0)]); } catch (e) {} return c0.apply(this, arguments); };
@@ -421,7 +424,7 @@ async function guest(browser, vname, gi, VIL, OUTDIR, CAP, PH) {
     await sleep(700);
   }
   closeSeg(L);
-  try { R.pile = await pg.evaluate(() => window.__pile); R.cookAns = await pg.evaluate(() => window.__cook); } catch (e) {}
+  try { R.pile = await pg.evaluate(() => window.__pile); R.cookAns = await pg.evaluate(() => window.__cook); R.meal = await pg.evaluate(() => window.__meal); } catch (e) {}
   try { R.lat = await pg.evaluate(() => window.__lat); } catch (e) { R.latErr = String(e).slice(0, 100); }
   try { R.fok = await pg.evaluate(() => window.__fok || []); R.fokT0 = R.fok.length ? null : null; } catch (e) { R.fokErr = String(e).slice(0, 100); }
   try { R.fish = await pg.evaluate(() => ({ casts: __F.casts, early: __F.early, bites: __F.bites })); } catch (e) { R.fishErr = String(e).slice(0, 100); }
