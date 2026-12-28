@@ -114,6 +114,9 @@ ok([L0, L1].every((l) => l.fires === 1 && !l.hearth && l.at === 0 && l.ate >= 4 
 console.log('\n미끼');
 const B = { a: ['const sh = (kn != null || (RC && !RC.ok)) ? onbShoreFire(I, kn) : null;', 'const sh = null;'], b: ['if (fp.put && Math.hypot(t.x', 'if (false && Math.hypot(t.x'], c: ['const RC0 = (!lf && I.reach)', 'const RC0 = (!lf && !I.homeOwn && I.reach)'] };
 const bait = (k) => { const n = LB.count(LSRC, B[k][0]); let red = false; if (n === 1) { try { red = !T[k](clientRun(LSRC.replace(B[k][0], () => B[k][1]))); } catch (e) { red = false; } } return { n, red }; };   // 사본이 죽은 빨강은 안 셈
-for (const [k, m] of [['a', '㉠ 불이 없으면 물가 셈을 안 부름 → ①'], ['b', '㉡ 나무를 벤 자리에 그대로 놓음 → ⑤'], ['c', '㉢ 집 있는 손님이 화덕을 안 물음 → ⑥']]) { const b = bait(k); ok(b.n === 1 && b.red, `미끼 ${m} 빨강 — 바꾼 자리 1곳`, `${b.n}`); }
+const ba = bait('a'), bb = bait('b'), bc = bait('c');
+ok(ba.n === 1 && ba.red, '미끼 ㉠ 불이 없으면 물가 셈을 안 부름 → ① 빨강 — 바꾼 자리 1곳', `${ba.n}`);
+ok(bb.n === 1 && bb.red, '미끼 ㉡ 나무를 벤 자리에 그대로 놓음 → ⑤ 빨강 — 바꾼 자리 1곳', `${bb.n}`);
+ok(bc.n === 1 && bc.red, '미끼 ㉢ 집 있는 손님이 화덕을 안 물음 → ⑥ 빨강 — 바꾼 자리 1곳', `${bc.n}`);
 console.log(`\n${fail ? '✗' : '✓'} ${pass} 통과 · ${fail} 실패`);
 process.exit(fail ? 1 : 0);
