@@ -139,7 +139,7 @@
   function lotPreviewOnMsg(msg, c) {
     if (!msg || !msg.first) { lotPreview = null; return; }
     const ox = (c && c.meta && c.meta.worldOffsetX) || 0, oy = (c && c.meta && c.meta.worldOffsetY) || 0;
-    lotPreview = { x0: msg.cx * 32 + ox, y0: msg.cy * 32 + oy, side: msg.side | 0 || 3, cells: msg.cells || [], gate: msg.gate || null, cost: msg.cost || null,
+    lotPreview = { x0: msg.cx * 32 + ox, y0: msg.cy * 32 + oy, side: msg.side | 0 || 3, cells: msg.cells || [], gate: msg.gate || null, ...(msg.door ? { door: true } : {}), cost: msg.cost || null,
       key: Math.floor((msg.cx * 32 + ox) / 32) + ',' + Math.floor((msg.cy * 32 + oy) / 32) };
   }
   function drawLotPreview() {
