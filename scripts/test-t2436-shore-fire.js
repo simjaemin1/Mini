@@ -56,7 +56,7 @@ function clientRun(src) {
   // ①
   r.one = ask(0); r.bareOne = ask(0, { axe: false }); r.full = ask(0, { bag: many }); r.gOne = ask(0, G({})); r.gFull = ask(0, G({ bag: many })); r.wait = ask(null);
   // ②
-  r.now = [ask(0, { fed: false }), ask(0, { st: 3, H: 6 }), ask(0, { st: 2, H: 12 }), ask(0, { at: { x: W0.x - 5 * CELL, y: W0.y }, H: 12.4, st: 2 })];
+  r.now = [ask(0, { fed: false }), ask(0, { st: 3, H: 6 }), ask(0, { st: 2, H: 12 }), ask(0, { at: { x: W0.x - 5 * CELL, y: W0.y }, H: 12.2, st: 2 })];
   const OFF = { x: W0.x - 20 * CELL, y: W0.y }, FW = { ok: true, dir: '동쪽', steps: 40, x: OFF.x, y: OFF.y };
   r.away = [ask(0, { at: OFF }), ask(0, { at: OFF, fishWater: () => null, reach: (k) => (k === 'fish' ? FW : { ok: false }) }), ask(0, { at: OFF, fishWater: () => null }), ask(0, { at: OFF, bag: many })];
   // ③
