@@ -15,7 +15,7 @@ for (const a of process.argv.slice(2).filter((x) => x !== '-v')) {
   for (const g of R.guests) {
     const n = { all: 0, mat: 0, lot: 0, no: 0, min: 0 }, segs = g.segs || [];
     for (const ac of g.acts || []) {
-      const b = ac.acts.map((x) => /^단추 (.+?) (\d+)개 내려놓기$/.exec(x)).find(Boolean); if (!b) continue;
+      const b = ac.acts.map((x) => /^단추 (?:사라짐 )?(\S+) (\d+)개 내려놓기$/.exec(x)).find(Boolean); if (!b) continue;
       n.all++;
       const k = KO[b[1]] || b[1], i = segs.findIndex((s) => s.start <= ac.sec && s.end >= ac.sec), s = segs[i] || {}, txt = `${s.item} ${s.guide || ''}`, m = matOf(String(s.guide || ''));
       const next = segs.slice(i + 1).find((q) => q.inv && q.start > ac.sec), left = next ? next.inv[k] || 0 : 0;   // 내려놓은 뒤 첫 토막의 가방
