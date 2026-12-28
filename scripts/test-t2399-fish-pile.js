@@ -83,7 +83,8 @@ function clientRun(src) {
   const job = (x, y) => plan(fix(Object.assign({ cookHere: true, cookJob: Object.assign({ label: '구운 붕어', done: false, near: true, n: 1, h: 3.4 }, x) }, y || {})));
   r.jMore = job({}); r.jFull = job({ n: 5, h: 5 }); r.jEnough = job({ n: 3, h: 10.2 }); r.jNone = job({}, { bag: {} }); r.jHome = plan(home({ myFire: { x: me.x + CELL, y: me.y, lit: true }, cookHere: true, cookJob: { label: '구운 붕어', done: false, near: true, n: 1, h: 3.4 } }));
   const G = (x) => plan(fix(Object.assign({ st: 1, H: 38, winterOff: false, greet: { vid: 1, lines: ['', '지금은 급한 일이 없네.'], quest: null }, state: { vid: 1, shelter: { vid: 1, x: me.x, y: me.y } }, bag: {} }, x)));
-  r.gHungry = G({}); r.gFull = G({ st: 0, H: 80 }); r.gQuest = G({ state: { vid: 1, own: { need: 5 } }, greet: { vid: 1, lines: ['', ''], quest: { item: 'ore_gold', remain: 1 } } }); r.gNone = G({ fishWater: () => null, recipes: {}, tools: [], held: null }); r.gFullCook = G({ st: 0, H: 80, bag: { crucian: 20 } });
+  r.gHungry = G({}); r.gFull = G({ st: 0, H: 80 }); const Q = (item) => G({ state: { vid: 1, own: { need: 5 } }, greet: { vid: 1, lines: ['', ''], quest: { item, remain: 1 } } }); r.gQuest = Q('wood'); r.gOreWait = Q('ore_gold');   // ★[T2427] 광석은 이 판의 `reach` 가 답을 안 주므로 '답 전' — 그동안은 제 먹을 것이 먼저
+  r.gNone = G({ fishWater: () => null, recipes: {}, tools: [], held: null }); r.gFullCook = G({ st: 0, H: 80, bag: { crucian: 20 } });
   r.gGive = G({ st: 0, H: 80, fishWater: () => null, vvNeed: { name: '곳간', item: '나무', have: 0, need: 3 } });
   return r;
 }
@@ -108,6 +109,7 @@ ok(T.e(R), '⑤ 제 불을 피운 집 없는 손님 — 안 추운 밤에도 한
 ok(R.jMore.sf === 'cook' && R.jHome.sf === 'cook' && [R.jFull, R.jEnough, R.jNone].every((q) => q.sf === 'cooking'), '⑤ 굽는 중 — 모자라면 더 걸기 · 다섯이 찼거나 넉넉하거나 구울 것이 없으면 기다림', `${R.jMore.t} | ${R.jFull.item} | ${R.jEnough.item} | ${R.jNone.item}`);
 ok(T.b(R), '⑥ 부탁 없는 집 없는 손님 — 배고프면 배고픔 칸 · 안 고프면 제 먹을 것 마련', `${R.gHungry.t} | ${R.gFull.item}`);
 ok(R.gQuest.stage === 'quest' && R.gNone.stage === 'rest' && /보태기$/.test(R.gGive.item), '⑥ 부탁이 있으면 부탁 · 할 것이 없으면 쉬어 가기 · ★[T2414] 마을 짓기에 보태기는 빈터 없는 손님도', `${R.gQuest.item} | ${R.gNone.item} | ${R.gGive.item}`);
+ok(R.gOreWait.item === '물고기 낚기', '⑥ ★[T2427] 광석 부탁의 첫 답을 기다리는 동안은 제 먹을 것 마련이 먼저', R.gOreWait.item);
 ok(R.gFullCook.sf === 'cook' && /걸어서 닿는 화덕은 북쪽으로 70걸음/.test(R.gFullCook.t), '⑥ 제 불이 없으면 마을 화덕으로', R.gFullCook.t);
 ok(/fishPile: onbFishPileIn\(c\),/.test(LSRC) && /if \(inGame\) onbFishPileNote\(p, I\);/.test(LSRC), '[이음] 칸 입력 · 기억');
 
