@@ -22767,7 +22767,8 @@ function _t2424Ask(p, kind, item) {   // ★[T2426] kind = lot(빈터의 터 자
   const d = F ? _t2424At(F, tx, ty) : undefined;
   if (d === undefined) { _t2262Stat.out++; send(p.ws, Object.assign(_t2424Base(kind, x, y, item), { ok: false, out: true })); return; }
   if (!F.mk && (d < Infinity || (F.S.done && !F.S.res))) { _t2424Say(p, F, x, y, kind, item); return; }
-  if (_t2262Q.some((q) => q.lot === F)) { _t2262Last.delete(p.playerId + '|' + kind); return; }   // 같은 마을 손님의 물음이 이 지도를 넓히는 중 — 화면이 다시 묻는다
+  if (_t2262Q.some((q) => q.lot && (q.lot === F || kind === 'spot'))) { _t2262Last.delete(p.playerId + '|' + kind); return; }   // ★[T2428] 집터 · 쉼터 물음은 다른 지도가 다 퍼진 뒤에 — 하루 첫 물음들이 겹쳐 먹을 것 답을 더 늦추지 않게
+  //   같은 마을 손님의 물음이 이 지도를 넓히는 중 — 화면이 다시 묻는다
   if (F.S.res) _t2412Resume(F.S, F.S.res.w[0], F.S.res.w[1]);
   F.S.goal = (a, b) => (a === tx && b === ty ? [a, b] : null);
   _t2262Q.push({ p, pid: p.playerId, kind, item, lot: F, S: F.S, x, y, ms: 0, slices: 0 });

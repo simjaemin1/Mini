@@ -4,7 +4,7 @@
 const path = require('path'), fs = require('fs'), ROOT = path.join(__dirname, '..', '..'), [W, LOT, N = '9000'] = process.argv.slice(2), TMP = `/tmp/t2426q-${process.pid}.db`;
 fs.copyFileSync(W, TMP);
 const CF = require(path.join(ROOT, 'server/zone-config')); CF.WORLD.worldEpoch = Math.round(Date.now() - 319.5 * CF.WORLD.dayLengthMs);
-Object.assign(process.env, { ZONE_ID: 'hanbando', PORT: '39996', DB_PATH: TMP, ENABLE_VILLAGES: '1', ENABLE_WILDLIFE: '0', ENABLE_BANDITS: '0', T2261_BERRY_SEASON: '1', T2316_WINTER_TWIG: '1', VILLAGE_DAY_MS: '1440000', T1517_WAR_SNAP: '0' });
+Object.assign(process.env, { ZONE_ID: 'hanbando', PORT: String(39990 + +LOT), DB_PATH: TMP, ENABLE_VILLAGES: '1', ENABLE_WILDLIFE: '0', ENABLE_BANDITS: '0', T2261_BERRY_SEASON: '1', T2316_WINTER_TWIG: '1', VILLAGE_DAY_MS: '1440000', T1517_WAR_SNAP: '0' });
 const log = console.log; console.log = console.warn = console.error = () => {};
 (async () => {
   const H = require(path.join(ROOT, 'server/zone.js')).__testBind(); await new Promise((r) => setTimeout(r, 3000));
@@ -16,6 +16,7 @@ const log = console.log; console.log = console.warn = console.error = () => {};
   const KS = ['food', 'home', 'spot'], ms = { food: [], home: [], spot: [] }, none = { food: 0, home: 0, spot: 0 }; let q = 0, peak = 0, qm = 0; const T = +N;
   for (let t = 1; t <= T; t++) {
     for (const o of G) for (const k of KS) if (o.next[k] <= t) { o.next[k] = Infinity; o.at[k] = t; o.seen[k] = o.got.length; H._t2262Last.delete(o.g.playerId + '|' + k); H._t2262Ask(o.g, { kind: k, item: k === 'home' ? o.vid : k === 'spot' ? o.spot : undefined }); }
+    for (const o of G) if (o.at.spot && o.next.spot === Infinity && t > o.at.spot && (t - o.at.spot) % 150 === 0) H._t2262Ask(o.g, { kind: 'spot', item: o.spot });   // 답이 안 오면 화면은 5초 뒤 다시 묻는다
     q += H._t2262Q.length; peak = Math.max(peak, H._t2262Q.length); H._t2262Tick(2);
     for (const o of G) for (const k of KS) if (o.at[k] && o.next[k] === Infinity) {
       const m = o.got.slice(o.seen[k]).find((z) => z.type === 'reach_hint' && z.kind === k); if (!m) continue;
