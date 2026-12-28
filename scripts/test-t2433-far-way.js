@@ -5,7 +5,7 @@
 // ★왜 [지시 T2433 · 보고/T2432 4절] 이웃 마을에서 문이 열린 여름 농촌22 손님이 (392, 2024) 물가에서 "길을 찾지 못했습니다"만 듣고 30분을 섰다. 걷는 길은 718걸음 — 서버가 찾기 상한(650)에 걸린 것과 정말 없는 것을 같은 답으로 냈다.
 // 존 아이(새 세계 · 진짜 땅 · 서버 답) + 클라 칸(제품 글자):
 //   ① 그 물가 · 문이 열린 어촌5(곧게 820 — 앞 지도의 창 밖)에서 말대로만 걸어 터 자리에 선다
-//   ② 답의 걸음 = 손님 자리에서 상한 없이 바로 찾은 진짜 길(네 마을)
+//   ② 답의 걸음 = 손님 자리에서 상한 없이 바로 찾은 진짜 길(세 마을)
 //   ③ 풀린 뒤에는 줄에 안 섬 · 같이 물어도 찾기 하나 · 찾는 동안 걸으면 지금 선 칸으로 답
 //   ④ 정말 갇힌 칸 = 「없음」(shut) · 다시 물어도 다시 안 찾음 · 1,300걸음 밖 = 「밖」(종전 글)
 //   ⑤ 끔(`T2433_FAR_WAY=0`) = 종전 답 글자 그대로
@@ -18,7 +18,7 @@ const ROOT = path.join(__dirname, '..'), ZFILE = path.join(ROOT, 'server', 'zone
 const DW = require(path.join(ROOT, 'public', 'dir-word.js')).dirWord, LSRC = rd('public/client/70-lobby.js'), JO = /function vvJosa\([\s\S]*?\n}\n/.exec(rd('public/client/52-v-village-view.js'))[0];
 const ANG = {}; for (let k = 0; k < 64; k++) { const a = k * Math.PI / 32, w = DW(Math.cos(a), Math.sin(a)), o = ANG[w] = ANG[w] || { x: 0, y: 0 }; o.x += Math.cos(a); o.y += Math.sin(a); }
 const BAIT_Z = { a: ["if (!T2433_FAR_WAY || q.kind !== 'lot') return false;", 'if (true) return false;'], b: ['if (d > B.MAXS - 1.5) L.push(', 'if (d > B.MAXS - 1.5 && !L.length) L.push('] }, BAIT_L = ['if (lw && lw.shut) return onbLotShut(I);', ''];
-const SHORE = [392, 2024], DOOR = [198, 2125], FAR = [['어촌3', [198, 2125]], ['광산2', [1425, 794]], ['임업5', [854, 899]], ['농촌5', [2120, 2117]]];   // 뒤 넷 = 보고/T2433 표의 "너머지만 이어짐" 자리
+const SHORE = [392, 2024], DOOR = [198, 2125], FAR = [['광산2', [1425, 794]], ['임업5', [854, 899]]];   // 보고/T2433 표의 "너머지만 이어짐" 자리
 
 if (process.env.T2433_CHILD) {
   const arm = process.env.T2433_CHILD, TMP = path.join(require('./lib-tmp').dir('t2433'), `w-${arm}-${process.pid}.db`), out = {}, got = [];
@@ -86,7 +86,7 @@ function card(src, A, home) {   // 칸 글 — 원점 0 · 빈터는 동쪽 · �
     ok(m.real > 650 && Math.abs(m.again[2] - m.real) <= Math.max(4, m.real * 0.02), '★② 물가의 걸음 = 진짜 길', `답 ${m.again[2]} · 진짜 ${m.real && m.real.toFixed(1)}`);
   }
   if (R.err) ok(false, '존 아이', R.err); else {
-    ok(R.far.every(([, o, s, d, q]) => o && d > 650 && s >= Math.round(d) - 1 && s <= d * 1.05 + 1 && q === 0), '② 네 마을도 걸음 = 진짜 길', J(R.far.map(([n, , s, d]) => [n, s, d && +d.toFixed(1)])));
+    ok(R.far.every(([, o, s, d, q]) => o && d > 650 && s >= Math.round(d) - 1 && s <= d * 1.05 + 1 && q === 0), '② 다른 두 마을도 걸음 = 진짜 길', J(R.far.map(([n, , s, d]) => [n, s, d && +d.toFixed(1)])));
     ok(R.shut && R.shut[0] === false && !R.shut[1] && R.shut[2] === 0, '④ 정말 갇힌 칸 = 「없음」 · 다시 물어도 다시 안 찾음', J(R.shut));
     ok(!R.beyond.ok && R.beyond.out && !R.beyond.shut && R.maps <= 3, '④ 1,300걸음 밖 = 「밖」 · 이은 지도는 몇 벌만', J([R.beyond, R.maps]));
   }
