@@ -239,7 +239,7 @@ ok(/if \(best\.hp !== _hp0\) \{/.test(fGR) && /\} else if \(r\.hp !== _hp0\) \{/
 ok(/if \(k === 'stone' && T1146_STONE_RULE\) \{ _t1146Kg \+= kg; continue; \}/.test(fSort) && /const _t1146Txt = T1146_STONE_RULE \? _t1146Gangue\(player, _t1146Kg\) : '';/.test(fSort)
    && /if \(k === 'stone'\) \{ got\.stone_waste = /.test(fSort), '★선광 — 켬이면 맥석 kg 을 모아 돌 · 자갈 · 부스러기로(끔 = 다음 줄 — 종전 폐석 글자 그대로)');
 ok(/StoneRule\.split\(kg, Weights\.kgOf\('stone'\), Weights\.kgOf\('pebble'\)\)/.test(fGan) && /Lots\.note\(player, it, n, zoneGameDay\(\)\)/.test(fGan), '맥석 나눔 = 정본 모듈 · 돌 · 자갈 kg = `weights` · 얻은 순간 줄(T732)');
-ok(fMine.length > 0 && !/1146/.test(fMine.replace(/\n  if \(T1146_STONE_RULE\) _t1186Wear\([^\n]*/, '')), '★땅 채굴(`mineOreCell`) 글자 무접촉 — 암반은 같은 식의 정본 그 자체(★재민 채굴 속도 고정 · 닳기 한 줄만 T1186 문)');
+ok(fMine.length > 0 && !/1146/.test(fMine.replace(/\n  if \(T1146_STONE_RULE \|\| T2437_PICK_WEAR\) _t1186Wear\([^\n]*/, '')), '★땅 채굴(`mineOreCell`) 글자 무접촉 — 암반은 같은 식의 정본 그 자체(★재민 채굴 속도 고정 · 닳기 한 줄만 T1186 · T2437 문)');
 const fHand = fnBody(VIL, '_t1146HandIn'), fSet = fnBody(VIL, '_t720Settle'), fGran = fnBody(VIL, '_lifeGranStep'), fHeld = fnBody(VIL, '_t720Held');
 ok(/_lifeEcon\(\)\.actToGranary\(vil\.econ, k, u, null, null\)/.test(fHand) && /const _T1146_KEYS = \['stone', 'pebble'\];/.test(VIL), '★곳간 입구 — T733 부산물 문과 같은 몸통(`actToGranary` · 오늘치 · 건수 칸 없음) · 돌 · 자갈 두 칸');
 const HIN = /if \(npc\.inventory && \(npc\.inventory\.stone > 0 \|\| npc\.inventory\.pebble > 0\) && _stoneHandInOn\(vil\)\) _t1146HandIn\(vil, npc\);/;

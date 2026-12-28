@@ -188,8 +188,8 @@ ok((Z.match(/const T1146_STONE_RULE = process\.env\.T1146_STONE_RULE/g) || []).l
   '★손잡이 하나 — 존에 선언 하나(T1146 그대로 · T1186 손잡이 0) · 정본 모듈 선언 하나');
 ok(Z.indexOf('const T1146_STONE_RULE = ') < Z.indexOf('if (T1146_STONE_RULE) {\n  const _kgS') && Z.indexOf('const RECIPES = {') < Z.indexOf('const T1146_STONE_RULE = '), '선언은 레시피 표 바로 뒤 — 레시피 돌 고침이 읽을 때 이미 서 있다');
 const fGR = fnBody(Z, 'gatherResource'), fMine = fnBody(Z, 'mineOreCell'), fCraft = fnBody(Z, 'doCraft');
-ok(/if \(eqInst\) \{ if \(T1146_STONE_RULE\) _t1186WearHit\(player, eqInst, best, _hp0\); else consumeEquippedDurability\(player, 1\); \}/.test(fGR), '★사람 문 — 켬 = 깎은 · 벤 kg 닳기 · 끔 = 종전 줄(한 타 1)');
-ok(/if \(T1146_STONE_RULE\) _t1186Wear\(player, getEquippedTool\(player\), 'rock', Specialty\.mineChunkKg\(lvlF\) \/ need, Specialty\.mineToolWear\(lvlF\)\);[^\n]*\n\s*else consumeEquippedDurability\(player, Specialty\.mineToolWear\(lvlF\)\);/.test(fMine),
+ok(/if \(eqInst\) \{ if \(T1146_STONE_RULE\) _t1186WearHit\(player, eqInst, best, _hp0\); else if \(T2437_PICK_WEAR && [^\n]*? consumeEquippedDurability\(player, 1\); \}/.test(fGR), '★사람 문 — 켬 = 깎은 · 벤 kg 닳기 · 끔 = 종전 줄(한 타 1)');
+ok(/if \(T1146_STONE_RULE \|\| T2437_PICK_WEAR\) _t1186Wear\(player, getEquippedTool\(player\), 'rock', Specialty\.mineChunkKg\(lvlF\) \/ need, Specialty\.mineToolWear\(lvlF\)\);[^\n]*\n\s*else consumeEquippedDurability\(player, Specialty\.mineToolWear\(lvlF\)\);/.test(fMine),
   '★땅 채굴 문 — 켬 = 이 타가 판 kg(덩이 kg ÷ 문턱 타수) × 솜씨 몫 · 끔 = 종전 줄');
 ok(/const _t1186Txt = \(T1146_STONE_RULE && recipe\.bladeKg > 0\) \? _t1186Blade\(player, recipe\) : '';/.test(fCraft) && /을\(를\) 만들어 가방에 넣었습니다\.\$\{_t1186Txt\}/.test(fCraft), '★제작 문 — 날 kg 이 있는 레시피만 꼬리(날 kg · 남은 돌 덩이) · 끔 = 빈 꼬리(종전 글자)');
 const fW = fnBody(Z, '_t1186Wear'), fWH = fnBody(Z, '_t1186WearHit'), fPK = fnBody(Z, '_t1186PerKg'), fTK = fnBody(Z, '_t1186TreeKg'), fRest = fnBody(Z, '_t1186Blade');
@@ -284,8 +284,9 @@ else {
     '레시피 — 곡괭이 나무 3 · 돌 5 · 도끼 나무 5 · 돌 2(종전)');
   ok(OFF.craftPick.inv.stone === 1 && /^곡괭이을\(를\) 만들려면 나무 3, 돌 5이\(가\) 있어야 합니다\.$/.test(OFF.craftPick.say[OFF.craftPick.say.length - 1] || '') && /^검을\(를\) 만들어 가방에 넣었습니다\.$/.test(OFF.craftSword.say[OFF.craftSword.say.length - 1] || ''),
     '제작 — 돌 한 덩이로는 곡괭이 못 만든다(돌 5) · 알림 꼬리 0(종전 글자)', OFF.craftPick.say[OFF.craftPick.say.length - 1]);
-  ok(OFF.pick.hs.every((h) => h.gone || near(h.d0 - h.d1, 1)) && near(OFF.axe.d0 - OFF.axe.d1, 1) && OFF.ground && near(OFF.ground.d0 - OFF.ground.d1, OFF.ground.sw * OFF.ground.wear0),
-    '한 타 1(바위 · 나무) · 땅 = 한 타 솜씨 몫(종전)', JSON.stringify([OFF.pick.hs[0], OFF.axe.d0 - OFF.axe.d1, OFF.ground && OFF.ground.sw]));
+  const offPer = OFF.dura.pickaxe / 1500;   // ★[T2437 판정 138] 돌 규칙 끔에서도 곡괭이만 kg 으로 닳는다(켬 기본 · 1,500 kg = 곡괭이 수명 출처) — 도끼는 종전 한 타 1 · 한 타 1 로 되돌리는 끔은 `test-t2437-pick-wear` 가 잰다
+  ok(OFF.pick.hs.filter((h) => !h.gone && h.ds > 0).length > 0 && OFF.pick.hs.every((h) => h.gone || Math.abs(h.d0 - h.d1 - h.ds * OFF.kgS * offPer) < 1e-5) && near(OFF.axe.d0 - OFF.axe.d1, 1) && OFF.ground && Math.abs(OFF.ground.d0 - OFF.ground.d1 - OFF.ground.sw * OFF.ground.chunkKg / 60 * offPer * OFF.ground.wear0) < 1e-4,
+    '곡괭이(바위 · 땅) = 떨어진 · 판 kg 몫(T2437) · 도끼 = 한 타 1(종전)', JSON.stringify([OFF.pick.hs[0], OFF.axe.d0 - OFF.axe.d1, OFF.ground && OFF.ground.sw]));
 }
 
 sec('⑨ 짐 무게 — 덩이 몫도 손에 든 돌이다(`carry.js totalKg`)');
