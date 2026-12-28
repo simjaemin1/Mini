@@ -2953,11 +2953,10 @@ function onbWordsApply(I, p, s, arr, homeName, off) {
   else if (p.stage === 'site') noun = '움집터';   // ★[T1392] 터를 판 뒤 — 올리러 가는 곳
   else { const n = (p.gate != null ? vname(p.gate) : '') || homeName; noun = n ? `${n} 마을` : '마을'; hv = p.gate != null ? p.gate : (s ? s.vid : null); }
   //   ★[T2426] 목표가 그 마을 한복판이면 걷는 길로(이웃 마을 걸음은 교역로 답이 따로 있다)
-  const ha = (hv != null && !p.tripStep && I.anchor) ? I.anchor(hv) : null, hw = (ha && Math.hypot(ha.x - p.target.x, ha.y - p.target.y) < 1) ? onbHomeSay(I, hv, noun, p.target) : null;
+  const ha = (hv != null && !p.tripStep && I.anchor) ? I.anchor(hv) : null, hw = (ha && Math.hypot(ha.x - p.target.x, ha.y - p.target.y) < 1) ? onbHomeSay(I, hv, noun, p.target) : ONB_SPOT_NOUN[noun] ? onbSpotSay(I, noun, p.target) : null;   // ★[T2428] 집터 · 움집터 · 쉼터도
+  if (hw && ONB_SPOT_NOUN[noun]) p.spotWay = true;
   if (hw && !hw.none) p.target = null;   // 곧은 쪽 화살 · 목표를 거둔다
-  const sw = (!hw && ONB_SPOT_NOUN[noun]) ? onbSpotSay(I, noun, p.target) : null;   // ★[T2428] 집터 · 움집터 · 쉼터
-  if (sw) { p.target = null; p.spotWay = true; }
-  const w = hw || sw || onbWordsWhere(I, noun, p.target);
+  const w = hw || onbWordsWhere(I, noun, p.target);
   p.where = w;
   if (!w) return p;
   // 종전 글의 "화살표 쪽" 두 꼴을 그 자리에서 글로 바꾼다(문장 하나 · 나머지 글자 그대로) — 없으면 맨 앞에 한 문장을 단다

@@ -15,7 +15,7 @@ const path = require('path'), fs = require('fs'), vm = require('vm'), { spawn } 
 const ROOT = path.join(__dirname, '..'), ZFILE = path.join(ROOT, 'server', 'zone.js'), rd = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8'), J = JSON.stringify, F = Math.floor, C = (t) => t * 32 + 16;
 const DW = require(path.join(ROOT, 'public', 'dir-word.js')).dirWord, LSRC = rd('public/client/70-lobby.js'), JO = /function vvJosa\([\s\S]*?\n}\n/.exec(rd('public/client/52-v-village-view.js'))[0];
 const ANG = {}; for (let k = 0; k < 64; k++) { const a = k * Math.PI / 32, w = DW(Math.cos(a), Math.sin(a)), o = ANG[w] = ANG[w] || { x: 0, y: 0 }; o.x += Math.cos(a); o.y += Math.sin(a); }
-const BAIT_L = { a: ['const w = hw || sw || onbWordsWhere(I, noun, p.target);', 'const w = hw || onbWordsWhere(I, noun, p.target);'], b: ['W = (none && I.trip) ?', 'W = (none && I.trip && false) ?'] };
+const BAIT_L = { a: ['ONB_SPOT_NOUN[noun] ? onbSpotSay(I, noun, p.target) : null;', 'null;'], b: ['W = (none && I.trip) ?', 'W = (none && I.trip && false) ?'] };
 const BAIT_Z = { ring: ['for (let y = cy - 2; y <= cy + 2; y++) for (let x = cx - 2; x <= cx + 2; x++) {', 'for (let y = cy; y <= cy; y++) for (let x = cx; x <= cx; x++) {'], keep: ['pile: 16, spot: 8 }', 'pile: 16, spot: 800 }'] };
 const OX = 3200, OY = 6400;   // 존 원점(화면 절대 = 존 로컬 + 이것)
 function client(src) {
