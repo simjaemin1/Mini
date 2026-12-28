@@ -476,13 +476,23 @@ function onbJoinPlan(I, s, lot, inLot, K) {
 }
 // ★★[T2424 2026-12-28 · PM 카드] 먼 들판에서 빈터까지 걷는 길 — 서버 답(칸 물음 `lot`)의 첫 토막 { dir, n, steps } · 이어진 길이 없으면 { none } · 곧게 가도 되거나 답이 아직 없거나 묻는 둘레 밖이면 null(종전 글).
 //   왜: 겨울 임업1 손님이 "빈터는 남쪽으로 242걸음"만 듣고 강 북쪽 기슭에서 60분 끝까지 섰다(보고/T2421 3절). 새 답이 오기 전에 걸은 만큼은 토막과 모두에서 뺀다.
-function onbLotWay(I) {
-  const A = (I && I.reach && I.me) ? I.reach(ONB_REACH_LOT) : null;
+function onbLotWay(I) { return onbLegWay(I, (I && I.reach && I.me) ? I.reach(ONB_REACH_LOT) : null); }
+function onbLegWay(I, A) {   // 토막 답 하나 → { dir, n, steps } | { none } | null(종전 글)
   if (!A || A.out || A.line) return null;
   if (!A.ok) return { none: true };
   if (!A.dir || !(A.n >= 1)) return null;
   const off = I.off || { x: 0, y: 0 }, went = Math.min(A.n - 1, Math.round(Math.hypot(I.me.x - off.x - A.x, I.me.y - off.y - A.y) / (I.wordsCell > 0 ? I.wordsCell : Infinity)));
   return { dir: A.dir, n: A.n - went, steps: Math.max(1, A.steps - went) };
+}
+// ★★[T2426 2026-12-28 · PM 카드] 마을로 돌아가는 길도 같은 꼴 — 칸이 마을 쪽을 말하는데 그 말대로 곧게 걸으면 물 · 바위에 막힐 때 { text, dir, steps }(where 꼴) | null(종전 글).
+//   왜: 가을 어촌1 손님이 부탁받은 구리를 들고 "마을은 해 뜨는 북쪽으로 85걸음"만 듣고 마을 78걸음 앞 바위 앞에서 25분을 섰다(보고/T2423 3절).
+function onbHomeSay(I, vid, noun, t) { return vid == null ? null : onbWaySay(I, ONB_REACH_HOME, String(vid), noun, t); }   // t = 그 마을 한복판(종전 목표)
+function onbWaySay(I, kind, item, noun, t) {
+  if (!I || !t || !I.me || !I.reach || !I.words) return null;
+  const A = I.reach(kind, item), W = (A && A.item === item) ? onbLegWay(I, A) : null; if (!W) return null;
+  const jo = (w, a, b) => (typeof vvJosa === 'function' ? vvJosa(w, a, b) : a);
+  if (W.none) { const w0 = onbWordsWhere(I, noun, t); return w0 ? Object.assign({}, w0, { none: true, text: `지금 선 곳에서 ${noun}까지 걸어서 닿는 길을 찾지 못했습니다. ${w0.text}` }) : null; }
+  return { text: `${noun}${jo(noun, '은', '는')} 걸어서 모두 ${W.steps}걸음쯤입니다 — ${W.dir}으로 ${W.n}걸음 옮기십시오.`, dir: W.dir, steps: W.steps };
 }
 // ★★[T2195 2026-12-13 · PM 결정] 「사유지 터 잡기」 — 터 값(서버 정본 `cost`)에서 모자란 것 하나를 얻는 걸음(빈손에서 가까운 것 먼저 · 같으면 값 차례 = 나무 먼저).
 //   걸음은 부탁 칸과 한 벌(`onbGetStep`) · 끝 줄은 "다 모이면 빈터에서 [C]". 다 있으면 · 표가 없으면 · 이을 걸음이 없으면 null(= 종전 칸).
@@ -1257,8 +1267,8 @@ function onbBodyPlan(I, K) {
   const bf = I.boardFood ? I.boardFood() : null;
   if (bf) {   // ★[T2304 ③] bf = { item, give, n, rew, rewN, vid } — 가방의 것으로 지금 채울 수 있고 삯이 먹을 것인 부탁(`onbBoardFood`) · 마을 한복판 쪽 · 걸음
     const vil = (bf.vid != null && I.anchor) ? I.anchor(bf.vid) : null, here = vil && I.nearVid != null && I.nearVid === bf.vid;
-    const a = (vil && !here) ? at('마을 한복판', { x: vil.x, y: vil.y }) : null, gv = ko(bf.give), rw = ko(bf.rew);
-    return wn({ stage: 'eat', item: '게시판 부탁 채우기', body: 'hunger', target: a ? { x: vil.x, y: vil.y } : null, where: a ? a.where : null, gate: bf.vid, use: { [bf.give]: bf.n }, noun: a ? '마을 한복판' : undefined,
+    const hw = (vil && !here) ? onbHomeSay(I, bf.vid, '마을 한복판', vil) : null, a = hw ? { where: hw, txt: `${hw.text} ` } : (vil && !here) ? at('마을 한복판', { x: vil.x, y: vil.y }) : null, gv = ko(bf.give), rw = ko(bf.rew);
+    return wn({ stage: 'eat', item: '게시판 부탁 채우기', body: 'hunger', target: (a && !(hw && !hw.none)) ? { x: vil.x, y: vil.y } : null, where: a ? a.where : null, gate: bf.vid, use: { [bf.give]: bf.n }, noun: a ? '마을 한복판' : undefined,
       guide: [`배가 고픕니다. 가방의 ${gv} ${bf.n}개로 마을 부탁을 채우면 ${rw} ${bf.rewN}개를 받습니다. ${a ? a.txt : ''}마을 한복판에서 `, K('Shift N'), ' 키로 납품하십시오.'] });
   }
   const noun = r ? onbResKo(I, r.type) : '먹을 것';
@@ -2936,7 +2946,7 @@ function onbWordsApply(I, p, s, arr, homeName, off) {
   if (p.stage === 'rest' && !p.restFood && sh && I.greet && I.greet.vid === s.vid && sh.vid === s.vid) p.target = { x: sh.x + off.x, y: sh.y + off.y };   // ★[T2173] 덤불 줄이 섰으면 목표는 덤불
   if (!p.target) { p.where = null; return p; }
   const vname = (vid) => { const a = (vid != null && I.anchor) ? I.anchor(vid) : null; return (a && a.name) || ''; };
-  let noun = '';
+  let noun = '', hv = null;
   if (p.stage === 'rest') noun = p.restFood ? p.noun : '쉼터';
   else if (p.stage === 'claim' && p.cItem && p.noun) noun = p.noun;   // ★[T2195] 터 값 모으기 — 나무 · 바위 · 덤불(자연물 목표)
   else if (p.stage === 'lot' || p.stage === 'claim') noun = '빈터';
@@ -2948,8 +2958,11 @@ function onbWordsApply(I, p, s, arr, homeName, off) {
   else if (p.matStep && p.noun) noun = p.noun;   // ★[T2394] 마을 재료 — 나무 · 바위(마을 이름으로 부르면 엉뚱한 곳으로 보낸다)
   else if (p.stage === 'self' && p.noun) noun = p.noun;   // ★[T2400] 먹을 것 마련 — 물가 · 내 모닥불 · 덤불(종전엔 "광산4 마을이 바로 앞입니다. 물가에 서서 …")
   else if (p.stage === 'site') noun = '움집터';   // ★[T1392] 터를 판 뒤 — 올리러 가는 곳
-  else { const n = (p.gate != null ? vname(p.gate) : '') || homeName; noun = n ? `${n} 마을` : '마을'; }
-  const w = onbWordsWhere(I, noun, p.target);
+  else { const n = (p.gate != null ? vname(p.gate) : '') || homeName; noun = n ? `${n} 마을` : '마을'; hv = p.gate != null ? p.gate : (s ? s.vid : null); }
+  //   ★[T2426] 목표가 그 마을 한복판이면 걷는 길로(이웃 마을 걸음은 교역로 답이 따로 있다)
+  const ha = (hv != null && !p.tripStep && I.anchor) ? I.anchor(hv) : null, hw = (ha && Math.hypot(ha.x - p.target.x, ha.y - p.target.y) < 1) ? onbHomeSay(I, hv, noun, p.target) : null;
+  if (hw && !hw.none) p.target = null;   // 곧은 쪽 화살 · 목표를 거둔다
+  const w = hw || onbWordsWhere(I, noun, p.target);
   p.where = w;
   if (!w) return p;
   // 종전 글의 "화살표 쪽" 두 꼴을 그 자리에서 글로 바꾼다(문장 하나 · 나머지 글자 그대로) — 없으면 맨 앞에 한 문장을 단다
@@ -3676,8 +3689,9 @@ function onbLotBack(I) {   // 내려놓은 더미로 돌아가 줍는 칸 | null
     const n = Math.min(T.n, lack(T.item)), L = ko(T.item);
     return Object.assign(base, { target: null, btn: 'stash', btnLabel: `${L} ${n}개 줍기`, stashLot: { item: T.item, gid: T.gid, n, back: true }, guide: [`아까 내려놓은 ${L}${jo(L, '이', '가')} 여기 있습니다. 주워서 빈터로 가십시오.`] });
   }
-  const at = T || P, w = onbWordsWhere(I, '내려놓은 재료', at);
-  return Object.assign(base, { target: { x: at.x, y: at.y }, noun: '내려놓은 재료', guide: [`${w ? w.text + ' ' : ''}아까 내려놓은 ${ks.map((k) => `${ko(k)} ${Math.min(P.n[k], lack(k))}개`).join(' · ')}를 도로 주우십시오. 다시 모으는 것보다 빠릅니다.`] });
+  //   ★[T2426] 더미와 손님 사이에 물 · 바위가 끼면 걷는 길로(가을 어촌1 아홉 번 가운데 넷). 155걸음 안에서 길을 못 찾으면 종전 글
+  const at = T || P, W = onbWaySay(I, ONB_REACH_PILE, `${Math.floor((at.x - off.x) / 32)}_${Math.floor((at.y - off.y) / 32)}`, '내려놓은 재료', at), way = W && !W.none ? W : null, w = way || onbWordsWhere(I, '내려놓은 재료', at);
+  return Object.assign(base, { target: way ? null : { x: at.x, y: at.y }, noun: '내려놓은 재료', guide: [`${w ? w.text + ' ' : ''}아까 내려놓은 ${ks.map((k) => `${ko(k)} ${Math.min(P.n[k], lack(k))}개`).join(' · ')}를 도로 주우십시오. 다시 모으는 것보다 빠릅니다.`] });
 }
 function onbSpare(I, p) {   // 가방에서 지금 걸음 몫을 뺀 것 [{ k, n, w, kg }] — 더미 kg 큰 차례
   const W = I && I.weights, bag = (I && I.bag) || {};
@@ -3884,7 +3898,9 @@ const ONB_REACH_TIDAL = 'tidal';   // ★[T2374 ㉢] 걸어서 닿는 갯벌(소
 const ONB_REACH_TRIP = 'trip';   // ★[T2394] 마을 사이 길(`item` = "떠난 마을_갈 마을")
 const ONB_REACH_STASH = 'stash';   // ★[T2411] 제가 둔 성한 먹을 것
 const ONB_REACH_LOT = 'lot';   // ★[T2424] 시작 마을 빈터의 터 자리까지 걷는 길
-const ONB_REACH_KINDS = { lot: 1, stash: 1, trip: 1, water: 1, rock: 1, food: 1, twig: 1, reed: 1, fish: 1, cook: 1, vein: 1, tree: 1, ores: 1, tidal: 1 };
+const ONB_REACH_HOME = 'home';   // ★[T2426] 그 마을(`item` = 마을 번호) 한복판까지 걷는 길
+const ONB_REACH_PILE = 'pile';   // ★[T2426] 내려놓은 재료(`item` = 존 칸 "x_y")까지 걷는 길
+const ONB_REACH_KINDS = { pile: 1, home: 1, lot: 1, stash: 1, trip: 1, water: 1, rock: 1, food: 1, twig: 1, reed: 1, fish: 1, cook: 1, vein: 1, tree: 1, ores: 1, tidal: 1 };
 const onbReach = {}, onbReachAsk = {};
 // ★[T2366] 나무 답이 있다가 "없음"이 되면 앞 답의 끝 칸을 달아 둔다(`was`) — 돌도끼 재료를 모으러 스무 걸음 나온 것만으로 "나무가 없습니다. 다른 부탁을 보십시오"에 3분 넘게 두 번 섰다(가을 어촌1 · 부탁이 다 곡괭이가 드는 광석).
 //     그 자리 가까이(40걸음)에서도 없다면 베인 것이니 잊고 · 300걸음 넘게 떠나도 잊는다.

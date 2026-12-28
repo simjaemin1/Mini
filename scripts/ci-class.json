@@ -30398,47 +30398,93 @@
    "why": "서버 60.2초 > 60초 — CI 밖(야간 · 전수)",
    "long": true
   },
-  "test-t2427-next-neighbor.js": {
-   "cls0": "가",
-   "why0": "",
-   "cls": "가",
-   "maxSec": 0.1,
+  "test-t2426-home-way.js": {
+   "cls0": "다",
+   "why0": "존 · central · listen · fixture-boot",
+   "cls": "다",
+   "maxSec": 36.4,
    "same5": true,
-   "core": true,
-   "why": "core",
+   "core": false,
+   "why": "srv",
    "runs": [
     {
      "rc": 0,
-     "secs": 0.1,
+     "secs": 36.4,
      "green": true,
      "fails": []
     },
     {
      "rc": 0,
-     "secs": 0.1,
+     "secs": 36,
      "green": true,
      "fails": []
     },
     {
      "rc": 0,
-     "secs": 0.1,
+     "secs": 34.9,
      "green": true,
      "fails": []
     },
     {
      "rc": 0,
-     "secs": 0.1,
+     "secs": 35.3,
      "green": true,
      "fails": []
     },
     {
      "rc": 0,
-     "secs": 0.1,
+     "secs": 35.5,
      "green": true,
      "fails": []
     }
    ],
-   "dyn": "가"
+   "dyn": "다",
+   "child": [
+    "spawn node",
+    "spawnSync node"
+   ],
+   "srv": true
+  },
+  "test-t2427-next-neighbor.js": {
+   "cls0": "가",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 0.2,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.2,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.2,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "가",
+   "cls": "가",
+   "maxSec": 0.2,
+   "same5": true,
+   "core": true,
+   "why": "core"
   },
   "test-t721-apply.js": {
    "cls0": "나",
