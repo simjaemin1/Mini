@@ -20221,7 +20221,7 @@ function __testBind() {
     // ★[T121] 꺼진 청크의 문간 — 판정 함수와 행 수집을 **따로** 내준다(하네스가 둘을 갈라 물을 수 있게)
     _hutDoorFrom, _hutDoorRows, _t121DoorDb,
     // ★[T88] 거리 비례 지연 · 곳간 한 끼 — 하네스가 식과 표를 다시 짜지 않게 정본 그대로
-    _wakeDelayMs, _villageMeal, _t88WakeDist, _t88Meal, _t2161WaterLine, _t2161Search, _t2262Ask, _t2262Tick, _t2262Stat, _t2262Q, _t2262Known, _t2262Open, _t2262Run, _t2262RockGoal, _t2282FoodGoal, _t2282FoodSet, _t2304TwigGoal, _t2304ReedGoal, _t2358VeinGoal, _t2365Dig, _t2366One, _farOfChunk, _t2304FishGoal, _t2304CookGoal, _t2315Hold, _t2315Stat, _t2262Clear, pickedSeeds, _t2208Pick, _facilities, _t2262Last, _t2424Field, _t2424Way, _t2424Fields, _t2424Said, _t2426Home, _t2426Pile, _t2426Step, isBlockedByWall, _t2182Legs, _t2182Read, _t2161FreshAt, _t2182Wake, _wellCellAt, _streamDrinkAt, treeBlockerAt, _t2201TreesNear, resourcesSize: () => resources.size,
+    _wakeDelayMs, _villageMeal, _t88WakeDist, _t88Meal, _t2161WaterLine, _t2161Search, _t2262Ask, _t2262Tick, _t2262Stat, _t2262Q, _t2262Known, _t2262Open, _t2262Run, _t2262RockGoal, _t2282FoodGoal, _t2282FoodSet, _t2304TwigGoal, _t2304ReedGoal, _t2358VeinGoal, _t2365Dig, _t2366One, _farOfChunk, _t2304FishGoal, _t2304CookGoal, _t2315Hold, _t2315Stat, _t2262Clear, pickedSeeds, _t2208Pick, _facilities, _t2262Last, _t2424Field, _t2424Way, _t2424Fields, _t2424Said, _t2426Home, _t2426Pile, _t2428Spot, _t2426Step, isBlockedByWall, _t2182Legs, _t2182Read, _t2161FreshAt, _t2182Wake, _wellCellAt, _streamDrinkAt, treeBlockerAt, _t2201TreesNear, resourcesSize: () => resources.size,
     // ★[T102] 바닥템 개체 — 하네스가 개체를 손으로 빚지 않게 **문 그대로** 내준다
     _instParcel, _instTake, _giTool, _isWorn, _gidHash, _spawnGroundItems, genEquipId, genToolId,
     // ── 외침·구조 동사(T56) — 정본 모듈을 그대로 내준다(하네스가 소리를 다시 짜지 않는다) ──
@@ -21966,7 +21966,7 @@ function _t2161WaterLine(x, y) {
 //   바위 = 받은 자원 색인(`qtResources` · 켠 청크)의 `rock`(캘 것이 남은 hp > 0) 가운데 제 마을 밖 남의 마을 땅(`villageOfCell`)이 아닌 것 · 그 칸과 여덟 이웃에 서면 닿음(맨손 줍기 거리 `GATHER_RANGE` 48 px 안).
 //   같은 손님 · 같은 물음은 `T2262_GAP_MS`(쓰러짐 틱 박자 1초) 에 한 번 · 길 찾기는 틱 꼬리 남는 시간에 조각(T719 와 같은 꼴 · 한 조각 2 ms 밑)으로. 값 무변(읽기만 · 몸 · 세계 안 바꿈).
 const T2262_GAP_MS = 1000;   // = tickDowned 박자("1초에 한 번")
-const _T2262_KINDS = new Set(['water', 'rock', 'food', 'twig', 'reed', 'fish', 'cook', 'vein', 'tree', 'ores', 'tidal', 'trip', 'stash', 'lot', 'home', 'pile']);   // ★[T2282] 먹을 것 더함 · ★[T2304] 낚시 사다리 넷(잔가지 · 갈대 · 낚을 물 · 굽는 불)
+const _T2262_KINDS = new Set(['water', 'rock', 'food', 'twig', 'reed', 'fish', 'cook', 'vein', 'tree', 'ores', 'tidal', 'trip', 'stash', 'lot', 'home', 'pile', 'spot']);   // ★[T2282] 먹을 것 더함 · ★[T2304] 낚시 사다리 넷(잔가지 · 갈대 · 낚을 물 · 굽는 불)
 const _t2262Q = [];           // [{ p(몸), pid(playerId), kind, S, x, y, ms, slices }]
 const _t2262Last = new Map(); // 'pid|kind' → 물은 때
 const _t2262Stat = { asks: 0, gated: 0, out: 0, answered: 0, none: 0, ms: [], sliceMax: 0, slicesMax: 0, resent: 0, slice: 0 };
@@ -22547,7 +22547,7 @@ function _t2262Answer(q) {
   if (q.lot) q.lot.reach = S.res ? S.res.d : Infinity;   // ★[T2424] 이 걸음까지 다 풀렸다
   if (!p || !p.ws) return;
   if (q.kind === 'ores') { const L = {}; for (const k of q.ores) L[k] = S.ores[k] || null; const any = q.ores.some((k) => L[k]); _t2262Stat[any ? 'answered' : 'none']++; send(p.ws, { type: 'reach_hint', kind: 'ores', x: Math.round(q.x), y: Math.round(q.y), gap: T2262_GAP_MS, item: q.item, vid: q.vid, ...(q.outside && !any ? { out: true } : {}), ok: any, list: L }); return; }   // ★[T2366] 광물마다 { steps, walk, one, dug } | null(걸어서 닿는 광맥 없음)
-  if (q.lot) { _t2424Say(p, q.lot, q.x, q.y); return; }
+  if (q.lot) { _t2424Say(p, q.lot, q.x, q.y, q.kind, q.item); return; }
   const base = { type: 'reach_hint', kind: q.kind, x: Math.round(q.x), y: Math.round(q.y), gap: T2262_GAP_MS, item: q.item, vid: q.vid };   // ★[T2358 ㉢] item 은 광맥 물음만(없으면 JSON 에 안 실림) · ★[T2410] vid 도
   if (q.kind === 'cook' && _t2261On()) _t2315Hold.delete(q.pid + '|cook');   // ★[T2315 켬] 답마다 붙듦을 다시 적음(없음이면 놓음)
   if (q.held) { _t2262Stat.answered++; send(p.ws, Object.assign(base, q.held)); return; }   // ★[T2315 켬] 붙든 먼 잔가지 길로 낸 답
@@ -22649,7 +22649,7 @@ function* _t2424Sites(z) {   // 집터 아홉 칸이 다 드는 가운데 칸들
 const T2426_HOME_WAY = process.env.T2426_HOME_WAY !== '0';
 const T2426_NEAR = 236;   // px — 이 안의 칸 어디에 서도 마을 목소리(260 px)가 닿는다(260 − 칸 빗변의 절반)
 const T2426_ROWS = 32;    // 한 조각에 채우는 줄
-const T2426_KEEP = { lot: T2424_KEEP, home: T2424_KEEP, pile: 16 };   // 갈래마다 들고 있는 지도 수(더미 지도는 155걸음짜리 약 1.4 MB)
+const T2426_KEEP = { lot: T2424_KEEP, home: T2424_KEEP, pile: 16, spot: 8 };   // 갈래마다 들고 있는 지도 수(더미 지도는 155걸음짜리 약 1.4 MB)
 function _t2424Field(vid) {
   const c = _t2424Fields.get(vid); if (c && c.day === gameDayNow()) return c;
   const z = Onboarding.vacantZoneOf(vid); return z ? _t2426Open('lot', vid, z, _t2424Sites) : null;
@@ -22661,6 +22661,22 @@ function _t2426Home(vid) {
 function _t2426Pile(tx, ty) {
   const key = `p${tx}_${ty}`, c = _t2424Fields.get(key); if (c && c.day === gameDayNow()) return c;
   return _t2426Open('pile', key, { x: tx * 32 + 16, y: ty * 32 + 16 }, _t2426PileSites, `${tx}_${ty}`, 32, T2190_FAR_STEPS);
+}
+// ★★[T2428 2026-12-28 · PM 카드] 같은 틀에 목표 하나 더 — `spot` = 손님이 물은 칸(제 집터 · 움집터 · 쉼터 문 앞 · 열쇠 's' + 칸). 거기 무엇이 있는지는 안 본다. `item` 이 "v마을" 이면 교역로 답이 없는 이웃 마을 한복판(지도는 `home` 것 그대로).
+//   왜(보고/T2426 6절 · 보고/T2428 1절): 가을 어촌1 손님이 강 건너에서 "움집터는 해 뜨는 북쪽으로 164걸음"만 듣고 3.5분을 섰다. 터 둘레 180칸 가운데 38 % 에서 곧은 줄이 막힌다.
+const T2428_SPOT_WAY = process.env.T2428_SPOT_WAY !== '0';
+const T2428_STEPS = 2 * T2190_FAR_STEPS;   // 걸음 — 지도 한 벌 약 5.5 MB(650걸음이면 24 MB)
+function _t2428Spot(tx, ty) {
+  const key = `s${tx}_${ty}`, c = _t2424Fields.get(key); if (c && c.day === gameDayNow()) return c;
+  return _t2426Open('spot', key, { x: tx * 32 + 16, y: ty * 32 + 16 }, _t2428Sites, `${tx}_${ty}`, 64, T2428_STEPS);
+}
+function* _t2428Sites(z) {   // 그 칸에서 두 칸 안 · 사이에 물 · 바위가 없는 칸 — 움집이 서서 아홉 칸이 벽으로 둘려도 그 곁에는 닿는다
+  const cx = Math.floor(z.x / 32), cy = Math.floor(z.y / 32), out = [];
+  for (let y = cy - 2; y <= cy + 2; y++) for (let x = cx - 2; x <= cx + 2; x++) {
+    let ok = true; for (let i = 0; i <= 8 && ok; i++) ok = !isTerrainBlockedLocal(z.x + (x - cx) * 4 * i, z.y + (y - cy) * 4 * i);
+    if (ok) out.push([x, y]);
+  }
+  return out;
 }
 function* _t2426PileSites(z) {   // 더미 칸과 그 이웃(주울 손이 닿는 칸)
   const cx = Math.floor(z.x / 32), cy = Math.floor(z.y / 32), out = [];
@@ -22732,32 +22748,37 @@ function _t2424Way(F, x, y, said) {   // 풀린 칸에서의 답 몸
   if (said && said !== b.w) { let k = null; for (const q of L) if (q.w === said && q.s <= lo + q.n / 4 + 1e-6 && longer(q, k)) k = q; if (k && k.n >= 4) b = k; }
   return { ok: true, dir: b.w, n: b.n, steps: Math.max(b.n, Math.round(b.s)), around: true, ex: Math.round(b.x), ey: Math.round(b.y) };
 }
-function _t2424Say(p, F, x, y) {
-  const sk = p.playerId + (F.kind === 'lot' ? '' : '|' + F.kind), a = _t2424Way(F, x, y, _t2424Said.get(sk)); if (a.dir) _t2424Said.set(sk, a.dir); else _t2424Said.delete(sk);
+function _t2424Say(p, F, x, y, kind = F.kind, item = F.item) {
+  const sk = p.playerId + (kind === 'lot' ? '' : '|' + kind), a = _t2424Way(F, x, y, _t2424Said.get(sk)); if (a.dir) _t2424Said.set(sk, a.dir); else _t2424Said.delete(sk);
   _t2262Stat[a.ok ? 'answered' : 'none']++;
-  send(p.ws, Object.assign(_t2424Base(F.kind, x, y, F.item), a));
+  send(p.ws, Object.assign(_t2424Base(kind, x, y, item), a));
 }
 function _t2424Base(kind, x, y, item) { return { type: 'reach_hint', kind, item, x: Math.round(x), y: Math.round(y), gap: T2262_GAP_MS }; }   // item = 마을 번호(`home`) · 칸(`pile`)
 function _t2424Ask(p, kind, item) {   // ★[T2426] kind = lot(빈터의 터 자리) · home(`item` 마을의 한복판) · pile(`item` 칸에 내려놓은 재료)
   const x = p.x, y = p.y, tx = Math.floor(x / 32), ty = Math.floor(y / 32); let F = null;
   if (kind === 'home') { const v = T2426_HOME_WAY ? _t2410Vil(+item) : null; if (v && Math.hypot(v.cx - tx, v.cy - ty) <= T2315_FAR_STEPS) F = _t2426Home(+item); }   // 상한 밖이면 지도를 안 만든다
   else if (kind === 'pile') { const [a, b] = item.split('_').map(Number); if (T2426_HOME_WAY && Math.hypot(a - tx, b - ty) <= T2190_FAR_STEPS && a * 32 < ZONE.zoneWidth && b * 32 < ZONE.zoneHeight) F = _t2426Pile(a, b); }
+  else if (kind === 'spot') {   // ★[T2428]
+    const v = (T2428_SPOT_WAY && item[0] === 'v') ? _t2410Vil(+item.slice(1)) : null, [a, b] = item.split('_').map(Number);
+    if (v) { if (Math.hypot(v.cx - tx, v.cy - ty) <= T2315_FAR_STEPS) F = _t2426Home(v.id); }
+    else if (T2428_SPOT_WAY && Math.hypot(a - tx, b - ty) <= T2428_STEPS && a * 32 < ZONE.zoneWidth && b * 32 < ZONE.zoneHeight) F = _t2428Spot(a, b);
+  }
   else { const s = Onboarding.stateOf(p.playerId); if (T2424_LOT_WAY && s && s.lot_ok && s.start_vid != null) F = _t2424Field(s.start_vid); }
   const d = F ? _t2424At(F, tx, ty) : undefined;
   if (d === undefined) { _t2262Stat.out++; send(p.ws, Object.assign(_t2424Base(kind, x, y, item), { ok: false, out: true })); return; }
-  if (!F.mk && (d < Infinity || (F.S.done && !F.S.res))) { _t2424Say(p, F, x, y); return; }
+  if (!F.mk && (d < Infinity || (F.S.done && !F.S.res))) { _t2424Say(p, F, x, y, kind, item); return; }
   if (_t2262Q.some((q) => q.lot === F)) { _t2262Last.delete(p.playerId + '|' + kind); return; }   // 같은 마을 손님의 물음이 이 지도를 넓히는 중 — 화면이 다시 묻는다
   if (F.S.res) _t2412Resume(F.S, F.S.res.w[0], F.S.res.w[1]);
   F.S.goal = (a, b) => (a === tx && b === ty ? [a, b] : null);
-  _t2262Q.push({ p, pid: p.playerId, kind, lot: F, S: F.S, x, y, ms: 0, slices: 0 });
+  _t2262Q.push({ p, pid: p.playerId, kind, item, lot: F, S: F.S, x, y, ms: 0, slices: 0 });
 }
 function _t2262Ask(p, msg) {
   const kind = msg && msg.kind;
   if (!p || p.isNpc || p.isDown || !_T2262_KINDS.has(kind)) return;
-  const item = kind === 'vein' ? String(msg.item || '').slice(0, 40) : kind === 'ores' ? String(msg.item || '').slice(0, 400) : kind === 'trip' || kind === 'home' || kind === 'pile' ? String(msg.item || '').slice(0, 24) : undefined;   // ★[T2358 ㉢] 답이 되돌려 줌(다른 갈래엔 칸 없음)
+  const item = kind === 'vein' ? String(msg.item || '').slice(0, 40) : kind === 'ores' ? String(msg.item || '').slice(0, 400) : kind === 'trip' || kind === 'home' || kind === 'pile' || kind === 'spot' ? String(msg.item || '').slice(0, 24) : undefined;   // ★[T2358 ㉢] 답이 되돌려 줌(다른 갈래엔 칸 없음)
   if (kind === 'vein' && !_t2358Mineral(item)) return;
   if (kind === 'trip' && !/^\d+_\d+$/.test(item)) return;   // ★[T2394]
-  if ((kind === 'home' && !/^\d+$/.test(item)) || (kind === 'pile' && !/^\d+_\d+$/.test(item))) return;   // ★[T2426] 마을 번호 · 칸
+  if ((kind === 'home' && !/^\d+$/.test(item)) || (kind === 'pile' && !/^\d+_\d+$/.test(item)) || (kind === 'spot' && !/^(\d+_\d+|v\d+)$/.test(item))) return;   // ★[T2426] 마을 번호 · 칸
   const ores = kind === 'ores' ? _t2366Items(item) : null; if (ores && !ores.length) return;   // ★[T2366]
   const vid = (ores || kind === 'vein') && Number.isInteger(msg.vid) ? msg.vid : undefined, home = T2410_HOME_VEIN ? _t2410Vil(vid) : null;   // ★[T2410] 부탁을 건 마을(답이 되돌려 줌)
   _t2262Stat.asks++;
@@ -22765,7 +22786,7 @@ function _t2262Ask(p, msg) {
   if (now - (_t2262Last.get(key) || 0) < T2262_GAP_MS || _t2262Q.some((q) => q.pid === p.playerId && q.kind === kind)) { _t2262Stat.gated++; return; }   // 1초에 한 번 · 앞 물음이 아직 돌면 그것부터(갈아 끼우면 긴 길 찾기가 끝나지 않음)
   _t2262Last.set(key, now);
   if (kind === 'trip') { const t = _t2394Ask(p, key, item); if (t !== true) _t2262Q.push({ p, pid: p.playerId, kind, item, S: t.S, cells: t.cells, x: p.x, y: p.y, ms: 0, slices: 0 }); return; }   // ★[T2394] 마을 사이 길 — 둘레 문(`_t2262Known`) 앞
-  if (kind === 'lot' || kind === 'home' || kind === 'pile') { _t2424Ask(p, kind, item); return; }   // ★[T2424] 빈터까지 걷는 길 · ★[T2426] 마을 한복판 · 내려놓은 재료까지 — 둘레 문 앞
+  if (kind === 'lot' || kind === 'home' || kind === 'pile' || kind === 'spot') { _t2424Ask(p, kind, item); return; }   // ★[T2424] 빈터까지 걷는 길 · ★[T2426] 마을 한복판 · 내려놓은 재료까지 — 둘레 문 앞
   let stash = null;
   if (kind === 'stash') {   // ★[T2411] 둔 것이 없으면 찾지 않고 바로 답 · 묻는 둘레 밖이거나 다 155걸음 밖이면 곧은 줄
     stash = _t2411Spots(p);
