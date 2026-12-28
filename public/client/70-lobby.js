@@ -494,13 +494,6 @@ function onbWaySay(I, kind, item, noun, t) {
   if (W.none) { const w0 = onbWordsWhere(I, noun, t); return w0 ? Object.assign({}, w0, { none: true, text: `지금 선 곳에서 ${noun}까지 걸어서 닿는 길을 찾지 못했습니다. ${w0.text}` }) : null; }
   return { text: `${noun}${jo(noun, '은', '는')} 걸어서 모두 ${W.steps}걸음쯤입니다 — ${W.dir}으로 ${W.n}걸음 옮기십시오.`, dir: W.dir, steps: W.steps };
 }
-// ★★[T2428 2026-12-28 · PM 카드] 제 집터 · 움집터 · 쉼터 쪽을 말하는 칸도 같은 꼴 — 그 칸(`t` 절대 px)까지 걷는 길 | null(곧게 가도 됨 · 답 없음 · 310걸음 안에 길을 못 찾음 = 종전 글).
-const ONB_SPOT_NOUN = { '내 집터': 1, '내 터': 1, '움집터': 1, '쉼터': 1 };
-function onbSpotSay(I, noun, t) {
-  if (!I || !t) return null;
-  const off = I.off || { x: 0, y: 0 }, W = onbWaySay(I, ONB_REACH_SPOT, `${Math.floor((t.x - off.x) / 32)}_${Math.floor((t.y - off.y) / 32)}`, noun, t);
-  return W && !W.none ? W : null;
-}
 // ★★[T2195 2026-12-13 · PM 결정] 「사유지 터 잡기」 — 터 값(서버 정본 `cost`)에서 모자란 것 하나를 얻는 걸음(빈손에서 가까운 것 먼저 · 같으면 값 차례 = 나무 먼저).
 //   걸음은 부탁 칸과 한 벌(`onbGetStep`) · 끝 줄은 "다 모이면 빈터에서 [C]". 다 있으면 · 표가 없으면 · 이을 걸음이 없으면 null(= 종전 칸).
 function onbClaimFetch(I, K, cost) {
@@ -2931,6 +2924,13 @@ function onbWordsWhere(I, noun, t) {
   if (steps <= nearN) return { text: `${noun}${jo(noun, '이', '가')} 바로 앞입니다.`, dir: null, steps };
   const d = W(dx, dy);
   return { text: `${noun}${jo(noun, '은', '는')} ${d}으로 ${steps}걸음입니다.`, dir: d, steps };
+}
+// ★★[T2428 2026-12-28 · PM 카드] 제 집터 · 움집터 · 쉼터 쪽을 말하는 칸도 같은 꼴 — 그 칸(`t` 절대 px)까지 걷는 길 | null(곧게 가도 됨 · 답 없음 · 310걸음 안에 길을 못 찾음 = 종전 글).
+const ONB_SPOT_NOUN = { '내 집터': 1, '내 터': 1, '움집터': 1, '쉼터': 1 };
+function onbSpotSay(I, noun, t) {
+  if (!I || !t) return null;
+  const off = I.off || { x: 0, y: 0 }, W = onbWaySay(I, ONB_REACH_SPOT, `${Math.floor((t.x - off.x) / 32)}_${Math.floor((t.y - off.y) / 32)}`, noun, t);
+  return W && !W.none ? W : null;
 }
 function onbWordsApply(I, p, s, arr, homeName, off) {
   // 쉬어 가기 — 인사한 마을이 시작 마을이고 서버가 그 쉼터 자리(온보딩 상태 `shelter` · `shelterOf` 정본)를 실었을 때만 목표로 세운다
