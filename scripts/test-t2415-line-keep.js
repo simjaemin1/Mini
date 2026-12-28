@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @regress
-// @bait 3
+// @bait 4
 // === scripts/test-t2415-line-keep.js — 끊겼다 다시 붙으면 서버의 줄과 화면의 찌가 같다 (T2415) ==========
 // ★왜: 몸 승계(B-6)가 던져 둔 줄(`player._fish`)만 안 옮겼고 화면은 `fish_state idle` 에만 찌를 지웠다 ⇒ 찌는 떠 있는데 입질이 영영 안 왔다
 //   (T2409 겨울 임업1 — 줄을 던진 바로 뒤 존이 12초 멎어 다시 붙음 · 48분).
@@ -11,6 +11,8 @@
 //   ④ 줄이 없으면 `fish_state` 0 · ⑤ 옛 소켓이 먼저 닫혀 몸이 나갔으면 줄도 없다 → 찌 없음 · 새로 던져짐
 //   ⑥ 옮기는 셋(줄 · 놓친 때 · 던짐 셈)과 줄 상태 셋(기다림 · 문 것 · 싸움)의 쪽지 — 정본 함수 글자를 잘라 부른다
 // 미끼(파일 안): ㉠ 승계가 줄을 안 옮김 → ① 빨강 · ㉡ welcome 뒤 줄 상태를 안 보냄 → ① 빨강 · ㉢ 화면이 welcome 에서 찌를 안 지움 → ③ ⑤ 빨강
+//   · ㉣ [T2434] 채기의 답을 `idle` 에서 끊어 읽음(옛 자) → 낚인 채기가 0 마리로 읽힘. 서버는 `idle → inventory → fish_catch → notice` 를 따로 보낸다 —
+//     20 ms 마다 보는 눈이 `idle` 과 `fish_catch` 사이에 서면 가끔 빨강이었다. 지금은 모든 갈래가 맨 끝에 보내는 `notice`(채기의 답)까지 기다린다.
 'use strict';
 if (require.main === module) require('./lib-port').noCentral();
 const path = require('path');
@@ -49,9 +51,10 @@ function bobber(src) {   // 쪽지들을 차례로 먹인 뒤의 `fishState`
 const bob = bobber(NET);
 
 function open(port, token) {
-  const s = { ws: new WS(`ws://localhost:${port}` + (token ? `?guest_token=${encodeURIComponent(token)}` : '')), token: null, name: null, wel: false, inv: {}, log: [], notes: [], catches: 0, kicked: false };
+  const s = { ws: new WS(`ws://localhost:${port}` + (token ? `?guest_token=${encodeURIComponent(token)}` : '')), token: null, name: null, wel: false, inv: {}, log: [], notes: [], seq: [], catches: 0, kicked: false };
   s.ws.on('message', (d) => {
     let m; try { m = JSON.parse(d.toString()); } catch (e) { return; }
+    if (m.type === 'fish_state' || m.type === 'fish_catch' || m.type === 'notice') s.seq.push(m);
     if (m.type === 'welcome') { s.wel = true; s.token = m.guestToken || token; s.name = m.name; s.log.push({ type: 'welcome' }); }
     else if (m.type === 'fish_state') s.log.push(m);
     else if (m.type === 'fish_catch') s.catches++;
@@ -66,6 +69,13 @@ function open(port, token) {
   return s;
 }
 const seen = (...S) => bob([].concat(...S.map((s) => s.log)));   // 한 화면이 두 소켓에서 차례로 받은 것
+
+// 채기의 답이 다 왔나 — `tryFishStrike` · `_fishLand` 의 갈래는 다 쪽지 하나(낚음 · 놓침 · 이름 · 빈 바늘 · 줄 없음)로 끝난다. 온 차례 그대로의 쪽지들을 받는다
+const ANSWER = /kg ×\d|놓쳤습니다|너무 일찍 챘습니다|빈 바늘입니다|아직 낚싯줄을 던지지/;
+const answered = (q) => q.some((m) => m.type === 'notice' && ANSWER.test(String(m.text)));
+const caughtIn = (q) => q.filter((m) => m.type === 'fish_catch').length;
+// 쪽지가 하나씩 도착하는 동안 `done` 이 처음 참이 된 자리에서 센 낚음(눈이 어느 틈에 서든 가장 이른 답)
+const readAt = (q, done) => { for (let i = 1; i <= q.length; i++) if (done(q.slice(0, i))) return caughtIn(q.slice(0, i)); return null; };
 
 // 던질 자리 — 정본 모듈에게 묻는다(강둑에 설 수 있는 강 칸 여럿 · 철에 따라 안 무는 물이 있어 받아 줄 때까지 돈다)
 function spots(n) {
@@ -115,8 +125,8 @@ async function run(key, zoneFile, only) {
     const o = out.wait = { cast: !!w, on: seen(A, B), same: !!(B.fish()[0] && w && B.fish()[0].x === w.x && B.fish()[0].y === w.y), st: B.fish()[0] && B.fish()[0].state };
     A.send({ type: 'fish_strike' });   // 밀려난 소켓의 손짓은 줄을 안 건드린다
     o.bite = await until(() => B.last() && B.last().state === 'bite', WAIT + 3000);
-    B.send({ type: 'fish_cast', seen: 1 }); await until(() => B.catches || (o.bite && B.last().state === 'idle'), 3000);
-    const c1 = B.catches; await sleep(WAIT + 500);
+    const q0 = B.seq.length; B.send({ type: 'fish_cast', seen: 1 }); await until(() => answered(B.seq.slice(q0)), 3000);
+    const c1 = B.catches; o.seq = B.seq.slice(q0); await sleep(WAIT + 500);
     Object.assign(o, { caught: c1, after: B.catches, oldCaught: A.catches, end: seen(A, B), rod0: A.rod0 }, { body: await body(B) });
     B.ws.close(); await until(() => B.ws.readyState === 3, 5000);
   }
@@ -195,6 +205,8 @@ async function run(key, zoneFile, only) {
   const Y1 = X1.wait || {}, Y2 = X2.wait || {};
   ok(B1.n === 1 && Y1.cast && !okWait(Y1) && !Y1.bite, '미끼 ㉠ 승계가 줄을 안 옮김 → ① 빨강(입질이 안 온다)', `바꾼 자리 ${B1.n} · ${X1.why || J({ cast: Y1.cast, bite: Y1.bite, st: Y1.st })}`);
   ok(B2.n === 1 && Y2.cast && !Y2.on && !Y2.same, '미끼 ㉡ welcome 뒤 줄 상태를 안 보냄 → ① 빨강(줄은 있는데 찌가 없다)', `바꾼 자리 ${B2.n} · ${X2.why || J({ cast: Y2.cast, st: Y2.st })}`);
+  const Q = W.seq || [], A4 = LB.swap(answered.toString(), "m.type === 'notice' && ANSWER.test(String(m.text))", "m.type === 'fish_catch' || m.state === 'idle'"), old4 = readAt(Q, eval(A4.src));   // 옛 자(T2415) — 낚였거나 찌가 걷혔으면 셌다
+  ok(A4.n === 1 && readAt(Q, answered) === 1 && old4 === 0, '미끼 ㉣ 채기의 답을 `idle` 에서 끊어 읽음 → ① 빨강(낚였는데 0 마리) · 끝 쪽지까지 읽으면 1', `바꾼 자리 ${A4.n} · ${J({ 온차례: Q.map((m) => m.state || m.type), 지금: readAt(Q, answered), 옛: old4 })}`);
   const N3 = LB.swap(NET, CLR, ''), old3 = L.log ? bobber(N3.src)(L.log) : null;
   ok(N3.n === 1 && !!old3, '미끼 ㉢ 화면이 welcome 에서 찌를 안 지움 → ⑤ 빨강(찌가 남는다)', `바꾼 자리 ${N3.n} · 찌 ${old3 && old3.state}`);
   console.log(`\n=== ${pass + fail}건 중 PASS ${pass} · FAIL ${fail} ===\n`);
