@@ -6098,6 +6098,7 @@ module.exports = { createLedger, CFG, TYPES, DEED_TYPES, DEED_FOREIGN, warWa, wa
   yearDaysOf, seasonStartOf, calendarOf, yearOf, yearSpanOf, springYearOf,
   buildDeliverable, requestItems, t2386Grilled, t2401Bird, t2386Slack: _slackOf, deliverToVillage, pricesOf, pricesFresh, pricesFreshOf, T1161_TWO_PRICES, payableQty,
   T2389_ON, t2389Left, T2382_ON, t2382Items, t2382Min, t2382Whole, t2382Short,
+  t2441Use,   // ★[T2441] 바로잡은 하루 쓰임(읽기만 · 하네스 · 마을 창이 같은 함수를 부른다)
   T1341_OWN_HOUSE };   // ★[T1341] 의뢰 갚음 0 손잡이(끔 기본) — 온보딩 · 게시판 · 존이 같은 값을 읽는다(사본 0)
 
 ;return module.exports;})();

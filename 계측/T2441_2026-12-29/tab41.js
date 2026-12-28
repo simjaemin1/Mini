@@ -1,0 +1,12 @@
+'use strict';
+// T2441 표 — doorlog41 줄 묶음을 팔마다 한 표로. node tab41.js 이름=<door.jsonl> …
+//   칸: 그날 부탁이 걸린 마을 · 걸린 부탁 수 · 품목 · 삯 합(그 마을 그날 곡식 값) · 삯 ÷ 그 품목 곳간(가장 큰 것) / 첫 부탁 날 가운데 · 연 횟수
+const fs = require('fs'), D = (process.env.DAYS || '1,2,3,4,5,7,10,14,21,30,45,60,68').split(',').map(Number), med = (a) => a.sort((x, y) => x - y)[(a.length - 1) >> 1];
+for (const a of process.argv.slice(2)) { const [n, f] = a.split('='), L = fs.readFileSync(f, 'utf8').trim().split('\n').map((x) => { try { return JSON.parse(x); } catch (e) { return {}; } }), S = L.filter((r) => r.k === 'day'), d0 = +process.env.D0 || 0;
+  const first = {}, fit = {}, vs = S[0].v.length; for (const r of S) for (const v of r.v) if (v.q.length && first[v.id] == null) { first[v.id] = r.d - d0; for (const q of v.q) fit[q[0]] = (fit[q[0]] || 0) + 1; }
+  const x = S[0].v.map((v) => (first[v.id] == null ? Infinity : first[v.id])), m = med(x), last = S[S.length - 1].d - d0, B = (k) => x.filter((y) => y <= k).length;
+  console.log(`\n### ${n} · ${last}날 · 마을 ${vs}\n첫 부탁: 첫 마감 ${B(1)} · 한 시간(날 2) ${B(2)} · 사흘 ${B(3)} · 이레 ${B(7)} · 열나흘 ${B(14)} · 서른날 ${B(30)} · 가운데 값 날 ${m} · 품목 ${Object.entries(fit).sort((p, q) => q[1] - p[1]).map((p) => p.join(' ')).join(' · ')}`);
+  const op = L.filter((r) => r.rq === 'open'), cl = L.filter((r) => r.rq === 'close'); console.log(`선 횟수 ${op.length} · 닫힌 횟수 ${cl.length} · 날 2 까지 선 것 ${op.filter((r) => r.d - d0 <= 2).map((r) => `${r.item} ${r.qty}→${r.rew} ${r.rewQty}`).slice(0, 60).join(' / ')}`);
+  console.log('| 날 | 마을 | 부탁 | 품목 | 삯 합(곡식) | 삯 ÷ 그 품목 곳간 가운데 · 최대 | 모자람 · 남아돎 줄 |\n|---|---|---|---|---|---|---|');
+  for (const r of S) { if (!D.includes(r.d - d0)) continue; const q = r.v.flatMap((v) => v.q), it = {}; for (const z of q) it[z[0]] = (it[z[0]] || 0) + 1; const sh = q.map((z) => z[3] / z[8]).sort((p, z) => p - z); let s = 0, g = 0, b = 0; for (const v of r.v) for (const k in v.i) { const t = v.i[k][2]; if (t.includes('s')) s++; if (t.includes('g')) g++; if (/s/.test(t) && /g/.test(t)) b++; }
+    console.log(`| ${r.d - d0} | ${r.v.filter((v) => v.q.length).length} | ${q.length} | ${Object.entries(it).sort((p, z) => z[1] - p[1]).slice(0, 7).map((p) => p.join(' ')).join(' · ')} | ${q.reduce((p, z) => p + (z[6] || 0), 0).toFixed(1)} | ${sh.length ? `${(100 * sh[(sh.length - 1) >> 1]).toFixed(1)} · ${(100 * sh[sh.length - 1]).toFixed(1)} %` : '-'} | ${s} · ${g}${b ? ` (겹침 ${b})` : ''} |`); } }
