@@ -30700,6 +30700,29 @@
    "core": true,
    "why": "core"
   },
+  "test-t2433-far-way.js": {
+   "cls0": "다",
+   "why0": "존 · central · listen · fixture-boot",
+   "cls": "다",
+   "maxSec": 78.9,
+   "same5": null,
+   "core": false,
+   "why": "서버 78.9초 > 60초 — CI 밖(야간 · 전수)",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 78.9,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "다",
+   "child": [
+    "spawn node",
+    "spawnSync node"
+   ],
+   "long": true
+  },
   "test-t2437-pick-wear.js": {
    "cls0": "다",
    "why0": "존 · central · listen · fixture-boot",
@@ -30747,35 +30770,12 @@
    ],
    "srv": true
   },
-  "test-t2433-far-way.js": {
-   "cls0": "다",
-   "why0": "존 · central · listen · fixture-boot",
-   "cls": "다",
-   "maxSec": 78.9,
-   "same5": null,
-   "core": false,
-   "why": "서버 78.9초 > 60초 — CI 밖(야간 · 전수)",
-   "runs": [
-    {
-     "rc": 0,
-     "secs": 78.9,
-     "green": true,
-     "fails": []
-    }
-   ],
-   "dyn": "다",
-   "child": [
-    "spawn node",
-    "spawnSync node"
-   ],
-   "long": true
-  },
   "test-t2438-site-door.js": {
    "cls0": "다",
    "runs": [
     {
      "rc": 0,
-     "secs": 40.9,
+     "secs": 43,
      "green": true,
      "fails": []
     }
@@ -30786,7 +30786,7 @@
     "spawnSync node"
    ],
    "cls": "다",
-   "maxSec": 40.9,
+   "maxSec": 43,
    "same5": null,
    "core": false,
    "why": "서버 1판만 잼"
