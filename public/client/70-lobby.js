@@ -984,6 +984,7 @@ function onbToolPlan(I) {
   // 앞 막힘 한 줄 — 이 칸이 무엇에 드는 것인가(곡괭이에 돌이 듭니다)
   const up = (st.from && st.from.craft && st.from.need) ? `${ko(st.from.craft)}에 ${ko(st.from.need)}${jo(ko(st.from.need), '이', '가')} 듭니다. ` : '';
   const step = { do: st.do, what: st.what, verb: st.verb || null, make: st.make || null, res: st.res || null };
+  if (st.from && st.from.craft) step.from = st.from.craft;   // ★[T2430] 이 도구로 얻을 재료가 들어갈 것(곡괭이) — 그 재료도 남길 몫
   const out = (item, guide) => ({ stage: 'tool', item, guide, target: null, step });
   if (st.do === 'equip') {
     const L = ko(st.what), v = V[st.verb] || {};
@@ -3680,16 +3681,26 @@ function onbLotBack(I) {   // 내려놓은 더미로 돌아가 줍는 칸 | null
   const at = T || P, W = onbWaySay(I, ONB_REACH_PILE, `${Math.floor((at.x - off.x) / 32)}_${Math.floor((at.y - off.y) / 32)}`, '내려놓은 재료', at), way = W && !W.none ? W : null, w = way || onbWordsWhere(I, '내려놓은 재료', at);
   return Object.assign(base, { target: way ? null : { x: at.x, y: at.y }, noun: '내려놓은 재료', guide: [`${w ? w.text + ' ' : ''}아까 내려놓은 ${ks.map((k) => `${ko(k)} ${Math.min(P.n[k], lack(k))}개`).join(' · ')}를 도로 주우십시오. 다시 모으는 것보다 빠릅니다.`] });
 }
+// ★★[T2430 2026-12-28 · PM 카드] 만들 재료 — 도구 칸은 재료를 `step`(만들 것의 이름)으로만 알려 `onbStepUse` 가 몰랐고, 곡괭이에 쓸 돌 다섯을 「돌 6개 내려놓기」가 버리게 했다(가을 어촌1 이 캐고 버리기를 되풀이).
+//     쓸 재료 = 지금 칸이 만드는 것의 레시피 값 + 그것으로 재료를 얻어 만들 것(`step.from`)의 레시피 값. 배고픔 · 목마름 걸음이면 몸이 풀린 뒤 설 칸의 것도(수는 서버 레시피 그대로).
+function onbMakeUse(I, p) {   // → { 품목: 수 }
+  const R = (I && I.recipes) || {}, out = {}, seen = [];
+  const add = (key) => { const c = key && R[key] && R[key].cost; if (!c || seen.indexOf(key) >= 0) return; seen.push(key); for (const k of Object.keys(c)) out[k] = (out[k] || 0) + (+c[k] || 0); };
+  const of = (q) => { const st = q && q.step; if (st) { add(st.do === 'craft' ? st.what : st.make); add(st.from); } };
+  of(p);
+  if (p && p.body && I.state) of(onbNextPlan0(Object.assign({}, I, { bodyNeed: null, reach: null })));   // 서버에 새 칸 물음을 내지 않는다
+  return out;
+}
 function onbSpare(I, p) {   // 가방에서 지금 걸음 몫을 뺀 것 [{ k, n, w, kg }] — 더미 kg 큰 차례
   const W = I && I.weights, bag = (I && I.bag) || {};
   if (!W) return [];
-  const use = onbStepUse(I, p), hold = (p && p.body) ? {} : (onbLotHold(I) || {}), ko = (k) => (I.itemKo ? I.itemKo(k) : String(k));
+  const use = onbStepUse(I, p), make = onbMakeUse(I, p), hold = (p && p.body) ? {} : (onbLotHold(I) || {}), ko = (k) => (I.itemKo ? I.itemKo(k) : String(k));
   const txt = use ? '' : [(p && p.item) || ''].concat(((p && p.guide) || []).map((x) => (typeof x === 'string' ? x : ''))).join(' ');
   const out = [];
   for (const k of Object.keys(bag)) {
     const w = +W[k] || 0, all = Math.floor(bag[k] || 0);
     if (!(all > 0) || !(w > 0)) continue;
-    const keep = Math.max(Math.min(all, hold[k] | 0), use ? Math.min(all, Math.ceil(+use[k] || 0)) : (txt.indexOf(ko(k)) >= 0 ? all : 0));   // ★[T2421] 터 재료
+    const keep = Math.max(Math.min(all, (make[k] | 0) + Math.max(hold[k] | 0, use ? Math.ceil(+use[k] || 0) : 0)), (!use && txt.indexOf(ko(k)) >= 0) ? all : 0);   // ★[T2421] 터 재료 · ★[T2430] 만들 재료
     const n = all - keep;
     if (n > 0) out.push({ k, n, w, kg: n * w });
   }
@@ -3775,7 +3786,7 @@ function onbPayTxt(r, W, C, ko) {
   return (kg <= C.cap && n * w > C.cap - kg) ? `${what}까지 지면 짐이 ${Math.round(C.cap)} kg을 넘어 걸음이 느려집니다.` : '';   // 이미 넘은 짐은 짐 줄이 말한다
 }
 //   ② 받은 뒤 — 걸음이 느린 띠(`ONB_CARRY_SLOW`)이고 한 더미가 혼자 짐 한도를 넘으면 { k, n: 내려놓을 수, kg } | null.
-//      남길 몫 = 지금 걸음에 쓸 수(`onbStepUse`) · 아직 못 잡은 터의 터 값(`onbLotHold` · T2421) · 나머지 짐을 지고도 한도 안에 드는 수 · 걸음 글이 그 이름을 말하면 한도 하나치 가운데 가장 큰 것.
+//      남길 몫 = 만들 재료(`onbMakeUse` · T2430)에 더해 지금 걸음에 쓸 수(`onbStepUse`) · 아직 못 잡은 터의 터 값(`onbLotHold` · T2421) · 나머지 짐을 지고도 한도 안에 드는 수 · 걸음 글이 그 이름을 말하면 한도 하나치 가운데 가장 큰 것.
 function onbHeavyPile(I, p) {
   const C = I && I.carry, W = I && I.weights, bag = (I && I.bag) || {};
   if (!C || !(C.cap > 0) || !(C.mv < ONB_CARRY_SLOW) || !W) return null;
@@ -3784,13 +3795,14 @@ function onbHeavyPile(I, p) {
   if (!top || (p && p.qItem === top.k)) return null;
   const use = onbStepUse(I, p), ko = I.itemKo ? I.itemKo(top.k) : String(top.k);
   const said = !use && !!p && [p.item || ''].concat((p.guide || []).filter((x) => typeof x === 'string')).join(' ').indexOf(ko) >= 0;
-  const keep = Math.max(use ? Math.ceil(+use[top.k] || 0) : 0, ((p && p.body) ? 0 : (onbLotHold(I) || {})[top.k] | 0), Math.floor((C.cap - (C.kg - top.kg)) / top.w + 1e-9), said ? Math.floor(C.cap / top.w + 1e-9) : 0, ONB_PACK_KEEP[top.k] || 0, (I.foodFx || {})[top.k] ? ONB_PACK_FOOD : 0);
-  const n = top.all - keep;
+  const keep = Math.max(use ? Math.ceil(+use[top.k] || 0) : 0, (p && p.body) ? 0 : (onbLotHold(I) || {})[top.k] | 0) + (onbMakeUse(I, p)[top.k] | 0);   // ★[T2430] 만들 재료는 터 값에 더한다
+  const n = top.all - Math.max(keep, Math.floor((C.cap - (C.kg - top.kg)) / top.w + 1e-9), said ? Math.floor(C.cap / top.w + 1e-9) : 0, ONB_PACK_KEEP[top.k] || 0, (I.foodFx || {})[top.k] ? ONB_PACK_FOOD : 0);
   return n > 0 ? { k: top.k, n, kg: n * top.w } : null;
 }
 //      집터에 섰으면 그 자리에 · 집터가 있으면 집터로(목마름 · 배고픔 걸음은 안 끊는다) · 집터가 없으면 둘레에서 다시 얻는 것(돌 · 나무 …)만 그 자리에. 그 밖(먹을 것 · 가죽)은 버리라 하지 않고 짐 줄(`onbCarryLine`)이 말한다.
 function onbPayPack(I, p) {
   if (!p || p.btn || p.deliver || p.veinStep === 'pack') return p;
+  if (p.step && p.step.do === 'craft') return p;   // ★[T2430] 재료가 다 있으면 만드는 것이 먼저 — 선 자리에서 만들고, 만들면 짐이 준다
   const H = onbHeavyPile(I, p); if (!H) return p;
   const T = I.toolCfg || {}, home = !!(I.lotFloor && I.packLot), on = home && I.packLot.on, L = I.itemKo ? I.itemKo(H.k) : String(H.k), what = `${L} ${H.n}개`;
   if (home && !on && (p.body || (p.stage === 'build' && !p.target && !p.spotWay))) return p;   // 선 자리에서 짓는 걸음은 걷지 않는다 — 짐 줄만 말한다
