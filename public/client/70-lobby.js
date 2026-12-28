@@ -684,11 +684,13 @@ function onbNextPress(act, lot) {
     if (!lot || !lot.item || !(lot.n > 0)) return false;
     sendPrimary({ type: 'drop_item', item: lot.item, amount: lot.n | 0 });
     onbLotPileNote(lot, (typeof myAbsPredicted !== 'undefined' && myAbsPredicted) || null);   // ★[T2421]
+    onbToolPileNote(lot, (typeof myAbsPredicted !== 'undefined' && myAbsPredicted) || null);   // ★[T2431]
     onbStashTook = null; delete onbReach[ONB_REACH_STASH];   // ★[T2411] 방금 둔 것은 다시 물어야 안다
   }
   else if (act === 'stash') {   // ★[T2411] 제가 둔 먹을 것 — 바닥도 상자도 먹을 만큼만 꺼낸다. 앞 답은 버린다(양이 바뀌었다)
     if (!lot || !lot.item) return false;
     onbLotPileTook(lot);   // ★[T2421]
+    onbToolPileTook(lot);   // ★[T2431]
     if (lot.gid && lot.n > 0) sendPrimary({ type: 'pickup_item', giId: lot.gid, amount: lot.n | 0 });   // ★[T2413] 먹을 만큼만
     else if (lot.bid && lot.n > 0) sendPrimary({ type: 'chest_take', buildingId: lot.bid, item: lot.item, amount: lot.n | 0 });
     else return false;
@@ -973,6 +975,7 @@ function onbToolPlan(I) {
   if (!T || !I.need) return null;
   const st = onbToolStep(I, I.need, null, null);
   if (!st) return null;
+  const tb = onbToolBack(I, st); if (tb) return tb;   // ★[T2431] 앞서 내려놓은 재료가 새로 구하는 것보다 빠르면 그것부터
   const V = T.verbs || {}, R = I.recipes || {}, bag = I.bag || {};
   const ko = (k) => (I.itemKo ? I.itemKo(k) : String(k));
   const jo = (w, a, b) => (typeof vvJosa === 'function' ? vvJosa(w, a, b) : a);
@@ -3715,6 +3718,81 @@ function onbLotBack(I) {   // 내려놓은 더미로 돌아가 줍는 칸 | null
   //   ★[T2426] 더미와 손님 사이에 물 · 바위가 끼면 걷는 길로(가을 어촌1 아홉 번 가운데 넷). 155걸음 안에서 길을 못 찾으면 종전 글
   const at = T || P, W = onbWaySay(I, ONB_REACH_PILE, `${Math.floor((at.x - off.x) / 32)}_${Math.floor((at.y - off.y) / 32)}`, '내려놓은 재료', at), way = W && !W.none ? W : null, w = way || onbWordsWhere(I, '내려놓은 재료', at);
   return Object.assign(base, { target: way ? null : { x: at.x, y: at.y }, noun: '내려놓은 재료', guide: [`${w ? w.text + ' ' : ''}아까 내려놓은 ${ks.map((k) => `${ko(k)} ${Math.min(P.n[k], lack(k))}개`).join(' · ')}를 도로 주우십시오. 다시 모으는 것보다 빠릅니다.`] });
+}
+// ★★[T2431 2026-12-28 · PM 카드] 내려놓은 도구 재료 — 캐는 문(25 kg)은 곡괭이 재료(29 kg)를 진 채로 안 열려 캐기 앞에 돌 · 나무를 내려놓게 하는데, 곡괭이가 닳으면 칸이 그것을 몰라 처음부터 다시 모으게 했다(지난 판 22번 가운데 15번).
+//     내려놓기 단추를 누른 자리를 기억해 두고, 도구 칸이 재료를 말할 차례에 셈한다: 더미까지 걷는 초 + 줍는 초 < 그것을 새로 구하는 초(그 자연물까지 걷기 + 캐기 · 벨 연장이 없으면 그 재료 줍기까지)이면 「도로 주우십시오」가 먼저.
+//     더미가 모자란 수를 다 못 채우면 그 자연물까지는 어차피 가야 하므로 걷는 몫을 안 셈한다(한 번 캐면 여섯이 들어온다). 어디 있는지 아직 모르는 자연물도 걷는 몫 0.
+//   수 = 손님 60분 판에서 잰 값(보고/T2431): 한 번 캐기 · 베기 5초에 여섯 개 · 줍기 단추 3초. 155 = 서버 칸 물음이 찾는 둘레(걸음) — "없다"는 답이면 적어도 그만큼 멀다.
+//   잊는 법은 터 재료(`onbLotBack`)와 같다: 10분(서버 바닥 짐 수명) · 가 보니 없으면 4초. 터 재료 기억(`dropLot.back`)과는 따로 둔다.
+const ONB_TOOL_DIG_SEC = 5, ONB_TOOL_DIG_N = 6, ONB_TOOL_PICK_SEC = 3, ONB_TOOL_FAR = 155;
+let onbToolPiles = [];   // [{ x, y, t, n: { 품목: 수 }, miss, go }]
+function onbToolPileNote(lot, me) {
+  const T = (typeof uiCfg !== 'undefined' && uiCfg && uiCfg.nextTool) || null;
+  if (!lot || lot.back || !me || !T || !((T.via || {})[lot.item] || (T.bare || {})[lot.item])) return;
+  const now = Date.now();   // [T1310 클라 시계] 내려놓은 뒤 흐른 시간만
+  let P = onbToolPiles.find((q) => now - q.t < ONB_LOT_PILE_MS && Math.hypot(q.x - me.x, q.y - me.y) < ONB_LOT_PILE_R);
+  if (!P) onbToolPiles.push(P = { x: me.x, y: me.y, t: now, n: {}, miss: 0, go: false });
+  P.n[lot.item] = (P.n[lot.item] | 0) + (lot.n | 0);
+}
+function onbToolPileTook(lot) {
+  const P = (lot && lot.tool) ? onbToolPiles.find((q) => q.t === lot.tool) : null;
+  if (!P) return;
+  P.n[lot.item] = Math.max(0, (P.n[lot.item] | 0) - (lot.n | 0));
+  if (!Object.keys(P.n).some((k) => P.n[k] > 0)) onbToolPiles = onbToolPiles.filter((q) => q !== P);
+}
+function onbToolFresh(I, st, k, lack, sps) {   // 그 재료를 새로 구하는 { walk, dig(수) } 초
+  const T = I.toolCfg || {}, V = T.verbs || {}, w = (T.via || {})[k], src = w ? [w.res] : ((T.bare || {})[k] || []), cell = I.wordsCell > 0 ? I.wordsCell : 32;
+  const at = (I.nearRes && src.length) ? I.nearRes(src) : null;
+  let steps = (at && !at.cut && !at.land) ? Math.hypot(at.x - I.me.x, at.y - I.me.y) / cell : NaN;
+  if (!Number.isFinite(steps) && w && I.reach && ONB_REACH_KINDS[w.res]) { const A = I.reach(w.res); if (A && !A.out) steps = A.ok ? (A.here ? 0 : +A.steps || 0) : ONB_TOOL_FAR; }
+  let walk = (steps || 0) / sps;
+  if (w && V[w.verb] && !onbToolHas(I, V[w.verb].ok || [], false)) {   // 벨 · 캘 연장부터 만들어야 한다
+    const c = ((I.recipes || {})[V[w.verb].make] || {}).cost || {}; for (const q of Object.keys(c)) walk += Math.max(0, c[q] - Math.floor((I.bag || {})[q] || 0)) * ONB_PICK_SEC;
+  }
+  return { walk, dig: (n) => (w ? Math.ceil(n / ONB_TOOL_DIG_N) * ONB_TOOL_DIG_SEC : n * ONB_PICK_SEC) };
+}
+function onbToolBack(I, st) {   // 내려놓은 도구 재료를 도로 줍는 칸 | null
+  const me = I && I.me, R = (I && I.recipes) || {}, bag = (I && I.bag) || {};
+  if (!me || !onbToolPiles.length) return null;
+  const now = Date.now();   // [T1310 클라 시계] 내려놓은 뒤 흐른 시간만
+  onbToolPiles = onbToolPiles.filter((q) => now - q.t <= ONB_LOT_PILE_MS);
+  const made = (st.do === 'fetch' || st.do === 'gather') ? st.make : null, root = (st.from && st.from.craft) || made; if (!root) return null;
+  const lack = {}; for (const key of new Set([root, made])) { const c = (key && R[key] && R[key].cost) || {}; for (const k of Object.keys(c)) { const n = c[k] - Math.floor(bag[k] || 0); if (n > 0) lack[k] = Math.max(lack[k] || 0, n); } }
+  const c = conns.get(primaryZoneId), off = I.off || { x: 0, y: 0 }, cell = I.wordsCell > 0 ? I.wordsCell : 32, sps = (I.fishPile && I.fishPile.sps > 0) ? I.fishPile.sps : ONB_WALK_SPS, far = (q) => Math.hypot(q.x - me.x, q.y - me.y), fresh = {};
+  let B = null;
+  for (const P of onbToolPiles.slice()) {
+    if (!Object.keys(lack).some((k) => P.n[k] > 0)) continue;
+    const on = []; if (c && c.groundItems) for (const [gid, g] of c.groundItems) { const q = { gid, item: g.item, x: g.x + off.x, y: g.y + off.y, n: Math.floor(g.count || 0) }; if (P.n[q.item] > 0 && q.n > 0 && Math.hypot(q.x - P.x, q.y - P.y) < ONB_LOT_PILE_R) on.push(q); }
+    if (on.length) P.miss = 0;
+    else if (far(P) < ONB_LOT_PILE_SEE) {   // 다 왔는데 없음(누가 가져감) — 잠깐 보고 잊는다
+      if (!P.miss) P.miss = now;
+      if (now - P.miss > ONB_LOT_PILE_MISS) { onbToolPiles = onbToolPiles.filter((q) => q !== P); continue; }
+    }
+    let walk = 0, gain = 0; const take = {};
+    for (const k of Object.keys(lack)) {
+      const m = Math.min(lack[k], on.length ? on.reduce((a, q) => a + (q.item === k ? q.n : 0), 0) : P.n[k] | 0); if (!(m > 0)) continue;
+      const F = fresh[k] || (fresh[k] = onbToolFresh(I, st, k, lack[k], sps)), dg = F.dig(lack[k]) - F.dig(lack[k] - m);
+      if (!(dg > 0)) continue;   // 몇 개 주워도 캐는 번수가 그대로
+      take[k] = m; gain += dg - ONB_TOOL_PICK_SEC; if (m >= lack[k]) walk = Math.max(walk, F.walk);
+    }
+    if (!Object.keys(take).length) continue;
+    const win = (steps) => gain + walk + (P.go ? ONB_TOOL_DIG_SEC : 0) - steps / sps, v = win(far(P) / cell);   // 나선 뒤에는 한 번 캐는 초만큼 더 쳐 준다(걸음 수가 흔들려도 되돌아서지 않게)
+    if (v > 0 && (!B || v > B.v)) B = { P, on: on.filter((q) => take[q.item]), take, v, win };
+  }
+  const drop = () => { if (I.reach) for (const P of onbToolPiles) P.go = false; return null; };
+  if (!B) return drop();
+  const P = B.P, T = B.on.sort((a, b) => far(a) - far(b))[0] || null, ko = (k) => (I.itemKo ? I.itemKo(k) : String(k)), jo = (w, x, y) => (typeof vvJosa === 'function' ? vvJosa(w, x, y) : x);
+  const cost = R[root].cost, L0 = ko(root), list = (f) => Object.keys(cost).map((k) => `${ko(k)} ${f(k)}개`).join(', ');
+  const pre = `${L0}${jo(L0, '을', '를')} 만들려면 ${list((k) => cost[k])}가 있어야 합니다. 지금 ${list((k) => Math.floor(bag[k] || 0))}가 있습니다. `;
+  const base = { stage: 'tool', item: '내려놓은 재료 도로 줍기', target: null, toolBack: true, step: { do: 'back', what: Object.keys(B.take)[0], verb: null, make: made || root, res: null, from: root } };
+  if (T && far(T) < ONB_LOT_PILE_REACH) {
+    const n = Math.min(T.n, lack[T.item]), what = `${ko(T.item)} ${n}개`; if (I.reach) P.go = true;
+    return Object.assign(base, { btn: 'stash', btnLabel: `${what} 줍기`, stashLot: { item: T.item, gid: T.gid, n, tool: P.t }, guide: [`${pre}아까 내려놓은 ${ko(T.item)}${jo(ko(T.item), '이', '가')} 여기 있습니다. 아래 「${what} 줍기」 단추를 누르십시오.`] });
+  }
+  const at = T || P, W = onbWaySay(I, ONB_REACH_PILE, `${Math.floor((at.x - off.x) / 32)}_${Math.floor((at.y - off.y) / 32)}`, '내려놓은 재료', at);   // ★[T2426] 물 · 바위가 끼면 걷는 길로
+  if (W && (W.none || !(B.win(W.steps) > 0))) { if (W.none) onbToolPiles = onbToolPiles.filter((q) => q !== P); return drop(); }   // 걸어서 못 닿거나 돌아가면 새로 구하는 쪽이 빠름
+  if (I.reach) for (const q of onbToolPiles) q.go = q === P;
+  return Object.assign(base, { target: W ? null : { x: at.x, y: at.y }, noun: '내려놓은 재료', guide: [`${pre}${W ? W.text + ' ' : ''}아까 내려놓은 ${Object.keys(B.take).map((k) => `${ko(k)} ${B.take[k]}개`).join(' · ')}를 도로 주우십시오. 새로 구하는 것보다 빠릅니다.`] });
 }
 // ★★[T2430 2026-12-28 · PM 카드] 만들 재료 — 도구 칸은 재료를 `step`(만들 것의 이름)으로만 알려 `onbStepUse` 가 몰랐고, 곡괭이에 쓸 돌 다섯을 「돌 6개 내려놓기」가 버리게 했다(가을 어촌1 이 캐고 버리기를 되풀이).
 //     쓸 재료 = 지금 칸이 만드는 것의 레시피 값 + 그것으로 재료를 얻어 만들 것(`step.from`)의 레시피 값. 배고픔 · 목마름 걸음이면 몸이 풀린 뒤 설 칸의 것도(수는 서버 레시피 그대로).
