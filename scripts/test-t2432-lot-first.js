@@ -103,8 +103,9 @@ function carried(src) {   // ⑤
 const A = choose(LSRC);
 ok(A.go.go && A.go.at && A.go.at.x === LOT.x && /빈터는 .*500걸음/.test(A.go.t) && /나무 12개와 돌 8개는 빈터 둘레에서 모으십시오/.test(A.go.t), '③ 먼 이웃 마을 — 먼저 빈터로', A.go.t);
 ok(A.way.go && /모두 596걸음쯤입니다 — 남쪽으로 30걸음/.test(A.way.t) && !A.way.at, '③ 돌아가는 길은 서버 답 그대로(T2424)', A.way.t);
+ok(A.none.go && /길을 찾지 못했습니다/.test(A.none.t) && /빈터 둘레에서 모으십시오/.test(A.none.t), '③ 서버가 길을 못 찾아도(멀면 자주 그렇다) 여기서 모으라고 뒤집지 않음', A.none.t);
 ok(A.eq.go, '③ 도구가 가방에 있으면 손에 드는 것은 빈터 둘레에서');
-ok(!A.h.go && A.h.cItem === 'wood' && !A.make.go && !A.none.go && !A.noRock.go && !A.noSeen.go, '③ 가까운 제 마을 · 도구 만드는 걸음 · 길 없음 · 바위를 못 봄 · 본 적 없음 = 종전 칸', J([A.h.item, A.make.item, A.none.item, A.noRock.item, A.noSeen.item]));
+ok(!A.h.go && A.h.cItem === 'wood' && !A.make.go && !A.noRock.go && !A.noSeen.go, '③ 가까운 제 마을 · 도구 만드는 걸음 · 바위를 못 봄 · 본 적 없음 = 종전 칸', J([A.h.item, A.make.item, A.noRock.item, A.noSeen.item]));
 const B = sweep(LSRC); ok(B.bad.length === 0 && B.goN > 40 && B.goN < B.n - 40, `④ ${B.n}자리 — 걷는 초가 짧은 쪽과 같음(먼저 빈터로 ${B.goN})`, J(B.bad.slice(0, 4))); ok(B.flips === 0, '④ 70걸음부터는 거리를 늘려도 답이 한 번만 바뀜');
 const D = carried(LSRC);
 ok(D.part.go && /나무 7개와 돌 8개는/.test(D.part.t) && D.one.go && /모자란 돌 6개는/.test(D.one.t) && !D.full.go && /빈터는/.test(D.full.t) && [D.part, D.one].every((q) => !q.p.dropLot), '⑤ 이미 진 몫은 두고 모자란 몫만 · 다 가졌으면 종전 글', D.part.t);

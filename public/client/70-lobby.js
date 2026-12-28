@@ -3969,8 +3969,8 @@ function onbLotFirst(I, cf, cost, lot, inLot) {
     if (k === cf.cItem) L.unshift(q); else L.push(q);
   }
   if (!L.length || L[0].k !== cf.cItem) return null;
-  const line = steps(me, lot), w = line * cell > lot.r * ONB_LOT_FAR ? onbLotWay(I) : null; if (w && w.none) return null;
-  const D = w ? Math.max(line, w.steps) : line;
+  const line = steps(me, lot), w = line * cell > lot.r * ONB_LOT_FAR ? onbLotWay(I) : null;
+  const D = (w && !w.none) ? Math.max(line, w.steps) : line;   // "길 없음"은 멀어서 못 찾은 것일 때가 많다(서버 찾기 상한 안에서만 센다) — 가던 빈터를 거두지 않고 곧은 걸음으로 견준다
   const v = (kg) => onbLoadMul(kg / C.cap);
   const time = (j) => {   // 앞의 j 가지는 여기서 · 나머지는 빈터 둘레에서(가까운 것부터) 모아 빈터에 서기까지 걷는 몫
     let t = 0, kg = C.kg, p = me;
