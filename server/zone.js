@@ -14425,7 +14425,8 @@ function _facilityRecipes(player, kind, b) {   // ★[T1118] `b` = 그 시설(�
              stageKo: have > 0 ? Spoil.STAGE_KO[Spoil.stageOf(off.fresh)] : null,
              yieldPct: (have > 0 && !Spoil.T767_CARRY) ? Math.round(Spoil.yieldMult(off.fresh) * 100) : null };
       // ★[T767] 켬이면 "수율 %" 대신 **나올 것의 신선도**(이어받은 값) — 만들기 단추가 보내는 한 개(오래된 것부터 · `doPreserve` 의 그 차례)의 값을 미리 본다
-      if (Spoil.T767_CARRY && have > 0) { const o1 = lot || Spoil.peekOffer(r.from, Lots.of(player, r.from), 1, today); _pvRow.outFresh = o1.fresh; _pvRow.outStage = Spoil.stageOf(o1.fresh); }
+      if (Spoil.T767_CARRY && have > 0) { const o1 = Spoil.peekOffer(r.from, Lots.of(player, r.from), 1, today); _pvRow.outFresh = o1.fresh; _pvRow.outStage = Spoil.stageOf(o1.fresh); }
+      if (lot && _pvRow.outFresh != null) { _pvRow.outFresh = lot.fresh; _pvRow.outStage = Spoil.stageOf(lot.fresh); }   // ★[T2453] 대신 쓸 묶음의 신선도로
       // ★[T1118] 켬이면 "나오면" = 지금 넣었을 때 다 되는 순간의 신선도(앞 주문 기다림 = 원물 · 소요일 = 산출 곡선 — 받는 문 `_t1118Land` 와 같은 식) · 끄면 이 줄을 안 탄다
       if (Spoil.T1118_RACK && _pvRow.outFresh != null) { _pvRow.outFresh = _t1118Peek(id, r, _pvRow.outFresh, b); _pvRow.outStage = Spoil.stageOf(_pvRow.outFresh); }
       push(_pvRow);
