@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @regress
-// @bait 4
+// @bait 5
 // === scripts/test-t2445-lot-hold.js — 「사유지 터 잡기」 ↔ 「터에 쓸 나무 모으기」가 빈터 앞에서 오가지 않는다 · 찬 칸에 모닥불을 놓으라 하지 않는다 (T2445) ===
 // ★왜 [지시 T2445 · 보고/T2441 5절] 봄 어촌1 손님이 빈터 원을 나서면 「터 잡기」, 들어서면 「나무 모으기」를 3초마다 번갈아 들어 262번 · 14.7분을 제자리에서 보냈다.
 //   같은 판 끝 7분은 제 움집 벽에 붙은 칸에서 「모닥불 피우기」를 따라 [J] 만 눌렀다("이미 0F에 건축물이 있습니다").
@@ -9,7 +9,8 @@
 //   ② 가장 가까운 나무가 걸음마다 바뀌는 자리(겨울 농촌2의 실제 칸) — 칸대로 걸어 안 오감
 //   ③ 붙든 것이 풀림 — 모으러 가던 것이 막힘 · 끼니로 멀리 감 → 다시 셈 · 빈터 곁에서는 막혀도 안 부름 · 막혔다 풀렸다 되풀이해도 두 말이 몇 번 안에 멎음
 //   ④ 찬 칸의 불 — 놓이나 = 서버 겹침 문과 같음(무작위 3,000자리) · 찼으면 빈 칸으로 옮기라 하고 거기 서면 [J] · 물가 칸이 찼으면 그 곁 빈 칸으로 돌아감 · 빈 칸이 없으면 쪽 없이
-// 미끼: ㉠ 안 붙듦 → ② · ㉡ 모은 뒤 빈터를 한 번 더 들르는 셈 → ① · ㉢ 안 풀림 → ③ · ㉣ 찬 칸을 안 봄 → ④
+//   ⑤ 집터 안인가(「간이 움집 터파기」 단추) = 서버의 칸 셈 — 아홉 칸 남 · 동쪽 금 위는 바깥
+// 미끼: ㉠ 안 붙듦 → ② · ㉡ 모은 뒤 빈터를 한 번 더 들르는 셈 → ① · ㉢ 안 풀림 → ③ · ㉣ 찬 칸을 안 봄 → ④ · ㉤ 금 위를 안으로 봄 → ⑤
 'use strict';
 const path = require('path'), fs = require('fs'), LB = require('./lib-bait'), J = JSON.stringify;
 const T = fs.readFileSync(path.join(__dirname, 'test-t2432-lot-first.js'), 'utf8'), M = { exports: {} };
@@ -50,7 +51,14 @@ function fire(src) {
   X.__wall = (x, y) => Math.hypot(x - me.x, y - me.y) > 20; const e = plan(me); return { bad, n, no, a, b, c, d, e, sh, shOk: !!(sh && sh.at && !srvNo(sh.at.x, sh.at.y)) };
 }
 
-const A = v1(LSRC), B2 = n2(LSRC), F = free(LSRC), Q = fire(LSRC);
+function lot9(src) {   // ⑤ — 서버 `_t1392HutStart` = 선 칸(내림)이 아홉 칸을 품는 3×3 의 가운데이거나 그 이웃인가
+  const C = client(src), L = new Map(); C.X.myPlayerId = 'me'; for (let k = 0; k < 9; k++) L.set(k, { ownerPid: 'me', kind: 'personal', x: (4 + k % 3) * S32, y: (7 + (k / 3 | 0)) * S32, w: S32, h: S32 }); C.c.claims = L;
+  let bad = 0, n = 0; const at = (x, y) => C.run(`onbMyLot9({ claims: conns.get('z').claims }, { x: 0, y: 0 }, { x: ${x}, y: ${y} }).inside`);
+  for (let x = 112; x <= 240; x += 16) for (let y = 208; y <= 336; y += 16) { const cx = Math.floor(x / S32), cy = Math.floor(y / S32); n++; if (at(x, y) !== (cx >= 4 && cx <= 6 && cy >= 7 && cy <= 9)) bad++; }
+  return { bad, n };
+}
+
+const A = v1(LSRC), B2 = n2(LSRC), F = free(LSRC), Q = fire(LSRC), N9 = lot9(LSRC);
 ok(A.every((q) => q.first === '모' && q.turns === 0 && q.got), '① 어촌1 네 자리 — 첫 말부터 나무 모으기 · 나무까지 안 바뀜', J(A));
 ok(B2.turns <= 1 && B2.got, '② 가까운 나무가 바뀌는 자리(농촌2) — 안 오가고 나무에 닿음', J(B2));
 ok(F.inn === '모' && F.out === '모' && F.shutNear === '모', '③ 빈터에 닿은 뒤 둘레에서는 막혀도 "먼저 빈터로"가 안 섬', J(F));
@@ -61,13 +69,15 @@ ok(Q.a.full && /벽이나 다른 건물에 붙어 있어 모닥불을 놓을 수
 ok(Q.c.full && /이미 모닥불이 있어/.test(Q.c.t) && !Q.d.full, '④ 남의 모닥불이 있는 칸 · 바닥 칸은 종전대로 놓임', Q.c.t);
 ok(Q.shOk && Q.sh.item === '물가로 돌아가기', '④ 물가 칸이 찼으면 그 곁 빈 칸으로 돌아감', J(Q.sh));
 ok(Q.e.full && /건물에서 몇 걸음 떨어진 빈 땅으로/.test(Q.e.t), '④ 닿는 빈 칸이 없으면 쪽 없이');
+ok(N9.bad === 0, `⑤ 터파기 단추가 서는 자리 = 서버가 받는 칸(금 위까지 ${N9.n}자리)`, N9.bad);
 
 console.log('\n미끼');
-const s1 = LB.swap(LSRC, 'if (held != null) return held ? null : out;', ''), s2 = LB.swap(LSRC, 'if (!j) go(lot);', 'go(lot);'), s3 = LB.swap(LSRC, 'K.get = null; K.came = false; K.n++;', 'return true;'), s4 = LB.swap(LSRC, 'const full = (!lack.length && I.fireSpot)', 'const full = (false && I.fireSpot)');
+const s1 = LB.swap(LSRC, 'if (held != null) return held ? null : out;', ''), s2 = LB.swap(LSRC, 'if (!j) go(lot);', 'go(lot);'), s3 = LB.swap(LSRC, 'K.get = null; K.came = false; K.n++;', 'return true;'), s4 = LB.swap(LSRC, 'const full = (!lack.length && I.fireSpot)', 'const full = (false && I.fireSpot)'), s5 = LB.swap(LSRC, 'me.y - ay < 48 }', 'me.y - ay <= 48 }');
 const q1 = n2(s1.src), q2 = v1(s2.src), q3 = free(s3.src), q4 = fire(s4.src);
 ok(s1.n === 1 && q1.turns > 5, '미끼 ㉠ 안 붙듦 → ② 빨강 — 바꾼 자리 1곳', J(q1));
 ok(s2.n === 1 && q2.some((q) => q.first !== '모'), '미끼 ㉡ 빈터를 한 번 더 들르는 셈 → ① 빨강 — 바꾼 자리 1곳', J(q2.map((q) => q.first)));
 ok(s3.n === 1 && q3.shutFar !== '터' && q3.far !== '터', '미끼 ㉢ 안 풀림 → ③ 빨강 — 바꾼 자리 1곳', J([q3.shutFar, q3.far]));
 ok(s4.n === 1 && !q4.a.full, '미끼 ㉣ 찬 칸을 안 봄 → ④ 빨강 — 바꾼 자리 1곳', q4.a.t.slice(0, 40));
+ok(s5.n === 1 && lot9(s5.src).bad > 0, '미끼 ㉤ 남쪽 금 위를 안으로 봄 → ⑤ 빨강 — 바꾼 자리 1곳');
 console.log(`\n${fail ? '✗' : '✓'} ${pass} 통과 · ${fail} 실패`);
 process.exit(fail ? 1 : 0);

@@ -806,7 +806,8 @@ function onbMyLot9(c, off, me) {
     let all = true; for (let dy = -1; dy <= 1 && all; dy++) for (let dx = -1; dx <= 1; dx++) if (!set.has((x + dx) + ',' + (y + dy))) { all = false; break; }
     if (!all) continue;
     const ax = x * 32 + 16 + off.x, ay = y * 32 + 16 + off.y;
-    return { x: ax, y: ay, cell: [x, y], inside: Math.abs(me.x - ax) <= 48 && Math.abs(me.y - ay) <= 48 };   // 집터 아홉 칸 안 어디서든(서버가 선 칸을 품는 내 3×3 을 찾는다) — 가운데 한 칸만이면 단추가 깜빡였다(봇 판 농촌1-2)
+    return { x: ax, y: ay, cell: [x, y], inside: me.x - ax >= -48 && me.x - ax < 48 && me.y - ay >= -48 && me.y - ay < 48 };   // ★[T2445] 서버의 칸 셈(내림)과 같게 — 남 · 동쪽 금 위(48 px)는 옆 칸이라 서버가 터파기를 거절한다(봄 어촌1 판 269번 · 15분)
+    //   집터 아홉 칸 안 어디서든(서버가 선 칸을 품는 내 3×3 을 찾는다) — 가운데 한 칸만이면 단추가 깜빡였다(봇 판 농촌1-2)
   }
   return null;
 }
