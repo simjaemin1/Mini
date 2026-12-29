@@ -1718,18 +1718,22 @@ const ONB_PACK_KEEP = { twig: 3, fiber: 3, pebble: 3 };   // 낚싯대 · 돌연
 //     집터가 없으면 버려도 되는 것만 고르고, 그것도 없으면 stuck(칸이 그 부탁을 넘긴다). 둘 것은 먹을 몫 셋만 남기고 다 둔다(모자란 만큼만 덜면 한 덩이 캘 때마다 다시 오간다).
 //     → { k, n, kg, max, lot, stuck, top: 가장 무거운 더미 { k, n, kg } }
 const ONB_PACK_FOOD = 3;
-function onbVeinPack(I, A, want, also) {
+function onbVeinPack(I, A, want, also, give) {   // ★[T2452] give = 이번에 낼 수 — 부탁받은 품목(want · also)을 합쳐 이만큼만 지키고 남는 것은 던다(안 주면 종전: 다 지킨다)
   const P = A && A.pack, bag = (I && I.bag) || {}, T = (I && I.toolCfg) || {}, home = !!(I && I.lotFloor && I.packLot);
   if (!P || !P.w || !(P.max > 0)) return null;
   const W = (k) => (P.w[k] != null ? +P.w[k] : (I.weights && I.weights[k] != null ? +I.weights[k] : 1));
-  let kg = 0, best = null, top = null;
-  for (const k of Object.keys(bag)) {
+  let kg = 0, best = null, top = null, left = give;
+  for (const k of give > 0 ? [want].concat(Object.keys(bag).filter((x) => x !== want)) : Object.keys(bag)) {
     const n = +bag[k] || 0, m = n * W(k); if (!(m > 0)) continue;
     kg += m;
-    if (k === want || (also && also.indexOf(k) >= 0) || k === 'ore_chunk') continue;
+    let hold = 0;
+    if (k === want || (also && also.indexOf(k) >= 0) || k === 'ore_chunk') {
+      if (!(give > 0) || k === 'ore_chunk') continue;
+      hold = Math.min(left, Math.floor(n)); left -= hold; if (hold >= Math.floor(n)) continue;
+    }
     if (!top || m > top.kg) top = { k, n: Math.floor(n), kg: m };
     const fx = (I.foodFx || {})[k], food = !!(fx && +fx.hunger > 0), lot = food || (home && !(ONB_PACK_KEEP[k] || (T.bare || {})[k] || (T.via || {})[k]));
-    const c = food ? Math.min(Math.floor(n) - ONB_PACK_FOOD, onbFoodSpare(I, k)) : Math.floor(n) - (ONB_PACK_KEEP[k] || 0);   // ★[T2451] 하루치 밑으로는 안 던다
+    const c = food ? Math.min(Math.floor(n) - Math.max(hold, ONB_PACK_FOOD), onbFoodSpare(I, k)) : Math.floor(n) - Math.max(hold, ONB_PACK_KEEP[k] || 0);   // ★[T2451] 하루치 밑으로는 안 던다
     if (c > 0 && (home || !food) && (!best || c * W(k) > best.m)) best = { k, m: c * W(k), n: c, lot };
   }
   if (I.carry && Number.isFinite(I.carry.rest)) kg = Math.max(0, kg + I.carry.rest);   // ★[T2396] 가방 밖의 몫(도구 · 입은 것)까지 = 화면 짐 줄의 그 수 = 캐는 문이 막는 수(서버 `carry.totalKg`)
@@ -2220,7 +2224,7 @@ function onbTripPlan(I, K, s) {
     const c = onbTripPick(I, nb.filter((r) => r.vid === vid), vid); if (!c || c.t === 1) continue;   // 맨손으로 얻는 것은 그 둘레에 있는지 여기서 알 수 없다
     const r = c.r, L = ko(c.k), head = `${r.name} 마을이 ${L} ${c.n}개를 구한다고 ${r.ago > 0 ? `${r.ago}일 전에` : '오늘'} 들었습니다. 걸어서 ${r.min}분쯤 걸립니다. `;
     if (onbHeavy(I) && I.packLot && I.weights) {   // 무거우면 걸음이 느리다 — 떠나기 전에 집터에(먹을 것 셋은 남긴다)
-      const D = onbVeinPack(I, { pack: { w: I.weights, max: I.carry.cap } }, c.k, r.give);
+      const D = onbVeinPack(I, { pack: { w: I.weights, max: I.carry.cap } }, c.k, r.give, c.n);
       if (D && D.k) {
         const what = `${ko(D.k)} ${D.n}개`, w9 = (D.lot && !I.packLot.on) ? { target: { x: I.packLot.x, y: I.packLot.y }, noun: '내 집터' } : { target: null, btn: 'drop', btnLabel: `${what} 내려놓기`, dropLot: { item: D.k, n: D.n } };
         return Object.assign({ stage: 'quest', item: '떠나기 전에 짐 덜기', guide: [`${head}짐이 무거워 걸음이 느립니다. ${what}를 ${D.lot ? (I.packLot.on ? '여기 내 집터에 내려놓으십시오. 집터에 둔 짐은 사라지지 않지만 다른 사람이 주울 수 있습니다.' : '집터에 두고 떠나십시오.') : '내려놓으십시오.'}`] }, w9);
@@ -2242,6 +2246,16 @@ function onbTripNext(I, s, T, nbr, no) {
   for (const vid of by) { const c = pick(vid); if (c) return { vid, name: c.r.name, item: c.r.item, n: c.n, from: T.vid, no: Object.keys(no) }; }
   return null;
 }
+// ★★[T2452 2026-12-30 · PM 카드] 이웃 마을에 다녀오는 길 위의 먹을 것 — 하루치 문은 떠날 때 한 번만 묻는다. 길 위에서는 배고픔 무들(1단계)이 서고 가방에 먹을 것이 없을 때(있으면 먹기 칸 `onbBagEat` 이 앞)만 마련하고, 시작한 마련은 하루치까지 끝낸다.
+//     뿌리(봄 어촌1 · 보고/T2452): 하루치를 채워 떠난 손님이 길에서 한 마리 먹자마자 하루치 밑이 돼 한가운데서 약초 · 낚시로 6분을 샜고, 하루치에 막 닿았다가 또 먹어 6초 걷고 돌아섰다.
+//     돌아서는 걸음도 떠나는 걸음이다 — 그 이웃에서 하루치를 채우고 돌아선다. 까닭이 붙은 `trip.back` 이 그려지면 길 위.
+function onbTripFed(I, K, s) {
+  const T = I.trip;
+  if (I.roadFood || (((I.bodyNeed || {}).hunger) | 0) >= 1) return onbSelfFoodPlan(I, K) || onbTripPlan(I, K, s);
+  const t = onbTripPlan(I, K, s);
+  return (t && (T.back || !(t.trip && t.trip.back))) ? t : (onbSelfFoodPlan(I, K) || t);
+}
+const onbOnTrip = (I, s) => !!(I.trip && s && I.nearVid !== s.vid);   // 제 마을을 나선 뒤
 // 「쉬어 가기」 바로 앞 — 다녀오는 중이면 그 걸음 → 제 마을 창 열기(T2251) → ㉠ 마을 재료 → ㉡ 이웃 마을 부탁 → null(부르는 자리가 쉬어 가기)
 function onbIdlePlan(I, K, s) {
   if (!I || !(I.homeOwn || I.idleAll) || !s || s.vid == null) return onbVvOpenPlan(I, K);
@@ -2299,19 +2313,20 @@ function onbGuestAsk(I, K, s) {
   if (p && p === q) p.questStep = true;
   return p;
 }
-let onbMatOn = false, onbTrip = null, onbTripAt = 0;
+let onbMatOn = false, onbTrip = null, onbTripAt = 0, onbRoadFood = false;   // ★[T2452] onbRoadFood = 길 위에서 시작한 먹을 것 마련(다시 걷는 칸이 그려지면 내림)
 const onbTripNo = {};
 let onbOreSaid = null;   // ★[T2427] 광석 걸음을 말한 마을 — 그 뒤 다시 묻는 동안은 딴 일로 안 되돌린다
 function onbIdleNote(p, I) {
   const now = Date.now(), home = I && I.state ? I.state.vid : null;   // [T1310 클라 시계] 게시판을 본 때와 견줄 때만
   if (p && home != null && !p.oreWait && onbIsOre(p.qItem)) onbOreSaid = home;
   if (p && p.matStep) onbMatOn = true; else if (p && (p.selfFood === 'give' || p.stage === 'rest' || p.tripStep)) onbMatOn = false;
-  if (!I || !(I.homeOwn || onbNoLot(I, I.state))) { onbTrip = null; return; }   // ★[T2407] 빈터 없는 손님도 다녀온다
+  if (!I || !(I.homeOwn || onbNoLot(I, I.state))) { onbTrip = null; onbRoadFood = false; return; }   // ★[T2407] 빈터 없는 손님도 다녀온다
   if (p && p.trip) onbTrip = Object.assign({ t: now }, p.trip);
   if (onbTrip && onbTrip.no) { for (const k of onbTrip.no) onbTripNo[k] = 1; delete onbTrip.no; }   // ★[T2427] 이어 가며 두고 온 부탁
   if (onbTrip && onbTrip.back && onbTrip.fail) onbTripNo[onbTripKey(onbTrip.vid, onbTrip.item)] = 1;
   if (onbTrip && !onbTrip.back && I.nearVid === home && !(p && p.tripStep)) onbTrip = null;   // 떠나기 전에 제 마을에 다른 할 일이 생겼다
   if (onbTrip && onbTrip.back && I.nearVid === home) { onbTrip = null; onbTripAt = now; }
+  if (!onbTrip || (p && p.tripStep)) onbRoadFood = false; else if (p && p.selfFood && I.nearVid !== home) onbRoadFood = true;
 }
 // ★[T2251 · PM] "쉬어 가기" 바로 앞 — 집이 선 사람이 이 판에서 제 마을 창을 아직 안 열었으면(받은 마을 창 자료 `vvData` 가 제 마을 것이 아님) 열기 한 걸음
 //   열면 `onbSelfFoodPlan` ③ 보태기 사다리(마을 창 모자란 재료)가 받는다 · 연 뒤 보탤 것이 없으면 쉬어 가기(종전). 마을 창 손잡이 끔 = null(종전).
@@ -2815,7 +2830,7 @@ function onbSelfFoodInputs(c) {
     fireSpot: (p) => onbFireSpot(c, p),   // ★[T2445] 그 자리 칸이 찼으면 모닥불을 놓을 가까운 빈 칸
     fishPile: onbFishPileIn(c),   // ★[T2399] 모아 굽기 셈에 드는 값
     cookHere: (() => { try { const N = (typeof myFacility !== 'undefined' && myFacility && myFacility.near) || null; return !!(N && N.kind === 'cook' && N.mine && N.hearth !== 'in' && !(N.fire && N.fire.lit === false)); } catch (e) { return false; } })(),   // ★[T2304] 지금 선 자리에서 요리 창이 열리는 불 곁(서버 `facility` 쪽지 · 내 것 · 마을 화덕은 누구나)
-    vvNeed, vvLack, matOn: onbMatOn, oreSaid: onbOreSaid, trip: onbTrip, tripNo: onbTripNo, tripAt: onbTripAt,   // ★[T2394]
+    vvNeed, vvLack, matOn: onbMatOn, oreSaid: onbOreSaid, trip: onbTrip, roadFood: onbRoadFood, tripNo: onbTripNo, tripAt: onbTripAt,   // ★[T2394]
     selfLadder: onbSelfLadder,   // ★[T2227]
     vvReq: onbVvReq(),   // ★[T2227]
     smokeKnown: (onbSmokeAsk(c), onbSmokeKnown),   // ★[T2251] 서버 훈제 표(처음 한 번 `preserve_menu_ask`)
@@ -2927,6 +2942,7 @@ function onbHomeMore(I, K, s) {
   const left = Math.max(0, (s.need | 0) - (s.contrib | 0)), BK = onbBoardKeyTxt();
   const home = (s.vid != null && I.anchor) ? I.anchor(s.vid) : null;
   if (I.homeOwn && onbHasAsk(I, s)) { const da = onbHomeAsk(I, K, s); if (onbDeliverNear(I, da)) return da; }   // ★[T2374 ㉡] 다 모아 들었으면 제 먹을 것 마련보다 납품
+  const tf = (I.homeOwn && !(I.greet && I.greet.quest) && onbOnTrip(I, s)) ? onbTripFed(I, K, s) : null; if (tf) return tf;   // ★[T2452]
   const p = (I.homeOwn && !(I.greet && I.greet.quest)) ? onbSelfFoodPlan(I, K) : null;
   if (p) return onbAskSoon(I, s, p) || p;
   if (I.homeOwn) {   // ★[T2227 · PM] 지금 채울 수 있는 부탁이 있을 때만 부탁 칸(품목 · 얻는 길) — 없으면 제 먹을 것(부탁이 걸렸어도) · 그것도 없으면 쉬어 가기
@@ -3033,7 +3049,7 @@ function onbNextPlan0(I) {
       target: home, gate: s.vid };
   } else if (s.firstDone) {
     p = onbHomeMore(I, K, s);
-  } else if (I.greet && I.trip && (I.homeOwn || I.trip.back || near !== s.vid) && (p = onbSelfFoodPlan(I, K) || onbTripPlan(I, K, s))) {   // ★[T2407] 빈터 없는 손님도
+  } else if (I.greet && I.trip && (I.homeOwn || I.trip.back || near !== s.vid) && (p = onbOnTrip(I, s) ? onbTripFed(I, K, s) : (onbSelfFoodPlan(I, K) || onbTripPlan(I, K, s)))) {   // ★[T2407] 빈터 없는 손님도
     // ★[T2394] 이웃 마을에 다녀오는 중 — 그 마을 촌장의 인사(첫 부탁)가 이 걸음을 바꾸지 않는다
   } else if (I.greet) {
     const q0 = I.greet.quest, no = onbNoLot(I, s);
