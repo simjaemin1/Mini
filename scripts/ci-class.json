@@ -30806,48 +30806,6 @@
    ],
    "dyn": "가"
   },
-  "test-t2440-fire-memory.js": {
-   "cls0": "가",
-   "why0": "",
-   "cls": "가",
-   "maxSec": 0.2,
-   "same5": true,
-   "core": true,
-   "why": "core",
-   "runs": [
-    {
-     "rc": 0,
-     "secs": 0.2,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 0.2,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 0.2,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 0.2,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 0.2,
-     "green": true,
-     "fails": []
-    }
-   ],
-   "dyn": "가"
-  },
   "test-t2437-pick-wear.js": {
    "cls0": "다",
    "why0": "존 · central · listen · fixture-boot",
@@ -30936,6 +30894,94 @@
    ],
    "cls": "다",
    "maxSec": 46.8,
+   "same5": true,
+   "core": false,
+   "why": "srv",
+   "srv": true
+  },
+  "test-t2440-fire-memory.js": {
+   "cls0": "가",
+   "why0": "",
+   "cls": "가",
+   "maxSec": 0.2,
+   "same5": true,
+   "core": true,
+   "why": "core",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 0.2,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.2,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.2,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.2,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.2,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "가"
+  },
+  "test-t2444-lot-move.js": {
+   "cls0": "다",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 7.5,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 7.5,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 7.9,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 8.1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 8.7,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "다",
+   "child": [
+    "spawn node",
+    "spawnSync node"
+   ],
+   "cls": "다",
+   "maxSec": 8.7,
    "same5": true,
    "core": false,
    "why": "srv",
@@ -33666,5 +33712,5 @@
    "srv": true
   }
  },
- "at": "2026-12-28"
+ "at": "2026-12-29"
 }
