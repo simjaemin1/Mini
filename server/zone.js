@@ -10136,6 +10136,7 @@ async function _acceptConnection(ws, req, C) {
       ...(T487_SNOW ? { snowFire: { R: FireFuel.R_PX }, snowSurf: { h: require('./snow').SURF_H, ref: require('./snow').SURF_REF, foot: require('./snow-foot').FOOT } } : null),   // ★[T1648 ②] 면마다 거칠기 높이 h cm(덮인 몫 tanh(4d/h) — 클라 박은 수 0)   // ★[T1630 ③] 불 곁 눈 — 따뜻함 φ 의 R(서버 `fire-fuel.js R_PX` 하나 · 클라 박은 수 0 · 끔 = 칸 없음)   // ★[T1565] 클라가 불의 우클릭 "땔감 넣기 ▸ 품목" 을 연다(끔 = 칸 없음 · items = 넣을 수 있는 품목 키 — 표는 서버 것 하나)
       ...(_t2261On() ? { berryMo: T2261_BERRY_MO } : null),   // ★[T2316 ②] 켬(`T2261_BERRY_SEASON`)만 — 산딸기 철 달(클라 「지금 할 일」이 철 밖 겨울을 안다 · 끔 = 칸 없음 · welcome 바이트 동일)
       ...(T2449_GRILL_LOT ? { grillLot: 1 } : null),   // ★[T2449] 굽기가 묶음을 고르는 서버 — 화면이 상한 묶음을 두고 성한 묶음을 보낸다(끔 = 칸 없음)
+      ...(T2453_PRESERVE_LOT ? { preserveLot: 1 } : null),   // ★[T2453] 보존 가공이 묶음을 고르는 서버 — 「지금 할 일」의 훈제 · 말리기가 상한 묶음을 안 센다(끔 = 칸 없음)
       ...(T705_SICK ? { cookTox: 1 } : null),   // ★[T2359] 상한 재료의 독이 지은 요리에 남는 규칙(T705)이 켜져 있다 — 요리 창이 그 줄을 띄운다(끔 = 칸 없음)
       vignetteTint: process.env.VIGNETTE_AXIS_TINT !== '0',
       t1310: process.env.T1310_CLOCK_SKEW !== '0',   // ★[T1310 ①] 클라가 서버가 찍은 시각(구조창 · 조업 · 만료)을 서버 시각 축(`worldNow`)으로 본다 · 켬 기본 · 되돌림 `=0`(클라 벽시계 · 종전)
@@ -10815,7 +10816,7 @@ function handlePlayerInput(player, raw) {
   //   여기서 갈래를 나눈다: 레시피 이름이 `salt.RECIPES` 에 있으면 자염, 아니면 보존.
   else if (msg.type === 'preserve') {
     if (Salt.RECIPES[msg.recipe]) doBoilSalt(player, msg.recipe, msg.amount);
-    else doPreserve(player, msg.recipe, msg.amount);
+    else doPreserve(player, msg.recipe, msg.amount, (T2453_PRESERVE_LOT && Number.isFinite(msg.lotDay)) ? { from: msg.from, lotDay: msg.lotDay, lotK: msg.lotK } : undefined);   // ★[T2453] 고른 묶음(시설 창 줄이 준 `pick` 그대로) · 안 고르면 종전
   }
   else if (msg.type === 'preserve_menu_ask') send(player.ws, { type: 'preserve_menu', recipes: preserveMenuPayload() });
   // ★[작물 층 2026-08-31] 파종 — 씨앗이 곧 작물이라 고르는 창이 따로 없다(새 패널 0)
@@ -11541,9 +11542,30 @@ function doCook(player, recipeName, pick) {
 //   ⇒ 이 차이는 알고 낸 것이고 `회부_부패_다음층.md` D 에 적었다.
 // ★★[T767 2026-10-16 · 손잡이 `T767_PRESERVE_CARRY` · ★[T778] 켬 기본(`=0` 끔) · 끔 = 위 그대로] 재민 10-15: **리셋이 아니라 이어받기** — 산출 = 넣은 개수 ·
 //   산출 로트는 다 된 순간(종전 그 자리)에 **넣은 레코드의 신선도**로 서서 보존식 곡선으로 늙는다(`Spoil.carryOf` · `_t767Land`).
-function doPreserve(player, recipeKey, amount) {
+// ★★[T2453 2026-12-30 · PM 카드] 보존 가공도 묶음을 고른다 — 굽기(`doCook` · T2449)와 같은 꼴(`lotDay` · `lotK` → `_t2449Pick` → `Lots.consumeFrom`).
+//   왜: 상한 묶음이 앞이면 말리기 · 절이기 · 훈제가 늘 그것을 집어 "상한 재료로는…"으로 거절해, 뒤의 성한 묶음을 갈무리할 길이 없었다.
+//   종 집합 줄은 고른 종(`from`)도 같이 온다 — 가장 많은 종이 다 상했으면 창이 성한 종의 줄을 낸다(`_t2453Row`).
+//   고른 묶음이 `amount` 에 모자라면 있는 만큼만 하지 않고 **아무것도 안 줄고 알린다**(안 고르면 종전 그대로 — 있는 만큼).
+//   소금 · 땔감(`needs`)은 고름과 상관없이 종전 길(`consumeItem`)로 나간다.
+const T2453_PRESERVE_LOT = process.env.T2453_PRESERVE_LOT !== '0';   // 켬 기본 · 되돌림 `=0`
+function _t2453SoundLot(player, item, today) {   // 안 상한 것이 한 개는 든 가장 오래된 묶음(화면 · `_t2449Pick` 이 보는 그 줄)
+  const V = Lots.view(player, item, player.inventory, today);
+  return ((V && V.lots) || []).find((l) => l.n >= 1 && l.fresh > 0) || null;
+}
+function _t2453Row(player, r0, today) {   // 시설 창 줄 — { r, lot } · lot = 앞 묶음이 상했을 때만 대신 쓸 성한 묶음 · 성한 것이 없으면 종전 줄
+  const inv = player.inventory || {}, r = Spoil.resolveFrom(r0, inv), ages = Lots.of(player, r.from);
+  if (!T2453_PRESERVE_LOT || !ages.length || Spoil.peekOffer(r.from, ages, 1, today).fresh > 0) return { r, lot: null };
+  const lot = _t2453SoundLot(player, r.from, today);
+  if (lot || !Array.isArray(r0.from)) return { r, lot };
+  const snd = {}; for (const k of r0.from) if ((inv[k] || 0) >= 1 && _t2453SoundLot(player, k, today)) snd[k] = inv[k];   // 가장 많은 종이 다 상했다 → 성한 묶음이 있는 종만 놓고 같은 규칙(가장 많은 것)으로 다시 푼다
+  if (!Object.keys(snd).length) return { r, lot: null };
+  const r2 = Spoil.resolveFrom(r0, snd);
+  return { r: r2, lot: _t2453SoundLot(player, r2.from, today) };
+}
+function doPreserve(player, recipeKey, amount, pick) {
   // ★[T59] `from` 이 어종 집합이면 **손에 있는 것 하나로 풀어** 받는다(정본이 고른다 · 주사위 0).
-  const r = Spoil.resolveFrom(Spoil.PRESERVE[recipeKey], player.inventory);
+  const r0 = Spoil.PRESERVE[recipeKey];
+  const r = Spoil.resolveFrom(r0, (pick && r0 && Array.isArray(r0.from) && r0.from.includes(pick.from)) ? { [pick.from]: 1 } : player.inventory);   // ★[T2453] 고른 종
   if (!r) { send(player.ws, { type: 'notice', text: `${_t2443J(_t2443Ko(recipeKey), '은', '는')} 모르는 가공입니다.` }); return; }
   // ① 시설 — 정본에게 묻는다(반경 상수를 여기 또 적지 않는다)
   const fc = facilityFor(player, r.kind);
@@ -11555,8 +11577,10 @@ function doPreserve(player, recipeKey, amount) {
   const stock = Lots.sum(player, r.from);
   const want = Math.max(1, Math.floor(Number(amount) > 0 ? Number(amount) : 1));
   if (stock < 1) { send(player.ws, { type: 'notice', text: `${_t2443J(_t2443Ko(r.from), '이', '가')} 모자랍니다.` }); return; }
-  const take = Math.min(want, Math.floor(stock));
+  const take = pick ? want : Math.min(want, Math.floor(stock));   // ★[T2453] 고른 묶음은 달란 만큼 다 있어야 한다
   if (take < 1) { send(player.ws, { type: 'notice', text: `${_t2443J(_t2443Ko(r.from), '이', '가')} 모자랍니다.` }); return; }
+  const _pk = pick ? _t2449Pick(player, { [r.from]: take }, pick) : null;
+  if (_pk === false) { send(player.ws, { type: 'notice', text: `그 묶음에 ${_t2443J(_t2443Ko(r.from), '이', '가')} ${take}개 있어야 합니다.` }); return; }
   // ③ 부재료 — 소금·땔감. **먼저 확인만** 한다(뺐다가 되돌리는 경로를 안 만든다).
   for (const [k, n] of Object.entries(r.needs || {})) {
     if ((player.inventory[k] || 0) < n * take) {
@@ -11571,7 +11595,7 @@ function doPreserve(player, recipeKey, amount) {
   }
   // ④ 입력을 깎는다 — **오래된 로트부터**(`consume` 정본 하나). 그래서 "말릴 거면 오래된 것부터"가
   //   저절로 성립하고, 동시에 **싱싱할 때 말릴 이유**가 생긴다(수율이 신선도에 비례하므로).
-  const got = Lots.consume(player, r.from, take, player.inventory, today);
+  const got = _pk ? Lots.consumeFrom(player, r.from, _pk.row.day, take, player.inventory, _pk.row.k) : Lots.consume(player, r.from, take, player.inventory, today);   // ★[T2453] 고른 묶음에서
   const fr = Spoil.ofAges(r.from, got.ages, today);
   // ★되돌릴 땐 **나이 분포까지 그대로** 돌려놓는다 — `ages` 를 로트별로 다시 적는다.
   //   한 날짜로 뭉개면 장부가 거짓말을 한다(로트 병합 금지 규약).
@@ -14387,20 +14411,21 @@ function _facilityRecipes(player, kind, b) {   // ★[T1118] `b` = 그 시설(�
     const today = zoneGameDay();
     for (const [id, r0] of Object.entries(Spoil.PRESERVE)) {
       if (r0.kind !== kind) continue;
-      const r = Spoil.resolveFrom(r0, inv);   // ★[T59] 어종 집합 → 손에 있는 것 하나(화면도 그걸 보여 준다)
+      const { r, lot } = _t2453Row(player, r0, today);   // ★[T59] 어종 집합 → 손에 있는 것 하나(화면도 그걸 보여 준다) · ★[T2453] 앞이 상했으면 성한 묶음
       const have = Math.floor(Lots.sum(player, r.from));
-      const off = Spoil.peekOffer(r.from, Lots.of(player, r.from), Math.max(1, have), today);
+      const off = lot || Spoil.peekOffer(r.from, Lots.of(player, r.from), Math.max(1, have), today);
       const _pvRow = { id, label: r.label, kind: 'preserve', preserve: true,
              cost: Object.assign({ [r.from]: 1 }, r.needs),
              from: r.from, out: r.out, outKo: Spoil.PRESERVED_ITEMS[r.out].ko,
              days: r.days, shelfDays: Spoil.shelfOf(r.out),
+             ...(lot ? { pick: Object.assign({ from: r.from, lotDay: lot.day }, lot.k != null ? { lotK: lot.k } : null) } : null),   // ★[T2453] 만들기 단추가 그대로 실어 보낸다(앞 묶음이 상했을 때만)
              ...(Array.isArray(r0.from) ? { fromAny: r0.from.slice() } : {}),   // ★[T2264] 말릴 수 있는 날것 전체(위 `preserveMenuPayload` 와 같은 칸)
              fresh: have > 0 ? off.fresh : null,
              stage: have > 0 ? Spoil.stageOf(off.fresh) : null,
              stageKo: have > 0 ? Spoil.STAGE_KO[Spoil.stageOf(off.fresh)] : null,
              yieldPct: (have > 0 && !Spoil.T767_CARRY) ? Math.round(Spoil.yieldMult(off.fresh) * 100) : null };
       // ★[T767] 켬이면 "수율 %" 대신 **나올 것의 신선도**(이어받은 값) — 만들기 단추가 보내는 한 개(오래된 것부터 · `doPreserve` 의 그 차례)의 값을 미리 본다
-      if (Spoil.T767_CARRY && have > 0) { const o1 = Spoil.peekOffer(r.from, Lots.of(player, r.from), 1, today); _pvRow.outFresh = o1.fresh; _pvRow.outStage = Spoil.stageOf(o1.fresh); }
+      if (Spoil.T767_CARRY && have > 0) { const o1 = lot || Spoil.peekOffer(r.from, Lots.of(player, r.from), 1, today); _pvRow.outFresh = o1.fresh; _pvRow.outStage = Spoil.stageOf(o1.fresh); }
       // ★[T1118] 켬이면 "나오면" = 지금 넣었을 때 다 되는 순간의 신선도(앞 주문 기다림 = 원물 · 소요일 = 산출 곡선 — 받는 문 `_t1118Land` 와 같은 식) · 끄면 이 줄을 안 탄다
       if (Spoil.T1118_RACK && _pvRow.outFresh != null) { _pvRow.outFresh = _t1118Peek(id, r, _pvRow.outFresh, b); _pvRow.outStage = Spoil.stageOf(_pvRow.outFresh); }
       push(_pvRow);

@@ -2092,7 +2092,7 @@ function onbSelfFoodPlan(I, K) {
   //     내 건조대가 본 칸에 있을 때만(짓기는 안 권함 · 서버 `_facilityMine`) · 곁재료(소금 등)가 가방에 있어야.
   if (!lowFood && I.myRack && I.dryKnown) {
     const DK = I.dryKnown instanceof Map ? I.dryKnown : new Map(Object.entries(I.dryKnown));
-    const fid = Object.keys(bag).sort().find((k) => has(k) >= 1 && DK.has(k) && Object.entries((DK.get(k) || {}).needs || {}).every(([x, v]) => has(x) >= v));
+    const fid = Object.keys(bag).sort().find((k) => has(k) >= 1 && DK.has(k) && onbKeepN(I, k, has(k)) >= 1 && Object.entries((DK.get(k) || {}).needs || {}).every(([x, v]) => has(x) >= v));
     if (fid) {
       const dr = DK.get(fid), rawK = ko(fid), lab = dr.label || '말리기', outK = dr.outKo || '';
       const me3 = I.me || null, rk = I.myRack, d3 = me3 ? Math.hypot(rk.x - me3.x, rk.y - me3.y) : Infinity;
@@ -2360,7 +2360,7 @@ function onbSmokePick(I, has, dayH, bagH) {
   const T = I.smokeKnown || null, FX = I.foodFx || {};
   if (!T || !(dayH > 0)) return null;
   for (const [id, r] of (T instanceof Map ? T : new Map(Object.entries(T)))) {
-    const n = has(id); if (n < 1) continue;
+    const n = onbKeepN(I, id, has(id)); if (n < 1) continue;   // ★[T2453] 상한 묶음은 안 센다
     if (!Object.entries(r.needs || {}).every(([k, v]) => has(k) >= v)) continue;
     const h = (FX[id] && +FX[id].hunger > 0) ? +FX[id].hunger : 0;
     const over = h > 0 ? Math.min(n, Math.floor((bagH - dayH) / h)) : n;
@@ -2487,6 +2487,12 @@ function onbRawSound(I, k, n) {
   let a = 0, wilt = false;
   for (const l of L) if (l && l.stage !== 'spoiled') { a += +l.n || 0; if (l.stage && l.stage !== 'fresh') wilt = true; }
   return { n: Math.min(n, Math.floor(a + 1e-9)), wilt };
+}
+// ★[T2453] 날것 k 가운데 갈무리(훈제 · 말리기)할 수 있는 수 — 보존 가공이 묶음을 고르는 서버(`uiCfg.preserveLot`)면 상한 묶음은 없는 셈 친다 · 아니면 종전 수
+function onbKeepN(I, k, n) {
+  const L = onbLotsOf(I, k);
+  if (!L || !(typeof uiCfg !== 'undefined' && uiCfg && uiCfg.preserveLot)) return n;
+  return Math.min(n, Math.floor(L.reduce((a, l) => a + (l && l.stage !== 'spoiled' ? +l.n || 0 : 0), 0) + 1e-9));
 }
 function onbRawFish(I) {   // 가방의 구울 만한 날 물고기 { n, h(구운 뒤 허기 합), wilt }
   const CR = I.cookRecipes || {}, FX = I.foodFx || {}, bag = I.bag || {}, o = { n: 0, h: 0, wilt: false };

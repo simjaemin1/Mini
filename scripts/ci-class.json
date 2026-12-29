@@ -31200,6 +31200,54 @@
    "core": true,
    "why": "core"
   },
+  "test-t2449-grill-lot.js": {
+   "cls0": "다",
+   "why0": "존 · central · listen · fixture-boot",
+   "cls": "다",
+   "maxSec": 2.5,
+   "same5": true,
+   "core": false,
+   "why": "srv",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 2.5,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 2.4,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 2.3,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 2.4,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 2.5,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "다",
+   "child": [
+    "spawnSync node",
+    "spawn node"
+   ],
+   "inproc": true,
+   "srv": true
+  },
   "test-t2451-pack-fetch.js": {
    "cls0": "가",
    "why0": "",
@@ -31242,42 +31290,42 @@
    ],
    "dyn": "가"
   },
-  "test-t2449-grill-lot.js": {
+  "test-t2453-preserve-lot.js": {
    "cls0": "다",
    "why0": "존 · central · listen · fixture-boot",
    "cls": "다",
-   "maxSec": 2.5,
+   "maxSec": 3.3,
    "same5": true,
    "core": false,
    "why": "srv",
    "runs": [
     {
      "rc": 0,
-     "secs": 2.5,
+     "secs": 3.2,
      "green": true,
      "fails": []
     },
     {
      "rc": 0,
-     "secs": 2.4,
+     "secs": 3.2,
      "green": true,
      "fails": []
     },
     {
      "rc": 0,
-     "secs": 2.3,
+     "secs": 3.2,
      "green": true,
      "fails": []
     },
     {
      "rc": 0,
-     "secs": 2.4,
+     "secs": 3,
      "green": true,
      "fails": []
     },
     {
      "rc": 0,
-     "secs": 2.5,
+     "secs": 3.3,
      "green": true,
      "fails": []
     }

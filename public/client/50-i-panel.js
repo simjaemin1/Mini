@@ -1498,7 +1498,7 @@ function itemKo(k) {
               + (r.shelfDays == null ? ''
                  : r.shelfDays === '∞' ? ' · 안 상함'
                  : ` · 보관 ${r.shelfDays}일`) + '</span>' : ''}</div>
-          <div class="cr-cost">${costStr} ${lack}</div>${r.kind === 'cook' && !r.preserve ? cookSpoiledHtml(r.cost) : ''}
+          <div class="cr-cost">${costStr} ${lack}</div>${r.kind === 'cook' && !r.preserve ? cookSpoiledHtml(r.cost) : ''}${r.preserve && r.pick ? '<div class="cook-pick" style="color:var(--dim-2);font-size:11px;margin-top:2px">상한 것은 두고 성한 것을 씁니다.</div>' : ''}
           ${r.options ? `<div class="cr-cost" style="margin-top:3px">${r.options.map((o) => `<button data-fpick="${r.id}" data-fmat="${o.material}" style="margin:1px 2px 1px 0;${o.material === pick ? 'outline:1px solid var(--stam)' : ''}" ${o.can ? '' : 'disabled'}>${koOf(o.material)} ${o.q != null ? Math.round(o.q * 100) + '%' : ''}</button>`).join('')}</div>` : ''}
         </div>
         <button data-fmake="${r.id}" ${r.can ? '' : 'disabled'}>만들기</button>
@@ -1514,7 +1514,7 @@ function itemKo(k) {
       if (!r) return;
       if (r.options) sendPrimary({ type: 'craft_equipment', itemType: id, material: facilityPick[id] || (r.options.find((o) => o.can) || {}).material });
       // ★[보존 배치 2026-08-31] 한 번에 한 단위 — 요리와 같은 규약이다(수량 선택은 다음 층 · 회부 F).
-      else if (r.preserve) sendPrimary({ type: 'preserve', recipe: id, amount: 1 });
+      else if (r.preserve) sendPrimary(Object.assign({ type: 'preserve', recipe: id, amount: 1 }, r.pick));   // ★[T2453] 앞 묶음이 상했으면 서버가 고른 성한 묶음(`pick`) · 없으면 종전 글자
       else cookSend(id, r.cost);
       setTimeout(() => sendPrimary({ type: 'facility_ask' }), 400);
     });
