@@ -1426,11 +1426,9 @@ function onbFishLadder(I, K, at) {
       guide: [`${H}${nm}${jo(nm, '이', '가')} 다 구워졌습니다. 불에서 멀어 받을 수 없습니다. 구운 것을 걸어 둔 모닥불 곁으로 가십시오. 불 곁에 서면 모닥불 창이 열립니다.`] });
     if (!onbCookMore(I, cj)) return out({ item: `${nm} 굽는 중`, selfFood: 'cooking', ...onbBakeBack(I), guide: [`${H}불에 ${nm}${jo(nm, '을', '를')} 걸어 두었습니다. ${onbBakeBack(I) ? '그 불 곁으로 돌아가 ' : ''}다 되면 받기를 누르십시오.`] });
   }
-  const CR = I.cookRecipes || {};
-  const rv = onbRiverPick(I);   // ★[T2457] 호수보다 강이 빠르면 그 강가(가방의 물고기는 거기서 함께 굽는다)
+  const rv = onbRiverPick(I), CR = rv ? {} : I.cookRecipes || {};   // ★[T2457] 호수보다 강이 빠르면 그 강가(가방의 물고기는 거기서 함께 굽는다)
   let pile = null;   // ★[T2399] 더 모아 굽기(값이 있으면 아래 낚기 걸음으로)
   const g = Object.keys(CR).sort().find((id) => { const r = CR[id]; return r && r.forItem && onbCookWorth(I, id) && !onbCookBad(I, r) && has(r.forItem) >= 1 && Object.entries(r.cost || {}).every(([k, v]) => has(k) >= v); });
-  if (rv) { /* 강가부터 */ } else
   if (g) {
     const r = CR[g], fish = ko(r.forItem), dish = r.label || ko(g);
     if (I.cookHere) return out({ item: `${dish} 굽기`, selfFood: 'cook', fishGo: true,
@@ -2011,11 +2009,9 @@ function onbSelfFoodPlan(I, K) {
     if (!(by && onbCookMore(I, cj, bagH))) return { stage: 'self', item: `${nm} 굽는 중`, target: null, selfFood: 'cooking', ...onbBakeBack(I), guide: [`모닥불에 ${nm}${jo(nm, '을', '를')} 걸어 두었습니다. ${onbBakeBack(I) ? '그 불 곁으로 돌아가 ' : ''}다 되면 받기를 누르십시오.`] };
   }
   //   ① 굽기 — 요리 표의 어종 줄(`forItem` · T2187)의 날 물고기가 가방에 있으면 먹을 것이 있어도 먼저 굽는다(낚은 것을 그대로 두지 않게)
-  const CR = I.cookRecipes || {};
-  const rv = lowFood ? onbRiverPick(I, bagH) : null;   // ★[T2457]
+  const rv = lowFood ? onbRiverPick(I, bagH) : null, CR = rv ? {} : I.cookRecipes || {};   // ★[T2457] 강가로 나서면 굽기는 거기서(배고픔 칸과 같음)
   let pile = null;   // ★[T2399] 더 모아 굽기(배고픔 칸과 같은 셈)
   const g = Object.keys(CR).sort().find((id) => { const r = CR[id]; return r && r.forItem && onbCookWorth(I, id) && !onbCookBad(I, r) && has(r.forItem) >= 1 && Object.entries(r.cost || {}).every(([k, v]) => has(k) >= v); });
-  if (rv) { /* 강가부터 */ } else
   if (g && (lowFood || !(dayH > 0))) {   // ★[T2254 · PM] 굽기는 먹을 만큼만 — 성한 먹을 것이 하루치에 차면 더 안 굽는다(하루치 표 없음 = 종전)
     const r = CR[g], fish = ko(r.forItem), dish = r.label || ko(g);
     //   요리는 제 불에서만(서버 `_facilityMine`) — 제 모닥불이 타고 있으면 그 곁 · 거리는 내 자리에서
