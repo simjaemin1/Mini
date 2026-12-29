@@ -351,7 +351,7 @@ function onbOnMessage(msg) {
     } else if (msg.type === 'onboarding_quest') {
       if (msg.quest) { onbQuest = msg.quest; window.__onbQuest = onbQuest; }
       // ★[T1064] 촌장 첫 인사 한 통을 그대로 들고 있는다 — 빈 판(quest null)이어도 "들었다"는 사실이 단계를 가른다.
-      if (msg.kind === 'greet') onbHeardNote(msg.vid);   // ★[T2447]
+      if (msg.kind === 'greet') onbHeard[msg.vid] = { day: -1, no: 0 };   // ★[T2447] 인사는 장부 마감을 안 기다린다(마감 가운데 온 빈 인사는 그날 판이 아니다) — 날을 적는 것은 게시판뿐
       if (msg.kind === 'greet') onbGreetGot = { vid: msg.vid, quest: msg.quest || null, lines: Array.isArray(msg.lines) ? msg.lines.slice(0, 3) : [] };
       onbLotMovedNote(onbState, msg.state);
       onbState = msg.state || onbState;
@@ -4172,14 +4172,15 @@ function onbBoardPeek(I) {
 // ★★[T2447 2026-12-29 · PM 카드] 빈 판을 들은 뒤 하루가 마감되면 쉬기 앞에 「촌장에게 다시 가 보기」 한 번.
 //   왜(보고/T2445 7절): 부탁은 하루 마감에만 선다. 봄 새 세계의 첫 마감은 접속 14분쯤인데 그 앞에 촌장을 만난 손님은 「지금은 급한 일이 없네」만 듣고
 //     목소리(260px) 밖 쉼터에 서서, 어촌1 의 돌 부탁을 30분까지 못 들었다. 마을 소식은 마을에 가야 듣는다 — 멀리서 알려 주지 않고 가 보라고만 한다.
-//   날 = 서버가 마감 끝에 모두에게 보내는 `sim_village_day`(`__evGameDay` · 새 물음 0). 들은 날 = 그 마을 첫 인사 · 받은 게시판. 두 날이 다를 때만 서므로 하루에 많아야 한 번.
+//   날 = 서버가 마감 끝에 모두에게 보내는 `sim_village_day`(`__evGameDay` · 새 물음 0). 들은 날 = 게시판을 받은 날. 두 날이 다를 때만 서므로 하루에 많아야 한 번.
+//   마감 언저리의 빈 판: 마감 앞에 온 판은 앞날로 적혀 다시 묻는다. 날 쪽지 뒤에 물은 판은 서버가 줄을 세워(`villageBookWait`) 부탁이 다 선 뒤에 답한다.
 //   부르는 자리는 「쉬어 가기」 바로 앞 둘(빈 판 손님 · 집 선 사람) — 먹기 · 마시기 · 추위 · 굽기 · 집 짓기 · 이웃 마을 걸음은 다 그 앞에서 이미 섰다.
 const ONB_HEARD_TRY = 3;   // 물어도 답이 안 오는 번
 function onbHeardDay() { return ((typeof window !== 'undefined' && window.__evGameDay) || 0) | 0; }
 function onbHeardNote(vid) { if (vid != null) onbHeard[vid] = { day: onbHeardDay(), no: 0 }; }
 function onbHeardOld(I, vid) { const H = I && I.heard, h = H && H.of[vid]; return !!(h && H.day && h.day !== H.day); }
 function onbAskAgain(I, s) {
-  const vid = s && s.vid; if (vid == null || !onbHeardOld(I, vid)) return null;
+  const vid = s && s.vid; if (vid == null || !(I.homeOwn || onbNoLot(I, s)) || !onbHeardOld(I, vid)) return null;   // `onbBoardPeek` 이 묻는 손님만
   const a = I.anchor ? I.anchor(vid) : null; if (!a) return null;
   const base = { stage: 'again', item: '촌장에게 다시 가 보기', gate: vid, askAgain: true };
   if (I.nearVid === vid) return Object.assign(base, { target: null, guide: ['날이 바뀌었습니다. 마을에 새로 걸린 부탁이 있는지 듣는 중입니다.'] });   // 곧 `onbBoardPeek` 의 답이 온다

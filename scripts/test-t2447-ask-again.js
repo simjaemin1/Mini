@@ -5,7 +5,7 @@
 // ★왜 [지시 T2447 · 보고/T2445 7절] 부탁은 하루 마감에만 선다. 첫 마감 앞에 촌장을 만난 손님은 "급한 일이 없네"를 듣고 목소리 밖 쉼터에 서서, 걸린 부탁을 30분까지 못 들었다.
 // 제품 글자를 vm 에 그대로 올리고, 인사 · 게시판 쪽지와 날(`__evGameDay`)만 흘린다(서버 0 · 벽시계 0).
 //   ① 날이 그대로면 쉼터 · 바뀌면 다시 가 보기(걷는 길 답이 있으면 그 길) · 목소리 안이면 바로 묻고(1분을 안 기다림) 안 걷는다
-//   ② 판이 비었으면 그날은 다시 쉼터 — 하루 두 번은 안 선다 · 다음 날 또 한 번 · 답이 안 오면 세 번 묻고 그만 · 걸어서 못 가면 안 보냄
+//   ② 판이 비었으면 그날은 다시 쉼터 — 하루 두 번은 안 선다 · 다음 날 또 한 번 · 답이 안 오면 세 번 묻고 그만 · 걸어서 못 가면 안 보냄 · 마감 언저리에 받은 빈 판 · 빈 인사는 그날 판으로 안 침
 //   ③ 부탁이 걸렸으면 부탁 칸으로
 //   ④ 급한 일(목마름 · 배고픔 · 추위 · 굽는 중 · 빈터 · 집 짓기 · 이웃 마을 걸음)을 안 밀어낸다
 //   ⑤ 집 선 사람의 쉬어 가기 앞에서도 같다
@@ -47,6 +47,7 @@ function client(src) {
   { const S = met(0); S.day(1); r.mute = 0; for (let k = 0; k < 8 && S.plan(true).i === AGAIN; k++) { r.mute += S.peek(true); S.clk(11000); } r.muteEnd = S.plan(true).i; }
   { const S = met(0); S.day(1); r.shut = S.plan(false, { way: { ok: false } }).i; }
   { const S = met(240); r.late = S.plan(false).i; S.day(241); r.late2 = S.plan(false).i; }
+  { const S = mk(); S.greet(); S.day(1); r.edge = [S.plan(false).i]; const Q = mk(); Q.day(1); Q.greet(); r.edge.push(Q.peek(true)); Q.board([]); r.edge.push(Q.plan(false).i); const P = mk(); P.greet(); P.board([]); P.day(1); r.edge.push(P.plan(false).i, P.peek(true)); }   // 마감 언저리: 인사만 받음 · 날 쪽지 뒤의 빈 인사 · 마감 바로 앞의 빈 판
   // ③
   { const S = met(0); S.day(1); S.peek(true); S.board([{ item: 'wood', remain: 1, qty: 1, rewItem: 'food', rewQty: 3, rewN: 3, give: ['wood'] }]); r.ask = [S.plan(true), S.plan(false)]; }
   // ④ 날이 바뀐 뒤에도 급한 일은 그대로
@@ -61,7 +62,7 @@ function client(src) {
 const REST = '쉬어 가기';
 const T = {
   a: (r) => r.same.i === REST && r.samePeek === 0 && r.go.i === AGAIN && /어촌1 마을은 .*걸음입니다/.test(r.go.t) && /걸어서 모두 60걸음쯤입니다 — 북쪽으로 12걸음/.test(r.way.t) && r.farPeek === 0 && r.in.i === AGAIN && !r.in.at && !/걸음/.test(r.in.t) && r.inPeek === 1,
-  b: (r) => r.seq.join() === [AGAIN, REST, REST, AGAIN].join() && r.mute > 0 && r.mute <= 5 && r.muteEnd === REST && r.shut === REST && r.late === REST && r.late2 === AGAIN,
+  b: (r) => r.seq.join() === [AGAIN, REST, REST, AGAIN].join() && r.mute > 0 && r.mute <= 5 && r.muteEnd === REST && r.shut === REST && r.late === REST && r.late2 === AGAIN && r.edge.join() === [AGAIN, 1, REST, AGAIN, 1].join(),
   c: (r) => r.ask.every((q) => q.q === 'wood' && q.i !== AGAIN),
   d: (r) => Object.values(r.busy).every(([a, b]) => a && a !== REST && a !== AGAIN && a === b),
   e: (r) => r.home.join() === [REST, AGAIN, REST].join(),
@@ -70,7 +71,7 @@ console.log('\n=== 새 부탁 다시 듣기 (T2447) ===');
 let R = {}, dead = ''; try { R = client(LSRC); } catch (e) { dead = String(e && e.stack).slice(0, 300); }
 const t = (k, m, x) => { let v = false; try { v = T[k](R); } catch (e) { dead = dead || String(e.message); } ok(v, m, x); };
 t('a', '① 날이 바뀌면 다시 가 보기 — 걷는 길로 · 목소리 안이면 바로 묻는다', JSON.stringify([R.same && R.same.i, R.go, R.way && R.way.t, R.in, R.samePeek, R.inPeek]));
-t('b', '② 하루에 한 번 · 답이 안 오면 그만 · 못 가는 자리면 안 보냄', JSON.stringify([R.seq, R.mute, R.muteEnd, R.shut, R.late, R.late2]));
+t('b', '② 하루에 한 번 · 답이 안 오면 그만 · 못 가는 자리면 안 보냄', JSON.stringify([R.seq, R.mute, R.muteEnd, R.shut, R.late, R.late2, R.edge]));
 t('c', '③ 부탁이 걸렸으면 부탁 칸으로', JSON.stringify((R.ask || []).map((q) => q.i)));
 t('d', '④ 급한 일을 안 밀어낸다', JSON.stringify(R.busy));
 t('e', '⑤ 집 선 사람도', JSON.stringify(R.home));
