@@ -15170,7 +15170,7 @@ function _t1392Cost() { const c = CLAIM_COST.personal; return { wood: c.wood * T
 function _t1392Cfg() {
   const HS = HutStages, row = (st) => ({ need: Object.assign({}, st.need || {}), tool: st.tool || null, label: st.label });
   const rc = {}; for (const [k, r] of Object.entries(HS.HUT_RECIPES)) rc[k] = { from: Object.assign({}, r.from), to: Object.assign({}, r.to), tool: r.requiresTool || null };
-  return { side: T1392_SIDE, cost: _t1392Cost(), stages: { small: HS.SMALL_STAGES.map(row), big: HS.HUT_STAGES.map(row) }, recipes: rc };
+  return { side: T1392_SIDE, ...(T2438_SITE_DOOR ? { door: T1392_SIDE - 1 } : {}), cost: _t1392Cost(), stages: { small: HS.SMALL_STAGES.map(row), big: HS.HUT_STAGES.map(row) }, recipes: rc };
 }
 //   ★[T1403 · 재민 11-20 판정 25] 돌봄으로 풀린 **내** 칸을 값을 내고 다시 잡는가 — 한 칸 길(`tryClaim` 승계 갈래)과 아홉 칸 길(`_t1392Cells`)이 같은 술어 하나를 쓴다(사본 0).
 //   남이 이미 이어받은 칸은 주인이 바뀌었으니 여기 안 든다(종전대로 "남의 땅").
@@ -15225,7 +15225,54 @@ function _t1392Check(player) {
     const g = new Map(); for (const c of bad) { const k = _T1392_WHY[c.why]; if (!g.has(k)) g.set(k, []); g.get(k).push(_t1392DirWord(c.dx, c.dy)); }
     text = `집터는 선 자리를 가운데로 아홉 칸(3×3)을 한 번에 잡습니다. ${[...g].map(([k, d]) => `${d.join(' · ')} 칸은 ${k}`).join(', ')}입니다. 아홉 칸이 다 빈 자리에 서서 다시 잡으십시오.`;
   } else if (gate) text = gate.text;
+  const door = (T2438_SITE_DOOR && !text) ? _t2438Lot(player, cx, cy) : null;   // ★[T2438] 움집 문이 거절할 자리는 터로 안 잡는다
+  if (door) return { cx, cy, cells, bad, gate: { text: door }, text: door, door: true };
   return { cx, cy, cells, bad, gate, text };
+}
+// ★★[T2438 2026-12-29 · PM 카드] 터를 잡는 순간 움집 문을 미리 본다 — 여름 농촌22 손님이 잡은 터는 움집 문 앞 칸이 물이라 터파기가 535번 거절됐고, 칸은 28분 내내 터파기만 시켰다(보고/T2433 6절).
+//   문이 보는 것은 `_t2438HutNo` 하나 — 터파기 문(`_t1392HutStart`)과 터 잡기 문이 같은 함수를 부른다. 조건 · 글자는 종전 그대로. 끔(`T2438_SITE_DOOR=0`) = 종전 답 글자 그대로.
+const T2438_SITE_DOOR = process.env.T2438_SITE_DOOR !== '0';
+function _t2438HutNo(cx, cy) {   // (cx, cy) 를 가운데로 한 간이 움집을 못 파는 까닭 { why, text, b? } | null
+  const S = BUILDING_SIZE, h = (T1392_SIDE - 1) / 2, x0 = cx - h, y0 = cy - h, x1 = cx + h, y1 = cy + h;
+  for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) if (isTerrainBlockedLocal(x * S + S / 2, y * S + S / 2)) return { why: 'ground', text: '물·바위를 피해서 파야 합니다' };
+  if (_t2438Shut(cx, cy)) return { why: 'door', text: `문 앞(${Onboarding.dirWord(0, 1)} 벽 가운데 바깥 한 칸)이 막혀 있어 드나들 수 없습니다.` };   // ★[T2190] 방위말 정본(문 = 세계 남벽 — 화면 왼쪽 아래) · 자리 그대로
+  const near = qtBuildings ? qtBuildings.queryCircle((cx + 0.5) * S, (cy + 0.5) * S, S * 4) : Array.from(buildings.values());
+  for (const b of near) {
+    if ((b.floor || 0) !== 0) continue;
+    const bx = Math.floor(b.x / S), by = Math.floor(b.y / S);
+    if (bx >= x0 && bx <= x1 && by >= y0 && by <= y1) return { why: 'building', text: '자리에 다른 건축물이 있습니다', b };
+  }
+  return null;
+}
+function _t2438Shut(cx, cy) { const S = BUILDING_SIZE; return isTerrainBlockedLocal(cx * S + S / 2, (cy + (T1392_SIDE + 1) / 2) * S + S / 2); }   // 문 앞 = 남벽 가운데 바깥 한 칸
+//   터 잡기 — 거절 글 | null. 제 건물은 안 본다(내놓은 옛 자리에 다시 서는 사람 — T1403 · T1428). 이미 내 움집이 선 자리면 문도 안 본다.
+function _t2438Lot(player, cx, cy) {
+  const no = _t2438HutNo(cx, cy); if (!no || no.why !== 'door' || _t2438MyHut(player.playerId, cx, cy)) return null;
+  return `이 자리에 터를 잡으면 움집 문 앞(${Onboarding.dirWord(0, 1)} 벽 가운데 바깥 한 칸)이 막혀 드나들 수 없습니다. 한두 칸 옮겨 다시 잡으십시오.`;
+}
+function _t2438MyHut(pid, cx, cy) {
+  const S = BUILDING_SIZE; for (const b of buildings.values()) if (b.type === 'hut' && String(b.ownerId) === String(pid) && Math.floor(b.x / S) === cx && Math.floor(b.y / S) === cy) return true;
+  return false;
+}
+//   이미 잡은 터 — 터파기를 거절할 때 터를 옮기는 가장 싼 길을 같이 싣는다(지금 있는 길만: 내 땅에 붙은 칸을 더 잡기 · 해제하고 다시 잡기).
+//     더 잡기 = 내 땅과 새 칸으로 다시 선 아홉 칸에서 움집 문이 열리는 자리 가운데 새 칸이 가장 적은 것. 새로 다시 잡는 값(한 칸 값 × `T1392_MULT`)보다 싸야 한다.
+function _t2438Way(player, cx, cy) {
+  const S = BUILDING_SIZE, pid = player.playerId, h = (T1392_SIDE - 1) / 2, C = (t) => t * S + S / 2; let best = null;
+  for (let v = -T1392_SIDE; v <= T1392_SIDE; v++) for (let u = -T1392_SIDE; u <= T1392_SIDE; u++) {
+    const ax = cx + u, ay = cy + v; if ((!u && !v) || _t2438HutNo(ax, ay)) continue;
+    const add = []; for (let y = ay - h; y <= ay + h; y++) for (let x = ax - h; x <= ax + h; x++) if (!_t1392Mine(pid, x, y)) add.push([x, y]);
+    const d = Math.hypot(C(ax) - player.x, C(ay) - player.y);
+    if (add.length >= T1392_MULT || (best && (add.length > best.add.length || (add.length === best.add.length && d >= best.d)))) continue;
+    const W = new Map(_t1392Cells(pid, ax, ay).map((c) => [c.x + ',' + c.y, c.why]));
+    if (add.some(([x, y]) => W.get(x + ',' + y) || _claimGate(player, 'personal', C(x), C(y), Deeds.ON))) continue;
+    if (add.some(([x, y]) => ![[1, 0], [-1, 0], [0, 1], [0, -1]].some(([p, q]) => _t1392Mine(pid, x + p, y + q)))) continue;   // 한 칸씩 붙여 잡는다 — 어느 칸부터 잡아도 내 땅과 변을 맞댄 것만
+    best = { add, at: [ax, ay], d };
+  }
+  return best ? { add: best.add, at: best.at } : null;
+}
+function _t2438Say(player, cx, cy, no) {
+  const way = _t2438Way(player, cx, cy), b = no.b;
+  send(player.ws, { type: 'notice', text: no.text, hutNo: { why: no.why, at: [cx, cy], cost: Object.assign({}, CLAIM_COST.personal), ...(way ? { way } : {}), ...(b && String(b.ownerId) === String(player.playerId) ? { own: { id: b.id, ko: String((BUILDING_RECIPES['item_' + b.type] || {}).label || '건물').replace(/ \(.*/, '') } } : {}) } });
 }
 //   첫 집터 — 아홉 칸 한 덩이(하나라도 막히면 통째로 거절) · 값 = 한 칸 값 × 4. 둘째 등록부터는 종전(`tryClaim` 아래 줄 그대로).
 function _t1392FirstLot(player) {
@@ -15277,7 +15324,7 @@ function _t1392Probe(player) {
   if (!_t1392IsFirst(player.playerId)) { send(player.ws, { type: 'lot_preview', first: false }); return; }
   const K = _t1392Check(player);
   send(player.ws, { type: 'lot_preview', first: true, cx: K.cx, cy: K.cy, side: T1392_SIDE, cost: _t1392Cost(),
-    cells: K.bad.map((c) => [c.dx, c.dy, c.why]), gate: K.gate ? K.gate.text : null });
+    cells: K.bad.map((c) => [c.dx, c.dy, c.why]), gate: K.gate ? K.gate.text : null, ...(K.door ? { door: true } : {}) });
 }
 // 14.18.b — guild_tribe_id 기준 영토 검색. 위치가 내 길드 영토 안인지.
 function findGuildClaimContaining(x, y, tribeId) {
@@ -18417,21 +18464,13 @@ function _t1392HutStart(player, atX, atY) {
   const ccx = Math.floor(ax / S), ccy = Math.floor(ay / S);
   const all = (cx, cy) => { for (let dy = -h; dy <= h; dy++) for (let dx = -h; dx <= h; dx++) if (!_t1392Mine(player.playerId, cx + dx, cy + dy)) return false; return true; };
   let ctr = null;
-  for (const [dx, dy] of [[0, 0], [0, -1], [0, 1], [-1, 0], [1, 0], [-1, -1], [1, -1], [-1, 1], [1, 1]]) if (all(ccx + dx, ccy + dy)) { ctr = [ccx + dx, ccy + dy]; break; }
+  for (const [dx, dy] of [[0, 0], [0, -1], [0, 1], [-1, 0], [1, 0], [-1, -1], [1, -1], [-1, 1], [1, 1]]) if (all(ccx + dx, ccy + dy)) { if (!ctr) ctr = [ccx + dx, ccy + dy]; if (!T2438_SITE_DOOR) break; if (!_t2438HutNo(ccx + dx, ccy + dy)) { ctr = [ccx + dx, ccy + dy]; break; } }   // ★[T2438] 내 아홉 칸이 여럿이면 움집을 팔 수 있는 자리(없으면 종전대로 첫 자리의 까닭)
   if (!ctr) { send(player.ws, { type: 'notice', text: '간이 움집은 내 땅 아홉 칸(3×3) 위에만 지을 수 있습니다. 내 집터 가운데를 고르십시오.' }); return; }
-  const x0 = ctr[0] - h, y0 = ctr[1] - h, x1 = ctr[0] + h, y1 = ctr[1] + h, doorX = x0 + h;
+  const x0 = ctr[0] - h, y0 = ctr[1] - h, x1 = ctr[0] + h, y1 = ctr[1] + h;
   if (T1423_NO_BUILD) { const _w = _t1423NoBuildRect(x0, y0, x1, y1); if (_w) { _t1423Say(player, _w, '움집터를 팔 수'); return; } }   // ★[T1423 ⓐ] 발자국 3×3(이미 선 내 땅이 다리 끝이어도)
   if (T1441_NO_OUTSIDER_BUILD) { const _v = _t1441ForeignRect(player, x0, y0, x1, y1); if (_v) { _t1441Say(player, _v, '움집터를 팔 수'); return; } }   // ★[T1441 ①] 발자국 — 남의 마을 땅
-  for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) {
-    if (isTerrainBlockedLocal(x * S + S / 2, y * S + S / 2)) { send(player.ws, { type: 'notice', text: '물·바위를 피해서 파야 합니다' }); return; }
-  }
-  if (isTerrainBlockedLocal(doorX * S + S / 2, (y1 + 1) * S + S / 2)) { send(player.ws, { type: 'notice', text: `문 앞(${Onboarding.dirWord(0, 1)} 벽 가운데 바깥 한 칸)이 막혀 있어 드나들 수 없습니다.` }); return; }   // ★[T2190] 방위말 정본(문 = 세계 남벽 — 화면 왼쪽 아래) · 자리 그대로
-  const near = qtBuildings ? qtBuildings.queryCircle((ctr[0] + 0.5) * S, (ctr[1] + 0.5) * S, S * 4) : Array.from(buildings.values());
-  for (const b of near) {
-    if ((b.floor || 0) !== 0) continue;
-    const bx = Math.floor(b.x / S), by = Math.floor(b.y / S);
-    if (bx >= x0 && bx <= x1 && by >= y0 && by <= y1) { send(player.ws, { type: 'notice', text: '자리에 다른 건축물이 있습니다' }); return; }
-  }
+  const no = _t2438HutNo(ctr[0], ctr[1]);   // ★[T2438] 땅 · 문 앞 · 건물 — 터 잡기 문과 같은 함수
+  if (no) { if (T2438_SITE_DOOR) _t2438Say(player, ctr[0], ctr[1], no); else send(player.ws, { type: 'notice', text: no.text }); return; }
   const _g1440 = T1440_ROAD_RULE ? _t1440Build(player, RoadRule.pieceRect(x0, y0, x1, y1), 'hutSmall') : null;   // ★[T1440] 판정 없음(내 땅 아홉 칸 위 — 길이 지나는 칸이면 닫는 조각)
   if (_g1440 === false) return;
   consumeToolByType(player, st.tool, st.wear || 1);
@@ -20276,6 +20315,7 @@ function __testBind() {
     tryWellStart, tryWellAdvance, WELL_SPEC, _wellCellAt, T509_WELL, _wellGroundAt, tryLook, _waterVerb,   // ★[T557] 지하수 가용도 · 살피기 · 물 동사   // ★[T509] 우물 — 하네스가 문 그대로 두드린다
     nearestVillageWake, resolveDowned, buildings, _liveBuildRow, isTerrainBlockedLocal,
     Claims, db, tryClaim, tryUnclaim, countMyClaims, listRespawnOptions,
+    _t2438HutNo, _t2438Way, _t1392Cfg,   // ★[T2438] 하네스 · 온 마을 표가 정본 함수를 그대로 부른다
     findGuildClaimContaining, _claimFootprint, Onboarding, CLAIM_COST,
     _t1402Stat: () => Object.assign({}, _t1402Stat, { off: _t1402Off }), _t1402Uptime, _t1402Save, _t1402SetHome, _t1402SetWall, _t1402GrowSet, _t1402Home, _t1402HutCells, _t1402Pieces, T1402_SPLIT: () => T1402_SPLIT, _t1428HomeOf, _t1428Vacant, deedHome, _t1392IsFirst,   // ★[T1402] 사유지 시계(꺼진 시간 뺌)
     Deeds, _t1305Day, _t1305Gate, _t1332Use, _t1332Dwell, _t1332MyChunks, deedChunks, deedOthers, _t1343Stat, _t1343Advance, _t1343Arm, T1332_USE, _t1332SetClock, deedDebt, _t1386Home, _t1386Build, _t1343Send, _t1389Pending,   // ★[T1305 → T1332] 사유지 돌봄(청크) — 하네스가 정본 그대로 부른다
@@ -22644,7 +22684,7 @@ function* _t2424Sites(z) {   // 집터 아홉 칸이 다 드는 가운데 칸들
   const cx = Math.floor(z.x / 32), cy = Math.floor(z.y / 32), R = Math.ceil(z.rPx / 32) + 1, C = (t) => t * 32 + 16, M = new Map(), out = [];
   for (let y = cy - R; y <= cy + R + 2; y += 3) for (let x = cx - R; x <= cx + R + 2; x += 3) { for (const c of _t1392Cells('t2424', x, y)) M.set(c.x * 131072 + c.y, !c.why && Math.hypot(C(c.x) - z.x, C(c.y) - z.y) <= z.rPx); yield; }   // 한 번에 아홉 칸
   const free = (x, y) => M.get(x * 131072 + y) === true;
-  for (let y = cy - R; y <= cy + R; y++) for (let x = cx - R; x <= cx + R; x++) { let ok = true; for (let i = 0; i < 9 && ok; i++) ok = free(x + (i % 3) - 1, y + Math.floor(i / 3) - 1); if (ok) out.push([x, y]); }
+  for (let y = cy - R; y <= cy + R; y++) for (let x = cx - R; x <= cx + R; x++) { let ok = true; for (let i = 0; i < 9 && ok; i++) ok = free(x + (i % 3) - 1, y + Math.floor(i / 3) - 1); if (ok && !(T2438_SITE_DOOR && _t2438Shut(x, y))) out.push([x, y]); }   // ★[T2438] 문 앞이 막힌 자리로는 안 이끈다
   return out;
 }
 // ★★[T2426 2026-12-28 · PM 카드] 지도 만들기를 조각으로 — 하루 첫 물음이 24 MB 판을 한 번에 채우느라 틱 하나를 넘겼다(보고/T2424 4절 최대 41.6 ms).

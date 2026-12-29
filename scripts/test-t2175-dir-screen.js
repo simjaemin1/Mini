@@ -64,7 +64,8 @@ const SITES = [
   ['물 줄 글 읽기 키 표(T2182 · 세계 칸 단위 벡터 → 낱말 거꾸로)', zone, 'Onboarding.dirWord(v[0], v[1])', 1],
   ['첫 집터 아홉 칸 막힘 글(T2182 덧 · 세계 칸 차)', zone, '(dx || dy) ? Onboarding.dirWord(dx, dy)', 1],
   ['계단 놓기 거절 글(T2190 · 세계 단위 벡터 넷 — 남 · 북 · 동 · 서)', zone, '계단은 ${Onboarding.dirWord(0, 1)}에서 ${Onboarding.dirWord(0, -1)}으로, 또는 ${Onboarding.dirWord(1, 0)}에서 ${Onboarding.dirWord(-1, 0)}으로만', 1],
-  ['집 문 앞 막힘 글(T2190 · 세계 남)', zone, '문 앞(${Onboarding.dirWord(0, 1)} 벽 가운데', 1],
+  ['집 문 앞 막힘 글(T2190 · 세계 남)', zone, 'text: `문 앞(${Onboarding.dirWord(0, 1)} 벽 가운데', 1],
+  ['집터 잡기 문 앞 막힘 글(T2438 · 세계 남)', zone, '움집 문 앞(${Onboarding.dirWord(0, 1)} 벽 가운데', 1],
   ['곳간 자리 안내(T2190 · 세계 북 — 서버 폴백 gy − 3)', pan, 'DirWord.dirWord(0, -1)', 1],
   ['이웃 존 화살 이름표(T2190 · 세계 동 · 서 · 북 · 남)', rnd, "_nbW(1, 0, '동')", 1],
   ['칸 물음 답 쪽(T2262 · 세계 칸 차 — 걸어서 곧게 보이는 길 마디 − 손님 칸)', zone, 'const dir = (vx || vy) ? Onboarding.dirWord(vx, vy) : null;', 1],
@@ -82,7 +83,7 @@ const SITES = [
 for (const [nm, src, needle, k] of SITES) { const c = src.split(needle).length - 1; ok(c === k, `${nm} — 세계 차를 넣는다`, `${c}곳`); }
 const calls = [onb, res, vil, zone, lob, pan, rnd].map((s) => s.split('\n').filter((l) => !/^\s*\/\//.test(l)).join('\n'))
   .map((s) => (s.match(/(_DIRWORD|_DirWord|H\.dirWord|Onboarding\.dirWord|\bDirWord\.dirWord|\bW(?=\(dx))\(/g) || []).length).reduce((a, b) => a + b, 0);
-ok(calls === 28, '부르는 곳 수 = 표 그대로(늘면 새 자리 — 세계 차인지 이 표에 더할 것)', String(calls));
+ok(calls === 29, '부르는 곳 수 = 표 그대로(늘면 새 자리 — 세계 차인지 이 표에 더할 것)', String(calls));
 ok(!/_T1392_DIR\[oy \+ 1\]\[ox \+ 1\]/.test(zone.slice(zone.indexOf('function _t2161WaterLine'), zone.indexOf('function tickDowned'))) && /마실 물은 (\$\{FAR\})?\$\{dir\}으로 \$\{steps\}걸음쯤에 있습니다\./.test(zone), '물 줄 = 정본 낱말("마실 물은 <방위>으로 n걸음쯤") · `_T1392_DIR` 안 씀');
 console.log('\n미끼');
 const k1 = DWSRC.split(BAIT[0]).length - 1;

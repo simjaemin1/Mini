@@ -1969,6 +1969,7 @@
       // ★[T1065] 서버가 "이건 될 수 없다"고 하면 채집 반복을 멈춘다(맨손 벌목 · 채석 거절 — 99-main 의 E 떼기와 같은 두 줄 · 새 상태 0)
       if (msg.stop === 'gather' && window.__eRepeat) { clearInterval(window.__eRepeat); window.__eRepeat = null; }
       // ★[T1120] 무엇이 모자라 거절됐나(서버가 켬일 때만 싣는 칸) — 「지금 할 일」이 다음 막힘으로 잇는다(70-lobby · 새 상태 0 · 쌓기만)
+      if (msg.hutNo && typeof onbHutDeny === 'function') onbHutDeny(msg.hutNo);   // ★[T2438] 움집 문 거절 — 터를 옮기는 길
       if (msg.need && typeof onbNeedNote === 'function') onbNeedNote(msg.need, msg.kind);   // ★[T2138] kind 'gather' = 줍기 갈래 알림(거절 아님)
     }
   }

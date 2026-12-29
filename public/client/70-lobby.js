@@ -460,7 +460,7 @@ function onbJoinPlan(I, s, lot, inLot, K) {
     //   ★[T2422] 옮길 쪽 = 집터가 다 드는 가장 가까운 자리(`I.lotSpot`) — 막힌 칸의 반대쪽만 말하면 빈터 밖을 가리켜 가장자리에서 맴돌았다(여름 어촌12 23분). 못 물으면(표 없음) 종전 글
     const sp = (lb && (lb.cells > 0 || lb.gate) && lot && I.words && I.lotSpot) ? I.lotSpot(lot) : null;
     if (sp) {
-      const why = lb.cells > 0 ? `발밑 집터에 막힌 칸이 ${lb.cells}개 있습니다` : '발밑 집터가 빈터 밖으로 나갑니다';
+      const why = lb.cells > 0 ? `발밑 집터에 막힌 칸이 ${lb.cells}개 있습니다` : lb.door ? '여기에 터를 잡으면 움집 문 앞 칸이 막힙니다' : '발밑 집터가 빈터 밖으로 나갑니다';
       if (sp.none) return { stage: 'claim', item: '사유지 터 잡기', target: null, claimStep: true,
         guide: ['이 빈터에는 집터 아홉 칸이 다 비어 있는 자리가 없습니다. 마을 구성원으로 인정되면 마을 땅 안에도 터를 잡을 수 있습니다.'] };
       if (sp.far) return round(sp);
@@ -468,7 +468,7 @@ function onbJoinPlan(I, s, lot, inLot, K) {
         guide: [`여기가 빈터입니다. ${why} — ${I.words(sp.x - I.me.x, sp.y - I.me.y)}으로 ${sp.steps}걸음 옮기십시오. 거기서 터 잡기 단추를 누르거나 `, K('C'), ` 키로 선 자리에 터를 잡으십시오. 나무 ${cost.wood}개와 돌 ${cost.stone}개가 듭니다.`] };
     }
     const away = !lb || !I.words ? '' : ((lb.sx || lb.sy) ? I.words(-(lb.sx || 0), -(lb.sy || 0)) : (hv && I.me ? I.words(I.me.x - hv.x, I.me.y - hv.y) : ''));
-    const bad = lb ? (lb.cells > 0 ? ` 발밑 집터에 막힌 칸이 ${lb.cells}개 있습니다 — ${away ? `${away}으로 ` : ''}한두 걸음 옮기십시오.` : (lb.gate ? ' 발밑은 마을 영토 안이라 터를 잡을 수 없습니다 — 영토 밖으로 한두 걸음 옮기십시오.' : '')) : '';
+    const bad = lb ? (lb.cells > 0 ? ` 발밑 집터에 막힌 칸이 ${lb.cells}개 있습니다 — ${away ? `${away}으로 ` : ''}한두 걸음 옮기십시오.` : (lb.door ? ' 여기에 터를 잡으면 움집 문 앞 칸이 막힙니다 — 한두 걸음 옮기십시오.' : lb.gate ? ' 발밑은 마을 영토 안이라 터를 잡을 수 없습니다 — 영토 밖으로 한두 걸음 옮기십시오.' : '')) : '';
     return { stage: 'claim', item: '사유지 터 잡기', btn: 'claim', target: null, claimStep: true,
       guide: ['여기가 빈터입니다. 터 잡기 단추를 누르거나 ', K('C'), ` 키로 선 자리에 터를 잡으십시오. 나무 ${cost.wood}개와 돌 ${cost.stone}개가 듭니다.${bad}`] };
   }
@@ -696,7 +696,7 @@ function onbNextPress(act, lot) {
     else return false;
     delete onbReach[ONB_REACH_STASH];
   }
-  else if (act === 'claim') sendPrimary({ type: 'claim', kind: 'personal' });
+  else if (act === 'claim') { sendPrimary({ type: 'claim', kind: 'personal' }); onbHutTry(); }   // ★[T2438]
   else if (act === 'small_hut' || act === 'hut') {   // ★[T1392] 간이 움집 터파기(선 자리 = 집터 가운데) · 올리기(내 움집터) — 있는 두 메시지 그대로
     const c = (typeof conns !== 'undefined' && typeof primaryZoneId !== 'undefined') ? conns.get(primaryZoneId) : null;
     const off = { x: (c && c.meta && c.meta.worldOffsetX) || 0, y: (c && c.meta && c.meta.worldOffsetY) || 0 };
@@ -2956,6 +2956,7 @@ function onbNextPlan0(I) {
   if (sb) { sb.place = place; return onbSickNote(I, sb); }
   const tp0 = onbToolPlan(I);   // ★[T2138] 줍기 갈래 알림(`kind: 'gather'` — 거절 아님 · 줍기는 됐다)에서 온 막힘(`I.needSoft`)은 불 걸음 뒤로(아래 rest 갈래 · 그 밖 갈래는 종전 차례)
   let p = (I.needSoft ? null : tp0) || onbJoinPlan(I, s, lot, inLot, K) || onbOwnPlan(I, s, K);   // ★[T1341] 켬이면 제 집 줄기가 대본 앞(끔 · 움집이 섰음 = null)   // ★[T1120] 서버가 거절한 막힘이 안 풀렸으면 그것이 맨 먼저(끔 · 막힘 없음 = null) · ★[T1086] 켬이면 가입 · 터 잡기 · 집 짓기가 먼저 선다(끔 · 해당 없음 = null)
+  if (p && I.hutFix) p = onbHutFix(p, I, K);   // ★[T2438] 움집 문이 거절한 터 — 터를 옮기는 길
   if (p && p.claimStep) p = onbJoinGo(p, I, s, lot, inLot, K);   // ★[T2432] 터 재료 — 빈터 둘레에서 모으는 편이 빠르면 먼저 빈터로
   if (p && p.homeStep) p = p.target && ONB_HUT_SITE[p.noun] ? onbHutGo(p, I, K) : onbHutPile(p, I);   // ★[T2435] 움집터로 돌아가는 걸음 — 다음 단계 재료를 가는 김에 모으는 편이 빠르면 그것부터
   if (p) {
@@ -3133,18 +3134,18 @@ function onbNextInputs() {
       // ★[T1392] 켬(welcome `uiCfg.firstLot`) — 첫 집터 아홉 칸의 가운데 · 내 움집터 · 다 지은 움집 · 단계 표
       ...((typeof uiCfg !== 'undefined' && uiCfg && uiCfg.firstLot) ? (() => {
         const _off = { x: (c && c.meta && c.meta.worldOffsetX) || 0, y: (c && c.meta && c.meta.worldOffsetY) || 0 }, _me = (typeof myAbsPredicted !== 'undefined' && myAbsPredicted) ? myAbsPredicted : null;
-        return { firstLot: uiCfg.firstLot, myLot9: onbMyLot9(c, _off, _me), mySite: onbMySite(c, _off, _me), myHut: onbMyHut(c) };
+        return { firstLot: uiCfg.firstLot, myLot9: onbMyLot9(c, _off, _me), mySite: onbMySite(c, _off, _me), myHut: onbMyHut(c), hutFix: onbHutFixAt(c, _off, _me) };
       })() : {}) } : {}),
     // ★[T2202] 켬(welcome `uiCfg.firstLot`)이고 제 집 줄기(`own`)가 없을 때 — 가입 줄기의 「내 집 짓기」도 같은 넷을 읽는다(첫 집터 가운데 · 내 움집터 · 다 지은 움집 · 단계 표)
     ...((!(onbState && onbState.own) && typeof uiCfg !== 'undefined' && uiCfg && uiCfg.firstLot) ? (() => {
       const _off = { x: (c && c.meta && c.meta.worldOffsetX) || 0, y: (c && c.meta && c.meta.worldOffsetY) || 0 }, _me = (typeof myAbsPredicted !== 'undefined' && myAbsPredicted) ? myAbsPredicted : null;
-      return { firstLot: uiCfg.firstLot, myLot9: onbMyLot9(c, _off, _me), mySite: onbMySite(c, _off, _me), myHut: onbMyHut(c) };
+      return { firstLot: uiCfg.firstLot, myLot9: onbMyLot9(c, _off, _me), mySite: onbMySite(c, _off, _me), myHut: onbMyHut(c), hutFix: onbHutFixAt(c, _off, _me) };
     })() : {}),
     // ★[T1120] 다음 막힘 — 도구 문 표(welcome) · 레시피 · 짐 · 손 도구(가진 것 · 든 것) · 작업대 장비 칸 · 자연물 동사 이름(전부 이미 받은 것 · 읽기만)
     toolCfg: (typeof uiCfg !== 'undefined' && uiCfg && uiCfg.nextTool) || null,
     recipes: (typeof recipes !== 'undefined' && recipes) || null,
     bag: (typeof inventory !== 'undefined' && inventory) || null,
-    lotBad: (typeof lotPreview !== 'undefined' && lotPreview && typeof myAbsPredicted !== 'undefined' && myAbsPredicted && lotPreview.key === Math.floor(myAbsPredicted.x / 32) + ',' + Math.floor(myAbsPredicted.y / 32)) ? { cells: (lotPreview.cells || []).length, gate: lotPreview.gate || null, sx: (lotPreview.cells || []).reduce((t, c) => t + (+c[0] || 0), 0), sy: (lotPreview.cells || []).reduce((t, c) => t + (+c[1] || 0), 0) } : null,   // ★[T2195] 발밑 집터 미리보기 판정(서버 `lot_preview` 그대로)
+    lotBad: (typeof lotPreview !== 'undefined' && lotPreview && typeof myAbsPredicted !== 'undefined' && myAbsPredicted && lotPreview.key === Math.floor(myAbsPredicted.x / 32) + ',' + Math.floor(myAbsPredicted.y / 32)) ? { cells: (lotPreview.cells || []).length, gate: lotPreview.gate || null, ...(lotPreview.door ? { door: true } : {}), sx: (lotPreview.cells || []).reduce((t, c) => t + (+c[0] || 0), 0), sy: (lotPreview.cells || []).reduce((t, c) => t + (+c[1] || 0), 0) } : null,   // ★[T2195] 발밑 집터 미리보기 판정(서버 `lot_preview` 그대로)
     landWalk: (L) => onbLandWalk(c, L),   // ★[T2422] 그 마을 땅 칸 · 막힌 칸
     lotSeen: () => onbLotSeen,   // ★[T2432] 빈터 둘레에서 본 나무 · 바위(아래 `onbLotSeenNote`)
     lotSpot: (lot) => onbLotSpot(c, lot, I.words),   // ★[T2422] 집터가 다 드는 가장 가까운 자리(막혔을 때만 묻는다)
@@ -3597,11 +3598,11 @@ function onbLandWarn(c) {
 const ONB_TWIG_RES = { twig: true };
 // ★★[T2422 2026-12-27 · PM 카드] 집터가 드는 자리 — 빈터 안에서 가운데 칸 둘레 아홉 칸이 다 비고(`bad`) 다 빈터 안(칸 한가운데가 `lot.r` 안 — 서버 `vacantLotAllows` 와 같은 자)인 가까운 칸.
 //   답 = 여덟 쪽 낱말 하나로 곧게 걸어(`wall` — 물 · 바위 · 도랑) 닿는 자리 { x, y, steps } · 안 닿으면 돌아가는 길의 첫 토막 { …, far: 모두 몇 걸음 } · 빈터 밖에서 가운데로 곧게 가도 들면 { straight }(종전 글) · 드는 자리가 없으면 null.
-function onbLotSpotPick(me, lot, cell, bad, wall, words, sig) {
+function onbLotSpotPick(me, lot, cell, bad, wall, words, sig, shut) {   // ★[T2438] shut(x, y) = 그 칸을 가운데로 잡으면 움집 문 앞이 막힘(없으면 종전)
   const F = Math.floor, n = Math.ceil(lot.r / cell), lx = F(lot.x / cell), ly = F(lot.y / cell), mid = (t) => t * cell + cell / 2, M = new Map(), FT = new Map(), A = new Map();
   const free = (x, y) => { const k = x + ',' + y; if (!M.has(k)) M.set(k, Math.hypot(mid(x) - lot.x, mid(y) - lot.y) <= lot.r && !bad(x, y)); return M.get(k); };
   const nine = (f, x, y) => { for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (!f(x + dx, y + dy)) return false; return true; };
-  const fit = (x, y) => { const k = x + ',' + y; if (!FT.has(k)) FT.set(k, nine(free, x, y)); return FT.get(k); };
+  const fit = (x, y) => { const k = x + ',' + y; if (!FT.has(k)) FT.set(k, nine(free, x, y) && !(shut && shut(x, y))); return FT.get(k); };
   const inn = Math.hypot(me.x - lot.x, me.y - lot.y) <= lot.r, all = [];
   if (!inn && wall) {   // 빈터 밖 — 빈터 가운데로 곧게 걸어 터 자리에 들면 종전 글(null)
     const h = Math.hypot(lot.x - me.x, lot.y - me.y);
@@ -3654,16 +3655,19 @@ function onbLotSpot(c, lot, words) {
     for (let y = F(y0 / cell); y * cell < y0 + q.h; y++) for (let x = F(x0 / cell); x * cell < x0 + q.w; x++) held.add(key(x, y));
   }
   for (const b of (c.buildings ? c.buildings.values() : [])) if (b && !(b.floor || 0) && String(b.ownerId) !== String(who) && Math.abs(ox + b.x - lot.x) < R && Math.abs(oy + b.y - lot.y) < R) held.add(key(F((ox + b.x) / cell), F((oy + b.y) / cell)));
-  if (!onbLotNo || onbLotNo.c !== c) onbLotNo = { c, cells: new Set() };
+  if (!onbLotNo || onbLotNo.c !== c) onbLotNo = { c, cells: new Set(), doors: new Set() };
   const mine = (x, y) => held.has(key(x, y)) || land(x * cell + cell / 2, y * cell + cell / 2), LP = (typeof lotPreview !== 'undefined' && lotPreview) || null;
   if (!(Math.hypot(me.x - lot.x, me.y - lot.y) <= lot.r * ONB_LOT_FAR)) return null;
   if (LP) {
     const px = F(LP.x0 / cell), py = F(LP.y0 / cell);
     for (const q of LP.cells) if (!mine(px + q[0], py + q[1])) onbLotNo.cells.add(key(px + q[0], py + q[1]));
     const into = (x, y) => Math.hypot(x * cell + cell / 2 - lot.x, y * cell + cell / 2 - lot.y) <= lot.r;
-    if (LP.gate && !LP.cells.length && [-1, 0, 1].every((dy) => [-1, 0, 1].every((dx) => into(px + dx, py + dy)))) onbLotNo.cells.add(key(px, py));
+    if (LP.door) onbLotNo.doors.add(key(px, py));   // ★[T2438] 서버가 문 앞이 막혔다고 한 가운데 칸 — 그 칸만 뺀다
+    else if (LP.gate && !LP.cells.length && [-1, 0, 1].every((dy) => [-1, 0, 1].every((dx) => into(px + dx, py + dy)))) onbLotNo.cells.add(key(px, py));
   }
-  return onbLotSpotPick(me, lot, cell, (x, y) => onbLotNo.cells.has(key(x, y)) || mine(x, y), land, words, [...held].join(' ') + '/' + onbLotNo.cells.size + '/' + (c.bridges ? c.bridges.size : 0)) || { none: true };
+  const FL = (typeof uiCfg !== 'undefined' && uiCfg && uiCfg.firstLot) || null, dn = (FL && FL.door) || 0;   // ★[T2438] 문 앞 칸 = 가운데에서 세계 남쪽으로 dn 칸(서버가 켬일 때만 준다)
+  const shut = dn ? (x, y) => onbLotNo.doors.has(key(x, y)) || land(x * cell + cell / 2, (y + dn) * cell + cell / 2) : null;
+  return onbLotSpotPick(me, lot, cell, (x, y) => onbLotNo.cells.has(key(x, y)) || mine(x, y), land, words, [...held].join(' ') + '/' + onbLotNo.cells.size + (dn ? '+' + onbLotNo.doors.size : '') + '/' + (c.bridges ? c.bridges.size : 0), shut) || { none: true };
 }
 const ONB_VIEW = { view: true };   // ★[T2365 ㉱]
 // ★★[T2422 · PM 카드] 「마을 땅 밖으로 △으로 조금 걸어 보십시오」의 쪽 — 마을 가운데의 반대쪽이 물 · 바위 · 도랑에 막히면(마을 땅 자리 넷 가운데 하나 · 보고/T2422) 막히지 않고 땅 밖에 닿는 쪽 가운데 가장 가까운 쪽.
@@ -4210,6 +4214,50 @@ function onbJoinGo(p, I, s, lot, inLot, K) {
   q.guide = q.guide.concat([` 터를 잡을 때 모자란 ${y ? `${y}${jo(y, '과', '와')} ` : ''}${z}는 빈터 둘레에서 모으십시오. 여기서 모아 지고 가는 것보다 빠릅니다.`]);
   return q;
 }
+// ★★[T2438 2026-12-29 · PM 카드] 이미 잡은 터에서 움집 문이 거절됨 — 터파기를 되풀이시키지 않고 터를 옮기는 길을 말한다.
+//   왜: 여름 농촌22 손님이 문 앞이 물인 터에서 「간이 움집 터파기」만 28분 듣고 단추를 535번 눌렀다(보고/T2433 6절).
+//   길은 서버가 거절 글에 실어 준 그대로(`notice.hutNo.way`): 붙은 칸 몇을 더 잡으면 움집이 드는 자리가 생김 | 없으면 사유지 창에서 다 해제하고 다시 잡기. 화면은 땅을 다시 재지 않는다.
+const ONB_HUT_TRY = 3;   // 같은 칸을 세 번 잡으려 해도 안 잡히면 길을 잊는다 — 다시 터파기를 누르면 서버가 새 길을 준다
+const ONB_HUT_BY = 192;  // px — 이 안이면 옆 칸을 여덟 쪽 낱말로 말한다(여섯 걸음)
+let onbHutNo = null;     // 서버 답 { why, at, cost, way: { add, at } | 없음, own } + { left, tries }
+function onbHutDeny(m) { onbHutNo = (m && Array.isArray(m.at)) ? Object.assign({ left: -1, tries: 0 }, m) : null; }
+function onbHutTry() { if (onbHutNo && onbHutNo.way) onbHutNo.tries++; }
+//   지금 형편 — 내 사유지 · 건물(받은 것)에 맞대 본다. { left: 더 잡을 칸들(절대 자리), at: 옮긴 뒤 가운데, cost } | { move: 남은 칸 수 } | null(거절 없음 · 다 풀림)
+function onbHutFixAt(c, off, me) {
+  const N = onbHutNo; if (!N || !c || !c.claims || !me) return null;
+  const who = (typeof myPlayerId !== 'undefined' && myPlayerId) || (typeof myUsername !== 'undefined' && myUsername) || null, set = new Set(), F = Math.floor, S = 32;
+  for (const cl of c.claims.values()) if (cl && cl.ownerPid === who && cl.kind === 'personal' && (cl.state || 'active') !== 'free') set.add(F(cl.x / S) + ',' + F(cl.y / S));
+  let old = 0; for (let v = -1; v <= 1; v++) for (let u = -1; u <= 1; u++) if (set.has((N.at[0] + u) + ',' + (N.at[1] + v))) old++;
+  if (!old || (N.own && c.buildings && !c.buildings.has(N.own.id) && Math.hypot(me.x - off.x - (N.at[0] + 1 / 2) * S, me.y - off.y - (N.at[1] + 1 / 2) * S) < S * 5)) { onbHutNo = null; return null; }   // 그 터를 다 놓았거나 막던 제 건물을 치움
+  const abs = (q) => ({ x: (q[0] + 1 / 2) * S + off.x, y: (q[1] + 1 / 2) * S + off.y, in: F((me.x - off.x) / S) === q[0] && F((me.y - off.y) / S) === q[1] });
+  if (!N.way) return { move: old, own: N.own || null };
+  const left = N.way.add.filter((q) => !set.has(q[0] + ',' + q[1]));
+  if (left.length !== N.left) { N.left = left.length; N.tries = 0; }
+  if (N.tries >= ONB_HUT_TRY) { onbHutNo = null; return null; }
+  const at = abs(N.way.at); at.in = Math.abs(me.x - at.x) <= 48 && Math.abs(me.y - at.y) <= 48;
+  return { left: left.map(abs), at, cost: N.cost, own: N.own || null };
+}
+function onbHutFix(p, I, K) {
+  const X = I && I.hutFix; if (!X || !p || I.mySite || I.myHut || !I.me || !(p.btn === 'small_hut' || p.noun === '내 집터' || p.item === '내 집 짓기')) return p;   // 곡괭이까지 갖춘 뒤의 터파기 걸음만
+  const jo = (w, a, b) => (typeof vvJosa === 'function' ? vvJosa(w, a, b) : a), head = '이 집터 그대로는 움집을 지을 수 없습니다. ';
+  const own = X.own ? `집터 안 내 ${X.own.ko}${jo(X.own.ko, '이', '가')} 움집 자리를 막고 있습니다. 건축 모드에서 해체해도 됩니다. ` : '';
+  const base = { stage: 'build', homeStep: true, hutFix: true };
+  if (!X.left) return Object.assign(base, { item: '집터 옮기기', target: null,
+    guide: [`${head}${own}사유지 창 `, K('Y'), ` 에서 이 집터 ${X.move}칸을 모두 해제하고, 빈터의 다른 자리에 터를 다시 잡으십시오. 들인 나무와 돌은 돌려받지 못합니다.`] });
+  if (!X.left.length) return X.at.in ? p : Object.assign(base, { item: '옮긴 집터로 가기', noun: '움집 자리', target: { x: X.at.x, y: X.at.y }, guide: ['넓힌 집터에는 움집이 들어갑니다. 거기서 간이 움집 터파기 단추를 누르십시오.'] });
+  const n = X.left.length, need = {}; for (const k of Object.keys(X.cost)) need[k] = X.cost[k] * n;
+  const say = `${head}${own}붙은 칸 ${n}개를 더 잡으면 지을 수 있습니다. `;
+  const f = onbClaimFetch(I, K, need);
+  if (f) return Object.assign(f, { hutFix: true, claimStep: false, homeStep: true, stage: 'build', item: String(f.item).replace(/^터에 쓸/, '집터를 넓힐'), guide: [say].concat(f.guide.map((g) => (typeof g === 'string' ? g.replace('터를 잡으려면', '더 잡으려면').replace(' 다 모이면 빈터에서 ', ' 다 모이면 그 칸에 서서 ').replace(' 키로 터를 잡습니다.', ' 키로 잡습니다.') : g))) });
+  const lack = Object.keys(need).filter((k) => Math.floor((I.bag || {})[k] || 0) < need[k]);
+  if (lack.length) return Object.assign(base, { item: '집터를 넓힐 재료 모으기', target: null, guide: [`${say}더 잡으려면 ${lack.map((k) => `${I.itemKo ? I.itemKo(k) : k} ${need[k]}개`).join(', ')}가 있어야 합니다.`] });
+  if (p.noun === '내 집터' && Math.hypot(X.at.x - I.me.x, X.at.y - I.me.y) > ONB_HUT_BY) return p;   // 멀리 있다 — 먼저 집터로(걷는 길 안내 그대로)
+  const t = X.left.find((q) => q.in) || X.left.slice().sort((u, v) => Math.hypot(u.x - I.me.x, u.y - I.me.y) - Math.hypot(v.x - I.me.x, v.y - I.me.y))[0];
+  const dx = t.x - I.me.x, dy = t.y - I.me.y, w = (!t.in && I.words) ? I.words(dx, dy) : '';
+  if (t.in) return Object.assign(base, { item: '집터 넓히기', btn: 'claim', target: null, guide: [`${say}지금 선 칸이 그 칸입니다. 터 잡기 단추를 누르거나 `, K('C'), ' 키를 누르십시오.'] });
+  return Object.assign(base, { item: '집터 넓히기', target: w ? null : { x: t.x, y: t.y },
+    guide: [w ? `${head}${own}붙은 칸 ${n}개를 더 잡으면 지을 수 있습니다 — ${w}으로 ${Math.max(1, Math.round(Math.hypot(dx, dy) / 32))}걸음 옮기십시오. 거기서 터 잡기 단추를 누르거나 ` : `${say}그 칸에 서서 터 잡기 단추를 누르거나 `, K('C'), ' 키를 누르십시오.'] });
+}
 // ★★[T2435 2026-12-29 · PM 카드] 움집 재료를 가는 김에 — 움집이 네 단계라 칸이 단계마다 "움집터로" 되돌려 보내고 다시 내보냈다(지난 판 열한 손님이 한 채에 두 ~ 네 번 · 250 ~ 850걸음).
 //     칸이 집터 · 움집터로 돌아가라고 할 차례에 셈한다: [지금 돌아갔다가 단계마다 다시 나옴] ↔ [다음 단계들의 나무 · 돌 · 풀을 여기서 마저 모아 한 번에 돌아감] — 걷는 초(짐 배수까지)가 짧은 쪽.
 //     나무만 여기서 · 풀은 집 곁 갈대에서처럼 재료마다 · 단계마다 따로 고른다(많아야 4×4×4 가지). 캐는 초는 어디서나 같아 뺀다. 떠나기 전에 도끼 · 기둥 · 이엉을 만들어 짐을 던다(나무 여섯 18 kg → 기둥 둘 12 kg).
@@ -4296,6 +4344,7 @@ function onbHutPick(I, A, T) {
 }
 //   종전 칸(집터 · 움집터로 돌아가기) → 마저 모으는 편이 빠르면 다음 단계 재료의 한 걸음(얻는 걸음은 다른 칸과 같은 사다리 `onbGetStep`)
 function onbHutGo(p, I, K) {
+  if (I.hutFix && !I.mySite) return p;   // ★[T2438] 터부터 넓혀야 한다 — 다음 단계 재료는 터파기 뒤
   const T = p.target, A = onbHutAhead(I);
   if (!A) return p;
   const c = onbHutPick(I, A, T), W = I.weights || {}, light = (m) => Object.keys(m.from).reduce((a, q) => a + m.from[q] * m.times * (+W[q] || 0), 0) > (m.tool ? 1 : m.n * m.times) * (+W[m.k] || 0);
@@ -4325,6 +4374,7 @@ function onbHutGo(p, I, K) {
 }
 //   움집 재료를 구하러 나서는 걸음인데 그 재료가 집터 바닥에 있고 새로 구하는 곳보다 가까우면 그 더미로(걸음이 절반 밑이라 내려놓은 나무 아홉 개를 두고 51걸음 밖 나무로 나갔다 — T2435 첫 판). 줍는 단추는 짐 줄의 것(`onbLotBtn`).
 function onbHutPile(p, I) {
+  if (I.hutFix && !I.mySite) return p;   // ★[T2438] 터부터 넓혀야 한다 — 다음 단계 재료는 터파기 뒤
   const fe = (p.hutAhead || p.btn || !p.use || !I.lotFloor) ? null : onbLotFetch(I, p), M = I.myLotFloor, me = I.me; if (!fe || !me || !Array.isArray(M.piles)) return p;
   const off = I.off || { x: 0, y: 0 }, d = (q) => Math.hypot(q.x - me.x, q.y - me.y), L = I.itemKo ? I.itemKo(fe.k) : String(fe.k);
   const g = M.piles.filter((q) => q.k === fe.k).map((q) => ({ x: q.x + off.x, y: q.y + off.y })).sort((a, b) => d(a) - d(b))[0];
