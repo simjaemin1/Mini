@@ -13,6 +13,7 @@
 
 const http = require('http');
 const db = require('./db');
+const Events = require('./events'), _ko = Events.koRes;   // ★[T2443] 거절 글의 물건 이름(wood → 나무)
 
 const PORT = parseInt(process.env.PORT || '3010', 10);
 
@@ -122,13 +123,13 @@ const server = http.createServer(async (req, res) => {
       const p = db.getPlayer(playerId);
       if (!p) return jsonResp(res, 400, { error: '그런 사람이 없습니다.' });
       if (side === 'sell') {
-        if ((p[item] | 0) < amount) return jsonResp(res, 400, { error: `${item}이(가) 모자랍니다.` });   // ★[T1190 ①] 거래소 알림 꼬리 — 문장
+        if ((p[item] | 0) < amount) return jsonResp(res, 400, { error: `${_ko(item)}${Events.josa(_ko(item), '이', '가')} 모자랍니다.` });   // ★[T1190 ①] 거래소 알림 꼬리 — 문장
         const inv = { wood: p.wood, stone: p.stone };
         inv[item] -= amount;
         db.updateInventory(playerId, inv.wood, inv.stone);
       } else {
         const totalCost = priceAmount * amount;
-        if ((p[priceItem] | 0) < totalCost) return jsonResp(res, 400, { error: `${priceItem} 부족 (필요 ${totalCost})` });
+        if ((p[priceItem] | 0) < totalCost) return jsonResp(res, 400, { error: `${_ko(priceItem)} 부족 (필요 ${totalCost})` });
         const inv = { wood: p.wood, stone: p.stone };
         inv[priceItem] -= totalCost;
         db.updateInventory(playerId, inv.wood, inv.stone);
