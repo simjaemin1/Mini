@@ -9,7 +9,7 @@ function server(tag, villages) {   // 존 하나(이 프로세스 안) · 시계
   const H = require(path.join(ROOT, 'server/zone.js')).__testBind(); [console.log, console.warn, console.error] = l;
   const now0 = Date.now(), W = { H, T: now0, TMP, Terrain: require(path.join(ROOT, 'public/terrain.js')), Fresh: require(path.join(ROOT, 'server/freshfish.js')), FG: require(path.join(ROOT, 'server/fish-goods.js')), K: H.Kcal }; Date.now = () => W.T;
   { const all = JSON.parse(rd('server/hanbando-terrain.json')); W.Terrain.setZonesMeta(require(path.join(ROOT, 'server/zone-config')).ZONES); for (const k of Object.keys(all)) W.Terrain.setHardcoded(k, all[k]); }   // 화면이 받는 지형 그대로(99-main)
-  W.season = (s) => { W.T += ((DAY[s] - H.gameDayNow() % 146097 + 146097) % 146097) * H._SEASON_DAY_MS; if (H.gameDayNow() % 146097 !== DAY[s]) throw new Error('날'); H.Fishing.fishCells.clear(); H.Fishing.fishBuckets.clear(); };
+  W.season = (s) => { W.T = (10 * 146097 + DAY[s]) * H._SEASON_DAY_MS; if (H.gameDayNow() % 146097 !== DAY[s]) throw new Error('날'); H.Fishing.fishCells.clear(); H.Fishing.fishBuckets.clear(); };   // 시계는 못 박는다(윤년 한 바퀴 열 번째의 그 날 첫 순간) — 무는 종이 날마다 달라 벽시계로 두면 판마다 수가 움직인다
   W.kindAt = (x, y) => { const g = H._castTargetFor({ x, y }); if (!g) return null; if (g.sp.kind === 'sea') return 'sea'; return g.sp.kind === 'lake' || g.sp.kind === 'mouth' ? 'lake' : g.sp.estuary ? 'lower' : 'mid'; };
   const pd = new Map(); W.dist = (a, b, max) => { const k = [a.x, a.y, b.x, b.y].map((v) => FL(v / S)).join(), r = pd.get(k); if (r !== undefined) return r; const tx = FL(b.x / S), ty = FL(b.y / S), O = H._t2262Open(a.x, a.y, true, max || 650, (x, y) => (Math.abs(x - tx) <= 1 && Math.abs(y - ty) <= 1 ? [x, y] : null)); H._t2262Run(O, Infinity); const d = O.res ? O.res.d : Infinity; pd.set(k, d); return d; };
   const got = [], body = { playerId: 'g57', id: 'g57', name: 'g57', x: 0, y: 0, isNpc: false, hunger: 50, thirst: 60, hp: 100, maxHp: 100, inventory: {}, toolItems: [], ws: { readyState: 1, send: (s) => { const m = JSON.parse(s); if (m.type === 'reach_hint') got.push(m); } } };
@@ -37,18 +37,18 @@ function client(W, src) {
       bodyNeed: { thirst: 0, hunger: Math.max(st, x && x.home ? 0 : Math.min(st, 1) * 2), cold: 0 }, bag: q.bag || {}, boardFood: () => null, nearRes: () => null, recipes: { crude_rod: { cost: { twig: 1, fiber: 2 }, label: '막대 낚싯대' } }, bldRecipes: {}, cookRecipes: CR, tools: [{ id: 'r1', type: 'crude_rod', d: 25 }], held: 'r1', winterOff: true, fed: true, hunger: q.hunger, season: q.season,
       fishPile: { st, go: run('onbFishGo'), drain: DRAIN, sps: SPS, cookSec: 20, fishSec: 0, at: { x: q.x, y: q.y } }, myFire: fire, cookHere: !!fire && Math.hypot(fire.x - q.x, fire.y - q.y) <= 64, lineCut: () => false,
       fishWater: () => run('onbFishWater(__c)'), fishRiver: () => run('typeof onbRiverIn === "function" ? onbRiverIn(__c) : null'), riverGo: run('typeof onbRiverGo !== "undefined" ? onbRiverGo : null'),
-      reach: (k, i) => { if (k === 'food') return { ok: false }; if (k !== 'spot') return null; asks.push(i); const A = (q.answer || ((p, a, b) => W.ask(p, a, b)))(q, k, i); if (A) { X.__A = A; run('onbReachTake(__A)'); } return A; } }, x && x.home ? { homeOwn: true, greet: null, bodyNeed: { thirst: 0, hunger: st, cold: 0 } } : {}, (x && x.I) || {});
+      reach: (k, i) => { if (k === 'food') return { ok: false }; if (k !== 'spot') return null; asks.push(i); const A = (q.answer || ((p, a, b) => W.ask(p, a, b)))(q, k, i); if (A) { X.__A = A; run('onbReachTake(__A)'); } return A; } }, x && x.home ? { homeOwn: true, state: { vid: 1, contribution: 99, firstDone: true }, greet: { vid: 1, lines: ['', '.'] }, bodyNeed: { thirst: 0, hunger: st, cold: 0 } } : {}, (x && x.I) || {});
     const p = run('(() => { const p = onbNextPlan(__I); onbFishPileNote(p, __I); return p; })()'); return p ? Object.assign({}, p, { text: (p.guide || []).map((g) => (typeof g === 'string' ? g : g.k ? `[${g.k}]` : '')).join('') } ) : null;
   };
   return { X, run, plan, reset, asks, FX, CR, DRAIN };
 }
 // 허기 from → 59 까지 칸만 따른다. 불은 처음 선 물가 하나뿐(강에서 낚은 것도 지고 돌아와 굽는다 — 강에 가장 불리한 자리). 던지기 · 무는 종 · 창 · 어장은 서버 함수, 걷기는 서버 길 걸음.
 function meal(W, C1, at, season, from, react) {
-  const { H, K } = W, F = H.Fishing, q = { x: at.x, y: at.y, hunger: from, bag: {}, season, fire: { x: at.x, y: at.y } }, r = { sec: 0, casts: 0, lost: 0, caught: 0, walk: 0, river: 0, turns: 0, min: from }; C1.reset(); let last = '';
+  const { H, K } = W, F = H.Fishing, q = { x: at.x, y: at.y, hunger: from, bag: {}, season, fire: { x: at.x, y: at.y } }, r = { sec: 0, casts: 0, lost: 0, caught: 0, walk: 0, river: 0, turns: 0, flip: 0, min: from }; C1.reset(); let last = '';
   const pass = (s) => { r.sec += s; W.T += s * 1000; q.hunger -= s * C1.DRAIN; r.min = Math.min(r.min, q.hunger); }, move = (t) => { const d = W.dist(q, t); if (!(d < Infinity)) { r.stuck = true; return; } r.walk += d; pass(d / SPS); q.x = t.x; q.y = t.y; };
   while (r.sec < 5400 && !r.stuck && q.hunger < 59) {
     const p = C1.plan(q); if (!p) { r.why = '칸 없음'; break; }
-    if (p.item !== last && p.riverGo) r.turns++; last = p.item;
+    if (p.item !== last && p.riverGo) { r.turns++; if (r.turns > 1 && r.casts === r.at) r.flip++; r.at = r.casts; } last = p.item;
     if (p.riverGo) { if (!r.river) r.river = W.dist(q, p.riverGo); move(p.riverGo); continue; }
     if (p.selfFood === 'fish') {
       const g = H._castTargetFor(q); if (!g) { r.why = '못 던짐'; break; }
