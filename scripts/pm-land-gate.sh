@@ -15,7 +15,7 @@
 #   A  1 손잡이 찾기 · 2 고른 하네스(분류표 core·srv·long 밖 + 만진 것 · 혼자 돌 것은 C 로) 하나씩 · 3 정본(--vclock --plan --par 2). 정본과 하네스가 나란히(무거운 것 둘).
 #      3b ★[T2302] opday = 운영 하루 짧은 판(`server-baseline-check --op-day --vclock` · 1020 · 42 × 6날 · 약 5분) — 정본 **뒤**에 같은 줄에서(나란히 아님).
 #         정본 판틀(하루 250 ms · 몸 1)은 켬 기본 T1444(남는 시간 일)를 안 겪는다(T2300) — 이 판은 겪는다(`T1422_LEISURE=idle` 이면 ✗ · T2302 미끼).
-#         기준선 = `--opday <json>` 또는 착지 나무의 `계측/서버기준선_2026-12-18_opday.json` · 없으면 ⚠(옛 나무) · `--no-opday` 면 안 돈다(요약에 ⚠ 한 줄).
+#         기준선 = `--opday <json>` 또는 착지 나무의 `계측/서버기준선_2026-12-29_opday.json` · 없으면 ⚠(옛 나무) · `--no-opday` 면 안 돈다(요약에 ⚠ 한 줄).
 #         --revert 가 있으면 되돌림 env 를 같이 싣지 않는다(정본이 바뀌는 착지는 opday 도 갈릴 수 있다 — ✗ 면 PM 이 읽고 기준선을 다시 굽는다).
 #   B  4-0 하네스 규약 lint(`test-harness-lint` · ✗ 면 규약 · 파일을 요약에) · 4 번들 `--check` · 랩 fp200(main 나무 ↔ 착지 나무 · --revert 면 착지 쪽에 되돌림 env) · [--lab: 랩 800날 여덟 수] · 5 e2e 여섯 + 덧 · test-ci-list.
 #      --revert + --old-canon 이면 되돌림 env 로 옛 정본을 같은 판으로 견준다(정본과 같이 나란히 · 무거운 것 둘).
@@ -186,7 +186,7 @@ canon_job() { # 3 정본
   [ -f "$TREE/$c" ] || c="$(cd "$(dirname "$c")" && pwd)/$(basename "$c")"
   step A030 canon "정본 $(basename "$c") 시드 $SEEDS" 6000 cf_sbc node scripts/server-baseline-check.js "$c" --vclock --plan "$PLAN" --par 2
 }
-OPDAY_DEFAULT="계측/서버기준선_2026-12-18_opday.json"
+OPDAY_DEFAULT="계측/서버기준선_2026-12-29_opday.json"
 opday_job() { # 3b ★[T2302] 운영 하루 짧은 판(정본 뒤 · 같은 줄) — 기준선의 시드 · 날 그대로(--plan 없이)
   if [ "$NO_OPDAY" = 1 ]; then stamped A031 opday || stamp A031 opday "⚠" "운영 하루 짧은 판(opday)" "--no-opday — 안 돎(T1444 갈래를 못 봄)" 0; return; fi
   local o="${OPDAY:-$OPDAY_DEFAULT}"

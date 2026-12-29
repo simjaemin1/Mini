@@ -24,7 +24,7 @@
 //     묶음은 이 계단에서 꺾인다 — 해 끝 끔비 서버 자 1.099 · `--house` 만 1.055 · 하루 24분만 ≈ 서버 자 · `--body-day` 0.879(몸 세계 T1335 0.733 · 보고 T1345 §1).
 //     다른 세계다 — `cond` 에 적히고 같은 조건으로만 견준다. 판 하루 10 ~ 25초(빠른 시계의 5 ~ 10배). 묶음 판을 빠른 시계로 만들면(`--make`) 경고 줄을 낸다.
 //   운영 하루 짧은 판(T2302): `--op-day` — 정본 조건(집 끔) + 하루 24분 + 몸 4. 켬 기본 T1444(남는 시간 일)를 무는 짧은 판(정본 판틀은 못 문다 · T2300).
-//     기준선 `계측/서버기준선_2026-12-18_opday.json`(1020 · 42 × 6날) · 견주기 `node scripts/server-baseline-check.js 계측/서버기준선_2026-12-18_opday.json --op-day --vclock --par 2`
+//     기준선 `계측/서버기준선_2026-12-29_opday.json`(1020 · 42 × 6날) · 견주기 `node scripts/server-baseline-check.js 계측/서버기준선_2026-12-29_opday.json --op-day --vclock --par 2`
 //     (착지 게이트 `pm-land-gate.sh` A 단계 opday 걸음 — 정본 뒤 · `--no-opday` 로 뺀다).
 //   전쟁 팔(T1041): `--war` [inf|front] — 몸 칸 하나만 바뀐다(inf = `VILLAGE_NPC_CAP=Infinity` 몸∞ · front = `T1041_WAR_BODY=1` 전쟁 마을만 몸 무제한) · `--days` 없으면 800날.
 //     만들기 `--make 계측/서버기준선_전쟁_<날짜>.json --war` · 견주기 `계측/서버기준선_전쟁_<날짜>.json --war` · 판 끝 전쟁 누계(선포 · 전투 · 사상 · 포로)를 곁에 적는다.
