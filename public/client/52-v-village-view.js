@@ -361,14 +361,19 @@ function vvJoinPlate(D) {
   return plate('인정 구성원입니다', ['할인 · 영토 안 집터', fee], [vvBtn('내 땅 정하기', 'data-vv="claim"', true), quit]);
 }
 
+// ★★[T2454 2026-12-30 · PM 카드] 모자란가 = 서버가 반올림 앞에서 센 수(`fill`) — 「지금 할 일」 칸과 같은 자. 종전 단추는 둘째 자리에서 반올림한 have < need 로 세서,
+//     3.996 / 4 인 움집을 칸은 "보태라" 하고 창은 "4/4 · 다 챙김"이라 단추가 없었다(여름 어촌1 12분 · 보고/T2448). `fill` 이 없는 서버(손잡이 끔)는 종전 셈.
+const vvLacks = (n) => (n.fill >= 0 ? n.fill >= 1 : n.have < n.need);
+//     보일 수 — 아직 모자란데 반올림이 다 찬 수로 보이면 둘째 자리에서 내린 수(3.99)
+const vvHave = (n) => (vvLacks(n) && n.have >= n.need ? Math.max(0, Math.round(n.need * 100 - 1) / 100) : n.have);
 function vvProj(D) {
   const P = D.projects || {};
   let h = `<div class="vv-plate"><div class="vv-line" style="margin-bottom:12px">${vvT('지금 하고 있는 일', 32, 'serif')}</div>`;
   h += (P.active || []).length ? `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:20px">${P.active.map((p, i) => {
-    const short = (p.needs || []).filter((n) => n.have < n.need);
+    const short = (p.needs || []).filter(vvLacks);
     return `<div class="vv-card vv-proj" data-kind="${vvEsc(p.kind)}">${vvFr}<div class="vv-line">${vvT(p.name, 28, 'serif')}${vvT(p.status || '', 18)}</div>`
       + `${p.frac != null ? `<div style="margin:12px 0">${vvBar(p.frac)}</div>` : '<div style="height:12px"></div>'}<div class="vv-col">`
-      + `${(p.needs || []).length ? vvT('필요한 것', 18) + vvT(`${p.needs.map((n) => `${n.item} ${n.have}/${n.need}`).join(' · ')}${short.length ? '' : ' · 다 챙김'}`, 22) : ''}`
+      + `${(p.needs || []).length ? vvT('필요한 것', 18) + vvT(`${p.needs.map((n) => `${n.item} ${vvHave(n)}/${n.need}`).join(' · ')}${short.length ? '' : ' · 다 챙김'}`, 22) : ''}`
       + `${(p.after || []).map((t) => vvT(t, 18)).join('')}</div>`
       + `${short.length ? `<div style="text-align:right;margin-top:12px">${vvBtn('재료 가져오기', `data-vv="bring" data-i="${i}"`)}</div>` : ''}</div>`;
   }).join('')}</div>` : vvEmpty('지금은 하고 있는 일이 없습니다.');

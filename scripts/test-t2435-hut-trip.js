@@ -6,7 +6,7 @@
 // 클라(vm · 제품 글자 · 단계 재료 · 무게 · 곡선은 서버 표):
 //   ① 칸 — 곡괭이를 만든 자리에서 다음 단계 재료를 마저 말함(단계 이름 · 드는 것 · 모자란 수) · 재료가 되면 그 자리에서 만들어 짐을 덜라 함 · 다 모이고 다 만들었으면 종전 돌아가기
 //   ② 고름 — 거리 · 짐 · 가진 것을 바꿔 가며, 하네스가 따로 센 "다 지을 때까지 걷는 초가 가장 짧은 쪽"과 같음
-//   ③ 걸음 배수가 단계마다 다닐 때보다 더 떨어져 0.6 밑이 되는 묶음은 안 말함
+//   ③ 걸음 배수가 단계마다 다닐 때보다 더 떨어져 0.6 밑이 되는 나무 · 돌 묶음은 안 말함(★[T2454] 풀은 가벼워 안 센다 — `test-t2454-build-guide`)
 //   ④ 돌아갈 때까지의 허기가 20 밑이면 종전대로 돌아감
 //   ⑤ 터 곁에서 본 갈대를 기억하면 풀은 거기서 · 가진 것과 지금 단계 몫은 두고 모자란 수만 · 연장이 없거나 자연물이 안 보이면 종전 칸
 //   ⑥ 걷기 — 칸대로만 하는 손님이 움집을 끝까지 짓고, 나간 번과 걸은 초가 종전보다 적고, 말이 뒤집히지 않음(여러 자리)
@@ -70,7 +70,7 @@ function tour(G, c, here, all) {
   return R;
 }
 function best(G, here, all) {
-  const out = []; for (let a = 0; a <= 2; a++) for (let b = 0; b <= 1; b++) for (const f of [0, 2, 3]) out.push(tour(G, { wood: a, stone: b, fiber: f }, here, all));
+  const out = []; for (let a = 0; a <= 2; a++) for (let b = 0; b <= 1; b++) for (const f of [0, 2, 3]) { const q = tour(G, { wood: a, stone: b, fiber: f }, here, all); if (f) q.low = tour(G, { wood: a, stone: b, fiber: 0 }, here, all).low; out.push(q); }   // ★[T2454] 0.6 규칙은 나무 · 돌 묶음에만(풀 열두 개 3.6 kg 은 안 센다)
   const z = out[0], m = Math.min(...out.filter((q) => q.first > 0 && q.low >= Math.min(0.6, z.low) - 1e-9).map((q) => q.t));
   return { ahead: m < z.t - 1e-9, gap: Math.abs(z.t - m) };
 }
@@ -149,7 +149,7 @@ const old = LB.swap(LSRC, 'if (p && p.homeStep) p = p.target && ONB_HUT_SITE[p.n
 ok(w1.every(([, q], i) => q.done && q.turns === 0 && q.trips <= w0[i][1].trips && q.t <= w0[i][1].t) && w1.filter(([, q], i) => q.trips < w0[i][1].trips && q.t < w0[i][1].t).length >= 3, '⑥ 칸대로만 걸어 움집을 다 지음 · 나간 번과 걸은 초가 종전보다 적음 · 안 뒤집힘', '\n      ' + w1.map(([n, q], i) => `${n}: 종전 ${J(w0[i][1])} → ${J(q)}`).join('\n      '));
 
 console.log('\n미끼');
-const b2 = LB.swap(LSRC, 'const v = onbLoadMul(kg / C.cap), d = st(p, q);', 'const v = 1, d = st(p, q);'), b3 = LB.swap(LSRC, 'r.low < Math.min(ONB_HUT_SLOW, zero.low) - 1e-9 || ', ''), b4 = LB.swap(LSRC, ' || !fed(r, can.filter((k) => c[k] > 0).length)', ''), b5 = LB.swap(LSRC, 'n = want[q] - (bag[q] || 0) - (fl[q] | 0), g1 =', 'n = want[q], g1 ='), b6 = LB.swap(LSRC, 'if (r && !r.cut && !r.land) onbHutReed = {', 'if (false) onbHutReed = {');
+const b2 = LB.swap(LSRC, 'const v = onbLoadMul(kg / C.cap), d = st(p, q);', 'const v = 1, d = st(p, q);'), b3 = LB.swap(LSRC, 'lowOf(c, r) < Math.min(ONB_HUT_SLOW, zero.low) - 1e-9 || ', ''), b4 = LB.swap(LSRC, ' || !fed(r, can.filter((k) => c[k] > 0).length)', ''), b5 = LB.swap(LSRC, 'n = want[q] - (bag[q] || 0) - (fl[q] | 0), g1 =', 'n = want[q], g1 ='), b6 = LB.swap(LSRC, 'if (r && !r.cut && !r.land) onbHutReed = {', 'if (false) onbHutReed = {');
 const q2 = sweep(b2.src), q3 = slow(b3.src), q4 = hungry(b4.src), q5 = say(b5.src), q6 = say(b6.src);
 ok(old.n === 1 && w0.some(([, q], i) => q.trips > w1[i][1].trips), '미끼 ㉠ 늘 종전 칸 → ⑥ 빨강 — 바꾼 자리 1곳', J(w0.map(([, q]) => q.trips)));
 ok(b2.n === 1 && q2.bad.length > 0, '미끼 ㉡ 짐을 안 셈 → ② 빨강 — 바꾼 자리 1곳', q2.bad.length);
