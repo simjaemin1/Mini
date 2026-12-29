@@ -303,12 +303,13 @@ const ITEM_KEYS = (view) => {   // 품목이 서는 자리 전부(④)
       '하루 수요 `use` = econ 소비 EMA(`_consEMA` · `daysOf` 의 분모 그대로) · 소비 0 이면 키 없음', S.rows.filter((r) => 'use' in r).slice(0, 3).map((r) => `${r.ko} ${r.use}/날`).join(' · '));
     // 모자람 · 넘침 줄 = 장부 래치 — 장부의 후보 집합(곳간 키 ∪ 소비 EMA 키 · `events.js itemsOf`)을 따로 훑어 대조한다
     const cand = [...new Set([...Object.keys(sto), ...Object.keys(ema)])].filter((r) => r.charCodeAt(0) !== 95);
+    const day = V.villageViewSrc(VID).day, askUse = (r) => Ev.t2441Use(+ema[r] || 0, vil.econ, r, day);   // ★[T2441] 「모자란 것」 줄은 모자람 래치가 본 바로잡은 쓰임으로 적는다(새 마을 첫 달만 다르다)
     const want = (k) => cand.filter((r) => { const d = L.detOf(VID, r); return d && d[k]; });
     const chk = (k) => {
       const w = want(k), got = S[k];
       const wc = w.filter((r) => !VV.isLumped(r));
       return got.rows.length === wc.length && got.rows.length + got.withheld === w.length
-        && got.rows.every((x) => { const it = all.find((y) => y.r === x.res), e = +ema[x.res] || 0; return wc.includes(x.res) && x.qty === (it ? it.q : 0) && x.daysOf === (e > 0 ? r2(x.qty / e, 1) : null) && (e > 0 ? x.use === r2(e, 2) : !('use' in x)); });
+        && got.rows.every((x) => { const it = all.find((y) => y.r === x.res), e = k === 'short' ? askUse(x.res) : +ema[x.res] || 0; return wc.includes(x.res) && x.qty === (it ? it.q : 0) && x.daysOf === (e > 0 ? r2(x.qty / e, 1) : null) && (e > 0 ? x.use === r2(e, 2) : !('use' in x)); });
     };
     ok(chk('short') && chk('glut'), '모자란 것 · 남는 것 줄 = 사건 장부 래치(`detOf().short/glut`) 전부 · 양 = 곳간 스냅숏(없으면 0) · 며칠치 · 하루 수요 · 뭉뚱그린 것은 빼고 센다',
       `모자람 ${S.short.rows.length}(+뺀 ${S.short.withheld}) · 넘침 ${S.glut.rows.length}(+뺀 ${S.glut.withheld})`);
@@ -322,7 +323,7 @@ const ITEM_KEYS = (view) => {   // 품목이 서는 자리 전부(④)
       sto[zr] = 0; d.short = true;
       let vz = null; try { vz = VV.build(p, VID).view.store; } finally { d.short = was; if (had) sto[zr] = q0; else delete sto[zr]; }
       const z = vz && vz.short.rows.find((x) => x.res === zr);
-      ok(!!z && z.qty === 0 && z.daysOf === 0 && z.use === r2(ema[zr], 2) && !vz.rows.some((x) => x.res === zr), '바닥난 물건의 모자람 = 양 0 · 0일치 · 하루 수요 그대로(곳간 줄엔 없다 — 스냅숏이 빼는 줄)', z ? JSON.stringify(z) : '-');
+      ok(!!z && z.qty === 0 && z.daysOf === 0 && z.use === r2(askUse(zr), 2) && !vz.rows.some((x) => x.res === zr), '바닥난 물건의 모자람 = 양 0 · 0일치 · 하루 수요 그대로(곳간 줄엔 없다 — 스냅숏이 빼는 줄)', z ? JSON.stringify(z) : '-');
       ok(JSON.stringify(VV.build(p, VID).view.store) === JSON.stringify(S), '곳간 · 래치를 되돌리면 창고 칸도 처음 그대로');
     }
     // 값 래치 — 장부가 자기평균 창(`PRICE_WIN`)만큼 지켜본 물건에서만 키가 선다

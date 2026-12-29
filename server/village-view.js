@@ -267,7 +267,11 @@ function _store(src, vil, inv) {
   const latch = (r, q, d) => {
     if (!d || !(d.short || d.glut)) return;
     if (isLumped(r)) { if (d.short) short.withheld++; if (d.glut) glut.withheld++; return; }
-    if (d.short) short.rows.push(line(r, q));
+    if (d.short) {
+      const o = line(r, q), u = Events.t2441Use(+ema[r] || 0, vil.econ, r, src.day);   // ★[T2441] 모자람 래치가 본 그 쓰임으로 남은 날을 적는다(끔 = 위 값 그대로) — 안 그러면 첫 달 「모자란 것」에 "79일치 남았습니다"가 붙는다
+      if (u !== (+ema[r] || 0) && u > 0) { o.daysOf = _r(q / u, 1); o.use = _r(u, 2); }
+      short.rows.push(o);
+    }
     if (d.glut) glut.rows.push(line(r, q));
   };
   for (const g of (inv && inv.groups) || []) for (const it of g.items || []) {
@@ -413,4 +417,4 @@ function tickAll() {
 }
 function stats() { return Object.assign({ openNow: OPEN.size, avgUs: ST.builds ? +(ST.buildUs / ST.builds).toFixed(1) : 0, tickMs: TICK_MS }, ST); }
 
-module.exports = { meOf: _me, init, build, pricesKey, open, close, isOpen, refresh, poke, tickAll, stats, toWinter, LUMPED, isLumped, SLOTS, TICK_MS };
+module.exports = { meOf: _me, __store: _store, init, build, pricesKey, open, close, isOpen, refresh, poke, tickAll, stats, toWinter, LUMPED, isLumped, SLOTS, TICK_MS };

@@ -1,0 +1,9 @@
+'use strict';
+// T2441 — 손님 판 표: node tab-guest.js 이름=<run.json|part-*.json>[,<door 없음>] …  부탁을 들은 분 · 채운 부탁 · 집터 문 · 쉬어 가기 · 집터 · 움집 · 허기
+const fs = require('fs'), path = require('path'), src = fs.readFileSync(path.join(__dirname, '..', 'T2405_2026-12-26', 'tab05.js'), 'utf8');
+const { segs } = new Function(src.match(/const segs = .*\n/)[0] + 'return { segs };')(), M = (s) => (s == null ? '없음' : (s / 60).toFixed(1));
+console.log('| 판 | 칸이 부탁을 처음 말함 | 채운 부탁(분) | 가입 | 집터 | 움집 | 쉬어 가기 분 | 낮은 허기(분) | 끝 허기 | 쓰러짐 | 낚음/던짐 |\n|---|---|---|---|---|---|---|---|---|---|---|');
+for (const a of process.argv.slice(2)) { const i = a.indexOf('='), j = JSON.parse(fs.readFileSync(a.slice(i + 1))), r = j.guests ? j.guests[0] : j, S = segs(r), N = r.notices, f = (re) => (N.find((x) => re.test(x[1])) || [])[0];
+  const ask = S.find((s) => /마을 부탁입니다/.test(s.guide)), rest = S.filter((s) => /쉬어 가기/.test(s.item)).reduce((t, s) => t + s.dur, 0), give = N.filter((x) => /바쳤습니다/.test(x[1])), k = (r.sick || []).filter((q) => q[1] && typeof q[1].hu === 'number'), lo = k.reduce((x, q) => (!x || q[1].hu < x[1].hu ? q : x), null);
+  console.log(`| ${a.slice(0, i)} | ${ask ? `${M(ask.start)} 「${ask.item}」` : '없음'} | ${give.map((g) => M(g[0])).join(' · ') || '없음'} | ${M((r.ms || {})['가입'])} | ${M((r.ms || {})['집터'] || f(/집터.*(잡|세웠|받)/))} | ${M(f(/움집.*(완성|다 지|지었)/))} | ${M(rest)} | ${lo ? `${Math.round(lo[1].hu)}(${M(lo[0])})` : '-'} | ${r.end ? Math.round(r.end.hunger) : k.length ? Math.round(k[k.length - 1][1].hu) : '-'} | ${(r.downs || []).length} | ${(r.catches || []).length}/${r.casts && r.casts.length != null ? r.casts.length : r.casts} |`);
+  if (process.env.V) { for (const s of S) if (s.dur > 20 || /부탁|쉬어|터/.test(s.item)) console.log(M(s.start), Math.round(s.dur), s.item, '·', String(s.guide).slice(0, 90)); for (const x of N) if (/바쳤|삯|권리|집터|움집|부탁|합류|마을 사람/.test(x[1])) console.log('  알림', M(x[0]), x[1].slice(0, 140)); } }
