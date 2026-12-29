@@ -158,7 +158,7 @@ ok(r.heavy.i === '떠나기 전에 짐 덜기' && /곡식 37개를 집터에 두
   // 미끼 — 제품 글자 한 자리를 바꾼 사본
   const bait = (src, a, b, green) => { const n = LB.count(src, a); let red = false; try { red = n === 1 && !green(src.split(a).join(b)); } catch (x) { red = false; } return { n, red }; };
   const cl = (g0) => (src) => g0(clientRun(src)); let q;
-  q = bait(LSRC, "onbVvOpenPlan(I, K) || onbMatPlan(I, K) || onbTripPlan(I, K, s);", "onbVvOpenPlan(I, K) || onbTripPlan(I, K, s);", cl(G.a)); ok(q.red, `미끼 ㉠ 마을 재료 걸음을 뺌 → ② 빨강 · 바꾼 자리 ${q.n}`);
+  q = bait(LSRC, "onbVvOpenPlan(I, K) || onbMatOrTrip(I, K, s);", "onbVvOpenPlan(I, K) || onbTripPlan(I, K, s);", cl(G.a)); ok(q.red, `미끼 ㉠ 마을 재료 걸음을 뺌 → ② 빨강 · 바꾼 자리 ${q.n}`);
   q = bait(LSRC, "const nd = (I.trip || I.matOn) ? null : I.vvNeed || null;", "const nd = I.vvNeed || null;", cl(G.b)); ok(q.red, `미끼 ㉡ 다 모으기 전에도 보태러 감 → ② 빨강 · 바꾼 자리 ${q.n}`);
   q = bait(LSRC, "r.way && r.min <= ONB_TRIP_MIN", "r.way", cl(G.c)); ok(q.red, `미끼 ㉢ 15분 문을 뺌 → ③ 빨강 · 바꾼 자리 ${q.n}`);
   q = bait(LSRC, "  if (T && T.back) return goHome(T.why || '', T);", "  if (T && T.back) return null;", cl(G.d)); ok(q.red, `미끼 ㉣ 돌아가는 걸음을 뺌 → ④ 빨강 · 바꾼 자리 ${q.n}`);

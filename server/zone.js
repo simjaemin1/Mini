@@ -19615,8 +19615,9 @@ function tryVillageSiteGive(player, vid, want) {
   savePlayer(player);
   sendInventory(player);
   const kv = Object.entries(r.taken).map(([k, q]) => `${ITEM_LABEL_SERVER[k] || k} ${q}개`).join(', ');
-  send(player.ws, { type: 'notice', text: `${g.vil.name ? g.vil.name + ' ' : ''}집터에 ${kv}를 놓았습니다.${Object.keys(r.over || {}).length ? ' 쓰고 남는 몫은 마을 곳간에 넣었습니다.' : ''}${r.done ? ' 이번 단계 재료가 다 찼습니다. 마을 기여가 1 늘었습니다.' : ''}` });
-  if (r.done) Onboarding.onSiteGive(player, true, vid | 0);
+  const lot = Onboarding.siteOpens(player);   // ★[T2442] 이 한 번이 빈터를 여나(시작 마을 이름 · null = 아니다)
+  send(player.ws, { type: 'notice', text: `${g.vil.name ? g.vil.name + ' ' : ''}집터에 ${kv}를 놓았습니다.${Object.keys(r.over || {}).length ? ' 쓰고 남는 몫은 마을 곳간에 넣었습니다.' : ''}${r.done ? ' 이번 단계 재료가 다 찼습니다. 마을 기여가 1 늘었습니다.' : ''}${lot != null ? ` ${lot ? `${lot} 마을 ` : ''}어귀 빈터에 내 터를 잡을 수 있습니다.` : ''}` });
+  Onboarding.onSiteGive(player, !!r.done, vid | 0);   // ★[T2442] 단계가 안 찼어도 부른다 — 기여는 `done` 일 때만 · 빈터는 받아들여진 한 번이면(끔이면 안 찬 한 번은 무동작)
   return r;
 }
 // ═══[2026-08-25 사건 레이어] 촌장 브리핑 · 마을 게시판 · 납품 ═══════════════
