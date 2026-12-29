@@ -654,7 +654,7 @@ function onbMyHome(c) {
 }
 let onbHomeSeen = null;   // ★[T2240] 본 제 집 { id, who }
 // ★[T2240] 서버가 건물을 헐었다고 알리면(덩이 내림이 아니라 `building_removed`) 그것이 기억한 제 집일 때 내린다
-function onbHomeGone(id) { if (onbHomeSeen && onbHomeSeen.id != null && onbHomeSeen.id === id) onbHomeSeen = null; if (onbHutSeen && onbHutSeen.id === id) onbHutSeen = null; }
+function onbHomeGone(id) { if (onbHomeSeen && onbHomeSeen.id != null && onbHomeSeen.id === id) onbHomeSeen = null; if (onbHutSeen && onbHutSeen.id === id) onbHutSeen = null; if (onbFireSeen && onbFireSeen.id === id) onbFireSeen = null; }
 // ★[T1086] 빈터 안 제 개인 사유지(첫 칸) — 클라가 이미 받은 사유지(`claim_added` · 존 로컬)를 읽기만 한다. { x, y 절대 중심, inside } | null
 function onbMyLot(c, off, me) {
   const s = onbState;
@@ -2971,9 +2971,11 @@ function onbNextPlan0(I) {
       //   ★[T2138] 쉼터가 있는 시작 마을(서버가 쉼터 자리를 실음 · T1204)은 종전 그대로 "쉼터는 n걸음" — 불 걸음은 쉼터가 없는 마을("모닥불 곁에서 쉬게")에서만
       const shOk = !!(s.shelter && I.greet && I.greet.vid === s.vid && s.shelter.vid === s.vid);
       //   ★[T2209] 불이 이미 섰으면(제 모닥불 · "불 곁에서 밤 나기" 꼴의 기다림 칸) 제 먹을 것 마련이 그 앞 — 불이 없으면 불 피우기가 먼저(종전 T2138 · 굽기에도 불이 든다)
-      const sf = I.myFire ? onbSelfFoodPlan(I, K) : null;
+      const F = onbFireKnown(I);   // ★[T2440] 보이는 제 불 · 덩이가 내려가 안 보이면 이 판에서 본 제 불
+      const sf = F ? onbSelfFoodPlan(I, K) : null;
       p = shOk ? null : onbFirePlan(I, K);
       if (p) p.fireStep = true;
+      if (p && F !== I.myFire) p = Object.assign(onbFirePlan(Object.assign({}, I, { myFire: F }), K), { fireStep: true });
       const nt = (p && p.noTree) ? p : null; if (nt) p = null;   // ★[T2365 ㉮] 불에 쓸 나무가 걸어서 안 닿음 — 다음 차례로(앞에 한 줄)
       if (p && p.fireStay && I.bodyNeed && !((I.bodyNeed.cold | 0) >= 1)) {   // ★[T2400 ②] 추위 무들이 없으면 불 곁에 세우지 않는다
         const wn = onbWarmNext(I, K);
@@ -2981,7 +2983,7 @@ function onbNextPlan0(I) {
         p = wn;
       }
       const door = () => (no ? onbDoorTail(I, s, onbIdlePlan(Object.assign({}, I, { idleAll: true }), K, s)) : null);   // ★[T2414] 빈터 없는 손님 — 안 고프면 문 여는 길이 하루치 모으기보다 먼저(`onbLateFirst` 와 같은 차례 · 불 피우기는 그 앞)
-      const dr = ((((I.bodyNeed) || {}).hunger | 0) >= 1 || (p && !I.myFire)) ? null : door();
+      const dr = ((((I.bodyNeed) || {}).hunger | 0) >= 1 || (p && !F)) ? null : door();
       if (dr || sf) p = dr || sf;
       p = p || onbSelfFoodPlan(I, K);   // ★[T2209] 집이 선 마을 사람 — 부탁이 없으면 "쉬어 가기" 대신 제 먹을 것 마련(집 없음 · 할 것 없음 = null → 종전)
       p = p || onbGuestFood(I, K);   // ★[T2399] 집 없는 손님도
@@ -3125,7 +3127,7 @@ function onbNextInputs() {
     // ★[T2138] 불 걸음 — 건축 레시피(모닥불 값) · 불 창 표(켬만) · 내 모닥불(내가 놓은 것 중 가장 가까운 것) · 보이는 자연물 가운데 가장 가까운 것(전부 이미 받은 것 · 읽기만)
     bldRecipes: (typeof buildingRecipes !== 'undefined' && buildingRecipes) || null,
     fireCfg: (typeof uiCfg !== 'undefined' && uiCfg && uiCfg.fire) || null,
-    myFire: onbMyFire(c),
+    ...onbFireIn(c),
     nearRes: (types, o) => onbNearRes(c, types, o),   // ★[T2316] o.twig = 잔가지 출처를 찾을 때(철 밖 잔가지 덤불 `bsTwig` 도 셈)
     nearReed: () => onbReedNear(c),   // ★[T2212] 맨손 E 가 갈대를 베는 물가 자리(본 칸 · 곧게 닿는 것 먼저)
     landWarn: () => onbLandWarn(c),   // ★[T2158] 줍기 앞 한 줄
@@ -3428,13 +3430,34 @@ function onbMyFire(c) {
   if (!who) return null;
   const ox = c.meta.worldOffsetX || 0, oy = c.meta.worldOffsetY || 0;
   const me = (typeof myAbsPredicted !== 'undefined' && myAbsPredicted) || null;
-  let best = null, bd = Infinity;
-  for (const b of c.buildings.values()) {
+  let best = null, bd = Infinity, bid = null;
+  for (const [id, b] of c.buildings) {
     if (!b || b.type !== 'campfire' || (((b.data && b.data.owner) || b.ownerId) !== who)) continue;
     const x = ox + b.x, y = oy + b.y, d = me ? Math.hypot(x - me.x, y - me.y) : 0;
-    if (d < bd) { bd = d; const f = (b.data && b.data.fire) || null; best = { x, y, lit: f ? f.lit !== false : true, hrs: f ? (+f.hrs || 0) : null }; }
+    if (d < bd) { bd = d; bid = b.id != null ? b.id : id; const f = (b.data && b.data.fire) || null; best = { x, y, lit: f ? f.lit !== false : true, hrs: f ? (+f.hrs || 0) : null }; }
   }
+  if (best) onbFireSeen = { id: bid, who, x: best.x, y: best.y };   // ★[T2440]
   return best;
+}
+// ★★[T2440 2026-12-29 · PM 카드] 제 모닥불도 기억한다(제 집 `onbHomeSeen` T2240 · 화덕 `onbCookWas` T2429 와 같은 꼴).
+//   뿌리: 서버는 내 덩이(32칸)에서 두 덩이 안의 건물만 보내 준다. 불에서 세 덩이째 금을 넘으면 제 불이 목록에서 빠져 칸이 「모닥불에 나무 3개」를 다시 시키고,
+//     그 나무가 금 안쪽이라 돌아서면 불이 다시 보여 「마을 창 열기」 · 「물가로 가기」 로 뒤집혔다(봄 광산4 새 손님 60분 판 셋 = 여든두 번 · 길면 9분 · 보고/T2440).
+//   잊는 때: 서버가 헐었다고 알림(`onbHomeGone`) · 그 자리 40걸음 안인데 안 보임(위 둘과 같은 수).
+let onbFireSeen = null;   // 이 판에서 본 제 모닥불 { id, who, x, y 절대 }
+const ONB_FIRE_BACK = 1280;   // 40걸음(px)
+function onbFireIn(c) { const F = onbMyFire(c); return { myFire: F, fireWas: F ? null : onbFireWas() }; }
+function onbFireWas() {   // 안 보일 때만 부른다
+  const M = onbFireSeen, me = (typeof myAbsPredicted !== 'undefined' && myAbsPredicted) || null;
+  if (!M || !me) return null;
+  const who = (typeof myPlayerId !== 'undefined' && myPlayerId) || (typeof myUsername !== 'undefined' && myUsername) || null;
+  if (M.who !== who || Math.hypot(M.x - me.x, M.y - me.y) <= ONB_FIRE_BACK) { onbFireSeen = null; return null; }
+  return { x: M.x, y: M.y, lit: true, hrs: null, was: true };
+}
+// 불을 새로 피울지 가르는 데만 쓴다(굽는 불 고르기는 종전 `I.myFire` · 서버 답). 추운 손님(추위 무들)은 종전대로 — 먼 불로 돌려세우지 않는다.
+//   불 창을 켠 판(`fireCfg` · 불이 꺼진다)도 종전대로 — 안 보이는 불이 아직 타는지 모른다.
+function onbFireKnown(I) {
+  if (I.myFire) return I.myFire;
+  return (I.fireWas && !I.fireCfg && !((((I.bodyNeed) || {}).cold | 0) >= 1)) ? I.fireWas : null;
 }
 // ★[T2173] 본 칸(안개 `_seenChunks` · 없으면 다 본 것)의 타는 모닥불(땅 층) 가운데 가장 가까운 것 → { x, y 절대, d } | null
 //   타는가 = 불 창 칸 `data.fire.lit`(T1565 켬) · 칸이 없으면 타는 불(T1565 끔 = 늘 탐 — 그림 `_t1630FireTgt` 과 같은 뜻). 남의 불도 곁에 서면 따뜻하다(서버 `isNearCampfire` 는 임자를 안 본다).
