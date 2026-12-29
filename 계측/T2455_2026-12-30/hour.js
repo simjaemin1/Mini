@@ -1,0 +1,1 @@
+const o=require('./win.json');for(const m in o){if(o[m].err)console.log(m,o[m].err);for(const k in o[m].hour){const r=o[m].hour[k];console.log([m,k,'던짐',r.casts,'낚음',r.caught,'놓침',r.miss,'빈',r.empty,'kg',r.kg,'곡식',r.grain,'대',r.rods,'걸음초',r.walkS,JSON.stringify(r.sp)].join(' '))}}

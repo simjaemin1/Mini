@@ -1,0 +1,1042 @@
+{
+ "off": {
+  "knob": null,
+  "lat": 150,
+  "sp": {
+   "carp": {
+    "ko": "잉어",
+    "kg": 2.5,
+    "win": 111,
+    "fight": 0,
+    "land": 0,
+    "last0": 261,
+    "last40": 261,
+    "last700": 811,
+    "lastNo": 261,
+    "kcal": 1600
+   },
+   "crucian": {
+    "ko": "붕어",
+    "kg": 0.3,
+    "win": 900,
+    "fight": 0,
+    "land": 0,
+    "last0": 1050,
+    "last40": 1050,
+    "last700": 1600,
+    "lastNo": 1050,
+    "kcal": 148.5
+   },
+   "catfish": {
+    "ko": "메기",
+    "kg": 1.5,
+    "win": 211,
+    "fight": 0,
+    "land": 0,
+    "last0": 361,
+    "last40": 361,
+    "last700": 911,
+    "lastNo": 361,
+    "kcal": 742.5
+   },
+   "snakehead": {
+    "ko": "가물치",
+    "kg": 1.5,
+    "win": 211,
+    "fight": 0,
+    "land": 0,
+    "last0": 361,
+    "last40": 361,
+    "last700": 911,
+    "lastNo": 361,
+    "kcal": 742.5
+   },
+   "mandarin": {
+    "ko": "쏘가리",
+    "kg": 0.75,
+    "win": 501,
+    "fight": 0,
+    "land": 0,
+    "last0": 651,
+    "last40": 651,
+    "last700": 1201,
+    "lastNo": 651,
+    "kcal": 371.25
+   },
+   "barbel": {
+    "ko": "누치",
+    "kg": 0.75,
+    "win": 501,
+    "fight": 0,
+    "land": 0,
+    "last0": 651,
+    "last40": 651,
+    "last700": 1201,
+    "lastNo": 651,
+    "kcal": 371.25
+   },
+   "minnow": {
+    "ko": "피라미",
+    "kg": 0.035,
+    "win": 900,
+    "fight": 0,
+    "land": 0,
+    "last0": 1050,
+    "last40": 1050,
+    "last700": 1600,
+    "lastNo": 1050,
+    "kcal": 17.325000000000003
+   },
+   "sweetfish": {
+    "ko": "은어",
+    "kg": 0.15,
+    "win": 900,
+    "fight": 0,
+    "land": 0,
+    "last0": 1050,
+    "last40": 1050,
+    "last700": 1600,
+    "lastNo": 1050,
+    "kcal": 74.25
+   },
+   "eel": {
+    "ko": "뱀장어",
+    "kg": 0.75,
+    "win": 501,
+    "fight": 0,
+    "land": 0,
+    "last0": 651,
+    "last40": 651,
+    "last700": 1201,
+    "lastNo": 651,
+    "kcal": 371.25
+   },
+   "loach": {
+    "ko": "미꾸라지",
+    "kg": 0.015,
+    "win": 900,
+    "fight": 0,
+    "land": 0,
+    "last0": 1050,
+    "last40": 1050,
+    "last700": 1600,
+    "lastNo": 1050,
+    "kcal": 7.425
+   }
+  },
+  "chk": {
+   "pressAgain": {
+    "land": 50,
+    "st": null,
+    "kg": 2.5,
+    "win": 111,
+    "fight": 0,
+    "n": 1,
+    "msgs": []
+   }
+  },
+  "hour": {
+   "autumn250": {
+    "casts": 374,
+    "caught": 202,
+    "empty": 0,
+    "miss": 172,
+    "kg": 60.6,
+    "kcal": 29997,
+    "moves": 3,
+    "walkS": 6,
+    "sp": {
+     "crucian": 202
+    },
+    "missSp": {
+     "carp": 172
+    },
+    "grain": 12.2,
+    "rods": 15,
+    "cand": 26,
+    "grainStay": null
+   },
+   "autumn350": {
+    "casts": 382,
+    "caught": 197,
+    "empty": 0,
+    "miss": 185,
+    "kg": 59.1,
+    "kcal": 29254.5,
+    "moves": 3,
+    "walkS": 6,
+    "sp": {
+     "crucian": 197
+    },
+    "missSp": {
+     "carp": 185
+    },
+    "grain": 11.9,
+    "rods": 16,
+    "cand": 26,
+    "grainStay": null
+   },
+   "spring250": {
+    "casts": 607,
+    "caught": 498,
+    "empty": 0,
+    "miss": 109,
+    "kg": 230,
+    "kcal": 113530.72499999977,
+    "moves": 13,
+    "walkS": 51,
+    "sp": {
+     "barbel": 140,
+     "crucian": 109,
+     "minnow": 133,
+     "mandarin": 116
+    },
+    "missSp": {
+     "carp": 109
+    },
+    "grain": 46.3,
+    "rods": 25,
+    "cand": 34,
+    "grainStay": null
+   },
+   "spring350": {
+    "casts": 602,
+    "caught": 486,
+    "empty": 0,
+    "miss": 116,
+    "kg": 206.7,
+    "kcal": 101960.09999999976,
+    "moves": 12,
+    "walkS": 49,
+    "sp": {
+     "mandarin": 106,
+     "crucian": 133,
+     "minnow": 138,
+     "barbel": 109
+    },
+    "missSp": {
+     "carp": 116
+    },
+    "grain": 41.6,
+    "rods": 25,
+    "cand": 34,
+    "grainStay": null
+   },
+   "winter250": {
+    "casts": 370,
+    "caught": 370,
+    "empty": 0,
+    "miss": 0,
+    "kg": 111,
+    "kcal": 54945,
+    "moves": 7,
+    "walkS": 14,
+    "sp": {
+     "crucian": 370
+    },
+    "missSp": {},
+    "grain": 22.4,
+    "rods": 15,
+    "cand": 42,
+    "grainStay": null
+   },
+   "winter350": {
+    "casts": 365,
+    "caught": 365,
+    "empty": 0,
+    "miss": 0,
+    "kg": 109.5,
+    "kcal": 54202.5,
+    "moves": 7,
+    "walkS": 14,
+    "sp": {
+     "crucian": 365
+    },
+    "missSp": {},
+    "grain": 22.1,
+    "rods": 15,
+    "cand": 42,
+    "grainStay": null
+   }
+  }
+ },
+ "a": {
+  "knob": "a",
+  "lat": 150,
+  "sp": {
+   "carp": {
+    "ko": "잉어",
+    "kg": 2.5,
+    "win": 350,
+    "fight": 750,
+    "land": 759,
+    "last0": 500,
+    "last40": 500,
+    "last700": 1050,
+    "lastNo": 500,
+    "kcal": 1600
+   },
+   "crucian": {
+    "ko": "붕어",
+    "kg": 0.3,
+    "win": 900,
+    "fight": 0,
+    "land": 0,
+    "last0": 1050,
+    "last40": 1050,
+    "last700": 1600,
+    "lastNo": 1050,
+    "kcal": 148.5
+   },
+   "catfish": {
+    "ko": "메기",
+    "kg": 1.5,
+    "win": 350,
+    "fight": 231,
+    "land": 231,
+    "last0": 500,
+    "last40": 500,
+    "last700": 1050,
+    "lastNo": 500,
+    "kcal": 742.5
+   },
+   "snakehead": {
+    "ko": "가물치",
+    "kg": 1.5,
+    "win": 350,
+    "fight": 231,
+    "land": 231,
+    "last0": 500,
+    "last40": 500,
+    "last700": 1050,
+    "lastNo": 500,
+    "kcal": 742.5
+   },
+   "mandarin": {
+    "ko": "쏘가리",
+    "kg": 0.75,
+    "win": 501,
+    "fight": 0,
+    "land": 0,
+    "last0": 651,
+    "last40": 651,
+    "last700": 1201,
+    "lastNo": 651,
+    "kcal": 371.25
+   },
+   "barbel": {
+    "ko": "누치",
+    "kg": 0.75,
+    "win": 501,
+    "fight": 0,
+    "land": 0,
+    "last0": 651,
+    "last40": 651,
+    "last700": 1201,
+    "lastNo": 651,
+    "kcal": 371.25
+   },
+   "minnow": {
+    "ko": "피라미",
+    "kg": 0.035,
+    "win": 900,
+    "fight": 0,
+    "land": 0,
+    "last0": 1050,
+    "last40": 1050,
+    "last700": 1600,
+    "lastNo": 1050,
+    "kcal": 17.325000000000003
+   },
+   "sweetfish": {
+    "ko": "은어",
+    "kg": 0.15,
+    "win": 900,
+    "fight": 0,
+    "land": 0,
+    "last0": 1050,
+    "last40": 1050,
+    "last700": 1600,
+    "lastNo": 1050,
+    "kcal": 74.25
+   },
+   "eel": {
+    "ko": "뱀장어",
+    "kg": 0.75,
+    "win": 501,
+    "fight": 0,
+    "land": 0,
+    "last0": 651,
+    "last40": 651,
+    "last700": 1201,
+    "lastNo": 651,
+    "kcal": 371.25
+   },
+   "loach": {
+    "ko": "미꾸라지",
+    "kg": 0.015,
+    "win": 900,
+    "fight": 0,
+    "land": 0,
+    "last0": 1050,
+    "last40": 1050,
+    "last700": 1600,
+    "lastNo": 1050,
+    "kcal": 7.425
+   }
+  },
+  "chk": {
+   "pressAgain": {
+    "land": 825,
+    "st": "fight",
+    "kg": 2.5,
+    "win": 350,
+    "fight": 750,
+    "n": 1,
+    "msgs": [
+     "끌어올",
+     "끌어올",
+     "끌어올"
+    ]
+   }
+  },
+  "hour": {
+   "autumn250": {
+    "casts": 291,
+    "caught": 266,
+    "empty": 25,
+    "miss": 0,
+    "kg": 387.8,
+    "kcal": 242711,
+    "moves": 21,
+    "walkS": 90,
+    "sp": {
+     "crucian": 126,
+     "carp": 140
+    },
+    "missSp": {},
+    "grain": 99.1,
+    "rods": 12,
+    "cand": 26,
+    "grainStay": null
+   },
+   "autumn350": {
+    "casts": 311,
+    "caught": 304,
+    "empty": 7,
+    "miss": 0,
+    "kg": 390.4,
+    "kcal": 242548,
+    "moves": 21,
+    "walkS": 90,
+    "sp": {
+     "carp": 136,
+     "crucian": 168
+    },
+    "missSp": {},
+    "grain": 99,
+    "rods": 13,
+    "cand": 26,
+    "grainStay": null
+   },
+   "spring250": {
+    "casts": 576,
+    "caught": 576,
+    "empty": 0,
+    "miss": 0,
+    "kg": 490.2,
+    "kcal": 284044.45000000065,
+    "moves": 29,
+    "walkS": 107,
+    "sp": {
+     "crucian": 119,
+     "carp": 115,
+     "minnow": 126,
+     "mandarin": 111,
+     "barbel": 105
+    },
+    "missSp": {},
+    "grain": 115.9,
+    "rods": 24,
+    "cand": 34,
+    "grainStay": null
+   },
+   "spring350": {
+    "casts": 553,
+    "caught": 553,
+    "empty": 0,
+    "miss": 0,
+    "kg": 470.7,
+    "kcal": 269728.95000000065,
+    "moves": 28,
+    "walkS": 105,
+    "sp": {
+     "crucian": 105,
+     "barbel": 125,
+     "carp": 102,
+     "mandarin": 115,
+     "minnow": 106
+    },
+    "missSp": {},
+    "grain": 110.1,
+    "rods": 23,
+    "cand": 34,
+    "grainStay": null
+   },
+   "winter250": {
+    "casts": 379,
+    "caught": 379,
+    "empty": 0,
+    "miss": 0,
+    "kg": 113.7,
+    "kcal": 56281.5,
+    "moves": 7,
+    "walkS": 14,
+    "sp": {
+     "crucian": 379
+    },
+    "missSp": {},
+    "grain": 23,
+    "rods": 16,
+    "cand": 42,
+    "grainStay": null
+   },
+   "winter350": {
+    "casts": 353,
+    "caught": 353,
+    "empty": 0,
+    "miss": 0,
+    "kg": 105.9,
+    "kcal": 52420.5,
+    "moves": 7,
+    "walkS": 14,
+    "sp": {
+     "crucian": 353
+    },
+    "missSp": {},
+    "grain": 21.4,
+    "rods": 15,
+    "cand": 42,
+    "grainStay": null
+   }
+  }
+ },
+ "b": {
+  "knob": "b",
+  "lat": 150,
+  "sp": {
+   "carp": {
+    "ko": "잉어",
+    "kg": 2.5,
+    "win": 350,
+    "fight": 1100,
+    "land": 1122,
+    "last0": 500,
+    "last40": 500,
+    "last700": 1050,
+    "lastNo": 500,
+    "kcal": 1600
+   },
+   "crucian": {
+    "ko": "붕어",
+    "kg": 0.3,
+    "win": 350,
+    "fight": 78,
+    "land": 99,
+    "last0": 500,
+    "last40": 500,
+    "last700": 1050,
+    "lastNo": 500,
+    "kcal": 148.5
+   },
+   "catfish": {
+    "ko": "메기",
+    "kg": 1.5,
+    "win": 350,
+    "fight": 581,
+    "land": 594,
+    "last0": 500,
+    "last40": 500,
+    "last700": 1050,
+    "lastNo": 500,
+    "kcal": 742.5
+   },
+   "snakehead": {
+    "ko": "가물치",
+    "kg": 1.5,
+    "win": 350,
+    "fight": 581,
+    "land": 594,
+    "last0": 500,
+    "last40": 500,
+    "last700": 1050,
+    "lastNo": 500,
+    "kcal": 742.5
+   },
+   "mandarin": {
+    "ko": "쏘가리",
+    "kg": 0.75,
+    "win": 350,
+    "fight": 244,
+    "land": 264,
+    "last0": 500,
+    "last40": 500,
+    "last700": 1050,
+    "lastNo": 500,
+    "kcal": 371.25
+   },
+   "barbel": {
+    "ko": "누치",
+    "kg": 0.75,
+    "win": 350,
+    "fight": 244,
+    "land": 264,
+    "last0": 500,
+    "last40": 500,
+    "last700": 1050,
+    "lastNo": 500,
+    "kcal": 371.25
+   },
+   "minnow": {
+    "ko": "피라미",
+    "kg": 0.035,
+    "win": 350,
+    "fight": 5,
+    "land": 33,
+    "last0": 500,
+    "last40": 500,
+    "last700": 1050,
+    "lastNo": 500,
+    "kcal": 17.325000000000003
+   },
+   "sweetfish": {
+    "ko": "은어",
+    "kg": 0.15,
+    "win": 350,
+    "fight": 33,
+    "land": 33,
+    "last0": 500,
+    "last40": 500,
+    "last700": 1050,
+    "lastNo": 500,
+    "kcal": 74.25
+   },
+   "eel": {
+    "ko": "뱀장어",
+    "kg": 0.75,
+    "win": 350,
+    "fight": 244,
+    "land": 264,
+    "last0": 500,
+    "last40": 500,
+    "last700": 1050,
+    "lastNo": 500,
+    "kcal": 371.25
+   },
+   "loach": {
+    "ko": "미꾸라지",
+    "kg": 0.015,
+    "win": 350,
+    "fight": 2,
+    "land": 33,
+    "last0": 500,
+    "last40": 500,
+    "last700": 1050,
+    "lastNo": 500,
+    "kcal": 7.425
+   }
+  },
+  "chk": {
+   "pressAgain": {
+    "land": 1155,
+    "st": "fight",
+    "kg": 2.5,
+    "win": 350,
+    "fight": 1100,
+    "n": 1,
+    "msgs": [
+     "끌어올",
+     "끌어올",
+     "끌어올"
+    ]
+   }
+  },
+  "hour": {
+   "autumn250": {
+    "casts": 313,
+    "caught": 294,
+    "empty": 19,
+    "miss": 0,
+    "kg": 389.6,
+    "kcal": 242514.5,
+    "moves": 21,
+    "walkS": 90,
+    "sp": {
+     "crucian": 157,
+     "carp": 137
+    },
+    "missSp": {},
+    "grain": 99,
+    "rods": 13,
+    "cand": 26,
+    "grainStay": null
+   },
+   "autumn350": {
+    "casts": 305,
+    "caught": 287,
+    "empty": 18,
+    "miss": 0,
+    "kg": 394.1,
+    "kcal": 245829.5,
+    "moves": 21,
+    "walkS": 90,
+    "sp": {
+     "carp": 140,
+     "crucian": 147
+    },
+    "missSp": {},
+    "grain": 100.3,
+    "rods": 13,
+    "cand": 26,
+    "grainStay": null
+   },
+   "spring250": {
+    "casts": 562,
+    "caught": 562,
+    "empty": 0,
+    "miss": 0,
+    "kg": 502.8,
+    "kcal": 289938.7500000005,
+    "moves": 29,
+    "walkS": 107,
+    "sp": {
+     "barbel": 128,
+     "carp": 114,
+     "crucian": 105,
+     "minnow": 100,
+     "mandarin": 115
+    },
+    "missSp": {},
+    "grain": 118.3,
+    "rods": 23,
+    "cand": 34,
+    "grainStay": null
+   },
+   "spring350": {
+    "casts": 543,
+    "caught": 543,
+    "empty": 0,
+    "miss": 0,
+    "kg": 489.4,
+    "kcal": 286185.95000000054,
+    "moves": 29,
+    "walkS": 107,
+    "sp": {
+     "mandarin": 94,
+     "barbel": 108,
+     "carp": 122,
+     "minnow": 126,
+     "crucian": 93
+    },
+    "missSp": {},
+    "grain": 116.8,
+    "rods": 22,
+    "cand": 34,
+    "grainStay": null
+   },
+   "winter250": {
+    "casts": 370,
+    "caught": 370,
+    "empty": 0,
+    "miss": 0,
+    "kg": 111,
+    "kcal": 54945,
+    "moves": 7,
+    "walkS": 14,
+    "sp": {
+     "crucian": 370
+    },
+    "missSp": {},
+    "grain": 22.4,
+    "rods": 15,
+    "cand": 42,
+    "grainStay": null
+   },
+   "winter350": {
+    "casts": 352,
+    "caught": 352,
+    "empty": 0,
+    "miss": 0,
+    "kg": 105.6,
+    "kcal": 52272,
+    "moves": 6,
+    "walkS": 12,
+    "sp": {
+     "crucian": 352
+    },
+    "missSp": {},
+    "grain": 21.3,
+    "rods": 15,
+    "cand": 42,
+    "grainStay": null
+   }
+  }
+ },
+ "c": {
+  "knob": "c",
+  "lat": 150,
+  "sp": {
+   "carp": {
+    "ko": "잉어",
+    "kg": 2.5,
+    "win": 350,
+    "fight": 0,
+    "land": 0,
+    "last0": 500,
+    "last40": 500,
+    "last700": 1050,
+    "lastNo": 500,
+    "kcal": 1600
+   },
+   "crucian": {
+    "ko": "붕어",
+    "kg": 0.3,
+    "win": 350,
+    "fight": 0,
+    "land": 0,
+    "last0": 500,
+    "last40": 500,
+    "last700": 1050,
+    "lastNo": 500,
+    "kcal": 148.5
+   },
+   "catfish": {
+    "ko": "메기",
+    "kg": 1.5,
+    "win": 350,
+    "fight": 0,
+    "land": 0,
+    "last0": 500,
+    "last40": 500,
+    "last700": 1050,
+    "lastNo": 500,
+    "kcal": 742.5
+   },
+   "snakehead": {
+    "ko": "가물치",
+    "kg": 1.5,
+    "win": 350,
+    "fight": 0,
+    "land": 0,
+    "last0": 500,
+    "last40": 500,
+    "last700": 1050,
+    "lastNo": 500,
+    "kcal": 742.5
+   },
+   "mandarin": {
+    "ko": "쏘가리",
+    "kg": 0.75,
+    "win": 350,
+    "fight": 0,
+    "land": 0,
+    "last0": 500,
+    "last40": 500,
+    "last700": 1050,
+    "lastNo": 500,
+    "kcal": 371.25
+   },
+   "barbel": {
+    "ko": "누치",
+    "kg": 0.75,
+    "win": 350,
+    "fight": 0,
+    "land": 0,
+    "last0": 500,
+    "last40": 500,
+    "last700": 1050,
+    "lastNo": 500,
+    "kcal": 371.25
+   },
+   "minnow": {
+    "ko": "피라미",
+    "kg": 0.035,
+    "win": 350,
+    "fight": 0,
+    "land": 0,
+    "last0": 500,
+    "last40": 500,
+    "last700": 1050,
+    "lastNo": 500,
+    "kcal": 17.325000000000003
+   },
+   "sweetfish": {
+    "ko": "은어",
+    "kg": 0.15,
+    "win": 350,
+    "fight": 0,
+    "land": 0,
+    "last0": 500,
+    "last40": 500,
+    "last700": 1050,
+    "lastNo": 500,
+    "kcal": 74.25
+   },
+   "eel": {
+    "ko": "뱀장어",
+    "kg": 0.75,
+    "win": 350,
+    "fight": 0,
+    "land": 0,
+    "last0": 500,
+    "last40": 500,
+    "last700": 1050,
+    "lastNo": 500,
+    "kcal": 371.25
+   },
+   "loach": {
+    "ko": "미꾸라지",
+    "kg": 0.015,
+    "win": 350,
+    "fight": 0,
+    "land": 0,
+    "last0": 500,
+    "last40": 500,
+    "last700": 1050,
+    "lastNo": 500,
+    "kcal": 7.425
+   }
+  },
+  "chk": {
+   "pressAgain": {
+    "land": 50,
+    "st": null,
+    "kg": 2.5,
+    "win": 350,
+    "fight": 0,
+    "n": 1,
+    "msgs": []
+   }
+  },
+  "hour": {
+   "autumn250": {
+    "casts": 317,
+    "caught": 294,
+    "empty": 23,
+    "miss": 0,
+    "kg": 394,
+    "kcal": 245417.5,
+    "moves": 21,
+    "walkS": 90,
+    "sp": {
+     "crucian": 155,
+     "carp": 139
+    },
+    "missSp": {},
+    "grain": 100.2,
+    "rods": 13,
+    "cand": 26,
+    "grainStay": null
+   },
+   "autumn350": {
+    "casts": 296,
+    "caught": 256,
+    "empty": 40,
+    "miss": 0,
+    "kg": 391.4,
+    "kcal": 245580.5,
+    "moves": 21,
+    "walkS": 90,
+    "sp": {
+     "carp": 143,
+     "crucian": 113
+    },
+    "missSp": {},
+    "grain": 100.2,
+    "rods": 12,
+    "cand": 26,
+    "grainStay": null
+   },
+   "spring250": {
+    "casts": 595,
+    "caught": 595,
+    "empty": 0,
+    "miss": 0,
+    "kg": 482.6,
+    "kcal": 273792.1000000006,
+    "moves": 29,
+    "walkS": 107,
+    "sp": {
+     "barbel": 144,
+     "carp": 97,
+     "crucian": 126,
+     "minnow": 108,
+     "mandarin": 120
+    },
+    "missSp": {},
+    "grain": 111.8,
+    "rods": 24,
+    "cand": 34,
+    "grainStay": null
+   },
+   "spring350": {
+    "casts": 570,
+    "caught": 570,
+    "empty": 0,
+    "miss": 0,
+    "kg": 487.1,
+    "kcal": 281030.25000000047,
+    "moves": 29,
+    "walkS": 107,
+    "sp": {
+     "mandarin": 98,
+     "barbel": 131,
+     "carp": 111,
+     "minnow": 120,
+     "crucian": 110
+    },
+    "missSp": {},
+    "grain": 114.7,
+    "rods": 23,
+    "cand": 34,
+    "grainStay": null
+   },
+   "winter250": {
+    "casts": 373,
+    "caught": 373,
+    "empty": 0,
+    "miss": 0,
+    "kg": 111.9,
+    "kcal": 55390.5,
+    "moves": 7,
+    "walkS": 14,
+    "sp": {
+     "crucian": 373
+    },
+    "missSp": {},
+    "grain": 22.6,
+    "rods": 15,
+    "cand": 42,
+    "grainStay": null
+   },
+   "winter350": {
+    "casts": 361,
+    "caught": 361,
+    "empty": 0,
+    "miss": 0,
+    "kg": 108.3,
+    "kcal": 53608.5,
+    "moves": 7,
+    "walkS": 14,
+    "sp": {
+     "crucian": 361
+    },
+    "missSp": {},
+    "grain": 21.9,
+    "rods": 15,
+    "cand": 42,
+    "grainStay": null
+   }
+  }
+ }
+}
