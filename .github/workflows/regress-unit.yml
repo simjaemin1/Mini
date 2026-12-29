@@ -114,7 +114,7 @@ jobs:
       fail-fast: false
       matrix:
         # <ci-class core — scripts/ci-class.js --write-yml 이 쓴다 · 손으로 고치지 않는다>
-        # 분류표 2026-12-28 · core 554종 · 잡 9개(합 초 394 · 394 · 394 · 394 · 394 · 394 · 394 · 394 · 394)
+        # 분류표 2026-12-29 · core 554종 · 잡 9개(합 초 394 · 394 · 394 · 394 · 394 · 394 · 394 · 394 · 394)
         include:
           - shard: '1/9'
             list: >-
@@ -735,7 +735,7 @@ jobs:
       fail-fast: false
       matrix:
         # <ci-class srv — scripts/ci-class.js --write-yml 이 쓴다 · 손으로 고치지 않는다>
-        # 분류표 2026-12-28 · 서버 124종 · 잡 5개(합 초 417 · 417 · 417 · 417 · 416 — 가장 긴 판 · 이 상자)
+        # 분류표 2026-12-29 · 서버 125종 · 잡 5개(합 초 418 · 418 · 417 · 417 · 417 — 가장 긴 판 · 이 상자)
         include:
           - srv: '1/5'
             list: >-
@@ -762,8 +762,8 @@ jobs:
               test-t2255-death-keep.js
               test-t2260-chunk-slice.js
               test-t2365-guest-stalls2.js
-              test-t2413-pick-some.js
               test-t2417-keep-more.js
+              test-t2443-notice-ko.js
           - srv: '2/5'
             list: >-
               test-bridge-act.js
@@ -780,13 +780,13 @@ jobs:
               test-t2055-roof-near.js
               test-t2113-old-hearth-queue.js
               test-t2138-fire-steps.js
-              test-t2146-land-pick.js
               test-t2196-out-cold-fast.js
               test-t2208-waterside-e.js
               test-t2237-save-text.js
               test-t2329-ghost-hand.js
               test-t2366-ore-pick.js
               test-t2407-ore-part.js
+              test-t2413-pick-some.js
               test-t2423-all-vein.js
               test-t2428-spot-way.js
               test-t2437-pick-wear.js
@@ -810,13 +810,13 @@ jobs:
               test-t1989-wall-stay.js
               test-t2002-roof-anywhere.js
               test-t2046-decay-far.js
+              test-t2148-chest-meat.js
               test-t2172-reward-reserve.js
               test-t2181-e-need-first.js
               test-t2249-floor-memo.js
               test-t2358-guest-stalls.js
               test-t2398-chest-takes.js
               test-t2411-stash-food.js
-              test-t2418-bake-idle.js
               test-zone-fauna.js
           - srv: '4/5'
             list: >-
@@ -833,7 +833,7 @@ jobs:
               test-t1616-fell-work.js
               test-t2023-room-stay.js
               test-t2078-npc-cloth-warm.js
-              test-t2148-chest-meat.js
+              test-t2146-land-pick.js
               test-t2187-forage-edible.js
               test-t2224-lot-floor-keep.js
               test-t2374-guest-requests.js
@@ -871,6 +871,7 @@ jobs:
               test-t2403-dig-cap.js
               test-t2410-home-vein.js
               test-t2415-line-keep.js
+              test-t2418-bake-idle.js
         # </ci-class srv>
     env:
       TIDE_FREEZE_MS: '372603'
@@ -948,7 +949,7 @@ jobs:
       fail-fast: false
       matrix:
         # <ci-class long — scripts/ci-class.js --write-yml 이 쓴다 · 손으로 고치지 않는다>
-        # 분류표 2026-12-28 · 긴 판 106종 · 조각 18개(다 만졌을 때 조각마다 가장 긴 판 합 × 1.6 + 설치 3분 = 가장 긴 조각 45.0분 ≤ 45분)
+        # 분류표 2026-12-29 · 긴 판 106종 · 조각 18개(다 만졌을 때 조각마다 가장 긴 판 합 × 1.6 + 설치 3분 = 가장 긴 조각 45.0분 ≤ 45분)
         long: ['1/18', '2/18', '3/18', '4/18', '5/18', '6/18', '7/18', '8/18', '9/18', '10/18', '11/18', '12/18', '13/18', '14/18', '15/18', '16/18', '17/18', '18/18']
         # </ci-class long>
     env:
@@ -1001,7 +1002,7 @@ jobs:
       fail-fast: false
       matrix:
         # <ci-class brow — scripts/ci-class.js --write-yml 이 쓴다 · 손으로 고치지 않는다>
-        # 분류표 2026-12-28 · e2e 6종 · 조각 3개(합 초 715 · 408 · 386 — CI 에서 잰 가장 긴 판 · 조각마다 750초 밑)
+        # 분류표 2026-12-29 · e2e 6종 · 조각 3개(합 초 715 · 408 · 386 — CI 에서 잰 가장 긴 판 · 조각마다 750초 밑)
         include:
           - brow: '1/3'
             list: >-
