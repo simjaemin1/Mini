@@ -2344,6 +2344,9 @@ function onbDoorFirst(I, K, s, q, ctx) {
     const o = onbQuestPlan(I, K, Object.assign({}, ctx, { noOre: true }));
     if (o && o.qVid === s.vid && !o.noWay && onbIsFishAsk(o.qItem)) { o.questStep = true; return o; }
   }
+  //   ★★[T2454 2026-12-30 · PM 카드] 광석 부탁을 들은 뒤 날이 바뀌었고 곡괭이가 아직 없으면, 곡괭이 재료를 찾기 전에 제 마을에 새로 걸린 부탁부터 듣는다(하루 한 번 · 배고프지 않을 때 · 이웃 길 위가 아닐 때).
+  //     왜: 겨울 어촌1 의 붕어 부탁은 첫 마감(13분쯤)에 걸렸는데 손님은 앞날 들은 구리만 알고 24.7분까지 곡괭이를 만들었다 — 붕어 아홉을 들고 있었다(보고/T2454). 물고기 부탁을 알면 위에서 먼저 선다(T2414).
+  if (no && !(I.trip && !I.trip.back) && !(((I.bodyNeed || {}).hunger | 0) >= 1) && !onbToolHas(I, ['pickaxe'], false)) { const aa = onbAskAgain(I, s); if (aa) return aa; }
   return onbDoorTail(I, s, onbLateFirst(I, K, s, !!(q.late || q.oreFirst)), q);   // 문 여는 길이 없으면 종전대로 그 광석(하루치 모으기는 여러 날짜리 앞에서만 · T2407)
 }
 //     그 걸음 끝에 붙는 까닭 한 줄(빈터까지 몇 번 · 미뤄 둔 광석 부탁) — 먹을 것 · 돌아오는 길에는 안 붙인다
@@ -2883,7 +2886,7 @@ function onbSelfFoodInputs(c) {
     //   ★[T2419] 몇 개를 내면 차나 = 서버가 센 수(`fill` — 끝수도 한 개로 받는다). 칸이 없는 서버(손잡이 끔)는 종전 셈 그대로:
     //   모자란 몫이 낱개 하나 밑(뒤 판 농촌1 나무 3.97/4)이면 안 낸다 — 서버 `playerSiteGive` 는 남은 몫을 넘는 낱개를 안 받는다("남은 몫을 넘지 않는 낱개까지" · 그 칸이 25분 섰음)
     for (const p of ((P && P.active) || [])) for (const n of (p.needs || [])) { const ids = (Array.isArray(n.give) && n.give.length) ? n.give : [n.res || n.id].filter(Boolean), left = lackOf(n); if (left >= 1 && ids.length) vvLack.push({ name: p.name, item: n.item, left, ids }); }   // ★[T2394] 모자란 재료 전부
-    for (const p of ((P && P.active) || [])) { for (const n of (p.needs || [])) { if (!(lackOf(n) >= 1)) continue; const ids = (Array.isArray(n.give) && n.give.length) ? n.give : [n.res || n.id].filter(Boolean); const id = ids.find((x) => (inv[x] | 0) >= 1); if (id) { vvNeed = { name: p.name, item: n.item, have: n.have, need: n.need }; break; } } if (vvNeed) break; }
+    for (const p of ((P && P.active) || [])) { for (const n of (p.needs || [])) { if (!(lackOf(n) >= 1)) continue; const ids = (Array.isArray(n.give) && n.give.length) ? n.give : [n.res || n.id].filter(Boolean); const id = ids.find((x) => (inv[x] | 0) >= 1); if (id) { vvNeed = { name: p.name, item: n.item, have: typeof vvHave === 'function' ? vvHave(n) : n.have, need: n.need }; break; } } if (vvNeed) break; }
   } catch (e) { vvNeed = null; }
   return {
     homeOwn: onbMyHome(c),
@@ -3936,6 +3939,11 @@ function onbNearRes(c, types, o) {   // ★[T2456] o.rank(x, y, px) = 가까운 
   } : null;
   // ★[T2331] 가까운 것부터 하나씩 — 종전은 보이는 자연물 전부(숲 5천 그루)의 땅 · 물가를 다 가린 뒤 맨 앞 하나만 썼다(한 번 약 20 ms 를 칸이 0.1초마다 한두 번).
   //   고르는 차례는 그대로: 땅 밖 마른 것 → 땅 밖 물가 것(둘 다 곧게 닿는 것만) → 땅 밖 가장 가까운 것(곧게 안 닿음 `cut`) → 가장 가까운 것(다 마을 땅 안 `land`). 앞에서 정해지면 뒤는 안 본다.
+  if (o && o.many) {   // ★[T2454] 가까운 것부터 여럿 — 땅 밖 · 마른 자리 · 곧게 닿는 것만(한 번 훑어서 · 덤불처럼 하나에서 하나 나오는 것을 셀 때)
+    const L = [];
+    for (const t of cand) { if (L.length >= o.many) break; if ((cell > 0 && onbLandAt(c, t.x, t.y, myVid)) || (wetAt && wetAt(t)) || !clear(t)) continue; delete t.rr; L.push(t); }
+    return L;
+  }
   let first = null; const wet = [];
   for (const t of cand) {
     if (cell > 0) { const L = onbLandAt(c, t.x, t.y, myVid); if (L) { t.land = L; continue; } }
@@ -4543,7 +4551,13 @@ function onbHutPick(I, A, T) {
   for (const g of A.G) for (const k of Object.keys(g.lack)) if (ks.indexOf(k) < 0) ks.push(k);
   for (const k of ks) {
     const w = via[k], L = []; let s = null;
-    if (k === ONB_REED_ITEM) { const h = okAt(I.nearReed ? I.nearReed() : null); if (h) L.push(h); if (onbHutReed && onbHutReed.key === TK) s = onbHutReed; }
+    if (k === ONB_REED_ITEM) {
+      const h = okAt(I.nearReed ? I.nearReed() : null); if (h) L.push(h); if (onbHutReed && onbHutReed.key === TK) s = onbHutReed;
+      //   ★[T2454] 덤불도 — 하나에 풀 하나(E 한 번에 없어진다). 종전 셈은 갈대만 알아 물가 없는 여름 임업1 이 덤불 숲을 두 번 나갔다.
+      //     보이는 것만으로 모자라면 나머지는 하나마다 보이는 거리 끝(`leg`)까지 걸어야 있다고 센다 — 짐이 무거우면 그 몫이 커져 먼저 돌아가 내려놓는다(보고/T2454 `bush.js`: 땅 수십 곳 걷는 분 가운데 15 ~ 25 % 줄어듦).
+      const src = ((tc.bare || {})[k] || []).filter((q) => q !== 'reed'), n = A.G.reduce((a, g) => a + (g.lack[k] || 0), 0), B = (src.length && !I.winterOff) ? I.nearRes(src, { many: n }) : null;
+      if (Array.isArray(B) && B.length) { const vr = ((typeof window !== 'undefined' && +window.__resViewR) || 0) / cell, leg = Math.max(vr, ...B.map((q) => st(me, q))); for (const q of B) L.push(Object.assign({ one: true, leg }, q)); }
+    }
     else if (w) {
       const skip = new Set(), one = w.res !== ONB_REACH_TREE;
       if (V[w.verb] && onbToolHas(I, V[w.verb].ok || [], false)) for (let i = 0; i < (one ? 1 : A.G.length); i++) { const h = okAt(I.nearRes([w.res], { skip })); if (!h) break; L.push(h); skip.add(onbFoodKey(h)); }   // 벨 · 캘 연장이 없으면 여기서 못 모은다
@@ -4556,7 +4570,7 @@ function onbHutPick(I, A, T) {
     let t = 0, kg = C.kg, p = me, low = 1; const bag = Object.assign({}, A.bag), used = new Set(), done = new Set();
     const go = (q) => { const v = onbLoadMul(kg / C.cap), d = st(p, q); if (d > 0) low = Math.min(low, v); t += d / v; p = q; };
     const add = (k, n) => { bag[k] = (bag[k] || 0) + n; kg += n * kgOf(k); };
-    const get = (k, n, L) => { while (L.length && (bag[k] || 0) < n) { const Q = L.filter((q) => !used.has(q)), q = (Q.length ? Q : L).reduce((a, b) => (st(p, b) < st(p, a) ? b : a)); go(q); if (via[k]) { add(k, ONB_TOOL_DIG_N); if (via[k].res === ONB_REACH_TREE) used.add(q); } else add(k, n - (bag[k] || 0)); } };
+    const get = (k, n, L) => { while (L.length && (bag[k] || 0) < n) { const Q = L.filter((q) => !used.has(q)), q = (Q.length ? Q : L).reduce((a, b) => (st(p, b) < st(p, a) ? b : a)); if (q.one && used.has(q)) { t += q.leg / onbLoadMul(kg / C.cap); add(k, 1); continue; } go(q); if (via[k]) { add(k, ONB_TOOL_DIG_N); if (via[k].res === ONB_REACH_TREE) used.add(q); } else if (q.one) { add(k, 1); used.add(q); } else add(k, n - (bag[k] || 0)); } };
     const make = (m) => { done.add(m); if (m.raw) return; for (const q of Object.keys(m.from)) add(q, -m.from[q] * m.times); add(m.k, m.tool ? 1 : m.n * m.times); };
     const held = {};   // 앞 단계 몫으로 잡아 둔 것
     A.G.forEach((g, i) => { for (const m of g.jobs) { const E = Object.keys(m.from), w = (q) => m.from[q] * m.times + (held[q] || 0); for (const q of E) if (i < (c[q] | 0)) get(q, w(q) - (A.floor[q] | 0), here[q]); if (E.every((q) => (bag[q] || 0) >= w(q))) make(m); if (m.raw || !done.has(m)) for (const q of E) held[q] = w(q); } });
@@ -4567,13 +4581,16 @@ function onbHutPick(I, A, T) {
     }
     return { t, out, low };
   };
+  //   ★★[T2454] 걸음 배수 규칙(0.6)은 나무 · 돌 묶음에만 묻는다 — 풀 열두 개는 3.6 kg(나무 한 그루 18 kg)이라 배수가 0.06 밑으로만 떨어진다. 짐 47.7 kg(0.636)인 봄 임업1 이
+  //     갈대 앞에서 풀 셋만 베고 224걸음을 돌아갔다가 다시 나온 까닭(보고/T2454). 느려지는 몫은 걷는 셈(t)에 그대로 든다.
+  const lowOf = (c, r) => (c[ONB_REED_ITEM] > 0 ? run(Object.assign({}, c, { [ONB_REED_ITEM]: 0 })) : r).low;
   const zero = run({}), F = I.fishPile || {}, sps = (F.sps > 0 && C.mv > 0) ? F.sps / C.mv : ONB_WALK_SPS;
   const fed = (r, n) => ((Number.isFinite(I.hunger) && F.drain > 0) ? I.hunger - (r.out / sps + n * ONB_TOOL_DIG_SEC) * F.drain > ONB_DELIVER_HUNGER : !(((I.bodyNeed || {}).hunger | 0) >= 1));
   let best = null, bt = zero.t;
   const each = (i, c) => {
     if (i < can.length) { const k = can[i]; let had = -1; for (let j = 0; j <= A.G.length; j++) { let n = 0; A.G.forEach((g, q) => { if (q < j) n += g.lack[k] || 0; }); if (n === had) continue; had = n; each(i + 1, Object.assign({}, c, { [k]: n > 0 ? j : 0 })); } return; }
     if (!can.some((k) => c[k] > 0)) return;
-    const r = run(c); if (!(r.t < bt - 1e-9) || r.low < Math.min(ONB_HUT_SLOW, zero.low) - 1e-9 || !fed(r, can.filter((k) => c[k] > 0).length)) return;
+    const r = run(c); if (!(r.t < bt - 1e-9) || lowOf(c, r) < Math.min(ONB_HUT_SLOW, zero.low) - 1e-9 || !fed(r, can.filter((k) => c[k] > 0).length)) return;
     best = c; bt = r.t;
   };
   each(0, {});
