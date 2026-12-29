@@ -3,13 +3,13 @@
 // @bait 2
 // === scripts/test-t2404-fish-rot.js — 낚은 날 물고기는 다 상한다 · 뒤 묶음이 상한 짐은 성한 것까지만 삯 (T2404) ===
 // ★왜 [지시 T2404] 붕어 · 메기 … 민물 아홉 종이 로트가 아니라 영영 안 상했고, 부탁 문은 앞 묶음만 봐 성한 다섯 · 상한 다섯에 열 개 삯을 다 줬다.
-// ★손잡이 `T2404_FISH_LOT` 는 끔 기본(재민 답 기다림) — 이 프로세스는 켬 팔('1'), 아이 프로세스가 끔 팔('0')을 같은 존 함수로 본다.
+// ★손잡이 `T2404_FISH_LOT` 는 켬 기본(재민 판정 140 · T2446) — 이 프로세스는 손잡이 없는 제품 기본, 아이 프로세스가 끔 팔('0')을 같은 존 함수로 본다.
 // 진짜 존(새 세계 · 이 프로세스 안):
 //   ① 낚시 어종 전부가 로트이고 보관일이 잉어와 같은 줄(잡어 `fish` 는 제 줄) · 며칠 지나면 상하고 부탁 문이 거절
 //   ② 레코드 없이 있던 옛 가방 · 옛 상자의 붕어는 처음 볼 때 갓 얻은 것(한꺼번에 안 상함)
 //   ③ 앞 다섯 성함 · 뒤 다섯 상함 열 개 → 부탁은 다섯 몫만 · 상한 다섯은 가방에 그대로 · 곳간 = 성한 다섯만 냈을 때 · 그 말을 함 · 거래소 · 기부 문은 종전 답
 //   ④ 한 번에 · 하나씩 · 둘씩 내도 받은 수 · 삯 · 곳간이 같음(성함 · 상함 · 성함으로 끼어 있어도)   ⑤ 남은 몫 · 달라는 수가 적으면 그만큼 · 다 성하면 종전과 같음
-//   ⑥ 되돌림 `T2404_SOUND=0` · 손잡이 없음 · 빈 값 · '0' = 민물 아홉은 종전대로 로트 아님   ⑦ 「지금 할 일」 칸도 성한 것까지만 센다(vm · 제품 글자)
+//   ⑥ 되돌림 `T2404_SOUND=0` · 어종 손잡이 없음 · 빈 값 · '1' = 민물 아홉도 로트 · '0' 만 종전대로 로트 아님   ⑦ 「지금 할 일」 칸도 성한 것까지만 센다(vm · 제품 글자)
 //   ⑧ 끔 팔: 민물 아홉만 종전(묶음 없음 · 안 상함 · 열 마리 다 받음) · 잉어와 뒤 묶음 삯(켬 기본)은 켬 팔과 같음
 // 미끼: ㉠ 어종을 로트에 싣는 줄을 뺌 → ① 빨강 · ㉡ 정산이 성한 수로 안 자름 → ③ 빨강
 'use strict';
@@ -20,7 +20,7 @@ const ROOT = path.join(__dirname, '..'), EF = path.join(ROOT, 'server', 'events.
 const OFF = process.env.T2404_ARM === 'off';   // 아이 = 끔 팔
 const TMP = path.join(require('./lib-tmp').dir('t2404'), `w-${process.pid}.db`);
 Object.assign(process.env, { ZONE_ID: 'hanbando', PORT: String(require('./lib-port').port(39987)), DB_PATH: TMP, ENABLE_VILLAGES: '1', ENABLE_WILDLIFE: '0', ENABLE_BANDITS: '0', ENABLE_ROADS: '0', VILLAGE_MAX: '2' });
-delete process.env.T2404_SOUND; process.env.T2404_FISH_LOT = OFF ? '0' : '1';
+delete process.env.T2404_SOUND; if (OFF) process.env.T2404_FISH_LOT = '0'; else delete process.env.T2404_FISH_LOT;
 let pass = 0, fail = 0;
 const ok = (c, m, x) => { c ? pass++ : fail++; console.log((c ? '  ✓ ' : '  ✗ ') + m + (x !== undefined && x !== '' ? `  ${x}` : '')); };
 const ESRC = fs.readFileSync(EF, 'utf8'), LSRC = fs.readFileSync(LF, 'utf8'), CSRC = fs.readFileSync(path.join(ROOT, 'public/client/70-lobby.js'), 'utf8');
@@ -98,8 +98,8 @@ const J = JSON.stringify, near = (a, b) => Math.abs(a - b) < 2e-3;
 
   // ⑥
   process.env.T2404_SOUND = process.env.T2416_PAY_UNIT = '0'; hang('meat', {}); const p9 = bagOf('meat_raw', [[5, 0.8], [5, 0]]); del(p9, 'meat'); delete process.env.T2404_SOUND; delete process.env.T2416_PAY_UNIT;
-  const lotsAt = (x) => { if (x === undefined) delete process.env.T2404_FISH_LOT; else process.env.T2404_FISH_LOT = x; try { return load(LF, LSRC); } finally { process.env.T2404_FISH_LOT = '1'; } }, offs = [undefined, '', '0'].map(lotsAt);
-  ok(p9.inventory.meat_raw === 0 && p9.inventory.stone === 40 && offs.every((X) => noLot(X).length === 9 && X.isLot('carp')) && !noLot(lotsAt('1')).length, '⑥ 삯 되돌림 둘(성한 수 · 단위) = 종전(열 개 삯) · 어종 손잡이 없음 · 빈 값 · 0 = 민물 아홉은 로트 아님(끔 기본)', J(noLot(offs[0])));
+  const lotsAt = (x) => { if (x === undefined) delete process.env.T2404_FISH_LOT; else process.env.T2404_FISH_LOT = x; try { return load(LF, LSRC); } finally { delete process.env.T2404_FISH_LOT; } }, ons = [undefined, '', '1'].map(lotsAt), off0 = lotsAt('0');
+  ok(p9.inventory.meat_raw === 0 && p9.inventory.stone === 40 && ons.every((X) => !noLot(X).length) && noLot(off0).length === 9 && off0.isLot('carp'), '⑥ 삯 되돌림 둘(성한 수 · 단위) = 종전(열 개 삯) · 어종 손잡이 없음 · 빈 값 · 1 = 다 로트(켬 기본) · 0 만 민물 아홉이 로트 아님', J(noLot(off0)));
 
   // ⑦
   const X = {}; vm.createContext(X); { const i = CSRC.indexOf('function onbAskI('); vm.runInContext(CSRC.slice(i, CSRC.indexOf('\n}\n', i) + 3), X); }
@@ -109,7 +109,7 @@ const J = JSON.stringify, near = (a, b) => Math.abs(a - b) < 2e-3;
 
   // ⑧
   const o = await offArm, both = (it) => { hang(M[it], {}); const p = bagOf(it, [[5, 0.8], [5, 0]]); del(p, M[it]); return [p.inventory[it], p.inventory.stone || 0]; };
-  ok(o && J(o.noLot) === J(noLot(offs[2])) && o.noLot.length === 9 && o.recs === 0 && J(o.crucian) === J([0, Math.floor(4 * K.econUnitsOf('crucian', 10) + 1e-4)]) && o.crucian[1] > 0 && J(o.carp) === J(both('carp')) && J(o.meat) === J(both('meat_raw')) && o.carp[0] === 5 && o.meat[1] === pay(5 * 0.8), '⑧ 끔 팔(존) — 붕어는 묶음 없이 열 마리 다 받음(종전) · 잉어 · 날고기의 뒤 묶음 삯은 켬 팔과 같음', J(o));
+  ok(o && J(o.noLot) === J(noLot(off0)) && o.noLot.length === 9 && o.recs === 0 && J(o.crucian) === J([0, Math.floor(4 * K.econUnitsOf('crucian', 10) + 1e-4)]) && o.crucian[1] > 0 && J(o.carp) === J(both('carp')) && J(o.meat) === J(both('meat_raw')) && o.carp[0] === 5 && o.meat[1] === pay(5 * 0.8), '⑧ 끔 팔(존) — 붕어는 묶음 없이 열 마리 다 받음(종전) · 잉어 · 날고기의 뒤 묶음 삯은 켬 팔과 같음', J(o));
 
   console.log('\n미끼');
   const deal = (E) => { const inv = { meat_raw: 10 }; hang('meat', {}); const r = E.deliverToVillage({ ledger: L, vil, vid: v.id, inventory: inv, item: 'meat', deposit: SV.playerVillageDeposit || ((x, i, g) => { for (const k in g) i[k] -= g[k]; return { ok: true, taken: g, moved: {} }; }), unitsOf: (it, n) => n * 0.5, sound: () => 5, spoiled: () => null }); return r.ok && inv.meat_raw === 5 && inv.stone === 20; };
