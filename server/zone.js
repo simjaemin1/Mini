@@ -10135,6 +10135,7 @@ async function _acceptConnection(ws, req, C) {
       ...(T1565_FIRE_FUEL ? { fire: { items: FireItems.feedableKeys(BUILDING_RECIPES) } } : null),
       ...(T487_SNOW ? { snowFire: { R: FireFuel.R_PX }, snowSurf: { h: require('./snow').SURF_H, ref: require('./snow').SURF_REF, foot: require('./snow-foot').FOOT } } : null),   // ★[T1648 ②] 면마다 거칠기 높이 h cm(덮인 몫 tanh(4d/h) — 클라 박은 수 0)   // ★[T1630 ③] 불 곁 눈 — 따뜻함 φ 의 R(서버 `fire-fuel.js R_PX` 하나 · 클라 박은 수 0 · 끔 = 칸 없음)   // ★[T1565] 클라가 불의 우클릭 "땔감 넣기 ▸ 품목" 을 연다(끔 = 칸 없음 · items = 넣을 수 있는 품목 키 — 표는 서버 것 하나)
       ...(_t2261On() ? { berryMo: T2261_BERRY_MO } : null),   // ★[T2316 ②] 켬(`T2261_BERRY_SEASON`)만 — 산딸기 철 달(클라 「지금 할 일」이 철 밖 겨울을 안다 · 끔 = 칸 없음 · welcome 바이트 동일)
+      ...(T2449_GRILL_LOT ? { grillLot: 1 } : null),   // ★[T2449] 굽기가 묶음을 고르는 서버 — 화면이 상한 묶음을 두고 성한 묶음을 보낸다(끔 = 칸 없음)
       ...(T705_SICK ? { cookTox: 1 } : null),   // ★[T2359] 상한 재료의 독이 지은 요리에 남는 규칙(T705)이 켜져 있다 — 요리 창이 그 줄을 띄운다(끔 = 칸 없음)
       vignetteTint: process.env.VIGNETTE_AXIS_TINT !== '0',
       t1310: process.env.T1310_CLOCK_SKEW !== '0',   // ★[T1310 ①] 클라가 서버가 찍은 시각(구조창 · 조업 · 만료)을 서버 시각 축(`worldNow`)으로 본다 · 켬 기본 · 되돌림 `=0`(클라 벽시계 · 종전)
@@ -10805,7 +10806,7 @@ function handlePlayerInput(player, raw) {
   else if (msg.type === 'set_hotkey') doSetHotkey(player, msg.toolItemId || null);
   else if (msg.type === 'toggle_hotkey') doToggleHotkey(player);
   else if (msg.type === 'eat') doEat(player, msg.item, msg.amount, undefined, Number.isFinite(msg.lotDay) ? { lotDay: msg.lotDay, lotK: msg.lotK } : undefined);   // ★[무게] amount 생략 = 1개(종전 그대로) · ★[T2264] `lotDay`(+ `lotK`)가 오면 그 묶음에서(내려놓기와 같은 `consumeFrom` 길) · 안 오면 종전 그대로 오래된 것부터
-  else if (msg.type === 'cook') doCook(player, msg.recipe);
+  else if (msg.type === 'cook') doCook(player, msg.recipe, (T2449_GRILL_LOT && Number.isFinite(msg.lotDay)) ? { lotDay: msg.lotDay, lotK: msg.lotK } : undefined);   // ★[T2449] 고른 묶음(먹기와 같은 꼴) · 안 고르면 종전
   else if (msg.type === 'eat_dish') doEatDish(player, msg.id);
   // ★[보존 배치 2026-08-31] 말리기·훈제·절임 — 새 패널 0. 제작창(시설의 창)에 항목만 늘어난다.
   // ★★[자염 배치 2026-09-01] 자염도 이 문으로 들어온다 — **클라를 한 줄도 안 고치려고**.
@@ -11442,7 +11443,18 @@ function _t705SpoiledShare(player, cost) {
   return kgAll > 0 ? Math.min(1, kgSp / kgAll) : 0;
 }
 // === 요리 (campfire 근처에서만) ===
-function doCook(player, recipeName) {
+// ★★[T2449 2026-12-29 · PM 카드] 굽기도 묶음을 고른다 — 먹기(`doEat` 의 `pick` · T2264)와 같은 꼴(`lotDay` · `lotK` → `Lots.consumeFrom`).
+//   왜: 상한 묶음이 앞이고 갓 낚은 것이 뒤면 굽기는 늘 앞에서 가져가, 상한 것을 버리기 전에는 성한 것을 구울 길이 없었다.
+//   고른 묶음은 재료가 로트 한 가지인 줄에서만 뜻이 있다(여러 재료 = 고름을 안 본다). 안 고르면 종전 그대로 오래된 것부터.
+const T2449_GRILL_LOT = process.env.T2449_GRILL_LOT !== '0';   // 켬 기본 · 되돌림 `=0`
+function _t2449Pick(player, cost, pick) {   // → { item, need, row } | null(고름 없음) | false(그 묶음에 모자람)
+  const ks = Object.keys(cost || {});
+  if (!pick || ks.length !== 1 || !Lots.isLot(ks[0])) return null;
+  const item = ks[0], need = Number(cost[item]) || 0, V = Lots.view(player, item, player.inventory, zoneGameDay());
+  const byK = T732_MOMENT && Number.isFinite(+pick.lotK), row = ((V && V.lots) || []).find((l) => (byK && l.k != null ? l.k === Math.floor(+pick.lotK) : l.day === ((+pick.lotDay) | 0)));
+  return (row && row.n >= need) ? { item, need, row } : false;
+}
+function doCook(player, recipeName, pick) {
   const recipe = COOK_RECIPES[recipeName];
   if (!recipe) {
     send(player.ws, { type: 'notice', text: `${_t2443J(_t2443Ko(recipeName), '은', '는')} 모르는 요리입니다.` }); return;
@@ -11460,11 +11472,14 @@ function doCook(player, recipeName) {
   }
   // ★[T694] 품목을 내는 줄(`recipe.item` — `game-meat.js` 사냥 고기 굽기·삶기 · 켬에서만 이런 줄이 있다)은 **대기열 자리를 먼저 본다**
   //   (보존 가공 `doPreserve` 문법 — 재료를 뺀 뒤 "대기열이 찼다"로 되돌리는 길을 아예 안 만든다 · 되돌리기는 로트 나이를 뭉갠다).
-  if (recipe.item && Facility.view(_fc.b, Date.now()).length >= Facility.MAX_QUEUE) {
+  const _pk = _t2449Pick(player, recipe.cost, pick);   // ★[T2449]
+  if (_pk === false) { send(player.ws, { type: 'notice', text: '그 묶음은 비었습니다.' }); return; }
+  if ((recipe.item || _pk) && Facility.view(_fc.b, Date.now()).length >= Facility.MAX_QUEUE) {
     send(player.ws, { type: 'notice', text: `${_fc.ko} 대기열이 찼습니다(${Facility.MAX_QUEUE}).` }); return;
   }
-  const _t705Sp = T705_SICK ? _t705SpoiledShare(player, recipe.cost) : 0;   // ★[T705] 상한 몫(먹기 전에 미리 · 끄면 0)
-  for (const [item, amt] of Object.entries(recipe.cost)) consumeItem(player, item, amt);   // ★[원장 승격] 제작 투입도 원장을 깎는다
+  const _t705Sp = !T705_SICK ? 0 : _pk ? (_pk.row.fresh > 0 ? 0 : 1) : _t705SpoiledShare(player, recipe.cost);   // ★[T705] 상한 몫(먹기 전에 미리 · 끄면 0)
+  if (_pk) Lots.consumeFrom(player, _pk.item, _pk.row.day, _pk.need, player.inventory, _pk.row.k);   // ★[T2449] 그 묶음에서(먹기와 같은 길)
+  else for (const [item, amt] of Object.entries(recipe.cost)) consumeItem(player, item, amt);   // ★[원장 승격] 제작 투입도 원장을 깎는다
   // ★★[T694] **품목으로 낸다** — 요리 인스턴스(영양 = 숙련 × 재료 등급)가 아니라 무게·열량이 있는 품목(`produces`)이다.
   //   수령은 시설 대기열의 `items`·`lotItems` 갈래(`doCraftCollect` — 보존 가공과 같은 길 · 로트 취득일 = 완성일).
   //   열량 = `kcal.js` §2(재료 열량 × 1.12) · 무게 = 날것 kg × USDA 조리 수율(`weights.js` ← `game-meat.js`). 끄면 이런 줄이 없다.
