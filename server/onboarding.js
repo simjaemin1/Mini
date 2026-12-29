@@ -34,6 +34,10 @@ const VillageLayout = require('./village-layout');
 const SZ = 32;                                   // 셀 → 픽셀(프로젝트 공통)
 const _num = (n, d) => { const x = parseFloat(process.env[n] != null ? process.env[n] : ''); return isFinite(x) ? x : d; };
 
+// ★★[T2442 2026-12-29 · ★재민 판정 139 「어느 마을 부탁이든 하나」] 빈터 권리는 부탁 하나 또는 집터 재료 한 번으로 열린다 — 손잡이 `T2442_LOT_ONE`(켬 기본 · `=0` = 종전 합 셋).
+//   ⓐ 어느 마을 부탁이든 하나를 다 채움(`LOT_AFTER` 기본 1 — 환경의 `ONB_LOT_AFTER` 가 이긴다) ⓑ 받아들여진 집터 재료 한 번(단계가 다 안 차도 — 기여 +1 은 종전대로 `done` 일 때만).
+//   열리는 것은 언제나 **시작 마을** 어귀 빈터 하나다(`vacantLotAllows` 무변). 곳간에 넣기는 안 연다. `T1341` 켬(빈터 선물 없음)이면 이 층은 무동작.
+const T2442 = process.env.T2442_LOT_ONE !== '0';
 const CFG = {
   // ── 도착 ────────────────────────────────────────────────────────────────────
   ARRIVE_OUT: _num('ONB_ARRIVE_OUT', 2),         // 어귀 경계에서 바깥으로 이 셀만큼(마을 앞에 선다)
@@ -49,7 +53,7 @@ const CFG = {
   START_HUNGER: _num('ONB_START_HUNGER', 56),
   START_THIRST: _num('ONB_START_THIRST', 92),    // 갈증은 넉넉히(첫 1분에 잔소리 금지)
   // ── 대본 ────────────────────────────────────────────────────────────────────
-  LOT_AFTER: _num('ONB_LOT_AFTER', 3),           // 누적 의뢰 N회 완수 → 빈터 권리
+  LOT_AFTER: _num('ONB_LOT_AFTER', T2442 ? 1 : 3),   // 누적 의뢰 N회 완수 → 빈터 권리(★[T2442] 켬 1 · 끔 3)
   VACANT_R: _num('ONB_VACANT_R', 10),            // 빈터 구역 반경(셀) — 중심은 도착 지점
   RECOMMEND_POP: _num('ONB_RECOMMEND_POP', 8),   // 추천 최소 인구(사람이 없는 마을엔 소식도 없다)
   // ── 배경 굽기 트리클(아래 `_warmStep` 주석) ─────────────────────────────────
@@ -907,6 +911,8 @@ function onDeliver(player, r, vid) {
   const _fjLot = _fj && !s.lot_ok && !T1341;   // ★[T1341] 켬 — 첫 의뢰가 빈터를 내주지 않는다(선물 0 · 권함은 그대로)
   if (_fjLot) s.lot_ok = 1;
   const _fjOffer = _fj && typeof H.offerJoin === 'function' && H.offerJoin(player, vid | 0) === true;
+  const _lot1 = T2442 && !T1341 && done && !s.lot_ok && s.contrib === 1 && !s.hooked && (s.contrib | 0) >= CFG.LOT_AFTER;   // ★[T2442] 첫 부탁이 이웃 마을 것 — 빈터 말은 아래 훅 한 통에 싣는다(두 통이면 뒤엣것이 밥 · 쉼터 말을 덮는다)
+  if (_lot1) s.lot_ok = 1;
   const _fjLines = [];
   if (_fjOffer) _fjLines.push(T1086_JOIN_LINE);
   if (_fjLot) _fjLines.push(T1086_LOT_LINE);
@@ -926,6 +932,7 @@ function onDeliver(player, r, vid) {
     else if (_sh) _l.push('잠자리는 마을 쉼터를 쓰게 — 지붕 하나 내어 두었네.');
     //   ★[T1086] 첫 의뢰가 시작 마을이면 "며칠 일손을 보태면 …"(K-2 3회) 대신 지금 서는 두 단계(권함 · 빈터)를 그 자리에서 말한다.
     if (_fjLines.length) _l.push(..._fjLines.splice(0));
+    else if (_lot1) _l.push(..._lotLines(s, vid).slice(1));
     else if (!T1341) _l.push('며칠 일손을 보태면 마을 끝 빈터 하나 내어줌세.');
     if (T1341) _l.push(_t1341LeftLine(s.contrib));   // ★[T1341] 켬 — 받아들임이 다음에 여는 것(인정 문턱 · 영토 안 집터)
     out.push(_t1086With({ type: 'onboarding_quest', vid: vid | 0, kind: 'hook', name: (a && a.name) || '', day, quest: null,
@@ -940,7 +947,7 @@ function onDeliver(player, r, vid) {
   if (!T1341 && !s.lot_ok && (s.contrib | 0) >= CFG.LOT_AFTER) {   // ★[T1341] 켬 — 의뢰 n건이 빈터를 내주지 않는다(선물 0)
     s.lot_ok = 1;
     out.push({ type: 'onboarding_quest', vid: vid | 0, kind: 'lot', name: (a && a.name) || '', day, quest: null,
-      lines: _LOT_LINES.slice(), state: publicState(pid) });
+      lines: _lotLines(s, vid), state: publicState(pid) });
     out.push(_t1086With({ type: 'onboarding_state', state: publicState(pid) }, player));   // ★[T1086] 켬이면 가입 형편 칸도(끔 = 옛 바이트)
     _stSent = true;
   }
@@ -950,18 +957,42 @@ function onDeliver(player, r, vid) {
   _save(pid, s);
   if (H.send && player.ws) for (const m of out) { try { H.send(player.ws, m); } catch (e) {} }
 }
+// ★[T2442] 켬 — 빈터는 시작 마을 것이다: 이웃 마을에서 열려도 어느 마을 어귀인지 이름으로 말한다(끔 · 이름을 모름 = 종전 두 줄)
+function _startName(s) { const a = s && s.start_vid != null ? arrivalOf(s.start_vid) : null; return (a && a.name) || ''; }
+function _lotLines(s, vid) {
+  const n = T2442 ? _startName(s) : '';
+  if (!n) return _LOT_LINES.slice();
+  return [(vid | 0) === (s.start_vid | 0) ? '고맙네. 일손을 보탰으니 자네 터를 잡을 만하네.' : `고맙네. 자네 이야기는 ${n} 마을에도 전하겠네.`, `${n} 마을 어귀 빈터를 쓰게 — 거기다 자네 집을 올리게.`];
+}
+// ★[T2442] 이 재료 한 번이 빈터를 여나 → 시작 마을 이름('' = 모름) | null(안 연다) — 존의 알림과 `onSiteGive` 가 같이 부른다. 시작 마을이 없는 몸은 열 빈터가 없다.
+function siteOpens(player) {
+  if (!T2442 || T1341 || !ready() || !player) return null;
+  const s = stateOf(player.playerId);
+  return (s.lot_ok || s.start_vid == null) ? null : _startName(s);
+}
+// ★[T2442] 부탁을 이미 채워 둔 저장 손님 — 다시 들어올 때 한 번 열고 한 번 말한다(그 뒤는 `lot_ok` 가 막는다)
+function _lotCatchUp(player) {
+  if (!T2442 || T1341) return false;
+  const s = stateOf(player.playerId);
+  if (s.lot_ok || s.start_vid == null || (s.contrib | 0) < Math.max(1, CFG.LOT_AFTER)) return false;
+  s.lot_ok = 1; _save(player.playerId, s);
+  const v = s.start_vid | 0;
+  H.send(player.ws, { type: 'onboarding_quest', vid: v, kind: 'lot', name: _startName(s), day: (typeof H.gameDay === 'function') ? (H.gameDay() | 0) : -1, quest: null, lines: _lotLines(s, v), state: publicState(player.playerId) });
+  return true;
+}
 const _LOT_LINES = ['이만하면 우리 마을 사람일세.', '어귀 빈터를 쓰게 — 거기다 자네 집을 올리게.'];   // 빈터 권리 말(납품 · 재료 가져오기 두 문이 같은 말 — 사본 0)
 // ★[T1189 ⑤] 공사에 재료 가져오기 — 지금 단계 자재를 다 채운 한 번(`done`)이 부탁 하나를 다 채운 것과 같은 +1(문 24 ③ "완수 1건 = +1").
 //   계량기는 그대로 하나(`contrib`) · 빈터 문턱(`LOT_AFTER`)도 같은 줄로 본다. 밥 · 훅 대사 · 첫 의뢰 권함은 부탁의 몫이라 여기서 안 건다.
 function onSiteGive(player, done, vid) {
-  if (!ready() || !player || !done) return false;
+  const one = siteOpens(player) != null;   // ★[T2442] 켬 — 단계가 안 찼어도 받아들여진 한 번이면 빈터(기여는 아래 종전 줄 그대로)
+  if (!ready() || !player || (!done && !one)) return false;
   const pid = player.playerId, s = stateOf(pid), out = [];
-  s.contrib = (s.contrib | 0) + 1;
+  if (done) s.contrib = (s.contrib | 0) + 1;
   const a = arrivalOf(vid);
-  if (!T1341 && !s.lot_ok && (s.contrib | 0) >= CFG.LOT_AFTER) {   // ★[T1341] 켬 — 빈터 선물 0(납품과 같은 줄)
+  if (!T1341 && !s.lot_ok && (one || (s.contrib | 0) >= CFG.LOT_AFTER)) {   // ★[T1341] 켬 — 빈터 선물 0(납품과 같은 줄)
     s.lot_ok = 1;
     out.push({ type: 'onboarding_quest', vid: vid | 0, kind: 'lot', name: (a && a.name) || '', day: (typeof H.gameDay === 'function') ? (H.gameDay() | 0) : -1, quest: null,
-      lines: _LOT_LINES.slice(), state: publicState(pid) });
+      lines: _lotLines(s, vid), state: publicState(pid) });
   }
   out.push(_t1086With({ type: 'onboarding_state', state: publicState(pid) }, player));
   _save(pid, s);
@@ -1001,7 +1032,7 @@ function publicState(playerId) {
   const s = stateOf(playerId);
   const z = s.start_vid != null ? vacantZoneOf(s.start_vid) : null;
   return { vid: s.start_vid, firstItem: s.first_item, firstDone: !!s.first_done,
-    contrib: s.contrib | 0, need: (T1341 && H && (H.memberNeed | 0) > 0) ? (H.memberNeed | 0) : CFG.LOT_AFTER, lotOk: !!s.lot_ok,   // ★[T1341] 켬 — 다음 문턱 = 인정(빈터 3건 문턱은 안 탄다)
+    contrib: s.contrib | 0, need: (T1341 && H && (H.memberNeed | 0) > 0) ? (H.memberNeed | 0) : CFG.LOT_AFTER, lotOk: !!s.lot_ok, ...(T2442 && !T1341 ? { siteLot: 1 } : {}),   // ★[T2442] siteLot = 집터 재료 한 번이 빈터를 연다(칸이 읽는다 · 끔 = 칸 없음)  // ★[T1341] 켬 — 다음 문턱 = 인정(빈터 3건 문턱은 안 탄다)
     lot: z ? { x: z.x, y: z.y, r: z.rPx } : null,
     day: { day: s.day, deliv: s.day_deliv | 0, fish: 0 },
     ...(T1204 ? { shelter: _t1204Shelter(s.start_vid) } : {}) };   // ★[T1204] 시작 마을 쉼터의 설 자리(존 로컬 px · 없으면 null · 끔 = 옛 바이트)
@@ -1047,6 +1078,7 @@ function handleMsg(player, msg) {
   if (!ready() || !player || !msg || !H.send || !player.ws) return;
   const t = msg.type;
   if (t === 'onboarding_state') {
+    _lotCatchUp(player);   // ★[T2442]
     //   ★[T1086] 켬 — 접속해 다시 물으면(클라는 접속마다 한 번 묻는다) 빈터 권리가 선 시작 마을의 권함을 다시 건다(권함은 몸의 메모리 칸이라 접속을 끊으면 사라진다).
     //     걸지 말지는 `membership.offerFirst` 정본이 판다(이미 마을 사람 · 초대제 마을이면 안 건다) · 끔이면 이 줄이 무동작.
     if (T1086 && typeof H.offerJoin === 'function') { const st0 = stateOf(player.playerId); if (st0.lot_ok && st0.start_vid != null) H.offerJoin(player, st0.start_vid | 0); }
@@ -1091,7 +1123,7 @@ module.exports = {
   CFG, init, ready, invalidate,
   arrivals, arrivalOf, arriveFor, startGauges,
   startInfo, httpStartInfo, characterOf, worldSectors, SECTORS, CHARS, popBand, busyBand,
-  pickFirstQuest, greetLines, sendGreet, onDeliver, onSiteGive, handleMsg, daySummary, __isPlayerVillage: _isPlayerVillage,
+  pickFirstQuest, greetLines, sendGreet, onDeliver, onSiteGive, siteOpens, handleMsg, daySummary, __isPlayerVillage: _isPlayerVillage,
   noteVillage,   // ★[T19] 마을이 하나 늘었을 때 그 곳만 굽는다
   dirWord: _DIRWORD,   // ★[T56] 방위말 정본 — 쓰러짐의 외침이 촌장과 **같은 어휘**를 쓴다
   T1086, T1086_JOIN_LINE, T1086_LOT_LINE, pushState, pushOwn,
