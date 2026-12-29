@@ -2925,6 +2925,7 @@ function onbNextPlan0(I) {
   const tp0 = onbToolPlan(I);   // ★[T2138] 줍기 갈래 알림(`kind: 'gather'` — 거절 아님 · 줍기는 됐다)에서 온 막힘(`I.needSoft`)은 불 걸음 뒤로(아래 rest 갈래 · 그 밖 갈래는 종전 차례)
   let p = (I.needSoft ? null : tp0) || onbJoinPlan(I, s, lot, inLot, K) || onbOwnPlan(I, s, K);   // ★[T1341] 켬이면 제 집 줄기가 대본 앞(끔 · 움집이 섰음 = null)   // ★[T1120] 서버가 거절한 막힘이 안 풀렸으면 그것이 맨 먼저(끔 · 막힘 없음 = null) · ★[T1086] 켬이면 가입 · 터 잡기 · 집 짓기가 먼저 선다(끔 · 해당 없음 = null)
   if (p && p.claimStep) p = onbJoinGo(p, I, s, lot, inLot, K);   // ★[T2432] 터 재료 — 빈터 둘레에서 모으는 편이 빠르면 먼저 빈터로
+  if (p && p.homeStep) p = p.target && ONB_HUT_SITE[p.noun] ? onbHutGo(p, I, K) : onbHutPile(p, I);   // ★[T2435] 움집터로 돌아가는 걸음 — 다음 단계 재료를 가는 김에 모으는 편이 빠르면 그것부터
   if (p) {
     // ★[T1086] 위에서 골랐다 — 종전 차례를 안 탄다
   } else if (s.lotOk && I.homeOwn && s.firstDone && !s.own) {
@@ -3165,6 +3166,7 @@ function onbNextInputs() {
   if (NW && typeof DirWord !== 'undefined' && DirWord && typeof DirWord.dirWord === 'function') { I.words = DirWord.dirWord; I.wordsCell = +NW.cell || 0; I.wordsNear = +NW.near || 0; }
   I.hutSaid = onbHutSaid(I.myHut);   // ★[T2365 ㉰]
   onbLotSeenNote(c, I);   // ★[T2432]
+  onbHutReedNote(I);   // ★[T2435]
   I.need = I.toolCfg ? onbNeedPick(I) : null;   // ★[T1120] 안 풀린 맨 끝 막힘(풀린 것은 여기서 내려놓는다)
   I.needSoft = !!(I.need && onbNeedSoft.has(JSON.stringify(I.need)));   // ★[T2138] 그 막힘이 줍기 갈래 알림(거절 아님)에서 왔나 — 불 걸음이 서면 그 뒤로
   return I;
@@ -4198,6 +4200,127 @@ function onbJoinGo(p, I, s, lot, inLot, K) {
   q.lotFirst = true;
   q.guide = q.guide.concat([` 터를 잡을 때 모자란 ${y ? `${y}${jo(y, '과', '와')} ` : ''}${z}는 빈터 둘레에서 모으십시오. 여기서 모아 지고 가는 것보다 빠릅니다.`]);
   return q;
+}
+// ★★[T2435 2026-12-29 · PM 카드] 움집 재료를 가는 김에 — 움집이 네 단계라 칸이 단계마다 "움집터로" 되돌려 보내고 다시 내보냈다(지난 판 열한 손님이 한 채에 두 ~ 네 번 · 250 ~ 850걸음).
+//     칸이 집터 · 움집터로 돌아가라고 할 차례에 셈한다: [지금 돌아갔다가 단계마다 다시 나옴] ↔ [다음 단계들의 나무 · 돌 · 풀을 여기서 마저 모아 한 번에 돌아감] — 걷는 초(짐 배수까지)가 짧은 쪽.
+//     나무만 여기서 · 풀은 집 곁 갈대에서처럼 재료마다 · 단계마다 따로 고른다(많아야 4×4×4 가지). 캐는 초는 어디서나 같아 뺀다. 떠나기 전에 도끼 · 기둥 · 이엉을 만들어 짐을 던다(나무 여섯 18 kg → 기둥 둘 12 kg).
+//   안 권함: 걸음 배수가 단계마다 다닐 때보다 더 떨어져 0.6 밑이 되는 묶음 · 돌아갈 때까지의 허기가 문턱(`ONB_DELIVER_HUNGER`) 밑인 묶음.
+//   움집터 곁에 무엇이 있는지는 빈터 둘레 기억(`onbLotSeen` T2432) · 갈대는 터 곁에 섰을 때 본 것. 본 적이 없으면 여기 것까지 다시 나오는 것으로 센다.
+const ONB_HUT_SLOW = 0.6, ONB_HUT_SITE = { '내 집터': 1, '움집터': 1 }, ONB_HUT_REED_R = 12;   // 12 = 걸음(터 곁)
+let onbHutReed = null;   // 터 곁에서 본 갈대 물가 { key: 터 자리, x, y }
+function onbHutReedNote(I) {
+  const T = I && (I.mySite || I.myLot9), cell = I && I.wordsCell > 0 ? I.wordsCell : 0;
+  if (!T || !I.me || !I.nearReed || !cell || I.myHut || Math.hypot(I.me.x - T.x, I.me.y - T.y) > ONB_HUT_REED_R * cell) return;
+  const key = Math.floor(T.x / cell) + ',' + Math.floor(T.y / cell);
+  if (onbHutReed && onbHutReed.key === key) return;
+  const r = I.nearReed(); if (r && !r.cut && !r.land) onbHutReed = { key, x: r.x, y: r.y };
+}
+// 집터 바닥에 둔 재료 { 품목: 수 } — 다음 단계에서 도로 줍는다(걸음이 절반 밑이면 짐 칸이 집터에 내려놓으라 한다 · T2229)
+function onbHutFloor(I) { return (I && I.lotFloor && I.myLotFloor && I.myLotFloor.items) || {}; }
+// 다음 단계들에 모자란 것 → { G: [{ st, need, lack: { 원재료: 수 } }], keep: 지금 단계 몫 } | null. 가방 · 집터 바닥의 것은 앞 단계부터 쓴다.
+function onbHutAhead(I) {
+  const FL = I.firstLot, site = I.mySite, SS = FL && FL.stages && (site && !site.small ? FL.stages.big : FL.stages.small), RC = (FL && FL.recipes) || {}, R = I.recipes || {};
+  if (!SS || !I.bag) return null;
+  const n = site ? site.stage | 0 : 0, keep = Object.assign({}, site && SS[n] ? SS[n].need : null), bag = {}, G = [];
+  for (const k of Object.keys(I.bag)) bag[k] = Math.floor(I.bag[k] || 0) - (keep[k] | 0);
+  const own = Object.assign({}, bag), floor = onbHutFloor(I), fl = Object.assign({}, floor), off = (k, n) => { const h = Math.min(n, fl[k] | 0); if (h > 0) fl[k] -= h; return n - h; }; let axe = null;   // 도끼는 한 번만 만든다
+  for (let i = n + 1; i < SS.length; i++) {
+    const need = SS[i].need || {}, g = { st: SS[i], need, lack: {}, make: [] };
+    const raw = (o, m) => { for (const q of Object.keys(o)) { const w = o[q] * m, h = Math.min(w, Math.max(0, bag[q] || 0)); bag[q] = (bag[q] || 0) - h; const l = off(q, w - h); if (l > 0) g.lack[q] = (g.lack[q] || 0) + l; } };
+    for (const k of Object.keys(need)) {
+      const r = RC[k], h = Math.min(need[k], Math.max(0, bag[k] || 0)), m = r ? off(k, need[k] - h) : need[k] - h; bag[k] = (bag[k] || 0) - h;
+      if (!(m > 0)) continue;
+      if (!r) { raw({ [k]: 1 }, m); continue; }
+      if (r.tool && axe !== r.tool && !onbToolHas(I, [r.tool], false)) { const c = R[r.tool] && R[r.tool].cost; if (!c) return null; axe = r.tool; raw(c, 1); g.make.push({ k: r.tool, from: c, n: 1, times: 1, tool: true }); }
+      const per = Object.values(r.to)[0] || 1, times = Math.ceil(m / per);
+      raw(r.from, times); g.make.push({ k, from: r.from, n: per, times, by: r.tool || null });
+    }
+    G.push(g);
+  }
+  for (const g of G) g.jobs = g.make.concat(Object.keys(g.need).filter((k) => !g.make.some((m) => m.k === k)).map((k) => ({ k, from: { [k]: g.need[k] }, times: 1, raw: true })));   // 할 일 차례 — 만들 것(도끼 · 기둥 …) 다음에 그대로 드는 원재료
+  return { G, keep, bag: own, floor };
+}
+// 고름 → { 원재료: 여기서 모을 단계 수 } | null(종전대로 돌아감). 가지마다 다 지을 때까지를 칸이 시키는 차례대로 걸어 본다(나무 한 그루에 여섯 개 · 재료가 차면 그 자리에서 만들어 가벼워짐).
+function onbHutPick(I, A, T) {
+  const C = I.carry, W = I.weights, me = I.me, cell = I.wordsCell > 0 ? I.wordsCell : 0, tc = I.toolCfg || {}, via = tc.via || {}, V = tc.verbs || {};
+  if (!C || !(C.cap > 0) || !W || !me || !cell || !I.nearRes) return null;
+  const S = I.lotSeen ? I.lotSeen() : null, st = (a, b) => Math.hypot(a.x - b.x, a.y - b.y) / cell, ks = [], here = {}, far = {}, kgOf = (k) => +W[k] || 0, TK = Math.floor(T.x / cell) + ',' + Math.floor(T.y / cell);
+  const okAt = (h) => (h && !h.cut && !h.land ? h : null);
+  for (const g of A.G) for (const k of Object.keys(g.lack)) if (ks.indexOf(k) < 0) ks.push(k);
+  for (const k of ks) {
+    const w = via[k], L = []; let s = null;
+    if (k === ONB_REED_ITEM) { const h = okAt(I.nearReed ? I.nearReed() : null); if (h) L.push(h); if (onbHutReed && onbHutReed.key === TK) s = onbHutReed; }
+    else if (w) {
+      const skip = new Set(), one = w.res !== ONB_REACH_TREE;
+      if (V[w.verb] && onbToolHas(I, V[w.verb].ok || [], false)) for (let i = 0; i < (one ? 1 : A.G.length); i++) { const h = okAt(I.nearRes([w.res], { skip })); if (!h) break; L.push(h); skip.add(onbFoodKey(h)); }   // 벨 · 캘 연장이 없으면 여기서 못 모은다
+      s = S ? S.at[w.res] : null;
+    }
+    here[k] = L; far[k] = s ? L.concat([s]) : L;
+  }
+  const can = ks.filter((k) => here[k].length); if (!can.length) return null;
+  const run = (c) => {   // c = 재료마다 앞의 몇 단계 몫을 여기서 → { t: 다 지을 때까지 걷는 몫, out: 이번에 돌아갈 때까지, low: 가장 느린 배수 }
+    let t = 0, kg = C.kg, p = me, low = 1; const bag = Object.assign({}, A.bag), used = new Set(), done = new Set();
+    const go = (q) => { const v = onbLoadMul(kg / C.cap), d = st(p, q); if (d > 0) low = Math.min(low, v); t += d / v; p = q; };
+    const add = (k, n) => { bag[k] = (bag[k] || 0) + n; kg += n * kgOf(k); };
+    const get = (k, n, L) => { while (L.length && (bag[k] || 0) < n) { const Q = L.filter((q) => !used.has(q)), q = (Q.length ? Q : L).reduce((a, b) => (st(p, b) < st(p, a) ? b : a)); go(q); if (via[k]) { add(k, ONB_TOOL_DIG_N); if (via[k].res === ONB_REACH_TREE) used.add(q); } else add(k, n - (bag[k] || 0)); } };
+    const make = (m) => { done.add(m); if (m.raw) return; for (const q of Object.keys(m.from)) add(q, -m.from[q] * m.times); add(m.k, m.tool ? 1 : m.n * m.times); };
+    const held = {};   // 앞 단계 몫으로 잡아 둔 것
+    A.G.forEach((g, i) => { for (const m of g.jobs) { const E = Object.keys(m.from), w = (q) => m.from[q] * m.times + (held[q] || 0); for (const q of E) if (i < (c[q] | 0)) get(q, w(q) - (A.floor[q] | 0), here[q]); if (E.every((q) => (bag[q] || 0) >= w(q))) make(m); if (m.raw || !done.has(m)) for (const q of E) held[q] = w(q); } });
+    go(T); const out = t; for (const k of Object.keys(A.keep)) kg -= A.keep[k] * kgOf(k); for (const k of Object.keys(A.floor)) add(k, A.floor[k]);
+    for (const g of A.G) {
+      for (const m of g.jobs) { if (!m.raw && done.has(m)) continue; for (const q of Object.keys(m.from)) get(q, m.from[q] * m.times, far[q] || []); if (!m.raw) make(m); }
+      go(T); for (const k of Object.keys(g.need)) add(k, -g.need[k]);
+    }
+    return { t, out, low };
+  };
+  const zero = run({}), F = I.fishPile || {}, sps = (F.sps > 0 && C.mv > 0) ? F.sps / C.mv : ONB_WALK_SPS;
+  const fed = (r, n) => ((Number.isFinite(I.hunger) && F.drain > 0) ? I.hunger - (r.out / sps + n * ONB_TOOL_DIG_SEC) * F.drain > ONB_DELIVER_HUNGER : !(((I.bodyNeed || {}).hunger | 0) >= 1));
+  let best = null, bt = zero.t;
+  const each = (i, c) => {
+    if (i < can.length) { const k = can[i]; let had = -1; for (let j = 0; j <= A.G.length; j++) { let n = 0; A.G.forEach((g, q) => { if (q < j) n += g.lack[k] || 0; }); if (n === had) continue; had = n; each(i + 1, Object.assign({}, c, { [k]: n > 0 ? j : 0 })); } return; }
+    if (!can.some((k) => c[k] > 0)) return;
+    const r = run(c); if (!(r.t < bt - 1e-9) || r.low < Math.min(ONB_HUT_SLOW, zero.low) - 1e-9 || !fed(r, can.filter((k) => c[k] > 0).length)) return;
+    best = c; bt = r.t;
+  };
+  each(0, {});
+  return best;
+}
+//   종전 칸(집터 · 움집터로 돌아가기) → 마저 모으는 편이 빠르면 다음 단계 재료의 한 걸음(얻는 걸음은 다른 칸과 같은 사다리 `onbGetStep`)
+function onbHutGo(p, I, K) {
+  const T = p.target, A = onbHutAhead(I);
+  if (!A) return p;
+  const c = onbHutPick(I, A, T), W = I.weights || {}, light = (m) => Object.keys(m.from).reduce((a, q) => a + m.from[q] * m.times * (+W[q] || 0), 0) > (m.tool ? 1 : m.n * m.times) * (+W[m.k] || 0);
+  const ko = (k) => (I.itemKo ? I.itemKo(k) : String(k)), jo = (w, a, b) => (typeof vvJosa === 'function' ? vvJosa(w, a, b) : a), keep = Object.assign({}, A.keep), bag = {}, fl = Object.assign({}, A.floor);
+  const list = (o) => { const q = Object.keys(o).map((k) => `${ko(k)} ${o[k]}개`), z = q.pop(); return q.length ? `${q.join(', ')}${jo(q[q.length - 1], '과', '와')} ${z}` : z; };
+  for (const k of Object.keys(I.bag)) bag[k] = Math.floor(I.bag[k] || 0) - (keep[k] | 0);
+  const base = { stage: 'build', homeStep: true, hutAhead: true };
+  for (let i = 0; i < A.G.length; i++) {
+    const g = A.G[i], use = Object.assign({}, keep); for (const k of Object.keys(g.need)) use[k] = (use[k] | 0) + g.need[k];
+    const why = `${g.st.label}에 ${list(g.need)}가 듭니다. `, head = `움집터로 돌아가기 전에 다음 재료도 모으십시오. 다녀와서 다시 나오는 것보다 빠릅니다. ${why}`;
+    for (const m of g.jobs) {
+      const want = {}, L = ko(m.k); for (const q of Object.keys(m.from)) want[q] = m.from[q] * m.times;
+      const miss = Object.keys(want).filter((q) => (bag[q] || 0) < want[q]), now = c ? miss.filter((q) => i < (c[q] | 0) && (bag[q] || 0) + (fl[q] | 0) < want[q]) : [];
+      const all = Object.assign({}, use); for (const q of Object.keys(want)) all[q] = (all[q] | 0) + want[q];
+      if (!miss.length) {
+        if (!m.raw && !(m.by && !onbToolHas(I, [m.by], false)) && light(m)) return Object.assign({}, base, { item: `${L} 만들기`, target: null, use: all,
+          guide: [`움집터로 돌아가기 전에 ${L}${jo(L, '을', '를')} 만들어 가면 짐이 가벼워집니다. ${why}제작 창에서 ${L}${jo(L, '을', '를')} 만드십시오(${m.times}번). 제작 창은 `, K('K'), ' 키로 엽니다.'] });
+      } else for (const q of now.sort((a, b) => onbQuestTier(I, a, want[a]) - onbQuestTier(I, b, want[b]))) {
+        const Q = ko(q), n = want[q] - (bag[q] || 0) - (fl[q] | 0), g1 = onbGetStep(I, K, q, onbQuestTier(I, q, Infinity), `${head}${m.raw ? '' : `${L}${jo(L, '을', '를')} 만들려면 `}${Q} ${n}개가 더 있어야 합니다. `, [], Object.assign({}, base, { item: m.raw ? `${Q} 모으기` : `${L} 재료 모으기` }));
+        if (g1 && !g1.noTree) { g1.homeStep = true; g1.hutAhead = true; g1.use = all; return g1; }
+      }
+      for (const q of Object.keys(want)) { const h = Math.min(want[q], Math.max(0, bag[q] || 0)); bag[q] = (bag[q] || 0) - h; if (fl[q]) fl[q] = Math.max(0, fl[q] - (want[q] - h)); }
+    }
+    for (const k of Object.keys(g.need)) { if (!g.jobs.some((m) => m.raw && m.k === k)) bag[k] = Math.max(0, (bag[k] || 0) - g.need[k]); keep[k] = (keep[k] | 0) + g.need[k]; }
+  }
+  return p;
+}
+//   움집 재료를 구하러 나서는 걸음인데 그 재료가 집터 바닥에 있고 새로 구하는 곳보다 가까우면 그 더미로(걸음이 절반 밑이라 내려놓은 나무 아홉 개를 두고 51걸음 밖 나무로 나갔다 — T2435 첫 판). 줍는 단추는 짐 줄의 것(`onbLotBtn`).
+function onbHutPile(p, I) {
+  const fe = (p.hutAhead || p.btn || !p.use || !I.lotFloor) ? null : onbLotFetch(I, p), M = I.myLotFloor, me = I.me; if (!fe || !me || !Array.isArray(M.piles)) return p;
+  const off = I.off || { x: 0, y: 0 }, d = (q) => Math.hypot(q.x - me.x, q.y - me.y), L = I.itemKo ? I.itemKo(fe.k) : String(fe.k);
+  const g = M.piles.filter((q) => q.k === fe.k).map((q) => ({ x: q.x + off.x, y: q.y + off.y })).sort((a, b) => d(a) - d(b))[0];
+  if (!g || (p.target && d(p.target) < d(g))) return p;
+  return { stage: 'build', homeStep: true, item: '집터에 둔 재료 줍기', use: p.use, noun: `집터에 둔 ${L} 더미`, target: g, guide: ['움집에 쓸 재료를 집터에 내려놓았습니다. 새로 구하러 나가는 것보다 가깝습니다.'] };
 }
 const onbReach = {}, onbReachAsk = {};
 // ★[T2366] 나무 답이 있다가 "없음"이 되면 앞 답의 끝 칸을 달아 둔다(`was`) — 돌도끼 재료를 모으러 스무 걸음 나온 것만으로 "나무가 없습니다. 다른 부탁을 보십시오"에 3분 넘게 두 번 섰다(가을 어촌1 · 부탁이 다 곡괭이가 드는 광석).
