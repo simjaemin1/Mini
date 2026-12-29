@@ -4449,9 +4449,10 @@ function onbHutPick(I, A, T) {
     const w = via[k], L = []; let s = null;
     if (k === ONB_REED_ITEM) {
       const h = okAt(I.nearReed ? I.nearReed() : null); if (h) L.push(h); if (onbHutReed && onbHutReed.key === TK) s = onbHutReed;
-      //   ★[T2454] 덤불도 — 하나에 풀 하나(E 한 번에 없어진다). 종전 셈은 갈대만 알아 물가 없는 여름 임업1 이 덤불 숲을 두 번 나갔다. 다 모을 만큼 안 보이면 셈에 안 넣는다.
+      //   ★[T2454] 덤불도 — 하나에 풀 하나(E 한 번에 없어진다). 종전 셈은 갈대만 알아 물가 없는 여름 임업1 이 덤불 숲을 두 번 나갔다.
+      //     보이는 것만으로 모자라면 나머지는 보이는 덤불 사이의 평균 걸음(`leg`)마다 하나씩 있다고 센다 — 어느 쪽(여기서 · 돌아왔다가)이든 같은 몫이라, 갈리는 것은 한 번 더 나가는 길뿐이다.
       const src = ((tc.bare || {})[k] || []).filter((q) => q !== 'reed'), n = A.G.reduce((a, g) => a + (g.lack[k] || 0), 0), B = (src.length && !I.winterOff) ? I.nearRes(src, { many: n }) : null;
-      if (Array.isArray(B) && (h || B.length >= n)) for (const q of B) L.push(Object.assign({ one: true }, q));
+      if (Array.isArray(B) && B.length) { const Z = B.map((q) => Object.assign({ one: true }, q)), N = new Set(Z); let p = me, d = 0; while (N.size) { const q = [...N].reduce((a, b) => (st(p, b) < st(p, a) ? b : a)); d += st(p, q); N.delete(q); p = q; } for (const q of Z) { q.leg = d / Z.length; L.push(q); } }
     }
     else if (w) {
       const skip = new Set(), one = w.res !== ONB_REACH_TREE;
@@ -4465,7 +4466,7 @@ function onbHutPick(I, A, T) {
     let t = 0, kg = C.kg, p = me, low = 1; const bag = Object.assign({}, A.bag), used = new Set(), done = new Set();
     const go = (q) => { const v = onbLoadMul(kg / C.cap), d = st(p, q); if (d > 0) low = Math.min(low, v); t += d / v; p = q; };
     const add = (k, n) => { bag[k] = (bag[k] || 0) + n; kg += n * kgOf(k); };
-    const get = (k, n, L) => { while (L.length && (bag[k] || 0) < n) { const Q = L.filter((q) => !used.has(q)), q = (Q.length ? Q : L).reduce((a, b) => (st(p, b) < st(p, a) ? b : a)); go(q); if (via[k]) { add(k, ONB_TOOL_DIG_N); if (via[k].res === ONB_REACH_TREE) used.add(q); } else if (q.one) { add(k, 1); used.add(q); } else add(k, n - (bag[k] || 0)); } };
+    const get = (k, n, L) => { while (L.length && (bag[k] || 0) < n) { const Q = L.filter((q) => !used.has(q)), q = (Q.length ? Q : L).reduce((a, b) => (st(p, b) < st(p, a) ? b : a)); if (q.one && used.has(q)) { t += q.leg / onbLoadMul(kg / C.cap); add(k, 1); continue; } go(q); if (via[k]) { add(k, ONB_TOOL_DIG_N); if (via[k].res === ONB_REACH_TREE) used.add(q); } else if (q.one) { add(k, 1); used.add(q); } else add(k, n - (bag[k] || 0)); } };
     const make = (m) => { done.add(m); if (m.raw) return; for (const q of Object.keys(m.from)) add(q, -m.from[q] * m.times); add(m.k, m.tool ? 1 : m.n * m.times); };
     const held = {};   // 앞 단계 몫으로 잡아 둔 것
     A.G.forEach((g, i) => { for (const m of g.jobs) { const E = Object.keys(m.from), w = (q) => m.from[q] * m.times + (held[q] || 0); for (const q of E) if (i < (c[q] | 0)) get(q, w(q) - (A.floor[q] | 0), here[q]); if (E.every((q) => (bag[q] || 0) >= w(q))) make(m); if (m.raw || !done.has(m)) for (const q of E) held[q] = w(q); } });
