@@ -30728,25 +30728,7 @@
    "runs": [
     {
      "rc": 0,
-     "secs": 1.4,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 1.5,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 1.3,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 1.5,
+     "secs": 2,
      "green": true,
      "fails": []
     },
@@ -30755,11 +30737,29 @@
      "secs": 1.9,
      "green": true,
      "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 1.9,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 1.7,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 1.7,
+     "green": true,
+     "fails": []
     }
    ],
    "dyn": "가",
    "cls": "가",
-   "maxSec": 1.9,
+   "maxSec": 2,
    "same5": true,
    "core": true,
    "why": "core"
@@ -31200,48 +31200,6 @@
    "core": true,
    "why": "core"
   },
-  "test-t2451-pack-fetch.js": {
-   "cls0": "가",
-   "why0": "",
-   "cls": "가",
-   "maxSec": 1.6,
-   "same5": true,
-   "core": true,
-   "why": "core",
-   "runs": [
-    {
-     "rc": 0,
-     "secs": 1.3,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 1.3,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 1.6,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 1.4,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 1.6,
-     "green": true,
-     "fails": []
-    }
-   ],
-   "dyn": "가"
-  },
   "test-t2449-grill-lot.js": {
    "cls0": "다",
    "why0": "존 · central · listen · fixture-boot",
@@ -31289,6 +31247,89 @@
    ],
    "inproc": true,
    "srv": true
+  },
+  "test-t2451-pack-fetch.js": {
+   "cls0": "가",
+   "why0": "",
+   "cls": "가",
+   "maxSec": 1.6,
+   "same5": true,
+   "core": true,
+   "why": "core",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 1.3,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 1.3,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 1.6,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 1.4,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 1.6,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "가"
+  },
+  "test-t2454-build-guide.js": {
+   "cls0": "가",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 0.3,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.3,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.3,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.3,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.3,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "가",
+   "cls": "가",
+   "maxSec": 0.3,
+   "same5": true,
+   "core": true,
+   "why": "core"
   },
   "test-t721-apply.js": {
    "cls0": "나",
