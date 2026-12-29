@@ -59,7 +59,7 @@ function choose(src) {   // ③
 function best(me, bag, rest, H, F) {
   const lack = ['wood', 'stone'].filter((k) => (bag[k] || 0) < COST[k]), kg0 = rest + (bag.wood || 0) * W.wood + (bag.stone || 0) * W.stone, w = (k) => (COST[k] - (bag[k] || 0)) * W[k], T = [];
   for (let j = 0; j <= lack.length; j++) { let t = 0, kg = kg0, p = me; const go = (q) => { t += dist(p, q) / mulOf(kg); p = q; };
-    for (const k of lack.slice(0, j)) { go(H[k]); kg += w(k); } go(LOT); for (const k of lack.slice(j).sort((a, b) => dist(F[a], LOT) - dist(F[b], LOT))) { go(F[k]); kg += w(k); } go(LOT); T.push(t); }
+    for (const k of lack.slice(0, j)) { go(H[k]); kg += w(k); } if (!j) go(LOT); for (const k of lack.slice(j).sort((a, b) => dist(F[a], LOT) - dist(F[b], LOT))) { go(F[k]); kg += w(k); } go(LOT); T.push(t); }
   return { go: T[0] < Math.min(...T.slice(1)), gap: Math.abs(T[0] - Math.min(...T.slice(1))) };
 }
 function sweep(src) {
