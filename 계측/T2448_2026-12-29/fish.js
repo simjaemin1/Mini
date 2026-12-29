@@ -1,0 +1,4 @@
+const fs=require('fs');const f=process.argv[2];for(const r of JSON.parse(fs.readFileSync(f)).guests){const F=r.fish||{bites:[]},o={};for(const b of F.bites){const k=b.win<200?'<200':b.win<400?'200~399':b.win<700?'400~699':'700+';o[k]=o[k]||[0,0];o[k][1]++;if(/^낚음/.test(b.res||''))o[k][0]++}
+const last=(r.sick||[]).slice(-1)[0][1];const eat=r.notices.filter(x=>/먹었습니다/.test(x[1]));const e={};for(const x of eat){const k=x[1].replace(/[0-9.+]+/g,'#').slice(0,40);e[k]=(e[k]||0)+1}
+console.log(r.vname,'던짐',F.casts,Object.entries(o).map(([k,v])=>k+' '+v.join('/')).join(' · '),'먹기',eat.length,JSON.stringify(e).slice(0,300));
+const g=r.gain;console.log('   얻음',Object.entries(g).filter(x=>/fish|cruc|minn|barb|mandar|carp|catf|eel|loach|snake|ayu|berry|mush|herb/.test(x[0])).map(x=>x.join(' ')).join(' · '))}
