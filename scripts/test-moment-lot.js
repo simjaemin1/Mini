@@ -73,7 +73,7 @@ if (process.env.T732_SUB === 't748') {
       const ev = mkE('어촌'); Object.assign(ev, { _fishOutLast: 10, _t312InflowToday: 0, _t312Cells: 1 });   // 그날 수요(수요 문 켬 기본 — 다 받는 몫)
       out.att = GL.attach(ev, null, null);
       const vil = { name: '어촌', econ: ev };
-      const sp = F.ids().find((id) => Lots.isLot(id)), np = F.ids().find((id) => !Lots.isLot(id));   // 로트 종 하나(잉어) · 로트 아닌 종 하나(표 밖 — 손에서 안 늙는다)
+      const sp = F.ids().find((id) => Lots.isLot(id)), np = 'crucian';   // 로트 종 하나(잉어) · 특산 표 밖 민물 아홉 가운데 하나(★[T2404] 그 아홉도 로트 — 종전엔 손에 레코드가 없었다)
       const per = (id) => +K.econUnitsOf('fish', 1, F.kgOf(id)) || 0;
       const npc = { isNpc: true, inventory: {} };
       const k1 = NOW; npc.inventory[sp] = 2; Lots.note(npc, sp, 2, dOf(), 'carry', k1);   // 낚은 순간(곁 장부 — 존 낚시 줄이 하는 그 적기)
@@ -84,11 +84,11 @@ if (process.env.T732_SUB === 't748') {
       const got = H._t312Deliver(vil, npc);
       const a = { u, got: R6(got), ds: R6((ev.storage.fish || 0) - s0), led: led(ev, 'fish'), hand: Lots.of(npc, sp).length, inv: npc.inventory[sp] || 0, noRec: GL.stats().doorNoRec - nr0,
         ledU: (GL.ledger(ev, 'fish') || []).reduce((q, r) => q + (+r.u || 0), 0), dsU: (ev.storage.fish || 0) - s0 };   // ★[T1203] 반올림 앞 합 · 받은 몫(아래 ⑨① 이 이것으로 1e-9 안에서 견준다)
-      //   로트 아닌 종만 든 손 — 손에 레코드가 없다(그 순간의 새 로트 · 센다 · 보고 재민 칸)
-      NOW += DAY; npc.inventory[np] = 1; npc._t312U = R6(per(np));
+      //   민물 아홉만 든 손 — ★[T2404] 낚은 순간이 손에 적혀 곳간까지 따라간다
+      NOW += DAY; const k3 = NOW; npc.inventory[np] = 1; Lots.note(npc, np, 1, dOf(), 'carry', k3); NOW += 60 * MIN; npc._t312U = R6(per(np));
       const s1 = ev.storage.fish || 0, nr1 = GL.stats().doorNoRec;
       const got2 = H._t312Deliver(vil, npc);
-      const b = { got: R6(got2), ds: R6((ev.storage.fish || 0) - s1), led: led(ev, 'fish'), noRec: GL.stats().doorNoRec - nr1, kNow: NOW };
+      const b = { got: R6(got2), ds: R6((ev.storage.fish || 0) - s1), led: led(ev, 'fish'), noRec: GL.stats().doorNoRec - nr1, k3, kNow: NOW };
       out.fish = { sp, np, k1, k2, a, b, bad: GL.check([ev]).bad.length, stor: stor(ev) };
     }
     if (PART === 'forage') {   // ── T347 채집 귀환(손 → 곳간 · 수요 문이 그날 몫까지만 받는다) ──
@@ -664,8 +664,8 @@ say('\n⑨ [T748] 켬 전용 일곱 길 — 로트를 그대로 넘긴다(손잡
     //   오차가 1e-6 에 닿는다(종전 `near(su(a.led), a.ds, 1e-6)` 이 1.900407 ↔ 1.900408 로 빨갰다 · 장부는 받은 몫만큼 정확히 떼어 담는다 — `doorIn`).
     ok(JSON.stringify(ks(a.led)) === JSON.stringify([F.k1, F.k2]) && near(a.led[0][1], 2 * a.led[1][1], 1e-6) && near(a.ledU, a.dsU, 1e-9) && a.hand === 0,
       '★★⑨① 어부 귀환 — 손의 생선 로트(낚은 순간 둘 · 2 : 1)가 곳간 레코드로 · 합 = 곳간이 받은 몫 · 손 장부 비움', JSON.stringify(a.led));
-    ok(b.noRec === 1 && b.led.length === a.led.length + 1 && b.led[b.led.length - 1][0] === b.kNow,
-      '⑨① 로트 아닌 종만 든 손(표 밖 — 손에서 안 늙는다)은 레코드가 없다 — 그 순간의 새 로트 · 센다(재민 칸)', `${F.np} · 문 레코드 없음 ${b.noRec}`);
+    ok(b.noRec === 0 && b.led.length === a.led.length + 1 && b.led[b.led.length - 1][0] === b.k3 && b.k3 < b.kNow,
+      '⑨① 민물 아홉(붕어)만 든 손도 낚은 순간이 곳간 레코드로 따라간다(★[T2404] — 종전엔 넣은 순간의 새 로트)', `${F.np} · 문 레코드 없음 ${b.noRec}`);
     ok(F.stor === (X.Q || {}).stor && F.bad === 0, '⑨① 끈 판과 곳간 값 같다(장부는 관측자) · 불변식');
   }
   // ── ② 채집 귀환(T347) · 짐(T544) ──
