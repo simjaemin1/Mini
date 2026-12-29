@@ -11,7 +11,7 @@
 if (require.main === module) require('./lib-port').noCentral();
 const path = require('path'), fs = require('fs'), { spawn } = require('child_process');
 const ROOT = path.join(__dirname, '..');
-const NAMELESS = ['bronze', 'grain_sheaf', 'grass'];   // 서버 이름표 · 마을 말 · 화면 이름표(= 서버 이름표) 어디에도 이름이 없다(보고 T2443 — 이름은 PM 이 정한다)
+const NAMELESS = [];   // 서버 이름표 · 마을 말 어디에도 이름이 없는 것(T2443 때 셋이던 bronze · grass · grain_sheaf 는 PM 이 청동 · 꼴 · 볏단으로 정함)
 const BAITS = {   // 존 글자에서 한 곳만
   id: ["return ITEM_LABEL_SERVER[k] || require('./events').koRes(k);", 'return k;'],
   mob: ['return (ANIMALS[t] && ANIMALS[t].ko) || t;', 'return t;'],

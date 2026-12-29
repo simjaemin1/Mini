@@ -16946,7 +16946,7 @@ function tryPickupItem(player, gid, amount) {   // 주운 개수를 낸다(못 �
 
 // 라벨 (notice용)
 const ITEM_LABEL_SERVER = {
-  wood: '나무', stone: '돌', berry: '베리', fiber: '풀', pillar: '기둥', rafter: '서까래', thatch: '이엉',
+  wood: '나무', stone: '돌', bronze: '청동', grass: '꼴', grain_sheaf: '볏단', berry: '베리', fiber: '풀', pillar: '기둥', rafter: '서까래', thatch: '이엉',
   charcoal: '숯', iron_ore: '철 정광', meteoric_iron: '운철(隕鐵)',
   fish: '생선', fish_cooked: '구운생선',
   meat_raw: '날고기', meat_cooked: '구운고기', hide: '가죽',
