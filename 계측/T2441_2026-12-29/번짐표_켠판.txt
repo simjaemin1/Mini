@@ -1,0 +1,48 @@
+
+### off · 30날 · 마을 51
+첫 부탁: 첫 마감 0 · 한 시간(날 2) 0 · 사흘 0 · 이레 6 · 열나흘 20 · 서른날 46 · 가운데 값 날 17 · 품목 hide 19 · wood 10 · herb 6 · ore_copper 6 · ore_silver 3 · ore_lead 1 · ore_tin 1 · fish 1 · stone 1
+선 횟수 153 · 닫힌 횟수 87 · 날 2 까지 선 것 
+| 날 | 마을 | 부탁 | 품목 | 삯 합(곡식) | 삯 ÷ 그 품목 곳간 가운데 · 최대 | 모자람 · 남아돎 줄 |
+|---|---|---|---|---|---|---|
+| 1 | 0 | 0 |  | 0.0 | - | 0 · 0 |
+| 2 | 0 | 0 |  | 0.0 | - | 0 · 154 |
+| 3 | 0 | 0 |  | 0.0 | - | 0 · 154 |
+| 4 | 0 | 0 |  | 0.0 | - | 1 · 143 |
+| 5 | 2 | 2 | herb 2 | 1.5 | 0.9 · 0.9 % | 5 · 139 |
+| 7 | 6 | 7 | ore_copper 2 · herb 2 · ore_lead 1 · ore_silver 1 · ore_tin 1 | 10.0 | 1.1 · 3.5 % | 10 · 133 |
+| 10 | 14 | 31 | ore_silver 7 · ore_copper 6 · ore_gold 5 · herb 5 · ore_tin 3 · ore_obsidian 2 · wood 2 | 128.5 | 1.9 · 21.8 % | 37 · 151 |
+| 14 | 15 | 33 | ore_silver 10 · ore_copper 6 · ore_gold 6 · ore_tin 4 · ore_obsidian 2 · hide 2 · wood 1 | 254.6 | 4.4 · 24.4 % | 39 · 169 |
+| 21 | 28 | 53 | wood 11 · hide 11 · ore_silver 10 · ore_gold 7 · ore_copper 6 · ore_tin 5 · ore_obsidian 2 | 663.0 | 3.2 · 30.2 % | 63 · 123 |
+| 30 | 33 | 66 | wood 16 · ore_silver 11 · hide 10 · ore_gold 7 · ore_copper 6 · ore_tin 5 · stone 3 | 768.5 | 2.5 · 33.7 % | 82 · 91 |
+
+### on · 30날 · 마을 51
+첫 부탁: 첫 마감 16 · 한 시간(날 2) 16 · 사흘 16 · 이레 22 · 열나흘 30 · 서른날 51 · 가운데 값 날 11 · 품목 hide 18 · wood 15 · stone 12 · herb 9 · ore_tin 1 · ore_lead 1 · fish 1
+선 횟수 207 · 닫힌 횟수 133 · 날 2 까지 선 것 stone 1→food 1 / stone 1→food 1 / stone 1→food 1 / stone 1→food 1 / stone 1→food 1 / wood 1→food 2 / stone 1→food 1 / stone 1→food 1 / stone 1→food 1 / wood 1→food 2 / stone 1→food 1 / stone 1→food 1 / wood 1→food 2 / wood 1→food 2 / wood 1→food 2 / wood 1→food 2 / stone 1→food 1 / wood 1→food 2 / wood 1→food 1
+| 날 | 마을 | 부탁 | 품목 | 삯 합(곡식) | 삯 ÷ 그 품목 곳간 가운데 · 최대 | 모자람 · 남아돎 줄 |
+|---|---|---|---|---|---|---|
+| 1 | 16 | 19 | stone 11 · wood 8 | 26.0 | 0.3 · 0.6 % | 19 · 0 |
+| 2 | 16 | 19 | stone 11 · wood 8 | 26.0 | 0.3 · 0.6 % | 19 · 135 |
+| 3 | 16 | 19 | stone 11 · wood 8 | 26.0 | 0.3 · 0.6 % | 19 · 135 |
+| 4 | 16 | 19 | stone 11 · wood 8 | 26.0 | 0.3 · 0.6 % | 20 · 134 |
+| 5 | 18 | 24 | stone 10 · wood 8 · herb 6 | 27.6 | 0.3 · 0.9 % | 27 · 127 |
+| 7 | 17 | 27 | stone 10 · herb 7 · wood 3 · ore_copper 2 · ore_lead 2 · ore_gold 1 · ore_silver 1 | 26.2 | 0.6 · 15.5 % | 30 · 132 |
+| 10 | 19 | 53 | stone 10 · herb 9 · ore_silver 8 · ore_gold 6 · ore_copper 6 · wood 6 · ore_tin 4 | 135.8 | 1.0 · 21.8 % | 56 · 151 |
+| 14 | 20 | 50 | ore_silver 10 · ore_gold 7 · wood 7 · ore_copper 6 · hide 6 · herb 4 · ore_tin 4 | 393.0 | 2.4 · 24.4 % | 55 · 169 |
+| 21 | 34 | 71 | hide 20 · wood 16 · ore_silver 10 · ore_gold 7 · ore_copper 6 · ore_tin 5 · herb 2 | 885.3 | 4.4 · 74.5 % | 81 · 123 |
+| 30 | 38 | 74 | wood 18 · hide 14 · ore_silver 11 · ore_gold 7 · ore_copper 6 · ore_tin 5 · stone 4 | 771.0 | 1.9 · 75.4 % | 91 · 91 |
+
+### 둘째마감만 · 30날 · 마을 51
+첫 부탁: 첫 마감 0 · 한 시간(날 2) 16 · 사흘 16 · 이레 22 · 열나흘 30 · 서른날 51 · 가운데 값 날 11 · 품목 hide 18 · wood 15 · stone 12 · herb 9 · ore_tin 1 · ore_lead 1 · fish 1
+선 횟수 207 · 닫힌 횟수 133 · 날 2 까지 선 것 stone 1→wood 2 / stone 1→wood 2 / stone 1→wood 2 / stone 1→wood 2 / stone 1→wood 2 / wood 1→food 2 / stone 1→food 1 / stone 1→wood 3 / stone 1→wood 2 / wood 1→food 2 / stone 1→food 1 / stone 1→wood 1 / wood 1→stone 9 / wood 1→stone 9 / wood 1→stone 7 / wood 1→food 2 / stone 1→food 1 / wood 1→stone 9 / wood 1→stone 7
+| 날 | 마을 | 부탁 | 품목 | 삯 합(곡식) | 삯 ÷ 그 품목 곳간 가운데 · 최대 | 모자람 · 남아돎 줄 |
+|---|---|---|---|---|---|---|
+| 1 | 0 | 0 |  | 0.0 | - | 0 · 0 |
+| 2 | 16 | 19 | stone 11 · wood 8 | 27.7 | 1.5 · 5.5 % | 19 · 135 |
+| 3 | 16 | 19 | stone 11 · wood 8 | 27.5 | 1.7 · 6.0 % | 19 · 135 |
+| 4 | 16 | 19 | stone 11 · wood 8 | 28.6 | 1.7 · 6.0 % | 20 · 134 |
+| 5 | 18 | 24 | stone 10 · wood 8 · herb 6 | 28.9 | 0.9 · 6.1 % | 27 · 127 |
+| 7 | 17 | 27 | stone 10 · herb 7 · wood 3 · ore_copper 2 · ore_lead 2 · ore_gold 1 · ore_silver 1 | 34.7 | 0.9 · 15.5 % | 30 · 132 |
+| 10 | 19 | 53 | stone 10 · herb 9 · ore_silver 8 · ore_gold 6 · ore_copper 6 · wood 6 · ore_tin 4 | 156.0 | 1.8 · 21.8 % | 56 · 151 |
+| 14 | 20 | 50 | ore_silver 10 · ore_gold 7 · wood 7 · ore_copper 6 · hide 6 · herb 4 · ore_tin 4 | 396.9 | 2.4 · 24.4 % | 55 · 169 |
+| 21 | 34 | 71 | hide 20 · wood 16 · ore_silver 10 · ore_gold 7 · ore_copper 6 · ore_tin 5 · herb 2 | 885.3 | 4.4 · 74.5 % | 81 · 123 |
+| 30 | 38 | 74 | wood 18 · hide 14 · ore_silver 11 · ore_gold 7 · ore_copper 6 · ore_tin 5 · stone 4 | 771.0 | 1.9 · 75.4 % | 91 · 91 |
