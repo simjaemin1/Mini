@@ -331,10 +331,16 @@ function onbGranaryFx(wx, wy) {
   setTimeout(() => { try { el.remove(); } catch (e) {} }, 1200);
   return true;
 }
+// ★[T2444] 빈터가 옮겨졌다(서버가 새 자리를 실은 대본 상태를 보냄) — 앞 빈터로 가는 길 답은 버리고 바로 다시 묻는다
+function onbLotMovedNote(a, b) {
+  const p = a && a.lot, q = b && b.lot; if (!p || !q || (p.x === q.x && p.y === q.y)) return;
+  delete onbReach[ONB_REACH_LOT]; delete onbReachAsk[ONB_REACH_LOT];
+}
 // `handleMessage` 가 한 줄로 넘긴다.
 function onbOnMessage(msg) {
   try {
     if (msg.type === 'onboarding_state') {
+      onbLotMovedNote(onbState, msg.state);
       onbState = msg.state || null;
       window.__onbState = onbState;
       if (msg.arrive !== undefined) onbArrAnswered = true;   // ★[T2408] `arrive` 칸은 물음의 답에만 실린다(고른 마을이 없으면 null — 그것도 답이다)
@@ -345,6 +351,7 @@ function onbOnMessage(msg) {
       if (msg.quest) { onbQuest = msg.quest; window.__onbQuest = onbQuest; }
       // ★[T1064] 촌장 첫 인사 한 통을 그대로 들고 있는다 — 빈 판(quest null)이어도 "들었다"는 사실이 단계를 가른다.
       if (msg.kind === 'greet') onbGreetGot = { vid: msg.vid, quest: msg.quest || null, lines: Array.isArray(msg.lines) ? msg.lines.slice(0, 3) : [] };
+      onbLotMovedNote(onbState, msg.state);
       onbState = msg.state || onbState;
       window.__onbState = onbState;
       if (msg.join !== undefined) onbJoin = msg.join;   // ★[T1086] 가입 형편(켬일 때만 실려 온다)
@@ -2909,12 +2916,13 @@ function onbNextPlan0(I) {
   const lot = s.lot ? { x: s.lot.x + off.x, y: s.lot.y + off.y, r: s.lot.r } : null;   // 빈터 구역 = 도착 지점 둘레(서버 `vacantZoneOf`)
   const me = I.me || null;
   const inLot = !!(lot && me && Math.hypot(me.x - lot.x, me.y - lot.y) <= lot.r);
+  const inArr = !!(lot && me && arr && Math.hypot(me.x - off.x - arr.x, me.y - off.y - arr.y) <= lot.r);   // ★[T2444] 도착 둘레 — 안 옮긴 빈터에서는 `inLot` 과 같다
   const homeName = (arr && arr.name) || (home && home.name) || '';
   const K = (k) => ({ k });
   // 어디 있나 — 게이트 안이면 그 마을 · 도착 둘레(빈터 구역)면 나루터/어귀 · 그 밖은 마을 밖
   let place = '';
   if (here) place = `${here.name} 마을 안`;
-  else if (inLot && homeName) place = `${homeName} ${arr && arr.kind === 'dock' ? '나루터' : '어귀'}`;
+  else if ((inLot || inArr) && homeName) place = `${homeName} ${inArr && arr.kind === 'dock' ? '나루터' : '어귀'}`;
   else if (homeName) place = `${homeName} 마을 밖`;
   const bp = onbBodyPlan(I, K);   // ★[T2163] 몸이 급하면(목마름 · 배고픔 2단계 이상) 그 걸음이 맨 위 — 풀리면 null(아래 종전 차례 그대로)
   if (bp) { const dv = onbDeliverFirst(I, bp, s); if (dv) return dv; bp.place = place; return onbSickNote(I, bp); }   // ★[T2374 ㉡] 부탁 물건을 다 모아 들었으면 먹기보다 납품
