@@ -253,7 +253,7 @@ say('\n⑥ 실기 — 존을 띄워 사체 → 도살(butcherCorpse) → 먹기(
   ok(e0.n1 === e.n1 && e0.sick === null && e.sick === null && Math.abs((e0.h1 - e0.h0) - (e.h1 - e.h0)) < 1e-9 && JSON.stringify(hbLot0.out.deer.inv) === JSON.stringify(hb.out.deer.inv),
     '⑥ [T778 끔 탐침] 순간 로트 끔(`T732_MOMENT_LOT=0`)에서도 같은 도살 · 같은 먹기(손 33 → 32 · 허기 · 독 0)', JSON.stringify({ n1: e0.n1, sick: e0.sick }));
   const oe = off.out.eat || {};
-  ok(!oe.eff && oe.n1 === oe.n0 && oe.h1 === oe.h0 && (off.notes || []).some((s) => /meat_game은\(는\) 먹을 수 없습니다/.test(s)), '★⑥ 되돌림 — 먹기 표에 없다("…은(는) 먹을 수 없습니다" ★T1190 ① · 허기 · 손 그대로 = main)', `손 ${oe.n0} → ${oe.n1}`);
+  ok(!oe.eff && oe.n1 === oe.n0 && oe.h1 === oe.h0 && (off.notes || []).some((s) => /^사슴·들짐승고기는 먹을 수 없습니다/.test(s)), '★⑥ 되돌림 — 먹기 표에 없다("…은(는) 먹을 수 없습니다" ★T1190 ① · 허기 · 손 그대로 = main)', `손 ${oe.n0} → ${oe.n1}`);
   // ★곳간·거래 무변 — meat_game 은 곳간 넣기 표 밖 · 표의 품목 환산은 켬 · 되돌림 같다
   ok(hb.inMap === true && off.inMap === false, '★⑥ 곳간·거래 — meat_game 은 곳간 넣기 표(PV_DEPOSIT_MAP) 안(T694 ④ · 넣기·꺼내기·거래소·게시판이 다룬다) · 되돌림(T636=0)은 밖');
   const common = Object.keys(off.conv).filter((k) => k in hb.conv), extra = Object.keys(hb.conv).filter((k) => !(k in off.conv)).sort();
