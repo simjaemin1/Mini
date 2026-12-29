@@ -28,6 +28,7 @@ const vm = require('vm');
 const Module = require('module');
 const { execFileSync } = require('child_process');
 
+process.env.T2442_LOT_ONE = '0';   // ★[T2442] 이 하네스는 종전 문턱(합 셋) 위에서 첫 의뢰의 문을 본다 — 켬(부탁 하나 · 재료 한 번)은 ⑩ 절과 `test-t2442-lot-one`
 const ROOT = path.resolve(__dirname, '..');
 const rd = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
 const R = (p) => require(path.join(ROOT, p));
@@ -428,6 +429,19 @@ try {
   OnbX.onDeliver(px, DONE, 1);
   ok(!OnbX.stateOf('mx').lot_ok && !OnbX.vacantLotAllows(px, ARR[1].x, ARR[1].y), '서버 돌연변이 — 첫 의뢰에 빈터 권리가 안 선다(① "빈터 권리가 첫 의뢰에 섰다"가 잡는다)', `lot_ok=${OnbX.stateOf('mx').lot_ok}`);
 } catch (e) { ok(false, '⑨ 절이 끝까지 못 돌았다(예외)', String(e && e.stack || e).slice(0, 200)); }
+
+sec('⑩ [T2442] 켬 — 시작 마을 첫 의뢰는 종전 한 통 그대로 · 이웃 마을 의뢰 하나로도 빈터');
+try {
+  const fn = path.join(ROOT, 'server', 'onboarding.js'), mod = new Module(fn, null), out = [];
+  mod.filename = fn; mod.paths = Module._nodeModulePaths(path.dirname(fn));
+  delete process.env.T2442_LOT_ONE; try { mod._compile(rd('server/onboarding.js'), fn); } finally { process.env.T2442_LOT_ONE = '0'; }
+  const X = mod.exports; X.init({ db: new (require('better-sqlite3'))(':memory:'), gameDay: () => 7, send: (ws, m) => out.push(m), warm: false, offerJoin: () => true, joinOf: () => ({ member: null, offer: 1 }) });
+  X.__probe.setArrivals(new Map([[1, ARR[1]], [2, ARR[2]]]));
+  const go = (id, vid) => { const s = X.stateOf(id); s.start_vid = 1; X.__probe.save(id, s); out.length = 0; X.onDeliver({ playerId: id, pid: id, name: id, ws: {}, x: 0, y: 0, inventory: {}, member: null }, DONE, vid); return out.filter((m) => m.type === 'onboarding_quest'); };
+  const own = go('y1', 1), nb = go('y2', 2);
+  ok(own.length === 1 && own[0].lines.includes(JOIN) && own[0].lines[own[0].lines.length - 1] === LOT && X.stateOf('y1').lot_ok === 1, '시작 마을 첫 의뢰 — 권함 · 빈터 말 종전 그대로', JSON.stringify(own.map((m) => m.lines)));
+  ok(nb.length === 1 && !nb[0].lines.includes(JOIN) && !nb[0].lines.includes(OLD_HOOK) && /광산1 마을 어귀 빈터/.test(nb[0].lines.join()) && X.stateOf('y2').lot_ok === 1 && X.stateOf('y2').contrib === 1, '이웃 마을 의뢰 하나 — 빈터가 서고 시작 마을 이름으로 말한다 · 권함은 없음', JSON.stringify(nb.map((m) => m.lines)));
+} catch (e) { ok(false, '⑩ 절이 끝까지 못 돌았다(예외)', String(e && e.stack || e).slice(0, 200)); }
 
 console.log(`\n=== ${pass + fail}건 중 PASS ${pass} · FAIL ${fail} ===`);
 process.exit(fail ? 1 : 0);

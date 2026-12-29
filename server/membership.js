@@ -38,7 +38,7 @@ const _num = (k, d) => { const v = parseFloat(process.env[k]); return Number.isF
 // ★[T1441 · ★재민 11-22 판정 53] 추방 뒤 다시 들기 = 2시간(탈퇴는 1시간 그대로) — 손잡이 `T1441_EXPEL_2H`('1' 만 켬 · 끔 기본 · 끔 = 종전 1시간 공통).
 const T1441_EXPEL_2H = process.env.T1441_EXPEL_2H === '1';
 const CFG = {
-  // 소속 문턱 — K-2 확정(12). 빈터(3)는 온보딩 정본(`ONB_LOT_AFTER`)이 갖는다.
+  // 소속 문턱 — K-2 확정(12). 빈터(★[T2442] 1 · 끔 3)는 온보딩 정본(`ONB_LOT_AFTER`)이 갖는다.
   N_MEMBER: Math.max(1, _num('MEMBER_N', 12) | 0),
   // ★[T779] 일일 인출 한도 손잡이 셋(`MEMBER_WD_PER` · `MEMBER_WD_FRAC` · `MEMBER_WD_MIN`)은 걷었다 — 꺼내기는 촌장만 · 한도 없음.
   // ★[T159] 길드 표 캐시 수명 — **T128 소개문 캐시와 같은 값**(`guild.js INTRO_TTL_MS`).
