@@ -21707,7 +21707,7 @@ function playerVillageWithdraw(vil, inventory, res, qty) {
   const _K = t2081Kcal(_kcal());   // ★[T2093 덧] 켬 = 칸 NPC 단위(끔 = 정본 그대로)
   const conv = require('./fish-goods').isItem(r) ? {items:q,leftUnits:0} : ((_K && _K.kcalOf(item) > 0) ? _K.itemsOf(item, q) : { items: q, leftUnits: 0 });
   const give = Math.floor(conv.items);
-  if (give < 1) return { ok: false, err: `그 양으로는 ${item}이(가) 한 개도 나오지 않습니다. 더 청하십시오.` };
+  if (give < 1) return { ok: false, err: `그 양으로는 ${require('./events').koRes(r)}${require('./events').josa(require('./events').koRes(r), '이', '가')} 한 개도 나오지 않습니다. 더 청하십시오.` };
   let spend = +(q - (conv.leftUnits || 0)).toFixed(4);
   if (_t1128On() && _K) { const c = _t1128WithdrawUnits(v, r, item, give, _K); if (c != null) spend = c; }   // ★[T1128 문 10] 켬 = 꺼낸 개수 = 넣은 품목 개수(아래 주석)
   v.storage[r] = +(((v.storage[r] || 0) - spend * PV_DEPOSIT_RATE)).toFixed(_t1128On() ? 6 : 3);   // ★[T1128 문 10] 켬 = 여섯 자리(끔 = 종전 셋)

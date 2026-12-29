@@ -3883,7 +3883,7 @@ function consumeEquippedDurability(player, amount = 1) {
     const breakName = t.type;
     if (player.equipped === t.id) player.equipped = null;
     if (player.hotkey1 === t.id) player.hotkey1 = null;
-    send(player.ws, { type: 'notice', text: `${breakName}이(가) 깨졌습니다.` });
+    send(player.ws, { type: 'notice', text: `${_t2443J(_t2443Ko(breakName), '이', '가')} 깨졌습니다.` });
   }
   // 클라에 toolItems + equipped 갱신
   send(player.ws, { type: 'tools', toolItems: player.toolItems, equipped: player.equipped, hotkey1: player.hotkey1 });
@@ -3910,7 +3910,7 @@ function consumeToolByType(player, toolName, amount = 1) {
     const breakName = target.type;
     if (player.equipped === target.id) player.equipped = null;
     if (player.hotkey1 === target.id) player.hotkey1 = null;
-    send(player.ws, { type: 'notice', text: `${breakName}이(가) 깨졌습니다.` });
+    send(player.ws, { type: 'notice', text: `${_t2443J(_t2443Ko(breakName), '이', '가')} 깨졌습니다.` });
   }
   send(player.ws, { type: 'tools', toolItems: player.toolItems, equipped: player.equipped, hotkey1: player.hotkey1 });
   return true;
@@ -4130,8 +4130,15 @@ const T1065_NEED = {
   ranged: { ok: () => false, slot: null, make: null, act: '활을 쏠', none: '활' },
 };
 const _t1065Stat = { refuse: {}, pass: {} };   // 계측 전용 — 동사별 거부 · 통과 수(`/perf` · 하네스)
+// ★★[T2443] 알림에 끼는 id 는 이 셋을 거친다 — 품목 · 도구(`_t2443Ko` = 서버 이름표, 없으면 마을 말 `events.koRes`) · 짐승(`animals.js` 이름) · 조사(`_t2443J`).
+//   이름을 새로 짓지 않는다 — 두 표에 다 없으면 id 그대로(목록은 `test-t2443-notice-ko` 가 쥔다). 조사는 끝 괄호를 떼고 본다("운철(隕鐵)").
+function _t2443Ko(k) { return ITEM_LABEL_SERVER[k] || require('./events').koRes(k); }
+function _t2443Mob(t) { return (ANIMALS[t] && ANIMALS[t].ko) || t; }
+function _t2443J(w, a, b) { const t = String(w); return t + require('./events').josa(t.replace(/\s*\([^)]*\)$/, ''), a, b); }
+//   누구에게 맞았나 — 이름이 있는 것(짐승 · 사람)만 말한다. 나머지 출처(화살 주인 번호 · 추위 · 떨어짐)는 id 라 안 적는다.
+function _t2443By(source) { const m = /^(mob|player):(.+)$/.exec(String(source || '')); return m ? `${m[1] === 'mob' ? _t2443Mob(m[2]) : m[2]}에게 ` : ''; }
 // 받침이 있으면 a, 없으면 b(이/가 · 을/를) — 한글 끝 글자만 본다
-const _t1065Jo = (w, a, b) => { const c = String(w).charCodeAt(String(w).length - 1); return (c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28) ? a : b; };
+const _t1065Jo = (w, a, b) => require('./events').josa(w, a, b);   // ★[T2443] 사본이던 셈을 정본으로(답 같음)
 const _t1065Cost = (cost) => Object.entries(cost || {}).map(([k, v]) => `${ITEM_LABEL_SERVER[k] || k} ${v}개`).join(', ');
 // → null(된다) | 이유 한 줄(하십시오체 · T1069). 끔 · NPC 면 늘 null.
 function _t1065Gate(player, kind, quiet) {   // quiet = 고르기만(셈 안 함 · E 최근접 고르기)
@@ -10892,7 +10899,7 @@ function tryFeed(player) {
   }
   if (!best) { send(player.ws, { type: 'notice', text: '근처에 동물이 없습니다' }); return; }
   const def = MOB_DEFS[best.type];
-  if (!def?.tameFood) { send(player.ws, { type: 'notice', text: `${best.type}는 길들일 수 없습니다.` }); return; }
+  if (!def?.tameFood) { send(player.ws, { type: 'notice', text: `${_t2443J(_t2443Mob(best.type), '은', '는')} 길들일 수 없습니다.` }); return; }
   // ★★[2026-08-02d] 시대 게이트 — era.js "송국리기엔 기마 없음" 이 코드로 지켜지는 유일한 자리.
   //   `canTame` 은 UNLOCK 표만 본다(하드코딩 없음): 표에 없는 짐승은 통과, 나중 시대 항목은 차단.
   //   ⚠메시지에 시대를 노출하지 않는다 — 플레이어에게 세계는 그냥 "아직 그런 짐승은 못 다룬다"여야 한다.
@@ -10905,13 +10912,13 @@ function tryFeed(player) {
   }
   // 음식 보유 체크
   if ((player.inventory[def.tameFood] || 0) < 1) {
-    send(player.ws, { type: 'notice', text: `${best.type}을(를) 길들이려면 ${def.tameFood}이(가) 있어야 합니다.` }); return;
+    send(player.ws, { type: 'notice', text: `${_t2443J(_t2443Mob(best.type), '을', '를')} 길들이려면 ${_t2443J(_t2443Ko(def.tameFood), '이', '가')} 있어야 합니다.` }); return;
   }
   player.inventory[def.tameFood] -= 1;
   if (best.tameOwner === player.playerId) {
     // 이미 내 동물 — hp 회복만
     setMobHp(best, Math.min(best.maxHp, best.hp + 5), 'feed');   // ★[T954] 문으로(상한 maxHp 는 이 자리 식 그대로)
-    send(player.ws, { type: 'notice', text: `${best.type}의 HP가 5 올랐습니다.` });
+    send(player.ws, { type: 'notice', text: `${_t2443Mob(best.type)}의 HP가 5 올랐습니다.` });
   } else {
     best.tameProgress = (best.tameProgress || 0) + 1;
     if (best.tameProgress >= def.tameNeed) {
@@ -10920,7 +10927,7 @@ function tryFeed(player) {
       best.aggroTarget = null; // 어그로 해제
       best.dirty = true;
       broadcast({ type: 'mob_tamed', mid: best.mid, owner: player.playerId, ownerName: player.name });
-      send(player.ws, { type: 'notice', text: `🎉 ${best.type}을(를) 길들였습니다.` });
+      send(player.ws, { type: 'notice', text: `🎉 ${_t2443J(_t2443Mob(best.type), '을', '를')} 길들였습니다.` });
     } else {
       send(player.ws, { type: 'notice', text: `먹이를 주었습니다(${best.tameProgress}/${def.tameNeed}).` });
     }
@@ -11131,7 +11138,7 @@ function _plantInto(player, b, cropId, today) {
 }
 function doPlant(player, cropId) {
   const c = Crops.get(cropId);
-  if (!c) { send(player.ws, { type: 'notice', text: `${cropId}은(는) 모르는 작물입니다.` }); return; }
+  if (!c) { send(player.ws, { type: 'notice', text: `${_t2443J(_t2443Ko(cropId), '은', '는')} 모르는 작물입니다.` }); return; }
   const today = zoneGameDay();
   if (!Crops.canSowOn(cropId, today)) {
     const ko = { spring: '봄', summer: '여름', autumn: '가을', winter: '겨울' };
@@ -11320,7 +11327,7 @@ function doEat(player, item, amount, who, pick) {
   const target = who || player;
   const eff = FOOD_EFFECTS[item];
   if (!eff) {
-    send(player.ws, { type: 'notice', text: `${item}은(는) 먹을 수 없습니다.` }); return;
+    send(player.ws, { type: 'notice', text: `${_t2443J(_t2443Ko(item), '은', '는')} 먹을 수 없습니다.` }); return;
   }
   const isLot = Lots.isLot(item);
   const want = Math.max(0, Number(amount) > 0 ? Number(amount) : 1);
@@ -11328,7 +11335,7 @@ function doEat(player, item, amount, who, pick) {
   if (isLot) Lots.reconcile(player, item, player.inventory, today);
   const stock = isLot ? Lots.sum(player, item) : (player.inventory[item] || 0);
   if (stock < Math.min(want, 1e-6)) {
-    send(player.ws, { type: 'notice', text: `${item}이(가) 모자랍니다.` }); return;
+    send(player.ws, { type: 'notice', text: `${_t2443J(_t2443Ko(item), '이', '가')} 모자랍니다.` }); return;
   }
   let ate = Math.min(want, stock);
   // ★★[부패 배치 2026-08-31] 신선도는 **먹은 그 로트들**에서 나온다.
@@ -11349,7 +11356,7 @@ function doEat(player, item, amount, who, pick) {
     fresh = fr.fresh; spoiledQty = fr.spoiled; _ages = r.ages;
   } else {
     ate = Math.min(want, Math.floor(stock) || stock);
-    if (ate < 1) { send(player.ws, { type: 'notice', text: `${item}이(가) 모자랍니다.` }); return; }
+    if (ate < 1) { send(player.ws, { type: 'notice', text: `${_t2443J(_t2443Ko(item), '이', '가')} 모자랍니다.` }); return; }
     ate = Math.floor(ate);
     consumeItem(player, item, ate);   // ★[원장 승격] 인벤+원장 동시 차감(정본 하나)
   }
@@ -11438,7 +11445,7 @@ function _t705SpoiledShare(player, cost) {
 function doCook(player, recipeName) {
   const recipe = COOK_RECIPES[recipeName];
   if (!recipe) {
-    send(player.ws, { type: 'notice', text: `${recipeName}은(는) 모르는 요리입니다.` }); return;
+    send(player.ws, { type: 'notice', text: `${_t2443J(_t2443Ko(recipeName), '은', '는')} 모르는 요리입니다.` }); return;
   }
   // ★[시설 제작창 2026-08-29] 화덕 판정을 **정본에게 물어본다**(`facility.js`) — 반경 상수를 여기 또 적지 않는다.
   //   종전엔 이 함수가 전 건물을 훑으며 96px 를 손으로 비교했다(같은 수가 두 곳에 있었다).
@@ -11448,7 +11455,7 @@ function doCook(player, recipeName) {
   // 재료 확인
   for (const [item, amt] of Object.entries(recipe.cost)) {
     if ((player.inventory[item] || 0) < amt) {
-      send(player.ws, { type: 'notice', text: `${item}이(가) ${amt}개 있어야 합니다.` }); return;
+      send(player.ws, { type: 'notice', text: `${_t2443J(_t2443Ko(item), '이', '가')} ${amt}개 있어야 합니다.` }); return;
     }
   }
   // ★[T694] 품목을 내는 줄(`recipe.item` — `game-meat.js` 사냥 고기 굽기·삶기 · 켬에서만 이런 줄이 있다)은 **대기열 자리를 먼저 본다**
@@ -11522,7 +11529,7 @@ function doCook(player, recipeName) {
 function doPreserve(player, recipeKey, amount) {
   // ★[T59] `from` 이 어종 집합이면 **손에 있는 것 하나로 풀어** 받는다(정본이 고른다 · 주사위 0).
   const r = Spoil.resolveFrom(Spoil.PRESERVE[recipeKey], player.inventory);
-  if (!r) { send(player.ws, { type: 'notice', text: `${recipeKey}은(는) 모르는 가공입니다.` }); return; }
+  if (!r) { send(player.ws, { type: 'notice', text: `${_t2443J(_t2443Ko(recipeKey), '은', '는')} 모르는 가공입니다.` }); return; }
   // ① 시설 — 정본에게 묻는다(반경 상수를 여기 또 적지 않는다)
   const fc = facilityFor(player, r.kind);
   if (!fc) { send(player.ws, { type: 'notice', text: _ffNoFireText(player, `${r.facilityKo} 앞에서만 ${r.label}를 할 수 있습니다.`) }); return; }
@@ -11532,9 +11539,9 @@ function doPreserve(player, recipeKey, amount) {
   Lots.reconcile(player, r.from, player.inventory, today);
   const stock = Lots.sum(player, r.from);
   const want = Math.max(1, Math.floor(Number(amount) > 0 ? Number(amount) : 1));
-  if (stock < 1) { send(player.ws, { type: 'notice', text: `${r.from}이(가) 모자랍니다.` }); return; }
+  if (stock < 1) { send(player.ws, { type: 'notice', text: `${_t2443J(_t2443Ko(r.from), '이', '가')} 모자랍니다.` }); return; }
   const take = Math.min(want, Math.floor(stock));
-  if (take < 1) { send(player.ws, { type: 'notice', text: `${r.from}이(가) 모자랍니다.` }); return; }
+  if (take < 1) { send(player.ws, { type: 'notice', text: `${_t2443J(_t2443Ko(r.from), '이', '가')} 모자랍니다.` }); return; }
   // ③ 부재료 — 소금·땔감. **먼저 확인만** 한다(뺐다가 되돌리는 경로를 안 만든다).
   for (const [k, n] of Object.entries(r.needs || {})) {
     if ((player.inventory[k] || 0) < n * take) {
@@ -11591,7 +11598,7 @@ function doPreserve(player, recipeKey, amount) {
   sendCraftQueue(player);
   const _stg = Spoil.stageOf(fr.fresh);
   send(player.ws, { type: 'notice',
-    text: `${fc.ko}에 ${r.label}을(를) 걸었습니다. ${r.from} ${got.taken}(${Spoil.STAGE_KO[_stg]})으로 ${Spoil.PRESERVED_ITEMS[r.out].ko} ${outQty}개를 만듭니다.`
+    text: `${fc.ko}에 ${r.label}을(를) 걸었습니다. ${_t2443Ko(r.from)} ${got.taken}(${Spoil.STAGE_KO[_stg]})으로 ${Spoil.PRESERVED_ITEMS[r.out].ko} ${outQty}개를 만듭니다.`
         + (Spoil.T767_CARRY ? '(신선도 그대로)' : '')   // ★[T767]
         + ` · ${r.days}일(${Math.ceil(ms / 60000)}분)${rk.ahead ? ` (앞에 ${rk.ahead}개)` : ''}` });
   savePlayer(player);
@@ -11610,7 +11617,7 @@ function doPreserve(player, recipeKey, amount) {
 // ★한 솥이 단위다. `amount` 는 솥 수다 — 되당 땔감 0.29단 같은 소수를 화면에 안 띄우려고 그렇게 잡았다.
 function doBoilSalt(player, recipeKey, amount) {
   const r = Salt.RECIPES[recipeKey];
-  if (!r) { send(player.ws, { type: 'notice', text: `${recipeKey}은(는) 모르는 가공입니다.` }); return; }
+  if (!r) { send(player.ws, { type: 'notice', text: `${_t2443J(_t2443Ko(recipeKey), '은', '는')} 모르는 가공입니다.` }); return; }
   // ① 시설 — 정본에게 묻는다(반경 상수를 여기 또 적지 않는다)
   const fc = facilityFor(player, r.kind);
   if (!fc) { send(player.ws, { type: 'notice', text: _ffNoFireText(player, `${r.facilityKo} 앞에서만 ${r.label}을 할 수 있습니다.`) }); return; }
@@ -11881,15 +11888,15 @@ function attachPlayerHandlers(ws, player) {
 function doCraftItem(player, recipeName) {
   const recipe = ITEM_RECIPES[recipeName];
   if (!recipe) {
-    send(player.ws, { type: 'notice', text: `${recipeName}은(는) 모르는 가공 레시피입니다.` }); return;
+    send(player.ws, { type: 'notice', text: `${_t2443J(_t2443Ko(recipeName), '은', '는')} 모르는 가공 레시피입니다.` }); return;
   }
   // 14.52: requiresTool은 도구 — 내구도 양수 체크
   if (recipe.requiresTool && !hasTool(player, recipe.requiresTool)) {
-    send(player.ws, { type: 'notice', text: `${recipe.requiresTool}이(가) 없거나 깨졌습니다.`, ..._t1120N({ tool: recipe.requiresTool }) }); return;   // ★[T1120] 가질 도구(기둥 · 서까래 = 도끼 · 켬만 · 글자는 그대로 — 회부)
+    send(player.ws, { type: 'notice', text: `${_t2443J(_t2443Ko(recipe.requiresTool), '이', '가')} 없거나 깨졌습니다.`, ..._t1120N({ tool: recipe.requiresTool }) }); return;   // ★[T1120] 가질 도구(기둥 · 서까래 = 도끼 · 켬만 · 글자는 T2443 이 이름표로)
   }
   for (const [it, amt] of Object.entries(recipe.from)) {
     if ((player.inventory[it] || 0) < amt) {
-      send(player.ws, { type: 'notice', text: `${it}이(가) ${amt}개 있어야 합니다.` }); return;
+      send(player.ws, { type: 'notice', text: `${_t2443J(_t2443Ko(it), '이', '가')} ${amt}개 있어야 합니다.` }); return;
     }
   }
   for (const [it, amt] of Object.entries(recipe.from)) consumeItem(player, it, amt);   // ★[원장 승격]
@@ -11907,7 +11914,7 @@ function doCraftItem(player, recipeName) {
 function doCraftBuilding(player, recipeName) {
   const recipe = BUILDING_RECIPES[recipeName];
   if (!recipe) {
-    send(player.ws, { type: 'notice', text: `${recipeName}은(는) 모르는 건축물 레시피입니다.` }); return;
+    send(player.ws, { type: 'notice', text: `${_t2443J(_t2443Ko(recipeName), '은', '는')} 모르는 건축물 레시피입니다.` }); return;
   }
   // 14.52: 망치는 "도구" — 내구도 양수 체크 (재료 아님)
   if (recipe._useHammer && !hasTool(player, 'hammer')) {
@@ -11921,7 +11928,7 @@ function doCraftBuilding(player, recipeName) {
   }
   for (const [k, v] of Object.entries(cost)) {
     if ((player.inventory[k] || 0) < v) {
-      send(player.ws, { type: 'notice', text: `${k}이(가) ${v}개 있어야 합니다.` }); return;
+      send(player.ws, { type: 'notice', text: `${_t2443J(_t2443Ko(k), '이', '가')} ${v}개 있어야 합니다.` }); return;
     }
   }
   for (const [k, v] of Object.entries(cost)) consumeItem(player, k, v);   // ★[원장 승격]
@@ -11929,7 +11936,7 @@ function doCraftBuilding(player, recipeName) {
   // 14.53: 망치 instance 내구도 -1
   if (recipe._useHammer) consumeToolByType(player, 'hammer', 1);
   sendInventory(player);
-  send(player.ws, { type: 'notice', text: `${recipe.label}을(를) 만들어 짐에 넣었습니다.` });
+  send(player.ws, { type: 'notice', text: `${_t2443J(_t2443Ko(recipeName), '을', '를')} 만들어 짐에 넣었습니다.` });
   if (canPersist(player)) savePlayer(player);   // ★[배치 14 ②] 정본 술어 — 영속 게스트도 저장된다
 }
 
@@ -11937,10 +11944,10 @@ function doCraftBuilding(player, recipeName) {
 function doPlaceBuilding(player, itemType, atX, atY, floor, dir, side) {
   const recipe = BUILDING_RECIPES[itemType];
   if (!recipe) {
-    send(player.ws, { type: 'notice', text: `${itemType}은(는) 모르는 건축물 아이템입니다.` }); return;
+    send(player.ws, { type: 'notice', text: `${_t2443J(_t2443Ko(itemType), '은', '는')} 모르는 건축물 아이템입니다.` }); return;
   }
   if ((player.inventory[itemType] || 0) < 1) {
-    send(player.ws, { type: 'notice', text: `짐에 ${recipe.label}이(가) 없습니다.` }); return;
+    send(player.ws, { type: 'notice', text: `짐에 ${_t2443J(_t2443Ko(itemType), '이', '가')} 없습니다.` }); return;
   }
   // 14.53-h: player 자신의 floor에서만 배치 가능 (다른 층 차단)
   const playerFloor = player.floor || 0;
@@ -12052,7 +12059,7 @@ function doDismantleBuilding(player, buildingId) {
   if (typeof wallCellCacheBuiltAt !== 'undefined') wallCellCacheBuiltAt = 0;
   stairCellDirty = true;
   sendInventory(player);
-  send(player.ws, { type: 'notice', text: `${itemType ? BUILDING_RECIPES[itemType].label : b.type}을(를) 허물어 짐에 넣었습니다.` });
+  send(player.ws, { type: 'notice', text: `${_t2443J(_t1438Name(b.type), '을', '를')} 허물어 짐에 넣었습니다.` });
   if (canPersist(player)) savePlayer(player);   // ★[배치 14 ②] 정본 술어 — 영속 게스트도 저장된다
 }
 
@@ -12092,7 +12099,7 @@ function normalizeCastMix(recipe, rawMix, inventory, skipStock) {
   const ks = Object.keys(rawMix || {}).filter((k) => Number(rawMix[k]) > 0);
   if (!ks.length) return { err: '배합이 비었습니다' };
   if (ks.length > PlayerItems.CAST_MAX_KINDS) return { err: `한 번에 ${PlayerItems.CAST_MAX_KINDS}종까지만 녹일 수 있습니다` };
-  for (const k of ks) if (!kinds.includes(k)) return { err: `이 시대의 노로는 못 녹입니다: ${k}` };
+  for (const k of ks) if (!kinds.includes(k)) return { err: `이 시대의 노로는 못 녹입니다: ${_t2443Ko(k)}` };
   let tot = 0; for (const k of ks) tot += Number(rawMix[k]);
   if (!(tot > 0)) return { err: '배합이 비었습니다' };
   const mix = {}, use = {};
@@ -12102,7 +12109,7 @@ function normalizeCastMix(recipe, rawMix, inventory, skipStock) {
   }
   if (!skipStock) for (const k of ks) {
     const have = inventory[k] || 0;
-    if (have + 1e-9 < use[k]) return { err: `재료가 모자랍니다. ${k} ${use[k]}이(가) 있어야 합니다(지금 ${(+have).toFixed(2)}).` };   // ★[T1190 ①] 알림으로 나가는 까닭 — 문장
+    if (have + 1e-9 < use[k]) return { err: `재료가 모자랍니다. ${_t2443Ko(k)} ${use[k]}이(가) 있어야 합니다(지금 ${(+have).toFixed(2)}).` };   // ★[T1190 ①] 알림으로 나가는 까닭 — 문장
   }
   return { use, mix };
 }
@@ -12133,7 +12140,7 @@ function doCastPreview(player, itemType, rawMix) {
 function doCraftEquipment(player, itemType, material, rawMix) {
   ensurePlayerItems(player);
   const recipe = EQUIPMENT_RECIPES[itemType];
-  if (!recipe) { send(player.ws, { type: 'notice', text: `${itemType}은(는) 모르는 장비입니다.` }); return; }
+  if (!recipe) { send(player.ws, { type: 'notice', text: `${_t2443J(_t2443Ko(itemType), '은', '는')} 모르는 장비입니다.` }); return; }
   // ★★[재민 확정 2026-08-29] **시설 게이트.** 종전엔 이 함수가 **어디서나 즉석으로** 돌았다 —
   //   들판 한복판에서 청동검이 나왔다. 그건 §8.5 헌법("제작은 시설 앞의 물리 행위")의 정면 반례다.
   //   단일 재료(깎기·두드리기)는 **작업대**, 배합 주조(녹이기)는 **노**. 창이 다르면 시설도 다르다.
@@ -12159,7 +12166,7 @@ function doCraftEquipment(player, itemType, material, rawMix) {
     for (const k in nm.mix) cinst.mix[k] = +(nm.mix[k] * 100).toFixed(1);
     cinst.mat = Object.keys(nm.mix).reduce((a, k) => (nm.mix[k] > nm.mix[a] ? k : a), Object.keys(nm.mix)[0]);
     for (const k in nm.use) player.inventory[k] = Math.max(0, +((player.inventory[k] || 0) - nm.use[k]).toFixed(4));
-    const alloyNm = Object.entries(cinst.mix).map(([k, v]) => `${k} ${v}%`).join(' · ');
+    const alloyNm = Object.entries(cinst.mix).map(([k, v]) => `${_t2443Ko(k)} ${v}%`).join(' · ');
     const rz = _enqueueCraft(player, _fac, 'smelt', cinst, `${PlayerItems.displayItem(cinst)} (${alloyNm})`, recipe.skill);
     if (!rz.ok) { for (const k in nm.use) player.inventory[k] = (player.inventory[k] || 0) + nm.use[k]; send(player.ws, { type: 'notice', text: rz.err }); return; }
     sendInventory(player);
@@ -12167,7 +12174,7 @@ function doCraftEquipment(player, itemType, material, rawMix) {
     void lvl0;
     return;
   }
-  if (!recipe.accepts.includes(material)) { send(player.ws, { type: 'notice', text: `${material}은(는) ${recipe.label}에 못 쓰는 재료입니다.` }); return; }
+  if (!recipe.accepts.includes(material)) { send(player.ws, { type: 'notice', text: `${_t2443J(_t2443Ko(material), '은', '는')} ${recipe.label}에 못 쓰는 재료입니다.` }); return; }
   // ★★[T12 지게 2026-09-01] **곁재료(`extra`)** — 이 표의 첫 다품목 장비(지게의 밀삐).
   //   골라 쓰는 주재료와 달리 `extra` 는 **늘 같이 든다**. 없으면 여기서 거절한다.
   //   ⚠거절만 하면 화면이 거짓말한다(버튼이 켜져 있다) ⇒ `_facilityRecipes` 의 `cost` 와
@@ -12359,7 +12366,7 @@ function doRepairEquipment(player, id, material) {
   if (!def.accepts.includes(mat)) { send(player.ws, { type: 'notice', text: '수선에 못 쓰는 재료입니다.' }); return; }
   const cost = Math.max(1, Math.floor(def.qty / 2));
   const have = player.inventory[mat] || 0;
-  if (have < cost) { send(player.ws, { type: 'notice', text: `고칠 재료가 모자랍니다. ${mat}이(가) ${cost} 있어야 합니다.` }); return; }
+  if (have < cost) { send(player.ws, { type: 'notice', text: `고칠 재료가 모자랍니다. ${_t2443J(_t2443Ko(mat), '이', '가')} ${cost} 있어야 합니다.` }); return; }
   const lvl = playerCraftLevel(player, def.skill);
   player.inventory[mat] = have - cost;
   PlayerItems.repairItem(inst, lvl, { [mat]: cost });
@@ -13188,12 +13195,12 @@ function doShopInfo(player) {
 function doShopBuy(player, itemType, material) {
   ensurePlayerItems(player);
   const recipe = EQUIPMENT_RECIPES[itemType];
-  if (!recipe) { send(player.ws, { type: 'notice', text: `${itemType}은(는) 모르는 장비입니다.` }); return; }
+  if (!recipe) { send(player.ws, { type: 'notice', text: `${_t2443J(_t2443Ko(itemType), '은', '는')} 모르는 장비입니다.` }); return; }
   const vq = nearestVillageQ(player);
   if (!vq) { send(player.ws, { type: 'notice', text: '거래하려면 마을 광장 가까이 가십시오.' }); return; }
   if (!recipe.accepts.includes(material)) { send(player.ws, { type: 'notice', text: `${recipe.label}에 못 쓰는 재료입니다.` }); return; }
   const have = player.inventory[material] || 0;
-  if (have < recipe.qty) { send(player.ws, { type: 'notice', text: `재료가 모자랍니다. ${material}이(가) ${recipe.qty} 있어야 합니다.` }); return; }
+  if (have < recipe.qty) { send(player.ws, { type: 'notice', text: `재료가 모자랍니다. ${_t2443J(_t2443Ko(material), '이', '가')} ${recipe.qty} 있어야 합니다.` }); return; }
   const qkey = EQUIP_TYPE_QKEY[itemType];
   const villageQ = (vq[qkey] != null ? vq[qkey] : 0.6);   // 마을 품질 EMA(없으면 기본)
   let inst;
@@ -13225,7 +13232,7 @@ function doShopSell(player, id) {
   if (player.equipSlots[slot] === id) delete player.equipSlots[slot];   // 장착 중이면 해제
   player.equipment.splice(idx, 1);
   // ★주조품을 녹이면 **넣었던 배합 그대로** 돌아온다(다시 녹인 쇳물이니까).
-  let backTxt = `${mat || '재료'} ×${refund}`;
+  let backTxt = `${mat ? _t2443Ko(mat) : '재료'} ×${refund}`;
   if (inst.mix && Object.keys(inst.mix).length) {
     let tot = 0; for (const k in inst.mix) tot += inst.mix[k];
     const parts = [];
@@ -13233,7 +13240,7 @@ function doShopSell(player, id) {
       const amt = +(refund * inst.mix[k] / tot).toFixed(3);
       if (amt <= 0) continue;
       player.inventory[k] = +((player.inventory[k] || 0) + amt).toFixed(4);
-      parts.push(`${k} ${amt}`);
+      parts.push(`${_t2443Ko(k)} ${amt}`);
     }
     backTxt = parts.join(' · ');
   } else if (mat) player.inventory[mat] = (player.inventory[mat] || 0) + refund;
@@ -13292,7 +13299,7 @@ function doSellIronRelic(player, id) {
 function doCraft(player, recipeName) {
   const recipe = RECIPES[recipeName];
   if (!recipe) {
-    send(player.ws, { type: 'notice', text: `${recipeName}은(는) 모르는 레시피입니다.` });
+    send(player.ws, { type: 'notice', text: `${_t2443J(_t2443Ko(recipeName), '은', '는')} 모르는 레시피입니다.` });
     return;
   }
   // ★[2026-08-28] **일반 cost** — 잔가지·자갈·풀처럼 나무/돌이 아닌 재료도 받는다(조잡한 석기).
@@ -16023,6 +16030,9 @@ function _t1454RazeBack(b) {
 function _t1438Name(type) {
   const r = BUILDING_RECIPES['item_' + type];
   if (r && r.label) return String(r.label).replace(/\s*\(.*$/, '');
+  if (type === 'hut_site') return '움집터';
+  const sp = [KILN_SPEC, WELL_SPEC, VILLAGE_SPEC, SHELTER_SPEC].find((x) => x.siteType === type);   // ★[T2443] 짓는 중인 터 — 터 알림이 쓰는 그 말
+  if (sp || type === 'furnace_site') return `${sp ? sp.ko : _T1438_KO.furnace} 터`;
   return ITEM_LABEL_SERVER[type] || _T1438_KO[type] || type;
 }
 // ═══ ★★[T1536 2026-11-30 · ★재민 판정 38 · 100 · T1454 회부 2 · 11] 낡으면 제 기능을 덜 한다(나머지) — 존 쪽 ═══
@@ -16839,7 +16849,7 @@ function tryRepairBuilding(player) {
   if (best.data.hp >= maxHp / 2) { if (best.data.damaged) _collBump(best); best.data.damaged = false; } // 절반 이상 회복 시 다시 작동 · ★[T562] 도장
   try { db.updateBuildingData(best.dbId, JSON.stringify(best.data)); } catch (e) {}
   sendInventory(player);
-  send(player.ws, { type: 'notice', text: `🔧 ${best.type}을(를) 고쳤습니다(${best.data.hp}/${maxHp}).${best.data.damaged ? '' : ' ✅ 다 고쳤습니다.'}` });
+  send(player.ws, { type: 'notice', text: `🔧 ${_t2443J(_t1438Name(best.type), '을', '를')} 고쳤습니다(${best.data.hp}/${maxHp}).${best.data.damaged ? '' : ' ✅ 다 고쳤습니다.'}` });
   broadcast({ type: 'building_damaged', id: best.id, hp: best.data.hp, maxHp, damaged: !!best.data.damaged });
   roomsTouchBuilding(best);   // ★[배치 18 ①] 수리로 다시 경계가 됐다 → 방 복원
   savePlayer(player);
@@ -16938,7 +16948,7 @@ function tryPickupItem(player, gid, amount) {   // 주운 개수를 낸다(못 �
 
 // 라벨 (notice용)
 const ITEM_LABEL_SERVER = {
-  wood: '나무', stone: '돌', berry: '베리', fiber: '풀', pillar: '기둥', rafter: '서까래', thatch: '이엉',
+  wood: '나무', stone: '돌', bronze: '청동', grass: '꼴', grain_sheaf: '볏단', berry: '베리', fiber: '풀', pillar: '기둥', rafter: '서까래', thatch: '이엉',
   charcoal: '숯', iron_ore: '철 정광', meteoric_iron: '운철(隕鐵)',
   fish: '생선', fish_cooked: '구운생선',
   meat_raw: '날고기', meat_cooked: '구운고기', hide: '가죽',
@@ -18233,7 +18243,7 @@ function _tryBuildAt(player, type, floor = 0, side = null, dir = null, opts = nu
       send(player.ws, { type: 'notice', text: `돌이 ${cost.stone}개 있어야 합니다.` }); return false;
     }
     if (cost.seed && (player.inventory[cost.seed] || 0) < 1) {
-      send(player.ws, { type: 'notice', text: `${cost.seed}이(가) 하나 있어야 합니다.` }); return false;
+      send(player.ws, { type: 'notice', text: `${_t2443J(_t2443Ko(cost.seed), '이', '가')} 하나 있어야 합니다.` }); return false;
     }
     if (cost.fiber && (player.inventory.fiber || 0) < cost.fiber) {
       send(player.ws, { type: 'notice', text: `섬유가 ${cost.fiber}개 있어야 합니다.` }); return false;
@@ -20926,7 +20936,7 @@ async function tryAttack(player) {
       _t1441Z.chief.broke++;
       if (bestWall.type === 'chest' && bestWall.data) { const _at = { x: bestWall.x + BUILDING_SIZE / 2, y: bestWall.y + BUILDING_SIZE / 2, floor: 0 }; for (const [k, v] of Object.entries(bestWall.data)) if (typeof v === 'number' && v > 0 && k !== 'hp' && k !== 'floor') { try { _spawnGroundItems(_at, k, [{ n: v, kg: v * (+Weights.kgOfOrDefault(k) || 0) }]); } catch (e) {} } }   // 상자 안의 것도 바닥에
       _t1423BreakE(_t1423Ent(bestWall), player);
-      send(player.ws, { type: 'notice', text: `${bestWall.type}을(를) 헐었습니다. 재료는 그 자리에 떨어졌습니다.` });
+      send(player.ws, { type: 'notice', text: `${_t2443J(_t1438Name(bestWall.type), '을', '를')} 헐었습니다. 재료는 그 자리에 떨어졌습니다.` });
       return;
     }
     if (bestWall.data.hp <= 0) {
@@ -20935,11 +20945,11 @@ async function tryAttack(player) {
       if (_t1238Fc) _t1238FenceApply(player, bestWall, _t1238Fc, 'break');
       _collBump(bestWall);   // ★[T562] 부서진 벽은 통과 — 도장
       bestWall.data.hp = 0;
-      send(player.ws, { type: 'notice', text: `💥 ${bestWall.type}이(가) 부서져 지나갈 수 있습니다. 고치면 다시 막힙니다.` });
+      send(player.ws, { type: 'notice', text: `💥 ${_t2443J(_t1438Name(bestWall.type), '이', '가')} 부서져 지나갈 수 있습니다. 고치면 다시 막힙니다.` });
       // §4-4 Stage 4B(§5.5b): 벽류 파괴(손상=통과 가능) = 개통 → 교역 거리행렬·캐러밴 경로 무효화
       if (bestWall.type === 'wall' || bestWall.type === 'fence') SimVillages.invalidateTradeDistances(Math.floor(bestWall.x / BUILDING_SIZE), Math.floor(bestWall.y / BUILDING_SIZE));
     } else {
-      send(player.ws, { type: 'notice', text: `${bestWall.type}을(를) 공격했습니다(${bestWall.data.hp}/${maxHp}).` });
+      send(player.ws, { type: 'notice', text: `${_t2443J(_t1438Name(bestWall.type), '을', '를')} 공격했습니다(${bestWall.data.hp}/${maxHp}).` });
     }
     try { db.updateBuildingData(bestWall.dbId, JSON.stringify(bestWall.data)); } catch (e) {}
     broadcast({ type: 'building_damaged', id: bestWall.id, hp: bestWall.data.hp, maxHp, damaged: !!bestWall.data.damaged });
@@ -21079,7 +21089,7 @@ function damagePlayer(p, dmg, source) {
     const add = Body.onDamage(p, dmg);
     if (add > 0) {
       const inj = Body.ensure(p).injury;
-      send(p.ws, { type: 'notice', text: `🩹 ${source ? source.replace('mob:', '') + '에게 ' : ''}크게 맞아 다쳤습니다(부상 ${(inj * 100).toFixed(0)}%).` });
+      send(p.ws, { type: 'notice', text: `🩹 ${_t2443By(source)}크게 맞아 다쳤습니다(부상 ${(inj * 100).toFixed(0)}%).` });
     }
   }
   if (p.hp <= 0) {
