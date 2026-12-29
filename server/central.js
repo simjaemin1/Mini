@@ -26,6 +26,7 @@ function _t927Sv(tj) { if (tj == null) return null; try { const o = JSON.parse(t
 const { DatabaseSync } = require('node:sqlite');
 const { ZONES, publicZoneMap, HANDOFF_COMMIT, hostedZoneIds } = require('./zone-config');
 const httpClient = require('http');
+const Events = require('./events'), _ko = Events.koRes;   // ★[T2443] 거절 글의 물건 이름(wood → 나무)
 const StaticServe = require('./static-serve');   // ★[T1123] 정적 응답(캐시 · 304 · gzip) 한 자리
 const GimgMap = require('./gimg-map');   // ★[T1131] 게임 그림 매니페스트(webp 쌍둥이 · 주소 내용 해시) — 손잡이 `T1131_WEBP`
 const economy = require('../sim/economy-sim');
@@ -1181,14 +1182,14 @@ const server = http.createServer(async (req, res) => {
       const p = stmtGetPlayer.get(playerId);
       if (!p) return jsonResp(res, 400, { error: '그런 사람이 없습니다.' });
       if (side === 'sell') {
-        if ((p[item] | 0) < amount) return jsonResp(res, 400, { error: `${item}이(가) 모자랍니다.` });   // ★[T1190 ①] 거래소 알림 꼬리 — 문장
+        if ((p[item] | 0) < amount) return jsonResp(res, 400, { error: `${_ko(item)}${Events.josa(_ko(item), '이', '가')} 모자랍니다.` });   // ★[T1190 ①] 거래소 알림 꼬리 — 문장
         const inv = { wood: p.wood, stone: p.stone };
         inv[item] -= amount;
         db.prepare('UPDATE players SET wood=?, stone=?, last_seen=? WHERE player_id=?')
           .run(inv.wood, inv.stone, Date.now(), playerId);
       } else {
         const totalCost = priceAmount * amount;
-        if ((p[priceItem] | 0) < totalCost) return jsonResp(res, 400, { error: `${priceItem} 부족 (필요 ${totalCost})` });
+        if ((p[priceItem] | 0) < totalCost) return jsonResp(res, 400, { error: `${_ko(priceItem)} 부족 (필요 ${totalCost})` });
         const inv = { wood: p.wood, stone: p.stone };
         inv[priceItem] -= totalCost;
         db.prepare('UPDATE players SET wood=?, stone=?, last_seen=? WHERE player_id=?')
