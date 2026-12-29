@@ -1,0 +1,11 @@
+#!/usr/bin/env node
+// [T2457] 온 마을 51 앞뒤 셈 — 마을에서 가장 가까운 물가에 선 배고픈 손님(허기 29)이 칸만 따라 59 까지 채우는 분. node sim57.js <옛 70-lobby.js> <철> [반응 ms] → <철>.json 한 줄 표
+'use strict'; const fs = require('fs'), path = require('path'), L = require('../../scripts/lib-t2457.js'), [OLD, SEA, RT] = [process.argv[2], process.argv[3], +process.argv[4] || 250], FROM = +process.env.FROM || 29;
+const W = L.server('sim' + SEA), V = JSON.parse(fs.readFileSync(path.join(L.ROOT, '계측/T2403_2026-12-26/villages.json'))), cl = [OLD, path.join(L.ROOT, 'public/client/70-lobby.js')].map((f) => L.client(W, fs.readFileSync(f, 'utf8'))), rows = [];
+for (const v of V) { const b = L.nearBank(W, v.cx, v.cy, 160); if (!b) { rows.push({ v: v.name, none: true }); continue; }
+  const o = { v: v.name, kind: b.kind, d: Math.round(b.d), at: [Math.floor(b.x / 32), Math.floor(b.y / 32)], a: [], b: [] };
+  for (let s = 0; s < 6; s++) { W.seed = s; W.season(SEA); const T0 = W.T; for (const [i, k] of [[0, 'a'], [1, 'b']]) { W.T = T0; W.season(SEA); const t = process.hrtime.bigint(); o[k].push(L.meal(W, cl[i], b, SEA, FROM, RT)); o.ms = Math.max(o.ms || 0, Number(process.hrtime.bigint() - t) / 1e6); } if (b.kind !== 'lake') break; }
+  rows.push(o); }
+const av = (a, f) => a.reduce((n, r) => n + f(r), 0) / a.length; fs.writeFileSync(path.join(__dirname, `${SEA}-${RT}-${FROM}.json`), JSON.stringify(rows));
+for (const o of rows) if (o.kind === 'lake' || (o.b || []).some((r) => r.river)) console.log(SEA, o.v, o.kind, o.d, '분', (av(o.a, (r) => r.sec) / 60).toFixed(1), '→', (av(o.b, (r) => r.sec) / 60).toFixed(1), '강', Math.round(av(o.b, (r) => r.river)), '던짐', av(o.a, (r) => r.casts).toFixed(0), '→', av(o.b, (r) => r.casts).toFixed(0), '헛', av(o.a, (r) => r.lost).toFixed(0), '→', av(o.b, (r) => r.lost).toFixed(0), '나선 번', Math.max(...o.b.map((r) => r.turns)), [...new Set([...o.a, ...o.b].map((r) => r.why || (r.stuck ? '막힘' : '')).filter(Boolean))].join('/'), 'ms', Math.round(o.ms));
+console.log(SEA, '물', JSON.stringify(rows.reduce((m, o) => (m[o.kind || '없음'] = (m[o.kind || '없음'] || 0) + 1, m), {})), '바뀐 마을', rows.filter((o) => o.b && o.b.some((r) => r.river)).length, '나빠진 마을', rows.filter((o) => o.b && av(o.b, (r) => r.sec) > av(o.a, (r) => r.sec) + 1e-6).map((o) => o.v).join(' ') || 0); process.exit(0);

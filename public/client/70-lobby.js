@@ -1427,8 +1427,10 @@ function onbFishLadder(I, K, at) {
     if (!onbCookMore(I, cj)) return out({ item: `${nm} 굽는 중`, selfFood: 'cooking', ...onbBakeBack(I), guide: [`${H}불에 ${nm}${jo(nm, '을', '를')} 걸어 두었습니다. ${onbBakeBack(I) ? '그 불 곁으로 돌아가 ' : ''}다 되면 받기를 누르십시오.`] });
   }
   const CR = I.cookRecipes || {};
+  const rv = onbRiverPick(I);   // ★[T2457] 호수보다 강이 빠르면 그 강가(가방의 물고기는 거기서 함께 굽는다)
   let pile = null;   // ★[T2399] 더 모아 굽기(값이 있으면 아래 낚기 걸음으로)
   const g = Object.keys(CR).sort().find((id) => { const r = CR[id]; return r && r.forItem && onbCookWorth(I, id) && !onbCookBad(I, r) && has(r.forItem) >= 1 && Object.entries(r.cost || {}).every(([k, v]) => has(k) >= v); });
+  if (rv) { /* 강가부터 */ } else
   if (g) {
     const r = CR[g], fish = ko(r.forItem), dish = r.label || ko(g);
     if (I.cookHere) return out({ item: `${dish} 굽기`, selfFood: 'cook', fishGo: true,
@@ -1503,6 +1505,7 @@ function onbFishLadder(I, K, at) {
   }
   if (I.held !== rod.id) return out({ item: `${rodLabel} 손에 들기`, selfFood: 'hold',
     guide: [`${H}${rodLabel}${jo(rodLabel, '을', '를')} 손에 들어야 낚을 수 있습니다. 가방에서 골라 손에 드십시오. 가방은 `, K('I'), ' 키로 엽니다.'] });
+  if (rv) return out(onbRiverStep(I, K, rv, H, at));
   const W = I.fishWater ? I.fishWater() : null;
   const tiny = Object.keys(CR).sort().find((id) => CR[id] && CR[id].forItem && has(CR[id].forItem) >= 1 && !onbCookWorth(I, id));   // ★[T2346 ②] 구워도 허기가 안 오르는 날것 — 굽기 대신 더 낚으라고
   const tn = tiny ? ko(CR[tiny].forItem) : '';
@@ -2009,8 +2012,10 @@ function onbSelfFoodPlan(I, K) {
   }
   //   ① 굽기 — 요리 표의 어종 줄(`forItem` · T2187)의 날 물고기가 가방에 있으면 먹을 것이 있어도 먼저 굽는다(낚은 것을 그대로 두지 않게)
   const CR = I.cookRecipes || {};
+  const rv = lowFood ? onbRiverPick(I, bagH) : null;   // ★[T2457]
   let pile = null;   // ★[T2399] 더 모아 굽기(배고픔 칸과 같은 셈)
   const g = Object.keys(CR).sort().find((id) => { const r = CR[id]; return r && r.forItem && onbCookWorth(I, id) && !onbCookBad(I, r) && has(r.forItem) >= 1 && Object.entries(r.cost || {}).every(([k, v]) => has(k) >= v); });
+  if (rv) { /* 강가부터 */ } else
   if (g && (lowFood || !(dayH > 0))) {   // ★[T2254 · PM] 굽기는 먹을 만큼만 — 성한 먹을 것이 하루치에 차면 더 안 굽는다(하루치 표 없음 = 종전)
     const r = CR[g], fish = ko(r.forItem), dish = r.label || ko(g);
     //   요리는 제 불에서만(서버 `_facilityMine`) — 제 모닥불이 타고 있으면 그 곁 · 거리는 내 자리에서
@@ -2071,6 +2076,7 @@ function onbSelfFoodPlan(I, K) {
       }
       if (I.held !== rod.id) return { stage: 'self', item: `${rodLabel} 손에 들기`, target: null, selfFood: 'hold',
         guide: [`${rodLabel}${jo(rodLabel, '을', '를')} 손에 들어야 낚을 수 있습니다. 가방에서 골라 손에 드십시오. 가방은 `, K('I'), ' 키로 엽니다.'] };
+      if (rv) return Object.assign({ stage: 'self' }, onbRiverStep(I, K, rv, '', null));
       if (!W.adj) return { stage: 'self', item: '물가로 가기', noun: '물가', target: { x: W.x, y: W.y }, selfFood: 'water',
         guide: ['물가에 서서 낚싯줄을 던지십시오. 던지기는 ', K('Shift F'), ' 키입니다.'] };
       return { stage: 'self', item: '물고기 낚기', target: null, selfFood: 'fish',
@@ -2793,6 +2799,7 @@ let onbShoreGo = null;   // ★[T2436] 제 불을 놓기로 한 물가(구울 �
 const onbFishRate = { ms: 0, n: 0, t: 0, had: 0 };
 function onbFishPileNote(p, I) {
   onbBakeGo = (p && p.bake) || null;
+  onbRiverNote(p);   // ★[T2457]
   onbMealGo = !!p && ((I.bodyNeed || {}).hunger | 0) >= 1 && (!!p.guestFood || !!p.fishLadder || (onbMealGo && !!p.body));
   const n = onbRawFish(I).n, now = Date.now(), R = onbFishRate;   // [T1310 클라 시계] 낚은 사이를 재는 데만
   if (R.t && n > R.had) R.n += n - R.had;
@@ -2825,6 +2832,7 @@ function onbSelfFoodInputs(c) {
   return {
     homeOwn: onbMyHome(c),
     fishWater: () => onbFishWater(c),
+    fishRiver: () => onbRiverIn(c), riverGo: onbRiverGo, season: (typeof myCalendar !== 'undefined' && myCalendar && myCalendar.season) || null,   // ★[T2457] 호수 ↔ 강
     fishSpot: onbFishSpot,   // ★[T2353 ㉠] 마지막으로 낚은 자리
     lineCut: (t) => onbLineCut(t),   // ★[T2353 ㉡] 곧은 줄이 물 · 바위에 끊기나
     cookRecipes: (typeof cookRecipes !== 'undefined' && cookRecipes) || null,
@@ -2937,6 +2945,149 @@ function onbFishWater(c) {
   }
   onbFishMemo = { here, t: now, r };
   return r;
+}
+// ══ ★★[T2457 2026-12-30 · PM 카드] 호수 ↔ 강 — 배를 채우는 데 드는 모든 초(걷기 + 던지기 + 굽기)가 줄 때만 가까운 호수 대신 걸어서 닿는 강으로 ══════════
+//   뿌리(보고/T2455 5절): 낚을 물은 가장 가까운 칸만 봤다. 가을 호수는 잉어 · 붕어만 물고 잉어는 창이 0.11초라 던짐의 절반이 헛것 — 임업1 손님이 100칸 옆 강을 두고 60분 내내 낚았다.
+//   무는 종 = 서버 `freshfish.poolOf`(철 · 물) · 못 채는 종 = 채는 창 0.2초 밑 · 물 종류 = 서버 `Fishing.spotAt` 의 거울(셋 다 하네스 `test-t2457-river-pick` 이 서버와 맞댐) · 던짐 하나 초 = 보고/T2455 가 제품 함수로 한 시간 낚아 잰 값.
+const ONB_FISH_POOL = {
+  lake: { spring: ['carp', 'crucian'], summer: ['carp', 'crucian', 'snakehead'], autumn: ['carp', 'crucian'], winter: ['crucian'] },
+  mid: { spring: ['carp', 'crucian', 'mandarin', 'barbel', 'minnow'], summer: ['carp', 'crucian', 'catfish', 'mandarin', 'barbel', 'minnow', 'sweetfish'], autumn: ['carp', 'crucian', 'mandarin', 'barbel', 'minnow'], winter: ['crucian'] },
+};
+const ONB_FISH_LOST = { carp: 1 }, ONB_CAST_SEC = { lake: 9.6, mid: 5.9 };
+const ONB_RIVER_AT = 3;      // 칸 — 서버가 던질 자리를 고르는 둘레(`Fishing.CFG.REACH_PX`)
+const ONB_RIVER_TRY = 4;     // 걷는 길을 물어볼 강가 수
+// 그 물에서 던짐 하나 → { sec(굽기까지), h(찰 허기 − 그동안 비는 허기), first(첫 마리까지 던지는 초), key(배를 채우는 종) } | null
+function onbCastGain(I, kind) {
+  const Q = I.fishPile, P = (ONB_FISH_POOL[kind] || {})[I.season], CR = I.cookRecipes || {}, FX = I.foodFx || {};
+  if (!P || !Q || !(Q.drain > 0) || !(Q.cookSec >= 0)) return null;
+  let n = 0, h = 0; const ks = [];
+  for (const sp of P) {
+    const id = ONB_FISH_LOST[sp] ? null : Object.keys(CR).find((k) => CR[k] && CR[k].forItem === sp);
+    if (!id || !FX[id] || !onbCookWorth(I, id)) continue;
+    n++; h += +FX[id].hunger; ks.push(sp);
+  }
+  const sec = ONB_CAST_SEC[kind] + Q.cookSec * n / P.length;
+  return n ? { sec, h: h / P.length - sec * Q.drain, first: ONB_CAST_SEC[kind] * P.length / n, key: ks.join() } : null;
+}
+// 허기 G 를 채울 때까지의 초(걷는 동안 비는 몫도 채운다) · 끝이 없으면 Infinity
+function onbFillSec(g, G, walkSec, drain) { return g.h > 0 ? walkSec + (G + walkSec * drain) / g.h * g.sec : Infinity; }
+// → 갈 강가 { x, y, key, steps } | null(가까운 물 그대로). 순수 함수 — 기억은 `onbFishPileNote`(가던 강 `riverGo`) · 걷는 길 답은 `onbReachTake`.
+//   강 몫의 걸음은 갔다가 지금 자리로 돌아오는 두 배로 셈한다 — 불이 어디 있든 이보다 더 걷지 않으니, 고르면 늘 이득이다.
+//   안 가는 때: 첫 끼 앞 · 배고픔 3단계 · 가서 첫 마리를 굽기 전에 체력이 깎일 허기 · 줄을 던져 둠 · 시들어 가는 물고기나 불 곁의 구울 것 · 낚싯대 없음 · 두 물에서 배를 채우는 종이 같음(겨울).
+function onbRiverPick(I, bagH) {
+  const Q = I.fishPile, me = I.me, cell = I.wordsCell, V = I.fishRiver ? I.fishRiver() : null;
+  if (!V || !Q || !me || !(cell > 0) || !(Q.sps > 0) || !(Q.drain > 0) || I.fishAsk || I.seen || !I.fed || (Q.st | 0) >= 3) return null;
+  if (!(Array.isArray(I.tools) ? I.tools : []).some((t) => t && t.type === 'crude_rod' && !(t.d <= 0))) return null;
+  const rv = onbCastGain(I, 'mid'); if (!rv) return null;
+  const st = (p) => Math.hypot(p.x - me.x, p.y - me.y) / cell, late = (n) => I.hunger - (n / Q.sps + rv.first + Q.cookSec) * Q.drain <= ONB_HUNGER_HURT;
+  const go = I.riverGo;
+  if (go && st(go) <= go.steps) return (st(go) <= ONB_RIVER_AT || (V.adj && V.kind === 'mid') || late(st(go))) ? null : go;   // 나선 강까지 — 도중에 다시 재지 않는다
+  if (V.kind !== 'lake' || I.lineOut) return null;
+  const lk = onbCastGain(I, 'lake'), F = onbRawFish(I); if (!lk || lk.key === rv.key || (F.n && (F.wilt || Q.go || I.cookHere))) return null;
+  const G = ((Q.st | 0) >= 1 ? ONB_HUNGER_CLEAR[0] - I.hunger : onbFoodWant(I, bagH)) - F.h; if (!(G > 0)) return null;
+  const lakeSec = onbFillSec(lk, G, (V.walk || 0) / Q.sps, Q.drain), good = (n) => !late(2 * n) && onbFillSec(rv, G, 2 * n / Q.sps, Q.drain) < lakeSec;
+  for (const b of V.banks()) {
+    const A = V.said.get(b.key); if (A === false) continue;
+    if (!good(st(b))) continue;
+    if (!A) { if (I.reach) I.reach(ONB_REACH_SPOT, b.key); return null; }   // 답이 올 때까지 가까운 물 그대로
+    const n = Math.max(st(b), A.steps + Math.hypot(A.x - me.x, A.y - me.y) / cell);
+    if (good(n)) return { x: b.x, y: b.y, key: b.key, steps: Math.ceil(n) };
+  }
+  return null;
+}
+function onbRiverStep(I, K, rv, H, at) {
+  const t = { x: rv.x, y: rv.y }, W = at ? onbSpotSay(I, '강가', t) : null, a = at && !W ? at('강가', t) : null;   // at 이 없으면(제 먹을 것 칸) 쪽 · 걸음은 `onbWordsApply` 가 붙인다
+  return { item: '강가로 가기', noun: '강가', target: W ? null : t, where: W || (a ? a.where : null), selfFood: 'water', riverGo: rv,
+    guide: [`${H}호수보다 강에서 낚는 편이 배가 빨리 찹니다. ${W ? `${W.text} ` : a ? a.txt : ''}강가에 서서 낚싯줄을 던지십시오. 던지기는 `, K('Shift F'), ' 키입니다.'] };
+}
+let onbRiverGo = null;                // 나선 강가
+const onbRiverSaid = new Map();       // 물어본 칸 "x_y"(존 칸) → { steps, x, y 물은 자리 절대 } | false(걸어서 못 닿음)
+function onbRiverNote(p) {
+  if (p && p.riverGo) onbRiverGo = p.riverGo;
+  else if (p && (p.selfFood === 'water' || p.selfFood === 'fish' || !(p.body || p.fishLadder || p.selfFood || p.guestFood))) onbRiverGo = null;   // 닿았거나 그만둠 · 사이의 물 마시기 · 추위는 그대로
+}
+function onbRiverHear(msg) {
+  const c = (typeof conns !== 'undefined' && typeof primaryZoneId !== 'undefined') ? conns.get(primaryZoneId) : null, M = (c && c.meta) || {};
+  onbRiverSaid.set(String(msg.item), msg.ok && +msg.steps >= 0 ? { steps: +msg.steps, x: +msg.x + (M.worldOffsetX || 0), y: +msg.y + (M.worldOffsetY || 0) } : false);
+}
+// 물 칸 하나의 종류(서버 `Fishing.spotAt` + 존 `_t593Water` 의 거울) → { kind: 'lake' | 'mid', v: 자리 값 }. t = 그 존 지형 · x · y 존 로컬 · 물 칸인 것은 부른 쪽이 안다
+function onbWaterKindAt(t, x, y) {
+  let inLake = false, lakeR = Infinity, u = Infinity, n = 0;
+  for (const l of t.lakes || []) {
+    const dx = x - l.center[0], dy = y - l.center[1]; let r;
+    if (l.shape === 'ellipse' && l.a && l.b) { const a = l.angle || 0, k = Math.cos(-a), s = Math.sin(-a), p = dx * k - dy * s, q = dx * s + dy * k; r = Math.sqrt((p * p) / (l.a * l.a) + (q * q) / (l.b * l.b)); }
+    else r = Math.hypot(dx, dy) / Math.max(1, l.radius);
+    if (r < lakeR) lakeR = r;
+    if (r <= 1.35) inLake = true;
+  }
+  for (const v of t.rivers || []) { const B = onbRiverBox(v); if (x < B[0] || x > B[2] || y < B[1] || y > B[3]) continue; const r = onbRiverU(v, x, y); if (r <= 1.2) n++; if (r < u) u = r; }
+  if (!(u <= 1.2)) return { kind: 'lake', v: 1 + 0.85 * Math.max(0, 1 - Math.min(1, lakeR)) };
+  const seam = (n >= 2 || inLake) ? 1 : Math.max(0, 1 - Math.abs(u - 1) / 0.3);
+  return { kind: inLake ? 'lake' : 'mid', v: (1 + 0.9 * seam) * (1 + 0.85 * Math.max(0, Math.min(1, 1 - u))) };
+}
+const onbRiverPt = (p) => (p.pos ? p.pos : p);
+const onbRiverBoxes = new WeakMap();   // 강 → 반폭 1.3배까지 품는 상자 [x0, y0, x1, y1](밖은 u 1.2 넘음 = 강 아님)
+function onbRiverBox(v) {
+  let B = onbRiverBoxes.get(v); if (B) return B;
+  B = [Infinity, Infinity, -Infinity, -Infinity];
+  for (const p of v.path || []) { const q = onbRiverPt(p), m = 0.65 * Math.max(96, p.width != null ? p.width : (v.width || 200)); B = [Math.min(B[0], q[0] - m), Math.min(B[1], q[1] - m), Math.max(B[2], q[0] + m), Math.max(B[3], q[1] + m)]; }
+  onbRiverBoxes.set(v, B); return B;
+}
+function onbRiverU(v, x, y) {   // 강 하나 — 중심선까지 거리 ÷ 반폭
+  const L = v.path || []; let best = Infinity;
+  for (let i = 0; i < L.length - 1; i++) {
+    const a = onbRiverPt(L[i]), b = onbRiverPt(L[i + 1]), dx = b[0] - a[0], dy = b[1] - a[1], w1 = L[i].width != null ? L[i].width : (v.width || 200), w2 = L[i + 1].width != null ? L[i + 1].width : (v.width || 200);
+    let k = ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy || 1); k = k < 0 ? 0 : k > 1 ? 1 : k;
+    const ex = a[0] + k * dx - x, ey = a[1] + k * dy - y, hw = Math.max(48, ((w1 + (w2 - w1) * k) || 96) * 0.5), q = (ex * ex + ey * ey) / (hw * hw);
+    if (q < best) best = q;
+  }
+  return Math.sqrt(best);
+}
+// 그 자리(절대 px)에 서서 던지면 줄이 떨어질 물 — 'lake' | 'mid' | 'sea'(둘레에 바다가 섞이면 — 강어귀도) | null
+const onbCastKinds = new Map();
+function onbCastKind(z, t, px, py) {
+  const S = 32, tx = Math.floor(px / S), ty = Math.floor(py / S), key = z.id + tx + '_' + ty; if (onbCastKinds.has(key)) return onbCastKinds.get(key);
+  let best = null, bv = -1; const R = ONB_RIVER_AT;
+  for (let dy = -R; dy <= R && best !== 'sea'; dy++) for (let dx = -R; dx <= R; dx++) {
+    if (dx * dx + dy * dy > R * R) continue;
+    const x = tx * S + 16 + dx * S, y = ty * S + 16 + dy * S; if (!onbFishable(x, y)) continue;
+    if (z.isOcean || (typeof sfxSeaAt === 'function' && sfxSeaAt(x, y))) { best = 'sea'; break; }
+    const k = onbWaterKindAt(t, x - (z.worldOffsetX || 0), y - (z.worldOffsetY || 0)); if (k.v > bv) { bv = k.v; best = k.kind; }
+  }
+  if (onbCastKinds.size > 4000) onbCastKinds.clear();
+  onbCastKinds.set(key, best); return best;
+}
+// 가까운 강가(뭍 칸 · 네 이웃에 강물 · 던지면 강) — 강 중심선을 따라 양쪽 기슭을 곧은 거리 차례로. 자리마다 한 번(여덟 칸 묶음) · 부를 때마다 여덟 자리씩만 이어 본다(한 번에 다 보면 화면이 20 ms 멎는다)
+let onbBanksMemo = null;
+function onbBankList(z, t, me) {
+  const S = 32;
+  const ox = z.worldOffsetX || 0, oy = z.worldOffsetY || 0, mx = me.x - ox, my = me.y - oy, far = ONB_COOK_FAR * S, L = [];
+  for (const v of t.rivers || []) for (let i = 0, P = v.path || []; i < P.length - 1; i++) {
+    const a = onbRiverPt(P[i]), b = onbRiverPt(P[i + 1]), dx = b[0] - a[0], dy = b[1] - a[1], h = Math.hypot(dx, dy); if (!(h > 0) || Math.min(Math.abs(a[0] - mx), Math.abs(b[0] - mx)) > far + h || Math.min(Math.abs(a[1] - my), Math.abs(b[1] - my)) > far + h) continue;
+    const w1 = P[i].width != null ? P[i].width : (v.width || 200), w2 = P[i + 1].width != null ? P[i + 1].width : (v.width || 200), n = Math.ceil(h / (S * 4));
+    for (let j = 0; j < n; j++) { const k = j / n, x = a[0] + dx * k, y = a[1] + dy * k, hw = Math.max(48, (w1 + (w2 - w1) * k) / 2);
+      for (const s of [1, -1]) { const ux = -dy / h * s, uy = dx / h * s, d = Math.hypot(x + ux * hw - mx, y + uy * hw - my); if (d <= far) L.push({ x, y, ux, uy, hw, d }); } }
+  }
+  return L.sort((p, q) => p.d - q.d);
+}
+function onbRiverBanks(z, t, me) {
+  const S = 32, qx = Math.floor(me.x / S) >> 3, qy = Math.floor(me.y / S) >> 3, key = z.id + qx + '_' + qy; if (!onbBanksMemo || onbBanksMemo.key !== key) onbBanksMemo = { key, r: [], i: 0, L: onbBankList(z, t, me) };
+  const ox = z.worldOffsetX || 0, oy = z.worldOffsetY || 0, M = onbBanksMemo, L = M.L, out = M.r;
+  const wall = typeof isTerrainBlockedAtAbs === 'function' ? isTerrainBlockedAtAbs : () => false;
+  for (let n = 0; n < 8 && M.i < L.length && M.i < 60 && out.length < ONB_RIVER_TRY; n++) {
+    const q = L[M.i++], at = (r) => [(Math.floor((q.x + q.ux * r) / S) + 0.5) * S + ox, (Math.floor((q.y + q.uy * r) / S) + 0.5) * S + oy];
+    let r = Math.max(0, q.hw - 2 * S), e = r + 6 * S; while (r <= e && onbFishable(...at(r))) r += S / 2;
+    const [x, y] = at(r); if (r > e || out.some((p) => Math.hypot(p.x - x, p.y - y) < 12 * S) || wall(x, y) || onbFishNearBad(Math.floor(x / S), Math.floor(y / S))) continue;
+    if (![[S, 0], [-S, 0], [0, S], [0, -S]].some(([u, w]) => onbFishable(x + u, y + w)) || onbCastKind(z, t, x, y) !== 'mid') continue;
+    out.push({ x, y, key: `${Math.floor((x - ox) / S)}_${Math.floor((y - oy) / S)}` });
+  }
+  return out;
+}
+function onbRiverIn(c) {   // 입력 — 가까운 낚을 물의 종류 · 거기까지 걸음 · 가까운 강가들(부를 때만 찾는다)
+  const me = (typeof myAbsPredicted !== 'undefined' && myAbsPredicted) || null, z = me && typeof clientFindZoneAt === 'function' ? clientFindZoneAt(me.x, me.y) : null;
+  const T = typeof window !== 'undefined' && window.Terrain, t = z && T && T.ZONE_TERRAIN ? T.ZONE_TERRAIN[z.id] : null; if (!t || !c) return null;
+  const W = onbFishWater(c), p = !W ? null : W.adj ? me : W;
+  return { kind: p ? onbCastKind(z, t, p.x, p.y) : null, adj: !!(W && W.adj), walk: W && !W.adj ? W.d / 32 : 0, banks: () => onbRiverBanks(z, t, me), said: onbRiverSaid };
 }
 // ★[T2209 ⓐ] 첫 의뢰 뒤 칸 — 집이 이미 선 사람에게는 "빈터를 내어 줍니다"를 내지 않는다: 제 먹을 것 마련이 먼저(걸린 부탁이 있으면 부탁 칸 · PM "부탁이 없을 때만") · 없으면 의뢰 칸(빈터 말 없이)
 //   집 없는 사람 = 종전 글 그대로(창 이름만 ⓑ). `onbNextPlan` 의 첫 의뢰 뒤 갈래와 빈터 갈래(집 선 사람)가 부른다.
@@ -4258,7 +4409,7 @@ const ONB_REACH_PILE = 'pile';   // ★[T2426] 내려놓은 재료(`item` = 존 
 const ONB_REACH_SPOT = 'spot';   // ★[T2428] 집터 · 움집터 · 쉼터 문 앞(`item` = 존 칸 "x_y") · 교역로 답이 없는 이웃 마을(`item` = "v마을")까지 걷는 길
 const ONB_REACH_KINDS = { spot: 1, pile: 1, home: 1, lot: 1, stash: 1, trip: 1, water: 1, rock: 1, food: 1, twig: 1, reed: 1, fish: 1, cook: 1, vein: 1, tree: 1, ores: 1, tidal: 1 };
 // ★★[T2428 2026-12-28 · PM 카드] 제 집터 · 움집터 · 쉼터 쪽을 말하는 칸도 같은 꼴 — 그 칸(`t` 절대 px)까지 걷는 길 | null(곧게 가도 됨 · 답 없음 · 310걸음 안에 길을 못 찾음 = 종전 글).
-const ONB_SPOT_NOUN = { '내 집터': 1, '내 터': 1, '움집터': 1, '쉼터': 1 };
+const ONB_SPOT_NOUN = { '강가': 1, '내 집터': 1, '내 터': 1, '움집터': 1, '쉼터': 1 };
 function onbSpotSay(I, noun, t) {
   if (!I || !t) return null;
   const off = I.off || { x: 0, y: 0 }, W = onbWaySay(I, ONB_REACH_SPOT, `${Math.floor((t.x - off.x) / 32)}_${Math.floor((t.y - off.y) / 32)}`, noun, t);
@@ -4583,6 +4734,7 @@ function onbReachTake(msg) {
     const c = (typeof conns !== 'undefined' && typeof primaryZoneId !== 'undefined') ? conns.get(primaryZoneId) : null;
     if (c && c.meta) onbWaterNote(msg.gx + (c.meta.worldOffsetX || 0), msg.gy + (c.meta.worldOffsetY || 0), false);
   }
+  if (msg.kind === ONB_REACH_SPOT) onbRiverHear(msg);   // ★[T2457]
   const Q = onbReachAsk[msg.kind]; if (Q) Q.wait = false;
 }
 function onbReachGet(c, kind, item, vid, n) {   // n = 모자란 수(★[T2412] 광맥은 수 · 광석은 품목마다)
