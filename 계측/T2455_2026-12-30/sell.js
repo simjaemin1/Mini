@@ -1,0 +1,2 @@
+// T2455 ④ — 한 시간 벌이에서 팔러 다니는 시간을 뺌: 짐 한도 kg(맨손 25 · 지게 45)마다 마을까지 왕복(초당 2칸) + 거래 10초. win.json(--hour) 을 읽음. 농부 한 시간 = 하루 벌이 2.61 × 2.5날 = 6.5
+const o=require('./win.json'),D=[8,40,100];for(const s of ['spring','autumn','winter'])for(const rt of [250,350]){for(const m of ['off','a','c']){const r=o[m].hour[s+rt];console.log(s,rt,m,'곧이',r.grain,`(농부 ${(r.grain/6.525).toFixed(1)}배)`,...[25,45].map(cap=>cap+'kg: '+D.map(d=>{const n=r.kg/cap,h=(3600+n*(d+10))/3600;return d+'칸 '+(r.grain/h).toFixed(0)+` (${(r.grain/h/6.525).toFixed(1)}배)`}).join(' · ')))}}
