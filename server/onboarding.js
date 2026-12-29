@@ -76,6 +76,8 @@ const ENABLED = process.env.ONB_ENABLE !== '0';
 //     ⓐ 빈터 권리(`lot_ok`) ⓑ 마을 사람 권함(`membership.offerFirst` — 권함 자리만 · 받아들이면 `membership.firstJoinChat` 이 앉힌다).
 //   ★새 수 0 — 문은 "그 마을 의뢰 하나를 다 채웠다"(`done`)와 "시작 마을"(대본 상태 `start_vid`)뿐이다. 계량기는 그대로 하나(`contrib`).
 //   ★다른 마을에 드는 문은 종전 K-2(`MEMBER_N`) 그대로다 — 이 층은 대본(시작 마을)만 앞당긴다.
+// ★★[T2444 2026-12-29 · PM 카드] 마을이 자라며 밭 · 마당이 어귀 빈터를 다 덮으면 빈터가 가까운 빈 들로 옮긴다 — 손잡이 `T2444_LOT_MOVE`(켬 기본 · `=0` = 종전 답 글자 그대로). 자리를 고르는 쪽은 `zone.js` `_t2444*`.
+const T2444 = process.env.T2444_LOT_MOVE !== '0';
 const T1086 = process.env.T1086_FIRST_JOIN !== '0';
 // ★★[T1204 2026-11-07 · ★재민 11-07 문 29 ⓑ "그러자 b"] 「지금 할 일」 칸이 화살 대신 **글로** 방위 · 걸음을 말한다 — 손잡이 `T1204_NOW_WORDS`(켬 기본 · `=0` = 종전 화살).
 //   서버가 하는 일은 쉼터 자리 한 칸을 싣는 것뿐이다 — 좌표는 정본 하나(`SimVillages.shelterOf` · 설 자리 = 문 앞)를 부른다(자리를 다시 고르지 않는다 · 쉼터가 없으면 칸도 없다).
@@ -210,7 +212,8 @@ function _ensureTable() {
       updated_at INTEGER
     )`);
   } catch (e) { console.error('[onboarding] 테이블 생성 실패:', e.message); }
-  try { d.exec(`CREATE TABLE IF NOT EXISTS onboarding_arrival (vid INTEGER PRIMARY KEY, a TEXT NOT NULL)`); } catch (e) { console.error('[onboarding] 도착 지점 테이블 생성 실패:', e.message); }   // ★[T1587] 아래 `_arrSaved`
+  try { d.exec(`CREATE TABLE IF NOT EXISTS onboarding_arrival (vid INTEGER PRIMARY KEY, a TEXT NOT NULL)`); } catch (e) { console.error('[onboarding] 도착 지점 테이블 생성 실패:', e.message); }
+  if (T2444) { _lotMv = null; try { d.exec(`CREATE TABLE IF NOT EXISTS onboarding_lot (vid INTEGER PRIMARY KEY, a TEXT NOT NULL)`); } catch (e) { console.error('[onboarding] 옮긴 빈터 테이블 생성 실패:', e.message); } }   // ★[T1587] 아래 `_arrSaved`
 }
 const _BLANK = () => ({ start_vid: null, first_item: null, first_done: 0, contrib: 0, lot_ok: 0, hooked: 0, day: -1, day_deliv: 0, day_fish: 0, arrived: 0 });
 const _cache = new Map();     // playerId → row (쓰기 즉시 DB 반영 — 대본 상태는 작다)
@@ -1010,7 +1013,35 @@ function _fishN(player) { const f = player && player.fishStats; return (f && Num
 function vacantZoneOf(vid) {
   const a = arrivalOf(vid);
   if (!a) return null;
+  const m = T2444 ? _lotMoved(vid) : null; if (m) return _lotZone(m.cx, m.cy, true);   // ★[T2444] 옮긴 빈터
   return { cx: a.cx, cy: a.cy, r: CFG.VACANT_R, x: a.x, y: a.y, rPx: CFG.VACANT_R * SZ };
+}
+// ★★[T2444] 옮긴 빈터의 장부 — 마을마다 { cx, cy, old: 앞서 옮겼던 자리들 }. 옮긴 때에만 한 줄 적는다(다시 켜도 같은 답 · 안 옮긴 마을은 줄이 없다).
+//   왜: 저장 세계 51마을 가운데 여름 1 · 가을 8 · 겨울 12 마을은 빈터가 밭으로 다 덮여, 빈터 권리를 받은 손님이 "빈 자리가 없습니다" 앞에서 멎었다(보고/T2444).
+let _lotMv = null;
+function _lotMoved(vid) {
+  if (!_lotMv) {
+    const d = _db(); if (!d) return null;
+    _lotMv = new Map();
+    try { for (const r of d.prepare('SELECT vid, a FROM onboarding_lot').all()) { try { _lotMv.set(r.vid | 0, JSON.parse(r.a)); } catch (e) {} } } catch (e) {}
+  }
+  return _lotMv.get(vid | 0) || null;
+}
+function _lotZone(cx, cy, moved) { return { cx, cy, r: CFG.VACANT_R, x: cx * SZ + SZ / 2, y: cy * SZ + SZ / 2, rPx: CFG.VACANT_R * SZ, ...(moved ? { moved: true } : {}) }; }
+function lotMove(vid, cx, cy) {   // 빈터를 이 칸으로 — 앞 자리는 `old` 에 남긴다(거기 터를 잡은 사람의 넓히기)
+  if (!T2444 || !arrivalOf(vid)) return false;
+  const k = vid | 0, m = _lotMoved(k); if (!_lotMv) return false;
+  const q = { cx, cy, old: m ? [...(m.old || []), [m.cx, m.cy]] : [] }; _lotMv.set(k, q);
+  const d = _db(); if (d) try { d.prepare('INSERT OR REPLACE INTO onboarding_lot (vid, a) VALUES (?, ?)').run(k, JSON.stringify(q)); } catch (e) { console.error('[onboarding] 옮긴 빈터 저장 실패:', e.message); }
+  return true;
+}
+function lotMovedFor(pid) { const v = T2444 && ready() ? stateOf(pid).start_vid : null; return v != null && !!_lotMoved(v); }
+//   이 사람의 빈터들(지금 것이 맨 앞) — 옮기지 않은 마을이면 하나. 제 개인 땅이 든 빈터가 있으면 그것만: 옛 빈터에 터를 잡은 사람은 거기서 종전대로 넓힌다.
+function _lotZones(pid, vid) {
+  const z = vacantZoneOf(vid), a = z && z.moved ? arrivalOf(vid) : null; if (!a) return z ? [z] : [];
+  const L = [z, ...((_lotMoved(vid).old) || []).map(([x, y]) => _lotZone(x, y, true)).reverse(), { cx: a.cx, cy: a.cy, r: CFG.VACANT_R, x: a.x, y: a.y, rPx: CFG.VACANT_R * SZ }];
+  const mine = H.ownsIn ? L.filter((q) => H.ownsIn(pid, q)) : [];
+  return mine.length ? mine : L;
 }
 function vacantLotAllows(player, px, py) {
   if (!ready() || !player) return false;
@@ -1022,15 +1053,13 @@ function vacantLotAllows(player, px, py) {
     if (!ok) return false;
   } else
   if (!s.lot_ok || s.start_vid == null) return false;
-  const z = vacantZoneOf(s.start_vid);
-  if (!z) return false;
-  return Math.hypot(z.x - px, z.y - py) <= z.rPx;
+  return _lotZones(player.playerId, s.start_vid).some((z) => Math.hypot(z.x - px, z.y - py) <= z.rPx);   // ★[T2444] 안 옮긴 마을은 종전 하나 그대로
 }
 
 // ═══ 상태 · 메시지 ═══════════════════════════════════════════════════════════
 function publicState(playerId) {
   const s = stateOf(playerId);
-  const z = s.start_vid != null ? vacantZoneOf(s.start_vid) : null;
+  const z = s.start_vid != null ? (_lotZones(playerId, s.start_vid)[0] || null) : null;   // ★[T2444] 옛 빈터에 터를 잡은 사람에게는 그 빈터
   return { vid: s.start_vid, firstItem: s.first_item, firstDone: !!s.first_done,
     contrib: s.contrib | 0, need: (T1341 && H && (H.memberNeed | 0) > 0) ? (H.memberNeed | 0) : CFG.LOT_AFTER, lotOk: !!s.lot_ok, ...(T2442 && !T1341 ? { siteLot: 1 } : {}),   // ★[T2442] siteLot = 집터 재료 한 번이 빈터를 연다(칸이 읽는다 · 끔 = 칸 없음)  // ★[T1341] 켬 — 다음 문턱 = 인정(빈터 3건 문턱은 안 탄다)
     lot: z ? { x: z.x, y: z.y, r: z.rPx } : null,
@@ -1129,7 +1158,7 @@ module.exports = {
   T1086, T1086_JOIN_LINE, T1086_LOT_LINE, pushState, pushOwn,
   T1341, T1341_THANKS, _t1341Own, _t1341LeftLine,   // ★[T1341] 제 집 줄기 · 의뢰 갚음 0 — 손잡이 · 촌장 말 · 칸(하네스가 정본 그대로 부른다)   // ★[T1086] 첫 의뢰 = 빈터 + 마을 사람 권함 — 손잡이 · 촌장 말 두 줄(정본 · `membership.firstJoinChat` 이 부른다) · 칸 갱신
 
-  vacantZoneOf, vacantLotAllows, publicState, stateOf,
+  T2444, lotMove, lotMovedFor, vacantZoneOf, vacantLotAllows, publicState, stateOf,
   // ★하네스용 — **정본을 그대로 내준다**(하네스가 산출을 다시 짜면 사본이다)
   __probe: { computeArrivals: _computeArrivals, terrainAdapter: _terrainAdapter, boundaryCells: _boundaryCells,
     reaches: _reaches, save: _save, blank: _BLANK, cache: _cache, SZ,

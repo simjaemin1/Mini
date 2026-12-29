@@ -8416,6 +8416,7 @@ Onboarding.init({ SimVillages, terrain: _terrain, ZONE, ZONE_ID, db: db.db, send
   //   가까운 나무 · 바위 = 자연물 동사 술어(`_t1065ResKind` — 벌목 · 채석) + 살아 있음 · 집터 값 = `CLAIM_COST.personal` · 인정 = T1137 `isRecognized` · 문턱 = `MEMBER_N`.
   nearRes: (kind, x, y) => _t1341NearRes(kind, x, y),
   isRecognized: (p, vid) => Membership.isRecognized(p, vid),
+  ownsIn: (pid, z) => { for (const c of claims.values()) if (c.kind === 'personal' && c.ownerPid === pid && Math.hypot(c.x + c.w / 2 - z.x, c.y + c.h / 2 - z.y) <= z.rPx) return true; return false; },   // ★[T2444] 그 빈터에 제 개인 땅이 있나(클라 `onbMyLot` 과 같은 자)
   get claimCost() { return T1392_FIRST_LOT ? _t1392Cost() : CLAIM_COST.personal; },   // 늦게 읽는다(이 표는 파일 아래에서 선다) · ★[T1392] 켬 — 제 집 줄기의 집터 = 첫 집터(아홉 칸 · 한 칸 값 × 4)
   get firstLot() { return T1392_FIRST_LOT; },   // ★[T1392] 켬 — 제 집 줄기 칸에 갈대 자리(이엉 · 결속 풀)를 싣는다
   get memberNeed() { return Membership.CFG.N_MEMBER; },
@@ -15596,6 +15597,7 @@ function tryUnclaim(player, claimId, splitOk) {
   send(player.ws, { type: 'notice', text: '사유지를 풀었습니다. 들인 자원은 돌려받지 못합니다.' });
   if (T1440_ROAD_RULE && _t1440Private(c)) { try { if (SimVillages.t1440FirstAt(_t1440ClaimP(c).cells)) { _t1440Zs.unclaimNote++; send(player.ws, { type: 'notice', text: '이 칸을 내놓으면 길이 이 자리로 돌아올 수 있습니다.' }); } } catch (e) {} }   // ★[T1440] 처음 길이 지나던 칸
   broadcast({ type: 'claim_removed', id: claimId });
+  if (Onboarding.lotMovedFor(player.playerId)) Onboarding.pushState(player);   // ★[T2444] 옛 빈터의 땅을 다 내놓으면 이 사람의 빈터도 옮긴 자리로
   if (_t1343P) { try { _t1343Advance(player.playerId, _t1332Clock()); _t1343Send(player.playerId, true); _t1343Arm(); } catch (e) {} }   // 상한이 내려간다(넘는 몫 버림) · 새 속도
   if (_t1402Sp) { _t1402SplitNote(player, _t1402Before); if (_t1402HomeHit) send(player.ws, { type: 'notice', text: '본거지 집이 선 칸을 내놓아 본거지가 풀렸습니다. 다른 집을 본거지로 삼을 수 있습니다.' }); }   // ★[T1402]
 }
@@ -20325,6 +20327,7 @@ function __testBind() {
     tryWellStart, tryWellAdvance, WELL_SPEC, _wellCellAt, T509_WELL, _wellGroundAt, tryLook, _waterVerb,   // ★[T557] 지하수 가용도 · 살피기 · 물 동사   // ★[T509] 우물 — 하네스가 문 그대로 두드린다
     nearestVillageWake, resolveDowned, buildings, _liveBuildRow, isTerrainBlockedLocal,
     Claims, db, tryClaim, tryUnclaim, countMyClaims, listRespawnOptions,
+    _t2444Check, _t2444Tick, _t2444Day, _t2444Stat, _t2444Held, _t2444Nine, _t2424Sites,   // ★[T2444] 옮긴 빈터 — 하네스가 정본 함수를 그대로 부른다
     _t2438HutNo, _t2438Way, _t1392Cfg,   // ★[T2438] 하네스 · 온 마을 표가 정본 함수를 그대로 부른다
     findGuildClaimContaining, _claimFootprint, Onboarding, CLAIM_COST,
     _t1402Stat: () => Object.assign({}, _t1402Stat, { off: _t1402Off }), _t1402Uptime, _t1402Save, _t1402SetHome, _t1402SetWall, _t1402GrowSet, _t1402Home, _t1402HutCells, _t1402Pieces, T1402_SPLIT: () => T1402_SPLIT, _t1428HomeOf, _t1428Vacant, deedHome, _t1392IsFirst,   // ★[T1402] 사유지 시계(꺼진 시간 뺌)
@@ -22691,11 +22694,73 @@ const T2424_KEEP = 4;    // 들고 있는 지도 수(하나 약 24 MB)
 const _t2424Fields = new Map();   // 마을 → { day, S, reach(풀린 걸음), z }
 const _t2424Said = new Map();     // 손님 → 앞에 말한 낱말(비슷한 길이면 같은 쪽을 이어 말한다)
 function* _t2424Sites(z) {   // 집터 아홉 칸이 다 드는 가운데 칸들(서버 `_t1392Cells` 의 까닭 · 빈터 안)
-  const cx = Math.floor(z.x / 32), cy = Math.floor(z.y / 32), R = Math.ceil(z.rPx / 32) + 1, C = (t) => t * 32 + 16, M = new Map(), out = [];
+  const cx = Math.floor(z.x / 32), cy = Math.floor(z.y / 32), R = Math.ceil(z.rPx / 32) + 1, C = (t) => t * 32 + 16, M = new Map(), out = [], held = z.moved ? _t2444Held() : null;   // ★[T2444] 옮긴 빈터 — 잠든 밭도 본다(안 옮긴 빈터는 종전 셈 그대로)
   for (let y = cy - R; y <= cy + R + 2; y += 3) for (let x = cx - R; x <= cx + R + 2; x += 3) { for (const c of _t1392Cells('t2424', x, y)) M.set(c.x * 131072 + c.y, !c.why && Math.hypot(C(c.x) - z.x, C(c.y) - z.y) <= z.rPx); yield; }   // 한 번에 아홉 칸
   const free = (x, y) => M.get(x * 131072 + y) === true;
-  for (let y = cy - R; y <= cy + R; y++) for (let x = cx - R; x <= cx + R; x++) { let ok = true; for (let i = 0; i < 9 && ok; i++) ok = free(x + (i % 3) - 1, y + Math.floor(i / 3) - 1); if (ok && !(T2438_SITE_DOOR && _t2438Shut(x, y))) out.push([x, y]); }   // ★[T2438] 문 앞이 막힌 자리로는 안 이끈다
+  for (let y = cy - R; y <= cy + R; y++) for (let x = cx - R; x <= cx + R; x++) { let ok = true; for (let i = 0; i < 9 && ok; i++) ok = free(x + (i % 3) - 1, y + Math.floor(i / 3) - 1); if (ok && held && _t2444Nine(held, x, y)) ok = false; if (ok && !(T2438_SITE_DOOR && _t2438Shut(x, y))) out.push([x, y]); }   // ★[T2438] 문 앞이 막힌 자리로는 안 이끈다
   return out;
+}
+// ★★[T2444 2026-12-29 · PM 카드] 밭 · 마당 · 집에 다 덮인 어귀 빈터를 가까운 빈 들로 옮긴다(손잡이는 `onboarding.js` `T2444_LOT_MOVE`).
+//   왜(보고/T2444): 겨울 광산4 손님이 36.8분에 빈터 권리를 받고 가 보니 아홉 칸 자리가 0 이라 칸이 멎었다. 마을 밭은 빈터를 안 비켜 가고(살림은 안 건드린다) 빈터는 도착 자리에 못 박혀 있었다.
+//   보는 때 = 접속한 손님의 시작 마을마다 게임 하루에 한 번 · 틱의 남는 몫에서 조각으로. 자리가 하나라도 있으면 아무것도 안 바꾼다. 하나도 없으면 도착 자리에서 걸어서 가장 가까운,
+//     아홉 칸이 다 비고 어느 마을 땅도 아니며 움집 문 앞이 트인 칸을 가운데로 옮긴다(손님 물음과 같은 길 찾기 · 같은 상한 `T2190_FAR_STEPS`). 옮긴 빈터는 거기에도 자리가 없어질 때까지 그대로 붙든다.
+//   잠든 밭: 밭 · 마당 타일과 집채는 청크가 깨야 `buildings` 에 선다 — 마을 타일 표와 건물 표를 같이 읽는다(메모리만 보면 겨울 광산4 를 110자리로 센다).
+const _t2444Day = new Map();   // 마을 → 마지막으로 본 게임 날
+let _t2444Job = null, _t2444At = 0;
+const _t2444Stat = { checks: 0, moves: 0, none: 0, sliceMax: 0 };
+function _t2444Held() {   // 칸 → 덮였나(16칸 조각마다 처음 물을 때 읽음)
+  const B = 16, M = new Map(), S = BUILDING_SIZE;
+  return (x, y) => {
+    const a = Math.floor(x / B), b = Math.floor(y / B), k = a * 131072 + b; let s = M.get(k);
+    if (!s) {
+      s = new Set(); M.set(k, s); const x0 = a * B * S, y0 = b * B * S, x1 = x0 + B * S, y1 = y0 + B * S, put = (r) => s.add(Math.floor(r.x / S) * 131072 + Math.floor(r.y / S));
+      for (const t of SimVillages.farmTilesInRect(x0, y0, x1, y1)) put(t);
+      for (const r of db.getBuildingsInRect(x0, y0, x1, y1)) { let d = null; try { d = JSON.parse(r.data || '{}'); } catch (e) { d = null; } if (!(d && (d.floor | 0))) put(r); }
+    }
+    return s.has(x * 131072 + y);
+  };
+}
+function _t2444Nine(q, x, y) { for (let i = 0; i < 9; i++) if (q(x + (i % 3) - 1, y + Math.floor(i / 3) - 1)) return true; return false; }
+function* _t2444Check(vid) {
+  const z = Onboarding.vacantZoneOf(vid), a = Onboarding.arrivalOf(vid); if (!z || !a) return;
+  _t2444Stat.checks++;
+  const held = _t2444Held(), any = function* (c) { const L = yield* _t2424Sites(c); for (let y = -c.rPx; y <= c.rPx; y += c.rPx / 2) for (let x = -c.rPx; x <= c.rPx; x += c.rPx / 2) { held(Math.floor((c.x + x) / 32), Math.floor((c.y + y) / 32)); yield; } for (const [x, y] of L) if (!_t2444Nine(held, x, y)) return true; return false; };   // 표는 한 조각에 한 토막씩 미리 읽는다
+  if (yield* any(z)) return;
+  if (z.moved && (yield* any({ x: a.x, y: a.y, rPx: z.rPx }))) { _t2444Set(vid, a.cx, a.cy); return; }   // 처음 빈터가 다시 비었으면 거기로
+  yield;
+  const M = new Map(), bad = (x, y) => {   // 아홉 칸씩 한 번에 묻고 적어 둔다
+    const k = x * 131072 + y; let v = M.get(k);
+    if (v === undefined) { for (const c of _t1392Cells('t2444', x, y)) M.set(c.x * 131072 + c.y, !!c.why || held(c.x, c.y) || !!SimVillages.villageOfCell(c.x, c.y)); v = M.get(k); }
+    return v;
+  };
+  const S = _t2262Open(a.x, a.y, true, T2190_FAR_STEPS, null); S.goal = (x, y) => (_t2444Nine(bad, x, y) || _t2438Shut(x, y) ? null : [x, y]);
+  while (!S.done) { _t2262Run(S, 0.5); yield; }
+  if (S.res) _t2444Set(vid, S.res.w[0], S.res.w[1], Math.round(S.res.d)); else _t2444Stat.none++;
+}
+function _t2444Set(vid, cx, cy, steps) {
+  if (!Onboarding.lotMove(vid, cx, cy)) return;
+  _t2444Stat.moves++; console.log(`[${ZONE_ID}] 빈터 옮김 — 마을 ${vid} → (${cx}, ${cy})${steps ? ` 도착 자리에서 ${steps}걸음` : ''}`);
+  for (const k of [vid, 'f' + vid]) {   // 앞 빈터로 가는 길 지도 · 물음을 거둔다(화면이 다시 묻는다)
+    const F = _t2424Fields.get(k); if (!F) continue; _t2424Fields.delete(k);
+    for (let i = _t2262Q.length - 1; i >= 0; i--) if (_t2262Q[i].lot === F) _t2262Q.splice(i, 1);
+  }
+  for (const p of players.values()) if (!p.isNpc && p.ws && Onboarding.stateOf(p.playerId).start_vid === vid) Onboarding.pushState(p);
+}
+function _t2444Tick(now, budgetMs) {
+  if (!Onboarding.T2444) return;
+  if (!_t2444Job) {
+    if (now - _t2444At < 1000) return; _t2444At = now;
+    const day = gameDayNow();
+    for (const p of players.values()) {
+      if (p.isNpc || !p.ws || !p.playerId) continue; const v = Onboarding.stateOf(p.playerId).start_vid;
+      if (v == null || _t2444Day.get(v) === day || !Onboarding.vacantZoneOf(v)) continue;
+      _t2444Day.set(v, day); _t2444Job = _t2444Check(v); break;
+    }
+    if (!_t2444Job) return;
+  }
+  const h0 = process.hrtime(); let ms = 0;
+  try { while (_t2444Job && ms < budgetMs) { if (_t2444Job.next().done) _t2444Job = null; const h = process.hrtime(h0); ms = h[0] * 1e3 + h[1] / 1e6; } } catch (e) { _t2444Job = null; console.error(`[${ZONE_ID}] 빈터 자리 보기 실패:`, e.message); }
+  if (ms > _t2444Stat.sliceMax) _t2444Stat.sliceMax = ms;
 }
 // ★★[T2426 2026-12-28 · PM 카드] 지도 만들기를 조각으로 — 하루 첫 물음이 24 MB 판을 한 번에 채우느라 틱 하나를 넘겼다(보고/T2424 4절 최대 41.6 ms).
 //   판은 바로 서고(칸 수 · 자리) 채우기 · 씨 칸 셈은 칸 물음 줄의 틱 몫(`_t2262Tick`) 안에서 조금씩 돈다. 다 된 판은 한 번에 만든 것과 같다. mk = 남은 만들기(다 되면 null).
@@ -25390,6 +25455,7 @@ setInterval(() => {
   // ★★[T43] 쓰러짐 사슬 — 업고 걷기 · 붙들기 진행 · 창 소진 · 깨어남(내부에서 1초에 한 번만 돈다).
   tickDowned(now);
   if (_t2262Q.length) { const _h9 = process.hrtime(_tickHr0), _el9 = _h9[0] * 1e3 + _h9[1] / 1e6; _t2262Tick(_el9 < 10 ? Math.min(2, 10 - _el9) : 0.5); }   // ★[T2262] 칸 물음 길 찾기 — 남는 시간에 조각(T719 꼴 · 한 조각 2 ms 밑)
+  { const _h9 = process.hrtime(_tickHr0), _el9 = _h9[0] * 1e3 + _h9[1] / 1e6; _t2444Tick(Date.now(), _el9 < 10 ? Math.min(2, 10 - _el9) : 0.5); }   // ★[T2444] 하루 한 번 빈터 자리 보기 — 손님이 없으면 무동작
   if (SimVillages.t1005Flush) SimVillages.t1005Flush();   // ★[T1005] 이 틱에 표한 마을(낚시 · 사냥) — 마을마다 한 줄(끔 · 빈 표 = 무동작)
   if (SimVillages.t1034Flush) SimVillages.t1034Flush();   // ★[T1034] 이 틱에 표한 캐러밴(귀환 출발 · 고립 · 지연 · 재경로 실패) — 메타 행 한 줄(끔 · 빈 표 = 무동작)
   if (T719_REACH_PRE_Z) { const _h7 = process.hrtime(_tickHr0), _el = _h7[0] * 1e3 + _h7[1] / 1e6; if (_el < 10) SimVillages.t719ReachPre(Math.min(2, 10 - _el)); }
