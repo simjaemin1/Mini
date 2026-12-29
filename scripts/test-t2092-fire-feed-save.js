@@ -67,7 +67,7 @@ const close = (C) => { try { clearInterval(C.beat); C.ws.close(); } catch (e) {}
 async function arm(name, base, bait) {
   const cP = base, zP = base + 1, CDB = path.join(TMP, name + '-c.db'), ZDB = path.join(TMP, name + '-z.db'), procs = [];
   const boot = (file, env, tag) => { const lf = fs.openSync(path.join(TMP, name + '-' + tag + '.log'), 'w'); const p = spawn(process.execPath, [path.join(ROOT, 'server', file)], { cwd: ROOT, env: Object.assign({}, process.env, env), stdio: ['ignore', 'pipe', 'pipe'] }); p.stdout.on('data', (d) => fs.writeSync(lf, d)); p.stderr.on('data', (d) => fs.writeSync(lf, d)); procs.push(p); return p; };
-  const ZENV = { PORT: String(zP), ZONE_ID: 'hanbando', DB_PATH: ZDB, CENTRAL_HOST: 'localhost', CENTRAL_PORT: String(cP), CENTRAL_URL: `http://localhost:${cP}`, ZONE_TEST_INV: INV, T1565_FIRE_FUEL: '1',
+  const ZENV = { PORT: String(zP), ZONE_ID: 'hanbando', DB_PATH: ZDB, CENTRAL_HOST: 'localhost', CENTRAL_PORT: String(cP), CENTRAL_URL: `http://localhost:${cP}`, ZONE_TEST_INV: INV, T1565_FIRE_FUEL: '1', SAVE_INTERVAL_MS: '3600000',   // ★[T2438] 주기 저장(30초)이 넣기 ~ 강제 종료 5초 창에 끼면 고친 줄 없이도 가방이 저장돼 미끼가 초록이 된다(CI 두 번) — 이 판은 바로 저장만 잰다
     NODE_OPTIONS: ((process.env.NODE_OPTIONS || '') + ' --require ' + HOOK).trim(), ...(bait ? { T2092_BAIT: '1' } : {}) };
   const R = { name, err: null };
   try {

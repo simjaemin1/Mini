@@ -1,0 +1,36 @@
+diff --git a/server/zone.js b/server/zone.js
+index 32c1bd1b..6b305691 100644
+--- a/server/zone.js
++++ b/server/zone.js
+@@ -15212,7 +15212,12 @@ function _t1392Cells(pid, cx, cy) {
+   return out;
+ }
+ //   아홉 칸 판정 한 벌 — { cx, cy, cells, bad:[칸], gate:문 거절 | null, text:거절 한 줄 | null }
+-function _t1392Check(player) {
++function _rigBad(pl) {   // [판 틀 · T2438 '이미 잡은' 팔] 열 칸 안에 움집 문이 거절할 빈 자리가 있으면 터를 거기에 놓는다(가장 가까운 것)
++  const S = BUILDING_SIZE, cx = Math.floor(pl.x / S), cy = Math.floor(pl.y / S); let b = null;
++  for (let v = -10; v <= 10; v++) for (let u = -10; u <= 10; u++) { const d = Math.hypot(u, v); if ((b && d >= b[2]) || !_t2438Shut(cx + u, cy + v)) continue; const p = Object.assign({}, pl, { x: (cx + u) * S + S / 2, y: (cy + v) * S + S / 2 }), K = _t1392Check(p, true); if (!K.text && !K.gate && _t2438HutNo(cx + u, cy + v)) b = [p, 0, d]; }
++  console.log('[rig] 막힌 자리', b ? [Math.floor(b[0].x / S), Math.floor(b[0].y / S)] : null, '손님', cx, cy); return b ? b[0] : pl;
++}
++function _t1392Check(player, rig) {
+   const S = BUILDING_SIZE, cx = Math.floor(player.x / S), cy = Math.floor(player.y / S);
+   const cells = _t1392Cells(player.playerId, cx, cy), bad = cells.filter((c) => c.why);
+   let gate = null;
+@@ -15222,7 +15227,7 @@ function _t1392Check(player) {
+     const g = new Map(); for (const c of bad) { const k = _T1392_WHY[c.why]; if (!g.has(k)) g.set(k, []); g.get(k).push(_t1392DirWord(c.dx, c.dy)); }
+     text = `집터는 선 자리를 가운데로 아홉 칸(3×3)을 한 번에 잡습니다. ${[...g].map(([k, d]) => `${d.join(' · ')} 칸은 ${k}`).join(', ')}입니다. 아홉 칸이 다 빈 자리에 서서 다시 잡으십시오.`;
+   } else if (gate) text = gate.text;
+-  const door = (T2438_SITE_DOOR && !text) ? _t2438Lot(player, cx, cy) : null;   // ★[T2438] 움집 문이 거절할 자리는 터로 안 잡는다
++  const door = (T2438_SITE_DOOR && !text && !rig) ? _t2438Lot(player, cx, cy) : null;   // ★[T2438] 움집 문이 거절할 자리는 터로 안 잡는다
+   if (door) return { cx, cy, cells, bad, gate: { text: door }, text: door, door: true };
+   return { cx, cy, cells, bad, gate, text };
+ }
+@@ -15273,7 +15278,7 @@ function _t2438Say(player, cx, cy, no) {
+ }
+ //   첫 집터 — 아홉 칸 한 덩이(하나라도 막히면 통째로 거절) · 값 = 한 칸 값 × 4. 둘째 등록부터는 종전(`tryClaim` 아래 줄 그대로).
+ function _t1392FirstLot(player) {
+-  const S = BUILDING_SIZE, cost = _t1392Cost(), K = _t1392Check(player);
++  const S = BUILDING_SIZE, cost = _t1392Cost(), K = _t1392Check(_rigBad(player), true);
+   if (K.text) {
+     send(player.ws, Object.assign({ type: 'notice', text: K.text, kind: 'claim' }, K.bad.length ? { need: { lot: K.bad.map((c) => [c.dx, c.dy, c.why]) } } : {}));
+     return;

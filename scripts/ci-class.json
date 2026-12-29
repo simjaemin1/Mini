@@ -30853,6 +30853,52 @@
    ],
    "srv": true
   },
+  "test-t2438-site-door.js": {
+   "cls0": "다",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 38.4,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 38.9,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 46.8,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 42.9,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 39.7,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "다",
+   "child": [
+    "spawn node",
+    "spawnSync node"
+   ],
+   "cls": "다",
+   "maxSec": 46.8,
+   "same5": true,
+   "core": false,
+   "why": "srv",
+   "srv": true
+  },
   "test-t721-apply.js": {
    "cls0": "나",
    "why0": "child_process",
