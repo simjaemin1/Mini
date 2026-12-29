@@ -1729,7 +1729,7 @@ function onbVeinPack(I, A, want, also) {
     if (k === want || (also && also.indexOf(k) >= 0) || k === 'ore_chunk') continue;
     if (!top || m > top.kg) top = { k, n: Math.floor(n), kg: m };
     const fx = (I.foodFx || {})[k], food = !!(fx && +fx.hunger > 0), lot = food || (home && !(ONB_PACK_KEEP[k] || (T.bare || {})[k] || (T.via || {})[k]));
-    const c = Math.floor(n) - (food ? ONB_PACK_FOOD : (ONB_PACK_KEEP[k] || 0));
+    const c = food ? Math.min(Math.floor(n) - ONB_PACK_FOOD, onbFoodSpare(I, k)) : Math.floor(n) - (ONB_PACK_KEEP[k] || 0);   // ★[T2451] 하루치 밑으로는 안 던다
     if (c > 0 && (home || !food) && (!best || c * W(k) > best.m)) best = { k, m: c * W(k), n: c, lot };
   }
   if (I.carry && Number.isFinite(I.carry.rest)) kg = Math.max(0, kg + I.carry.rest);   // ★[T2396] 가방 밖의 몫(도구 · 입은 것)까지 = 화면 짐 줄의 그 수 = 캐는 문이 막는 수(서버 `carry.totalKg`)
@@ -1737,6 +1737,20 @@ function onbVeinPack(I, A, want, also) {
   if (!(kg > max + 1e-6)) return null;
   const n = !best ? 0 : best.lot ? best.n : Math.min(best.n, 99, Math.ceil((kg - max) / W(best.k) - 1e-9));
   return { k: best ? best.k : null, n, kg, max, lot: !!(best && best.lot), stuck: !best && !(+bag.ore_chunk > 0), top };
+}
+// ★★[T2451 2026-12-30 · PM 카드] 짐을 덜라는 칸과 도로 가져오라는 칸이 같은 자를 읽는다 — 가방의 먹을 것이 하루치인가(먹을 것 마련 `onbSelfFoodPlan` 의 문 그 셈).
+//     뿌리(봄 어촌1 · 보고/T2451): 짐 덜기는 낱개 셋만 남기면 된다고 보고 구운 쏘가리 하나를 집터에 두게 했고, 그러면 하루치가 안 돼 곧바로 「둔 구운 쏘가리 가져오기」가 섰다. 집 지은 뒤 21분을 오가다 이웃 마을로 못 떠났다.
+//   `onbDayBag` = { dayH: 하루치 허기(0 = 표 없음), bagH: 가방의 성한 먹을 것 허기 합 } · `onbFoodSpare` = 먹을 것 k 가운데 덜어도 하루치가 남는 수(안 세는 것 — 날 물고기 · 안 성한 것 — 은 종전대로 다).
+function onbDayBag(I, but) {   // but = 이미 덜기로 한 것 { 품목: 수 }
+  const FX = I.foodFx || {}, bag = I.bag || {}, dayH = (FX.food && +FX.food.hunger > 0) ? +FX.food.hunger : 0, raw = {};
+  for (const r of Object.values(I.cookRecipes || {})) if (r && r.forItem) raw[r.forItem] = 1;
+  const of = (k) => ((FX[k] && +FX[k].hunger > 0 && !raw[k] && onbFresh(I, k)) ? onbFreshN(I, k, +bag[k] || 0) : 0);
+  return { dayH, of, bagH: Object.keys(bag).reduce((a, k) => { const n = of(k); return n > 0 ? a + Math.max(0, n - ((but && but[k]) || 0)) * +FX[k].hunger : a; }, 0) };
+}
+function onbFoodSpare(I, k, but) {
+  const D = onbDayBag(I, but), n = D.of(k), all = Math.floor(+(I.bag || {})[k] || 0);
+  if (!(D.dayH > 0) || !(n > 0)) return all;
+  return Math.max(0, Math.min(all, Math.floor((D.bagH - D.dayH) / +I.foodFx[k].hunger + 1e-9)));
 }
 // ★[T2390] 짐을 둘 제 집터 — 가장 가까운 개인 사유지 칸(가운데 · 절대 px)과 "지금 선 자리에 내려놓으면 집터 안에 떨어지나"(서버 `_spawnGroundItems` 는 발밑 가로 ±8 · 아래 8 ~ 16 px 에 놓는다) | null
 function onbPackLot(c, off, me) {
@@ -1972,8 +1986,7 @@ function onbSelfFoodPlan(I, K) {
   //     하루치 = 곡식 1개의 허기(서버 `kcal.js`: 곡식 1 = DAY_KCAL = 하루에 비는 허기 · 판 셈의 "날치"와 같은 자 · 새 수 0). 표에 곡식 줄이 없으면 종전 문(먹을 것 0).
   const dayH = (FX.food && +FX.food.hunger > 0) ? +FX.food.hunger : 0;
   //   ★[T2254 · PM] 가방 허기 합 = 성한 것만(다음에 먹힐 로트가 시든 것 · 상한 것은 안 셈) · 구울 날 물고기(요리 표 어종 줄 `forItem`)는 아직 먹을 것이 아님
-  const raw = {}; for (const r of Object.values(I.cookRecipes || {})) if (r && r.forItem) raw[r.forItem] = 1;
-  const bagH = Object.keys(bag).reduce((a, k) => a + ((FX[k] && +FX[k].hunger > 0 && !raw[k] && onbFresh(I, k)) ? onbFreshN(I, k, +bag[k] || 0) * +FX[k].hunger : 0), 0);   // ★[T2264] 성한 묶음 몫만
+  const bagH = onbDayBag(I).bagH;   // ★[T2451] 짐 덜기 칸과 같은 셈   // ★[T2264] 성한 묶음 몫만
   const lowFood = dayH > 0 ? bagH < dayH : !hasFood;
   if (lowFood) { const st = onbStashStep(I, K, (J) => onbSelfFoodPlan(J, K), '가방의 먹을 것이 하루치가 안 됩니다. ', { stage: 'self', selfFood: 'stash' }); if (st) return st; }   // ★[T2411] 새로 낚고 따기 전에 제가 둔 것부터
   //   ① 걸어 둔 굽기(모닥불 창 대기열 · 서버가 실어 보낸 `facility.queue`) — 다 됐으면 받기 · 굽는 중이면 그 곁에서 기다림
@@ -2738,7 +2751,7 @@ function onbStashStep(I, K, old, head, base) {
 }
 // 손으로 더미째 주웠으면(`onbPickNote`), 먹고 난 뒤에도 무거워 걸음이 느리면(`ONB_CARRY_SLOW`) 먹을 몫 셋만 남기고 도로 내려놓게 한다
 function onbStashBack(I) {
-  const k = I && I.stashTook, L = I && I.packLot, n = k ? Math.floor((I.bag || {})[k] || 0) - ONB_PACK_FOOD : 0;
+  const k = I && I.stashTook, L = I && I.packLot, n = k ? Math.min(Math.floor((I.bag || {})[k] || 0) - ONB_PACK_FOOD, onbFoodSpare(I, k)) : 0;   // ★[T2451]
   if (!(n > 0) || !L || !L.on || !I.carry || !(I.carry.mv < ONB_CARRY_SLOW)) return null;
   const m = Math.min(n, 99), t = `${I.itemKo ? I.itemKo(k) : String(k)} ${m}개`;
   return { stage: 'self', item: '남은 것 내려놓기', target: null, selfFood: 'stashBack', btn: 'drop', btnLabel: `${t} 내려놓기`, dropLot: { item: k, n: m },
@@ -3997,10 +4010,12 @@ function onbLotDrop(I, p) {   // [T2229] 집터에 내려놓을 것 [{ k, n, kg 
   if (!LF || !(LF.half > 0) || !C || !(C.cap > 0) || C.mv == null || !(C.mv < ONB_CARRY_HALF) || !M || !M.seen) return null;
   let over = C.kg - C.cap * LF.half;
   if (!(over > 0)) return null;
-  const out = [];
+  const out = [], but = {};   // ★[T2451] but = 앞 품목에서 이미 덜기로 한 먹을 것(둘을 합쳐도 하루치가 남게)
   for (const r of onbSpare(I, p)) {
     if (out.length >= 2 || over <= 0) break;
-    const n = Math.min(r.n, Math.ceil(over / r.w - 1e-9));
+    const n = Math.min(r.n, Math.ceil(over / r.w - 1e-9), (I.foodFx || {})[r.k] ? onbFoodSpare(I, r.k, but) : Infinity);
+    if (!(n > 0)) continue;
+    but[r.k] = n;
     out.push({ k: r.k, n, kg: n * r.w }); over -= n * r.w;
   }
   return out.length ? { list: out, under: over <= 0 } : null;
@@ -4077,7 +4092,7 @@ function onbHeavyPile(I, p) {
   const use = onbStepUse(I, p), ko = I.itemKo ? I.itemKo(top.k) : String(top.k);
   const said = !use && !!p && [p.item || ''].concat((p.guide || []).filter((x) => typeof x === 'string')).join(' ').indexOf(ko) >= 0;
   const keep = Math.max(use ? Math.ceil(+use[top.k] || 0) : 0, (p && p.body) ? 0 : (onbLotHold(I) || {})[top.k] | 0) + (onbMakeUse(I, p)[top.k] | 0);   // ★[T2430] 만들 재료는 터 값에 더한다
-  const n = top.all - Math.max(keep, Math.floor((C.cap - (C.kg - top.kg)) / top.w + 1e-9), said ? Math.floor(C.cap / top.w + 1e-9) : 0, ONB_PACK_KEEP[top.k] || 0, (I.foodFx || {})[top.k] ? ONB_PACK_FOOD : 0);
+  const n = Math.min((I.foodFx || {})[top.k] ? onbFoodSpare(I, top.k) : Infinity, top.all - Math.max(keep, Math.floor((C.cap - (C.kg - top.kg)) / top.w + 1e-9), said ? Math.floor(C.cap / top.w + 1e-9) : 0, ONB_PACK_KEEP[top.k] || 0, (I.foodFx || {})[top.k] ? ONB_PACK_FOOD : 0));   // ★[T2451] 하루치 밑으로는 안 던다
   return n > 0 ? { k: top.k, n, kg: n * top.w } : null;
 }
 //      집터에 섰으면 그 자리에 · 집터가 있으면 집터로(목마름 · 배고픔 걸음은 안 끊는다) · 집터가 없으면 둘레에서 다시 얻는 것(돌 · 나무 …)만 그 자리에. 그 밖(먹을 것 · 가죽)은 버리라 하지 않고 짐 줄(`onbCarryLine`)이 말한다.
