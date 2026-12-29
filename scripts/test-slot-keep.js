@@ -16,8 +16,12 @@
 //
 // 검사:
 //   ① [상황] 1판에서 교역로가 실제로 파였고 · 무효화가 메모리 · DB 를 비웠다
+//      ★[T2450] 비었나는 무효화와 **같은 동기 덩이**에서 읽는다(훅이 `routeDebug` 답에 `after` 로 얹음) — 종전엔 요청을 하나 더 보내 읽어서, 그 틈에 빠른 날 캐러밴이 한 쌍을 새로 파면 1 · 1 로 빨강이었다.
 //   ② [상황] 2판 — 되살림 줄이 섰고(길 없는 캐러밴) · 선계산 줄이 섰다(두 문이 다 슬롯을 부를 일이 있다)
 //   ③ ★★자명 통과 금지 — 두 문이 **실제로 다퉜다**: 되살림 줄과 선계산이 서로를 기다렸다(기다림 각 ≥ 1). 안 다퉜으면 아래 "버림 0"은 공짜다.
+//      ★[T2450] 다툼은 운에 안 맡긴다 — 2판 존에 건 훅이 무효화 뒤 **게임 틱 바로 앞에서 선계산 한 걸음(운영 함수 그대로 · `__t1551.warm`)을 부른다**(두 문이 서로 세 번씩 기다릴 때까지 · 되살림 줄이 선 동안만).
+//        종전엔 틱 안 차례가 뒤인 선계산이 되살림 줄이 남긴 몫으로만 돌아, 몫이 안 남은 판에서는 선계산이 슬롯을 쥔 적이 없어 되살림 줄 기다림이 0 이었다(평시에도 1 — CI 가끔 빨강 · 보고 T2450).
+//        부름만 더한다: 누가 기다리고 누가 버리나는 제품이 정한다(`T1026_SLOT_KEEP=0` 이면 이 부름이 서로 버림을 낳아 ③ ④ 빨강). 수는 무효화 뒤 몫만 센다.
 //   ④ ★★**쥐고 있던 일을 버린 수 0**(`dropFresh` — 이 틱 · 앞 틱에 이어 판 일을 다른 문이 버린 수). `T1026_SLOT_KEEP=0` 이면 서로 버림이라 빨갛다.
 //   ⑤ ★★다 판 쌍이 멈추지 않는다 — 되살림 줄이 비고(길 없는 캐러밴이 다 몸을 받았다) · 다 판 쌍이 두 문의 버림보다 많다(종전 꼴 = 버림 수만 · 다 판 몇).
 //   (표 · 판정 아님) 문마다 일 시작 · 기다림 · 버림 · 선계산 남은 쌍.
@@ -42,6 +46,27 @@ const DAYS = 5;                      // test-route-persist 1판과 같은 날 �
 const WATCH_MS = 120000;             // 2판에서 보는 창의 상한(표에만 — 걸리면 이름을 붙인다)
 const CDB = '/tmp/slotkeep-c.db', ZDB = '/tmp/slotkeep-z.db';
 
+//   ★[T2450] 훅 — 게임 틱(guard 줄이 든 setInterval)을 감싸 틱 머리에서 선계산을 먼저 부른다. 깃발 파일(무효화 뒤 하네스가 씀)이 서야 시작한다.
+const TMP = require('./lib-tmp').dir('slotkeep');
+const HOOK = path.join(TMP, 'hook.js'), GO = path.join(TMP, 'go');
+try { fs.unlinkSync(GO); } catch (e) {}
+fs.writeFileSync(HOOK, `'use strict';
+const fs = require('fs'), si = global.setInterval, K = 3; let V = null, base = null, n = 0, end = false, look = 0;
+const mod = () => { if (!V) for (const k of Object.keys(require.cache)) if (/[\\\\/]server[\\\\/]villages\\.js$/.test(k)) V = require.cache[k].exports; return V; };
+let wrapped = false;
+function wrap() { if (wrapped || !mod() || !V.routeDebug) return; wrapped = true; const f = V.routeDebug; V.routeDebug = (o) => { const r = f(o); if (o && o.invalidate) { const a = f({}); r.after = { mem: a.mem, db: a.db }; } return r; }; }
+function push() {
+  if (end || (!base && (look++ % 3 || !fs.existsSync(${JSON.stringify(GO)}))) || !mod()) return;
+  const st = V.__t1551.st(), R = st._t775; if (!st.ready || !R || !R.q) return;
+  const y = V.tickPerf().probe.t1026.yield, r = y.resume775 | 0, w = y.warm | 0;
+  if (!base) base = { r, w };
+  if (R.done || (r - base.r >= K && w - base.w >= K)) { end = true; console.log('SLOTKEEP hook ' + JSON.stringify({ calls: n, resume: r - base.r, warm: w - base.w, left: R.q.length })); return; }
+  if (st.tickJobs) return;   // 마감 중엔 운영도 선계산을 쉰다
+  n++; V.__t1551.warm();
+}
+global.setInterval = function (fn, ms, ...a) { if (typeof fn === 'function' && fn.toString().includes('_T2097R.guard(now, lastTick, ZONE_ID)')) { const tick = fn; fn = function () { try { wrap(); push(); } catch (e) { end = true; console.log('SLOTKEEP hook err ' + e.message); } return tick.apply(this, arguments); }; } return si.call(this, fn, ms, ...a); };
+`);
+
 let pass = 0, fail = 0;
 const ok = (c, m, extra) => { c ? pass++ : fail++; console.log((c ? '  ✓ ' : '  ✗ ') + m + (extra !== undefined && extra !== '' ? `  ${extra}` : '')); };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -65,7 +90,7 @@ async function up(warm, extra) {
   const _zone = boot('zone.js', Object.assign({
     PORT: String(ZPORT), ZONE_ID: 'hanbando', DB_PATH: ZDB, CENTRAL_URL: `http://localhost:${CPORT}`,
     VILLAGE_DAY_MS: String(DAY_MS), ENABLE_BANDITS: '0', ENABLE_ROADS: '0', ENABLE_WILDLIFE: '0', E2E_GIVE: '1',
-    VILLAGE_ROUTE_WARM: warm ? '1' : '0',
+    VILLAGE_ROUTE_WARM: warm ? '1' : '0', NODE_OPTIONS: `${process.env.NODE_OPTIONS || ''} --require ${HOOK}`.trim(),
   }, extra || {}));
   const _zp = FB.waitUp(_zone, /zone server up on/, { name: 'zone', capMs: 300000 });
   return (await _zp).ok;
@@ -95,7 +120,7 @@ const pairs = (t, a, b) => ((t && t.drop) ? ((t.drop[`${a}>${b}`] | 0) + (t.drop
   for (let i = 0; i < 400; i++) { await sleep(2000); P1 = await jget(`http://localhost:${ZPORT}/perf`); if (P1.econTick && P1.econTick.days >= DAYS) break; }
   const cold1 = probe(P1).routeCold | 0;
   const inv1 = await jget(`http://localhost:${ZPORT}/routedbg?invalidate=1`);
-  const R1 = await jget(`http://localhost:${ZPORT}/routedbg`);
+  const R1 = inv1.after || {};
   console.log(`  1판  날 ${P1.econTick ? P1.econTick.days : '?'} · 판 교역로 ${cold1} · 무효화 ${!!inv1.invalidated} → 캐시 메모리 ${R1.mem} · DB ${R1.db}`);
   ok(cold1 >= 1, '① [상황] 1판에서 교역로가 실제로 파였다(캐러밴이 길에 나섰다)', `${cold1}쌍`);
   ok(R1.mem === 0 && R1.db === 0, '① [상황] 무효화가 교역로 캐시를 메모리 · DB 둘 다 비웠다(다시 뜨면 길이 없다)', `메모리 ${R1.mem} · DB ${R1.db}`);
@@ -105,9 +130,11 @@ const pairs = (t, a, b) => ((t && t.drop) ? ((t.drop[`${a}>${b}`] | 0) + (t.drop
   //   ⚠2판은 **정본 하루**(1,440,000ms)로 다시 띄운다 — 1판(빠른 날)의 날로 띄우면 존 기동(≈80초) 동안 길 위 캐러밴이 다 끝나 되살림 줄이 안 선다
   //     (첫 판 실측: 되살림 줄 0대 · ② 빨강). 빠른 날 틀을 정본 하루로 다시 띄우는 것은 t368 → t646 · t1026-thrash 가 쓰는 그 문법이다.
   if (!await up(true, { VILLAGE_ROUTE_WARM_IDLE_MS: '0', VILLAGE_DAY_MS: '1440000' })) { console.log('  ✗ 2판 기동 실패'); process.exit(1); }
-  let P0 = {}, R0 = {};
+  let P0 = {}, R0 = {}, y0 = {};
   for (let i = 0; i < 300; i++) { P0 = await jget(`http://localhost:${ZPORT}/perf`); const t = probe(P0).t775; if (t && (t.wait > 0 || t.done)) break; await sleep(200); }
   const inv2 = await jget(`http://localhost:${ZPORT}/routedbg?invalidate=1`);
+  { const q = (probe(await jget(`http://localhost:${ZPORT}/perf`)).t1026 || {}).yield; if (q) y0 = q; }   // ★[T2450] 무효화 뒤 몫만 — 그다음 훅을 켠다
+  fs.writeFileSync(GO, '1');
   R0 = await jget(`http://localhost:${ZPORT}/routedbg`);
   const p0 = probe(P0), w0 = p0.t775 ? p0.t775.wait : 0;
   console.log(`  2판  되살림 줄 ${w0}대 · 무효화 ${!!inv2.invalidated} · 선계산 줄 ${R0.warmLeft}/${R0.warmTotal} · 슬롯 손잡이 ${p0.t1026 ? p0.t1026.on : '(없음)'}`);
@@ -128,7 +155,8 @@ const pairs = (t, a, b) => ((t && t.drop) ? ((t.drop[`${a}>${b}`] | 0) + (t.drop
   const doneN = (pr.routeCold | 0) - c0, mutual = pairs(T, 'resume775', 'warm');
   console.log(`  표(판정 아님) ${Math.round(watched / 1000)}초 · 시작 ${JSON.stringify(T.start || {})} · 기다림 ${JSON.stringify(T.yield || {})} · 버림 ${JSON.stringify(T.drop || {})} · 쥐고 있던 일 버림 ${T.dropFresh | 0}`);
   console.log(`                다 판 쌍 +${doneN} · 되살림 줄 ${t775.wait}대(몸 ${t775.spawned | 0}) · 선계산 남음 ${R.warmLeft}/${R.warmTotal}${watched >= WATCH_MS ? ` · ★창 상한 ${WATCH_MS / 1000}초에 걸렸다` : ''}`);
-  const y = T.yield || {};
+  const y = { resume775: ((T.yield || {}).resume775 | 0) - (y0.resume775 | 0), warm: ((T.yield || {}).warm | 0) - (y0.warm | 0) };
+  { let z = ''; try { z = fs.readFileSync('/tmp/slotkeep-hanbando.log', 'utf8'); } catch (e) {} console.log(`                훅 ${(z.match(/SLOTKEEP hook [^\n]*/) || ['(줄 없음)'])[0]}`); }
   ok((y.resume775 | 0) >= 1 && (y.warm | 0) >= 1,
     '③ ★★자명 통과 금지 — 되살림 줄과 선계산이 **실제로 다퉜다**(서로를 기다렸다 — 안 다퉜으면 아래 "버림 0"은 공짜다)', `기다림 되살림 줄 ${y.resume775 | 0} · 선계산 ${y.warm | 0}`);
   ok((T.dropFresh | 0) === 0, '④ ★★**쥐고 있던 일을 버린 수 0** — 주인이 이 틱 · 앞 틱에 이어 판 일은 다른 문이 버리지 않는다', `${T.dropFresh | 0}회 · 되살림 줄 ↔ 선계산 버림 ${mutual}`);

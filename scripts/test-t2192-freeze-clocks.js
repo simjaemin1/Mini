@@ -7,7 +7,9 @@
 //   사유지 시계(`_t1402Off` · 재민 11-20 판정 13 "켜져 있던 시간만 흐르는 시계") · 땅에 떨어진 물건(`droppedAt` · 10분 소멸) ·
 //   짐승 주검(`spawnTime` · 5분 썩음) · 밭 그림 단계(`claims[].sownAt` · 90초)는 벽시계로 흘러 30분이 지나 있었다(보고 T2180 §6).
 //   zone.js 게임 틱 머리의 guard 줄이 민 틈을 `_t2192Shift` 가 네 칸에도 더한다(켬만 · 끔 = 그 줄을 안 탐 = 종전 바이트).
-// 지키는 것(존 하나 · 마을 6 · 몸 1 · 짐승 끔 · central 없음 · 판 도중 벽시계만 +11분 = `clock-jump`(lib-phase.jump 한 자리) — 10분 소멸 · 5분 썩음을 넘는 틈):
+// 지키는 것(존 하나 · 마을 6 · 몸 1 · 짐승 끔 · central 없음 · 판 도중 벽시계만 +11분 = `lib-phase.jump` 한 자리 — 10분 소멸 · 5분 썩음을 넘는 틈):
+//   ★[T2450] ② ③ ④ 의 뜀은 **게임 틱 바로 앞**(같은 동기 덩이)에 선다 — 깬 뒤 맨 먼저 도는 것이 게임 틱 guard 임을 못 박는다(쓸기가 먼저인 꼴은 ⑤ 가 따로 만든다).
+//     종전(0.25초 타이머가 아무 때나 뜀)은 쓸기가 먼저 걸리면 `_t2192Pre` 가 대신 밀어 ④ 미끼가 안 드러났다(CI 가끔 빨강 · 보고 T2450).
 //   ① 글자 — guard 줄이 `_t2192Shift(_sh)` 를 한 번 부른다 · `_t2192Shift` 는 네 칸을 만지고 `lastSeen`(좀비 끊김)은 안 만진다
 //   ② 켬 — 뜀 앞에 놓은 땅 물건 · 주검이 뜀 40초 뒤에도 있다 · `droppedAt` · `spawnTime` · `sownAt` 가 틈만큼(±2초) 밀림 ·
 //      사유지 시계가 뜀 사이에 실제 흐른 만큼만 감(뜀 11분을 안 셈 · ±2초) · [T2192] 줄 한 번 · 뜀 앞에는 `_t2192Shift` 0번(틈 0 = 무동작)
@@ -43,6 +45,8 @@ if (process.env.T2192_BAIT === '1') M.prototype._compile = function (s, f) { if 
 const PRE = process.env.T2192_PRE, J = ${J};
 if (PRE) { const si = global.setInterval; global.setInterval = function (fn, ms, ...a) { if (typeof fn === 'function' && fn.toString().includes('for (const [gid, gi] of groundItems)')) global.__t2192Sweep = fn; return si.call(this, fn, ms, ...a); }; }
 if (PRE === 'bait') M.prototype._compile = function (s, f) { if (f === ZF) { const n = s.split(${JSON.stringify(PRECALL)}).length - 1; if (n !== 1) { console.log('T2192H prebait n=' + n); process.exit(3); } s = s.replace(${JSON.stringify(PRECALL)}, ${JSON.stringify(PRECALL.replace(/\n  _t2192Pre\(\);[^\n]*/, ''))}); console.log('T2192H prebait on'); } return oc.call(this, s, f); };
+const JP = require(${JSON.stringify(path.join(ROOT, 'scripts', 'lib-phase.js'))}).jump(); let armed = false;
+{ const si = global.setInterval; global.setInterval = function (fn, ms, ...a) { if (typeof fn === 'function' && fn.toString().includes('_T2097R.guard(now, lastTick, ZONE_ID)')) { const tick = fn; console.log('T2192H tick caught'); fn = function () { if (armed) { armed = false; JP.add(J); console.log('T2104J jump (tick) ' + J); } return tick.apply(this, arguments); }; } return si.call(this, fn, ms, ...a); }; }
 let seeded = null, rowsN = 0; const mono = () => Number(process.hrtime.bigint() / 1000000n);
 const iv = setInterval(() => {
   let V = null, Zm = null; for (const k of Object.keys(require.cache)) { if (/[\\\\/]server[\\\\/]villages\\.js$/.test(k)) V = require.cache[k].exports; if (/[\\\\/]server[\\\\/]zone\\.js$/.test(k)) Zm = require.cache[k].exports; }
@@ -56,22 +60,24 @@ const iv = setInterval(() => {
   }
   const gi = B.groundItems.get('g_t2192'), co = B.corpses.get(seeded.cid), cl = B.claims.get('c_t2192');
   console.log('T2192H ' + JSON.stringify({ mono: mono(), now, gi: gi ? gi.droppedAt : null, co: co ? co.spawnTime : null, sown: cl ? cl.sownAt : null, deed: B._t1402Uptime(), stat: B.t2192Stat() }));
-  if (PRE && ++rowsN === 5) { const n0 = Date.now; Date.now = () => n0() + J; console.log('T2104J jump (pre) ' + J); const fn = global.__t2192Sweep; if (fn) fn(); const g2 = B.groundItems.get('g_t2192');
+  if (++rowsN !== 5) return;
+  if (!PRE) armed = true;   // 다음 게임 틱 머리에서 뜀
+  else { JP.add(J); console.log('T2104J jump (pre) ' + J); const fn = global.__t2192Sweep; if (fn) fn(); const g2 = B.groundItems.get('g_t2192');
     console.log('T2192H presweep ' + JSON.stringify({ found: !!fn, gi: g2 ? g2.droppedAt : null, stat: B.t2192Stat() })); }
 }, 1000);
 iv.unref && iv.unref();
 `);
 const PH0 = +require('./lib-phase').pin(6).off;
-const PP = path.join(ROOT, 'scripts', 'phase-pin.js'), CJ = path.join(ROOT, 'scripts', 'clock-jump.js');
+const PP = path.join(ROOT, 'scripts', 'phase-pin.js');
 const env = (DB, port, extra) => Object.assign({}, process.env, { ZONE_ID: 'hanbando', PORT: String(port), DB_PATH: DB, ENABLE_VILLAGES: '1', VILLAGE_MAX: '6', CENTRAL_URL: 'http://127.0.0.1:1', CENTRAL_SECRET: 't2192',
   T2097_RESUME_AT_STOP: '0',   /* ★[T2199] 켬 기본 — 끔 팔은 '0' · 켬 팔은 extra 의 '1' 이 덮는다 */ T315_MAPBEDS: '0', VILLAGE_NPC_CAP: '1', T640_BOOT_SLICE: '0', ENABLE_WILDLIFE: '0', T1299_PHASE_HOUR: '6', T1299_PHASE_OFF: String(PH0),
-  NODE_OPTIONS: ((process.env.NODE_OPTIONS || '') + ` --require ${PP} --require ${HOOK} --require ${CJ}`).trim() }, extra || {});
+  NODE_OPTIONS: ((process.env.NODE_OPTIONS || '') + ` --require ${PP} --require ${HOOK}`).trim() }, extra || {});
 const zone = (DB, port, tag, extra) => new Promise((res) => {
-  const LOG = path.join(TMP, tag + '.log'), lf = fs.openSync(LOG, 'w'), JF = path.join(TMP, tag + '.jump'); fs.writeFileSync(JF, '0');
-  const c = spawn(process.execPath, [ZF], { cwd: ROOT, env: env(DB, port, Object.assign({ T2104_JUMP_FILE: JF }, extra)), stdio: ['ignore', lf, lf] }); fs.closeSync(lf);
+  const LOG = path.join(TMP, tag + '.log'), lf = fs.openSync(LOG, 'w');
+  const c = spawn(process.execPath, [ZF], { cwd: ROOT, env: env(DB, port, extra), stdio: ['ignore', lf, lf] }); fs.closeSync(lf);
   const rd = () => { try { return fs.readFileSync(LOG, 'utf8'); } catch (e) { return ''; } };
   let jumpedAt = 0;
-  const pj = setInterval(() => { const t = rd(); if (!jumpedAt && (t.match(/T2192H \{/g) || []).length >= 5) { jumpedAt = Date.now(); if (!(extra && extra.T2192_PRE)) fs.writeFileSync(JF, String(J)); } if (jumpedAt && Date.now() - jumpedAt > 40000) { clearInterval(pj); c.kill('SIGTERM'); } }, 500);
+  const pj = setInterval(() => { const t = rd(); if (!jumpedAt && (t.match(/T2192H \{/g) || []).length >= 5) jumpedAt = Date.now(); if (jumpedAt && Date.now() - jumpedAt > 40000) { clearInterval(pj); c.kill('SIGTERM'); } }, 500);
   const hard = setTimeout(() => { clearInterval(pj); c.kill('SIGKILL'); }, 240000);
   c.on('exit', (code, s) => { clearTimeout(hard); clearInterval(pj); const log = rd();
     const rows = [...log.matchAll(/T2192H (\{[^\n]*\})/g)].map((m) => JSON.parse(m[1])); const jx = log.indexOf('T2104J jump');
@@ -109,7 +115,7 @@ const brief = (X) => X ? `(rc ${X.rc} · 뜀 ${X.jumped} · 표본 앞 ${X.preN}
   { const X = PREB, ps = JSON.parse((/T2192H presweep (\{[^\n]*\})/.exec(X.log) || [0, 'null'])[1]);
     ok(/T2192H prebait on/.test(X.log) && ps && ps.found && ps.gi == null, '[미끼] 땅 물건 쓸기 머리 `_t2192Pre();` 를 뺌 ⇒ 그 쓸기가 땅 물건을 지움(바꾼 자리 zone.js 땅 물건 쓸기 머리 한 곳)', JSON.stringify(ps) + ' rc ' + X.rc + ' ' + (X.log.match(/T2192H pre[^\n]*/g) || []).join(' | ').slice(0, 300)); }
   console.log('\n④ 미끼');
-  ok(BAIT.bait && BAIT.post && BAIT.post.gi == null && BAIT.post.co == null, '미끼 zone.js guard 줄의 `_t2192Shift(_sh);` 를 뺌 ⇒ 켬이어도 땅 물건 · 주검이 사라짐(바꾼 자리 zone.js 게임 틱 머리 한 곳)', brief(BAIT));
+  ok(BAIT.bait && BAIT.jumped && BAIT.post && BAIT.post.gi == null && BAIT.post.co == null && BAIT.post.stat.n === 0, '미끼 zone.js guard 줄의 `_t2192Shift(_sh);` 를 뺌 ⇒ 켬이어도 땅 물건 · 주검이 사라짐(바꾼 자리 zone.js 게임 틱 머리 한 곳)', brief(BAIT));
   console.log(`\n=== T2192: 통과 ${pass} · 실패 ${fail} ===`);
   process.exit(fail ? 1 : 0);
 })();

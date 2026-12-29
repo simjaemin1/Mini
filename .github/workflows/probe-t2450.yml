@@ -1,0 +1,23 @@
+# 임시 — T2450 탐침(다음 커밋에서 지운다)
+name: probe-t2450
+on:
+  push:
+    branches: ['claude/project-thread-kac0m2']
+    paths: ['.github/workflows/probe-t2450.yml']
+concurrency: { group: 'probe-${{ github.sha }}' }
+jobs:
+  rep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    strategy: { fail-fast: false, matrix: { h: [test-slot-keep, test-t2192-freeze-clocks, test-t2322-ladder-take], side: [new, old], n: [1, 2, 3, 4, 5] } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: |
+          set +e
+          if [ ${{ matrix.side }} = old ]; then git checkout -q ff11c2ae -- scripts/${{ matrix.h }}.js; fi
+          for i in 1 2 3 4; do s=$(date +%s); node scripts/${{ matrix.h }}.js > /tmp/k.log 2>&1; rc=$?; echo "ROW ${{ matrix.side }} ${{ matrix.h }} ${{ matrix.n }}-$i rc=$rc $(($(date +%s)-s))s"; grep '✗' /tmp/k.log | sort -u | cut -c1-500; grep -E '표\(판정|훅 |^  ✓ ④ 먹을|미끼 zone|^  ✓ ⑥' /tmp/k.log | cut -c1-400; done
+          exit 0

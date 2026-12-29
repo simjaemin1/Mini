@@ -16,6 +16,9 @@
 //   ④ 같은 자리 두 손님 — 먼저 먹을 것(food "없음" · 긴 찾기) · 다음 물(water · 짧은 찾기)을 물으면 물 답이 먹을 것 답보다 먼저 옴(줄 번갈아)
 //   ⑤ 그 물 답은 혼자 물었을 때 답과 같다(쪽 · 걸음 · 목표 자리 — 값 무변 · 때만)
 //   ⑥ 틱 몫 그대로 — 조각 하나가 받은 몫(2 ms)을 크게 넘지 않음(가장 긴 조각 CPU < 몫 + 8 ms · 짐 몰린 상자에서도 벽시계가 아니라 이 실의 CPU 로 잼)
+//   ★[T2450] ④ ⑤ 의 찾기 조각은 벽시계가 아니라 **일 시계**(찾기가 시계를 한 번 볼 때 = 칸 하나마다 0.02 ms 씩 감)로 끊는다 — 조각 하나 = 늘 같은 칸 수.
+//     종전은 조각을 벽시계 2 ms 로 끊어, 물 찾기가 먹을 것 찾기와 거의 같은 값인 자리(광산1 · 42 ÷ 61 조각)에서 붐빈 러너가 물 조각을 굶기면 동시(39 = 39)에 끝나 빨강이었다(보고 T2450).
+//     ⑥ 은 진짜 시계로 같은 물음을 한 번 더 돌려 잰다. 붐빈 상자 흉내 = 프리로드 `계측/T2450_2026-12-30/water-stall.js`(물 찾기가 칸마다 0.2 ms 더 걸림).
 // 미끼: ㉠ 클라 불 곁 확인을 뺌(`cj.near && cj.done` → `cj.done`) → ② 빨강 · ㉡ 서버 줄 번갈아 줄을 뺌 → ④ 빨강
 'use strict';
 if (require.main === module) require('./lib-port').noCentral();
@@ -59,8 +62,16 @@ async function child(arm) {
     H.players.set('sess-a', A.g); H.players.set('sess-b', B.g);
     const at = (x, y) => { for (const o of [A, B]) { o.g.x = x; o.g.y = y; } H._t2182Wake(x, y); };
     const clr = () => { for (const o of [A, B]) for (const k of ['food', 'water']) H._t2262Last.delete(o.g.playerId + '|' + k); };
+    //   ★[T2450] 일 시계 — `_t2262Tick` 안에서만 `process.hrtime` 을 갈아 끼운다(찾기는 칸마다 한 번 봄).
+    const HR = process.hrtime, CELL_NS = 0.02e6;   // 칸 하나 = 0.02 ms → 2 ms 몫 = 칸 약 백
+    const tick = (real) => {
+      let c = 0;
+      const clk = (p) => { const ns = ++c * CELL_NS; return p ? [0, ns - p[1]] : [0, ns]; };
+      clk.bigint = HR.bigint; if (!real) process.hrtime = clk;
+      try { H._t2262Tick(2); } finally { process.hrtime = HR; }
+    };
     //   혼자 물음 — 답과 조각 수
-    const alone = (o, kind) => { clr(); const n0 = o.got.length; H._t2262Ask(o.g, { kind }); let t = 0; for (; t < 400000 && H._t2262Q.length; t++) H._t2262Tick(2); const a = o.got.slice(n0).filter((m) => m.type === 'reach_hint').pop() || null; return { a, ticks: t }; };
+    const alone = (o, kind) => { clr(); const n0 = o.got.length; H._t2262Ask(o.g, { kind }); let t = 0; for (; t < 400000 && H._t2262Q.length; t++) tick(); const a = o.got.slice(n0).filter((m) => m.type === 'reach_hint').pop() || null; return { a, ticks: t }; };
     for (const v of all) {
       if (out.rows.length >= 8) break;
       const sh = SV.shelterOf(v.id);
@@ -72,12 +83,15 @@ async function child(arm) {
       H._t2262Ask(A.g, { kind: 'food' }); H._t2262Ask(B.g, { kind: 'water' });
       let tf = -1, tw = -1;
       for (let t = 1; t < 400000 && H._t2262Q.length; t++) {
-        const c0 = process.threadCpuUsage(); H._t2262Tick(2); const c1 = process.threadCpuUsage(c0), el = (c1.user + c1.system) / 1e3; if (el > out.sliceMax) out.sliceMax = el;
+        tick();
         if (tf < 0 && A.got.slice(na).some((m) => m.type === 'reach_hint')) tf = t;
         if (tw < 0 && B.got.slice(nb).some((m) => m.type === 'reach_hint')) tw = t;
       }
       const w2 = B.got.slice(nb).filter((m) => m.type === 'reach_hint').pop() || {};
       const same = w2.ok === W.a.ok && w2.dir === W.a.dir && w2.steps === W.a.steps && w2.gx === W.a.gx && w2.gy === W.a.gy && w2.around === W.a.around;
+      //   ⑥ 진짜 시계로 한 번 더(같은 두 물음) — 조각마다 이 실의 CPU
+      clr(); H._t2262Ask(A.g, { kind: 'food' }); H._t2262Ask(B.g, { kind: 'water' });
+      for (let t = 1; t < 400000 && H._t2262Q.length; t++) { const c0 = process.threadCpuUsage(); tick(true); const c1 = process.threadCpuUsage(c0), el = (c1.user + c1.system) / 1e3; out.slices = (out.slices | 0) + 1; if (el > out.sliceMax) out.sliceMax = el; }
       out.rows.push({ name: v.name, foodAlone: F.ticks, waterAlone: W.ticks, tf, tw, same });
     }
   } catch (e) { out.err = String(e && e.stack || e).slice(0, 600); }
@@ -163,7 +177,7 @@ const early = (o) => rows(o).filter((x) => x.tw > 0 && x.tf > 0 && x.tw < x.tf);
 ok(rows(R).length >= 3, '[전제] 먹을 것 "없음" 긴 찾기 자리 셋 넘게(물 답은 짧음)', JSON.stringify(rows(R).map((x) => [x.name, x.foodAlone, x.waterAlone])));
 ok(rows(R).length >= 3 && early(R).length === rows(R).length, '④ 먹을 것 먼저 · 물 다음 → 물 답이 먼저 옴(줄 번갈아)', JSON.stringify(rows(R).map((x) => [x.name, x.tw, x.tf])));
 ok(rows(R).length >= 3 && rows(R).every((x) => x.same), '⑤ 그 물 답 = 혼자 물은 답(쪽 · 걸음 · 목표 · 돌아)', JSON.stringify(rows(R).filter((x) => !x.same).map((x) => x.name)));
-ok(R.sliceMax > 0 && R.sliceMax < 10, '⑥ 틱 몫 그대로 — 가장 긴 조각 CPU < 2 ms 몫 + 8 ms', `${R.sliceMax && R.sliceMax.toFixed(2)} ms`);
+ok(R.sliceMax > 0 && R.sliceMax < 10, '⑥ 틱 몫 그대로 — 가장 긴 조각 CPU < 2 ms 몫 + 8 ms', `${R.sliceMax && R.sliceMax.toFixed(2)} ms · 조각 ${R.slices | 0}`);
 console.log('\n미끼');
 if (O.b2) ok(LB.count(SRC, BAITS.b2[0][0]) === 1 && !O.b2.err && rows(O.b2).length >= 3 && early(O.b2).length === 0, '미끼 ㉡ 줄 번갈아를 뺌 → ④ 빨강 — 바꾼 자리 1곳', `${LB.count(SRC, BAITS.b2[0][0])} · ${JSON.stringify(rows(O.b2).map((x) => [x.name, x.tw, x.tf]))}`);
 for (const [k, [a, b]] of Object.entries(CBAITS)) {
