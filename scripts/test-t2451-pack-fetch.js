@@ -87,8 +87,9 @@ function guest(C, seat, S) {
   }
   return { log, back, bag, last: null };
 }
-// ① 판 기록(봄 어촌1 2,543초) — 짐 줄 28.2 kg · 가방 그대로. 가방 밖 몫 = 짐 줄 − 가방
-const REC = { wood: 5, fiber: 2, twig: 3, pebble: 3, grilled_crucian: 3, grilled_barbel: 1, grilled_mandarin: 4 }, REC_KG = 28.2;
+// ① 판 기록(봄 어촌1 2,543초) — 짐 줄 28.2 kg · 먹을 것 그대로. 가방 밖 몫 = 짐 줄 − 가방
+//    ★[T2452] 기록의 나무는 5개였다 — 이제 낼 1개를 넘는 나무는 던다(test-t2452). 덜 것이 먹을 것뿐인 그 순간을 그대로 재려고 나무 1개 · 짐 줄은 같은 28.2 kg
+const REC = { wood: 1, fiber: 2, twig: 3, pebble: 3, grilled_crucian: 3, grilled_barbel: 1, grilled_mandarin: 4 }, REC_KG = 28.2;
 const rec = (C) => guest(C, 'trip', { bag: REC, rest: REC_KG - kgOf(REC) });
 // ③ 자리마다 가방 — 구운 것 · 곡식 · 재료 · 가방 밖 몫을 촘촘히(난수 없음)
 function bags(seat) {
@@ -130,7 +131,7 @@ ok(l2 && l2.list.length === 2 && dayOf(left) >= DAY && line({ grilled_mandarin: 
 
 console.log('\n미끼');
 const cb = (a, b) => { const x = LB.swap(LSRC, a, b); return { n: x.n, src: x.src }; };
-const b1 = cb('Math.min(Math.floor(n) - ONB_PACK_FOOD, onbFoodSpare(I, k)) : Math.floor(n)', 'Math.floor(n) - ONB_PACK_FOOD : Math.floor(n)'), b2 = cb('Math.min(Math.floor((I.bag || {})[k] || 0) - ONB_PACK_FOOD, onbFoodSpare(I, k)) : 0', 'Math.floor((I.bag || {})[k] || 0) - ONB_PACK_FOOD : 0'), b3 = cb('(I.foodFx || {})[top.k] ? onbFoodSpare(I, top.k) : Infinity', 'Infinity');
+const b1 = cb('Math.min(Math.floor(n) - Math.max(hold, ONB_PACK_FOOD), onbFoodSpare(I, k)) : Math.floor(n)', 'Math.floor(n) - Math.max(hold, ONB_PACK_FOOD) : Math.floor(n)'), b2 = cb('Math.min(Math.floor((I.bag || {})[k] || 0) - ONB_PACK_FOOD, onbFoodSpare(I, k)) : 0', 'Math.floor((I.bag || {})[k] || 0) - ONB_PACK_FOOD : 0'), b3 = cb('(I.foodFx || {})[top.k] ? onbFoodSpare(I, top.k) : Infinity', 'Infinity');
 const r1 = sweep(b1.src), r2 = sweep(b2.src), r3 = sweep(b3.src), only = (r, ks) => Object.keys(r).filter((k) => r[k].back > 0).join() === ks;
 ok(b1.n === 1 && !T.now(client(b1.src)) && r1.trip.back > 0 && r1.ore.back > 0, '미끼 ㉠ 짐 덜기가 하루치를 안 봄 → ① ③ 빨강 — 바꾼 자리 1곳', `${r1.trip.eg}`);
 ok(b2.n === 1 && only(r2, 'took'), '미끼 ㉡ 손으로 주운 뒤 도로 내려놓기가 안 봄 → ③ 빨강 — 바꾼 자리 1곳', `${r2.took.eg}`);
