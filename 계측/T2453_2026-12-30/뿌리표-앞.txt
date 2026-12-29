@@ -1,0 +1,15 @@
+
+=== 상한 묶음을 두고 말리기 · 절이기 · 훈제 (T2453) ===
+    말리기 [상함3·성함3] 칸 「dry」 · 창 켜짐 재료 wilt · 나옴 0번 {} f null · 남은 날것 {"crucian":{"spoiled":3,"fresh":3}} · 상한 재료로는 갈무리 음식을 만들 수 없습니다.
+    말리기 [성함3·상함3] 칸 「dry」 · 창 켜짐 재료 wilt · 나옴 3번 {"dried_crucian":{"fresh":3}} f 0.9 · 남은 날것 {"crucian":{"spoiled":3}}
+    말리기 [시듦3·성함3] 칸 「dry」 · 창 켜짐 재료 fresh · 나옴 6번 {"dried_crucian":{"wilt":3,"fresh":3}} f 0.3 · 남은 날것 {"crucian":{}}
+    말리기 [상함3] 칸 「dry」 · 창 꺼짐 재료 spoiled · 나옴 0번 {} f null · 남은 날것 {"crucian":{"spoiled":3}}
+    절이기 [상함3·성함3] 칸 없음 · 창 켜짐 재료 wilt · 나옴 0번 {} f null · 남은 날것 {"crucian":{"spoiled":3,"fresh":3}} · 상한 재료로는 갈무리 음식을 만들 수 없습니다.
+    절이기 [성함3·상함3] 칸 없음 · 창 켜짐 재료 wilt · 나옴 3번 {"pickled_crucian":{"fresh":3}} f 0.9 · 남은 날것 {"crucian":{"spoiled":3}}
+    절이기 [시듦3·성함3] 칸 없음 · 창 켜짐 재료 fresh · 나옴 6번 {"pickled_crucian":{"wilt":3,"fresh":3}} f 0.3 · 남은 날것 {"crucian":{}}
+    절이기 [상함3] 칸 없음 · 창 꺼짐 재료 spoiled · 나옴 0번 {} f null · 남은 날것 {"crucian":{"spoiled":3}}
+    훈제 [상함3·성함3] 칸 「smoke」 · 창 켜짐 재료 wilt · 나옴 0번 {} f null · 남은 날것 {"meat_raw":{"spoiled":3,"fresh":3}} · 상한 재료로는 갈무리 음식을 만들 수 없습니다.
+    훈제 [성함3·상함3] 칸 「smoke」 · 창 켜짐 재료 wilt · 나옴 3번 {"smoked_meat":{"fresh":3}} f 0.9 · 남은 날것 {"meat_raw":{"spoiled":3}}
+    훈제 [시듦3·성함3] 칸 「smoke」 · 창 켜짐 재료 fresh · 나옴 6번 {"smoked_meat":{"wilt":3,"fresh":3}} f 0.3 · 남은 날것 {"meat_raw":{}}
+    훈제 [상함3] 칸 「smoke」 · 창 꺼짐 재료 spoiled · 나옴 0번 {} f null · 남은 날것 {"meat_raw":{"spoiled":3}}
+    말리기(두 종) [붕어 상함5 · 송어 성함3] 칸 「dry」 · 창 꺼짐 재료 spoiled · 나옴 0번 {} f null · 남은 날것 {"crucian":{"spoiled":5},"trout":{"fresh":3}}
