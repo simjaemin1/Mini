@@ -2467,12 +2467,20 @@ const ONB_COOK_NEAR = 64;   // ★[T2209] 요리 창 "불 곁" — 서버 시설
 const ONB_HUNGER_CLEAR = [59, 34.25];   // 배고픔 1 · 2단계 무들이 풀리는 허기 = 서버 `Body.STAGE_AT.hunger` − `STAGE_HYST`(하네스가 맞댐)
 const ONB_HUNGER_HURT = 11;             // 허기로 체력이 깎이기 시작하는 자리 = 서버 `Body.extremeAt('hunger')`(하네스가 맞댐)
 const ONB_FIRE_Q = 5;                   // 불 하나에 이어 걸 수 있는 수 = 서버 `Facility.MAX_QUEUE`(하네스가 맞댐)
+// ★[T2449] 날 물고기 k 가운데 구울 수 있는 수 — 굽기가 묶음을 고르는 서버(`uiCfg.grillLot`)면 상한 묶음은 없는 셈 친다(그 때문에 덜 모으지도 더 모으지도 않게) · 아니면 종전 수
+function onbRawSound(I, k, n) {
+  const L = onbLotsOf(I, k);
+  if (!L || !(typeof uiCfg !== 'undefined' && uiCfg && uiCfg.grillLot)) return { n, wilt: onbHasBadLot(I, k) };
+  let a = 0, wilt = false;
+  for (const l of L) if (l && l.stage !== 'spoiled') { a += +l.n || 0; if (l.stage && l.stage !== 'fresh') wilt = true; }
+  return { n: Math.min(n, Math.floor(a + 1e-9)), wilt };
+}
 function onbRawFish(I) {   // 가방의 구울 만한 날 물고기 { n, h(구운 뒤 허기 합), wilt }
   const CR = I.cookRecipes || {}, FX = I.foodFx || {}, bag = I.bag || {}, o = { n: 0, h: 0, wilt: false };
   for (const id of Object.keys(CR)) {
-    const r = CR[id], n = r && r.forItem ? Math.floor(+bag[r.forItem] || 0) : 0;
+    const r = CR[id], n0 = r && r.forItem ? Math.floor(+bag[r.forItem] || 0) : 0, S = n0 >= 1 ? onbRawSound(I, r.forItem, n0) : null, n = S ? S.n : 0;
     if (!(n >= 1) || !onbCookWorth(I, id) || onbCookBad(I, r)) continue;
-    o.n += n; o.h += n * (FX[id] ? +FX[id].hunger || 0 : 0); if (onbHasBadLot(I, r.forItem)) o.wilt = true;
+    o.n += n; o.h += n * (FX[id] ? +FX[id].hunger || 0 : 0); if (S.wilt) o.wilt = true;
   }
   return o;
 }
@@ -2904,14 +2912,14 @@ function onbHomeMore(I, K, s) {
   const home = (s.vid != null && I.anchor) ? I.anchor(s.vid) : null;
   if (I.homeOwn && onbHasAsk(I, s)) { const da = onbHomeAsk(I, K, s); if (onbDeliverNear(I, da)) return da; }   // ★[T2374 ㉡] 다 모아 들었으면 제 먹을 것 마련보다 납품
   const p = (I.homeOwn && !(I.greet && I.greet.quest)) ? onbSelfFoodPlan(I, K) : null;
-  if (p) return p;
+  if (p) return onbAskSoon(I, s, p) || p;
   if (I.homeOwn) {   // ★[T2227 · PM] 지금 채울 수 있는 부탁이 있을 때만 부탁 칸(품목 · 얻는 길) — 없으면 제 먹을 것(부탁이 걸렸어도) · 그것도 없으면 쉬어 가기
     const tr = (I.trip && (I.trip.back || I.nearVid !== s.vid)) ? onbTripPlan(I, K, s) : null;   // ★[T2394] 이웃 마을에 다녀오는 중 — 그 마을의 다른 부탁(광석 …)으로 새지 않는다 · 아직 제 마을 안이면 제 마을 부탁이 먼저
     if (tr) return tr;
     const ask = onbHomeAsk(I, K, s);
     if (ask) return ask;
     const sf = (I.greet && I.greet.quest) ? onbSelfFoodPlan(I, K) : null;
-    if (sf) return sf;
+    if (sf) return onbAskSoon(I, s, sf) || sf;
     const vo = onbIdlePlan(I, K, s);   // ★[T2251] 마을 창 열기 · ★[T2394] 마을 재료 · 이웃 마을 부탁
     if (vo) return vo;
     const aa = onbAskAgain(I, s); if (aa) return aa;   // ★[T2447]
@@ -3051,6 +3059,7 @@ function onbNextPlan0(I) {
       if (dr || sf) p = dr || sf;
       p = p || onbSelfFoodPlan(I, K);   // ★[T2209] 집이 선 마을 사람 — 부탁이 없으면 "쉬어 가기" 대신 제 먹을 것 마련(집 없음 · 할 것 없음 = null → 종전)
       p = p || onbGuestFood(I, K);   // ★[T2399] 집 없는 손님도
+      p = onbAskSoon(I, s, p) || p;   // ★[T2449] 안 고프면 새 부탁부터 듣고 하루치를 모은다
       if (p && p.guestFood) { p.place = place; return onbSickNote(I, p); }   // 배고픔 칸은 제 쪽 · 걸음을 이미 말한다(`onbWinterFish` 와 같은 길)
       p = p || door() || onbIdlePlan(I, K, s);   // ★[T2251] 쉬어 가기 앞 — 제 마을 창을 아직 안 열었으면 열기 · ★[T2394] 마을 재료 · 이웃 마을 부탁
       p = p || onbAskAgain(I, s);   // ★[T2447] 빈 판을 들은 뒤 날이 바뀌었으면 쉬기 전에 한 번 다시 듣기
@@ -4179,6 +4188,13 @@ const ONB_HEARD_TRY = 3;   // 물어도 답이 안 오는 번
 function onbHeardDay() { return ((typeof window !== 'undefined' && window.__evGameDay) || 0) | 0; }
 function onbHeardNote(vid) { if (vid != null) onbHeard[vid] = { day: onbHeardDay(), no: 0 }; }
 function onbHeardOld(I, vid) { const H = I && I.heard, h = H && H.of[vid]; return !!(h && H.day && h.day !== H.day); }
+// ★★[T2449 2026-12-29 · PM 카드] 배고픔 알림이 없고 남은 일이 하루치 먹을 것 모으기뿐이면(p) 그 앞에서 다시 듣는다 — 봄 어촌1 은 마감 뒤 6.8분을 낚은 뒤에야 새 부탁을 들었다(보고/T2447).
+//   배고픔이 섰거나 · 불에 걸어 둔 것이 있거나 · 낚싯줄이 나가 있으면 null(종전 차례 — 줄은 끝내고). 불 피우기 · 훈제 · 말리기 · 보태기는 모으기가 아니다.
+const ONB_NOT_STOCK = { give: 1, smoke: 1, dry: 1, stashBack: 1, vvOpen: 1 };
+function onbAskSoon(I, s, p) {
+  if (!p || !p.selfFood && !p.guestFood || ONB_NOT_STOCK[p.selfFood] || (((I.bodyNeed || {}).hunger) | 0) >= 1 || I.cookJob || I.lineOut) return null;
+  return onbAskAgain(I, s);
+}
 function onbAskAgain(I, s) {
   const vid = s && s.vid; if (vid == null || !(I.homeOwn || onbNoLot(I, s)) || !onbHeardOld(I, vid)) return null;   // `onbBoardPeek` 이 묻는 손님만
   const a = I.anchor ? I.anchor(vid) : null; if (!a) return null;

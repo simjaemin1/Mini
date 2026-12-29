@@ -208,6 +208,7 @@ function itemKo(k) {
   //   단계는 서버가 준 로트 값(`Lots.viewAll` 의 `stage`)만 읽는다. 시든 재료는 익히면 독이 0 이라 여기 안 걸린다.
   function cookSpoiled(cost, lots) {
     if (!(typeof uiCfg !== 'undefined' && uiCfg && uiCfg.cookTox)) return false;
+    if (uiCfg.grillLot && cookPick(cost, lots)) return false;   // ★[T2449] 성한 묶음을 골라 보낸다
     for (const [k, need] of Object.entries(cost || {})) {
       let left = +need || 0;
       for (const l of ((lots && lots[k]) || [])) {
@@ -218,7 +219,19 @@ function itemKo(k) {
     }
     return false;
   }
+  // ★[T2449] 앞 묶음이 상했고 뒤에 안 상한 묶음이 있으면 그 묶음(오래된 것부터) — 만들기 단추가 이것을 실어 보낸다(서버 `doCook` 의 `lotDay` · `lotK`). 앞이 성하거나 재료가 여럿이면 null = 종전 쪽지 그대로.
+  function cookPick(cost, lots) {
+    const ks = Object.keys(cost || {}), L = (ks.length === 1 && lots && lots[ks[0]]) || null;
+    if (!(typeof uiCfg !== 'undefined' && uiCfg && uiCfg.grillLot) || !L || !L[0] || L[0].stage !== 'spoiled') return null;
+    return L.find((l) => l && l.stage !== 'spoiled' && +l.n >= +cost[ks[0]]) || null;
+  }
+  function cookSend(id, cost) {
+    const l = cookPick(cost, myLots), m = { type: 'cook', recipe: id };
+    if (l) { m.lotDay = l.day; if (l.k != null) m.lotK = l.k; }
+    sendPrimary(m);
+  }
   function cookSpoiledHtml(cost) {
+    if (typeof uiCfg !== 'undefined' && uiCfg && uiCfg.grillLot && cookPick(cost, myLots)) return '<div class="cook-pick" style="color:var(--dim-2);font-size:11px;margin-top:2px">상한 것은 두고 성한 것을 씁니다.</div>';
     return cookSpoiled(cost, myLots) ? '<div class="cook-stale" style="color:var(--hp);font-size:11px;margin-top:2px">상한 재료가 들어갑니다. 지은 요리를 먹으면 탈이 납니다.</div>' : '';
   }
   // 요리 인스턴스 목록(신선도·버프). 갓 지은 것 우선 — 식으면 신선도·효과↓.
@@ -455,7 +468,7 @@ function itemKo(k) {
       `;
       list.appendChild(row);
     }
-    list.querySelectorAll('[data-cook]').forEach(b => b.onclick = () => sendPrimary({ type: 'cook', recipe: b.dataset.cook }));
+    list.querySelectorAll('[data-cook]').forEach(b => b.onclick = () => cookSend(b.dataset.cook, ((cookRecipes || {})[b.dataset.cook] || {}).cost));
     // 요리 인스턴스(신선도·버프) 목록
     if (dishes && dishes.length) {
       const dwrap = document.createElement('div');
@@ -1502,7 +1515,7 @@ function itemKo(k) {
       if (r.options) sendPrimary({ type: 'craft_equipment', itemType: id, material: facilityPick[id] || (r.options.find((o) => o.can) || {}).material });
       // ★[보존 배치 2026-08-31] 한 번에 한 단위 — 요리와 같은 규약이다(수량 선택은 다음 층 · 회부 F).
       else if (r.preserve) sendPrimary({ type: 'preserve', recipe: id, amount: 1 });
-      else sendPrimary({ type: 'cook', recipe: id });
+      else cookSend(id, r.cost);
       setTimeout(() => sendPrimary({ type: 'facility_ask' }), 400);
     });
   }

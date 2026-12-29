@@ -814,6 +814,7 @@
     body.querySelectorAll('[data-craft]').forEach(b => b.onclick = () => {
       const id = b.dataset.craft;
       const msgType = b.dataset.msg;
+      if (msgType === 'cook') { cookSend(id, (items.find((x) => x.id === id) || {}).cost); return; }   // ★[T2449]
       sendPrimary({ type: msgType, recipe: id });
     });
     if (craftCat === 'equip') wireEquipmentHandlers(body, () => renderCraftPanel2(body));
