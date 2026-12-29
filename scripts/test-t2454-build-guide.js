@@ -107,7 +107,7 @@ console.log('\n미끼');
 const bait = (src, a, b, f, t) => { const s = LB.swap(src, a, b); let red = false; if (s.n === 1) red = !t(f(s.src)); return { n: s.n, red }; };
 const LB0 = 'lowOf(c, r) < Math.min(ONB_HUT_SLOW, zero.low)';
 const b1 = bait(WSRC, 'const vvLacks = (n) => (n.fill >= 0 ? n.fill >= 1 : n.have < n.need);', 'const vvLacks = (n) => n.have < n.need;', win, T.a), b2 = bait(WSRC, "vvHave = (n) => (vvLacks(n) && n.have >= n.need", 'vvHave = (n) => (false', win, T.a2);
-const b3 = bait(LSRC, LB0, 'r.low < Math.min(ONB_HUT_SLOW, zero.low)', straw, T.b), b4 = bait(LSRC, 'if (Array.isArray(B) && B.length) {', 'if (false) {', straw, T.c), b5 = bait(LSRC, "&& !onbToolHas(I, ['pickaxe'], false)) { const aa", '&& false) { const aa', winter, T.e), b6 = bait(LSRC, 'const Z = B.map((q) => Object.assign({ one: true }, q))', 'const Z = B.map((q) => Object.assign({}, q))', straw, T.c2);
+const b3 = bait(LSRC, LB0, 'r.low < Math.min(ONB_HUT_SLOW, zero.low)', straw, T.b), b4 = bait(LSRC, 'if (Array.isArray(B) && B.length) {', 'if (false) {', straw, T.c), b5 = bait(LSRC, "&& !onbToolHas(I, ['pickaxe'], false)) { const aa", '&& false) { const aa', winter, T.e), b6 = bait(LSRC, 'L.push(Object.assign({ one: true, leg }, q));', 'L.push(q);', straw, T.c2);
 ok(b1.n === 1 && b1.red, '미끼 ㉠ 단추를 반올림한 수로 셈 → ① 빨강 — 바꾼 자리 1곳', b1.n);
 ok(b2.n === 1 && b2.red, '미끼 ㉡ 보일 수를 그대로 → ① 빨강 — 바꾼 자리 1곳', b2.n);
 ok(b3.n === 1 && b3.red, '미끼 ㉢ 0.6 규칙을 풀에도 → ② 빨강 — 바꾼 자리 1곳', b3.n);

@@ -4450,9 +4450,9 @@ function onbHutPick(I, A, T) {
     if (k === ONB_REED_ITEM) {
       const h = okAt(I.nearReed ? I.nearReed() : null); if (h) L.push(h); if (onbHutReed && onbHutReed.key === TK) s = onbHutReed;
       //   ★[T2454] 덤불도 — 하나에 풀 하나(E 한 번에 없어진다). 종전 셈은 갈대만 알아 물가 없는 여름 임업1 이 덤불 숲을 두 번 나갔다.
-      //     보이는 것만으로 모자라면 나머지는 보이는 덤불 사이의 평균 걸음(`leg`)마다 하나씩 있다고 센다 — 어느 쪽(여기서 · 돌아왔다가)이든 같은 몫이라, 갈리는 것은 한 번 더 나가는 길뿐이다.
+      //     보이는 것만으로 모자라면 나머지는 하나마다 보이는 거리 끝(`leg`)까지 걸어야 있다고 센다 — 짐이 무거우면 그 몫이 커져 먼저 돌아가 내려놓는다(보고/T2454 `bush.js`: 땅 수십 곳 걷는 분 가운데 15 ~ 25 % 줄어듦).
       const src = ((tc.bare || {})[k] || []).filter((q) => q !== 'reed'), n = A.G.reduce((a, g) => a + (g.lack[k] || 0), 0), B = (src.length && !I.winterOff) ? I.nearRes(src, { many: n }) : null;
-      if (Array.isArray(B) && B.length) { const Z = B.map((q) => Object.assign({ one: true }, q)), N = new Set(Z); let p = me, d = 0; while (N.size) { const q = [...N].reduce((a, b) => (st(p, b) < st(p, a) ? b : a)); d += st(p, q); N.delete(q); p = q; } for (const q of Z) { q.leg = d / Z.length; L.push(q); } }
+      if (Array.isArray(B) && B.length) { const vr = ((typeof window !== 'undefined' && +window.__resViewR) || 0) / cell, leg = Math.max(vr, ...B.map((q) => st(me, q))); for (const q of B) L.push(Object.assign({ one: true, leg }, q)); }
     }
     else if (w) {
       const skip = new Set(), one = w.res !== ONB_REACH_TREE;
