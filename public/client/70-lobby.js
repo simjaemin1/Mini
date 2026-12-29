@@ -30,6 +30,7 @@ let onbJoin = null;             // ★[T1086] 서버가 실어 보낸 가입 형
 let onbNeeds = [];              // ★[T1120] 서버가 거절하며 실어 보낸 막힘(`notice.need`) — 안 풀린 것만 · 맨 끝이 「지금 할 일」이 말하는 것(켬 `uiCfg.nextTool` 일 때만 쌓인다)
 let onbBoards = {};             // ★[T2188] 받은 게시판 줄(마을 vid → { rows, at }) — 손님이 연 판 · 납품 뒤 판 · 칸이 조용히 물은 판(서버 `village_board` 그대로 · 새 짐 0)
 let onbBoardAsk = null;
+const onbHeard = {};              // ★[T2447] 마을 부탁을 들은 날(마을 vid → { day, no }) — 촌장 첫 인사 · 받은 게시판
 let onbSelfLadder = false;     // ★[T2227] 시작한 낚시 사다리(재료 모으기 ~ 낚기)가 굽기 받기까지 이어지는가 — `onbSelfLadderNote` 가 칸을 보고 세우고 내린다         // ★[T2188] 칸이 조용히 물은 판 { vid, t } — 그 답은 판 창을 안 연다
 
 // ── 존 HTTP 주소 — 로비는 central 오리진에서 뜨고 존은 다른 호스트다 ────────────
@@ -350,6 +351,7 @@ function onbOnMessage(msg) {
     } else if (msg.type === 'onboarding_quest') {
       if (msg.quest) { onbQuest = msg.quest; window.__onbQuest = onbQuest; }
       // ★[T1064] 촌장 첫 인사 한 통을 그대로 들고 있는다 — 빈 판(quest null)이어도 "들었다"는 사실이 단계를 가른다.
+      if (msg.kind === 'greet') onbHeardNote(msg.vid);   // ★[T2447]
       if (msg.kind === 'greet') onbGreetGot = { vid: msg.vid, quest: msg.quest || null, lines: Array.isArray(msg.lines) ? msg.lines.slice(0, 3) : [] };
       onbLotMovedNote(onbState, msg.state);
       onbState = msg.state || onbState;
@@ -2912,6 +2914,7 @@ function onbHomeMore(I, K, s) {
     if (sf) return sf;
     const vo = onbIdlePlan(I, K, s);   // ★[T2251] 마을 창 열기 · ★[T2394] 마을 재료 · 이웃 마을 부탁
     if (vo) return vo;
+    const aa = onbAskAgain(I, s); if (aa) return aa;   // ★[T2447]
     return { stage: 'rest', item: '쉬어 가기', guide: [`지금 채울 수 있는 마을 부탁이 없습니다. ${BK[2]}${BK[0]}`, K('Shift G'), BK[1]], target: null, noAsk: true };
   }
   return p || { stage: 'more', item: I.homeOwn ? '마을 부탁 들어주기' : '게시판 의뢰 하기',   // ★ⓑ 집 선 사람 칸 이름도 창 이름과 맞춤(집 없는 사람 = 종전 이름)
@@ -3050,6 +3053,7 @@ function onbNextPlan0(I) {
       p = p || onbGuestFood(I, K);   // ★[T2399] 집 없는 손님도
       if (p && p.guestFood) { p.place = place; return onbSickNote(I, p); }   // 배고픔 칸은 제 쪽 · 걸음을 이미 말한다(`onbWinterFish` 와 같은 길)
       p = p || door() || onbIdlePlan(I, K, s);   // ★[T2251] 쉬어 가기 앞 — 제 마을 창을 아직 안 열었으면 열기 · ★[T2394] 마을 재료 · 이웃 마을 부탁
+      p = p || onbAskAgain(I, s);   // ★[T2447] 빈 판을 들은 뒤 날이 바뀌었으면 쉬기 전에 한 번 다시 듣기
       const BK = onbBoardKeyTxt();   // ★[T2209 ⓑ]
       p = p || { stage: 'rest', item: '쉬어 가기',   // ★[T2138] 급한 일이 없으면 불 하나를 피우는 걸음이 먼저(다 피우고 불 창이 없으면 "불 곁에서 밤 나기")
         guide: [said ? `촌장이 “${said}” 하고 일렀습니다. ` : heavy ? '지금 채울 수 있는 마을 부탁이 없습니다. ' : '지금은 마을에 급한 일이 없다고 합니다. ', `${BK[2]}${BK[0]}`, K('Shift G'), BK[1]],
@@ -3208,6 +3212,7 @@ function onbNextInputs() {
     waterWas: () => onbWaterWas((typeof myAbsPredicted !== 'undefined' && myAbsPredicted) || null, 32),   // ★[T2400] 아까 마신(들은) 물가
     foodFx: (typeof foodEffects !== 'undefined' && foodEffects) || null,
     boardFood: () => onbBoardFood(),
+    heard: { day: onbHeardDay(), of: onbHeard },   // ★[T2447] 마지막 하루 마감 · 마을 부탁을 들은 날
     boards: (vid) => onbBoards[vid] || null,   // ★[T2188] 받은 게시판 줄(마을마다 · 서버 판 그대로)
     // ★[T2173] 추위 걸음 — 본 칸의 타는 모닥불 · 지붕 아래(서버 `weather.indoor`)(전부 이미 받은 것 · 읽기만)
     litFire: () => onbLitFire(c),
@@ -4145,6 +4150,7 @@ function onbEnsureNext() {
 function onbBoardTake(bd) {
   if (!bd || bd.vid == null) return false;
   onbBoards[bd.vid] = { rows: Array.isArray(bd.rows) ? bd.rows : [], nbr: Array.isArray(bd.nbr) ? bd.nbr : [], at: Date.now() };   // [T1310 클라 시계] 판을 받은 때(다시 물을 간격만)
+  onbHeardNote(bd.vid);   // ★[T2447]
   const quiet = !!(onbBoardAsk && onbBoardAsk.vid === bd.vid && Date.now() - onbBoardAsk.t < ONB_BOARD_ASK_MS);   // [T1310 클라 시계] 물은 뒤 몇 초 안의 답인가
   if (quiet) onbBoardAsk = null;
   return quiet;
@@ -4156,10 +4162,30 @@ function onbBoardPeek(I) {
   if (vid == null || typeof sendPrimary !== 'function') return;
   if (!(onbGreetGot && onbGreetGot.quest) && !I.homeOwn && !(onbNoLot(I, I.state) && (onbGreetGot || I.trip || I.state.firstDone))) return;   // ★[T2414] 인사를 받은 빈터 없는 손님도(이웃 마을 부탁이 그 판에 실린다)   // ★[T2227] 집 선 사람도(채울 수 있는 부탁인지 보려고) · 부탁 칸이 설 때만(빈 판 · 인사 전 = 종전 그대로 묻지 않음)
   const now = Date.now(), b = onbBoards[vid];   // [T1310 클라 시계] 다시 물을 간격만
-  if (b && now - b.at < ONB_BOARD_STALE_MS) return;
+  const due = onbHeardOld(I, vid);   // ★[T2447] 날이 바뀐 뒤 아직 안 들었으면 1분을 안 기다린다
+  if (b && now - b.at < ONB_BOARD_STALE_MS && !due) return;
   if (onbBoardAsk && now - onbBoardAsk.t < ONB_BOARD_ASK_MS * 2) return;
+  if (due && ++onbHeard[vid].no > ONB_HEARD_TRY) onbHeardNote(vid);   // 답이 안 온다 — 그날은 그만
   onbBoardAsk = { vid, t: now };
   try { sendPrimary({ type: 'village_board', vid }); } catch (e) {}
+}
+// ★★[T2447 2026-12-29 · PM 카드] 빈 판을 들은 뒤 하루가 마감되면 쉬기 앞에 「촌장에게 다시 가 보기」 한 번.
+//   왜(보고/T2445 7절): 부탁은 하루 마감에만 선다. 봄 새 세계의 첫 마감은 접속 14분쯤인데 그 앞에 촌장을 만난 손님은 「지금은 급한 일이 없네」만 듣고
+//     목소리(260px) 밖 쉼터에 서서, 어촌1 의 돌 부탁을 30분까지 못 들었다. 마을 소식은 마을에 가야 듣는다 — 멀리서 알려 주지 않고 가 보라고만 한다.
+//   날 = 서버가 마감 끝에 모두에게 보내는 `sim_village_day`(`__evGameDay` · 새 물음 0). 들은 날 = 그 마을 첫 인사 · 받은 게시판. 두 날이 다를 때만 서므로 하루에 많아야 한 번.
+//   부르는 자리는 「쉬어 가기」 바로 앞 둘(빈 판 손님 · 집 선 사람) — 먹기 · 마시기 · 추위 · 굽기 · 집 짓기 · 이웃 마을 걸음은 다 그 앞에서 이미 섰다.
+const ONB_HEARD_TRY = 3;   // 물어도 답이 안 오는 번
+function onbHeardDay() { return ((typeof window !== 'undefined' && window.__evGameDay) || 0) | 0; }
+function onbHeardNote(vid) { if (vid != null) onbHeard[vid] = { day: onbHeardDay(), no: 0 }; }
+function onbHeardOld(I, vid) { const H = I && I.heard, h = H && H.of[vid]; return !!(h && H.day && h.day !== H.day); }
+function onbAskAgain(I, s) {
+  const vid = s && s.vid; if (vid == null || !onbHeardOld(I, vid)) return null;
+  const a = I.anchor ? I.anchor(vid) : null; if (!a) return null;
+  const base = { stage: 'again', item: '촌장에게 다시 가 보기', gate: vid, askAgain: true };
+  if (I.nearVid === vid) return Object.assign(base, { target: null, guide: ['날이 바뀌었습니다. 마을에 새로 걸린 부탁이 있는지 듣는 중입니다.'] });   // 곧 `onbBoardPeek` 의 답이 온다
+  const w = onbHomeSay(I, vid, a.name ? `${a.name} 마을` : '마을', a);
+  if (w && w.none) { onbHeardNote(vid); return null; }   // 걸어서 못 가는 자리 — 그날은 보내지 않는다
+  return Object.assign(base, { target: { x: a.x, y: a.y }, guide: ['날이 바뀌었습니다. 마을에 새 부탁이 걸렸을 수 있으니 촌장에게 다시 가 보십시오.'] });
 }
 // ★★[T2262] 서버 칸 물음 — 칸이 바위 · 물 "없음 · 건너 · 땅 안" 자리를 말할 때만 묻는다(`reach_ask` { kind }). 답(`reach_hint`)은 물은 칸(존 로컬 x · y)에 묶인다.
 //   다시 묻기: 선 칸이 답의 칸과 다르고 · 앞 물음의 답이 왔으면 서버 박자(답에 실린 `gap` = 서버 `T2262_GAP_MS`) 뒤 · 답이 안 왔으면 게시판 묻기 간격(`ONB_BOARD_ASK_MS`) 뒤(새 간격 0).
