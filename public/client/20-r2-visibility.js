@@ -386,8 +386,8 @@
     }
   }
   // 14.50: player 80px 안 가장 가까운 door (toggle용)
-  function findNearestDoor(px, py, floor) {
-    let best = null, bestD = 80;
+  function findNearestDoor(px, py, floor, within) {   // ★[T2460] within = 이보다 가까운 문만(없으면 80)
+    let best = null, bestD = within != null ? Math.min(80, within) : 80;
     for (const c of conns.values()) {
       const ox = c.meta?.worldOffsetX || 0, oy = c.meta?.worldOffsetY || 0;
       for (const b of c.buildings.values()) {

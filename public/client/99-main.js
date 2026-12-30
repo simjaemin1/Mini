@@ -331,13 +331,14 @@
       //   문 토글·도살은 첫 1회만(반복 타이머는 gather 전용 — 문이 깜빡이지 않는다).
       // ★[T82] 도는 자리를 `46-h-verbs.js` 하나로 모았다 — 우클릭 메뉴도 같은 타이머를 쓴다.
       //   두 벌이면 E 와 메뉴가 겹칠 때 서버로 두 배가 간다. **멈추는 조건만** 여기서 준다(키를 떼면).
-      startGatherLoop(() => !keys.has('e'));
+      const aim = onbEStart();   // ★[T2460] 「지금 할 일」이 가리킨 자연물이 손에 닿으면 그것(문 · 사체는 그보다 가까울 때만 먼저)
+      startGatherLoop(() => !keys.has('e'), onbENext);
       // 14.50: E 키 — 주변 door 토글, 없으면 사체 도살, 없으면 gather
-      const nearDoor = findNearestDoor(myAbsPredicted.x, myAbsPredicted.y, myFloor);
+      const nearDoor = findNearestDoor(myAbsPredicted.x, myAbsPredicted.y, myFloor, aim ? aim.d : undefined);
       if (nearDoor) sendPrimary({ type: 'door_toggle', buildingId: nearDoor.id });
       else {
         // Phase 5-7: 근처 사체 찾기
-        let nearestCorpse = null, nearestDist = 80;
+        let nearestCorpse = null, nearestDist = aim ? aim.d : 80;
         const pc = conns.get(primaryZoneId);
         if (pc) {
           const ox = pc.meta?.worldOffsetX || 0, oy = pc.meta?.worldOffsetY || 0;
@@ -347,7 +348,7 @@
           }
         }
         if (nearestCorpse) sendPrimary({ type: 'butcher', cid: nearestCorpse.cid });
-        else sendPrimary({ type: 'gather' });
+        else { const id = onbENext(); sendPrimary(id == null ? { type: 'gather' } : { type: 'gather', resId: id }); }
       }
     }
     // 14.53: 1키 = hotkey1 슬롯 토글 (착용 ↔ 해제)
