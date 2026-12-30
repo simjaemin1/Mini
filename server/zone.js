@@ -4206,7 +4206,7 @@ function _t1120Cfg() {
     let s = null; try { s = Forage.sourceAt(0, 0, { forestMult: () => 0, isRock: () => false, isWater: () => false, rockNear: () => true }); } catch (e) { s = null; }
     if (s && s.kind) addBare(s.kind, t);
   }
-  _t1120CfgMemo = { gate: T1065_TOOL_GATE, verbs, via, bare };
+  _t1120CfgMemo = { gate: T1065_TOOL_GATE, verbs, via, bare, ...(T2463_PICK_AIM && T1065_TOOL_GATE ? { pick: { [Forage.PICK]: Math.floor(Forage.RING_PX) } } : {}) };   // ★[T2463] 지목해 주울 수 있는 것 → 그 자연물에서 닿는 px(서버 줍기의 그 거리)
   return _t1120CfgMemo;
 }
 // ② 줍기 갈래의 이유 한 줄 — 그 일(채석 · 벌목)의 문이 이 사람에게 열릴 때까지 한 번(`_t1065Gate` 통과 갈래가 비운다)
@@ -10351,7 +10351,7 @@ function handlePlayerInput(player, raw) {
   } else if (msg.type === 'verb') {
     Rescue.verb(player, msg);   // ★[T68] 대상 위 메뉴의 동사 하나 — 표는 `rescue.js` 가 갖는다(접점 1줄)
   } else if (msg.type === 'butcher') butcherCorpse(player, msg.cid);  // Phase 5-7
-  else if (msg.type === 'gather') tryGather(player, msg.resId, msg.water);   // ★[T90] 지목(없으면 종전 최근접 — 하위 호환) · [T507] `water` = 물 동사
+  else if (msg.type === 'gather') tryGather(player, msg.resId, msg.water, msg.pick);   // ★[T90] 지목(없으면 종전 최근접 — 하위 호환) · [T507] `water` = 물 동사
   else if (msg.type === 'reach_ask') _t2262Ask(player, msg);   // ★[T2262] 칸 물음 — 걸어서 닿는 물 · 바위(쪽 · 걸음)
   else if (msg.type === 'look') tryLook(player, msg.x, msg.y);   // ★[T507] 살피기 — 새 메시지 하나(묻고 답하는 한 쌍)
   else if (msg.type === 'plant_tree') tryPlantTree(player, msg.x, msg.y, msg.item);   // ★[T124] 심기
@@ -14596,11 +14596,11 @@ function _t1392NearReed(x, y) {
   return null;
 }
 //   ★[T2208 · PM 결정 ①] `alt` = 물가 갈래가 넘긴 닿는 자연물 — 주울 것이 없거나 바닥났으면 막다른 글 대신 그것을 캔다(바닥 글은 그 자리마다 한 번).
-function tryForage(player, alt) {
+function tryForage(player, alt, aimed) {   // ★[T2463] aimed = 지목한 줍기의 출처(없으면 종전대로 선 자리가 주는 것)
   const now = Date.now();
   if (player._forageAt && now - player._forageAt < Forage.CFG.COOLDOWN_MS) return;
   player._forageAt = now;
-  const src = Forage.sourceAt(player.x, player.y, _forageCtx(player));
+  const src = aimed || Forage.sourceAt(player.x, player.y, _forageCtx(player));
   if (!src && alt) { gatherResource(player, alt); return; }
   if (!src) {
     send(player.ws, { type: 'notice', text: '🤏 여기는 주울 것이 없습니다. 덤불이나 물가, 숲을 찾아보십시오.' });
@@ -14970,7 +14970,17 @@ function _t2208Pick(player, atX, atY) {   // ★[T2304] atX · atY = 그 자리�
   }
   return { best, bestDist: best ? bestDist : null, refused };
 }
-function tryGather(player, resId, water) {
+// ★★[T2463 2026-12-30 · PM 카드] **줍기 지목** — `gather{pick:'pebble'}` = "바위 곁 자갈을 줍겠다"(손에 든 것과 상관없이 줍기는 빈손의 일).
+//   왜: 지목 없는 E 는 손에 맞는 자연물을 먼저 고른다 → 도끼를 든 채 「자갈은 바위 곁에서」를 따르면 곁의 나무가 베였다(온 마을 398자리 가운데 92 · 보고/T2460 3절).
+//   닿는 거리 · 얻는 양 · 고갈 · 박자는 종전 줍기 그대로다(`tryForage` · `forage.sourceAt` 의 바위 곁 갈래 하나를 앞으로 당길 뿐). 바위가 안 닿거나 모르는 값이면 거짓 → 종전 고르기.
+const T2463_PICK_AIM = process.env.T2463_PICK_AIM !== '0';
+function _t2463Pick(player, pick) {
+  if (!T2463_PICK_AIM || typeof pick !== 'string') return false;
+  const src = Forage.sourceAt(player.x, player.y, Object.assign(_forageCtx(player), { pick }));
+  if (!src || src.kind !== pick || !src.picked) return false;
+  tryForage(player, null, src); return true;
+}
+function tryGather(player, resId, water, pick) {
   // ★★[T507] **물 동사** — 우클릭 물 타일 메뉴가 E 의 물가 갈래를 **이름으로** 부른다(`_waterVerb` · 사본 0).
   //   `water` 가 없으면(E 키·옛 클라) 이 줄은 지나간다 — 종전 그대로다.
   if ((water === 'drink' || water === 'fill') && _t507On()) { _waterVerb(player, water); return; }
@@ -14992,6 +15002,7 @@ function tryGather(player, resId, water) {
     gatherResource(player, target);
     return;
   }
+  if (pick !== undefined && _t2463Pick(player, pick)) return;   // ★[T2463]
   if (_t2181NeedFirst(player)) return;   // ★[T2181] 목마름 · 배고픔 2단계 — 닿는 마실 민물 · 먹을 것 달린 덤불이 먼저(그 밖 · 안 급한 몸 = 아래 종전 차례 그대로)
   // Phase 5-9: 물 채취 — 강/호수 인접 시 thirst 회복 + 어업 (Phase 5-11)
   for (const [dx, dy] of [[32, 0], [-32, 0], [0, 32], [0, -32]]) {

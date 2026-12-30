@@ -1031,7 +1031,7 @@ function onbToolPlan(I) {
       else if (s.at) o.guide = o.guide.concat([' ', K('E'), ' 키로 줍습니다.']);
       //   ★[T2202] hint 재료인데 그 자연물이 안 보이면 걸으라는 한 줄(hint 는 "어디서"만 말해 칸이 멈춤 · T2202 앞 판 어촌1 돌괭이 칸 1,400초 · 자갈 2/3)
       else if (I.nearRes) o.guide = o.guide.concat([' ' + onbLookTxt(I, noun, s.cut, s.land, s.res)]);   // 본 칸을 읽을 수 있을 때만(입력에 없으면 종전 글)
-      if (s.at) { o.target = { x: s.at.x, y: s.at.y }; o.noun = noun; }
+      if (s.at) { o.target = { x: s.at.x, y: s.at.y }; o.noun = noun; const pa = onbPickOf(I, s); if (pa) o.pickAim = pa; }   // ★[T2463]
     }
     return o;
   }
@@ -1045,7 +1045,15 @@ function onbToolPlan(I) {
 //   줍기(바위 곁 자갈)는 지목할 길이 없다(`gather` 의 `resId` 는 자연물만) → 글만(★[T2460] 덤불처럼 캐서 얻는 것은 이제 지목한다):
 //   손에 든 도구가 이 출처(또는 닿는 거리 안 그 종류)를 캐면 "들고 누르면 ○○를 캐 △△가 들어옵니다 · 먼저 [0] 키로 손을 비우십시오"(★[T2337] [E] 줄 대신 이 줄만).
 //   도구가 무엇을 캐나 = welcome `nextTool` 의 `via`(재료 → { 일 · 자연물 }) × `verbs[일].ok`(손에 맞는 도구) — 서버 표 그대로(클라 상수 0).
+//   ★★[T2463 2026-12-30 · PM 카드] 서버가 줍기 지목을 받으면(welcome `nextTool.pick` — 품목 → 그 자연물에서 닿는 px) 자갈 칸도 그것을 지목해 보낸다(`onbAimPick` → `gather{pick}`) — 도끼를 든 채여도 줍는다.
+//     그래서 "먼저 [0] 키로 손을 비우십시오"를 뺀다. 그 말이 떴다 안 떴다 한 까닭(여름 임업1 10.7분): 손님에게 가장 가까운 나무 한 그루가 그 바위에서 48 px 안인지로 정해, 나무가 베이거나 몇 걸음 옮기면 답이 바뀌었다.
+//     손잡이 끔(`T2463_PICK_AIM=0`) = 칸 없음 = 종전 글 · 종전 [E].
+function onbPickOf(I, s) {   // 맨손 줍기 출처 s → { item, res, r } | null — r 은 서버 거리보다 한 칸 안쪽(화면 자리와 서버 자리의 틈)
+  const r = (((I && I.toolCfg) || {}).pick || {})[s && s.item];
+  return (r > 32 && s.at && !s.reed) ? { item: s.item, res: s.res, r: r - 32 } : null;
+}
 function onbHeldHit(I, s, K) {
+  if (onbPickOf(I, s)) return null;   // ★[T2463]
   const T = (I && I.toolCfg) || null;
   if (!T || !s || s.reed || !I.held || !Array.isArray(I.tools)) return null;
   const inst = I.tools.find((t) => t && t.id === I.held);
@@ -1698,7 +1706,7 @@ function onbGetStep(I, K, k, t, pre, tail, base) {
     if (s.reed && s.at) return Object.assign({}, base, { noun, target: { x: s.at.x, y: s.at.y }, guide: [`${pre}${onbReedTxt(L, jo)}`, K('E')].concat(join(ONB_REED_ACT)) });   // ★[T2212]
     const rf = onbReedFar(I, K, s);   // ★[T2334] 철 밖 — 안 보이는 갈대 물가
     if (rf) return Object.assign({}, base, { noun, target: null, guide: [pre + rf[0], rf[1]].concat(join(rf[2])) });
-    return Object.assign({}, base, { noun, target: s.at ? { x: s.at.x, y: s.at.y } : null,
+    return Object.assign({}, base, { noun, target: s.at ? { x: s.at.x, y: s.at.y } : null, ...(onbPickOf(I, s) ? { pickAim: onbPickOf(I, s) } : {}),
       guide: [`${pre}${L}${jo(L, '은', '는')} ${noun} 곁에서 `, K('E')].concat(join(` 키로 얻습니다.${s.at ? '' : ' ' + onbLookTxt(I, noun, s.cut, s.land)}`)) });
   }
   const w = (T.via || {})[k], v = w ? (T.verbs || {})[w.verb] : null;
@@ -2741,7 +2749,7 @@ function onbBakeStep(I, K, H, at, bagH) {
     const s = lack.length ? onbBareWhere(I, lack) : null;
     if (s && s.at && near(s.item, s.at)) {
       const it = ko(s.item), noun = s.reed ? ONB_REED_NOUN : onbResKo(I, s.res), t = { x: s.at.x, y: s.at.y }, a = at(noun, t), hh = onbHeldHit(I, s, K);
-      return Object.assign(base, { bake: s.item, item: `${it} 모으기`, noun, target: t, where: a.where,
+      return Object.assign(base, { bake: s.item, item: `${it} 모으기`, noun, target: t, where: a.where, ...(onbPickOf(I, s) ? { pickAim: onbPickOf(I, s) } : {}),
         guide: hh ? [why(it) + a.txt].concat(hh) : s.reed ? [`${why(it)}${a.txt}물가에 서서 `, K('E'), ONB_REED_ACT] : [`${why(it)}${a.txt}${noun} 곁에서 `, K('E'), ` 키로 얻으십시오.`] });
     }
     for (const m of lack) {   // 보이는 것이 없으면 서버가 답한 걸어서 닿는 자리(잔가지 · 갈대)
@@ -3454,6 +3462,8 @@ function onbNextInputs() {
     bldRecipes: (typeof buildingRecipes !== 'undefined' && buildingRecipes) || null,
     fireCfg: (typeof uiCfg !== 'undefined' && uiCfg && uiCfg.fire) || null,
     ...onbFireIn(c),
+    hutKeep: () => onbHutKeep || (onbHutKeep = {}),   // ★[T2463]
+    bushAll: (types, n) => onbBushAll(c, types, n),   // ★[T2463]
     nearRes: (types, o) => onbNearRes(c, types, o),   // ★[T2316] o.twig = 잔가지 출처를 찾을 때(철 밖 잔가지 덤불 `bsTwig` 도 셈)
     tripRes: (res, key, rank) => onbTripRes(c, res, key, rank), resBy: (res, at) => onbResBy(c, res, at), resView: (typeof window !== 'undefined' && +window.__resViewR) || 0,   // ★[T2456] 이웃에 낼 것을 모을 자리(본 자연물 읽기만)
     nearReed: () => onbReedNear(c),   // ★[T2212] 맨손 E 가 갈대를 베는 물가 자리(본 칸 · 곧게 닿는 것 먼저)
@@ -3902,7 +3912,8 @@ function onbLandWarn(c) {
   if (!me) return null;
   const ox = c.meta.worldOffsetX || 0, oy = c.meta.worldOffsetY || 0;
   let best = null, bd = ONB_GATHER_PX;
-  const aim = onbAimNow(); if (aim) { best = c.resources.get(aim.id); bd = 0; }   // ★[T2460] 칸이 가리킨 것이 닿으면 [E] 는 그것을 집는다
+  const aim = onbAimNow(); if (aim && aim.pick) return null;   // ★[T2463] 땅에서 자갈을 줍는 것은 서버가 원한을 안 묻는다(`tryForage`)
+  if (aim) { best = c.resources.get(aim.id); bd = 0; }   // ★[T2460] 칸이 가리킨 것이 닿으면 [E] 는 그것을 집는다
   for (const r of c.resources.values()) {
     if (!r || !(r.hp > 0) || (r.bsOff && !r.bsTwig) || (r.wsOff && r.type !== 'beehive')) continue;   // ★[T2316] 철 밖이어도 잔가지를 주는 덤불(`bsTwig` · 서버 `T2316_WINTER_TWIG` 켬만)은 E 가 닿는다   // ★[T2261] 철 밖 덤불(`bsOff`)은 서버가 땅 문 앞에서 거절한다 · ★[T2234] 안 보이는 철 밖 군락은 E 가 안 고른다(서버 `_t2208Pick` 와 같은 가름)
     const d = Math.hypot(ox + r.x - me.x, oy + r.y - me.y);
@@ -3919,7 +3930,7 @@ function onbLandWarn(c) {
 //   뿌리(보고/T2454 5절 · 여름 임업1): [E] 는 "이것"을 안 실어 보냈고, 그러면 서버(`_t2208Pick`)는 닿는 것 가운데 가장 가까운 것을 고른다. 도끼를 들면 나무도 그 안에 들어
 //     "풀은 덤불 곁에서 [E]"를 따라 누른 손이 덤불(30 px)보다 가까운 나무를 벴다(나무 22개 · 66 kg).
 //   고침: 칸의 목표가 자연물이고 손이 닿으면 그 개체를 지목해 보낸다(서버가 이미 받는 `gather{resId}` · T90 — 우클릭 메뉴와 같은 길). 칸이 자연물을 안 가리키거나 손이 안 닿으면 종전 그대로(지목 없음).
-//   ⚠맨손 줍기(바위 곁 자갈)는 자연물을 캐는 일이 아니라 지목하지 않는다 — 도구 문에 걸린 자연물은 손에 맞는 도구를 들었을 때만.
+//   도구 문에 걸린 자연물은 손에 맞는 도구를 들었을 때만. ★[T2463] 맨손 줍기(바위 곁 자갈)는 그 바위가 아니라 줍기를 지목한다(`gather{pick}` · 칸의 `pickAim`).
 let onbAim = null;     // 마지막으로 그린 칸이 가리킨 자연물 { id, type, x, y }(절대 px) — 닿는지는 누를 때 본다
 let onbEHold = null;   // [E] 를 쥔 동안 지목해서 캐던 것 { id, type }
 function onbResOpen(I, type) {   // 지금 손으로 그 자연물을 캘 수 있나(welcome `nextTool` 의 도구 문 표 — 서버 `_t1065ResGate` 와 같은 뜻)
@@ -3931,6 +3942,7 @@ function onbAimPick(p, I) {   // 칸 하나 → 그 칸이 [E] 로 캐라는 자
   const c = (typeof conns !== 'undefined' && typeof primaryZoneId !== 'undefined') ? conns.get(primaryZoneId) : null;
   if (!c || !c.resources || !c.meta) return null;
   const ox = c.meta.worldOffsetX || 0, oy = c.meta.worldOffsetY || 0;
+  if (p.pickAim) return { pick: p.pickAim.item, type: p.pickAim.res, r: p.pickAim.r, x: p.target.x, y: p.target.y };   // ★[T2463] 돌괭이를 들었어도 바위를 캐지 않고 줍는다
   let best = null, bd = 1;   // 목표는 그 개체의 자리 그대로다(`onbNearRes`)
   for (const [id, r] of c.resources) {
     if (!r || !(r.hp > 0)) continue;
@@ -3939,11 +3951,12 @@ function onbAimPick(p, I) {   // 칸 하나 → 그 칸이 [E] 로 캐라는 자
   }
   return best && onbResOpen(I, best.type) ? best : null;
 }
-function onbReachRes(ok) {   // 손이 닿는 자연물 가운데 가장 가까운 것 { id, type, x, y, d } | null — 철 밖이라 [E] 가 안 집는 것은 뺀다(서버 `_t2208Pick` 과 같은 가름)
+function onbReachRes(ok, R) {   // R = 닿는 px(없으면 캐는 거리)
+    // 손이 닿는 자연물 가운데 가장 가까운 것 { id, type, x, y, d } | null — 철 밖이라 [E] 가 안 집는 것은 뺀다(서버 `_t2208Pick` 과 같은 가름)
   const c = (typeof conns !== 'undefined' && typeof primaryZoneId !== 'undefined') ? conns.get(primaryZoneId) : null, me = (typeof myAbsPredicted !== 'undefined' && myAbsPredicted) || null;
   if (!c || !c.resources || !c.meta || !me) return null;
   const ox = c.meta.worldOffsetX || 0, oy = c.meta.worldOffsetY || 0;
-  let best = null, bd = ONB_GATHER_PX;
+  let best = null, bd = R || ONB_GATHER_PX;
   for (const [id, r] of c.resources) {
     if (!r || !(r.hp > 0) || (r.bsOff && !r.bsTwig) || (r.wsOff && r.type !== 'beehive')) continue;
     const d = Math.hypot(ox + r.x - me.x, oy + r.y - me.y);
@@ -3951,22 +3964,30 @@ function onbReachRes(ok) {   // 손이 닿는 자연물 가운데 가장 가까�
   }
   return best;
 }
-const onbAimNow = () => (onbAim ? onbReachRes((id) => id === onbAim.id) : null);
+function onbAimNow() {
+  const A = onbAim; if (!A) return null;
+  if (!A.pick) return onbReachRes((id) => id === A.id);
+  const q = onbReachRes((id, r) => r.type === A.type && Math.hypot(((conns.get(primaryZoneId).meta || {}).worldOffsetX || 0) + r.x - A.x, ((conns.get(primaryZoneId).meta || {}).worldOffsetY || 0) + r.y - A.y) < 1, A.r);   // 칸이 가리킨 그 바위
+  return q && Object.assign(q, { pick: A.pick, r: A.r });
+}
 //   [E] 를 새로 누름 → 지목할 것 { id, type, d } | null. 그새 없어진 덤불을 가리키던 칸이면 다음 것을 보게 한 번 새로 그린다.
 function onbEStart() {
   onbEHold = null;
   try { onbNextRender(); } catch (e) { window.__onbNextErr = String(e && e.message || e); }
   return onbAimNow();
 }
-//   쥐고 있는 동안 1초마다 → 지목할 id | undefined(지목 없음 = 종전) | null(이번 타는 보내지 않는다).
+//   쥐고 있는 동안 1초마다 → 지목할 id | { pick } 줍기 지목(★[T2463]) | undefined(지목 없음 = 종전) | null(이번 타는 보내지 않는다).
 //   지목해서 캐던 것이 없어지면 같은 종류로만 잇는다 — 안 그러면 덤불을 다 거둔 다음 타가 곁의 나무로 간다. 나무를 베러 누른 손은 다시 누르면 된다.
 function onbENext() {
   const a = onbAimNow();
-  if (a) { onbEHold = { id: a.id, type: a.type }; return a.id; }
+  if (a) { onbEHold = { id: a.id, type: a.type, pick: a.pick, r: a.r }; return a.pick ? { pick: a.pick } : a.id; }
   if (!onbEHold) return undefined;
+  if (onbEHold.pick) return onbReachRes((id, r) => r.type === onbEHold.type, onbEHold.r) ? { pick: onbEHold.pick } : null;   // 다 주워 칸이 넘어가도 쥔 손은 줍던 것만
   const h = onbEHold, n = onbReachRes((id) => id === h.id) || onbReachRes((id, r) => r.type === h.type);
   return n ? n.id : null;
 }
+//   지목 → 보낼 쪽지. 줍기 지목을 모르는 서버는 `pick` 을 안 읽는다(종전 [E]).
+function onbEMsg(id) { return id == null ? { type: 'gather' } : id.pick ? { type: 'gather', pick: id.pick } : { type: 'gather', resId: id }; }
 //   "바로 앞"(열 걸음 안)이라 했지만 아직 손이 안 닿고, 지금 누르면 곁의 다른 것에 손이 가는 자리 — 그렇게 말한다(막지는 않는다)
 function onbAimNote(p, I) {
   const A = onbAim, me = I && I.me;
@@ -4121,6 +4142,7 @@ function onbNearRes(c, types, o) {   // ★[T2456] o.rank(x, y, px) = 가까운 
     if (skip && skip.has(onbFoodKey({ x, y }))) continue;
     if (vr > 0 && (Math.abs(x - me.x) > vr || Math.abs(y - me.y) > vr)) continue;   // ★[T2365 ㉱] 화면이 그리는 상자 밖
     cand.push({ x, y, type: r.type, d: Math.hypot(x - me.x, y - me.y), rr: +r.r || 0 });
+    if (o && o.many) cand[cand.length - 1].id = r0.id;   // ★[T2463] `onbBushAll` 의 기억 열쇠
   }
   if (!cand.length) return null;
   const rank = (o && o.rank) || null; if (rank) { for (const t of cand) t.s = rank(t.x, t.y, t.d); cand.sort((a, b) => a.s - b.s); } else
@@ -4166,6 +4188,25 @@ function onbNearRes(c, types, o) {   // ★[T2456] o.rank(x, y, px) = 가까운 
   for (const t of wet) if (clear(t)) { delete t.rr; return t; }
   if (first) { delete first.rr; first.cut = true; if (CM && !rank) CM.cut = { ck, r: Object.assign({}, first) }; return first; }   // 땅 밖 것이 있으나 곧게 안 닿음
   const t = cand[0]; delete t.rr; return t;   // ★[T2146] 보이는 것이 다 마을 땅 안 — `land` 표를 단 채로(칸은 목표를 세우지 않는다)
+}
+// ★★[T2463 2026-12-30 · PM 카드] 본 덤불을 기억한다 — 풀을 모을 덤불 n개를 셀 때 화면에 지금 있는 것 + 앞서 본 것(가까운 차례). `mem` = 지금은 화면에 없는 것.
+//   뿌리(여름 임업1 판 28.8 ~ 29.6분): 화면에 오는 자연물은 둘레 덩이(1,024 px)만이라 덩이 금(x = 25600)을 넘을 때마다 한쪽 덤불이 통째로 들고 난다. 움집 재료 셈(`onbHutPick`)은
+//     그때 보이는 덤불만 세어, 금 동쪽에서는 "여기서 마저 모으기", 두 걸음 서쪽에서는 "집터로 가기"가 짧았다. 칸대로 걸으면 금을 되넘으므로 끝없이 오간다(온 마을 셈 = 보고/T2463).
+//   잊는 때: 없어졌거나(베임 · 철 밖) · 화면이 그리는 상자 안인데 없음 · 본 지 10분.
+const ONB_BUSH_MS = 600000;
+const onbBushSeen = new Map();   // id → { id, x, y, type, t }(절대 px)
+function onbBushAll(c, types, n) {
+  const L = onbNearRes(c, types, { many: n }), me = (typeof myAbsPredicted !== 'undefined' && myAbsPredicted) || null, now = Date.now();   // [T1310 클라 시계] 기억이 낡는 때만
+  if (!Array.isArray(L) && !onbBushSeen.size) return L;
+  const out = Array.isArray(L) ? L.slice() : [], has = new Set(out.map((q) => q.id)), vr = (typeof window !== 'undefined' && +window.__resViewR) || 0;
+  for (const q of out) if (q.id != null) onbBushSeen.set(q.id, { id: q.id, x: q.x, y: q.y, type: q.type, t: now });
+  for (const [id, q] of onbBushSeen) {
+    if (has.has(id)) continue;
+    const r = c.resources.get(id);
+    if (now - q.t > ONB_BUSH_MS || (r ? !(r.hp > 0) || r.bsOff : (Math.abs(q.x - me.x) < vr && Math.abs(q.y - me.y) < vr))) { onbBushSeen.delete(id); continue; }
+    if (types.indexOf(q.type) >= 0) out.push({ id, x: q.x, y: q.y, type: q.type, d: Math.hypot(q.x - me.x, q.y - me.y), mem: true });
+  }
+  return out.sort((a, b) => a.d - b.d).slice(0, n);
 }
 function onbNextEsc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
 // ★★[T2202 덧 · PM 카드] 짐 한 줄 — 걸음 배수가 0.8 아래(서버 무게 곡선 `carry.js MOVE_CURVE` 의 1.5배 칸 = 0.8 · 카드 문턱)면 "짐 n kg(가벼울 때 25 kg) — 걸음이 느립니다" +
@@ -4767,8 +4808,8 @@ function onbHutPick(I, A, T) {
       const h = okAt(I.nearReed ? I.nearReed() : null); if (h) L.push(h); if (onbHutReed && onbHutReed.key === TK) s = onbHutReed;
       //   ★[T2454] 덤불도 — 하나에 풀 하나(E 한 번에 없어진다). 종전 셈은 갈대만 알아 물가 없는 여름 임업1 이 덤불 숲을 두 번 나갔다.
       //     보이는 것만으로 모자라면 나머지는 하나마다 보이는 거리 끝(`leg`)까지 걸어야 있다고 센다 — 짐이 무거우면 그 몫이 커져 먼저 돌아가 내려놓는다(보고/T2454 `bush.js`: 땅 수십 곳 걷는 분 가운데 15 ~ 25 % 줄어듦).
-      const src = ((tc.bare || {})[k] || []).filter((q) => q !== 'reed'), n = A.G.reduce((a, g) => a + (g.lack[k] || 0), 0), B = (src.length && !I.winterOff) ? I.nearRes(src, { many: n }) : null;
-      if (Array.isArray(B) && B.length) { const vr = ((typeof window !== 'undefined' && +window.__resViewR) || 0) / cell, leg = Math.max(vr, ...B.map((q) => st(me, q))); for (const q of B) L.push(Object.assign({ one: true, leg }, q)); }
+      const src = ((tc.bare || {})[k] || []).filter((q) => q !== 'reed'), n = A.G.reduce((a, g) => a + (g.lack[k] || 0), 0), B = (src.length && !I.winterOff) ? (I.bushAll ? I.bushAll(src, n) : I.nearRes(src, { many: n })) : null;   // ★[T2463] 본 덤불을 기억
+      if (Array.isArray(B) && B.length) { const vr = ((typeof window !== 'undefined' && +window.__resViewR) || 0) / cell, leg = Math.max(vr, ...B.filter((q) => !q.mem).map((q) => st(me, q))); for (const q of B) L.push(Object.assign({ one: true, leg }, q)); }
     }
     else if (w) {
       const skip = new Set(), one = w.res !== ONB_REACH_TREE;
@@ -4805,8 +4846,22 @@ function onbHutPick(I, A, T) {
     const r = run(c); if (!(r.t < bt - 1e-9) || lowOf(c, r) < Math.min(ONB_HUT_SLOW, zero.low) - 1e-9 || !fed(r, can.filter((k) => c[k] > 0).length)) return;
     best = c; bt = r.t;
   };
+  //   ★[T2463] 마저 모으기로 했으면 그 재료 하나를 손에 넣을 때까지 붙든다(`onbHutHeld`)
+  const H = I.hutKeep ? I.hutKeep() : null, key = TK + JSON.stringify(A.G.map((g) => g.lack)), gap = (c) => Math.min(...can.filter((k) => c[k] > 0).map((k) => Math.min(...here[k].map((q) => st(me, q)))));
+  if (H && onbHutHeld(H, key, H.c && Object.keys(H.c).every((k) => !(H.c[k] > 0) || (can.indexOf(k) >= 0 && fed(run(H.c), 1))) ? gap(H.c) : null)) return H.c;
   each(0, {});
+  if (H) { if (best && H.n >= ONB_LOT_FREE) best = null; H.c = best; H.d = best ? gap(best) : null; }
   return best;
+}
+// ★★[T2463] 고른 쪽을 붙든다 — 두 길의 초가 비슷한 자리에서는 두 걸음마다 가까운 덤불의 묶음이 바뀌어 셈이 뒤집힌다(온 마을 셈). 마저 모으기로 한 것만 붙들고(집으로 가던 손님은 더 나은 것이 보이면 한 번 바꾼다)
+//   풀리는 때: 모자란 수가 바뀜(하나 모았음) · 그 재료가 안 보이거나 배고픔 · 가장 가까웠던 때보다 열 걸음 더 멀어짐. 모자란 수가 그대로인데 두 번 풀렸으면 집으로(T2445 `onbLotHeld` 와 같은 결).
+const ONB_HUT_DRIFT = 10;   // 걸음
+let onbHutKeep = null;   // { key: 터 + 모자란 수, c: 고른 묶음, d: 그 재료까지 가장 가까웠던 걸음, n: 풀린 번 }
+function onbHutHeld(H, key, gap) {   // gap = 고른 재료까지 걸음 | null(못 감)
+  if (H.key !== key) { H.key = key; H.c = null; H.d = null; H.n = 0; return false; }
+  if (!H.c) return false;
+  if (gap != null && gap <= H.d + ONB_HUT_DRIFT) { H.d = Math.min(H.d, gap); return true; }
+  H.c = null; H.n++; return false;
 }
 //   종전 칸(집터 · 움집터로 돌아가기) → 마저 모으는 편이 빠르면 다음 단계 재료의 한 걸음(얻는 걸음은 다른 칸과 같은 사다리 `onbGetStep`)
 function onbHutGo(p, I, K) {
@@ -4830,6 +4885,10 @@ function onbHutGo(p, I, K) {
           guide: [`움집터로 돌아가기 전에 ${L}${jo(L, '을', '를')} 만들어 가면 짐이 가벼워집니다. ${why}제작 창에서 ${L}${jo(L, '을', '를')} 만드십시오(${m.times}번). 제작 창은 `, K('K'), ' 키로 엽니다.'] });
       } else for (const q of now.sort((a, b) => onbQuestTier(I, a, want[a]) - onbQuestTier(I, b, want[b]))) {
         const Q = ko(q), n = want[q] - (bag[q] || 0) - (fl[q] | 0), g1 = onbGetStep(I, K, q, onbQuestTier(I, q, Infinity), `${head}${m.raw ? '' : `${L}${jo(L, '을', '를')} 만들려면 `}${Q} ${n}개가 더 있어야 합니다. `, [], Object.assign({}, base, { item: m.raw ? `${Q} 모으기` : `${L} 재료 모으기` }));
+        if (g1 && !g1.target && q === ONB_REED_ITEM && g1.noun !== ONB_REED_NOUN) {   // ★[T2463] 셈에 든 덤불이 지금은 화면 밖 — 기억한 자리로 곧게 걸을 수 있으면 거기로 · 없으면 종전대로 돌아감
+          const src = (((I.toolCfg || {}).bare || {})[q] || []).filter((x) => x !== 'reed'), m = I.bushAll ? (I.bushAll(src, 8) || []).find((x) => !(I.lineCut && I.lineCut(x))) : null; if (!m) continue;
+          g1.noun = onbResKo(I, m.type); g1.target = { x: m.x, y: m.y }; g1.guide = g1.guide.slice(0, 2).concat([' 키로 얻습니다.']);
+        }
         if (g1 && !g1.noTree) { g1.homeStep = true; g1.hutAhead = true; g1.use = all; return g1; }
       }
       for (const q of Object.keys(want)) { const h = Math.min(want[q], Math.max(0, bag[q] || 0)); bag[q] = (bag[q] || 0) - h; if (fl[q]) fl[q] = Math.max(0, fl[q] - (want[q] - h)); }
