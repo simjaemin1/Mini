@@ -79,11 +79,12 @@ const SITES = [
   ['빈터 길 곧은 쪽(T2424 · 세계 px 차 — 빈터 가운데 − 손님)', zone, 'const w = Onboarding.dirWord(z.x - x, z.y - y)', 1],
   ['빈터 길 물굽이 토막(T2424 · 세계 px 차 — 곧게 보이는 끝 칸 − 손님)', zone, 'w: Onboarding.dirWord(C(cx) - x, C(cy) - y)', 1],
   ['「지금 할 일」 칸', lob, 'const dx = t.x - I.me.x, dy = t.y - I.me.y;', 1],
+  ['말한 쪽 붙들기(T2459 · 세계 px 차 — 목표 − 손님 · `I.words` 가 받은 차 그대로)', lob, 'const w = now || DirWord.dirWord(dx, dy);', 1],
 ];
 for (const [nm, src, needle, k] of SITES) { const c = src.split(needle).length - 1; ok(c === k, `${nm} — 세계 차를 넣는다`, `${c}곳`); }
 const calls = [onb, res, vil, zone, lob, pan, rnd].map((s) => s.split('\n').filter((l) => !/^\s*\/\//.test(l)).join('\n'))
   .map((s) => (s.match(/(_DIRWORD|_DirWord|H\.dirWord|Onboarding\.dirWord|\bDirWord\.dirWord|\bW(?=\(dx))\(/g) || []).length).reduce((a, b) => a + b, 0);
-ok(calls === 29, '부르는 곳 수 = 표 그대로(늘면 새 자리 — 세계 차인지 이 표에 더할 것)', String(calls));
+ok(calls === 30, '부르는 곳 수 = 표 그대로(늘면 새 자리 — 세계 차인지 이 표에 더할 것)', String(calls));
 ok(!/_T1392_DIR\[oy \+ 1\]\[ox \+ 1\]/.test(zone.slice(zone.indexOf('function _t2161WaterLine'), zone.indexOf('function tickDowned'))) && /마실 물은 (\$\{FAR\})?\$\{dir\}으로 \$\{steps\}걸음쯤에 있습니다\./.test(zone), '물 줄 = 정본 낱말("마실 물은 <방위>으로 n걸음쯤") · `_T1392_DIR` 안 씀');
 console.log('\n미끼');
 const k1 = DWSRC.split(BAIT[0]).length - 1;
