@@ -128,33 +128,11 @@ async function ownFlow({ page, V, OFF, nx, box, snap, errs }) {
   await tp(V.cx * 32 + 16, V.cy * 32 + 16);
   for (let i = 0; i < 20 && (await page.evaluate(() => window.__evNearVid)) !== V.vid; i++) await sleep(500);
   const OnbSrv = require(path.join(ROOT, 'server', 'onboarding'));
-  async function ensureBoard(vid, tries) {
-    const skip = []; let lastItem = null, same = 0;
-    for (let i = 0; i < (tries || 25); i++) {
-      await page.evaluate((v) => window.__sendPrimary({ type: 'village_board', vid: v }), vid);
-      await sleep(400);
-      const b0 = await page.evaluate(() => window.__evLastBoard || null);
-      if (b0 && b0.rows && b0.rows.length) return b0;
-      const tgS = await NM.mark(page);
-      await page.evaluate(([v, sk]) => window.__sendPrimary({ type: '__e2e_village_short', vid: v, skip: sk }), [vid, skip.slice()]);
-      //   [T1367] 종전 0.9초 뒤 고리의 마지막 "(문턱" 줄 — 앞 판이 남긴 줄을 읽을 수 있었다 · 표지 뒤 픽스처 답이 올 때까지(상한 5초)
-      const nl = (await NM.waitLine(page, tgS, /\(문턱 |소비 품목이 없다|그런 마을/, { capMs: 5000 })).list.filter((t) => /\(문턱 /.test(t)).slice(-1)[0] || '';
-      const m = /\s(\S+) [-\d.]+→[-\d.]+ \(문턱/.exec(nl);
-      const it = m ? m[1] : null;
-      if (it && it === lastItem) same++; else { lastItem = it; same = 1; }
-      if (it && same >= 2 && !skip.includes(it)) { skip.push(it); lastItem = null; same = 0; }
-    }
-    return await page.evaluate(() => window.__evLastBoard || null);
-  }
   const s0 = await onbS();
   pre(!!s0 && !s0.firstDone && (s0.contrib | 0) === 0 && !s0.lotOk, '의뢰 전 — 받아들임 0 · 빈터 없음', JSON.stringify(s0 && [s0.contrib, s0.lotOk]));
   let st5 = s0, diff = {};
   for (let round = 0; round < 5 && !(st5 && st5.firstDone); round++) {
-    await page.evaluate(() => window.__sendPrimary({ type: '__e2e_day_freeze', on: false })); await sleep(300);
-    await ensureBoard(V.vid, 25);
-    await page.evaluate(() => window.__sendPrimary({ type: '__e2e_day_freeze', on: true })); await sleep(500);
-    const b5 = await ensureBoard(V.vid, 2);
-    const row = b5 && b5.rows && b5.rows[0], it = row && (row.give || [])[0];
+    const row = await frozenRow(page, V.vid), it = row && row.give[0];
     if (!it) continue;
     await give({ [it]: Math.max(1, Math.ceil(row.remain)) }); await sleep(900);
     const ivA = await inv(), c0 = ((await onbS()) || {}).contrib | 0;
@@ -186,6 +164,49 @@ async function ownFlow({ page, V, OFF, nx, box, snap, errs }) {
   ok(presses[0] === '단추 집터 잡기' && presses[presses.length - 1] === '단추 마을 가입' && presses.slice(1, -1).every((x) => x === 'Shift N'), '누른 곳 — 집터 단추 → 납품(Shift N) → 가입 단추', presses.join(' → '));
   ok(errs.length === 0, '페이지 오류 0', JSON.stringify(errs.slice(0, 3)));
 }
+// ── ★★[T2466] 날을 얼리고 부탁을 읽는 자(e2e-onboarding 의 T2307 꼴) ────────────────────────────────────────────────────────────
+//   하루가 0.5초라 부탁은 재는 사이에도 서고 거둬진다. 종전엔 ⓐ ② ③ 을 흐르는 날에 재서, 인사("급한 일이 없네") 뒤에 부탁이 서면 칸이 부탁 칸으로
+//   바뀌었고(제품은 옳다 — T2414) ⓑ ⑤ 는 흐르는 날에 본 부탁을 그 뒤에 얼려, 그 틈에 거둬지면 다섯 바퀴를 다 빈 판으로 버렸다.
+//   ⇒ 얼림 답을 본 뒤에 읽는다 · 게시판은 이번 물음의 답만 읽는다. 종전 = `T2466_OLD=1`.
+const OLD = process.env.T2466_OLD === '1', LATE = process.env.T2466_LATE === '1';
+async function setFreeze(page, on) {
+  const tg = await NM.mark(page);
+  await page.evaluate((o) => window.__sendPrimary({ type: '__e2e_day_freeze', on: o }), !!on);
+  await NM.waitLine(page, tg, on ? /게임일 정지/ : /게임일 재개/, { capMs: 15000 });
+}
+//   게시판 물음은 하루 마감 창이면 마감이 끝난 뒤에 답이 온다(존의 줄 세우기) — 답(판 · 거리 거절)이 오면 도는 마감이 없다
+async function freshBoard(page, vid) {
+  const tg = await NM.mark(page);
+  await page.evaluate((v) => { window.__evLastBoard = null; window.__sendPrimary({ type: 'village_board', vid: v }); }, vid);
+  for (const t0 = Date.now(); Date.now() - t0 < 60000; await sleep(100)) {
+    const b = await page.evaluate(() => window.__evLastBoard || null);
+    if (b) return b;
+    if ((await NM.since(page, tg)).some((t) => /^🏘️/.test(t) && !/장부를 닫는 중/.test(t))) return null;
+  }
+  return null;
+}
+async function shortOnce(page, vid, K) {
+  const tg = await NM.mark(page);
+  await page.evaluate(([v, sk]) => window.__sendPrimary({ type: '__e2e_village_short', vid: v, skip: sk }), [vid, K.skip.slice()]);
+  const nl = (await NM.waitLine(page, tg, /\(문턱 |소비 품목이 없다|그런 마을/, { capMs: 5000 })).list.filter((t) => /\(문턱 /.test(t)).slice(-1)[0] || '';
+  const m = /\s(\S+) [-\d.]+→[-\d.]+ \(문턱/.exec(nl), it = m ? m[1] : null;
+  if (it && it === K.last) K.same++; else { K.last = it; K.same = 1; }
+  if (it && K.same >= 2 && !K.skip.includes(it)) { K.skip.push(it); K.last = null; K.same = 0; }
+}
+//   낼 수 있는 부탁 한 줄 — **얼린 뒤에 읽은 판**에서. 돌려줄 때 날은 얼어 있다
+async function frozenRow(page, vid) {
+  const K = { skip: [], last: null, same: 0 }; let seen = null;
+  for (let k = 0; k < 40; k++) {
+    await setFreeze(page, true);
+    const b = await freshBoard(page, vid); seen = b && b.rows;
+    const row = (seen || []).find((r) => (r.give || [])[0] && r.remain > 0);
+    if (row) return row;
+    if (k % 2 === 0) await shortOnce(page, vid, K);
+    await setFreeze(page, false); await sleep(250);
+  }
+  console.log(`  · [상황] 낼 수 있는 부탁이 안 섰다 — 마지막 판 ${JSON.stringify((seen || []).map((r) => [r.item, r.remain, r.give]))}`);
+  return null;
+}
 const overlap = (a, b) => !!(a && b && Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0);
 
 (async () => {
@@ -195,7 +216,7 @@ const overlap = (a, b) => !!(a && b && Math.min(a.right, b.right) - Math.max(a.l
   const zon = boot('zone', 'zone.js', { PORT: String(ZPORT), ZONE_ID: 'hanbando', DB_PATH: ZDB, CENTRAL_URL: `http://localhost:${CPORT}`,
     ENABLE_VILLAGES: '1', ENABLE_BANDITS: '0', ENABLE_ROADS: '0', ENABLE_WILDLIFE: '0',
     // ★[T1086] 첫 의뢰를 실제로 채운다 — 의뢰를 세우는 픽스처(`E2E_GIVE` · `e2e-onboarding` 과 같은 꼴) · 마을 4곳 · 하루 0.5초(의뢰가 빨리 선다)
-    VILLAGE_MAX: '4', VILLAGE_DAY_MS: '500', E2E_GIVE: '1',
+    VILLAGE_MAX: '4', VILLAGE_DAY_MS: LATE ? '30000' : '500', E2E_GIVE: '1',
     // ★[T1204] 이 하네스는 화살 판(종전 · `T1204_NOW_WORDS=0`)을 잰다 — 켬 기본(글로 방위 · 걸음)은 `e2e-t1204-now-words` 가 잰다(단언 무변)
     T1204_NOW_WORDS: '0',
     T1341_OWN_HOUSE: OWN ? '1' : '' });   // ★[T1353] 손잡이는 하네스가 정한다(끔 판에 밖 env 가 새지 않게)
@@ -257,6 +278,8 @@ const overlap = (a, b) => !!(a && b && Math.min(a.right, b.right) - Math.max(a.l
 
   // ── ② 마을 안 ─────────────────────────────────────────────────────────────────
   console.log('\n② 마을 안 — 게이트에 들면 촌장 첫 인사가 오고 칸이 넘어간다');
+  //   ★[T2466] 인사 앞에서 날을 얼리고 도는 마감이 끝난 것까지 본다 — 인사가 말한 판(부탁 있음 · 없음)이 ③ 까지 그대로다
+  if (V && !OLD) { await setFreeze(page, true); await freshBoard(page, V.vid); }
   if (V) await page.evaluate(([x, y]) => window.__sendPrimary({ type: 'teleport_debug', x, y }), [V.cx * 32 + 16, V.cy * 32 + 16]);
   let g = null, near = null;
   for (let i = 0; i < 60 && !(g && g.kind === 'greet'); i++) {
@@ -265,6 +288,9 @@ const overlap = (a, b) => !!(a && b && Math.min(a.right, b.right) - Math.max(a.l
     near = await page.evaluate(() => window.__evNearVid);
   }
   pre(!!(g && g.kind === 'greet') && V && near === V.vid, '그 마을 게이트 안 · 촌장 첫 인사 한 통이 왔다(서버)', JSON.stringify(g && g.lines && g.lines.slice(0, 2)));
+  //   미끼(`T2466_LATE=1`) — 하루를 30초로 늘려 인사는 빈 판으로 듣고, 재기 앞에서 마감 하나가 지날 만큼(최대 45초) 부탁이 서기를 기다린다: 흐르는 날(`T2466_OLD=1`)이면
+  //     부탁이 서 칸이 바뀌고 ② ③ 이 빨갛다 · 얼린 날이면 안 선다. ③ 까지만 돈다.
+  if (LATE && V) { const t0 = Date.now(); let b = null; while (Date.now() - t0 < 45000 && !(b && b.rows && b.rows.length)) { b = await freshBoard(page, V.vid); await sleep(500); } console.log(`  · [미끼] 인사 뒤 부탁 ${b && b.rows ? b.rows.length : '-'}줄 · ${Date.now() - t0} ms`); await sleep(2500); }
   await sleep(600);
   const n2 = await nx();
   const q = await page.evaluate(() => (window.__onbGet ? window.__onbGet().quest : null));
@@ -300,6 +326,7 @@ const overlap = (a, b) => !!(a && b && Math.min(a.right, b.right) - Math.max(a.l
   } else if (hasQ) ok(!!(n3 && n3.target) && (await box()).arrowShown && Math.abs(n3.target.x - want.x) <= 1, '의뢰 — 마을 밖이면 화살이 다시 그 마을(납품할 곳) 쪽', JSON.stringify(n3 && n3.target));
   else { const sh = (await box()).arrowShown; ok(!!n3 && n3.fireStep === true && (!!n3.target === !!sh), '빈 판 — 어귀에서도 불 걸음(T2138) · 목표가 있을 때만 화살', JSON.stringify([n3 && n3.item, n3 && !!n3.target, sh])); }
 
+  if (LATE) { console.log(`\n=== ${pass + fail}건 중 PASS ${pass} · FAIL ${fail} ===`); await browser.close(); shutdown(); process.exit(fail ? 1 : 0); }
   // ── ④ 손잡이 ──────────────────────────────────────────────────────────────────
   console.log('\n④ 손잡이 — 걷으면 숨고 되돌리면 선다');
   await page.evaluate(() => { uiCfg.nextStep = false; });
@@ -318,25 +345,7 @@ const overlap = (a, b) => !!(a && b && Math.min(a.right, b.right) - Math.max(a.l
   const onbS = () => page.evaluate(() => window.__onbState || null);
   const waitNext = async (pred, ms) => { let n = null; for (let i = 0; i < (ms || 15000) / 300; i++) { n = await nx(); if (n && pred(n)) return n; await sleep(300); } return n; };
   const presses = [];   // 누른 곳(⑧ 표) — 실제로 누른 것만 적는다
-  //   의뢰를 세운다 — `e2e-onboarding` 의 그 꼴(픽스처 부족 · 날 흐름 · 한 품목에 매달리면 다음 품목)
-  async function ensureBoard(vid, tries) {
-    const skip = []; let lastItem = null, same = 0;
-    for (let i = 0; i < (tries || 25); i++) {
-      await page.evaluate((v) => window.__sendPrimary({ type: 'village_board', vid: v }), vid);
-      await sleep(400);
-      const b0 = await page.evaluate(() => window.__evLastBoard || null);
-      if (b0 && b0.rows && b0.rows.length) return b0;
-      const tgS = await NM.mark(page);
-      await page.evaluate(([v, sk]) => window.__sendPrimary({ type: '__e2e_village_short', vid: v, skip: sk }), [vid, skip.slice()]);
-      //   [T1367] 종전 0.9초 뒤 고리의 마지막 "(문턱" 줄 — 앞 판이 남긴 줄을 읽을 수 있었다 · 표지 뒤 픽스처 답이 올 때까지(상한 5초)
-      const nl = (await NM.waitLine(page, tgS, /\(문턱 |소비 품목이 없다|그런 마을/, { capMs: 5000 })).list.filter((t) => /\(문턱 /.test(t)).slice(-1)[0] || '';
-      const m = /\s(\S+) [-\d.]+→[-\d.]+ \(문턱/.exec(nl);
-      const it = m ? m[1] : null;
-      if (it && it === lastItem) same++; else { lastItem = it; same = 1; }
-      if (it && same >= 2 && !skip.includes(it)) { skip.push(it); lastItem = null; same = 0; }
-    }
-    return await page.evaluate(() => window.__evLastBoard || null);
-  }
+  //   의뢰를 세운다 — 위 `frozenRow`(픽스처 부족 · 날 흐름 · 한 품목에 매달리면 다음 품목 · ★[T2466] 얼린 뒤에 읽은 판에만 낸다)
 
   // ── ⑤ 첫 의뢰 ─────────────────────────────────────────────────────────────────
   console.log('\n⑤ 첫 의뢰 — 시작 마을 의뢰 하나를 다 채우면 빈터 + 마을 사람 권함(T1086)');
@@ -347,14 +356,8 @@ const overlap = (a, b) => !!(a && b && Math.min(a.right, b.right) - Math.max(a.l
   if (V) { await tp(V.cx * 32 + 16, V.cy * 32 + 16); for (let i = 0; i < 20 && (await page.evaluate(() => window.__evNearVid)) !== V.vid; i++) await sleep(500); }
   let st5 = s0, viaKey = 0, viaMsg = 0;
   for (let round = 0; round < 5 && !(st5 && st5.firstDone); round++) {
-    await page.evaluate(() => window.__sendPrimary({ type: '__e2e_day_freeze', on: false }));
-    await sleep(300);
-    await ensureBoard(V.vid, 25);
-    await page.evaluate(() => window.__sendPrimary({ type: '__e2e_day_freeze', on: true }));
-    await sleep(500);
-    const b5 = await ensureBoard(V.vid, 2);
-    const row = b5 && b5.rows && b5.rows[0];
-    const give = row && (row.give || [])[0];
+    const row = await frozenRow(page, V.vid);
+    const give = row && row.give[0];
     if (!give) continue;
     await page.evaluate(([it, n]) => window.__sendPrimary({ type: '__e2e_give', items: { [it]: n } }), [give, Math.max(1, Math.ceil(row.remain)) + 3]);
     await sleep(900);
@@ -422,9 +425,12 @@ const overlap = (a, b) => !!(a && b && Math.min(a.right, b.right) - Math.max(a.l
       const over = (inv7[k] | 0) - (FJ.cost[k] - 1);
       if (over > 0 && FJ.cost[k] > 0) { await page.evaluate(([it, n]) => window.__sendPrimary({ type: 'drop_item', item: it, amount: n }), [k, over]); await sleep(400); }
     }
+    //   ★[T2466] 내려놓은 것이 짐에 닿은 뒤에 재고(종전 400ms 고정), 칸 글은 **그 짐 수를 말할 때까지** 기다린다 — 종전엔 앞 짐("지금 나무 3개")으로 그려진 글을 잡았다
+    for (let i = 0; i < 75; i++) { const v = await page.evaluate(() => (window.__getInv && window.__getInv()) || {}); if (['wood', 'stone'].every((k) => !(FJ.cost[k] > 0) || (v[k] | 0) < FJ.cost[k])) break; await sleep(200); }
   }
   if (V && V.arrive) await tp(V.arrive.x, V.arrive.y);
-  const n8 = await waitNext((n) => !!n.claimStep && n.guide.indexOf('터를 잡으려면') >= 0);   // ★[T2195] 모자라면 빈터 안이어도 사다리(목표 = 얻을 자연물 · 없으면 null)
+  const inv8w = await page.evaluate(() => (window.__getInv && window.__getInv()) || {});
+  const n8 = await waitNext((n) => !!n.claimStep && n.guide.indexOf('터를 잡으려면') >= 0 && n.guide.indexOf(`지금 나무 ${inv8w.wood | 0}개와 돌 ${inv8w.stone | 0}개`) >= 0);   // ★[T2195] 모자라면 빈터 안이어도 사다리(목표 = 얻을 자연물 · 없으면 null)
   const inv8 = await page.evaluate(() => (window.__getInv && window.__getInv()) || {});
   const lack = (inv8.wood | 0) < FJ.cost.wood || (inv8.stone | 0) < FJ.cost.stone;
   pre(lack, '재료가 모자란다(첫 도착은 빈손 · 의뢰에 낸 나머지뿐)', JSON.stringify({ wood: inv8.wood | 0, stone: inv8.stone | 0 }));
