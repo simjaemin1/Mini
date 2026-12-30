@@ -22,6 +22,8 @@ const dir = fs.mkdtempSync('/tmp/t2464h-'), boot = (f, e) => { const p = spawn(p
   const send = (o) => ws.send(JSON.stringify(o)), until = async (f, ms) => { const t = Date.now(); while (Date.now() - t < ms) { if (f()) return true; await sleep(15); } return false; };
   await until(() => name, 20000); send({ type: 'teleport_debug', x: S0[0], y: S0[1] });
   const rod = async () => { send({ type: '__e2e_give', items: { twig: 4, fiber: 8, stick: 4 }, quiet: true }); await sleep(300); send({ type: 'craft', recipe: 'crude_rod' }); await sleep(300); send({ type: 'equip', tool: 'crude_rod' }); await sleep(300); R.rods++; };
+  setInterval(() => send({ type: 'ping', t: Date.now() }), 5000);   // 화면이 보내는 살아 있음 알림(없으면 서버가 35초 뒤 거둔다)
+  ws.on('close', () => { console.error('끊김'); process.exit(1); });
   await rod(); const t0 = Date.now(); let at = 0, pos = S0;
   const move = async () => { at = (at + 1) % cand.length; const n = cand[at], w = Math.hypot(n[0] - pos[0], n[1] - pos[1]) / 64; await sleep(w * 1000); pos = n; send({ type: 'teleport_debug', x: n[0], y: n[1] }); R.moves++; };
   while (Date.now() - t0 < MIN * 60000) {
