@@ -23012,6 +23012,8 @@ const T2471_HOME_FAR = process.env.T2471_HOME_FAR !== '0';
 //   강가 · 쉼터 · 이웃 마을("v마을") 물음은 종전 그대로(강가 "없음"은 낚시 자리를 고르는 셈이 읽는다). 묻는 문(곧게 310걸음 안) · 이은 지도 두 벌 상한 · 다른 지도 뒤에 서는 차례도 그대로. 끔 `T2473_SPOT_FAR=0` = 종전.
 const T2473_SPOT_FAR = process.env.T2473_SPOT_FAR !== '0';
 function _t2473Own(p, tx, ty) { const x = tx * 32 + 16, y = ty * 32 + 16; for (const c of claims.values()) if (c && c.kind === 'personal' && c.ownerPid === p.playerId && x >= c.x && x < c.x + c.w && y >= c.y && y < c.y + c.h) return true; return false; }
+//   그 길이 강을 멀리 돌아 곧게 310걸음 밖으로 나가면 이미 풀린 이은 지도에서만 이어 답한다(새 지도 · 새 찾기 0) — 안 그러면 답이 끊겨 곧은 쪽으로 되돌아와 두 자리 사이를 맴돈다(온 마을 셈 121명 가운데 20명).
+function _t2473On(item, tx, ty) { const G = T2473_SPOT_FAR ? _t2424Fields.get('fs' + item) : null; return !!G && G.own && !G.mk && G.base === _t2424Fields.get('s' + item) && G.base.day === gameDayNow() && _t2424At(G, tx, ty) < Infinity; }
 const _t2433On = (kind, F) => T2433_FAR_WAY && (kind === 'lot' || (kind === 'home' && T2471_HOME_FAR) || (kind === 'spot' && !!F && !!F.own));
 const _t2433Key = (F) => (F.kind === 'home' ? 'fh' + F.item : F.kind === 'spot' ? 'fs' + F.item : 'f' + F.vid);
 function _t2433Far(F, tx, ty) {   // 이 칸을 품은 이은 지도 | null
@@ -23073,7 +23075,7 @@ function _t2424Ask(p, kind, item) {   // ★[T2426] kind = lot(빈터의 터 자
   else if (kind === 'spot') {   // ★[T2428]
     const v = (T2428_SPOT_WAY && item[0] === 'v') ? _t2410Vil(+item.slice(1)) : null, [a, b] = item.split('_').map(Number);
     if (v) { if (Math.hypot(v.cx - tx, v.cy - ty) <= T2315_FAR_STEPS) F = _t2426Home(v.id); }
-    else if (T2428_SPOT_WAY && Math.hypot(a - tx, b - ty) <= T2428_STEPS && a * 32 < ZONE.zoneWidth && b * 32 < ZONE.zoneHeight) { F = _t2428Spot(a, b); if (T2473_SPOT_FAR && !F.own) F.own = _t2473Own(p, a, b); }   // ★[T2473]
+    else if (T2428_SPOT_WAY && (Math.hypot(a - tx, b - ty) <= T2428_STEPS || _t2473On(item, tx, ty)) && a * 32 < ZONE.zoneWidth && b * 32 < ZONE.zoneHeight) { F = _t2428Spot(a, b); if (T2473_SPOT_FAR && !F.own) F.own = _t2473Own(p, a, b); }   // ★[T2473]
   }
   else { const s = Onboarding.stateOf(p.playerId); if (T2424_LOT_WAY && s && s.lot_ok && s.start_vid != null) F = _t2424Field(s.start_vid); }
   const d = F ? _t2424At(F, tx, ty) : undefined;
