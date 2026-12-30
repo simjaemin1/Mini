@@ -181,7 +181,7 @@ async function freshBoard(page, vid) {
   for (const t0 = Date.now(); Date.now() - t0 < 60000; await sleep(100)) {
     const b = await page.evaluate(() => window.__evLastBoard || null);
     if (b) return b;
-    if ((await NM.since(page, tg)).some((t) => /^🏘️/.test(t) && !/장부를 닫는 중/.test(t))) return null;
+    if ((await NM.since(page, tg)).some((t) => /너무 멉니다|장부가 없습니다|그런 마을이 없습니다/.test(t))) return null;
   }
   return null;
 }
