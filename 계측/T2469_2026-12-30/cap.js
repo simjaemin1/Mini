@@ -28,6 +28,7 @@ function main() {
   const rows = [];
   for (const o of keys.values()) { const v = SV.villageByDbId(o.vid).econ, p = P(o.vid, v), z = { vid: o.vid, v: v.name, item: o.item, tag: o.tag, arms: {} };
     if (o.tag === '섬') { const r = o.row; z.stand = see(r, r.rewQty, p); for (const k of ['26만', '26 + 25 kg']) z['stand' + k] = see(r, Math.min(r.rewQty, arm(k, () => G.max(r.rewItem, p[r.rewItem], p.food, D, G.cfg))), p); }
+    if (o.tag === '섬') { const m = arm('26 + 25 kg', () => G.max(o.row.rewItem, p[o.row.rewItem], p.food, D, G.cfg)), w = G.view(Object.assign({}, o.row, { rewQty: o.row.rewQty0 != null ? o.row.rewQty0 : o.row.rewQty }), D); z.set = w != null ? { cap: m } : { rq: Math.min(o.row.rewQty, m) }; }   // 저장 줄에 적을 값(capworld.js)
     for (const k of Object.keys(ARM)) { const r = arm(k, () => G.mk(o.vid, v, o.item, p, day)), w = r && G.view(r, D); z.arms[k] = r ? see(r, w != null ? w : r.rewQty, p) : null; }
     rows.push(z); }
   fs.writeFileSync(OUT, JSON.stringify({ db: path.basename(DB), day: +DAYN, rows }));
