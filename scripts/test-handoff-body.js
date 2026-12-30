@@ -113,7 +113,7 @@ const durableKey = (b, fullLots) => b ? JSON.stringify({
   toolItems: (b.toolItems || []).map((t) => `${t.type}/${t.d}/${t.max}`).sort(),
   equipment: (b.equipment || []).map((e) => `${e.type}/${e.q}`).sort(),
   equipSlots: b.equipSlots || {}, craftSkill: b.craftSkill || {}, craftLog: b.craftLog || {},
-  oreLedger: b.oreLedger || {}, oreCarry: b.oreCarry || {}, fishStats: b.fishStats || null,
+  oreLedger: b.oreLedger || {}, oreCarry: b.oreCarry || {}, fishStats: b.fishStats || null, fishMix: b.fishMix || null,   // ★[T2464] 요사이 낚은 몫(켬 판 P 에서만 실린다)
   kgLedger: b.kgLedger || null, lots: fullLots ? (b.lots || null) : lotsKey(b.lots),   // ★[T778] 정산 칸 `e·t` 는 ⓑ 로(끔 탐침만 통째)
   member: b.member || null,   // ★[T11] 마을 소속 — 시간이 안 바꾼다 ⇒ 내구 쪽이다
 }) : '(없음)';
@@ -336,7 +336,7 @@ function openObs(url, onMsg) {
     ws.on('message', (raw) => { let m; try { m = JSON.parse(raw); } catch (e) { return; } if (onMsg) onMsg(m, st); });
   });
 }
-const LEDGER_FIX = { craftSkill: { toolmaking: 7, mining: 3 }, craftLog: { carrier: { n: 1, q: 5 } }, oreLedger: { iron: 1.25 }, oreCarry: { iron: 0.05 }, fishStats: { caught: 4, maxKg: 2.0, lostMaxKg: 1.5 } };
+const LEDGER_FIX = { craftSkill: { toolmaking: 7, mining: 3 }, craftLog: { carrier: { n: 1, q: 5 } }, oreLedger: { iron: 1.25 }, oreCarry: { iron: 0.05 }, fishStats: { caught: 4, maxKg: 2.0, lostMaxKg: 1.5 }, fishMix: { s: 0.37, at: 1.8e12 } };
 async function promoteTrip(tag) {
   const Z = (await jget(`http://localhost:${CPORT}/zones`)).zones;
   const han = Z.hanbando, nip = Z.nippon;
@@ -725,7 +725,7 @@ async function bodyVerTrip() {
     const oldHp = src.replace("setHp(p, (V && typeof V.hp === 'number') ? V.hp : PLAYER_MAX_HP, 'takeover');", "p.hp = (V && typeof V.hp === 'number') ? V.hp : PLAYER_MAX_HP;");
     ok(oldHp !== src && !bodyIntoOne(oldHp), '⑦ P ★[T930] 몸 얹기의 hp 는 문(`setHp(p, …)`)으로 — 옛 직접 대입 사본(`p.hp = …`)은 문다', `직접 대입 사본 ${oldHp !== src ? '만듦' : '못 만듦'} · 문다 ${!bodyIntoOne(oldHp)}`);
   }
-  if (!await startZones(null, { T868_PROMOTE_BODY: '1' })) { console.log('  ✗ T868 켬 기동 실패'); process.exit(1); }
+  if (!await startZones(null, { T868_PROMOTE_BODY: '1', T2464_FISH_MIX: '1' })) { console.log('  ✗ T868 켬 기동 실패'); process.exit(1); }
   const P = await promoteTrip('P');
   ok(P.crossed && P.promoted, '★[상황 · T868 켬] 관측 소켓을 승격해 넘었다(넘기 메시지 · 승격 welcome)', P.crossed ? `승격 welcome ${P.promoted}` : '넘지 못함');
   if (P.crossed && P.promoted) {
@@ -738,6 +738,7 @@ async function bodyVerTrip() {
     const dEqP = durableKey(P.after) === durableKey(P.before);
     ok(dEqP, '★★[T868 켬] 승격으로 넘은 몸의 내구 부분이 비트 같다 — 도구 · 장비 · 슬롯 · 숙련 · 제작이력 · 원석장부 · 이월 · 어획 · kg 원장 · 로트(`d·k·n·m·w`) · 소속',
       dEqP ? '' : `\n      출발 ${durableKey(P.before)}\n      도착 ${durableKey(P.after)}`);
+    ok(JSON.stringify([P.before, P.after, P.rowBody, P.again].map((b) => (b || {}).fishMix)) === JSON.stringify(Array(4).fill(LEDGER_FIX.fishMix)), '★★[T2464] 요사이 낚은 몫이 존을 넘고 · 끊긴 뒤 행 · 다시 접속까지 그대로', JSON.stringify((P.after || {}).fishMix));
     ok((P.welcomeTools || []).length === 2, '★[T868 켬] 승격 welcome 도 도구를 싣는다(화면이 아는가)', `${(P.welcomeTools || []).length}개`);
     ok((softOf(P.beforeCross) || {}).cold >= P.SET_COLD - 0.05 && softNear(softOf(P.after), softOf(P.beforeCross), 0.15),
       '★[T868 켬] 신체(추위 · 피로 · 부상)가 이어진다(넘는 순간 추위를 세워 뒀다 · 0 으로 안 튄다)', `${JSON.stringify(softOf(P.beforeCross))} → ${JSON.stringify(softOf(P.after))}`);

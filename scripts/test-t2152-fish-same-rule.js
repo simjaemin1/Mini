@@ -6,7 +6,7 @@
 // ★왜 [T2152 봇] 플레이어 낚시는 손맛 대본(`Fishing.plan` · 기준 6초 ÷ 빈도 × 재고)으로 기다려, 게임 하루(24분)에 어부 NPC 한 사람 하루 몫의
 //   수십 배를 낚았다. 켬 = 같은 어장 칸(`stockRatioAt` · 플레이어가 실제로 빼는 칸)의 재고 비율 × 어부 식(JOBS.fisher.base × land.water × 연장)으로
 //   하루 몫을 세고, 이 물고기 한 마리의 econ 단위 ÷ 하루 몫 × 하루 길이를 평균 기다림으로 쓴다(재고가 줄면 그만큼 뜸해진다).
-//   ① [끔] 손잡이는 '1' 만 켬(미설정 · '' · '0' · 'true' = 끔) · `_t2152Wait` 를 부르는 줄은 하나뿐이고 `if (T2152_FISH_SAME_RULE)` 안 = 끔은 종전 바이트
+//   ① [끔] 손잡이는 '1' 만 켬(미설정 · '' · '0' · 'true' = 끔) · `_t2152Wait` 를 부르는 줄은 둘(`if (T2152_FISH_SAME_RULE)` 안 · T2464 의 `T2464_FISH_MIX ?` 뒤)뿐 = 둘 다 끔은 종전 바이트
 //   ② [켬] 한 자리에서 계속 낚으면 하루에 낚는 econ 단위 ≈ 어부 한 사람 하루 몫(±6 %) · 재고 1 일 때
 //   ③ [켬 · 뜸해짐] 재고 0.25 → 평균 기다림 4 배 · 재고 0 → 바닥 0.05 = 20 배(무한 대기 아님)
 //   ④ [켬 · 비켜 감] 물이 마을 땅이 아니면(마을 없음 · econ 없음) null = 종전 대본 그대로
@@ -66,9 +66,10 @@ const verdicts = (src) => {
 console.log('[① 끔 — 손잡이 글자 · 부르는 줄]');
 const A = verdicts(srcOf(''));
 ok(A.off, "손잡이 = '1' 만 켬(미설정 · '' · '0' · 'true' · 'on' = 끔)", flagLine(ZSRC));
-const calls = ZSRC.split('_t2152Wait(').length - 1;   // 정의 하나 + 부르는 줄 하나
+const calls = ZSRC.split('_t2152Wait(').length - 1;   // 정의 하나 + 부르는 줄 둘(이 손잡이 · T2464 섞음)
+const mixLine = ZSRC.split('\n').find((l) => l.includes('_t2152Wait(tgt, stock01, pl.kg, _spc, _seed, true)'));
 const callLine = ZSRC.split('\n').find((l) => l.includes('_t2152Wait(tgt, stock01, pl.kg'));
-ok(calls === 2 && !!callLine && /^\s*if \(T2152_FISH_SAME_RULE\) \{/.test(callLine), '부르는 줄은 하나 · `if (T2152_FISH_SAME_RULE)` 안(끔 = 무동작)', `부름 ${calls - 1}`);
+ok(calls === 3 && !!mixLine && /T2464_FISH_MIX \? _t2152Wait\(.*\) : null/.test(mixLine) && !!callLine && /^\s*if \(T2152_FISH_SAME_RULE\) \{/.test(callLine), '부르는 줄은 둘 · `if (T2152_FISH_SAME_RULE)` 안과 `T2464_FISH_MIX ?` 뒤(둘 다 끔이면 무동작)', `부름 ${calls - 1}`);
 ok(!!callLine && /pl\.waitMs = _w52\.ms; pl\.biteAt = now \+ _w52\.ms;/.test(callLine) && /if \(_w52\)/.test(callLine), '켬도 바꾸는 것은 기다림 둘(waitMs · biteAt)뿐 · null 이면 종전 대본');
 
 console.log('\n[② 켬 — 하루 낚는 양 = 어부 한 사람 하루 몫]');
