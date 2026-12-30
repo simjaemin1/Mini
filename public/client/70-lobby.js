@@ -1041,7 +1041,7 @@ function onbToolPlan(I) {
 }
 // ══ ★★[T2236 2026-12-14 · PM 카드] 연장을 든 채 E — 「지금 할 일」이 맨손 줍기(바위 곁 자갈 · 덤불 곁 잔가지)를 부를 때 =====
 //   서버 E(`tryGather` → `_t2208Pick`)는 손에 맞는 도구가 있으면 닿는 바위 · 나무를 먼저 캔다(줍기는 자연물이 없을 때만) — 규칙 · 고르기는 그대로.
-//   클라가 "그 가리킨 것을 먼저" 집게 할 길은 없다(줍기는 지목 메시지가 없음 · `gather` 의 `resId` 는 자연물만) → 끊는 규칙대로 글만:
+//   줍기(바위 곁 자갈)는 지목할 길이 없다(`gather` 의 `resId` 는 자연물만) → 글만(★[T2460] 덤불처럼 캐서 얻는 것은 이제 지목한다):
 //   손에 든 도구가 이 출처(또는 닿는 거리 안 그 종류)를 캐면 "들고 누르면 ○○를 캐 △△가 들어옵니다 · 먼저 [0] 키로 손을 비우십시오"(★[T2337] [E] 줄 대신 이 줄만).
 //   도구가 무엇을 캐나 = welcome `nextTool` 의 `via`(재료 → { 일 · 자연물 }) × `verbs[일].ok`(손에 맞는 도구) — 서버 표 그대로(클라 상수 0).
 function onbHeldHit(I, s, K) {
@@ -1050,6 +1050,7 @@ function onbHeldHit(I, s, K) {
   const inst = I.tools.find((t) => t && t.id === I.held);
   if (!inst) return null;
   const V = T.verbs || {}, via = T.via || {};
+  if (!Object.values(via).some((r) => r && r.res === s.res)) return null;   // ★[T2460] 덤불처럼 그것을 캐서 얻는 것은 [E] 가 바로 그것을 집는다(`onbAimPick`) — 손을 비울 까닭이 없다
   const ko = (k) => (I.itemKo ? I.itemKo(k) : String(k));
   const jo = (w, a, b) => (typeof vvJosa === 'function' ? vvJosa(w, a, b) : a);
   for (const k of Object.keys(via)) {
@@ -1796,6 +1797,7 @@ function onbMineHand(p, I) {
   if (Math.floor(I.me.x / 32) !== onbMineAt.x || Math.floor(I.me.y / 32) !== onbMineAt.y) return p;
   const t = (I.tools || []).find((q) => q && q.id === I.held);
   if (!t || t.type !== 'pickaxe') return p;
+  if (onbAimPick(p, I)) return p;   // ★[T2460] 지목한 자연물은 광맥보다 먼저다(서버 `tryGather` 의 지목 갈래)
   if (p.target ? Math.hypot(p.target.x - I.me.x, p.target.y - I.me.y) > ONB_HELD_REACH : /\d+걸음입니다/.test(p.guide.map((x) => (typeof x === 'string' ? x : '')).join(''))) return p;   // 아직 걸어갈 데가 있음
   const P = I.itemKo ? I.itemKo('pickaxe') : '곡괭이', jo = (typeof vvJosa === 'function') ? vvJosa(P, '을', '를') : '를';
   return Object.assign({}, p, { mineHand: true, guide: [`여기는 광맥 위라 ${P}${jo} 든 채 `, { k: 'E' }, `를 누르면 광맥을 캡니다. 먼저 `, { k: '0' }, ' 키로 손을 비우고 누르십시오.'] });
@@ -3752,6 +3754,7 @@ function onbLandWarn(c) {
   if (!me) return null;
   const ox = c.meta.worldOffsetX || 0, oy = c.meta.worldOffsetY || 0;
   let best = null, bd = ONB_GATHER_PX;
+  const aim = onbAimNow(); if (aim) { best = c.resources.get(aim.id); bd = 0; }   // ★[T2460] 칸이 가리킨 것이 닿으면 [E] 는 그것을 집는다
   for (const r of c.resources.values()) {
     if (!r || !(r.hp > 0) || (r.bsOff && !r.bsTwig) || (r.wsOff && r.type !== 'beehive')) continue;   // ★[T2316] 철 밖이어도 잔가지를 주는 덤불(`bsTwig` · 서버 `T2316_WINTER_TWIG` 켬만)은 E 가 닿는다   // ★[T2261] 철 밖 덤불(`bsOff`)은 서버가 땅 문 앞에서 거절한다 · ★[T2234] 안 보이는 철 밖 군락은 E 가 안 고른다(서버 `_t2208Pick` 와 같은 가름)
     const d = Math.hypot(ox + r.x - me.x, oy + r.y - me.y);
@@ -3763,6 +3766,67 @@ function onbLandWarn(c) {
   if (!L) return null;
   const n = String(L.name || '마을');
   return { vid: L.vid, name: n, type: best.type, text: `${n} 마을 땅입니다 — ${n} 사람이 보면 당신을 미워합니다.` };
+}
+// ★★[T2460 2026-12-30 · PM 카드] 칸이 가리키는 자연물 = [E] 가 집는 자연물 ══════════════════════════════════════════════
+//   뿌리(보고/T2454 5절 · 여름 임업1): [E] 는 "이것"을 안 실어 보냈고, 그러면 서버(`_t2208Pick`)는 닿는 것 가운데 가장 가까운 것을 고른다. 도끼를 들면 나무도 그 안에 들어
+//     "풀은 덤불 곁에서 [E]"를 따라 누른 손이 덤불(30 px)보다 가까운 나무를 벴다(나무 22개 · 66 kg).
+//   고침: 칸의 목표가 자연물이고 손이 닿으면 그 개체를 지목해 보낸다(서버가 이미 받는 `gather{resId}` · T90 — 우클릭 메뉴와 같은 길). 칸이 자연물을 안 가리키거나 손이 안 닿으면 종전 그대로(지목 없음).
+//   ⚠맨손 줍기(바위 곁 자갈)는 자연물을 캐는 일이 아니라 지목하지 않는다 — 도구 문에 걸린 자연물은 손에 맞는 도구를 들었을 때만.
+let onbAim = null;     // 마지막으로 그린 칸이 가리킨 자연물 { id, type, x, y }(절대 px) — 닿는지는 누를 때 본다
+let onbEHold = null;   // [E] 를 쥔 동안 지목해서 캐던 것 { id, type }
+function onbResOpen(I, type) {   // 지금 손으로 그 자연물을 캘 수 있나(welcome `nextTool` 의 도구 문 표 — 서버 `_t1065ResGate` 와 같은 뜻)
+  const T = (I && I.toolCfg) || {}, g = Object.values(T.via || {}).find((r) => r && r.res === type), v = g ? (T.verbs || {})[g.verb] : null;
+  return !v || onbToolHas(I, v.ok || [], true) || !!(v.slot && I.slotted && I.slotted(v.slot));
+}
+function onbAimPick(p, I) {   // 칸 하나 → 그 칸이 [E] 로 캐라는 자연물 | null
+  if (!p || !p.target || p.veinStep || p.body === 'thirst' || !Array.isArray(p.guide) || !p.guide.some((x) => x && x.k === 'E')) return null;
+  const c = (typeof conns !== 'undefined' && typeof primaryZoneId !== 'undefined') ? conns.get(primaryZoneId) : null;
+  if (!c || !c.resources || !c.meta) return null;
+  const ox = c.meta.worldOffsetX || 0, oy = c.meta.worldOffsetY || 0;
+  let best = null, bd = 1;   // 목표는 그 개체의 자리 그대로다(`onbNearRes`)
+  for (const [id, r] of c.resources) {
+    if (!r || !(r.hp > 0)) continue;
+    const d = Math.hypot(ox + r.x - p.target.x, oy + r.y - p.target.y);
+    if (d < bd) { bd = d; best = { id, type: r.type, x: ox + r.x, y: oy + r.y }; }
+  }
+  return best && onbResOpen(I, best.type) ? best : null;
+}
+function onbReachRes(ok) {   // 손이 닿는 자연물 가운데 가장 가까운 것 { id, type, x, y, d } | null — 철 밖이라 [E] 가 안 집는 것은 뺀다(서버 `_t2208Pick` 과 같은 가름)
+  const c = (typeof conns !== 'undefined' && typeof primaryZoneId !== 'undefined') ? conns.get(primaryZoneId) : null, me = (typeof myAbsPredicted !== 'undefined' && myAbsPredicted) || null;
+  if (!c || !c.resources || !c.meta || !me) return null;
+  const ox = c.meta.worldOffsetX || 0, oy = c.meta.worldOffsetY || 0;
+  let best = null, bd = ONB_GATHER_PX;
+  for (const [id, r] of c.resources) {
+    if (!r || !(r.hp > 0) || (r.bsOff && !r.bsTwig) || (r.wsOff && r.type !== 'beehive')) continue;
+    const d = Math.hypot(ox + r.x - me.x, oy + r.y - me.y);
+    if (d < bd && ok(id, r)) { bd = d; best = { id, type: r.type, x: ox + r.x, y: oy + r.y, d }; }
+  }
+  return best;
+}
+const onbAimNow = () => (onbAim ? onbReachRes((id) => id === onbAim.id) : null);
+//   [E] 를 새로 누름 → 지목할 것 { id, type, d } | null. 그새 없어진 덤불을 가리키던 칸이면 다음 것을 보게 한 번 새로 그린다.
+function onbEStart() {
+  onbEHold = null;
+  try { onbNextRender(); } catch (e) { window.__onbNextErr = String(e && e.message || e); }
+  return onbAimNow();
+}
+//   쥐고 있는 동안 1초마다 → 지목할 id | undefined(지목 없음 = 종전) | null(이번 타는 보내지 않는다).
+//   지목해서 캐던 것이 없어지면 같은 종류로만 잇는다 — 안 그러면 덤불을 다 거둔 다음 타가 곁의 나무로 간다. 나무를 베러 누른 손은 다시 누르면 된다.
+function onbENext() {
+  const a = onbAimNow();
+  if (a) { onbEHold = { id: a.id, type: a.type }; return a.id; }
+  if (!onbEHold) return undefined;
+  const h = onbEHold, n = onbReachRes((id) => id === h.id) || onbReachRes((id, r) => r.type === h.type);
+  return n ? n.id : null;
+}
+//   "바로 앞"(열 걸음 안)이라 했지만 아직 손이 안 닿고, 지금 누르면 곁의 다른 것에 손이 가는 자리 — 그렇게 말한다(막지는 않는다)
+function onbAimNote(p, I) {
+  const A = onbAim, me = I && I.me;
+  if (!A || !me || !p || !p.where || p.where.dir || onbAimNow()) return '';
+  const n = onbReachRes((id, r) => onbResOpen(I, r.type));
+  if (!n || n.type === A.type) return '';
+  const jo = (w, a, b) => (typeof vvJosa === 'function' ? vvJosa(w, a, b) : a), L = p.noun || onbResKo(I, A.type);
+  return `${L}${jo(L, '은', '는')} 아직 손이 닿지 않습니다. 지금 누르면 곁의 ${onbResKo(I, n.type)}에 손이 갑니다.`;
 }
 const ONB_TWIG_RES = { twig: true };
 // ★★[T2422 2026-12-27 · PM 카드] 집터가 드는 자리 — 빈터 안에서 가운데 칸 둘레 아홉 칸이 다 비고(`bad`) 다 빈터 안(칸 한가운데가 `lot.r` 안 — 서버 `vacantLotAllows` 와 같은 자)인 가까운 칸.
@@ -4709,7 +4773,7 @@ function onbNextUnder(sr, box, vh) {
 }
 function onbNextRender() {
   const old = document.getElementById('onbNext');
-  if (!onbNextOn()) { if (old) old.classList.add('hidden'); onbNextLast = null; if (onbInGame()) onbLandNotice(); return null; }   // ★[T2163 덧] 칸이 없으면 줍기 앞 알림
+  if (!onbNextOn()) { if (old) old.classList.add('hidden'); onbNextLast = null; onbAim = null; if (onbInGame()) onbLandNotice(); return null; }   // ★[T2163 덧] 칸이 없으면 줍기 앞 알림
   const g = document.getElementById('game');
   const inGame = !!g && !g.classList.contains('hidden');
   //   ★[T2263 덧] 끊긴 동안(소켓이 닫혀 다시 잇는 중) 칸은 마지막 말 그대로 — 다시 셈하지 않는다. 끊긴 사이 클라가 쥔 세계(본 물 칸 · 사람)가 비어
@@ -4723,6 +4787,7 @@ function onbNextRender() {
   const I = onbNextInputs();
   if (inGame) onbBoardPeek(I);   // ★[T2188] 마을 목소리 안(260px · `evNearVid`)이면 그 마을 판을 조용히 한 번 묻는다(판 창은 안 연다)
   const p = inGame ? onbPayPack(I, onbMineHand(onbNextPlan(I), I)) : null;   // ★[T2416] 무거운 삯 내려놓기   // ★[T2358 ㉢] 광맥 위 덤불 — 손 비우기
+  onbAim = onbAimPick(p, I);   // ★[T2460] [E] 가 집을 것
   if (inGame) onbLotBtn(I, p);   // ★[T2418] 집터에 둔 재료 줍기 단추
   if (inGame) onbSipNote(p);   // ★[T2400] 마시던 중
   if (inGame) onbHutNote(p);   // ★[T2365 ㉰]
@@ -4785,7 +4850,7 @@ function onbNextRender() {
   const lw = (I.landWarn && typeof I.landWarn === 'function') ? I.landWarn() : null;
   const ll = document.getElementById('onbNextLand');
   if (ll) {
-    const lt = lw ? lw.text : '';
+    const lt = [lw ? lw.text : '', onbAimNote(p, I)].filter(Boolean).join(' ');   // ★[T2460] 손이 아직 안 닿는데 곁의 다른 것이 닿으면 한 줄
     if (ll.dataset.t !== lt) { ll.dataset.t = lt; ll.textContent = lt; if (lt) ll.classList.remove('hidden'); else ll.classList.add('hidden'); }
   }
   // ★[T2202 덧] 짐이 무거워 걸음이 느리면(서버 무게 판정 `myCarry.moveMult` < 0.8) 안내 줄 밑에 한 줄 — 무게 규칙 · 용량은 그대로(서버 값을 읽기만)

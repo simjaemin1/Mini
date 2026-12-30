@@ -488,8 +488,11 @@
     if (window.__eRepeat) return;
     window.__eRepeat = setInterval(() => {
       if ((stopWhen && stopWhen()) || chatActive || myIsDown) { stopGatherLoop(); return; }
-      // ★[T90] `resId` 가 있으면 매 타가 **그 자연물**로 간다(E 는 인자 없이 종전대로 최근접).
-      sendPrimary(resId === undefined ? { type: 'gather' } : { type: 'gather', resId });
+      // ★[T90] `resId` 가 있으면 매 타가 **그 자연물**로 간다.
+      //   ★[T2460] E 는 함수를 준다 — 타마다 「지금 할 일」이 가리킨 것(id) · 없으면 종전 최근접(undefined) · 이번 타는 쉼(null).
+      const id = typeof resId === 'function' ? resId() : resId;
+      if (id === null) return;
+      sendPrimary(id === undefined ? { type: 'gather' } : { type: 'gather', resId: id });
     }, 1000);
   }
   function stopGatherLoop() {
