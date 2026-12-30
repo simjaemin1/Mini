@@ -22403,13 +22403,18 @@ function _t2412Resume(S, tx, ty) {   // 답을 찾고 멈춘 찾기를 그 칸�
   for (let i = hd.length - 1; i > 0;) { const j = (i - 1) >> 1; if (hd[j] < hd[i]) break; for (const h of [hd, hx, hy]) { const t = h[i]; h[i] = h[j]; h[j] = t; } i = j; }
   S.res = null; S.done = false;
 }
+// ★★[T2471 2026-12-30 · PM 카드] 제 둘레의 광맥으로 가라는 말을 들은 손님은 열두 칸 안에서 다시 물으면 그 말을 지킨다 — 부탁 마을 쪽 **어림**(곧은 줄)에 다시 뒤집히지 않는다.
+//   뿌리(여름 농촌15 · 칸 (283, 1099) ↔ (284, 1098)): 묻는 둘레(`_t2262Known` — 마을 반경 + 155걸음)의 금 밖 칸은 선 자리에서 찾지 않고 마을 쪽 어림만 답해 "그 마을로 돌아가기", 금 안 칸은 "광맥은 35걸음" → 두 칸 사이를 530번 오갔다. 잰 답이 어림을 이긴다.
+const T2471_VEIN_KEEP = process.env.T2471_VEIN_KEEP !== '0';
+function _t2471Own(q, k) { const h = q.p && q.p._t2471Vein; return !!(T2471_VEIN_KEEP && h && h.k === k + '|' + q.home.id && Math.max(Math.abs(h.x - q.x), Math.abs(h.y - q.y)) <= T2315_HOLD_SLACK * 32); }
+function _t2471Note(q) { if (q.kind === 'vein' && q.p) q.p._t2471Vein = (T2471_VEIN_KEEP && q.S.res && !q.S.res.far && !q.via) ? { k: q.item + '|' + q.vid, x: q.x, y: q.y } : null; }
 function _t2412Pick(q) {   // 겨루기 끝 — 마을 쪽이 짧은 광석만 답을 바꾼다
   const { L, S0, res, R, full } = q.race, ran = full || !R.res; q.race = null;
   for (const t of L) {
     let r = null;
     if (t.d != null) r = { d: t.d, w: [t.leg.tx, t.leg.ty], sx: R.sx, sy: R.sy, path: _t2410Trace(R, t.leg.tx, t.leg.ty) };
     else if (!t.off) r = _t2410Join(R, t.leg);
-    if (!r && (t.off || ran)) r = _t2412Far(q, t.leg);   // 둘레를 다 돌아도 그 길에 못 듦 — 그 마을 쪽 · 어림 걸음
+    if (!r && (t.off || ran)) { if (_t2471Own(q, t.k)) continue; r = _t2412Far(q, t.leg); }   // 둘레를 다 돌아도 그 길에 못 듦 — 그 마을 쪽 · 어림 걸음
     const a = r && Number.isFinite(r.d) ? _t2412Ans(q.p, t.k, t.leg.tx, t.leg.ty, r.d, t.dig ? t.dig.w : 0) : null;
     if (!a || !(_t2412Total(a, q.need[t.k]) < t.own)) continue;
     if (q.kind === 'ores') S0.ores[t.k] = Object.assign(a, { home: q.home.id }); else { t.win = r; }
@@ -22706,6 +22711,7 @@ function _t2262Answer(q) {
   if (!p || !p.ws) return;
   if (q.kind === 'ores') { const L = {}; for (const k of q.ores) L[k] = (S.ores && S.ores[k]) || null; const any = q.ores.some((k) => L[k]); _t2262Stat[any ? 'answered' : 'none']++; send(p.ws, { type: 'reach_hint', kind: 'ores', x: Math.round(q.x), y: Math.round(q.y), gap: T2262_GAP_MS, item: q.item, vid: q.vid, ...(q.outside && !any ? { out: true } : {}), ok: any, list: L }); return; }   // ★[T2366] 광물마다 { steps, walk, one, dug } | null(걸어서 닿는 광맥 없음) · ★[T2427] 둘레 밖 물음(`outside`)은 부탁 마을에서도 하나도 안 닿으면 `S.ores` 가 없다 — 종전은 여기서 존이 죽었다(여름 60분 판 29.5분)
   if (q.lot) { _t2424Say(p, q.lot, q.x, q.y, q.kind, q.item); return; }
+  _t2471Note(q);
   const base = { type: 'reach_hint', kind: q.kind, x: Math.round(q.x), y: Math.round(q.y), gap: T2262_GAP_MS, item: q.item, vid: q.vid };   // ★[T2358 ㉢] item 은 광맥 물음만(없으면 JSON 에 안 실림) · ★[T2410] vid 도
   if (q.kind === 'cook' && _t2261On()) _t2315Hold.delete(q.pid + '|cook');   // ★[T2315 켬] 답마다 붙듦을 다시 적음(없음이면 놓음)
   if (q.held) { _t2262Stat.answered++; send(p.ws, Object.assign(base, q.held)); return; }   // ★[T2315 켬] 붙든 먼 잔가지 길로 낸 답
@@ -22971,7 +22977,7 @@ function _t2424Way(F, x, y, said) {   // 풀린 칸에서의 답 몸
 }
 function _t2424Say(p, F, x, y, kind = F.kind, item = F.item) {
   const sk = p.playerId + (kind === 'lot' ? '' : '|' + kind), a = _t2424Way(F, x, y, _t2424Said.get(sk)); if (a.dir) _t2424Said.set(sk, a.dir); else _t2424Said.delete(sk);
-  if (T2433_FAR_WAY && kind === 'lot' && !a.ok) a[F.shut && F.shut.has(Math.floor(x / 32) * 131072 + Math.floor(y / 32)) ? 'shut' : 'out'] = true;   // ★[T2433] 갇힌 자리가 아니면 더 먼지 없는지 모른다 — 「길 없음」이라 단정하지 않는다(종전 글)
+  if (_t2433On(kind) && !a.ok) { if (F.shut && F.shut.has(Math.floor(x / 32) * 131072 + Math.floor(y / 32))) a.shut = true; else if (kind === 'lot') a.out = true; }   // ★[T2433] 갇힌 자리가 아니면 더 먼지 없는지 모른다 — 「길 없음」이라 단정하지 않는다(종전 글)
   _t2262Stat[a.ok ? 'answered' : 'none']++;
   send(p.ws, Object.assign(_t2424Base(kind, x, y, item), a));
 }
@@ -22984,11 +22990,16 @@ const T2433_STEPS = 2 * T2315_FAR_STEPS;
 T2426_KEEP.far = 2;       // 이은 지도 수(하나 약 24 MB)
 const T2433_ROWS = 8;   // 한 조각에 옮겨 적는 줄(채우기보다 칸마다 하는 일이 많다)
 const _t2433In = (S, tx, ty) => Math.max(Math.abs(tx - S.sx), Math.abs(ty - S.sy)) <= S.W;
+// ★★[T2471 2026-12-30 · PM 카드] 마을로 돌아가는 길(`home`)도 650걸음 너머면 같은 이은 지도로 — 어촌3 강 건너(곧게 42 · 75걸음)는 걸어서 1,314 ~ 1,473걸음이라 「길 없음」이었고, 칸은 "먼저 그 마을로 돌아가십시오"와 함께 곧은 쪽만 말해 광맥으로 가던 손님이 물굽이에 섰다.
+//   묻는 문(곧게 650걸음 안)은 그대로 · 갇힌 자리는 `shut`, 1,300걸음도 넘으면 종전 답(`ok: false`) 그대로. 끔 `T2471_HOME_FAR=0` = 종전.
+const T2471_HOME_FAR = process.env.T2471_HOME_FAR !== '0';
+const _t2433On = (kind) => T2433_FAR_WAY && (kind === 'lot' || (kind === 'home' && T2471_HOME_FAR));
+const _t2433Key = (F) => (F.kind === 'home' ? 'fh' + F.item : 'f' + F.vid);
 function _t2433Far(F, tx, ty) {   // 이 칸을 품은 이은 지도 | null
-  const G = _t2424Fields.get('f' + F.vid); return G && G.base === F && _t2433In(G.S, tx, ty) ? G : null;
+  const G = _t2424Fields.get(_t2433Key(F)); return G && G.base === F && _t2433In(G.S, tx, ty) ? G : null;
 }
 function _t2433Open(F, tx, ty) {
-  const G = _t2426Open('far', 'f' + F.vid, { x: tx * 32 + 16, y: ty * 32 + 16 }, null); G.base = F; G.z = F.z; G.site = F.site; G.S.MAXS = T2433_STEPS; G.mk = _t2433Make(G, F); return G;
+  const G = _t2426Open('far', _t2433Key(F), { x: tx * 32 + 16, y: ty * 32 + 16 }, null, F.item, F.near); G.base = F; G.z = F.z; G.site = F.site; G.S.MAXS = T2433_STEPS; G.mk = _t2433Make(G, F); return G;
 }
 function* _t2433Make(G, F) {
   yield* _t2426Make(G, function* () { return []; });
@@ -23003,21 +23014,21 @@ function* _t2433Make(G, F) {
 }
 function _t2433Ask(p, F, tx, ty) {   // 650걸음 지도가 못 푼 칸 — 답했거나 줄에 세웠으면 true
   if (Math.hypot(tx - F.S.sx, ty - F.S.sy) > T2433_STEPS) return false;
-  const q = { p, pid: p.playerId, kind: 'lot', lot: F, S: F.S, x: p.x, y: p.y, ms: 0, slices: 0 };
+  const q = { p, pid: p.playerId, kind: F.kind, item: F.item, lot: F, S: F.S, x: p.x, y: p.y, ms: 0, slices: 0 };
   if (!F.mk && F.S.done && !F.S.res) {
-    if (F.shut && F.shut.has(tx * 131072 + ty)) { _t2424Say(p, F, p.x, p.y, 'lot'); return true; }
+    if (F.shut && F.shut.has(tx * 131072 + ty)) { _t2424Say(p, F, p.x, p.y); return true; }
     const G = _t2433Far(F, tx, ty);
-    if (G && !G.mk && (_t2424At(G, tx, ty) < Infinity || (G.S.done && !G.S.res))) { _t2424Say(p, G, p.x, p.y, 'lot'); return true; }
-    if (!G && _t2433In(F.S, tx, ty) && _t2424Way(F, p.x, p.y).ok) { _t2424Say(p, F, p.x, p.y, 'lot'); return true; }   // 상한 바로 바깥 — 한 토막이면 풀린 칸
+    if (G && !G.mk && (_t2424At(G, tx, ty) < Infinity || (G.S.done && !G.S.res))) { _t2424Say(p, G, p.x, p.y, F.kind); return true; }
+    if (!G && _t2433In(F.S, tx, ty) && _t2424Way(F, p.x, p.y).ok) { _t2424Say(p, F, p.x, p.y); return true; }   // 상한 바로 바깥 — 한 토막이면 풀린 칸
     if (G) q.lot = G;
   }
-  if (_t2262Q.some((o) => o.lot && (o.lot === q.lot || o.lot === F || o.lot.base === F))) { _t2262Last.delete(p.playerId + '|lot'); return true; }   // 같은 빈터의 찾기가 도는 중 — 화면이 다시 묻는다
+  if (_t2262Q.some((o) => o.lot && (o.lot === q.lot || o.lot === F || o.lot.base === F))) { _t2262Last.delete(p.playerId + '|' + F.kind); return true; }   // 같은 빈터의 찾기가 도는 중 — 화면이 다시 묻는다
   if (q.lot === F && F.S.done && !F.mk && !F.S.res) q.S = _t2433Pocket(q); else { q.S = q.lot.S; if (q.S.res) _t2412Resume(q.S, q.S.res.w[0], q.S.res.w[1]); q.S.goal = (a, b) => (a === tx && b === ty ? [a, b] : null); }
   _t2262Q.push(q); return true;
 }
 function _t2433Pocket(q) { q.pocket = true; return _t2262Open(q.x, q.y, true, T2190_FAR_STEPS, () => null); }
 function _t2433Next(q) {   // 찾기 한 벌이 답 없이 끝남 → 다음 벌(갇혔나 · 이은 지도) | false = 답할 차례
-  if (!T2433_FAR_WAY || q.kind !== 'lot') return false;
+  if (!_t2433On(q.kind)) return false;
   const F = q.lot, T = (v) => Math.floor(v / 32);
   if (F.kind === 'far') {   // 찾는 동안 걸은 만큼 따라간다 — 떠난 자리의 토막을 말하지 않게
     const tx = T(q.p.x), ty = T(q.p.y); if (!q.S.res || (tx === T(q.x) && ty === T(q.y)) || !_t2433In(q.S, tx, ty)) return false;
@@ -23047,7 +23058,7 @@ function _t2424Ask(p, kind, item) {   // ★[T2426] kind = lot(빈터의 터 자
   }
   else { const s = Onboarding.stateOf(p.playerId); if (T2424_LOT_WAY && s && s.lot_ok && s.start_vid != null) F = _t2424Field(s.start_vid); }
   const d = F ? _t2424At(F, tx, ty) : undefined;
-  if (F && kind === 'lot' && T2433_FAR_WAY && (d === undefined || (d === Infinity && !F.mk && F.S.done && !F.S.res)) && _t2433Ask(p, F, tx, ty)) return;   // ★[T2433]
+  if (F && _t2433On(kind) && (d === undefined || (d === Infinity && !F.mk && F.S.done && !F.S.res)) && _t2433Ask(p, F, tx, ty)) return;   // ★[T2433]
   if (d === undefined) { _t2262Stat.out++; send(p.ws, Object.assign(_t2424Base(kind, x, y, item), { ok: false, out: true })); return; }
   if (!F.mk && (d < Infinity || (F.S.done && !F.S.res))) { _t2424Say(p, F, x, y, kind, item); return; }
   if (_t2262Q.some((q) => q.lot && (q.lot === F || kind === 'spot'))) { _t2262Last.delete(p.playerId + '|' + kind); return; }   // ★[T2428] 집터 · 쉼터 물음은 다른 지도가 다 퍼진 뒤에 — 하루 첫 물음들이 겹쳐 먹을 것 답을 더 늦추지 않게
@@ -23086,8 +23097,9 @@ function _t2262Ask(p, msg) {
     const hq = _t2315FromHold({ p, pid: p.playerId, kind, x: p.x, y: p.y });
     if (hq) { _t2315Stat.held++; send(p.ws, Object.assign({ type: 'reach_hint', kind, x: Math.round(p.x), y: Math.round(p.y), gap: T2262_GAP_MS }, hq)); return; }
   }
-  if (_t2262Known(p.x, p.y) == null && home) { _t2262Stat.out++; _t2262Q.push({ p, pid: p.playerId, kind, item, ores, vid, home, need: _t2412Need(msg, ores, item), outside: true, S: { done: true, res: null }, x: p.x, y: p.y, ms: 0, slices: 0 }); return; }   // ★[T2410] 둘레 밖이라도 부탁 마을에서 잰 답
-  if (_t2262Known(p.x, p.y) == null) { _t2262Stat.out++; send(p.ws, { type: 'reach_hint', kind, ok: false, out: true, x: Math.round(p.x), y: Math.round(p.y), gap: T2262_GAP_MS, item, vid }); return; }
+  const kept = home && (ores || [item]).some((k) => _t2471Own({ p, home, x: p.x, y: p.y }, k));   // ★[T2471] 방금 제 둘레 광맥을 들은 손님은 둘레를 몇 칸 벗어나도 선 자리에서 찾는다
+  if (!kept && _t2262Known(p.x, p.y) == null && home) { _t2262Stat.out++; _t2262Q.push({ p, pid: p.playerId, kind, item, ores, vid, home, need: _t2412Need(msg, ores, item), outside: true, S: { done: true, res: null }, x: p.x, y: p.y, ms: 0, slices: 0 }); return; }   // ★[T2410] 둘레 밖이라도 부탁 마을에서 잰 답
+  if (!kept && _t2262Known(p.x, p.y) == null) { _t2262Stat.out++; send(p.ws, { type: 'reach_hint', kind, ok: false, out: true, x: Math.round(p.x), y: Math.round(p.y), gap: T2262_GAP_MS, item, vid }); return; }
   const S = _t2262Open(p.x, p.y, true, T2190_FAR_STEPS, null);
   if (kind === 'rock' || kind === 'food' || kind === 'cook') { const G = kind === 'rock' ? _t2262RockGoal(p) : kind === 'food' ? _t2282FoodGoal(p) : _t2315CookHold(p, key, _t2304CookGoal(p)); S.goal = (tx, ty) => { const g = G.get(tx * 131072 + ty); return g ? (S.hit = g, [g[0], g[1]]) : null; }; }
   else if (kind === 'twig') S.goal = _t2304TwigGoal(p);   // ★[T2304] 그 칸에 서면 맨손 E 가 잔가지를 줌

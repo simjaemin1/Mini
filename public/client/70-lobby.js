@@ -913,7 +913,7 @@ function onbBareWhere(I, items) {
     if (it === ONB_REED_ITEM && I.nearReed) { const rd = I.nearReed(); if (rd && (!best || worse(best.at, rd))) best = { item: it, res: 'reed', at: rd, reed: true }; }
   }
   if (best && best.at.land) best = Object.assign({}, best, { land: best.at.land, at: null });
-  else if (best && best.at.cut) best = Object.assign({}, best, { cut: true, at: null });
+  else if (best && best.at.cut) best = Object.assign({}, best, { cut: (!best.reed && I.resRound && I.resRound([best.res])) || true, at: null });   // ★[T2471] 돌아가면 닿나 — { dir, steps } | true(종전 글)
   return best || first;
 }
 // ★★[T2334 · PM 카드] 산딸기 철 밖 풀 출처 글 조각 — 갈대 물가가 보이는 자리에 없을 때(도구 칸 · 부탁 칸 · 불 걸음 · 제 먹을 것 낚싯대 재료가 같이 부름) → 글 조각 셋 | null(철 안 · 끔 · 갈대 아님 · 보임 = 종전 글)
@@ -958,6 +958,7 @@ function onbLookTxt(I, noun, cut, land, res) {
   if (rt) return rt;
   const awayTxt = (L) => { const d = onbAwayWord(I, L); return d ? `${d}으로 ` : ''; };
   return land ? `보이는 ${noun}${jo(noun, '은', '는')} 마을 땅 안에 있습니다. 마을 땅 밖으로 ${awayTxt(land)}조금 걸어 보십시오.`
+    : (cut && cut.dir) ? `걸어서 닿는 ${noun}${jo(noun, '은', '는')} ${cut.dir}으로 돌아 ${cut.steps}걸음입니다.`   // ★[T2471] 화면이 아는 땅에서 찾은 돌아가는 길
     : cut ? `보이는 ${noun}${jo(noun, '은', '는')} 물이나 바위 건너에 있어 곧게 걸어 닿지 않습니다. 조금 걸어 보십시오.`
     : `둘레에 보이는 ${noun}${jo(noun, '이', '가')} 없습니다. 조금 걸어 보십시오.`;
 }
@@ -1840,7 +1841,8 @@ function onbVeinStep(I, K, k, head, base, also) {
   if (D) return onbPackStep(I, K, D, L, head, base);
   if (A.back != null) {   // ★[T2410] 부탁 마을에서는 걸어서 닿는데 지금 자리가 멀다 — 먼저 그 마을로
     const v = I.anchor ? I.anchor(A.back) : null, vn = v && v.name ? `${v.name} 마을` : '부탁한 마을';
-    return Object.assign({}, base, { reach: ONB_REACH_VEIN, veinStep: 'back', target: onbXY(v), guide: [`${how}${noun}${jo(noun, '은', '는')} ${vn}에서 걸어서 닿습니다. 먼저 ${v ? '' : `${A.dir}으로 `}그 마을로 돌아가십시오.`] });
+    return Object.assign({}, base, { reach: ONB_REACH_VEIN, veinStep: 'back', backVid: A.back, target: onbXY(v),   // ★[T2471] backVid = 돌아갈 마을(`gate` 로 실으면 강 건너에서 그 마을 둘레 안에 든 손님의 목표가 지워진다) — 없으면 화면이 시작 마을 이름을 달아 이웃 부탁이면 엉뚱한 이름이 섰고 걷는 길도 안 물었다
+      guide: [`${how}${noun}${jo(noun, '은', '는')} ${vn}에서 걸어서 닿습니다. 먼저 ${v ? '' : `${A.dir}으로 `}그 마을로 돌아가십시오.`] });
   }
   const G = A.dig, dug = G ? `전에 캐던 자리입니다(${G.w}/${G.need}). ` : '';   // ★[T2365 ㉯] 캐다 만 칸 — 서버가 그 칸을 먼저 답함
   if (A.here) return Object.assign({}, base, { reach: ONB_REACH_VEIN, veinStep: 'dig', guide: [`${head}여기가 ${noun}입니다. `, K('E'), ' 키로 캐십시오. 캔 돌덩이는 ', K('O'), ' 키로 가려냅니다.'] });
@@ -3453,7 +3455,7 @@ function onbWordsApply(I, p, s, arr, homeName, off) {
   else if (p.matStep && p.noun) noun = p.noun;   // ★[T2394] 마을 재료 — 나무 · 바위(마을 이름으로 부르면 엉뚱한 곳으로 보낸다)
   else if (p.stage === 'self' && p.noun) noun = p.noun;   // ★[T2400] 먹을 것 마련 — 물가 · 내 모닥불 · 덤불(종전엔 "광산4 마을이 바로 앞입니다. 물가에 서서 …")
   else if (p.stage === 'site') noun = '움집터';   // ★[T1392] 터를 판 뒤 — 올리러 가는 곳
-  else { const n = (p.gate != null ? vname(p.gate) : '') || homeName; noun = n ? `${n} 마을` : '마을'; hv = p.gate != null ? p.gate : (s ? s.vid : null); }
+  else { const g = p.backVid != null ? p.backVid : p.gate, n = (g != null ? vname(g) : '') || homeName; noun = n ? `${n} 마을` : '마을'; hv = g != null ? g : (s ? s.vid : null); }
   //   ★[T2426] 목표가 그 마을 한복판이면 걷는 길로(이웃 마을 걸음은 교역로 답이 따로 있다)
   const ha = (hv != null && !p.tripStep && I.anchor) ? I.anchor(hv) : null, hw = (ha && Math.hypot(ha.x - p.target.x, ha.y - p.target.y) < 1) ? onbHomeSay(I, hv, noun, p.target) : ONB_SPOT_NOUN[noun] ? onbSpotSay(I, noun, p.target) : null;   // ★[T2428] 집터 · 움집터 · 쉼터도
   if (hw && ONB_SPOT_NOUN[noun]) p.spotWay = true;
@@ -3528,6 +3530,7 @@ function onbNextInputs() {
     ...onbFireIn(c),
     hutKeep: () => onbHutKeep || (onbHutKeep = {}),   // ★[T2463]
     bushAll: (types, n) => onbBushAll(c, types, n),   // ★[T2463]
+    resRound: (types) => onbResRound(c, types, I.words),   // ★[T2471]
     nearRes: (types, o) => onbNearRes(c, types, o),   // ★[T2316] o.twig = 잔가지 출처를 찾을 때(철 밖 잔가지 덤불 `bsTwig` 도 셈)
     tripRes: (res, key, rank) => onbTripRes(c, res, key, rank), resBy: (res, at) => onbResBy(c, res, at), resView: (typeof window !== 'undefined' && +window.__resViewR) || 0,   // ★[T2456] 이웃에 낼 것을 모을 자리(본 자연물 읽기만)
     nearReed: () => onbReedNear(c),   // ★[T2212] 맨손 E 가 갈대를 베는 물가 자리(본 칸 · 곧게 닿는 것 먼저)
@@ -4254,6 +4257,45 @@ function onbNearRes(c, types, o) {   // ★[T2456] o.rank(x, y, px) = 가까운 
   for (const t of wet) if (clear(t)) { delete t.rr; return t; }
   if (first) { delete first.rr; first.cut = true; if (CM && !rank) CM.cut = { ck, r: Object.assign({}, first) }; return first; }   // 땅 밖 것이 있으나 곧게 안 닿음
   const t = cand[0]; delete t.rr; return t;   // ★[T2146] 보이는 것이 다 마을 땅 안 — `land` 표를 단 채로(칸은 목표를 세우지 않는다)
+}
+// ★★[T2471 2026-12-30 · PM 카드] 곧게 닿는 것이 하나도 없는 자연물(덤불)까지 돌아가는 쪽 → { dir, steps } | null(둘레 안에 이어진 길 없음 · 못 셈 = 종전 글).
+//   뿌리(움집 셈 손님 · 온 마을): 「보이는 산딸기 덤불은 물이나 바위 건너에 있어 … 조금 걸어 보십시오」에 쪽이 없어 여름 19 · 가을 23명이 그 자리에 섰다. 돌아가면 다 66걸음 안이었다.
+//   서버의 잔가지 답(`twig`)은 풀을 안 주는 숲 바닥도 세므로 못 쓴다. 땅은 걸음 예측과 같은 칸(`isTerrainBlockedAtAbs`), 지도는 빈터와 같은 셈(`onbLotField`).
+//   말은 여덟 쪽 낱말로 곧게 걸어 본 끝에서만 고른다(`onbLotSpotPick` 과 같은 규칙 — 걸음 넷에 하나까지는 더 돌아도 길게 가는 말).
+const ONB_ROUND_R = 96, ONB_ROUND_MOVE = 24;   // 지도 반지름 · 지도 가운데서 이만큼 벗어나면 다시 만든다(칸)
+let onbRoundM = null, onbRoundA = null;   // 걸음 지도 { key, c, x, y, at } · 같은 칸 답(1초)
+function onbResRound(c, types, words) {
+  const me = (typeof myAbsPredicted !== 'undefined' && myAbsPredicted) || null, cell = (typeof CL_BUILDING_SIZE !== 'undefined' && CL_BUILDING_SIZE > 0) ? CL_BUILDING_SIZE : 0;
+  if (!me || !words || !(cell > 0) || !c || !c.resources || !c.meta || typeof isTerrainBlockedAtAbs !== 'function') return null;
+  const F = Math.floor, mx = F(me.x / cell), my = F(me.y / cell), now = Date.now(), ak = [types.join(), mx, my, c.resources.size].join('|');   // [T1310 클라 시계] 다시 세는 간격만
+  if (onbRoundA && onbRoundA.c === c && onbRoundA.k === ak && now - onbRoundA.t < 1000) return onbRoundA.r;
+  const done = (r) => { onbRoundA = { c, k: ak, t: now, r }; return r; };
+  const ox = c.meta.worldOffsetX || 0, oy = c.meta.worldOffsetY || 0, land = onbCellAsk(c, 'land', isTerrainBlockedAtAbs, cell), wall = (x, y) => land(x * cell + cell / 2, y * cell + cell / 2);
+  const myVid = (typeof onbJoin !== 'undefined' && onbJoin && onbJoin.member) ? onbJoin.member.vid : null;
+  const G = onbRoundM, same = !!(G && G.c === c && Math.max(Math.abs(mx - G.x), Math.abs(my - G.y)) <= ONB_ROUND_MOVE), gx = same ? G.x : mx, gy = same ? G.y : my;
+  const seeds = []; let sig = 0, n = 0;
+  for (const r of c.resources.values()) {
+    if (!r || r.bsOff || r.wsOff || !(r.hp > 0) || types.indexOf(r.type) < 0) continue;   // `onbNearRes` 와 같은 거름(철 밖은 안 권함)
+    const x = F((ox + r.x) / cell), y = F((oy + r.y) / cell);
+    if (Math.max(Math.abs(x - gx), Math.abs(y - gy)) >= ONB_ROUND_R || onbLandAt(c, ox + r.x, oy + r.y, myVid)) continue;
+    n++; sig = (sig * 31 + x * 8191 + y) % 1e9;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) seeds.push([x + dx, y + dy]);
+  }
+  if (!n) return done(null);
+  const key = [types.join(), n, sig, c.bridges ? c.bridges.size : 0].join('|');
+  if (!same || G.key !== key) onbRoundM = { key, c, x: gx, y: gy, at: onbLotField(seeds.filter(([x, y]) => !wall(x, y)), gx, gy, ONB_ROUND_R, wall) };
+  const at = onbRoundM.at, A = new Map(), L = []; let lo = Infinity;
+  for (let k = 0; k < 64; k++) { const a = k * Math.PI / 32, x = Math.cos(a), y = Math.sin(a), w = words(x, y), o = A.get(w) || { x: 0, y: 0 }; o.x += x; o.y += y; A.set(w, o); }
+  for (const [w, o] of A) {
+    const h = Math.hypot(o.x, o.y); if (!(h > 0)) continue; const ux = o.x / h * cell, uy = o.y / h * cell;
+    for (let k = 1, go = true; go && k <= 2 * ONB_ROUND_R; k++) {
+      const x = me.x + ux * k, y = me.y + uy * k; for (let q = 3; q >= 0 && go; q--) go = !land(x - ux * q / 4, y - uy * q / 4);
+      const d = go ? at(F(x / cell), F(y / cell)) : Infinity; if (!(d < Infinity)) break;
+      lo = Math.min(lo, k + d); L.push({ dir: w, k, sum: k + d });
+    }
+  }
+  let b = null; for (const q of L) if (q.sum <= lo + q.k / 4 && (!b || q.k > b.k || (q.k === b.k && q.sum < b.sum))) b = q;
+  return done(b ? { dir: b.dir, steps: Math.max(1, Math.round(b.sum)) } : null);
 }
 // ★★[T2463 2026-12-30 · PM 카드] 본 덤불을 기억한다 — 풀을 모을 덤불 n개를 셀 때 화면에 지금 있는 것 + 앞서 본 것(가까운 차례). `mem` = 지금은 화면에 없는 것.
 //   뿌리(여름 임업1 판 28.8 ~ 29.6분): 화면에 오는 자연물은 둘레 덩이(1,024 px)만이라 덩이 금(x = 25600)을 넘을 때마다 한쪽 덤불이 통째로 들고 난다. 움집 재료 셈(`onbHutPick`)은
