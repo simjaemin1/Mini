@@ -122,10 +122,10 @@ const KEY = `${SITE.x / S}_${SITE.y / S}`, NO = { ok: false, item: KEY }, OUT = 
 const BACK = { stage: 'quest', tripStep: true, item: '마을로 돌아가기', target: null, trip: { back: true }, guide: ['마을은 걸어서 모두 522걸음쯤입니다.'] }, REST = { stage: 'rest', item: '쉬어 가기', target: null, guide: ['쉽니다.'] };
 const shut = (Z, p, ans, me) => { let n = 0; const i = Z.I({ me: me || P(-84, 0), lot: true, rest: 5, bag: { wood: 14 } }, { reach: (k, it) => { if (k !== 'spot') return null; n++; return ans && ans.item === it ? ans : null; } }), q = Z.call('onbPayPack', i, Object.assign({}, p)); return [q.payPack ? '덜기' : '그대로', n]; };
 const river = (Z) => [shut(Z, Object.assign({ reach: 'spot' }, BACK), null), shut(Z, BACK, NO), shut(Z, Object.assign({ reach: 'trip' }, BACK), WAY)];
-const R6 = river(client(LSRC)), Z2 = client(LSRC), again = [shut(Z2, REST, NO), shut(Z2, REST, null, P(-80, 0)), shut(Z2, REST, WAY, P(-60, 0))], Z3 = client(LSRC), unk = [shut(Z3, REST, null)[0], shut(Z3, REST, OUT)[0], shut(Z3, Object.assign({ reach: 'vein' }, REST), OUT, P(-83, 0))[0]];
+const R6 = river(client(LSRC)), Z2 = client(LSRC), again = [shut(Z2, REST, NO), shut(Z2, REST, null, P(-80, 0)), shut(Z2, REST, WAY, P(-60, 0))], Z3 = client(LSRC), unk = [shut(Z3, Object.assign({ reach: 'vein' }, REST), null)[0], shut(Z3, REST, null)[0], shut(Z3, REST, OUT)[0], shut(Z3, Object.assign({ reach: 'vein' }, REST), OUT, P(-83, 0))[0]];
 ok(J(R6) === J([['그대로', 0], ['그대로', 0], ['덜기', 2]]), '⑥ 이웃에서 돌아오는 길 — 집터를 안 묻고 「마을로 돌아가기」 그대로 · 교역로 위에서 집터 길을 알면 집터로', J(R6));
 ok(J(again) === J([['그대로', 1], ['그대로', 0], ['덜기', 2]]), '⑥ 길이 없다는 답 — 가린 칸 그대로 · 네 걸음 옮겨도 안 되물음 · 스무 걸음 옮기면 다시 물음', J(again));
-ok(J(unk) === J(['덜기', '덜기', '그대로']), '⑥ 답 전 · 찾는 둘레 밖은 종전대로 곧은 쪽 · 걷는 길을 아는 칸은 남김', J(unk));
+ok(J(unk) === J(['그대로', '덜기', '덜기', '그대로']), '⑥ 답 전 · 찾는 둘레 밖은 종전대로 곧은 쪽 · 걷는 길을 아는 칸은 남김', J(unk));
 
 console.log('\n미끼');
 const bait = (from, to, red) => { const s = LB.swap(LSRC, from, to); return s.n === 1 && red(s.src); };

@@ -4513,7 +4513,8 @@ function onbPackShut(I, p) {
   const key = `${Math.floor((L.x - off.x) / cell)}_${Math.floor((L.y - off.y) / cell)}`, N = onbPackNo;
   if (N && N.key === key && Math.hypot(N.x - me.x, N.y - me.y) < ONB_HUT_REED_R * cell) return !N.out || !!p.reach;
   onbPackNo = null;
-  const A = I.reach(ONB_REACH_SPOT, key); if (!A || A.item !== key || A.ok || A.line) return false;
+  const A = I.reach(ONB_REACH_SPOT, key); if (!A || A.item !== key) return !!p.reach;   // 답 전 — 걷는 길을 아는 칸이면 그대로(두 글이 번갈아 스치지 않게)
+  if (A.ok || A.line) return false;
   onbPackNo = { key, x: me.x, y: me.y, out: !!A.out };
   return !A.out || !!p.reach;   // 둘레 밖이면 막혔는지 모른다 — 걷는 길을 아는 칸만 남긴다
 }
