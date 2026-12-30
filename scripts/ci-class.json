@@ -31297,7 +31297,8 @@
    "maxSec": 0.4,
    "same5": true,
    "core": true,
-   "why": "core"
+   "why": "core",
+   "why0": ""
   },
   "test-t2447-ask-again.js": {
    "cls0": "가",
@@ -34683,6 +34684,48 @@
     "spawnSync node"
    ],
    "srv": true
+  },
+  "test-t2468-lot-tour.js": {
+   "cls0": "가",
+   "why0": "",
+   "cls": "가",
+   "maxSec": 22,
+   "same5": true,
+   "core": true,
+   "why": "core",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 19.5,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 19.7,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 22,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 19.9,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 20,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "가"
   },
   "test-t2469-pay-cap.js": {
    "cls0": "가",

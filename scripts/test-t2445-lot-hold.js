@@ -26,7 +26,7 @@ function guest(src, res, mem) {
 }
 function walk(src, res, mem, from, bag, max) {   // 칸이 말한 쪽으로 한 걸음씩 — 나무에 닿으면 끝
   const G = guest(src, res, mem); let me = P(from[0], from[1]), last = null, turns = 0, first = null, n = 0, got = false;
-  for (; n < max; n++) { const q = G.ask(me, bag); if (!q || !q.at) break; const k = q.go ? '터' : '모'; if (first == null) first = k; if (last && last !== k) turns++; last = k; const d = dist(me, q.at); if (k === '모' && d < 1.5) { got = true; break; } const s = Math.min(1, d); me = { x: me.x + (q.at.x - me.x) * s / d, y: me.y + (q.at.y - me.y) * s / d }; }
+  for (; n < max; n++) { let q = G.ask(me, bag); if (q && /손에 들기/.test(q.item)) q = G.ask(me, bag, { held: 'p' }); if (!q || !q.at) break; const k = q.go ? '터' : '모'; if (first == null) first = k; if (last && last !== k) turns++; last = k; const d = dist(me, q.at); if (k === '모' && d < 1.5) { got = true; break; } const s = Math.min(1, d); me = { x: me.x + (q.at.x - me.x) * s / d, y: me.y + (q.at.y - me.y) * s / d }; }
   return { first, turns, n, got };
 }
 const BAG = { wood: 1, stone: 5 }, V1 = [[['tree', 19.5, 25.1]], [['tree', 19.5, 25.1], ['rock', -118, 45.1]]], N2 = [[['tree', 6.8, 67.9], ['tree', -33.3, 52.5], ['rock', 57.5, 71.9]], [['tree', 6.8, 67.9], ['rock', 46.2, 26.1]]];
@@ -58,9 +58,11 @@ function lot9(src) {   // ⑤ — 서버 `_t1392HutStart` = 선 칸(내림)이 �
   return { bad, n };
 }
 
+const noTour = (src) => LB.swap(src, 'if (tour) return tour;', ''), NT = noTour(LSRC), B3 = n2(NT.src);   // ★[T2468] 도는 순서를 고르는 칸을 뗀 꼴 — 그 칸이 답을 안 줄 때(바위가 안 보임 등) 서는 T2445 의 붙듦을 그대로 본다
 const A = v1(LSRC), B2 = n2(LSRC), F = free(LSRC), Q = fire(LSRC), N9 = lot9(LSRC);
 ok(A.every((q) => q.first === '모' && q.turns === 0 && q.got), '① 어촌1 네 자리 — 첫 말부터 나무 모으기 · 나무까지 안 바뀜', J(A));
-ok(B2.turns <= 1 && B2.got, '② 가까운 나무가 바뀌는 자리(농촌2) — 안 오가고 나무에 닿음', J(B2));
+ok(B2.turns <= 1 && B2.got, '② 가까운 나무가 바뀌는 자리(농촌2) — 안 오가고 가리킨 것에 닿음', J(B2));
+ok(NT.n === 1 && B3.turns <= 1 && B3.got, '② 도는 순서 칸(T2468)이 답을 안 줘도 안 오감', J(B3));
 ok(F.inn === '모' && F.out === '모' && F.shutNear === '모', '③ 빈터에 닿은 뒤 둘레에서는 막혀도 "먼저 빈터로"가 안 섬', J(F));
 ok(F.shutFar === '터' || F.far === '터', '③ 멀리 가서 모으러 가던 것이 막히거나 멀어지면 다시 셈함', J([F.shutFar, F.far]));
 ok(F.turns <= 4, '③ 막혔다 풀렸다 마흔 번 — 두 말이 네 번 안에 멎음', J([F.turns, F.last]));
@@ -73,7 +75,7 @@ ok(N9.bad === 0, `⑤ 터파기 단추가 서는 자리 = 서버가 받는 칸(�
 
 console.log('\n미끼');
 const s1 = LB.swap(LSRC, 'if (held != null) return held ? null : out;', ''), s2 = LB.swap(LSRC, 'if (!j) go(lot);', 'go(lot);'), s3 = LB.swap(LSRC, 'K.get = null; K.came = false; K.n++;', 'return true;'), s4 = LB.swap(LSRC, 'const full = (!lack.length && I.fireSpot)', 'const full = (false && I.fireSpot)'), s5 = LB.swap(LSRC, 'me.y - ay < 48 }', 'me.y - ay <= 48 }');
-const q1 = n2(s1.src), q2 = v1(s2.src), q3 = free(s3.src), q4 = fire(s4.src);
+const q1 = n2(noTour(s1.src).src), q2 = v1(s2.src), q3 = free(s3.src), q4 = fire(s4.src);
 ok(s1.n === 1 && q1.turns > 5, '미끼 ㉠ 안 붙듦 → ② 빨강 — 바꾼 자리 1곳', J(q1));
 ok(s2.n === 1 && q2.some((q) => q.first !== '모'), '미끼 ㉡ 빈터를 한 번 더 들르는 셈 → ① 빨강 — 바꾼 자리 1곳', J(q2.map((q) => q.first)));
 ok(s3.n === 1 && q3.shutFar !== '터' && q3.far !== '터', '미끼 ㉢ 안 풀림 → ③ 빨강 — 바꾼 자리 1곳', J([q3.shutFar, q3.far]));

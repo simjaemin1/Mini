@@ -1,0 +1,3 @@
+#!/bin/bash
+# T2468 — 네 철 다: bash all68.sh <지도 폴더(n-철.json)> <나갈 폴더> 이름=<70-lobby.js> …
+D=$(cd "$(dirname "$0")" && pwd); M=$1; O=$2; shift 2; mkdir -p "$O"; rm -f "$O/done"; for s in ${SEASONS:-spring autumn winter summer}; do bash "$D/run68.sh" "$M/n-$s.json" "$O/$s" "$@"; touch "$O/$s.ok"; done; touch "$O/done"
