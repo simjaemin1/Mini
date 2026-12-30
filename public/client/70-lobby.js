@@ -1050,7 +1050,7 @@ function onbToolPlan(I) {
 //     손잡이 끔(`T2463_PICK_AIM=0`) = 칸 없음 = 종전 글 · 종전 [E].
 function onbPickOf(I, s) {   // 맨손 줍기 출처 s → { item, res, r } | null — r 은 서버 거리보다 한 칸 안쪽(화면 자리와 서버 자리의 틈)
   const r = (((I && I.toolCfg) || {}).pick || {})[s && s.item];
-  return (r > 32 && s.at && !s.reed) ? { item: s.item, res: s.res, r: r - 32 } : null;
+  return (r > 0 && s.at && !s.reed) ? { item: s.item, res: s.res, r: r - (I.wordsCell || 0) } : null;
 }
 function onbHeldHit(I, s, K) {
   if (onbPickOf(I, s)) return null;   // ★[T2463]
