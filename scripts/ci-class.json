@@ -26234,8 +26234,8 @@
    "srv": true
   },
   "test-t2175-dir-screen.js": {
-   "cls0": "가",
-   "why0": "",
+   "cls0": "다",
+   "why0": "존 · central · listen · fixture-boot",
    "cls": "가",
    "maxSec": 0.2,
    "same5": true,
@@ -31687,7 +31687,54 @@
    "maxSec": 1.8,
    "same5": true,
    "core": true,
-   "why": "core"
+   "why": "core",
+   "why0": "존 · central · listen · fixture-boot"
+  },
+  "test-t2460-aim-e.js": {
+   "cls0": "다",
+   "why0": "존 · central · listen · fixture-boot",
+   "cls": "나",
+   "maxSec": 1.9,
+   "same5": true,
+   "core": true,
+   "why": "core",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 1.9,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 1.4,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 1.4,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 1.4,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 1.3,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "나",
+   "child": [
+    "spawnSync node"
+   ],
+   "inproc": true
   },
   "test-t2461-leg-end.js": {
    "cls0": "다",
