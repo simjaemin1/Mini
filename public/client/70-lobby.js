@@ -2317,9 +2317,10 @@ function onbTripList(I, nbr, from, bare) {
 // ★★[T2478 2026-12-31 · PM 카드] 이웃 마을의 광석 부탁 — 제 마을 둘레에서 캐서 들고 간다(이웃 둘레의 광맥은 묻지 않는다).
 //     왜(보고/T2474 2절): 겨울 농촌5 · 농촌22 는 걸린 부탁을 못 채워 다음다음 마감(38분)까지 기다렸다. 이웃의 납 · 주석 하나를 제 둘레에서 캐 가면 12 ~ 13분이다.
 //     광맥까지의 걸음과 캐는 분은 서버만 안다. 물음을 아끼려고 권할 것이 `ONB_HOME_ORE_MIN` 분(15)을 넘거나 없을 때만 묻고(`onbNbrOreDoor`), 받은 답은 품목이 바뀔 때까지 쓴다(`onbNbrOreGet`).
-//     분 = 곡괭이 만들기 + 광맥까지 + 캐기 + (마을까지 돌아오기 + 이웃 길) ÷ 캔 것을 진 걸음 배수. 캐는 분이 `ONB_ORE_LONG` 을 넘으면 권하지 않는다(제 마을 광석과 같은 문턱). 빈터 없는 손님만.
+//     분 = 곡괭이 만들기 + 광맥까지 + 캐기 + (마을까지 돌아오기 + 이웃 길) ÷ 캔 것을 진 걸음 배수. 다 더해 `ONB_NBR_ORE_MIN` 분을 넘으면 권하지 않는다 — 나서면 다음 마감에 뜨는 더 빠른 부탁을 못 받는다(가을 어촌4 가 금 광석 42분에 나서 25분짜리 나무를 놓쳤다). 빈터 없는 손님만.
 //     끔 = 주소에 `?T2478_NBR_ORE=0` — 묻지도 권하지도 않는다(종전).
 const ONB_NBR_ORE = (() => { try { return new URLSearchParams(location.search).get('T2478_NBR_ORE') !== '0'; } catch (e) { return true; } })();
+const ONB_NBR_ORE_MIN = 30;   // 분(곡괭이 만들기 · 걷기 · 캐기 다 더해)
 function onbNbrOre(I, nbr, home, L) {   // → `onbTripList` 의 줄들(t 3 · ore = 그 부탁이 받는 꼴)
   const s = I.state, T = I.trip && !I.trip.back ? I.trip : null, R = [], need = {};
   if (!ONB_NBR_ORE || !I.reach || !onbNoLot(I, s) || home !== s.vid || (T && !T.ore)) return [];
@@ -2334,9 +2335,9 @@ function onbNbrOre(I, nbr, home, L) {   // → `onbTripList` 의 줄들(t 3 · o
   const A = I.reach(ONB_REACH_NBR_ORES, Object.keys(need).sort().join(','), home, need, !onbNbrOreDoor(I, home, L)), Q = (A && A.list) || {};
   return R.filter((c) => {
     const q = Q[c.k]; if (!q) return false;
-    c.m = Math.max(0, +q.walk + (q.first >= 0 ? q.first : q.one) + q.one * (onbOreNeed(I, Object.assign({}, c.r, { remain: c.n })) - 1) - (+q.dug || 0));   // `onbOreMins` 와 같은 식
+    c.m = Math.max(0, +q.walk + (+q.first >= 0 ? +q.first : +q.one) + q.one * (onbOreNeed(I, Object.assign({}, c.r, { remain: c.n })) - 1) - (+q.dug || 0));   // `onbOreMins` 와 같은 식
     c.sec = pick + c.m * 60 + (+q.walk * 60 + (+c.r.steps || 0) / ONB_WALK_SPS) / onbAskSlow(I, c.n * +((I.weights || {})[c.k] || 0));
-    return c.m <= ONB_ORE_LONG;
+    return c.sec <= ONB_NBR_ORE_MIN * 60;
   });
 }
 //   이웃 광석을 물을 때인가 — 지금 권할 것(제 마을 부탁 · 마을 재료 · 이웃 부탁 L)이 다 15분을 넘거나 없다. 제 마을 광석은 받아 둔 답만 읽고, 그 답을 기다리는 중이면 아직 아니다.

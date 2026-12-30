@@ -6,11 +6,11 @@
 //   광석의 분은 서버에 물어야 안다 — 물음을 아끼는 문과 권하는 걸음을 함께 본다.
 // 클라 칸(vm · 제품 글자 그대로 · 서버 0줄):
 //   ① 권할 것이 없거나 15분 넘게 걸릴 때만 묻는다 · 15분 안의 일(제 마을 부탁 · 이웃 나무 · 마을 재료)이 있으면 안 묻는다 · 제 광석 답을 기다리는 동안 · 집 선 사람 · 끔도 안 묻는다
-//   ② 답이 오면 권한다 — 곡괭이부터 → 광맥 → 다 캐면 그 마을로 → 납품(가려낸 꼴도) · 60분 넘게 걸리거나 광맥이 없으면 안 권한다
+//   ② 답이 오면 권한다 — 곡괭이부터 → 광맥 → 다 캐면 그 마을로 → 납품(가려낸 꼴도) · 다 더해 30분을 넘거나 광맥이 없으면 안 권한다
 //   ③ 분 = 곡괭이 만드는 몫 + 캔 것을 진 느린 걸음
 //   ④ 물음 — 한 번 받은 답은 다시 안 묻는다 · 새 품목이 걸려도 같은 칸에서는 안 묻는다 · 제 마을 광석 답과 서로 밀지 않는다
 //   ⑤ 나선 뒤 제 마을 부탁에 안 뒤집힌다 · 못 캐게 되면 그 부탁을 접는다
-// 미끼: ㉠ 문을 늘 엶 → ① · ㉡ 긴 문턱을 뺌 → ② · ㉢ 진 짐을 안 셈 → ③ · ㉣ 받은 답을 안 믿음 → ④ · ㉤ 답을 제 마을 자리에 둠 → ④ · ㉥ 나선 것을 다시 셈함 → ⑤
+// 미끼: ㉠ 문을 늘 엶 → ① · ㉡ 30분 금을 뺌 → ② · ㉢ 진 짐을 안 셈 → ③ · ㉣ 받은 답을 안 믿음 → ④ · ㉤ 답을 제 마을 자리에 둠 → ④ · ㉥ 나선 것을 다시 셈함 → ⑤
 'use strict';
 const path = require('path'), fs = require('fs'), vm = require('vm'), LB = require('./lib-bait');
 const ROOT = path.join(__dirname, '..'), rd = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8'), J = JSON.stringify;
@@ -50,7 +50,7 @@ function client(src, off) {
   const F = (list, o) => { reset(); go(Object.assign({ nbr: LEAD }, o)); say(list); return go(Object.assign({ nbr: LEAD }, o)); };
   r.tool = F({ ore_lead: q(1, 3) }, { tools: [] }); r.go = F({ ore_lead: q(1, 3) }); r.send = sent.find((m) => m.kind === 'ores');
   r.done = go({ nbr: LEAD, bag: { lead: 1 } }); r.give = go({ nbr: LEAD, at: 2, bag: { lead: 1 }, boards: { 2: { rows: [row('ore_lead', 1)], at: CLK.t + 5000 } } });
-  r.slow = F({ ore_lead: q(1, 70) }).trip; r.no = F({ ore_lead: null }).trip;
+  r.slow = F({ ore_lead: q(1, 70) }).trip; r.no = F({ ore_lead: null }).trip; r.edge = [F({ ore_lead: q(1, 24) }).trip, F({ ore_lead: q(1, 24) }, { nbr: [nb('ore_lead', 1, { steps: 1200, min: 10 })] }).trip];
   // ③
   const sec = (o) => { reset(); X.__I = inp(Object.assign({ nbr: LEAD }, o)); vm.runInContext('onbNbrOre(Object.assign({}, __I, { askSrc: {} }), __I.boards(1).nbr, 1, [])', X); say({ ore_lead: q(2, 3) }); const L = vm.runInContext('onbNbrOre(Object.assign({}, __I, { askSrc: {} }), __I.boards(1).nbr, 1, [])', X); return L[0] ? L[0].sec : null; };
   try { r.sec = [sec({}), sec({ tools: [] }), sec({ kg: 60 })]; } catch (e) { r.sec = [0, 0, 0]; }
@@ -67,7 +67,7 @@ const T = {
   a: (r) => r.none === 1 && r.long === 1 && r.near === 0 && r.trip === 0 && r.mat === 0 && r.hut === 0 && r.vv === 0 && J(r.wait) === '[1,0,1]',
   b: (r) => r.tool.trip === '2|ore_lead' && /나 마을이 납 광석 1개를 구한다고/.test(r.tool.t) && /가 마을 둘레에서 캐서 들고 갑니다/.test(r.tool.t) && r.tool.qv === 2 && r.go.i === '나에 낼 납 광석 캐기' && /12걸음/.test(r.go.t) && r.send && r.send.vid === 1 && r.send.n.ore_lead === 1,
   b2: (r) => r.done.trip === '2|ore_lead' && r.done.i === '나 마을로 가기' && /다 가졌습니다/.test(r.done.t) && r.give.deliver && r.give.qv === 2,
-  b3: (r) => r.slow === null && r.no === null,
+  b3: (r) => r.slow === null && r.no === null && J(r.edge) === '["2|ore_lead",null]',
   c: (r) => r.sec[0] > 0 && r.sec[1] > r.sec[0] + 60 && r.sec[2] > r.sec[0] + 60,
   d: (r) => r.once === 1 && r.same === 1 && r.moved === 2,
   d2: (r) => J(r.two) === '["ore_copper","ore_lead"]' && r.twoGo === '2|ore_lead',
@@ -79,7 +79,7 @@ ok(T.a(R), '① 권할 것이 없거나 15분을 넘을 때만 물음 · 제 광
 ok(OFF.none === 0 && OFF.long === 0 && OFF.go.trip === null, '① 끔 — 묻지도 권하지도 않음', J([OFF.none, OFF.long, OFF.go.trip]));
 ok(T.b(R), '② 곡괭이부터 · 있으면 광맥으로 · 물음에 제 마을과 모자란 수를 실음', J([R.tool.i, R.tool.t.slice(0, 60), R.go.i, R.go.t, R.send]));
 ok(T.b2(R), '② 가려낸 납으로 다 채우면 그 마을로 가서 납품', J([R.done.i, R.give.i, R.give.deliver]));
-ok(T.b3(R), '② 60분 넘게 걸리거나 광맥이 없으면 안 권함', J([R.slow, R.no]));
+ok(T.b3(R), '② 다 더해 30분을 넘거나(캐는 분만이 아니라) 광맥이 없으면 안 권함', J([R.slow, R.edge, R.no]));
 ok(T.c(R), '③ 곡괭이가 없으면 만드는 몫 · 무거운 광석이면 느린 걸음만큼 더 걸림', J(R.sec.map(Math.round)));
 ok(T.d(R), '④ 받은 답은 다시 안 묻고 · 새 품목도 같은 칸에서는 안 묻고 · 옮기면 한 번', J([R.once, R.same, R.moved]));
 ok(T.d2(R), '④ 제 마을 광석 답과 서로 밀지 않음', J([R.two, R.twoGo]));
@@ -88,8 +88,8 @@ console.log('\n미끼');
 const bait = (a, b, f) => { const s = LB.swap(LSRC, a, b); let red = false; try { red = s.n === 1 && !f(client(s.src)); } catch (e) { red = false; } return [red, `${s.n}`]; };
 let r;
 r = bait('home, need, !onbNbrOreDoor(I, home, L))', 'home, need, false)', T.a); ok(r[0], '미끼 ㉠ 문을 늘 엶 → ① 빨강 — 바꾼 자리 1곳', r[1]);
-r = bait('return c.m <= ONB_ORE_LONG;', 'return true;', T.b3); ok(r[0], '미끼 ㉡ 긴 문턱을 뺌 → ② 빨강 — 바꾼 자리 1곳', r[1]);
-r = bait('/ onbAskSlow(I, c.n * +((I.weights || {})[c.k] || 0));\n    return c.m', ';\n    return c.m', T.c); ok(r[0], '미끼 ㉢ 진 짐을 안 셈 → ③ 빨강 — 바꾼 자리 1곳', r[1]);
+r = bait('return c.sec <= ONB_NBR_ORE_MIN * 60;', 'return true;', T.b3); ok(r[0], '미끼 ㉡ 30분 금을 뺌 → ② 빨강 — 바꾼 자리 1곳', r[1]);
+r = bait('/ onbAskSlow(I, c.n * +((I.weights || {})[c.k] || 0));\n    return c.sec', ';\n    return c.sec', T.c); ok(r[0], '미끼 ㉢ 진 짐을 안 셈 → ③ 빨강 — 바꾼 자리 1곳', r[1]);
 r = bait('if (held || (mine && mine.list && items', 'if (held || (0 && items', T.d); ok(r[0], '미끼 ㉣ 받은 답을 안 믿음 → ④ 빨강 — 바꾼 자리 1곳', r[1]);
 r = bait('  if (onbNbrOreTake(msg)) return;', '', T.d2); ok(r[0], '미끼 ㉤ 답을 제 마을 자리에 둠 → ④ 빨강 — 바꾼 자리 1곳', r[1]);
 r = bait('if (T) return R.filter(', 'if (T) return []; if (0) return R.filter(', T.e); ok(r[0], '미끼 ㉥ 나선 것을 셈에서 뺌 → ⑤ 빨강 — 바꾼 자리 1곳', r[1]);
