@@ -41,7 +41,8 @@ const fd = () => [deal(Ev, 'crucian', 40, 'food', 9, 40), deal(Ev, 'minnow', 1, 
 ok(J(offArm(fd)) === J(on(fd)) && fd()[0].got >= 1, '① 삯이 곡식이면 켬과 끔이 같음(이미 열량으로 셈)', J(fd()));
 const post = () => { const E = { id: 'x', name: '시험', npcs: Array.from({ length: 100 }, (_, i) => ({ id: i })), houses: [], storage: { stone: 400 }, _consEMA: { fish: 0.05, herb: 0.05, stone: 1 }, _prodEMA: {}, _price: {} }, led = Ev.createLedger({ vidOf: () => 1, depositMap: M }), w = { day: 100, villages: [E], caravans: [] };
   led.prime(w); for (let d = 101; d < 108; d++) { w.day = d; led.scanDay(w, d, {}); } return led.board(1).map((r) => [r.item, r.qty, r.rewItem, IC.got(r.rewQty, led.deliverable.toEcon.get(r.rewItem), K)]); };
-const p0 = offArm(post), p1 = on(post);
+process.env.T2469_PAY_CAP = '0';   // 단위만 본다 — 삯 상한(판정 141 · 돌 6개 = 24 kg)은 test-t2469-pay-cap 몫
+const p0 = offArm(post), p1 = on(post); delete process.env.T2469_PAY_CAP;
 ok(J(p0) === '[["fish",1,"stone",68],["herb",1,"stone",97]]' && J(p1) === '[["fish",1,"stone",12],["herb",2,"stone",1]]', '② 새로 여는 부탁 — 끔 = 종전 · 켬 = 물고기 1개에 돌 12 · 약초는 삯이 1개가 되는 2개로 섬(0개 부탁 없음)', J([p0, p1]));
 
 // ⑥ [T2420] 마을 창 「갚는 것」도 게시판과 같은 낱개 수 — 단위 수(돌 116.36)를 그대로 적지 않는다

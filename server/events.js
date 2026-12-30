@@ -144,6 +144,9 @@ const CFG = {
   //   그 보상이 플레이어를 걷게 만드는 게 의뢰 생성기의 존재 이유다 — 보이지 않는 손으로 깎지 않는다.
   //   켜면 **게시된 보상이 등가보다 낮아진다**(그게 이 손잡이의 뜻이다). 기본값은 끔.
   REQ_REW_CAP: _num('EV_REQ_REW_CAP', 0),
+  // ★[T2469 · 재민 판정 141 「농사꾼 열흘치까지」] 부탁 하나 삯의 위 끝(곡식으로 친 값) = 농사꾼 하루 벌이 × 날. 하루 2.61 은 잰 값이다(51마을 가운데 · 보고 T2166 21줄) — 코드에 정본이 없어 여기 한 번만 적는다.
+  FARMER_DAY: _num('EV_FARMER_DAY', 2.61),
+  PAY_CAP_DAYS: _num('EV_PAY_CAP_DAYS', 10),
   BRIEF_N: _num('EV_BRIEF_N', 3),            // 촌장이 한 번에 전하는 건수
   // ★★[T7 2026-09-01] 복귀 브리핑 — 자리 비운 동안 **이 마을에 도달한** 사건을 몇 줄까지 전하는가.
   //   ⚠클라(`public/client/30-n-net.js`)의 말풍선은 `lines.slice(0, 3)` 이다 — 3 을 넘겨 보내면
@@ -350,7 +353,7 @@ function _t2389Pay(rewIt, u) {   // 삯 u 단위 → { n: 줄 낱개, paid: 그 
 }
 function _dueSet(req, due) { if (due && req.filled < req.qty) req.due = due; else delete req.due; }
 //   지금 남은 개수를 다 채우면 받을 삯(끝수까지 · 삯 단위). 아무도 안 낸 부탁은 약속한 삯 그대로다.
-function t2389Left(r) { return T2389_ON() && (r.filled > 0 || r.due) ? Math.max(0, (+r.rewQty || 0) * ((r.qty - r.filled) / r.qty) + (r.due || 0)) : r.rewQty; }
+function t2389Left(r) { return T2389_ON() && (r.filled > 0 || r.due) ? Math.min(r.cap != null ? r.cap : Infinity, Math.max(0, (+r.rewQty || 0) * ((r.qty - r.filled) / r.qty) + (r.due || 0))) : r.rewQty; }
 function _accSet(req, acc) { const a = Math.min(acc, req.filled); if (req.filled - a > 1e-9) req.acc = a; else delete req.acc; }
 
 // ★★[거래소 배치 2026-08-27] **물리 상한 부품 — 여기가 정본이다.**
@@ -1195,12 +1198,14 @@ function createLedger(opts) {
 
     // ★★[T2382 2026-12-25 · PM 카드 · 손잡이 `T2382_PAY_MIN1` 켬 기본 · `=0` = 종전] **삯이 가방에 0개로 드는 부탁은 세우지 않는다.**
     //   값(열량 짝 · 받는 쪽 내림)은 그대로다. 0개가 되는 삯은 건너뛰어 아래 ⓐ · ⓑ 가 다음 잉여를 고르고, 0개 아닌 삯이 하나도 없을 때만 개수를 올린다(ⓑ2).
-    const t82 = T2382_ON(), pays0 = (qty, c, rq) => t82 && !(t2382Items({ item, qty, rewItem: c.r, rewQty: rq }, DEL) >= 1);
+    //   ★[T2469] 상한을 씌운 약속으로 묻는다 — 삯감을 고르는 차례 · 갚을 수 있나(`payable`)는 상한 앞의 삯 그대로다.
+    const capped = (x, c) => t2469Cap(x, c.pRew, +prices.food || 0, DEL, cfg);
+    const t82 = T2382_ON(), pays0 = (qty, c, rq) => t82 && !(t2382Items(capped({ item, qty, rewItem: c.r, rewQty: rq }, c), DEL) >= 1);
     // ⓐ 요청량 그대로 전액 지급 가능한 잉여
     for (const c of cands) {
       if (c.payable <= 0) continue;
       const rq = rewFor(wantQty, c);
-      if (rq <= c.payable && !pays0(wantQty, c, rq)) return { vid: s.vid, item, qty: wantQty, filled: 0, rewItem: c.r, rewQty: rq, day, fit: 'full' };
+      if (rq <= c.payable && !pays0(wantQty, c, rq)) return capped({ vid: s.vid, item, qty: wantQty, filled: 0, rewItem: c.r, rewQty: rq, day, fit: 'full' }, c);
     }
     // ⓑ 요청 축소 — 갚을 수 있는 만큼만 구한다. 가장 많이 구할 수 있는 후보를 고른다.
     let best = null;
@@ -1212,7 +1217,7 @@ function createLedger(opts) {
       const rq = rewFor(q, c);
       if (rq > c.payable) continue;
       if (pays0(q, c, rq)) continue;
-      if (!best || q > best.qty) best = { vid: s.vid, item, qty: q, filled: 0, rewItem: c.r, rewQty: rq, day, fit: 'shrunk' };
+      if (!best || q > best.qty) best = capped({ vid: s.vid, item, qty: q, filled: 0, rewItem: c.r, rewQty: rq, day, fit: 'shrunk' }, c);
     }
     if (best) { stats.reqShrunk++; return best; }
     // ⓑ2 ★[T2382] 어느 삯으로도 0개 — 삯 1개가 되는 가장 적은 개수로 올려 세운다(가장 덜 올리는 삯 · 같으면 위 차례).
@@ -1222,10 +1227,11 @@ function createLedger(opts) {
       for (const c of cands) {
         const q0 = Math.min(wantQty, Math.floor((c.payable * c.pRew) / (pWant * (1 + cfg.REQ_PREMIUM))) || 0), rq0 = q0 >= 1 ? rewFor(q0, c) : 0;
         if (!(rq0 > 0) || rq0 > c.payable) continue;
-        const g = t2382Min(item, c.r, DEL), q = g != null ? g : t2382Climb(q0, (n) => t2382Items({ item, qty: n, rewItem: c.r, rewQty: rewFor(n, c) }, DEL));
+        const g = t2382Min(item, c.r, DEL), q = g != null ? g : t2382Climb(q0, (n) => t2382Items(capped({ item, qty: n, rewItem: c.r, rewQty: rewFor(n, c) }, c), DEL));
         const x = { vid: s.vid, item, qty: q, filled: 0, rewItem: c.r, rewQty: g != null ? rq0 : rewFor(q, c), day, fit: 'raised' }, u = _t2382View(x, DEL);
         if (!(q <= q0 * T2382_MAX_UP) || (u != null ? u : x.rewQty) > c.payable) continue;
-        if (!up || q < up.qty) up = x;
+        if (pays0(q, c, x.rewQty)) continue;   // ★[T2469] 상한 안에서는 낱개 하나도 못 주는 삯감
+        if (!up || q < up.qty) up = capped(x, c);
       }
       if (up) { stats.reqRaised = (stats.reqRaised | 0) + 1; return up; }
     }
@@ -1554,7 +1560,7 @@ function createLedger(opts) {
     //   ★[T2389] 끝수 칸이 없던 때 일부 찬 부탁(`due` 없음) — 남은 몫을 다 채우면 종전처럼 round(남은 삯)을 받게 모자란 끝수를 채워 둔다(올리기 앞의 약속이 줄지 않게). 열량대로 치는 부탁은 낸 열량만큼이라 0.
     let due = +req.due || 0;
     if (T2389_ON() && req.due == null && f > 0 && t2276RewView(req, DEL) == null) { const rest = (+req.rewQty || 0) * ((q - f) / q); due = Math.max(0, Math.round(rest) - rest); }
-    s.reqs.set(req.item, { vid, item: req.item, qty: q, filled: f, rewItem: req.rewItem, rewQty: +req.rewQty || 0, day: req.day | 0, ...(f - a > 1e-9 ? { acc: a } : {}), ...(T2389_ON() && due ? { due } : {}) });
+    s.reqs.set(req.item, { vid, item: req.item, qty: q, filled: f, rewItem: req.rewItem, rewQty: +req.rewQty || 0, day: req.day | 0, ...(f - a > 1e-9 ? { acc: a } : {}), ...(T2389_ON() && due ? { due } : {}), ...(req.cap != null ? { cap: +req.cap } : {}) });
     return true;
   }
 
@@ -1782,7 +1788,9 @@ function _t2276GI() { try { return require('./trade').t2276GameItems(); } catch 
 //   까닭: 부탁 삯 = 개수 × (부탁 값 ÷ 삯 값) × 1.2 의 "값"은 곳간 **한 단위**의 값(생선 1 단위 = 2,450 kcal)인데 "개수"는 가방 **낱개**다. 피라미 한 마리는 0.0071 단위라 가을 어촌1 이
 //   단위 하나 값(돌 640개)을 피라미 한 마리에 냈다. 삯이 먹을 것이면 위 T2276 이 이미 열량으로 고친다 — 열량 없는 삯만 남은 같은 어긋남. 값 · 삯 품목 차례 · 약속(`rewQty`)은 0줄.
 const T2416_ON = () => process.env.T2416_PAY_UNIT !== '0';
-function t2276RewView(req, D) {
+//   ★[T2469] 상한이 붙은 부탁(`req.cap`)은 아직 줄 수 있는 삯을 넘게 보이지 않는다. 일부 찬 줄은 이 값 × 남은 몫이 남은 삯이라 그 비로 되돌려 견준다.
+function t2276RewView(req, D) { const w = _t2276Rew(req, D); return w != null && req.cap != null ? +Math.min(w, req.cap * (req.filled > 0 && req.qty > req.filled ? req.qty / (req.qty - req.filled) : 1)).toFixed(6) : w; }
+function _t2276Rew(req, D) {
   if (!req || !D) return null;
   const GI = _t2276GI(); const its = D.items.get(req.item) || [];
   if (!GI.size || !its.length || !its.every((it) => GI.has(it))) return null;
@@ -1811,9 +1819,29 @@ function _t2382Pay(item, rewItem, D) {
 }
 function t2382Items(req, D) {   // 게시판에 보이는 삯이 가방 낱개 몇 개인가(정산 ③ 과 같은 환산)
   const rewIt = D.toEcon.get(req.rewItem); if (!rewIt) return 0;
+  if (req.cap != null && !(_t2382Got(rewIt, req.cap) >= 1)) return 0;   // ★[T2469]
   const f = _t2382Pay(req.item, req.rewItem, D);
   const w = f || !T2416_ON() ? null : _t2382View(req, D);   // ★[T2416]
-  return f ? f(req.qty).n : _t2382Got(rewIt, w != null ? w : +req.rewQty || 0);
+  return f ? (req.cap != null ? Math.min(f(req.qty).n, _t2382Got(rewIt, req.cap)) : f(req.qty).n) : _t2382Got(rewIt, w != null ? w : +req.rewQty || 0);
+}
+// ★★[T2469 2026-12-30 · 재민 판정 141 「농사꾼 열흘치까지」 · 손잡이 `T2469_PAY_CAP` 켬 기본 · `=0` = 종전] **부탁 하나가 주는 삯의 위 끝 = 곡식으로 친 값 열흘치(26) · 가볍게 걷는 짐 한도(25 kg) 가운데 작은 쪽.**
+//   까닭: 나무 10개에 곡식 1,524개(1,067 kg)를 주는 마을이 있었다. 튀는 삯만 자르고 삯감 차례 · 개수 · 마을 값은 안 만진다. 서 있던 부탁(칸 없는 줄)은 약속대로다.
+//   곡식으로 친 값: 먹을 것 = 열량(판정 131) · 그 밖 = 그 마을 오늘 값의 비. 짐 한도는 `carry.js CFG.CAP_KG`(지게 앞 맨몸), 무게는 `weights.js` 가 정본이다.
+//   개수대로 갚는 부탁은 약속(`rewQty`)을 바로 줄인다. 낸 낱개의 열량 · 단위대로 갚는 부탁(물고기 · 사냥 고기)은 큰 것을 내면 보인 삯보다 더 받으므로, 아직 줄 수 있는 양을 `cap` 으로 들고 다니며 준 만큼 줄인다(DB `rew_cap`).
+const T2469_ON = () => process.env.T2469_PAY_CAP !== '0';
+function t2469Max(rewItem, pRew, pFood, D, C) {   // 삯 품목 단위로 얼마까지(가방 낱개에 맞춰 내림)
+  const it = D.toEcon.get(rewItem), K = _kcal(); if (!it) return Infinity;
+  let kg = 0, W = 0; try { kg = +require('./carry').CFG.CAP_KG; W = +require('./weights').kgOfOrDefault(it); } catch (e) {}
+  const one = _t2389One(it), val = C.FARMER_DAY * C.PAY_CAP_DAYS, eat = !!(K && K.kcalOf(it) > 0);
+  const nV = eat ? val / one : (pRew > 0 && pFood > 0 ? val * pFood / pRew : Infinity), nW = kg > 0 && W > 0 ? kg / W : Infinity;
+  const n = Math.min(nV, nW); return Number.isFinite(n) ? Math.floor(n + 1e-6) * one : Infinity;
+}
+function t2469Cap(x, pRew, pFood, D, C) {
+  if (!T2469_ON()) return x;
+  const m = t2469Max(x.rewItem, pRew, pFood, D, C);
+  if (!Number.isFinite(m)) return x;
+  if (_t2382View(x, D) != null) x.cap = +m.toFixed(6); else if (x.rewQty > m) x.rewQty = +m.toFixed(6);
+  return x;
 }
 function t2382Climb(q0, itemsAt) {   // itemsAt(q) ≥ 1 인 가장 작은 q ≥ q0(개수에 줄지 않는 함수) — 두 배씩 올라가 반씩 좁힌다
   let hi = Math.max(1, q0), lo = hi - 1;
@@ -1898,7 +1926,10 @@ function deliverToVillage(a) {
   //   ★[T1341] 켬 — 갚음이 없으니 갚을 수 있나도 안 본다(머리 손잡이 주석 · 끔 = 이 줄 그대로).
   const _rewRes = c.rewItem, _rewItem0 = D.toEcon.get(_rewRes);
   //   ★[T2389] 끝수까지 더해 이번에 줄 낱개를 정한다 — 갚을 수 있나도 그 양으로 본다. 낱개가 안 차면 줄 것이 없으니 그냥 받는다.
-  const pay = t89 && _rewItem0 ? _t2389Pay(_rewItem0, c.rew + ((c.req && c.req.due) || 0)) : null;
+  //   ★[T2469] 상한이 붙은 부탁은 끝수까지 더해도 아직 줄 수 있는 양을 안 넘는다(나눠 내도 합이 같다).
+  const cap = c.req && c.req.cap != null ? Math.max(0, c.req.cap) : Infinity;
+  if (c.rew > cap) c = Object.assign({}, c, { rew: cap });
+  const pay = t89 && _rewItem0 ? _t2389Pay(_rewItem0, Math.min(cap, c.rew + ((c.req && c.req.due) || 0))) : null;
   if (pay) c.rew = pay.paid;
   if (c.rew > 0 && !T1341_OWN_HOUSE) {
     const have = Math.floor(+((v.storage || {})[_rewRes] || 0));
@@ -1946,6 +1977,7 @@ function deliverToVillage(a) {
       inventory[rewPlayerItem] = (inventory[rewPlayerItem] || 0) + give; rewN = give;
     } else { rewPaid = 0; }
   }
+  if (cap < Infinity) c.req.cap = +Math.max(0, cap - rewPaid).toFixed(6);
   return { ok: true, take: c.take, refused: want - pick.n, taken: dep.taken, moved: dep.moved, ...(asRes ? { asRes } : {}), ...(badItems.length ? { spoiled: badItems } : {}),
     rew: rewPaid, rewN, rewRes, rewItem: rewPlayerItem, done: c.done, req: c.req, ...(pay && c.req && c.req.due > 0 ? { dueN: c.req.due / _t2389One(rewPlayerItem) } : {}) };   // ★[T2389] `dueN` = 쌓인 끝수(낱개)
 }
@@ -1955,6 +1987,6 @@ module.exports = { createLedger, CFG, TYPES, DEED_TYPES, DEED_FOREIGN, warWa, wa
   blurMag,   // ★[T127] 뭉갬 정본 — 하네스·계측기가 **이 함수**를 부른다(사본 금지)
   yearDaysOf, seasonStartOf, calendarOf, yearOf, yearSpanOf, springYearOf,
   buildDeliverable, requestItems, t2386Grilled, t2401Bird, t2386Slack: _slackOf, deliverToVillage, pricesOf, pricesFresh, pricesFreshOf, T1161_TWO_PRICES, payableQty,
-  T2389_ON, t2389Left, T2382_ON, t2382Items, t2382Min, t2382Whole, t2382Short,
+  T2469_ON, t2469Max, T2389_ON, t2389Left, T2382_ON, t2382Items, t2382Min, t2382Whole, t2382Short,
   t2441Use,   // ★[T2441] 바로잡은 하루 쓰임(읽기만 · 하네스 · 마을 창이 같은 함수를 부른다)
   T1341_OWN_HOUSE };   // ★[T1341] 의뢰 갚음 0 손잡이(끔 기본) — 온보딩 · 게시판 · 존이 같은 값을 읽는다(사본 0)
