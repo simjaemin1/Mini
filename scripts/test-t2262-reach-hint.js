@@ -24,7 +24,7 @@ const ROOT = path.join(__dirname, '..');
 const ZFILE = path.join(ROOT, 'server', 'zone.js');
 const BAITS = {
   b1: [['const r = S.res, C = (t) => t * 32 + 16, steps = Math.max(1, Math.round(r.d));', 'const r = S.res, C = (t) => t * 32 + 16, steps = Math.max(1, Math.round(Math.hypot(r.path[r.path.length - 1][0] - r.sx, r.path[r.path.length - 1][1] - r.sy)));']],
-  b2: [['if (_t2262Known(p.x, p.y) == null) { _t2262Stat.out++;', 'if (false) { _t2262Stat.out++;']],
+  b2: [['if (!kept && _t2262Known(p.x, p.y) == null) { _t2262Stat.out++;', 'if (false) { _t2262Stat.out++;']],
   b3: [['if (now - (_t2262Last.get(key) || 0) < T2262_GAP_MS || _t2262Q.some((q) => q.pid === p.playerId && q.kind === kind)) { _t2262Stat.gated++; return; }', '']],
   b4: [['if (made) { let n = 0; for (const p of players.values()) if (p && !p.isNpc && p.ws && Onboarding.pushState(p)) n++;', 'if (false) { let n = 0;']],
   b5: [['const S = _t2262Open(p.x, p.y, true, T2190_FAR_STEPS, null);', 'const S = _t2262Open(p.x, p.y, false, T2190_FAR_STEPS, null);']],
