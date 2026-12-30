@@ -4503,6 +4503,20 @@ function onbPackGo(I, p, H) {
   const D = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), v = (kg) => onbLoadMul(kg / C.cap), home = D(me, L), t = p.target, go = t ? D(me, t) : home, back = t ? D(t, L) : home, kg = C.kg, less = kg - H.kg;
   return home / v(kg) + back / v(less) + back / v(less + add) < go / v(kg) + back / v(kg + add);
 }
+//   ★★[T2465 덧 2026-12-30 · PM] 집터까지 걷는 길이 없으면(막힘 · 찾는 둘레 밖) 곧은 쪽으로 보내지 않고 가린 칸을 그대로 둔다 — 여름 광산4 손님이 이웃 마을에서 돌아오다 강 건너 집터를 곧은 쪽으로만 듣고 22분을 섰다.
+//     그때 가린 칸 「마을로 돌아가기」는 걷는 길 522걸음을 알고 있었다. 그 길 물음과 집터 물음은 같은 자리(`spot`)를 쓰므로, 돌아오는 길이 그 물음을 쓰는 동안은 집터를 따로 묻지 않는다(집터는 그 마을에 있다).
+//     "없음"은 그 자리에서 몇 걸음 안에서는 다시 묻지 않는다 — 가린 칸이 같은 물음을 쓰면 두 글이 번갈아 뜬다.
+let onbPackNo = null;   // 집터 길이 없다고 들은 자리 { key: 집터 칸, x, y }
+function onbPackShut(I, p) {
+  const L = I.packLot, me = I.me, off = I.off || { x: 0, y: 0 }, cell = I.wordsCell; if (!L || !me || !I.reach || !(cell > 0)) return false;
+  if (p.tripStep && p.trip && p.trip.back && p.reach !== ONB_REACH_TRIP) return true;
+  const key = `${Math.floor((L.x - off.x) / cell)}_${Math.floor((L.y - off.y) / cell)}`, N = onbPackNo;
+  if (N && N.key === key && Math.hypot(N.x - me.x, N.y - me.y) < ONB_HUT_REED_R * cell) return !N.out || !!p.reach;
+  onbPackNo = null;
+  const A = I.reach(ONB_REACH_SPOT, key); if (!A || A.item !== key || A.ok || A.line) return false;
+  onbPackNo = { key, x: me.x, y: me.y, out: !!A.out };
+  return !A.out || !!p.reach;   // 둘레 밖이면 막혔는지 모른다 — 걷는 길을 아는 칸만 남긴다
+}
 function onbPayPack(I, p) {
   if (!p || p.btn || p.deliver || p.veinStep === 'pack') return p;
   if (p.step && p.step.do === 'craft') return p;   // ★[T2430] 재료가 다 있으면 만드는 것이 먼저 — 선 자리에서 만들고, 만들면 짐이 준다
@@ -4510,7 +4524,7 @@ function onbPayPack(I, p) {
   const T = I.toolCfg || {}, home = !!(I.lotFloor && I.packLot), on = home && I.packLot.on, L = I.itemKo ? I.itemKo(H.k) : String(H.k), what = `${L} ${H.n}개`;
   if (home && !on && (p.body || (p.stage === 'build' && !p.target && !p.spotWay))) return p;   // 선 자리에서 짓는 걸음은 걷지 않는다 — 짐 줄만 말한다
   if (!home && !(ONB_PACK_KEEP[H.k] || (T.bare || {})[H.k] || (T.via || {})[H.k])) return p;
-  if (home && !on && !onbPackGo(I, p, H)) return p;   // ★[T2465]
+  if (home && !on && (!onbPackGo(I, p, H) || onbPackShut(I, p))) return p;   // ★[T2465]
   const why = `짐이 무거워 걸음이 느립니다(짐 ${Math.round(I.carry.kg)} kg · 가벼울 때 ${Math.round(I.carry.cap)} kg). 쓸 만큼만 지고 나머지 ${what}는 `;
   const keep = '집터에 둔 짐은 사라지지 않지만 다른 사람이 주울 수 있습니다. 내 상자가 있으면 상자에 넣어도 됩니다.';
   const base = { stage: 'self', item: '무거운 짐 내려놓기', place: p.place, target: null, payPack: true }, drop = { btn: 'drop', btnLabel: `${what} 내려놓기`, dropLot: { item: H.k, n: H.n } };

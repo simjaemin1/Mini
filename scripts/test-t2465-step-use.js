@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @regress
-// @bait 5
+// @bait 6
 // === scripts/test-t2465-step-use.js — 재료를 모으거나 쓰라는 칸마다, 내려놓은 뒤에도 그 걸음을 할 수 있다 (T2465) ===
 // ★왜 [지시 T2465] 집터를 세 칸 넓힐 나무 아홉이 드는데 「무거운 짐 내려놓기」가 여덟만 남기게 해, 가을 광산4 손님이 하나를 구하러 백 걸음을 일곱 번 오갔다. 넓히는 칸이 쓸 몫(`use`)을 안 실었다.
 // 클라(vm · 제품 글자 · 칸은 진짜 셈 함수가 낸 것 · kg · 단계 · 걸음 곡선은 서버 표):
@@ -9,7 +9,8 @@
 //   ③ 집터에 둔 몫 — 모자란 것만 구하러 보내고, 다 있으면 거기서 주우라 함(단추 하나로 다 줍기)
 //   ④ 구하러 나선 길에서 남는 것만 덜러 집터까지 되돌리지 않음 · 집터가 바로 곁이면 종전대로 덞 · 쓸 것이 다 모였으면 종전
 //   ⑤ 다 지면 걸음 곡선의 바닥까지 느려지는 양 — 칸을 나눠 잡으라 함 · 부탁은 모은 만큼 먼저 내라 함
-// 미끼: ㉠ 넓히는 칸이 쓸 몫을 안 실음 → ① · ㉡ 바닥에 둔 것을 안 셈 → ③ · ㉢ 늘 덜러 되돌림 → ④ · ㉣ 돌덩이를 부탁 몫으로 안 봄 → ① · ㉤ 나눠 잡기를 안 말함 → ⑤
+//   ⑥ 집터까지 걷는 길이 없으면(강 건너) 곧은 쪽으로 덜러 보내지 않고 가린 칸을 둠 — 이웃에서 돌아오는 길(집터를 따로 안 물음) · 다른 칸은 한 번 듣고 열두 걸음 안에서는 안 되물음 · 길이 있거나 모르면 종전
+// 미끼: ㉠ 넓히는 칸이 쓸 몫을 안 실음 → ① · ㉡ 바닥에 둔 것을 안 셈 → ③ · ㉢ 늘 덜러 되돌림 → ④ · ㉣ 돌덩이를 부탁 몫으로 안 봄 → ① · ㉤ 나눠 잡기를 안 말함 → ⑤ · ㉥ 길이 없어도 집터로 보냄 → ⑥
 // `--table [70-lobby.js 길]` = ① 의 표만(보고용)
 'use strict';
 const path = require('path'), fs = require('fs'), vm = require('vm'), LB = require('./lib-bait');
@@ -116,12 +117,23 @@ const shares = (Z) => { const t = Z.txt(sh(Z, fix({ rest: 45, bag: { wood: 1 } }
 ok(shares(C).every(Boolean), '⑤ 다 지면 못 걷는 양 — 한 칸 몫씩 · 걸을 만하면 세 칸 몫 · 나무 40개 부탁은 나눠 내라 · 15개는 그런 말 없음', J(shares(C)));
 ok(J(vm.runInContext('ONB_LOAD_CURVE', C.X)) === J(MC), '⑤ 화면의 걸음 곡선 = 서버');
 
+// ⑥ 가린 칸 p 하나마다 [말한 칸 이름, 집터를 물은 번] — ans = 서버의 집터 길 답
+const KEY = `${SITE.x / S}_${SITE.y / S}`, NO = { ok: false, item: KEY }, OUT = { ok: false, out: true, item: KEY }, WAY = { ok: true, item: KEY, dir: '북쪽', n: 9, steps: 120, x: 0, y: 0 };
+const BACK = { stage: 'quest', tripStep: true, item: '마을로 돌아가기', target: null, trip: { back: true }, guide: ['마을은 걸어서 모두 522걸음쯤입니다.'] }, REST = { stage: 'rest', item: '쉬어 가기', target: null, guide: ['쉽니다.'] };
+const shut = (Z, p, ans, me) => { let n = 0; const i = Z.I({ me: me || P(-84, 0), lot: true, rest: 5, bag: { wood: 14 } }, { reach: (k, it) => { if (k !== 'spot') return null; n++; return ans && ans.item === it ? ans : null; } }), q = Z.call('onbPayPack', i, Object.assign({}, p)); return [q.payPack ? '덜기' : '그대로', n]; };
+const river = (Z) => [shut(Z, Object.assign({ reach: 'spot' }, BACK), null), shut(Z, BACK, NO), shut(Z, Object.assign({ reach: 'trip' }, BACK), WAY)];
+const R6 = river(client(LSRC)), Z2 = client(LSRC), again = [shut(Z2, REST, NO), shut(Z2, REST, null, P(-80, 0)), shut(Z2, REST, WAY, P(-60, 0))], Z3 = client(LSRC), unk = [shut(Z3, REST, null)[0], shut(Z3, REST, OUT)[0], shut(Z3, Object.assign({ reach: 'vein' }, REST), OUT, P(-83, 0))[0]];
+ok(J(R6) === J([['그대로', 0], ['그대로', 0], ['덜기', 2]]), '⑥ 이웃에서 돌아오는 길 — 집터를 안 묻고 「마을로 돌아가기」 그대로 · 교역로 위에서 집터 길을 알면 집터로', J(R6));
+ok(J(again) === J([['그대로', 1], ['그대로', 0], ['덜기', 2]]), '⑥ 길이 없다는 답 — 가린 칸 그대로 · 네 걸음 옮겨도 안 되물음 · 스무 걸음 옮기면 다시 물음', J(again));
+ok(J(unk) === J(['덜기', '덜기', '그대로']), '⑥ 답 전 · 찾는 둘레 밖은 종전대로 곧은 쪽 · 걷는 길을 아는 칸은 남김', J(unk));
+
 console.log('\n미끼');
 const bait = (from, to, red) => { const s = LB.swap(LSRC, from, to); return s.n === 1 && red(s.src); };
 ok(bait('return Object.assign(f, { use, hutFix: true,', 'return Object.assign(f, { hutFix: true,', (s) => table(s).some((r) => r.lost.length && /넓힐/.test(r.name))), '미끼 ㉠ 넓히는 칸이 쓸 몫을 안 실음 → ① 빨강 — 바꾼 자리 1곳');
 ok(bait('all[k] = has(k) + (FL[k] | 0);', 'all[k] = has(k);', (s) => !floorCase(client(s)).ok), '미끼 ㉡ 바닥에 둔 것을 안 셈 → ③ 빨강 — 바꾼 자리 1곳');
-ok(bait('if (home && !on && !onbPackGo(I, p, H)) return p;', '', (s) => goes(client(s))[0] === true), '미끼 ㉢ 늘 덜러 되돌림 → ④ 빨강 — 바꾼 자리 1곳');
+ok(bait('(!onbPackGo(I, p, H) || onbPackShut(I, p))', 'onbPackShut(I, p)', (s) => goes(client(s))[0] === true), '미끼 ㉢ 늘 덜러 되돌림 → ④ 빨강 — 바꾼 자리 1곳');
 ok(bait(" || onbAskAlso(I, p, top.k)) return null;", ') return null;', (s) => table(s).some((r) => r.lost.length && /광석 부탁/.test(r.name))), '미끼 ㉣ 돌덩이를 부탁 몫으로 안 봄 → ① 빨강 — 바꾼 자리 1곳');
 ok(bait('Math.max(1, Math.min(n, Math.max(Math.min(', 'Math.max(n, Math.min(n, Math.max(Math.min(', (s) => !shares(client(s))[0]), '미끼 ㉤ 나눠 잡기를 안 말함 → ⑤ 빨강 — 바꾼 자리 1곳');
+ok(bait('!onbPackGo(I, p, H) || onbPackShut(I, p)', '!onbPackGo(I, p, H)', (s) => shut(client(s), BACK, NO)[0] === '덜기'), '미끼 ㉥ 길이 없어도 집터로 보냄 → ⑥ 빨강 — 바꾼 자리 1곳');
 console.log(`\n${fail ? '✗' : '✓'} ${pass} 통과 · ${fail} 실패`);
 process.exit(fail ? 1 : 0);
