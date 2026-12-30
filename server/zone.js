@@ -2306,6 +2306,7 @@ function serializeBody(p) {
     vital: { hp: p.hp, maxHp: p.maxHp, isDown: !!p.isDown, downedAt: p.downedAt || 0 },
   };
   if (T927_BODY_VER) o.sv = +p._saveVer || 0;   // ★[T927] 몸 버전(위) — 맨 끝 칸(끔 = 칸 없음 · 종전 바이트)
+  if (T2464_FISH_MIX && p.fishMix && p.fishMix.s > 0) o.fishMix = { s: p.fishMix.s, at: p.fishMix.at };   // ★[T2464] 요사이 낚은 몫 — 있을 때만(끔 = 칸 없음 · 종전 바이트)
   if (p.t1441g || p.t1441c || p.t1441x || p.t1441n) o.t1441 = Object.assign({}, p.t1441g ? { g: Object.assign({}, p.t1441g) } : {}, p.t1441c ? { c: p.t1441c.slice() } : {}, p.t1441x ? { x: 1 } : {}, p.t1441n ? { n: 1 } : {});   // ★[T1441] 말미 · 길 막기 기록 · NPC 추방 · 알림 — 있을 때만(끔 = 칸 없음)
   if (Number(p.memberCool) > 0) o.memberCool = +p.memberCool;   // ★[T1137] 다시 들 수 있는 때(epoch ms · 탈퇴 · 추방 뒤에만 선다 — 없으면 종전 바이트)
   if (p.feeOwe && typeof p.feeOwe === 'object' && Object.keys(p.feeOwe).length) o.feeOwe = Object.assign({}, p.feeOwe);   // ★[T1151] 수수료 끝수 장부(마을 id → 끝수 · 있을 때만)
@@ -2337,6 +2338,7 @@ function parseBody(raw, opts) {
   if (Number.isFinite(o.lastSeenDay)) out.lastSeenDay = o.lastSeenDay | 0;   // ★[T7]
   if (o.member && typeof o.member === 'object' && o.member.vid != null) out.member = o.member;   // ★[T11] 소속
   if (opts && opts.vitals && o.vital && typeof o.vital === 'object') out.vital = o.vital;
+  if (T2464_FISH_MIX && o.fishMix && typeof o.fishMix === 'object' && o.fishMix.s > 0 && Number.isFinite(o.fishMix.at)) out.fishMix = { s: +o.fishMix.s, at: o.fishMix.at };   // ★[T2464]
   if (Number.isFinite(o.sv)) out.sv = o.sv;   // ★[T927] 몸 버전 — 없으면(옛 행 · 끔 존) 칸도 없다
   if (Number.isFinite(o.memberCool) && o.memberCool > 0) out.memberCool = o.memberCool;
   if (o.t1441 && typeof o.t1441 === 'object') out.t1441 = o.t1441;   // ★[T1441]   // ★[T1137] 다시 들기 시각
@@ -2353,7 +2355,7 @@ function parseBody(raw, opts) {
     for (const [tn, val] of Object.entries(o)) {
       if (['hotkey1', 'toolItems', 'equipped', 'equipment', 'equipSlots', 'craftSkill', 'craftLog',
            'oreLedger', 'oreCarry', 'fishStats', 'body', 'kgLedger', 'lots', 'vital',
-           'lastSeenDay', 'member', 'sv', 'memberCool', 'feeOwe', 't1441', 't1494'].includes(tn)) continue;   // ★[T11] 'member' 추가 — 옛 도구 형식으로 오독되면 안 된다
+           'lastSeenDay', 'member', 'sv', 'memberCool', 'feeOwe', 't1441', 't1494', 'fishMix'].includes(tn)) continue;   // ★[T11] 'member' 추가 — 옛 도구 형식으로 오독되면 안 된다
       const mx = TOOL_MAX_DURABILITY[tn] || 100;
       let d = mx;
       if (typeof val === 'number' && val > 0) d = mx;
@@ -2416,6 +2418,7 @@ function _bodyInto(p, B, equipped) {
   p.downedAt = (V && V.downedAt) || 0;
   if (T927_BODY_VER) p._saveVer = +B.sv || 0;   // ★[T927] 몸 버전 — 이 몸의 다음 저장은 이 차례 위에서 센다(끔 = 칸 없음)
   if (B.memberCool) p.memberCool = B.memberCool;
+  if (B.fishMix) p.fishMix = B.fishMix;   // ★[T2464] 요사이 낚은 몫 — 몸에 실려 왔을 때만
   if (B.t1441) { const _q = B.t1441; if (_q.g && _q.g.vid != null) p.t1441g = Object.assign({}, _q.g); if (Array.isArray(_q.c) && _q.c.length) p.t1441c = _q.c.slice(); if (_q.x) p.t1441x = 1; if (_q.n) p.t1441n = 1; }   // ★[T1441] 몸에 실려 왔을 때만   // ★[T1137] 다시 들기 시각 — 몸에 실려 왔을 때만(없으면 칸도 없다)
   if (B.feeOwe) p.feeOwe = B.feeOwe;               // ★[T1151] 수수료 끝수 장부 — 몸에 실려 왔을 때만
   if (B.t1494) p.t1494k = JSON.parse(JSON.stringify(B.t1494));   // ★[T1494] 아는 원한 — 몸에 실려 왔을 때만(켬 판)
@@ -13719,8 +13722,8 @@ function _castTargetFor(player, spotAt) {
 //   ⚠숙련(어부 `skills.fishing`)은 플레이어에 없어 1 · 물 마을이 없으면(노동권 밖 물) null = 종전 대본.
 const T2152_FISH_SAME_RULE = process.env.T2152_FISH_SAME_RULE === '1';
 const _t2152Stat = { n: 0, ms: 0 };
-function _t2152Wait(tgt, stock01, kg, spc, seed) {
-  const vil = SimVillages.waterVillageAt ? SimVillages.waterVillageAt(tgt.x, tgt.y) : null;
+function _t2152Wait(tgt, stock01, kg, spc, seed, far) {   // `far`(T2464 만 줌) = 150칸 밖 물도 가장 가까운 마을로
+  const vil = SimVillages.waterVillageAt ? SimVillages.waterVillageAt(tgt.x, tgt.y, far) : null;
   const ev = vil && vil.econ; if (!ev || !ev.land) return null;
   const E = require('../sim/economy-sim'), K = require('./kcal');
   const toolQ = (ev._toolQ != null) ? ev._toolQ : 1.4;
@@ -13731,7 +13734,27 @@ function _t2152Wait(tgt, stock01, kg, spc, seed) {
   const mean = u1 / unitsDay * Fishing.DAY_MS;
   const ms = Math.max(Fishing.CFG.WAIT_MIN_MS, Math.round(mean * (-Math.log(Math.max(1e-9, rng())) * Fishing.CFG.WAIT_JIT + (1 - Fishing.CFG.WAIT_JIT))));
   _t2152Stat.n++; _t2152Stat.ms += ms;
-  return { ms, mean, unitsDay, u1, vil: vil.name };
+  return { ms, mean, unitsDay, u1, vil: vil.name, full: E.JOBS.fisher.base * (+ev.land.water || 0) * toolQ };
+}
+// ★★[T2464 2026-12-30 · PM 카드 · 재민 물음 전] **하루치까지는 지금 빠르기, 많이 낚을수록 뜸하게** — 손잡이 `T2464_FISH_MIX`('1' 만 켬 · 끔 기본 = 아래 함수 셋이 다 무동작 · 저장 칸 0 · 쪽지 무변).
+//   왜(T2458): 지금 빠르기는 한 시간 낚시가 농부의 네 배, 어부와 똑같은 빠르기(`T2152_FISH_SAME_RULE`)만 켜면 새 손님이 굶는다.
+//   찬 몫 s = 요사이 낚은 econ 단위 ÷ 그 물 마을 어부의 하루 몫(재고가 가득할 때) · 하루(`Fishing.DAY_MS`)에 한 몫씩 도로 빈다(벽시계 — 어장 칸 되살림과 같은 시계라 나가 있어도 빈다).
+//   기다림 = 지금 + (어부 − 지금) × min(1, s). 문턱 없음 · 새 수 0. 한 마리의 어부 기다림이 지금보다 짧은 잔챙이는 지금 그대로(많이 낚았다고 더 잘 물지는 않는다).
+//   어느 물에서나 선다 — 노동권(150칸) 밖이면 가장 가까운 마을의 어부 몫(`waterVillageAt` 의 `far`). 물가에 어부가 설 마을이 하나도 없으면 종전.
+//   칸 `player.fishMix = { s, at }` 는 몸에 실려 저장 · 다시 붙기 · 존 넘기를 같이 넘는다(낚은 적이 있을 때만 생긴다).
+const T2464_FISH_MIX = process.env.T2464_FISH_MIX === '1';
+function _t2464Fill(player, now) {
+  const m = player.fishMix; if (!m || !(m.s > 0)) return 0;
+  return Math.max(0, m.s - Math.max(0, now - m.at) / Fishing.DAY_MS);
+}
+function _t2464Caught(player, f, gotKg, now) {   // 손에 든 만큼 찬다(놓친 것 · 빈 바늘은 안 찬다)
+  if (!(f.mixDay > 0)) return;
+  const K = require('./kcal'), u = +K.econUnitsOf(f.species || 'fish', 1, gotKg) || +K.econUnitsOf('fish', 1, gotKg) || 0;
+  player.fishMix = { s: +(_t2464Fill(player, now) + u / f.mixDay).toFixed(6), at: now };
+}
+function _t2464Say(s) {   // 던질 때 까닭 한 토막 — 찬 몫만 말한다(이번 기다림의 길이를 말하면 무엇이 물지 미리 샌다)
+  const n = Math.round(Math.min(1, s) * 10);
+  return n < 1 ? '' : n > 9 ? '요사이 어부 하루치를 다 낚아 입질이 뜸합니다. 쉬면 다시 잦아집니다. ' : `요사이 어부 하루치의 ${n}할쯤 낚아 입질이 그만큼 뜸합니다. `;
 }
 function _fishStats(player) {
   if (!player.fishStats || typeof player.fishStats !== 'object') {
@@ -13824,10 +13847,13 @@ function tryFishCast(player, tells) {
   const _spc = Fishing.T593_SEA ? _t593Pick(tgt.sp, tgt.x, tgt.y, _SEED.step(_seed ^ 0x85ebca6b), _day) : null;
   const pl = Fishing.plan(tgt.sp, stock01, now, _SEED.seedRand(_seed), (_spc && (Fishing.T593_KG||require('./fish-goods').ON)) ? require('./fish-goods').ON?require('./fish-goods').bodyKg(_spc.id,_spc.kg):_spc.kg : undefined);   // ★[T593] `T593_KG=0` 이면 종전 무게 분포
   if (T2152_FISH_SAME_RULE) { const _w52 = _t2152Wait(tgt, stock01, pl.kg, _spc, _seed); if (_w52) { pl.waitMs = _w52.ms; pl.biteAt = now + _w52.ms; } }   // ★[T2152] 켬 = 어부 하루 몫의 식으로 기다림(끔 = 이 줄 무동작)
+  const _mix = T2464_FISH_MIX ? _t2152Wait(tgt, stock01, pl.kg, _spc, _seed, true) : null, _mixS = _mix ? _t2464Fill(player, now) : 0;   // ★[T2464] 찬 몫만큼 어부 기다림 쪽으로(끔 = null = 무동작)
+  if (_mix) { pl.waitMs = Math.round(pl.waitMs + Math.max(0, _mix.ms - pl.waitMs) * Math.min(1, _mixS)); pl.biteAt = now + pl.waitMs; }
   player._fish = {
     state: 'wait', x: tgt.x, y: tgt.y, cx, cy, sp: tgt.sp,
     biteAt: pl.biteAt, kg: pl.kg, windowMs: pl.windowMs, castAt: now, stock01,
   };
+  if (_mix) player._fish.mixDay = _mix.full;   // ★[T2464] 이 물의 어부 하루 몫 — 낚으면 이것으로 나눠 찬다
   if (T2354_BITE_SEEN && tells) player._fish.tells = true;   // ★[T2354] 이 화면은 문 찌를 그리면 알린다
   if (_spc) { player._fish.day = _day; player._fish.species = _spc.id; }   // ★[T593] 던질 때 정한 그 종 · 그날(철)
   if (pl.fightMs > 0) player._fish.fightMs = pl.fightMs;   // ★[T609 ②] 싸움 길이(켬만 — 끔이면 `plan` 이 이 칸을 안 낸다)
@@ -13836,7 +13862,7 @@ function tryFishCast(player, tells) {
   const _hk = Fishing.T593_SEA ? tgt.sp : Fishing.spotAt(_terrain, ZONE_ID, tgt.x, tgt.y);
   send(player.ws, { type: 'fish_state', state: 'wait', x: tgt.x, y: tgt.y,
     hint: `🎣 던진 곳 — ${_hk.kind === 'sea' ? (_hk.spot === 'mouth' ? '강어귀' : '바다') : (_hk.kind === 'lake' ? '잔잔한 물' : '흐르는 물')}` });
-  send(player.ws, { type: 'notice', text: '🎣 낚싯줄을 던졌습니다. 찌가 흔들리면 Shift+F를 누르십시오.' });
+  send(player.ws, { type: 'notice', text: `🎣 낚싯줄을 던졌습니다. ${_mix ? _t2464Say(_mixS) : ''}찌가 흔들리면 Shift+F를 누르십시오.` });
   // ★[T1065] 던질 때마다 낚싯대 내구 1(도구가 쓰일 때 1 — 채집 · 공격과 같은 문법) · 끔 = 낚싯대가 없다(종전)
   if (T1065_TOOL_GATE && !player.isNpc) { const _rod = getEquippedTool(player); if (_rod && _rod.type === 'crude_rod') consumeEquippedDurability(player, 1); }
 }
@@ -13917,6 +13943,7 @@ function _fishLand(player, f, now) {
   Carry.noteInstance(player, sp, gotKg, zoneGameDay());        // ★개체 kg 원장 — 취득일도 같이(펼친 줄이 신선도를 말한다)
   Lots.note(player, sp, n, zoneGameDay());                     // 식품 로트(취득일)
   st.caught++; st.kg = +(st.kg + gotKg).toFixed(2);
+  if (T2464_FISH_MIX) _t2464Caught(player, f, gotKg, now);   // ★[T2464] 오늘 찬 몫(끔 = 무동작)
   const isRecord = gotKg > st.maxKg;
   if (isRecord) st.maxKg = +gotKg.toFixed(2);
   // ★일관성 — 그 수역 마을의 어장 상한을 지금 재고로 다시 매긴다(NPC 어부가 같은 물을 쓴다).

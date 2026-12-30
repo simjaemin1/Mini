@@ -27448,13 +27448,14 @@ let _rgMod = undefined;
 function _regionMod() { if (_rgMod === undefined) { try { _rgMod = require('./region-profiles'); } catch (e) { _rgMod = null; } } return _rgMod; }
 
 // 이 물 좌표(px)를 자기 어장으로 치는 마을 — 노동권(sustain.LABOR_R 셀) 안에서 가장 가까운 곳.
-function waterVillageAt(px, py) {
+//   ★[T2464] `far` = 노동권 밖이어도 어부가 설 물이 있는(`land.water` > 0) 가장 가까운 마을(안 주면 종전 그대로)
+function waterVillageAt(px, py, far) {
   const S = require('./sustain');
   const cx = Math.floor(px / SZ), cy = Math.floor(py / SZ);
   let best = null, bd = Infinity;
   for (const v of state.villages) {
     const d = Math.hypot(v.ccx - cx, v.ccy - cy);
-    if (d > S.LABOR_R) continue;
+    if (far ? !(v.econ && v.econ.land && +v.econ.land.water > 0) : d > S.LABOR_R) continue;
     if (d < bd) { bd = d; best = v; }
   }
   return best;
