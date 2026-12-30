@@ -32091,6 +32091,52 @@
    "why": "srv",
    "srv": true
   },
+  "test-t2473-walk-way.js": {
+   "cls0": "다",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 45.6,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 46.4,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 53.9,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 59.9,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 58.7,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "다",
+   "child": [
+    "spawn node",
+    "spawnSync node"
+   ],
+   "cls": "다",
+   "maxSec": 59.9,
+   "same5": true,
+   "srv": true,
+   "core": false,
+   "why": "srv"
+  },
   "test-t2474-fast-ask.js": {
    "cls0": "가",
    "runs": [
