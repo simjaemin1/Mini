@@ -81,14 +81,13 @@ const c5 = (s) => { const Z = client(s), one = (est, vid, ago) => { Z.X.__a = { 
   ok(J(c4(LSRC)) === J(['그대로', '덜기']), '★④ 집터까지 돌아 500걸음이면 재료부터 · 네 걸음이면 덞', J(c4(LSRC)));
   ok(J(c5(LSRC)) === J(['다시', '그대로', '그대로', '그대로']), '★⑤ 어림이던 광석 답은 마을 길 답이 오면 다시 묻는다', J(c5(LSRC)));
   console.log('미끼');
-  const z = (k, c, m) => { const r = N[k] || {}; ok(r.n === 1 && !!r.m && c(r.m), `미끼 ${m}`, `바꾼 자리 ${r.n} · ${J(r.m)}`); };
-  z('a', (m) => m.est === true && m.steps === N.before.steps, '㉠ 마을 길 지도를 안 읽음 → ① 빨강');
-  z('b', (m) => m.steps === N.before.steps, '㉡ 못 푼 칸의 아래 끝을 버림 → ① 빨강');
-  z('c', (m) => !m.ok, '㉢ 제 집터인지 안 봄 → ② 빨강');
-  z('d', (m) => !m.ok && m.out, '㉦ 310걸음 밖에서 끊김 → ② 빨강');
-  const cl = (from, to, red, m) => { const r = LB.swap(LSRC, from, to); ok(r.n === 1 && red(r.src), `미끼 ${m}`, `바꾼 자리 ${r.n}`); };
-  cl("return !!(A && A.item === String(g) && A.ok && !A.out);", 'return false;', (s) => c3(s)[0] === '덜기' && c3(s)[1] === '덜기', '㉣ 물음표 단 칸만 걷는 길을 안다고 봄 → ③ 빨강');
-  cl('return !!(H && A.around && +A.steps > 0 && !onbPackGo(I, p, H, +A.steps));', 'return false;', (s) => c4(s)[0] === '덜기', '㉤ 도는 길을 다시 안 견줌 → ④ 빨강');
-  cl('if (msg.kind === ONB_REACH_HOME && msg.ok) onbOreAgain(msg.item);', '', (s) => c5(s)[0] === '그대로', '㉥ 광석을 다시 안 물음 → ⑤ 빨강');
+  const z = (k, c) => { const r = N[k] || {}; return { n: r.n, m: J(r.m), red: r.n === 1 && !!r.m && c(r.m) }; }, cl = (from, to, c) => { const r = LB.swap(LSRC, from, to); return { n: r.n, red: r.n === 1 && c(r.src) }; };
+  { const r = z('a', (m) => m.est === true && m.steps === N.before.steps); ok(r.red, '미끼 ㉠ 마을 길 지도를 안 읽음 → ① 빨강', `바꾼 자리 ${r.n} · ${r.m}`); }
+  { const r = z('b', (m) => m.steps === N.before.steps); ok(r.red, '미끼 ㉡ 못 푼 칸의 아래 끝을 버림 → ① 빨강', `바꾼 자리 ${r.n} · ${r.m}`); }
+  { const r = z('c', (m) => !m.ok); ok(r.red, '미끼 ㉢ 제 집터인지 안 봄 → ② 빨강', `바꾼 자리 ${r.n} · ${r.m}`); }
+  { const r = z('d', (m) => !m.ok && m.out); ok(r.red, '미끼 ㉦ 310걸음 밖에서 끊김 → ② 빨강', `바꾼 자리 ${r.n} · ${r.m}`); }
+  { const r = cl("return !!(A && A.item === String(g) && A.ok && !A.out);", 'return false;', (s) => c3(s)[0] === '덜기' && c3(s)[1] === '덜기'); ok(r.red, '미끼 ㉣ 물음표 단 칸만 걷는 길을 안다고 봄 → ③ 빨강', `바꾼 자리 ${r.n}`); }
+  { const r = cl('return !!(H && A.around && +A.steps > 0 && !onbPackGo(I, p, H, +A.steps));', 'return false;', (s) => c4(s)[0] === '덜기'); ok(r.red, '미끼 ㉤ 도는 길을 다시 안 견줌 → ④ 빨강', `바꾼 자리 ${r.n}`); }
+  { const r = cl('if (msg.kind === ONB_REACH_HOME && msg.ok) onbOreAgain(msg.item);', '', (s) => c5(s)[0] === '그대로'); ok(r.red, '미끼 ㉥ 광석을 다시 안 물음 → ⑤ 빨강', `바꾼 자리 ${r.n}`); }
   console.log(`\n${fail ? '✗' : '✓'} ${pass} 통과 · ${fail} 실패`); process.exit(fail ? 1 : 0);
 })();
