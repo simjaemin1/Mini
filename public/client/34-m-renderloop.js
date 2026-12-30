@@ -1928,8 +1928,12 @@
       const nowMs = performance.now();
       const p0 = w2i(fishState.x, fishState.y), sp = toScreen(p0.x, p0.y);
       if (!(sp.x < -80 || sp.y < -80 || sp.x > cvW() + 80 || sp.y > cvH() + 80)) {   // ★[T1193] 켬이면 CSS 크기
-        const bite = fishState.state === 'bite' || fishState.state === 'fight';   // ★[T609 ②] 싸움 단계(서버 손잡이 켬만)도 찌가 잠긴다
+        const bite = fishState.state === 'bite', pull = fishState.state === 'fight';   // ★[T609 ②] 싸움(끌어올리는) 단계 · ★[T2475] 입질과 다른 꼴이다(아래)
         const t = (nowMs - fishState.since) / 1000;
+        // ★[T2475] 끌어올리는 중 — 손에서 찌까지 **팽팽한 줄**이 서고, 찌가 그 줄을 따라 손 쪽으로 끌려오며 눕고, 지나온 물에 물결이 남는다.
+        //   줄이 서는 것은 이때뿐이라(기다림 · 입질엔 없다) 글을 안 봐도 채인 것을 안다. 빠르기 = 서버가 준 남은 시간(`landMs`) · 규칙 · 시간은 서버 것 그대로.
+        if (pull) { const _m = w2i(_camAbs.x, _camAbs.y); drawFishPull(sp, toScreen(_m.x, _m.y), t, fishState.landMs); }
+        else {
         // 대기: 느린 상하 1px. 입질: 빠르게 흔들리며 아래로 잠긴다(잠김 깊이가 남은 시간을 말한다).
         const bob = bite ? Math.sin(t * 26) * 3 + Math.min(7, t * 14) : Math.sin(t * 2.2) * 1.2;
         ctx.save();
@@ -1947,6 +1951,7 @@
         ctx.fillStyle = bite ? '#ff5a3c' : '#e04a2f';
         ctx.beginPath(); ctx.arc(sp.x, by - 14, bite ? 4.5 : 3.5, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
+        }
         // ★[T2354] 문 찌를 처음 그린 프레임 — 서버가 채는 창을 여기서부터 잰다(문 것마다 한 번 · 표지 = 서버가 준 `biteAt`)
         if (fishState.state === 'bite' && !fishState.told) { fishState.told = true; sendPrimary({ type: 'fish_seen', biteAt: fishState.biteAt }); }
       }
@@ -2555,6 +2560,29 @@
   // ★★[T110 2026-09-05] 화살 몸통을 **함수 하나로** 뽑았다 — 인접 존 화살과 쓰러짐 화살이
   //   같은 그림·같은 자리 계산을 쓴다(사본 0). 바뀐 것은 **부르는 쪽이 둘이 됐다**는 것뿐이고,
   //   인접 존 화살의 색·모양·라벨 자리는 한 값도 안 건드렸다(아래 기본 인자가 종전 값 그대로다).
+  // ★[T2475] 끌어올리는 찌 — `w` 던진 물 자리 · `me` 내 발 자리(둘 다 화면 px) · `t` 채고 지난 초 · `landMs` 끌어올릴 시간.
+  //   찌는 물 위 곧은 길로 발 쪽에 다가온다(거리의 4할까지 · 많아야 60px — 뭍에 올라오지 않게). 당김마다 살짝 물러났다 온다.
+  function drawFishPull(w, me, t, landMs) {
+    const dx = me.x - w.x, dy = me.y - w.y, dist = Math.hypot(dx, dy) || 1, far = Math.min(0.4, 60 / dist);
+    const at = (s) => { const q = Math.max(0, Math.min(1, s * 1000 / (landMs || 800))) * far; return { x: w.x + dx * q, y: w.y + dy * q }; };
+    const p = at(t), tug = Math.sin(t * 20) * 1.5; p.x -= dx / dist * tug; p.y -= dy / dist * tug;
+    ctx.save(); ctx.lineCap = 'round';
+    // 지나온 물결 — 뒤로 갈수록 넓고 옅다
+    ctx.lineWidth = 1.5;
+    for (let i = 4; i >= 0; i--) {
+      const s = t - i * 0.12; if (s < 0) continue;
+      const q = at(s), rr = 6 + i * 5; ctx.strokeStyle = `rgba(225,242,255,${(0.8 - i * 0.15).toFixed(2)})`;
+      ctx.beginPath(); ctx.ellipse(q.x, q.y + 2, rr, rr * 0.5, 0, 0, Math.PI * 2); ctx.stroke();
+    }
+    // 찌는 손 쪽으로 눕고, 줄은 찌 끝에서 손까지 곧다
+    const hx = me.x, hy = me.y - 22, ax = hx - p.x, ay = hy - p.y, al = Math.hypot(ax, ay) || 1, tx = p.x + ax / al * 14, ty = p.y + ay / al * 14;
+    ctx.strokeStyle = 'rgba(20,24,28,0.55)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(hx, hy); ctx.stroke();
+    ctx.strokeStyle = 'rgba(250,250,245,0.95)'; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(hx, hy); ctx.stroke();
+    ctx.strokeStyle = 'rgba(240,240,235,0.95)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(p.x, p.y + 2); ctx.lineTo(tx, ty); ctx.stroke();
+    ctx.fillStyle = '#ff5a3c'; ctx.beginPath(); ctx.arc(tx, ty, 4, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
   function drawWorldArrow(tx, ty, text, color) {
     const dx = tx - myAbsPredicted.x;
     const dy = ty - myAbsPredicted.y;
