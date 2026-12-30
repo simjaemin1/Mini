@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @regress
-// @bait 5
+// @bait 6
 // === scripts/test-t2468-lot-tour.js — 터 재료를 도는 순서와 자리: 빈터로 돌아가는 길까지 쳐서 걷는 초가 짧은 돌기의 첫 자리를 말한다 (T2468) ===
 // ★왜 [지시 T2468 · 보고/T2462] 칸은 늘 "나무 먼저 · 선 자리에서 가장 가까운 것"만 말해, 새 손님이 터 값 68 kg 을 0.4배 걸음으로 지고 빈터까지 멀리 돌아왔다.
 // 클라(vm · 제품 글자 — 틀은 test-t2432-lot-first 의 손님):
@@ -9,8 +9,9 @@
 //   ③ 붙듦 — 가던 중 더 나은 것이 화면에 와도 그대로 · 그것이 사라지면 다시 고름
 //   ④ 첫 자리가 물 너머 — 서버에 걷는 길을 묻고 그 답을 말함(쪽 화살표 없음) · 답이 없으면 종전 칸
 //   ⑤ 종전 그대로인 자리 — 연장을 만들어야 함 · 바위가 안 보임 · 빈터가 멀어 「먼저 빈터로」(T2432)
+//   ⑦ 본 것의 기억 — 견주던 바위가 화면 밖으로 나가도(두 덩이 너머) 그리로 감 · 화면에 와 있을 거리인데 없으면 베인 것으로 봄
 //   ⑥ 까닭 한 줄 — 돌이 마지막이면 "돌은 … 마지막에" · 가장 가까운 것이면 붙이지 않음
-// 미끼: ㉠ 늘 종전 칸 → ① · ㉡ 짐을 안 셈 → ① · ㉢ 안 붙듦 → ③ · ㉣ 물 너머를 안 가림 → ④ · ㉤ 먼 빈터를 안 가림 → ⑤
+// 미끼: ㉠ 늘 종전 칸 → ① · ㉡ 짐을 안 셈 → ① · ㉢ 안 붙듦 → ③ · ㉣ 물 너머를 안 가림 → ④ · ㉤ 먼 빈터를 안 가림 → ⑤ · ㉥ 화면 밖이면 잊음 → ⑦
 'use strict';
 const path = require('path'), fs = require('fs'), LB = require('./lib-bait'), J = JSON.stringify;
 const T = fs.readFileSync(path.join(__dirname, 'test-t2432-lot-first.js'), 'utf8'), M = { exports: {} };
@@ -67,6 +68,12 @@ function same(src) {   // ⑤
   const make = t(guest(src, near), null, { tools: [] }), noRock = t(guest(src, near.slice(0, 3))), F = guest(src, [['tree', 16, 0], ['rock', 0, 45]]); F.C.note(F.C.input(P(0, 20), {}, 0)); F.C.c.resources.clear(); const far = P(0, -500); for (const [k, d] of [['tree', 10], ['tree', 14], ['rock', 20]]) F.R.push(Object.assign(F.C.put(k, far.x + d * S32, far.y), { at: { x: far.x + d * S32, y: far.y } }));
   const go = F.ask(far, {}, 10); return { make: !!make.p.lotTour, noRock: !!noRock.p.lotTour, go: go.go, goTour: !!go.p.lotTour, item: [make.item, noRock.item, go.item] };
 }
+function memo(src) {   // ⑦ — 나무 하나를 더 베러 멀리 온 사이 바위가 화면 밖
+  const G = guest(src, [['tree', -30, 0], ['tree', -34, 0], ['rock', 40, 0]]), a = G.ask(P(-20, 0), {}, 6), rock = G.R[2]; if (!a) return {};
+  G.C.c.resources.delete(rock.id); G.C.c.resources.delete(G.R[0].id); G.C.c.resources.delete(G.R[1].id);
+  const at = (x) => { const q = G.ask(P(x, 0), { wood: 12 }, 6, { held: 'p' }); return !!(q && q.p.lotTour && q.at && Math.hypot(q.at.x - rock.at.x, q.at.y - rock.at.y) < 2); };
+  return { far: at(-36), near: at(0) };
+}
 
 const old = LB.swap(LSRC, 'if (tour) return tour;', '');
 const A = sweep(LSRC, FIELDS), A0 = sweep(old.src, FIELDS);
@@ -82,13 +89,16 @@ const S = same(LSRC); ok(!S.make && !S.noRock && S.go && !S.goTour, '⑤ 연장�
 const G1 = guest(LSRC, [['tree', 40, 0], ['tree', 36, 0], ['rock', 5, 0]]).ask(P(45, 0), {}, 6), G2 = guest(LSRC, [['tree', 40, 0], ['rock', 30, 0]]).ask(P(45, 0), { wood: 6, stone: 8 }, 6);
 ok(/돌은 빈터로 돌아가는 길의 바위에서 마지막에 캐면 덜 무겁습니다\./.test(G1.t) && G2.p.lotTour && !/덜 (?:걷|무겁)/.test(G2.t), '⑥ 까닭 한 줄 — 돌이 마지막이면 말하고 · 하나만 모자라고 가장 가까운 것이면 붙이지 않음', G1.t);
 
+const M7 = memo(LSRC); ok(M7.far && !M7.near, '⑦ 견주던 바위가 화면 밖이어도 그리로 · 보일 거리인데 없으면 버림', J(M7));
+
 console.log('\n미끼');
-const s2 = LB.swap(LSRC, 't + leg(p, q) / onbLoadMul(kg / C.cap)', 't + leg(p, q)'), s3 = LB.swap(LSRC, 'let T = onbTour && onbTour.key === key ? onbTour : null', 'let T = null'), s4 = LB.swap(LSRC, 'bent: leg(meP, best.at) > best.at.d + 1', 'bent: false'), s5 = LB.swap(LSRC, 'if (line > ONB_TOUR_SEE ||', 'if (');
-const b2 = sweep(s2.src, FIELDS), b3 = hold(s3.src), b4 = over(s4.src), b5 = same(s5.src);
+const s2 = LB.swap(LSRC, 't + leg(p, q) / onbLoadMul(kg / C.cap)', 't + leg(p, q)'), s3 = LB.swap(LSRC, 'let T = onbTour && onbTour.key === key ? onbTour : null', 'let T = null'), s4 = LB.swap(LSRC, 'bent: leg(meP, best.at) > best.at.d + 1', 'bent: false'), s5 = LB.swap(LSRC, 'if (line > ONB_TOUR_SEE ||', 'if ('), s6 = LB.swap(LSRC, 'return r ? !(r.hp > 0) : d < ONB_TOUR_SEE;', 'return r ? !(r.hp > 0) : true;');
+const b2 = sweep(s2.src, FIELDS), b3 = hold(s3.src), b4 = over(s4.src), b5 = same(s5.src), b6 = memo(s6.src);
 ok(old.n === 1 && A0.off > 2, '미끼 ㉠ 늘 종전 칸 → ① 빨강 — 바꾼 자리 1곳', A0.off);
 ok(s2.n === 1 && b2.off > 2, '미끼 ㉡ 짐을 안 셈 → ① 빨강 — 바꾼 자리 1곳', b2.off);
 ok(s3.n === 1 && !b3.same, '미끼 ㉢ 안 붙듦 → ③ 빨강 — 바꾼 자리 1곳', J(b3));
 ok(s4.n === 1 && !/북쪽으로 13걸음/.test(b4.yes.t), '미끼 ㉣ 물 너머를 안 가림 → ④ 빨강 — 바꾼 자리 1곳', b4.yes.t);
 ok(s5.n === 1 && b5.goTour, '미끼 ㉤ 먼 빈터를 안 가림 → ⑤ 빨강 — 바꾼 자리 1곳', J(b5));
+ok(s6.n === 1 && !b6.far, '미끼 ㉥ 화면 밖이면 잊음 → ⑦ 빨강 — 바꾼 자리 1곳', J(b6));
 console.log(`\n${fail ? '✗' : '✓'} ${pass} 통과 · ${fail} 실패`);
 process.exit(fail ? 1 : 0);
