@@ -11,7 +11,7 @@
 //      빈 판 인사의 칸 글 "쉼터는 <방위>으로 <n>걸음입니다." 가 따로 센 방위 · 걸음과 맞는다
 //      (그 마을 첫 인사가 의뢰면 같은 인사 한 통을 빈 판으로 바꿔 제품 고르기 함수에 넣는다 — 입력 나머지는 진짜 그대로)
 //   ④ 화살 그림 0 — 칸 안 화살 칸이 비어 있고 숨김 · 칸 어디에도 화살 아이콘 없음 · 화면 글 = 훅 글 · "화살표" 글자 0
-//   ⑤ 마을 게이트 안 — 인사 한 통이 오면 칸이 넘어가고 화살은 여전히 0
+//   ⑤ 마을 게이트 안 — 인사 한 통이 오면 칸이 넘어가고 화살은 여전히 0 · 빈 판이면 첫 걸음 「마을 창 열기」 를 시킨 대로 하면 다음 칸으로 넘어간다
 //   ⑥ 페이지 오류 0
 // ★자명 통과 금지: 방위 · 걸음은 클라 함수가 아니라 서버 값(/startinfo · 존 DB · 서버 권위 좌표)과 정본 낱말로 **따로** 센다 ·
 //   쉼터 행이 없으면 빨갛다(좌표를 짓지 않는다) · 두 도착 꼴(나루터 · 길)을 다 못 고르면 빨갛다.
@@ -139,15 +139,17 @@ const exp = (me, t) => { const dx = t.x - me.x, dy = t.y - me.y; return { dir: D
       const I = onbNextInputs();
       I.greet = { vid, quest: null, lines: ['낯선 얼굴이군. 어디서 왔나.', '지금은 급한 일이 없네. 마을 쉼터에서 쉬게.'] };   // 빈 판 인사 한 통(입력 나머지는 진짜 그대로)
       I.nearVid = vid;
+      I.vvOpenFor = vid; I.vvLack = []; I.vvNeed = null; I.boards = () => null; I.bodyNeed = {};   // [T2459] 빈 판 뒤 첫 걸음은 이제 「마을 창 열기」(T2407)다 — 마을 창을 이미 열어 봤고 보탤 것 · 이웃 부탁이 없고 먹을 것이 넉넉한 손님이라야 쉼터 글이 선다
+      { const FX = I.foodFx || {}, k = Object.keys(FX).sort((a, b) => (+(FX[b] || {}).hunger || 0) - (+(FX[a] || {}).hunger || 0))[0]; I.bag = Object.assign({}, I.bag, k ? { [k]: 999 } : {}); }
       const p = onbNextPlan(I);
-      return p ? { stage: p.stage, where: p.where ? { text: p.where.text, dir: p.where.dir, steps: p.where.steps } : null, me: I.me } : null;
+      return p ? { stage: p.stage, item: p.item, where: p.where ? { text: p.where.text, dir: p.where.dir, steps: p.where.steps } : null, me: I.me, bag: I.bag } : null;
     }, V.vid);
     const shAbs = want ? { x: want.x + OFF.x, y: want.y + OFF.y } : null;
     const e3 = rest && shAbs ? exp(rest.me, shAbs) : null;
     tally.n++;
     const okSh = !!(rest && rest.stage === 'rest' && rest.where && e3 && rest.where.dir === e3.dir && rest.where.steps === e3.steps && rest.where.text === `쉼터는 ${e3.dir}으로 ${e3.steps}걸음입니다.`);
     if (okSh) tally.ok++;
-    ok(okSh, '★③ 빈 판 인사의 칸 글 "쉼터는 …" = 따로 센 방위 · 걸음(존 DB 쉼터 · 내 자리)', `${rest && rest.where && rest.where.text} ↔ ${e3 && e3.dir} ${e3 && e3.steps}`);
+    ok(okSh, '★③ 빈 판 인사의 칸 글 "쉼터는 …" = 따로 센 방위 · 걸음(존 DB 쉼터 · 내 자리)', `${rest && (rest.where ? rest.where.text : `[${rest.stage} ${rest.item}]`)} ${JSON.stringify(rest && rest.bag)} ↔ ${e3 && e3.dir} ${e3 && e3.steps}`);
     // ⑤ 게이트 안 — 인사가 오면 칸이 넘어가고 화살은 여전히 0(쉼터 앞 10걸음 안이면 "바로 앞")
     await page.evaluate(([x, y]) => window.__sendPrimary({ type: 'teleport_debug', x, y }), [V.cx * CELL + 16, V.cy * CELL + 16]);
     let g = null;
@@ -156,7 +158,14 @@ const exp = (me, t) => { const dx = t.x - me.x, dy = t.y - me.y; return { dir: D
     await sleep(600);
     const n2 = await page.evaluate(() => (window.__t1064Next ? window.__t1064Next() : null));
     const ar2 = await page.evaluate(() => { const ar = document.getElementById('onbNextArrow'); return ar ? ar.innerHTML : null; });
-    ok(!!n2 && (n2.stage === 'quest' || n2.stage === 'rest') && ar2 === '', '⑤ 게이트 안 — 칸이 인사대로 넘어가고 화살 그림은 여전히 0', JSON.stringify(n2 && [n2.stage, n2.item, n2.where && n2.where.text]));
+    const vv = !!n2 && n2.stage === 'self' && n2.item === '마을 창 열기';   // [T2459] 빈 판 인사의 첫 걸음(T2407 — 쉬기 앞에 마을이 짓는 것을 본다)
+    ok(!!n2 && (n2.stage === 'quest' || n2.stage === 'rest' || vv) && ar2 === '', '⑤ 게이트 안 — 칸이 인사대로 넘어가고 화살 그림은 여전히 0', JSON.stringify(n2 && [n2.stage, n2.item, n2.where && n2.where.text]));
+    if (vv) {   // 칸이 시키는 대로 마을 창을 열면 다음 걸음으로 넘어간다
+      await page.keyboard.down('Shift'); await page.keyboard.press('g'); await page.keyboard.up('Shift');
+      let n3 = null; for (let i = 0; i < 40 && !(n3 && n3.item !== '마을 창 열기'); i++) { await sleep(400); n3 = await page.evaluate(() => (window.__t1064Next ? window.__t1064Next() : null)); }
+      const ar3 = await page.evaluate(() => { const ar = document.getElementById('onbNextArrow'); return ar ? ar.innerHTML : null; });
+      ok(!!n3 && !!n3.item && n3.item !== '마을 창 열기' && ar3 === '', '⑤ 「마을 창 열기」 — 시킨 대로 열면 다음 칸으로 · 화살 그림 0', JSON.stringify(n3 && [n3.stage, n3.item, n3.where && n3.where.text]));
+    }
     if (n2 && n2.stage === 'rest' && n2.where) {
       const me2 = await page.evaluate(() => ({ x: myAbsPredicted.x, y: myAbsPredicted.y }));
       const e5 = exp(me2, shAbs);
