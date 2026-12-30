@@ -29,7 +29,7 @@ if (process.env.T2473_CHILD) {
   const ask = (g, c, o) => { g.x = C(c[0]); g.y = C(c[1]); H._t2262Last.clear(); got.length = 0; H._t2262Ask(g, o); const q = H._t2262Q.length; for (let n = 0; n < 4e5 && H._t2262Q.length; n++) H._t2262Tick(50); const m = got.pop() || {}; delete m.gap; return { q, m }; };
   const real = (from, near) => { const S = H._t2262Open(C(from[0]), C(from[1]), true, 1500, (x, y) => (near(x, y) ? [x, y] : null)); H._t2262Run(S); return S.res ? S.res.d : null; };
   const P = [838, 2438], home = { kind: 'home', item: String(a1.id) }, ores = { kind: 'ores', item: 'ore_copper', vid: a1.id, n: { ore_copper: 5 } }, ore = (r) => r.m.list && r.m.list.ore_copper;
-  const bait = (k, fn) => { const [name, from, to] = BAIT_Z[k], was = X.ev(name + '.toString()'), r = LB.swap(was, from, to); X.ev(`${name} = ${r.src}`); try { out[k] = { n: r.n, m: fn() }; } finally { X.ev(`${name} = ${was}`); } };   // 존 하나 안에서 그 함수만 갈아 끼운다(존 부팅을 아낌)
+  const bait = (k, fn) => { const [name, from, to] = BAIT_Z[k]; if (X.ev('typeof ' + name) !== 'function') { out[k] = { n: 0 }; return; } const was = X.ev(name + '.toString()'), r = LB.swap(was, from, to); X.ev(`${name} = ${r.src}`); try { out[k] = { n: r.n, m: fn() }; } finally { X.ev(`${name} = ${was}`); } };   // 존 하나 안에서 그 함수만 갈아 끼운다(존 부팅을 아낌)
   try {
     {
       const g = body('o'); X.fields.clear(); out.before = ore(ask(g, P, ores)); out.maps0 = X.fields.size;
