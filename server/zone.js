@@ -23020,7 +23020,7 @@ function _t2433Far(F, tx, ty) {   // 이 칸을 품은 이은 지도 | null
   const G = _t2424Fields.get(_t2433Key(F)); return G && G.base === F && _t2433In(G.S, tx, ty) ? G : null;
 }
 function _t2433Open(F, tx, ty) {
-  const G = _t2426Open('far', _t2433Key(F), { x: tx * 32 + 16, y: ty * 32 + 16 }, null, F.item, F.near); G.base = F; G.own = F.own; G.z = F.z; G.site = F.site; G.S.MAXS = T2433_STEPS; G.mk = _t2433Make(G, F); return G;
+  const G = _t2426Open('far', _t2433Key(F), { x: tx * 32 + 16, y: ty * 32 + 16 }, null, F.item, F.near); G.base = F; G.z = F.z; G.site = F.site; G.own = F.own; G.S.MAXS = T2433_STEPS; G.mk = _t2433Make(G, F); return G;
 }
 function* _t2433Make(G, F) {
   yield* _t2426Make(G, function* () { return []; });
