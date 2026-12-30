@@ -18,7 +18,7 @@
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm'), LB = require('./lib-bait');
 const { H, run, LOB, DRY } = require('./lib-aim-rig.js'), CH = require('../server/chunk'), CP = require('child_process'), F = H.Forage;
-const ROOT = path.join(__dirname, '..');
+const ROOT = path.join(__dirname, '..'); require('./lib-port').noCentral();   // 존은 central 없이(판틀 lib-aim-rig 도 단다)
 let pass = 0, fail = 0;
 const ok = (c, m, x) => { c ? pass++ : fail++; console.log((c ? '  ✓ ' : '  ✗ ') + m + (x !== undefined && x !== '' ? `  ${x}` : '')); };
 const J = JSON.stringify;
