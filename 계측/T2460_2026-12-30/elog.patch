@@ -1,0 +1,29 @@
+diff --git "a/\352\263\204\354\270\241/T2445_2026-12-29/guest95.js" "b/\352\263\204\354\270\241/T2445_2026-12-29/guest95.js"
+index c569c96a..59389508 100644
+--- "a/\352\263\204\354\270\241/T2445_2026-12-29/guest95.js"
++++ "b/\352\263\204\354\270\241/T2445_2026-12-29/guest95.js"
+@@ -91,6 +91,15 @@ async function guest(browser, vname, gi, VIL, OUTDIR, CAP, PH) {
+   for (let k = 0; k < 20; k++) { const ok = await pg.evaluate((v) => { if (typeof onbSelect !== 'function') return false; onbSelect(v); return onbStartVid === v; }, V.id).catch(() => false); if (ok) break; await sleep(500); }
+   try { const b = await pg.$('#enter'); if (b) await b.click(); } catch (e) {}
+   const w = await FX.waitInWorld(pg); if (!w.ok) { R.err = '입장 실패'; return R; }
++  await pg.evaluate(() => {   // [T2460] [E] 한 타마다 무엇을 지목했나 + 그 곁 칸
++    window.__EL = []; const w0 = WebSocket.prototype.send, n0 = onbENext, r0 = onbNextRender, k0 = onbEStart; let last = '';
++    const brief = () => { const n = onbNextLast; return n ? [n.item, n.target ? [Math.round(n.target.x), Math.round(n.target.y)] : null, Array.isArray(n.guide) ? n.guide.map((q) => typeof q === 'string' ? '.' : JSON.stringify(q)).join('') : typeof n.guide] : null; };
++    const near = () => { const c = conns.get(primaryZoneId), o = c.meta, L = []; for (const [id, r] of c.resources) { const d = Math.hypot(r.x + (o.worldOffsetX || 0) - myAbsPredicted.x, r.y + (o.worldOffsetY || 0) - myAbsPredicted.y); if (d < 60) L.push([id, r.type, Math.round(d), r.hp]); } return L; };
++    const put = (...a) => { if (window.__EL.length < 6000) window.__EL.push([Math.round(performance.now()), ...a]); };
++    onbEStart = function () { const a = k0.apply(this, arguments); put('누름', a && a.id, onbAim && [onbAim.id, onbAim.type], brief(), near()); return a; };
++    onbENext = function () { const v = n0.apply(this, arguments); put('타', v === undefined ? '지목없음' : v, onbAim && [onbAim.id, onbAim.type], onbEHold && [onbEHold.id, onbEHold.type], brief(), near()); return v; };
++    WebSocket.prototype.send = function (d) { try { if (typeof d === 'string' && d.indexOf('"gather"') >= 0) put('보냄', d); } catch (e) {} return w0.apply(this, arguments); };
++  });
+   await pg.evaluate(() => {   // [T2322] 지연 재기 — 갈래마다 답을 기다리는 첫 물음 때 → 답 받은 때(되묻기는 안 셈)
+     window.__lat = {}; const wait = {};
+     const s0 = WebSocket.prototype.send; WebSocket.prototype.send = function (d) { try { if (typeof d === 'string' && d.indexOf('"reach_ask"') >= 0) { const m = JSON.parse(d); if (m.type === 'reach_ask' && wait[m.kind] == null) wait[m.kind] = Date.now(); } } catch (e) {} return s0.apply(this, arguments); };
+@@ -233,7 +242,7 @@ async function guest(browser, vname, gi, VIL, OUTDIR, CAP, PH) {
+     const sec = S();
+     if (L.me && sec - (R._ps || -9) >= 2.5) { R._ps = sec; const P = L.plan, T = P && P.target, k = (v) => +(v / 32).toFixed(1), g = P ? P.item + ' | ' + P.guide : ''; (R.pos = R.pos || []).push([sec, k(L.me.x - L.me.off.x), k(L.me.y - L.me.off.y), T ? k(T.x - L.me.off.x) : null, T ? k(T.y - L.me.off.y) : null, g === R._pg ? 0 : g]); R._pg = g; }   // [T2425]
+     if (sec % 60 < 2) R.gauges.push({ sec, sky: L.sky, hp: L.hp, thirst: L.thirst, hunger: L.hunger, cold: L.cold });
+-    if (sec - (R._sk || -9) >= 5) { R._sk = sec; (R.sick = R.sick || []).push([sec, await pg.evaluate(() => { try { const B = myBody || {}; const dr = window.__t2118 && window.__t2118.draining ? window.__t2118.draining() : []; const L = (typeof lots !== 'undefined' && lots) ? lots : ((typeof onbNextInputs === 'function' && onbNextInputs().lots) || {}); return { hp: Math.round(myHp), hu: B.hunger, th: B.thirst, s: B.sick || null, m: (B.moodles || []).map((x) => x.axis + x.stage).join(' '), dr: (dr || []).join(' '), held: (typeof equipped !== 'undefined' && equipped) || null, kg: myCarry ? +(+myCarry.kg).toFixed(1) : null, mv: myCarry ? myCarry.moveMult : null, berry: (L.berry || []).map((l) => [l.n, l.fresh, l.stage]) }; } catch (e) { return String(e).slice(0, 80); } }).catch(() => null)]); }
++    if (sec - (R._sk || -9) >= 5) { R._sk = sec; R.eLog = await pg.evaluate(() => window.__EL).catch(() => R.eLog); (R.sick = R.sick || []).push([sec, await pg.evaluate(() => { try { const B = myBody || {}; const dr = window.__t2118 && window.__t2118.draining ? window.__t2118.draining() : []; const L = (typeof lots !== 'undefined' && lots) ? lots : ((typeof onbNextInputs === 'function' && onbNextInputs().lots) || {}); return { hp: Math.round(myHp), hu: B.hunger, th: B.thirst, s: B.sick || null, m: (B.moodles || []).map((x) => x.axis + x.stage).join(' '), dr: (dr || []).join(' '), held: (typeof equipped !== 'undefined' && equipped) || null, kg: myCarry ? +(+myCarry.kg).toFixed(1) : null, mv: myCarry ? myCarry.moveMult : null, berry: (L.berry || []).map((l) => [l.n, l.fresh, l.stage]) }; } catch (e) { return String(e).slice(0, 80); } }).catch(() => null)]); }
+     if (sec - (R._pt || 0) >= 120) { R._pt = sec; try { fs.writeFileSync(path.join(OUTDIR, `part-${vname}.json`), JSON.stringify(Object.assign({}, R, { now: { sec, sky: L.sky, hp: L.hp, hunger: L.hunger, thirst: L.thirst, inv: L.inv, plan: L.plan }, fish: await pg.evaluate(() => ({ casts: __F.casts, early: __F.early, bites: __F.bites })) }))); } catch (e) {} }
+     { R.gain = R.gain || {}; const pv = R._pv; if (pv) for (const [k, v] of Object.entries(L.inv || {})) { const d = v - (pv[k] || 0); if (d > 0) R.gain[k] = (R.gain[k] || 0) + d; } R._pv = Object.assign({}, L.inv || {}); }
+     { const gt = L.plan ? (Array.isArray(L.plan.guide) ? L.plan.guide.map((x) => typeof x === 'string' ? x : '').join('') : String(L.plan.guide || '')) : ''; if (/버섯|나물|벌통|꿀/.test(gt) && gt !== R._lastGG) { R.groveGuide = (R.groveGuide || 0) + 1; (R.groveTexts = R.groveTexts || []).push([sec, gt.slice(0, 160)]); } R._lastGG = gt; }
