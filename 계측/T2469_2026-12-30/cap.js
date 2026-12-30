@@ -30,6 +30,8 @@ function main() {
     if (o.tag === '섬') { const r = o.row; z.stand = see(r, r.rewQty, p); for (const k of ['26만', '26 + 25 kg']) z['stand' + k] = see(r, Math.min(r.rewQty, arm(k, () => G.max(r.rewItem, p[r.rewItem], p.food, D, G.cfg))), p); }
     if (o.tag === '섬') { const m = arm('26 + 25 kg', () => G.max(o.row.rewItem, p[o.row.rewItem], p.food, D, G.cfg)), w = G.view(Object.assign({}, o.row, { rewQty: o.row.rewQty0 != null ? o.row.rewQty0 : o.row.rewQty }), D); z.set = w != null ? { cap: m } : { rq: Math.min(o.row.rewQty, m) }; }   // 저장 줄에 적을 값(capworld.js)
     for (const k of Object.keys(ARM)) { const r = arm(k, () => G.mk(o.vid, v, o.item, p, day)), w = r && G.view(r, D); z.arms[k] = r ? see(r, w != null ? w : r.rewQty, p) : null; }
+    { const now = z.arms['지금'], cut = z.arms['26 + 25 kg']; if (now && cut && cut.n < now.n) z.alt = arm('26 + 25 kg', () => Object.keys(v.storage || {}).filter((r) => r !== o.item && r.charCodeAt(0) !== 95 && D.toEcon.has(r) && v.storage[r] > 0 && p[r] > 0).map((r) => {   // 깎인 부탁만: 같은 부탁을 다른 삯감으로 갚았다면(고르는 차례는 안 바꿈 · 표로만)
+      const u = Math.min(G.max(r, p[r], p.food, D, G.cfg), Math.max(1, Math.round(cut.q * p[o.item] / p[r] * (1 + G.cfg.REQ_PREMIUM)))); return u > 0 && u <= v.storage[r] * G.cfg.REW_STOCK_FRAC ? see({ qty: cut.q, rewItem: r }, u, p) : null; }).filter((x) => x && x.n > 0 && x.g > cut.g * 1.05 && x.g > cut.g + 0.1).sort((x, y) => y.g - x.g).slice(0, 3)); }
     rows.push(z); }
   fs.writeFileSync(OUT, JSON.stringify({ db: path.basename(DB), day: +DAYN, rows }));
   log(`${path.basename(DB)} 부탁 ${rows.length}(서 있음 ${rows.filter((r) => r.stand).length})`);
