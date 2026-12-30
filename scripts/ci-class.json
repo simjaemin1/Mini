@@ -25965,8 +25965,7 @@
    "maxSec": 0.3,
    "same5": true,
    "core": true,
-   "why": "core",
-   "why0": ""
+   "why": "core"
   },
   "test-t2156-jump-walk.js": {
    "cls0": "다",
@@ -31737,52 +31736,97 @@
    ],
    "inproc": true
   },
-  "test-t2464-fish-mix.js": {
+  "test-t2461-leg-end.js": {
    "cls0": "다",
    "why0": "존 · central · listen · fixture-boot",
    "cls": "다",
-   "maxSec": 12.4,
+   "maxSec": 34.6,
    "same5": true,
    "core": false,
    "why": "srv",
    "runs": [
     {
      "rc": 0,
-     "secs": 12,
+     "secs": 30.1,
      "green": true,
      "fails": []
     },
     {
      "rc": 0,
-     "secs": 11.5,
+     "secs": 31.9,
      "green": true,
      "fails": []
     },
     {
      "rc": 0,
-     "secs": 12.4,
+     "secs": 34.6,
      "green": true,
      "fails": []
     },
     {
      "rc": 0,
-     "secs": 11.8,
+     "secs": 32.2,
      "green": true,
      "fails": []
     },
     {
      "rc": 0,
-     "secs": 11.1,
+     "secs": 27.9,
      "green": true,
      "fails": []
     }
    ],
-   "left": true,
    "dyn": "다",
    "child": [
     "spawn node",
     "spawnSync node"
    ],
+   "srv": true
+  },
+  "test-t2463-pick-aim.js": {
+   "cls0": "다",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 11.1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 10.5,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 10.2,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 9.9,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 10,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "다",
+   "child": [
+    "spawnSync node"
+   ],
+   "inproc": true,
+   "cls": "다",
+   "maxSec": 11.1,
+   "same5": true,
+   "core": false,
+   "why": "srv",
    "srv": true
   },
   "test-t721-apply.js": {
@@ -34504,6 +34548,54 @@
    "dyn": "다",
    "child": [
     "execFileSync node",
+    "spawn node",
+    "spawnSync node"
+   ],
+   "srv": true
+  },
+  "test-t2464-fish-mix.js": {
+   "cls0": "다",
+   "why0": "존 · central · listen · fixture-boot",
+   "cls": "다",
+   "maxSec": 12.4,
+   "same5": true,
+   "core": false,
+   "why": "srv",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 12,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 11.5,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 12.4,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 11.8,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 11.1,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "left": true,
+   "dyn": "다",
+   "child": [
     "spawn node",
     "spawnSync node"
    ],

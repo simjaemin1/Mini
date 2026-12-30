@@ -7,7 +7,7 @@
 // 클라 칸(vm · 제품 글자 그대로):
 //   ① 답이 오면 기대 분 짧은 것 먼저 · 닿는 광맥 없는 것은 닿는 것 뒤 · 답 앞 · 물음 없음 → 종전(삯) · 남은 수 · 걸음 · 이미 캔 분을 셈 · 같은 분이면 삯
 //      나무 부탁이 있으면 그것 먼저(묻지도 않음) · 가려낸 금을 가졌으면 납품 · 못 가졌을 땐 가려낸 꼴로 갈라지지 않음
-//   ② 60분 넘으면 "여러 날 걸리는 부탁입니다" 한 마디 · 분 수는 글에 없음 · 60분 안이면 없음
+//   ② 60분 넘으면 "여러 날 걸리는 부탁입니다" 한 마디 · 60분 안이면 없음 · ★[T2461] 걸릴 분은 늘 말함(종전 = 안 말함)
 //   ③ 다시 묻기 — 칸을 옮겨도 60초 안에는 안 묻고 · 60초 뒤나 부탁이 바뀌면 묻는다 · 둘레 밖 답이 와도 앞 답을 둔다
 //   ⑦ 나무 답이 있다가 재료를 모으러 조금 나와 "없음"이 되면 앞 답의 자리를 말한다("다른 부탁을 보십시오"에 3분 서던 것) · 그 자리 가까이에서도 없거나 300걸음 넘게 떠나면 종전
 // 존 아이(새 세계):
@@ -117,6 +117,7 @@ function clientRun(src) {
   { const rows = E.slice(); while (rows.length) { const q = plan(rows, EL); r.a.push(q.k); if (rows.length === 4) r.first = q; rows.splice(rows.findIndex((z) => z.item === q.k), 1); } }   // 하나씩 채운 셈
   r.old = ((q) => [q.p.oreWait === true, q.k === undefined])(plan(E.slice(0, 3), null)); r.wood = (() => { asked.length = 0; const q = plan(E.concat([R('wood', 1)]), EL); return [q.k, asked.includes('ores')]; })();
   r.many = plan([R('ore_copper', 1, 20), R('ore_gold', 9)], EL).k; r.walk = plan([R('ore_copper', 1), R('ore_lead', 1)], { ore_copper: W(3, 9), ore_lead: W(11) }).k; r.dug = plan([R('ore_gold', 1), R('ore_silver', 9)], { ore_gold: W(54, 0, 1), ore_silver: W(54) }).k;
+  r.tie = plan([R('ore_copper', 1), R('ore_lead', 9)], { ore_copper: W(3), ore_lead: W(11) }).k;   // ★[T2461] 둘 다 15분 안 — 층이 아니라 분이 가름
   r.bag = plan(E, EL, { bag: { gold: 1 } }).k; r.hide = plan([R('hide', 9), R('ore_gold', 1, 1, ['ore_gold', 'gold'])], { ore_gold: W(105) });
   const I6 = [R('ore_silver', 3), R('ore_lead', 1)], IL = { ore_silver: W(512, 1), ore_lead: W(33, 1) }; r.i1 = plan(I6, IL); r.i2 = plan(I6.slice(0, 1), IL); r.none = plan([R('ore_tin', 1)], { ore_tin: null });
   // ③ 진짜 물음 · 답 길
@@ -133,7 +134,7 @@ function clientRun(src) {
 }
 const T = {
   h: (r) => /걸어서 닿는 나무는 쪽으로 139걸음입니다\./.test(r.w139) && !/다른 부탁을 보십시오/.test(r.w139),
-  a: (r) => r.a.join() === 'ore_copper,ore_gold,ore_silver,ore_tin' && r.i1.k === 'ore_lead',
+  a: (r) => r.a.join() === 'ore_copper,ore_gold,ore_silver,ore_tin' && r.i1.k === 'ore_lead' && r.tie === 'ore_copper',
   b: (r) => /여러 날 걸리는 부탁입니다\. /.test(r.i2.t) && !/여러 날/.test(r.i1.t + r.first.t),
   c: (r) => r.g0[0] === 1 && r.g1[0] === 0 && r.g1[1] === 1 && r.g2[0] === 1 && r.g3[0] === 1,
 };
@@ -146,7 +147,7 @@ ok(R.many === 'ore_gold' && R.walk === 'ore_lead' && R.dug === 'ore_gold', '① 
 ok(R.bag === 'gold' && R.hide.k === 'ore_gold', '① 가려낸 금을 가졌으면 납품 먼저 · 칸이 길을 못 말하는 가죽보다 광석 먼저', `${R.bag} · ${R.hide.k}`);
 ok(/이 둘레에는 주석 광맥|광맥/.test(R.none.t) && R.none.k === 'ore_tin' && !/여러 날/.test(R.none.t), '① 닿는 광맥 없는 부탁뿐이면 종전대로 그 부탁', R.none.t);
 ok(T.b(R) && /여러 날/.test(R.hide.t), '② 60분 넘는 부탁만 "여러 날 걸리는 부탁입니다"', R.i2.t);
-ok(!/\d+\s*분/.test(R.i2.t + R.first.t), '② 분 수는 글에 없음');
+ok(/한 개 얻는 데 보통 9시간쯤/.test(R.i2.t) && /한 개 얻는 데 보통 3분쯤/.test(R.first.t), '② ★[T2461] 걸릴 분을 말함');
 ok(T.c(R), '③ 칸을 옮겨도 60초 안에는 안 묻고 · 부탁이 바뀌거나 60초 뒤엔 물음', JSON.stringify([R.g0, R.g1, R.g2, R.g3]));
 ok(R.g4[1] === 2, '③ 둘레 밖 답이 와도 앞 답을 둠', JSON.stringify(R.g4));
 ok(T.h(R), '⑦ 나무 둘레를 조금 벗어나도 앞 답의 자리를 말함', R.w139);
