@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// T2462 — node tab48.js <철>=<T2448 run.json>,<T2462 판 폴더> … : T2448 와 나란히(묶음 분 · 손 · 문 · 부탁 · 광석 · 짐 · 허기) + 집터 문 + 멈춤 갈래
+// T2462 — node tab62.js <철>=<T2448 run.json>,<T2462 판 폴더> … : T2448 와 나란히(묶음 분 · 손 · 문 · 부탁 · 광석 · 짐 · 허기) + 집터 문 + 멈춤 갈래
 //   묶음 · 손 가름 = T2405 tab05.js 의 글자 규칙 그대로(함수만 꺼냄) · 집터 문 = lot.jsonl(서버 온보딩 장부)
 'use strict';
 const fs = require('fs'), path = require('path'), src = fs.readFileSync(path.join(__dirname, '..', 'T2405_2026-12-26', 'tab05.js'), 'utf8');
