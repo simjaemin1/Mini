@@ -55,7 +55,7 @@ function run(src) {
   // ⑥
   { const X = fresh(); r.raw = [{ kind: 'water', ok: false, x: 0, y: 0 }, { kind: 'cook', ok: true, here: true, dir: null, steps: 1, x: 0, y: 0 }, { kind: 'lot', ok: true, line: true, steps: 9, x: 0, y: 0 }].every((m) => { const a = say(X, m); return Object.keys(m).every((k) => a[k] === m[k]); });
     X.myAbsPredicted = { x: OX, y: OY }; X.__c = CELL; r.unit = vm.runInContext('(() => { const I = onbNextInputs(); for (let k = 0; k < 128; k++) { const a = k * Math.PI / 64; if (I.words(Math.cos(a), Math.sin(a)) !== DirWord.dirWord(Math.cos(a), Math.sin(a))) return false; } return true; })()', X);
-    r.num = vm.runInContext('[ONB_TURN_AHEAD, ONB_TURN_FREE]', X); }
+    r.num = vm.runInContext('typeof ONB_TURN_AHEAD === "undefined" ? [] : [ONB_TURN_AHEAD, ONB_TURN_FREE]', X); }
   return r;
 }
 const safe = (src) => { try { return run(src); } catch (e) { return { err: String((e && e.message) || e) }; } };
