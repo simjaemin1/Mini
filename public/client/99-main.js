@@ -338,7 +338,7 @@
       if (nearDoor) sendPrimary({ type: 'door_toggle', buildingId: nearDoor.id });
       else {
         // Phase 5-7: 근처 사체 찾기
-        let nearestCorpse = null, nearestDist = aim ? aim.d : 80;
+        let nearestCorpse = null, nearestDist = aim ? Math.min(80, aim.d) : 80;   // ★[T2463] 자갈은 여섯 칸 밖 바위도 가리킨다
         const pc = conns.get(primaryZoneId);
         if (pc) {
           const ox = pc.meta?.worldOffsetX || 0, oy = pc.meta?.worldOffsetY || 0;
@@ -348,7 +348,7 @@
           }
         }
         if (nearestCorpse) sendPrimary({ type: 'butcher', cid: nearestCorpse.cid });
-        else { const id = onbENext(); sendPrimary(id == null ? { type: 'gather' } : { type: 'gather', resId: id }); }
+        else { const id = onbENext(); sendPrimary(onbEMsg(id)); }
       }
     }
     // 14.53: 1키 = hotkey1 슬롯 토글 (착용 ↔ 해제)

@@ -83,7 +83,12 @@ const RING_PX = Math.max(...RING.map(([dx, dy]) => Math.hypot(dx, dy))) * CFG.CE
 // ★덤불은 여기 없다 — **파괴형 채집**(`zone.tryGather` 의 `berry_bush` 산출)이 맡는다.
 //   재민 확정 "덤불 E = 잔가지"는 그쪽 산출에 잔가지를 넣어 지켰다(열매·풀과 함께 나온다).
 //   여기는 **개체가 곁에 없을 때** 땅 자체가 주는 것들이다(비파괴 · 개체별 lazy 고갈).
+const PICK = 'pebble';   // ★[T2463] 지목해 주울 수 있는 것 하나 — 바위 덩이 곁 자갈
 function sourceAt(x, y, ctx) {
+  // ★[T2463] 줍기 지목(`ctx.pick`) — 바위 덩이 곁이면 물가 · 갯벌이어도 그 자갈이다. 칸 · 고갈 · 거리는 아래 '바위 곁' 갈래와 같은 것.
+  if (ctx.pick === PICK && ctx.rockNear && ctx.rockNear(x, y, RING_PX)) {
+    return { kind: PICK, key: `c:${Math.floor(x / CFG.CELL_PX)}_${Math.floor(y / CFG.CELL_PX)}`, where: '바위 곁', picked: true };
+  }
   // ★★⓪ 갯벌 — **바다에 접한 뭍**. [자염 배치 2026-09-01 재민 확정 ①]
   //   ★새 개체도 새 지형층도 없다: 판정은 `salt.isTidalFlat` 하나이고, 그건 이미 있는 두 술어
   //     (해안선 타일 · 강호수 셀)의 차집합일 뿐이다. **갯벌은 배치하는 게 아니라 있는 것이다.**
@@ -176,4 +181,4 @@ function seaSourceAt(x, y, ctx) {
   if (s.kind === 'brine') return s;
   return _Tidal().isCatch(s.kind) ? s : null;
 }
-module.exports = { CFG, KO, left, take, reset, size, sourceAt, seaSourceAt, RING };
+module.exports = { CFG, KO, left, take, reset, size, sourceAt, seaSourceAt, RING, RING_PX, PICK };

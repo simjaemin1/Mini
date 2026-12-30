@@ -104,7 +104,7 @@ const J = JSON.stringify, near = (a, b) => Math.abs(a - b) < 2e-3;
   const panel = (src) => {
     const X = {}; vm.createContext(X);
     const fn = (n) => { const i = src.indexOf(`function ${n}(`); if (i < 0) throw new Error('없음 ' + n); return src.slice(i, src.indexOf('\n}\n', i) + 3); }, cs = (n) => src.match(new RegExp(`^const ${n} = .*$`, 'm'))[0];
-    vm.runInContext(['ONB_ORE_LONG', 'ONB_SALT', 'ONB_QUEST_FAR', 'onbIsOre', 'onbIsFishAsk'].map(cs).concat(['onbAskI', 'onbRotTxt', 'onbAskHave', 'onbQuestTier', 'onbOreMins', 'onbQuestPick', 'onbPartDone', 'onbPartWhy', 'onbWayStep', 'onbQuestPlan', 'onbHasAsk'].map(fn)).join('\n'), X);
+    vm.runInContext(['ONB_ORE_LONG', 'ONB_HOME_ORE_MIN', 'ONB_SALT', 'ONB_QUEST_FAR', 'onbIsOre', 'onbIsFishAsk'].map(cs).concat(['onbAskI', 'onbRotTxt', 'onbAskHave', 'onbQuestTier', 'onbOreMins', 'onbOreTime', 'onbQuestPick', 'onbPartDone', 'onbPartWhy', 'onbWayStep', 'onbQuestPlan', 'onbHasAsk'].map(fn)).join('\n'), X);
     const lot = (n, s) => [{ n, stage: s, fresh: s === 'spoiled' ? 0 : 0.5 }];
     const plan = (bag, st, r) => { const ls = {}; for (const k in bag) if (st[k]) ls[k] = lot(bag[k], st[k]);
       X.I = { bag, lots: ls, nearVid: 1, itemKo: (x) => KO[x] || x, toolCfg: { bare: {}, via: {}, verbs: { attack: { make: 'crude_blade', act: '싸울' } } }, boards: () => ({ rows: [r] }), anchor: () => ({ x: 0, y: 0, name: '어촌8' }), me: { x: 0, y: 0 } };

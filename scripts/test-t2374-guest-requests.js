@@ -8,7 +8,7 @@
 //   ① 집 선 사람 — 기대 분(걸음 + 캐는 분) 15분 안인 광석은 권하고 그보다 길거나 닿는 광맥이 없거나 답 전이면 종전("쉬어 가기") · 여럿이면 빨리 캘 것 · 곡괭이가 없으면 곡괭이 사다리 ·
 //      맨손 · 돌연장 부탁이 있으면 그것 먼저(묻지도 않음) · 걸어서 닿는 나무가 없으면 광석으로 · 가죽 · 고기만이면 종전
 //   ② 다 모아 들었으면 — 허기 20 위 · 마을까지 200걸음 안이면 납품 · 허기 20 이하 · 201걸음 · 목마름 · 추위 · 덜 모음이면 종전(몸 먼저) · 집을 짓는 중이라 칸이 납품을 안 낼 때는 끼어들지 않음
-//   ③ 물고기 부탁 = 낚싯대 사다리(재료 → 제작 → 들기 → 물가 → 낚기) · "배가 고픕니다" · 굽기 말 없음 · 종류를 섞어 모아도 납품 · 여러 날 걸리는 광석보다 먼저, 60분 안 광석보다 뒤 · 재료 자리가 없으면 "얻기 어렵습니다"
+//   ③ 물고기 부탁 = 낚싯대 사다리(재료 → 제작 → 들기 → 물가 → 낚기) · "배가 고픕니다" · 굽기 말 없음 · 종류를 섞어 모아도 납품 · 15분 넘게 걸리는 광석보다 먼저, 15분 안 광석보다 뒤(T2461) · 재료 자리가 없으면 "얻기 어렵습니다"
 //   ④ 소금 부탁 = 걸어서 닿는 갯벌 쪽 걸음 · 없으면 "이 마을 둘레에서는 얻기 어렵습니다" · "없음" 답은 칸을 옮겨도 60초 동안 다시 안 묻는다
 // 존 아이(새 세계):
 //   ⑤ 갯벌 물음 — 바닷가 마을에서 답한 칸에 물병을 들고 서면 줍기가 짠물 · 그 칸에서 물으면 here · 뭍 마을은 "없음" · 마을 사람은 안 듦
@@ -110,7 +110,7 @@ function clientRun(src) {
   r.f = [f(NOROD, { twig: TW, reed: Object.assign({}, TW, { steps: 20 }) }), f(Object.assign({}, NOROD, { bag: { twig: 2, fiber: 2 } })), f({ tools: ROD, held: null }), f({ tools: ROD, held: 'r' }, { fish: Object.assign({}, TW, { steps: 33 }) }), f({ tools: ROD, held: 'r', fishWater: () => ({ adj: true }) })];
   r.fh = f({ tools: ROD, held: 'r', fishWater: () => ({ adj: true }) }, {}, true); r.fsee = f({ tools: ROD, held: 'r', fishWater: () => ({ x: me.x + 640, y: me.y, d: 640 }) });
   r.fmix = plan([R('fish', 2, FISH)], { I: { bag: { carp: 1, minnow: 1 } } }); r.fraw = f({ bag: { minnow: 1 } }); r.fno = f(NOROD, { twig: { ok: false }, reed: { ok: false } });
-  r.ford = [plan([G, F], { ores: { ore_gold: W(107) } }).k, plan([G, F], { ores: { ore_gold: W(54) } }).k, plan([G, F], { ores: { ore_gold: W(54) }, I: { state: { vid: 1, firstDone: false, own: { need: 5 } } } }).k];
+  r.ford = [plan([G, F], { ores: { ore_gold: W(107) } }).k, plan([G, F], { ores: { ore_gold: W(54) } }).k, plan([G, F], { ores: { ore_gold: W(54) }, I: { state: { vid: 1, firstDone: false, own: { need: 5 } } } }).k, plan([G, F], { ores: { ore_gold: W(12) }, I: { state: { vid: 1, firstDone: false, own: { need: 5 } } } }).k];
   // ④
   const S = R('salt'), T5 = { ok: true, dir: '남쪽', steps: 80, around: false, ex: 1, ey: 1 };
   r.s = plan([S], { reach: { tidal: T5 } }); r.sh = plan([S], { reach: { tidal: Object.assign({}, T5, { here: true }) }, I: { bag: { water_bottle: 2 } } }); r.sn = plan([S], { reach: { tidal: { ok: false } } }); r.shome = [H([S], { reach: { tidal: T5 } }).k, H([S], { reach: { tidal: { ok: false } } }).stage];
@@ -156,7 +156,7 @@ ok(R.f.concat([R.fh, R.fsee]).every((q) => q.k === 'fish' && q.stage === 'quest'
 ok((R.fsee.t.match(/물가는/g) || []).length === 1 && /20걸음/.test(R.fsee.t), '③ 보이는 물가 쪽 · 걸음은 한 번만', R.fsee.t);
 ok(/납품하십시오/.test(R.fmix.t) && /납품하십시오/.test(R.fraw.t), '③ 종류를 섞어 모아도 · 한 종이어도 납품', R.fmix.t);
 ok(/얻기 어렵습니다/.test(R.fno.t), '③ 낚싯대 재료 자리가 없으면 어렵다고', R.fno.t);
-ok(R.ford.join() === 'fish,fish,ore_gold', '③ 여러 날 걸리는 광석보다 먼저 · 60분 안 광석보다 뒤(★[T2414] 빈터 없는 손님은 그때도 먼저)', R.ford.join(' · '));
+ok(R.ford.join() === 'fish,fish,fish,ore_gold', '③ 15분 넘게 걸리는 광석보다 먼저 · 15분 안 광석보다 뒤(★[T2461] 종전 60분)(★[T2414] 빈터 없는 손님은 그때도 먼저)', R.ford.join(' · '));
 ok(T.f(R), '④ 소금 — 갯벌 쪽 걸음 · 없으면 어렵다고', `${R.s.t} | ${R.sn.t}`);
 ok(/여기가 갯벌입니다\. \[E\]/.test(R.sh.t) && R.shome.join() === 'salt,rest', '④ 갯벌에 서면 E · 집 선 사람은 갯벌이 닿을 때만', `${R.sh.t} | ${R.shome}`);
 ok(R.g.join() === '1,0,1,1', '④ "없음"은 60초 동안 다시 안 묻고 · 닿는 답은 칸마다', R.g.join());
