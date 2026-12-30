@@ -2042,7 +2042,9 @@ const mkLedgerGeo = (world, geo, cfg) => {
       `하역 전 ${pStale.toFixed(3)} · 하역 후 ${pFresh.toFixed(3)} (×${(pStale / pFresh).toFixed(2)})`);
 
     const _l2 = console.log; console.log = () => {};
-    try { LF.scanDay(W, W.day, {}); LC.scanDay(W, W.day, {}); } finally { console.log = _l2; }
+    //   ★[T2469] 여기는 값의 비를 본다 — 두 삯이 다 25 kg 상한에 닿으면(나무 8) 비가 1 이 되니 상한을 끈다(상한은 test-t2469-pay-cap 몫).
+    process.env.T2469_PAY_CAP = '0';
+    try { LF.scanDay(W, W.day, {}); LC.scanDay(W, W.day, {}); } finally { console.log = _l2; delete process.env.T2469_PAY_CAP; }
 
     const reqOf = (L) => (L.board(VID) || []).filter((x) => x.item === R)[0] || null;
     const rf = reqOf(LF), rc = reqOf(LC);
