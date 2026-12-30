@@ -13,15 +13,9 @@ jobs:
       fail-fast: false
       max-parallel: 18
       matrix:
-        eng: [webkit, chromium]
+        eng: [webkit]
         ver: [new, old]
-        n: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
-        exclude:
-          - { eng: chromium, ver: old, n: 6 }
-          - { eng: chromium, ver: old, n: 7 }
-          - { eng: chromium, ver: old, n: 8 }
-          - { eng: chromium, ver: old, n: 9 }
-          - { eng: chromium, ver: old, n: 10 }
+        n: [1, 2]
     env: { E2E_BROWSER: '${{ matrix.eng }}', RUN_REGRESS_KEEP: /tmp/e2e-out, TIMEOUT_SEC: '1500' }
     steps:
       - uses: actions/checkout@v4
@@ -30,19 +24,15 @@ jobs:
         with: { node-version: '22', cache: npm }
       - run: npm ci --no-audit --no-fund
       - run: bash scripts/ci-playwright.sh ${{ matrix.eng }}
-      - if: matrix.ver == 'old'
-        run: git fetch --depth 1 origin main; git checkout FETCH_HEAD -- scripts/e2e-move.js scripts/e2e-next-step.js scripts/e2e-verbs.js; git status --short | head
       - name: 되풀이
         run: |
           mkdir -p /tmp/e2e-out; set +e
-          for k in 1 2 3 4; do
-            L="e2e-move e2e-next-step"; [ $k -le 2 ] && L="$L e2e-verbs"
-            for h in $L; do
-              timeout 1500 node scripts/$h.js > /tmp/e2e-out/$h-$k.log 2>&1; rc=$?
-              echo "RES ${{ matrix.eng }} ${{ matrix.ver }} $h rc=$rc"
-              grep -E '✗|떼기를 100ms|넘어갔다|나간 걸음|답이 늦|못 눌렀다|빗나감|안 섰다|건 중' /tmp/e2e-out/$h-$k.log | cut -c1-420
-            done
-          done
+          [ "${{ matrix.ver }}" = old ] && export T2466_OLD=1
+          for k in 1 2 3 4 5; do T2466_LATE=1 timeout 900 node scripts/e2e-next-step.js > /tmp/e2e-out/late-$k.log 2>&1; echo "RES late ${{ matrix.ver }} rc=$?"; grep -E '✗|미끼|넘어갔다|건 중' /tmp/e2e-out/late-$k.log | cut -c1-260; done
+          if [ ${{ matrix.n }} = 1 ]; then
+            timeout 1500 node scripts/e2e-verbs.js > /tmp/e2e-out/verbs.log 2>&1; echo "RES verbs ${{ matrix.ver }} rc=$?"; grep -E '✗|비껴 짚은|건 중' /tmp/e2e-out/verbs.log | cut -c1-260
+            T2466_BAIT=origin timeout 900 node scripts/e2e-move.js > /tmp/e2e-out/move.log 2>&1; echo "RES move-bait ${{ matrix.ver }} rc=$?"; grep -E '✗|결과' /tmp/e2e-out/move.log | cut -c1-420
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: 'p-${{ matrix.eng }}-${{ matrix.ver }}-${{ matrix.n }}', path: /tmp/e2e-out, retention-days: 7 }
