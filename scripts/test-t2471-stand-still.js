@@ -10,9 +10,9 @@
 //   ③ 금 안에서 제 둘레 광맥을 들은 손님은 금 밖 칸에서도 그 말 · 말대로 걸어 닿음 · 끔(`T2471_VEIN_KEEP=0`)은 뒤집힌다
 //   ④ 그 말을 들은 적 없거나 · 열두 칸 넘게 떠났거나 · 다른 마을 부탁이면 종전(부탁 마을로)
 // 클라 칸(vm · 제품 글자):
-//   ⑤ 「그 마을로 돌아가기」 칸은 돌아갈 마을(`gate`)을 단다 — 화면이 그 마을 이름과 걷는 길을 말한다
+//   ⑤ 「그 마을로 돌아가기」 칸은 돌아갈 마을(`backVid`)을 단다 — 화면이 그 마을 이름과 걷는 길을 말한다
 //   ⑥ 덤불이 벽 너머면 돌아가는 쪽 · 걸음을 말하고, 그 말대로만 걸어 닿는다 · 이어진 길이 없으면 종전 글 · 곧게 닿으면 종전
-// 미끼: ㉠ 먼 지도를 마을 물음에 안 씀 → ① · ㉡ 제 광맥 기억을 안 읽음 → ③ · ㉢ `gate` 를 안 담 → ⑤ · ㉣ 덤불 칸이 돌아가는 길을 안 물음 → ⑥
+// 미끼: ㉠ 먼 지도를 마을 물음에 안 씀 → ① · ㉡ 제 광맥 기억을 안 읽음 → ③ · ㉢ `backVid` 를 안 담 → ⑤ · ㉣ 덤불 칸이 돌아가는 길을 안 물음 → ⑥
 'use strict';
 if (require.main === module) require('./lib-port').noCentral();
 const path = require('path'), fs = require('fs'), vm = require('vm'), { spawn } = require('child_process'), LB = require('./lib-bait');
@@ -21,7 +21,7 @@ const DW = require(path.join(ROOT, 'public', 'dir-word.js')).dirWord, LSRC = rd(
 const ANG = {}; for (let k = 0; k < 64; k++) { const a = k * Math.PI / 32, w = DW(Math.cos(a), Math.sin(a)), o = ANG[w] = ANG[w] || { x: 0, y: 0 }; o.x += Math.cos(a); o.y += Math.sin(a); }
 for (const w in ANG) { const h = Math.hypot(ANG[w].x, ANG[w].y); ANG[w].x /= h; ANG[w].y /= h; }
 const BAIT_Z = { a: ["(kind === 'home' && T2471_HOME_FAR)", 'false'], b: ['return !!(T2471_VEIN_KEEP && h && h.k ===', 'return !!(false && h && h.k ==='] };
-const BAIT_L = { c: ["veinStep: 'back', gate: A.back,", "veinStep: 'back',"], d: ['(!best.reed && I.resRound && I.resRound([best.res])) || true', 'true'] };
+const BAIT_L = { c: ["veinStep: 'back', backVid: A.back,", "veinStep: 'back',"], d: ['(!best.reed && I.resRound && I.resRound([best.res])) || true', 'true'] };
 
 if (process.env.T2471_CHILD) {
   const arm = process.env.T2471_CHILD, TMP = path.join(require('./lib-tmp').dir('t2471'), `w-${arm}-${process.pid}.db`), out = {}, got = [];
@@ -77,9 +77,10 @@ function bush(src, wall, spots) {   // 말대로만 걷는 손님
   for (; i < 80; i++) { q = K.say(me); if (!first) first = q; if (q.at) break; const m = /걸어서 닿는 산딸기 덤불은 (.+?)으로 돌아 (\d+)걸음입니다/.exec(q.t); if (!m) break; for (let d = 0; d < 64; d += 8) { const p = { x: me.x + ANG[m[1]].x * 8, y: me.y + ANG[m[1]].y * 8 }; if (wall(F(p.x / 32), F(p.y / 32))) break; me = p; len += 0.25; } }
   return { ok: !!(q && q.at), first: first.t, i, len, said: +(/돌아 (\d+)걸음/.exec(first.t) || [])[1] || null };
 }
-function back(src) {
+function back(src) {   // 시작 마을 3 · 이웃 마을 7 의 부탁 — 칸 + 화면이 단 말(걷는 길 답도 7 것만 있음)
   const K = client(src, () => false);
-  return JSON.parse(K.run("JSON.stringify(onbVeinStep({ me: { x: 0, y: 0 }, tools: [{ id: 1, type: 'pickaxe', d: 90 }], held: 1, bag: {}, itemKo: (k) => k, toolCfg: {}, anchor: (v) => ({ x: 9000, y: 0, name: '마을' + v }), reach: () => ({ ok: true, item: 'ore_copper', back: 7, dir: '북쪽', steps: 99 }) }, (k) => ({ k }), 'ore_copper', '', { qVid: 7 }, null))"));
+  return JSON.parse(K.run(`JSON.stringify((() => { const I = { me: { x: 0, y: 0 }, words: DW, wordsCell: 32, wordsNear: 2, tools: [{ id: 1, type: 'pickaxe', d: 90 }], held: 1, bag: {}, itemKo: (k) => k, toolCfg: {}, anchor: (v) => ({ x: v === 7 ? 9000 : -9000, y: 0, name: '마을' + v }), reach: (k, it) => (k === 'home' ? (it === '7' ? { ok: true, kind: 'home', item: '7', dir: '북쪽', n: 5, steps: 77, x: 0, y: 0 } : null) : { ok: true, item: 'ore_copper', back: 7, dir: '북쪽', steps: 99 }) };
+    const p = onbVeinStep(I, (k) => ({ k }), 'ore_copper', '', { stage: 'quest', qVid: 7 }, null), v = p.backVid, at = !!p.target; onbWordsApply(I, p, { vid: 3 }, false, '마을3', { x: 0, y: 0 }); return { step: p.veinStep, v, at, t: p.guide.map((x) => x.k || x).join('') }; })())`));
 }
 (async () => {
   const W = (x, y) => x === 5 && y > -20 && y < 12, SEAL = (x, y) => Math.max(Math.abs(x - 10), Math.abs(y)) === 4;
@@ -96,14 +97,14 @@ function back(src) {
     ok(N.fresh[1] === N.ids[0] && N.gone[1] === N.ids[0] && !(N.other[0] && N.other[1] === null), '④ 처음 묻는 손님 · 멀리 떠난 손님 · 다른 마을 부탁은 종전 답(제 둘레를 안 찾음)', J([N.fresh, N.gone, N.other]));
   }
   console.log('칸 글');
-  { const p = back(LSRC); ok(p.veinStep === 'back' && p.gate === 7, '⑤ 돌아갈 마을을 단다', J([p.veinStep, p.gate])); }
+  { const p = back(LSRC); ok(p.step === 'back' && p.v === 7 && p.at && /마을7 마을은 걸어서 모두 77걸음쯤입니다 — 북쪽으로 5걸음/.test(p.t), '⑤ 이웃 부탁이면 그 마을 이름과 걷는 길을 말한다', p.t); }
   const b1 = bush(LSRC, W, [[10, 0]]); ok(b1.ok && b1.said > 20 && b1.len <= b1.said * 1.4 + 4, '★⑥ 벽 너머 덤불 — 말대로만 걸어 닿는다', J(b1));
   { const s = bush(LSRC, SEAL, [[10, 0]]); ok(!s.ok && /물이나 바위 건너에 있어 곧게 걸어 닿지 않습니다\. 조금 걸어 보십시오\.$/.test(s.first), '⑥ 이어진 길이 없으면 종전 글', s.first); }
   { const s = bush(LSRC, () => false, [[10, 0]]); ok(s.ok && s.i === 0 && /곁에서 \[E\] 키로 얻습니다\.$/.test(s.first), '⑥ 곧게 닿으면 종전', s.first); }
   console.log('미끼');
   ok(A.baitN === 1 && !A.err && !A.home.m.ok, '★미끼 ㉠ 먼 지도를 마을 물음에 안 씀 → 길을 못 들음', A.err || `바꾼 자리 ${A.baitN} · ${J(A.home.m)}`);
   ok(B.baitN === 1 && !B.err && B.walk.turn >= 3 && B.flip[1][1] !== null, '★미끼 ㉡ 제 광맥 기억을 안 읽음 → 뒤집힌다', B.err || `바꾼 자리 ${B.baitN} · ${J(B.walk)}`);
-  { const r = LB.swap(LSRC, ...BAIT_L.c), p = back(r.src); ok(r.n === 1 && p.veinStep === 'back' && p.gate == null, '★미끼 ㉢ 돌아갈 마을을 안 담', `바꾼 자리 ${r.n}`); }
+  { const r = LB.swap(LSRC, ...BAIT_L.c), p = back(r.src); ok(r.n === 1 && p.step === 'back' && !/마을7 마을은 걸어서/.test(p.t), '★미끼 ㉢ 돌아갈 마을을 안 담 → 시작 마을 이름과 쪽', `바꾼 자리 ${r.n} · ${p.t}`); }
   { const r = LB.swap(LSRC, ...BAIT_L.d), s = bush(r.src, W, [[10, 0]]); ok(r.n === 1 && !s.ok, '★미끼 ㉣ 돌아가는 길을 안 물음 → 그 자리에 선다', `바꾼 자리 ${r.n} · ${s.first}`); }
   console.log(`\n통과 ${pass} · 실패 ${fail}`); process.exit(fail ? 1 : 0);
 })();

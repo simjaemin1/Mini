@@ -1841,7 +1841,7 @@ function onbVeinStep(I, K, k, head, base, also) {
   if (D) return onbPackStep(I, K, D, L, head, base);
   if (A.back != null) {   // ★[T2410] 부탁 마을에서는 걸어서 닿는데 지금 자리가 멀다 — 먼저 그 마을로
     const v = I.anchor ? I.anchor(A.back) : null, vn = v && v.name ? `${v.name} 마을` : '부탁한 마을';
-    return Object.assign({}, base, { reach: ONB_REACH_VEIN, veinStep: 'back', gate: A.back, target: onbXY(v),   // ★[T2471] gate = 돌아갈 마을 — 없으면 화면이 시작 마을 이름을 달아 이웃 부탁이면 엉뚱한 이름이 섰고 걷는 길도 안 물었다
+    return Object.assign({}, base, { reach: ONB_REACH_VEIN, veinStep: 'back', backVid: A.back, target: onbXY(v),   // ★[T2471] backVid = 돌아갈 마을(`gate` 로 실으면 강 건너에서 그 마을 둘레 안에 든 손님의 목표가 지워진다) — 없으면 화면이 시작 마을 이름을 달아 이웃 부탁이면 엉뚱한 이름이 섰고 걷는 길도 안 물었다
       guide: [`${how}${noun}${jo(noun, '은', '는')} ${vn}에서 걸어서 닿습니다. 먼저 ${v ? '' : `${A.dir}으로 `}그 마을로 돌아가십시오.`] });
   }
   const G = A.dig, dug = G ? `전에 캐던 자리입니다(${G.w}/${G.need}). ` : '';   // ★[T2365 ㉯] 캐다 만 칸 — 서버가 그 칸을 먼저 답함
@@ -3455,7 +3455,7 @@ function onbWordsApply(I, p, s, arr, homeName, off) {
   else if (p.matStep && p.noun) noun = p.noun;   // ★[T2394] 마을 재료 — 나무 · 바위(마을 이름으로 부르면 엉뚱한 곳으로 보낸다)
   else if (p.stage === 'self' && p.noun) noun = p.noun;   // ★[T2400] 먹을 것 마련 — 물가 · 내 모닥불 · 덤불(종전엔 "광산4 마을이 바로 앞입니다. 물가에 서서 …")
   else if (p.stage === 'site') noun = '움집터';   // ★[T1392] 터를 판 뒤 — 올리러 가는 곳
-  else { const n = (p.gate != null ? vname(p.gate) : '') || homeName; noun = n ? `${n} 마을` : '마을'; hv = p.gate != null ? p.gate : (s ? s.vid : null); }
+  else { const g = p.backVid != null ? p.backVid : p.gate, n = (g != null ? vname(g) : '') || homeName; noun = n ? `${n} 마을` : '마을'; hv = g != null ? g : (s ? s.vid : null); }
   //   ★[T2426] 목표가 그 마을 한복판이면 걷는 길로(이웃 마을 걸음은 교역로 답이 따로 있다)
   const ha = (hv != null && !p.tripStep && I.anchor) ? I.anchor(hv) : null, hw = (ha && Math.hypot(ha.x - p.target.x, ha.y - p.target.y) < 1) ? onbHomeSay(I, hv, noun, p.target) : ONB_SPOT_NOUN[noun] ? onbSpotSay(I, noun, p.target) : null;   // ★[T2428] 집터 · 움집터 · 쉼터도
   if (hw && ONB_SPOT_NOUN[noun]) p.spotWay = true;
