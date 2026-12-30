@@ -103,7 +103,7 @@ if (process.env.T609_SUB === 'fight') {
     const land = p._fish ? p._fish.landAt : 0, inv0 = Object.values(p.inventory).reduce((a, b) => a + b, 0);
     H._fishPoll(land - 1); out.early = !!p.__last('fish_catch');
     H._fishPoll(land + 1);
-    const c = p.__last('fish_catch'); out.caught = !!c; out.item = c && c.item; out.kg = c && c.kg; out.after = p._fish;
+    const c = p.__last('fish_catch'); out.caught = !!c; out.item = c && c.item; out.big = p.__notices().find((t) => /월척/.test(t)); out.kg = c && c.kg; out.after = p._fish;
     out.inv = Object.values(p.inventory).reduce((a, b) => a + b, 0) - inv0;
     H.players.delete(p.ws);
   }
@@ -705,8 +705,8 @@ if (process.env.T609_SUB === 'fight') {
     } catch (e) { sub = { err: String(e.message || e).slice(0, 200) }; }
     ok(sub && sub.knob === 'a' && sub.cast && sub.state === 'fight' && sub.fightState === 'fight' && sub.fightNotice && sub.fightMs === F.fightMsFor(3, 'a'),
       '★★⑩ⓔ 켜면(a) 창 안에 채도 바로 안 들고 **싸움 단계**로 간다(3kg → 끌어올리기 ' + (sub && sub.fightMs) + 'ms)', JSON.stringify(sub && { state: sub.state, fightMs: sub.fightMs, windowMs: sub.windowMs, err: sub.err }));
-    ok(sub && sub.busy && !sub.early && sub.caught && sub.after === null && sub.inv === 1,
-      '★⑩ⓔ 싸움 중엔 새로 못 던지고 · 끝나기 전엔 안 들고 · 끝나면 **손에 든다**(인벤 +1 · 상태 비움)', JSON.stringify(sub && { busy: sub.busy, early: sub.early, item: sub.item, kg: sub.kg }));
+    ok(sub && sub.busy && !sub.early && sub.caught && sub.after === null && sub.inv === 1 && !!sub.big && !sub.big.includes('*'),
+      '★⑩ⓔ 싸움 중엔 새로 못 던지고 · 끝나기 전엔 안 들고 · 끝나면 **손에 든다**(인벤 +1 · 상태 비움)', JSON.stringify(sub && { busy: sub.busy, early: sub.early, item: sub.item, kg: sub.kg, big: sub.big }));
   }
 
   say(`\n=== ${pass + fail}건 중 PASS ${pass} · FAIL ${fail} ===\n`);

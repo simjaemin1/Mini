@@ -13889,7 +13889,7 @@ function tryFishStrike(player) {
     const big = f.kg >= Fishing.CFG.BIG_KG;
     send(player.ws, { type: 'fish_state', state: 'idle' });
     send(player.ws, { type: 'notice', text: big
-      ? `🎣 놓쳤습니다. **묵직한 놈**이었습니다(${f.kg.toFixed(1)}kg). 물결만 남았습니다.`
+      ? `🎣 놓쳤습니다. 묵직한 놈이었습니다(${f.kg.toFixed(1)}kg). 물결만 남았습니다.`
       : '🎣 놓쳤습니다. 미끼만 따 먹혔습니다.' });
     savePlayer(player);
     return;
@@ -13958,7 +13958,7 @@ function _fishLand(player, f, now) {
   sendInventory(player);
   const big = gotKg >= Fishing.CFG.BIG_KG;
   send(player.ws, { type: 'fish_catch', kg: +gotKg.toFixed(2), n, item: sp, big, record: isRecord });
-  send(player.ws, { type: 'notice', text: (big ? '🎣🐟 **월척입니다.** ' : '🎣 ')
+  send(player.ws, { type: 'notice', text: (big ? '🎣🐟 월척입니다. ' : '🎣 ')
     + `${ITEM_LABEL_SERVER[sp] || sp} ${gotKg.toFixed(1)}kg ×${n}`
     + (isRecord ? ' 여태 잡은 것 가운데 가장 큽니다.' : '') });
   savePlayer(player);
@@ -25615,7 +25615,7 @@ function _fishPollOne(p, now) {   // 종전 `_fishPoll` 고리 몸통 글자 그
       p._fish = null; p._fishMissAt = now; _fishStats2.expired++;   // ★[T2344] 놓침이 정해진 때
       send(p.ws, { type: 'fish_state', state: 'idle' });
       send(p.ws, { type: 'notice', text: big
-        ? `🎣 놓쳤습니다. **묵직한 놈**이었습니다(${f.kg.toFixed(1)}kg). 물결만 남았습니다.`
+        ? `🎣 놓쳤습니다. 묵직한 놈이었습니다(${f.kg.toFixed(1)}kg). 물결만 남았습니다.`
         : '🎣 놓쳤습니다. 미끼만 따 먹혔습니다.' });
       savePlayer(p);
     }
