@@ -724,7 +724,10 @@ jobs:
           fetch-depth: 0
       - name: ffmpeg (test-audio ⑭b 이음새 자)
         if: contains(matrix.list, 'test-audio.js')
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+        # ★[T2475] 받기가 멎으면 잡이 통째로 끊겼다(T2468 5절) — 3분에 끊고 한 번 더(`ci-ffmpeg.sh`). 끝내 없으면 이 걸음은 지나가고 test-audio ⑭b 가 "못 쟀다" 빨강이다.
+        timeout-minutes: 8
+        continue-on-error: true
+        run: bash scripts/ci-ffmpeg.sh
       # ★[T1350] 배포 스크립트 하네스(`test-redeploy-light` · `test-redeploy`)는 가짜 docker 로 진짜 스크립트를 돌린다 — 스크립트가 `mkdir -p /srv/durango/<존>` 을 한다.
       #   분류 상자는 root 라 됐고 CI 러너(일반 사용자)에선 "0줄"로 빨갰다(이 가지 첫 CI 판). 쓰기 자리만 미리 연다(스크립트 · 하네스 글자 무변).
       - name: /srv/durango 쓰기 자리 (배포 스크립트 하네스)
