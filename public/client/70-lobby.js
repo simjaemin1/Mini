@@ -4076,7 +4076,7 @@ function onbLotSpot(c, lot, words, fits) {   // ★[T2468] fits = 자리 하나 
   for (const b of (c.buildings ? c.buildings.values() : [])) if (b && !(b.floor || 0) && String(b.ownerId) !== String(who) && Math.abs(ox + b.x - lot.x) < R && Math.abs(oy + b.y - lot.y) < R) held.add(key(F((ox + b.x) / cell), F((oy + b.y) / cell)));
   if (!onbLotNo || onbLotNo.c !== c) onbLotNo = { c, cells: new Set(), doors: new Set() };
   const mine = (x, y) => held.has(key(x, y)) || land(x * cell + cell / 2, y * cell + cell / 2), LP = (typeof lotPreview !== 'undefined' && lotPreview) || null;
-  if (!(Math.hypot(me.x - lot.x, me.y - lot.y) <= lot.r * ONB_LOT_FAR)) return null;
+  if (!fits && !(Math.hypot(me.x - lot.x, me.y - lot.y) <= lot.r * ONB_LOT_FAR)) return null;
   if (LP) {
     const px = F(LP.x0 / cell), py = F(LP.y0 / cell);
     for (const q of LP.cells) if (!mine(px + q[0], py + q[1])) onbLotNo.cells.add(key(px + q[0], py + q[1]));
@@ -4755,29 +4755,47 @@ function onbLotFirst(I, cf, cost, lot, inLot) {
 // ★★[T2468 2026-12-30 · PM 카드] 터 재료를 도는 순서와 자리 — 칸은 늘 "나무 먼저 · 선 자리에서 가장 가까운 것"만 말해, 68 kg 을 지고 빈터까지 돌아오는 길이 가장 길어지곤 했다(온 마을 셈 · 보고/T2468).
 //   화면에 온 나무 · 바위 몇씩을 골라 "여기 → 나무 · 나무 · 바위(차례는 셋 다 봄) → 빈터"를 짐 곡선까지 넣어 걷는 초로 견주고, 가장 짧은 돌기의 첫 자리를 말한다. 문턱 없음 · 터 값 · 무게 · 걸음은 그대로.
 //   고른 것은 그것을 얻을 때까지 붙든다(모자란 수가 바뀜 · 사라짐 · 빈터 반지름만큼 더 멀어짐이면 다시 셈). 첫 자리가 물 · 바위 너머면 서버에 걷는 길을 묻고, 답이 없으면 종전 칸. 한 가지라도 보이는 것이 없으면 · 연장을 만들어야 하면 종전 칸.
-// 갈래마다 보는 수(도는 길이 짧은 것 · 빈터에 가까운 것 · 나에게 가까운 것)
-const ONB_TOUR_BY = [6, 3, 3];
-const ONB_TOUR_MS = 1500;     // 못 고른 뒤 · 길 답이 안 온 뒤 다시 셀 틈
+// 갈래마다 보는 수(여기 → 그것 → 빈터가 짧은 것 · 빈터에 가까운 것 · 나에게 가까운 것 · 그 곁의 나무 둘씩을 볼 바위)
+const ONB_TOUR_BY = [8, 4, 4, 5];
+const ONB_TOUR_MS = 1500;     // 못 고른 뒤 다시 셀 틈(길 답이 없을 때는 네 배 — 한 번 셈에 10 ~ 60 ms 라 자주 되풀이하지 않는다)
 const ONB_TOUR_BEND = 1.5;    // 빈터까지 걷는 길이 곧은 거리의 이만큼을 넘으면(크게 돎) "먼저 빈터로"를 그대로 둔다
 const ONB_TOUR_SEE = 2048;    // px — 이 안이면 빈터 둘레 자연물이 화면에 와 있다(둘레 두 덩이)
-let onbTourLot = null;   // { key: 빈터, at: 터 자리까지 걸음 지도 }
+const ONB_TOUR_MAP = 160;     // 칸 — 빈터 둘레 걸음 지도의 반지름(빈터가 화면 둘레 두 덩이 안이면 그 손님이 보는 자연물이 다 든다)
+let onbTourLot = null;   // { key: 빈터, field: 지도를 만드는 손(막힌 칸을 기억), at: 터 자리까지 걸음 지도 }
 let onbTour = null;   // { key: 빈터 + 모자란 수, k: 품목, at: { id, x, y, d } | null, near, last, bent: 곧게 안 닿음, t, d: 지금까지 가장 가까웠던 px, left: 모자란 품목 수, why: 까닭 한 줄 }
+//   걸음 지도를 만드는 손 — `onbLotField` 와 같은 셈(여덟 쪽 · 모서리 안 가로지름 · 걸음 × 5, 빗긴 칸 7)을 넓은 둘레에서 몇 ms 에. 막힌 칸은 한 번만 묻는다
+function onbTourField(x0, y0, R, wall) {
+  const N = 2 * R + 3, W = new Int8Array(N * N), ox = x0 - R - 1, oy = y0 - R - 1, at = (x, y) => (x <= ox || y <= oy || x >= ox + N - 1 || y >= oy + N - 1 ? -1 : (y - oy) * N + x - ox);
+  for (let i = 0; i < N; i++) W[i] = W[(N - 1) * N + i] = W[i * N] = W[i * N + N - 1] = 2;   // 테두리는 막힘(둘레 검사를 던다)
+  const shut = (i) => { if (!W[i]) W[i] = wall(ox + i % N, oy + Math.floor(i / N)) ? 2 : 1; return W[i] === 2; }, S = [1, -1, N, -N], GA = [1, 1, -1, -1], GB = [N, -N, N, -N], IT = new Int32Array(N * N * 4), NX = new Int32Array(N * N * 4), HD = new Int32Array(12000);
+  const make = (seeds) => {
+    const D = new Int32Array(N * N).fill(1 << 30); let n = 0, hi = 0; HD.fill(-1);   // HD = 걸음마다 통(이은 줄 IT · NX)
+    const put = (i, e) => { if (e < D[i] && e < HD.length && n < IT.length) { D[i] = e; IT[n] = i; NX[n] = HD[e]; HD[e] = n++; if (e > hi) hi = e; } };
+    for (const [x, y] of seeds) { const i = at(x, y); if (i >= 0) put(i, 0); }
+    for (let e = 0; e <= hi; e++) for (let h = HD[e]; h >= 0; h = NX[h]) { const i = IT[h]; if (D[i] !== e) continue;
+      for (let q = 0; q < 4; q++) { const s = S[q]; if (e + 5 < D[i + s] && !shut(i + s)) put(i + s, e + 5); const a = GA[q], b = GB[q]; if (e + 7 < D[i + a + b] && !shut(i + a + b) && !shut(i + a) && !shut(i + b)) put(i + a + b, e + 7); } }
+    return (x, y) => { const i = at(x, y); return i < 0 || D[i] >= 1 << 30 ? Infinity : D[i] / 5; }; };
+  make.wall = (x, y) => { const i = at(x, y); return i < 0 ? wall(x, y) : shut(i); };
+  return make;
+}
 function onbLotTourPick(I, cost, lot, only) {   // → { k, at, near: 나에게 가장 가까운 그 갈래 px, last: 마지막에 얻을 품목 } | null
-  const W = I.weights, C = I.carry, cell = I.wordsCell, via = (I.toolCfg || {}).via || {}, me = I.me, D = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), N = {}, L = {}, near = {}, ks = [];
+  const W = I.weights, C = I.carry, cell = I.wordsCell, via = (I.toolCfg || {}).via || {}, me = I.me, D = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), N = {}, L = {}, near = {}, ks = [], F = Math.floor;
+  //   걸음 지도 둘 — 터 자리에서 거꾸로 퍼진 것(빈터가 강에 갈렸어도 터가 드는 쪽)과 내 자리에서 퍼진 것. 물 · 바위가 낀 토막은 이 둘로 돌아가는 걸음을 친다. 앞의 것과 막힌 칸은 빈터가 같으면 그대로 쓴다
+  const c = conns.get(primaryZoneId), block = (typeof isTerrainBlockedAtAbs === 'function') ? isTerrainBlockedAtAbs : null, memo = new Map(), lotP = { id: 'lot', x: lot.x, y: lot.y }, meP = { id: 'me', x: me.x, y: me.y };
+  const R = ONB_TOUR_MAP, fits = I.lotFits ? I.lotFits(lot) : null, lk = [lot.x, lot.y, Array.isArray(fits) ? fits.length : 0, (c && c.bridges) ? c.bridges.size : 0].join();
+  if (!onbTourLot || onbTourLot.key !== lk) { const field = onbTourField(F(lot.x / cell), F(lot.y / cell), R, (x, y) => !!block && !!block(x * cell + cell / 2, y * cell + cell / 2)); onbTourLot = { key: lk, field, at: field(Array.isArray(fits) && fits.length ? fits : [[F(lot.x / cell), F(lot.y / cell)]]) }; }
+  const spread = onbTourLot.field, wall = block ? (x, y) => spread.wall(F(x / cell), F(y / cell)) : null;
+  const mine = spread([[F(me.x / cell), F(me.y / cell)]]), far = (f, q) => { const x = F(q.x / cell), y = F(q.y / cell); let v = Infinity; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) v = Math.min(v, f(x + a, y + b)); return v * cell; }, toLot = (q) => far(onbTourLot.at, q), fromMe = (q) => far(mine, q), fin = (v, d) => (v < Infinity ? v : 1e6 + d);
+  const ask = (k, many, rank) => I.nearRes([via[k].res], rank ? { many, rank, any: true } : { many, any: true }), add = (k, A) => { for (const q of (Array.isArray(A) ? A : [])) if (!L[k].some((r) => r.id === q.id)) L[k].push(q); };
   for (const k of Object.keys(cost)) {
     const res = (via[k] || {}).res, n = (cost[k] | 0) - Math.floor((I.bag || {})[k] || 0); if (!(n > 0)) continue;
-    const M = new Map(), ask = (many, rank) => { const A = res ? I.nearRes([res], rank ? { many, rank, any: true } : { many }) : null; if (Array.isArray(A)) for (const q of A) M.set(q.id, q); };
-    ask(ONB_TOUR_BY[0], (x, y, d) => d + D({ x, y }, lot)); ask(ONB_TOUR_BY[1], (x, y) => D({ x, y }, lot)); ask(ONB_TOUR_BY[2]);
-    if (!M.size) return null;
-    L[k] = [...M.values()]; near[k] = Math.min(...L[k].map((q) => q.d)); N[k] = n; ks.push(k);
+    if (!res) return null; L[k] = [];
+    const A = ask(k, ONB_TOUR_BY[2]); add(k, ask(k, ONB_TOUR_BY[0], (x, y, d) => fin(fromMe({ x, y }) + toLot({ x, y }), d + D({ x, y }, lot)))); add(k, ask(k, ONB_TOUR_BY[1], (x, y) => fin(toLot({ x, y }), D({ x, y }, lot)))); add(k, A);
+    if (!L[k].length) return null;
+    near[k] = Math.min(...L[k].map((q) => q.d)); N[k] = n; ks.push(k);
   }
   if (!ks.length) return null;
-  const c = conns.get(primaryZoneId), wall = (typeof isTerrainBlockedAtAbs === 'function') ? onbCellAsk(c, 'land', isTerrainBlockedAtAbs, cell) : null, memo = new Map(), lotP = { id: 'lot', x: lot.x, y: lot.y };
-  //   빈터까지는 터 자리에서 거꾸로 퍼진 걸음 지도(T2422 의 그 셈 · 빈터가 강에 갈렸어도 터가 드는 쪽)로 · 물 · 바위가 낀 토막은 그 지도와 내 자리에서 퍼진 지도로 돌아가는 걸음을 친다(내 것은 막힌 토막이 있을 때만 만든다)
-  const F = Math.floor, R = Math.ceil(lot.r / cell) * ONB_LOT_FAR, meP = { id: 'me', x: me.x, y: me.y }, fits = I.lotFits ? I.lotFits(lot) : null, lk = [lot.x, lot.y, Array.isArray(fits) ? fits.length : 0, (c && c.bridges) ? c.bridges.size : 0].join();
-  const spread = (seeds) => onbLotField(seeds, F(lot.x / cell), F(lot.y / cell), R, (x, y) => !!wall && wall(x * cell + cell / 2, y * cell + cell / 2));
-  if (!onbTourLot || onbTourLot.key !== lk) onbTourLot = { key: lk, at: spread(Array.isArray(fits) && fits.length ? fits : [[F(lot.x / cell), F(lot.y / cell)]]) };
-  let mine = null; const far = (f, q) => { const x = F(q.x / cell), y = F(q.y / cell); let v = Infinity; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) v = Math.min(v, f(x + a, y + b)); return v * cell; }, toLot = (q) => far(onbTourLot.at, q), fromMe = (q) => far(mine || (mine = spread([[F(me.x / cell), F(me.y / cell)]])), q);
+  for (const k of ks) if (via[k].res === ONB_REACH_TREE) for (const j of ks) if (j !== k) for (const q of L[j].slice(0, ONB_TOUR_BY[3])) add(k, ask(k, 2, (x, y) => D({ x, y }, q)));   // 고른 바위 곁의 나무도
   const leg = (a, b) => {   // px
     const key = a.id + '|' + b.id; let v = memo.get(key); if (v != null) return v;
     const d = D(a, b); v = d; if (b === lotP) { v = toLot(a); if (!(v < Infinity)) v = Math.max(d, R * cell) * 2; }   // 지도 안에서 이어지지 않음 — 지도 밖으로 크게 돎
@@ -4808,7 +4826,7 @@ function onbLotTour(I, K, p, cost, lot, go) {
     const c = conns.get(primaryZoneId), r = c && c.resources ? c.resources.get(T.at.id) : null, d = Math.hypot(T.at.x - me.x, T.at.y - me.y);
     if (T.bent) W = wayTo(T);
     const far = W ? W.steps * I.wordsCell : d;
-    if (!r || !(r.hp > 0) || far > T.d + lot.r || (T.bent && !W && now - T.t > ONB_TOUR_MS && d > I.wordsCell * 2)) T = null; else { T.d = Math.min(T.d, far); T.at.d = d; if (W) T.t = now; }
+    if (!r || !(r.hp > 0) || far > T.d + lot.r || (T.bent && !W && now - T.t > ONB_TOUR_MS * 4 && d > I.wordsCell * 2)) T = null; else { T.d = Math.min(T.d, far); T.at.d = d; if (W) T.t = now; }
   } else if (T && now - T.t > ONB_TOUR_MS) T = null;
   if (!T) {
     if (go) {   // "먼저 빈터로"(T2432)를 듣던 손님 — 빈터 둘레가 아직 화면에 안 왔거나 크게 돌아가야 하면 그대로 둔다(고른 뒤에는 이 문을 안 본다 — 금을 넘나들며 뒤집히지 않게)

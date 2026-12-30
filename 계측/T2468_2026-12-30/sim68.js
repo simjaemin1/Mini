@@ -6,7 +6,7 @@
 'use strict';
 const fs = require('fs'), path = require('path'), H = path.join(__dirname, '..', '..', 'scripts', 'test-t2432-lot-first.js'), T = fs.readFileSync(H, 'utf8'), M = { exports: {} };
 new Function('require', '__dirname', 'module', T.slice(0, T.indexOf('const P = (dx, dy)')).replace(/^#!.*/, '') + '\nmodule.exports = { client, mulOf, OX, OY, W, COST, DW };')((p) => (p.startsWith('./') ? require(path.join(path.dirname(H), p)) : require(p)), path.dirname(H), M);
-const { client, mulOf, OX, OY, W, COST, DW } = M.exports, WE = path.join(__dirname, '..', '..', 'public', 'water-e.js'), S = 32, DIG = 6;
+const { client, mulOf, OX, OY, W, COST, DW } = M.exports, WE = path.join(__dirname, '..', '..', 'public', 'water-e.js'), WEJ = require(WE), S = 32, DIG = 6;
 const av = process.argv.slice(2), take = (k) => { const i = av.indexOf(k); return i >= 0 ? av.splice(i, 2)[1] : null; }, [pi, pn] = (take('--part') || '0/1').split('/').map(Number), only = take('--only'), RESTS = (take('--rest') || '6,25').split(',').map(Number), tr = take('--trace'), mp = JSON.parse(fs.readFileSync(av.shift())), SRC = av.map((a) => a.split('=')).map(([n, f]) => [n, fs.readFileSync(f, 'utf8')]);
 const CH = mp.CH, A = Math.ceil(mp.act / CH), sec = (d, kg) => d / 2 / mulOf(kg), D8 = [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, Math.SQRT2], [1, -1, Math.SQRT2], [-1, 1, Math.SQRT2], [-1, -1, Math.SQRT2]];
 function land(v) {
@@ -24,7 +24,8 @@ function land(v) {
 }
 function village(v, vi) {
   const G = land(v), L = { x: v.lot.x + OX, y: v.lot.y + OY }, wall = (x, y) => { const i = G.at({ x, y }); return i < 0 || !!G.bad[i]; }, wetF = (x, y) => { const i = G.at({ x, y }); return i >= 0 && !!G.wet[i]; };
-  const spots = []; for (let i = 0; i < G.N * G.N; i++) { if (G.bad[i]) continue; const p = G.mid(i); if (Math.hypot(p.x - L.x, p.y - L.y) > v.lot.r) continue; let ok = true; for (let a = -1; a <= 1 && ok; a++) for (let b = -1; b <= 1 && ok; b++) { const q = { x: p.x + a * S, y: p.y + b * S }, j = G.at(q); if (j < 0 || G.bad[j] || G.wet[j] || Math.hypot(q.x - L.x, q.y - L.y) > v.lot.r) ok = false; } if (ok) spots.push(i); }
+  // 터 자리 = 제품이 센 그 칸들(서버 문과 같은 셈 T2422 · 문 앞 칸이 막힌 자리 뺌 T2438)
+  const C1 = client(SRC.map((q) => q[1]).find((q) => q.includes('lotFits'))); C1.X.__wall = wall; C1.X.__wet = wetF; C1.X.uiCfg.firstLot = { door: 2 }; C1.X.__L = { x: L.x, y: L.y, r: v.lot.r }; const FT = C1.run('onbLotSpot(conns.get("z"), __L, (() => ""), true)'), spots = (Array.isArray(FT) ? FT : []).map(([x, y]) => G.at({ x: x * S + 16, y: y * S + 16 })).filter((q) => q >= 0);
   if (!spots.length) return { none: '터 자리 0' };
   const LF = G.field(spots), all = v.res.map((r, i) => ({ id: 'r' + i, type: r[0], x: r[1], y: r[2], r: r[3], hp: 10, X: r[1] + OX, Y: r[2] + OY })), FC = new Map();
   const ring = (q) => { const o = []; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) o.push(G.at({ x: q.X + a * S, y: q.Y + b * S })); return o; };
@@ -32,11 +33,11 @@ function village(v, vi) {
   const stand = (r) => { let b = -1; for (const i of ring(r)) if (i >= 0 && !G.bad[i] && (b < 0 || LF[i] < LF[b])) b = i; return b; }, rr = (a, b) => { const k = a.id + b.id; let d = RD.get(k); if (d == null) { const i = stand(a); RD.set(k, d = i < 0 ? Infinity : F(b)[i]); } return d; }, fromCell = new Map(), fromMe = (p) => { const i = G.at(p); let f = fromCell.get(i); if (!f) { if (fromCell.size > 40) fromCell.clear(); fromCell.set(i, f = G.field([i])); } return (q) => { let b = Infinity; for (const j of ring(q)) if (j >= 0 && f[j] < b) b = f[j]; return b; }; }, toLot = (r) => { const i = stand(r); return i < 0 ? Infinity : LF[i]; };
   // 칸이 권해도 되는 자연물 — 제품 onbNearRes 의 가름과 같은 결(남의 땅 밖 · 물가 아님 · 걸어서 닿음)
   const C0 = client(SRC[0][1]); C0.c.simVillages = mp.vil; C0.X.__v = v.id; const landAt = C0.run('((x, y) => onbLandAt(conns.get("z"), x, y, __v))');
-  for (const r of all) { r.ok = !landAt(r.X, r.Y) && Number.isFinite(toLot(r)); if (r.ok) for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) if (wetF(r.X + a * S, r.Y + b * S)) r.ok = false; r.lot = r.ok ? toLot(r) : Infinity; r.c = [Math.floor(r.x / CH), Math.floor(r.y / CH)]; }
+  for (const r of all) { r.ok = !landAt(r.X, r.Y) && Number.isFinite(toLot(r)); if (r.ok) { let dry = 0; for (let a = 0; a < 8; a++) if (WEJ.resFirst(40, WEJ.waterDist(r.X + 40 * Math.cos(a * Math.PI / 4), r.Y + 40 * Math.sin(a * Math.PI / 4), wetF, S))) dry++; r.ok = dry >= 5; } r.lot = r.ok ? toLot(r) : Infinity; r.c = [Math.floor(r.x / CH), Math.floor(r.y / CH)]; }
   const good = all.filter((r) => r.ok), inView = (p, r) => Math.abs(r.c[0] - Math.floor((p.x - OX) / CH)) <= A && Math.abs(r.c[1] - Math.floor((p.y - OY) / CH)) <= A;
   const top = (R, f, n) => R.map((r) => [f(r), r]).filter((q) => Number.isFinite(q[0])).sort((a, b) => a[0] - b[0]).slice(0, n).map((q) => q[1]);
-  function options(p, bag, rest) {
-    const nW = Math.ceil(Math.max(0, COST.wood - (bag.wood | 0)) / DIG), nS = COST.stone > (bag.stone | 0) ? 1 : 0, b0 = { w: bag.wood | 0, s: bag.stone | 0 }, kg = (b) => rest + b.w * W.wood + b.s * W.stone, pi0 = G.at(p), K = good.filter((r) => inView(p, r) || inView(L, r)); const fp = fromMe(p); for (const k of ['tree', 'rock']) for (const f of [fp, (r) => r.lot]) { const q = top(good.filter((r) => r.type === k), f, 1)[0]; if (q && f(q) <= 155) for (const z of good) if (!K.includes(z) && inView({ x: q.X, y: q.Y }, z)) K.push(z); }   // 화면 밖이면 서버가 답하는 가장 가까운 하나(칸 물음 · 155걸음)
+  function options(p, bag, rest, vis) {
+    const nW = Math.ceil(Math.max(0, COST.wood - (bag.wood | 0)) / DIG), nS = COST.stone > (bag.stone | 0) ? 1 : 0, b0 = { w: bag.wood | 0, s: bag.stone | 0 }, kg = (b) => rest + b.w * W.wood + b.s * W.stone, pi0 = G.at(p), K = good.filter((r) => inView(p, r) || (!vis && inView(L, r))); const fp = fromMe(p); for (const k of ['tree', 'rock']) for (const f of [fp, (r) => r.lot]) { const q = top(good.filter((r) => r.type === k), f, 1)[0]; if (q && f(q) <= 155) for (const z of good) if (!K.includes(z) && inView({ x: q.X, y: q.Y }, z)) K.push(z); }   // 화면 밖이면 서버가 답하는 가장 가까운 하나(칸 물음 · 155걸음)
     const det = (r) => dE(p, r) + r.lot, dE = (a, r) => Math.hypot(a.x - r.X, a.y - r.Y) / S, Tr = K.filter((r) => r.type === 'tree'), Rk = K.filter((r) => r.type === 'rock'), uniq = (L2) => [...new Set(L2)];
     const RK = nS ? uniq([...top(Rk, det, 6), ...top(Rk, (r) => r.lot, 3), ...top(Rk, (r) => dE(p, r), 3)]) : [null], TR = nW ? uniq([...top(Tr, det, 8), ...top(Tr, (r) => r.lot, 4), ...top(Tr, (r) => dE(p, r), 4), ...RK.filter(Boolean).flatMap((q) => top(Tr, (r) => Math.hypot(q.X - r.X, q.Y - r.Y), 2))]) : [];
     if ((nS && !Rk.length) || (nW && Tr.length < nW)) return null;
@@ -47,7 +48,7 @@ function village(v, vi) {
     const all1 = seqs(RK, TR), two = []; for (const [q] of all1) for (let i = 1; i < q.length; i++) two.push([q.slice(0, i), q.slice(i)]);
     const la = best(all1), lit = nS ? best(all1.filter(([q]) => q[q.length - 1] === top(Rk, (r) => r.lot, 1)[0])) : la, nr = best(seqs(nS ? top(Rk, (r) => r.lot, 1) : [null], nW ? top(Tr, (r) => r.lot, 3) : []));
     const lotgo = (() => { const F0 = LF[pi0]; const q = nr[2] && nr[2][0]; if (!q) return Infinity; let t = sec(F0, kg(b0)), b = b0, last = 'lot'; for (const r of q) { t += sec(last === 'lot' ? r.lot : rr(last, r), kg(b)); b = add(b, r); last = r; } return t + sec(last.lot, kg(b)); })();
-    return { 가글: lit[0], 가: la[0], 나: best(two)[0], 다: nr[0], 다들름: lotgo, how: la[2] && la[2][0].map((r) => (r.type === 'tree' ? '나' : '돌')).join('') };
+    return { 가글: lit[0], 가: la[0], 나: best(two)[0], 다: nr[0], 다들름: lotgo, how: la[2] && la[2][0].map((r) => (r.type === 'tree' ? '나' : '돌')).join(''), ids: la[2] && la[2][0].map((r) => r.id).join() };
   }
   function now(src, s0, bag0, rest) {
     const C = client(src), X = C.X, bag = Object.assign({}, bag0), dead = new Set(); let me = Object.assign({}, s0), held = 'a', ck = '', t = 0, st = 0, hv = 0, RA = {};
@@ -67,7 +68,7 @@ function village(v, vi) {
       if (/손에 들기/.test(q.item)) { held = /도끼/.test(q.item) ? 'a' : 'p'; continue; }
       const get = !!q.cItem; let f = null, tgt = null;
       if (get) { const k = q.cItem === 'stone' ? 'rock' : 'tree'; if (q.p.lotTour) { const id = C.run('onbTour.at.id'); tgt = all.find((z) => z.id === id); } else if (q.at) tgt = all.find((z) => !dead.has(z.id) && z.type === k && Math.hypot(z.X - q.at.x, z.Y - q.at.y) < 2); else { const a = ask(k); tgt = a && a.ok ? a.res : null; } if (!tgt) return { why: '쪽 없음', t, log, g: q.t };
-        if (dist(me, tgt) <= 0) { if (k === 'tree') { bag.wood = Math.min(COST.wood, (bag.wood | 0) + DIG); dead.add(tgt.id); } else bag.stone = Math.min(COST.stone, (bag.stone | 0) + DIG); log.push((k === 'tree' ? '나' : '돌') + Math.round(t)); continue; } f = F(tgt); }
+        if (dist(me, tgt) <= 0) { if (k === 'tree') { bag.wood = Math.min(COST.wood, (bag.wood | 0) + DIG); dead.add(tgt.id); } else bag.stone = Math.min(COST.stone, (bag.stone | 0) + DIG); log.push((k === 'tree' ? '나' : '돌') + Math.round(t) + (process.env.IDS ? tgt.id : '')); continue; } f = F(tgt); }
       else if (/사유지 터 잡기/.test(q.item)) { f = LF; if (LF[G.at(me)] <= 0) return { why: '터에서 멈춤', t, log, g: q.t }; }
       else return { why: '딴 칸 ' + q.item, t, log };
       if (tr) console.error(n, q.p.lotTour ? 'T' : q.go ? 'G' : '-', q.at ? 'at' : 'ask', G.at(me), JSON.stringify(C.run('typeof onbTour==="undefined"?null:onbTour')||0).slice(0,150), q.item, Math.round(f[G.at(me)]), JSON.stringify(bag), Math.round(t));
@@ -77,7 +78,7 @@ function village(v, vi) {
   }
   const open = (p) => { for (let r = 0; r < 14; r++) for (let a = 0; a < 16; a++) { const q = { x: p.x + Math.cos(a * Math.PI / 8) * r * S, y: p.y + Math.sin(a * Math.PI / 8) * r * S }, i = G.at(q); if (i >= 0 && !G.bad[i] && LF[i] < Infinity) return G.mid(i); } return null; };
   const home = { x: OX + v.home[0] * S + 16, y: OY + v.home[1] * S + 16 }, starts = [['마을', home], ...(process.env.FULL ? [0, 1, 2, 3] : [0, 2]).map((k) => ['둘레', { x: L.x + Math.cos(k * Math.PI / 2 + 0.6) * 15 * S, y: L.y + Math.sin(k * Math.PI / 2 + 0.6) * 15 * S }]), ...(process.env.FULL ? [0.8, 3.9] : [3.9]).map((a) => ['60걸음', { x: L.x + Math.cos(a) * 60 * S, y: L.y + Math.sin(a) * 60 * S }])], out = [];
-  for (const [i, [w, p0]] of starts.entries()) { const p = open(p0); if (!p) continue; for (const bag of [{}, { wood: 1, stone: 5 }]) for (const rest of RESTS) { const o = options(p, bag, rest), r = { v: v.name, w, i, b: bag.stone ? 1 : 0, rest, d: Math.round(LF[G.at(p)]), opt: o, now: {} }; for (const [n, s] of SRC) r.now[n] = now(s, p, bag, rest); out.push(r); } }
+  for (const [i, [w, p0]] of starts.entries()) { const p = open(p0); if (!p) continue; for (const bag of [{}, { wood: 1, stone: 5 }]) for (const rest of RESTS) { const o = options(p, bag, rest), ov = process.env.IDS && options(p, bag, rest, true), r = { v: v.name, w, i, b: bag.stone ? 1 : 0, rest, d: Math.round(LF[G.at(p)]), opt: o, vis: ov ? ov.가 : undefined, visIds: ov ? ov.ids : undefined, now: {} }; for (const [n, s] of SRC) r.now[n] = now(s, p, bag, rest); out.push(r); } }
   return { out };
 }
 mp.out.forEach((v, i) => { if (i % pn !== pi || (only && v.name !== only)) return; const o = village(v, i); if (o.none) console.log(JSON.stringify({ v: v.name, none: o.none })); else for (const r of o.out) console.log(JSON.stringify(r)); });
