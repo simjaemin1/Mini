@@ -10557,7 +10557,7 @@ function handlePlayerInput(player, raw) {
     if (msg.member !== undefined) player.member = msg.member || null;
     //   ★[T868] 몸의 장부 칸(숙련 · 제작이력 · 원석장부 · 이월 · 어획)도 세울 수 있게 한다 — 존을 넘는 두 갈래(토큰 · 승격)가 **몸 전부**를 잇는지
     //     재려면 빈 칸({})이 아닌 값이 있어야 한다(빈 칸끼리 같음은 자명 통과다). 검사 전용 — 정본 길(제작 · 채광 · 낚시)은 각 하네스가 잰다.
-    for (const k of ['craftSkill', 'craftLog', 'oreLedger', 'oreCarry', 'fishStats']) if (msg[k] && typeof msg[k] === 'object') player[k] = msg[k];
+    for (const k of ['craftSkill', 'craftLog', 'oreLedger', 'oreCarry', 'fishStats', 'fishMix']) if (msg[k] && typeof msg[k] === 'object') player[k] = msg[k];
     if (msg.quiet !== true) send(player.ws, { type: 'notice', text: `🧪 몸 상태 세움 — ${JSON.stringify(Body.toSave(player))}` });
   }
   else if (E2E_GIVE && msg.type === '__e2e_clock') {

@@ -25965,7 +25965,8 @@
    "maxSec": 0.3,
    "same5": true,
    "core": true,
-   "why": "core"
+   "why": "core",
+   "why0": ""
   },
   "test-t2156-jump-walk.js": {
    "cls0": "다",
@@ -31735,6 +31736,54 @@
     "spawnSync node"
    ],
    "inproc": true
+  },
+  "test-t2464-fish-mix.js": {
+   "cls0": "다",
+   "why0": "존 · central · listen · fixture-boot",
+   "cls": "다",
+   "maxSec": 12.4,
+   "same5": true,
+   "core": false,
+   "why": "srv",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 12,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 11.5,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 12.4,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 11.8,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 11.1,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "left": true,
+   "dyn": "다",
+   "child": [
+    "spawn node",
+    "spawnSync node"
+   ],
+   "srv": true
   },
   "test-t721-apply.js": {
    "cls0": "나",
