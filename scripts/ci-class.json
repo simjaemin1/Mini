@@ -32091,6 +32091,94 @@
    "why": "srv",
    "srv": true
   },
+  "test-t2475-text-mark.js": {
+   "cls0": "가",
+   "why0": "",
+   "cls": "가",
+   "maxSec": 2,
+   "same5": true,
+   "core": true,
+   "why": "core",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 1.9,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 2,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 1.8,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 1.8,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 1.8,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "가"
+  },
+  "test-t2473-walk-way.js": {
+   "cls0": "다",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 45.6,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 46.4,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 53.9,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 59.9,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 58.7,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "다",
+   "child": [
+    "spawn node",
+    "spawnSync node"
+   ],
+   "cls": "다",
+   "maxSec": 59.9,
+   "same5": true,
+   "srv": true,
+   "core": false,
+   "why": "srv"
+  },
   "test-t2474-fast-ask.js": {
    "cls0": "가",
    "runs": [

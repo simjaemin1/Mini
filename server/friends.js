@@ -104,13 +104,13 @@ function handleChat(player, text) {
     load(me, true).then((rec) => {
       if (!rec || !rec.ok) { say('🙋 벗 목록을 가져오지 못했습니다. 잠시 뒤 다시 해 보십시오.'); return; }
       const names = [...rec.names.values()].filter(Boolean);
-      say(names.length ? `🙋 벗이 ${names.length}명 있습니다. ${names.join(' · ')}` : '🙋 아직 벗이 없습니다. `/친구 <이름>`이라고 적어 청하십시오.');
+      say(names.length ? `🙋 벗이 ${names.length}명 있습니다. ${names.join(' · ')}` : '🙋 아직 벗이 없습니다. "/친구 <이름>"이라고 적어 청하십시오.');
     }).catch(() => {});
     return true;
   }
   if (arg.startsWith('끊기')) {
     const name = arg.slice('끊기'.length).trim();
-    if (!name) { say('🙋 누구와 벗을 끊으시겠습니까? `/친구 끊기 <이름>`처럼 적으십시오.'); return true; }
+    if (!name) { say('🙋 누구와 벗을 끊으시겠습니까? "/친구 끊기 <이름>"처럼 적으십시오.'); return true; }
     H.central.friendRemove(me, name).then(async (r) => {
       if (!r || !r.ok) { say(r && r.reason === 'no_such_name' ? `🙋 '${name}'은(는) 없는 이름입니다.` : '🙋 지금은 끊지 못했습니다. 잠시 뒤 다시 해 보십시오.'); return; }
       await _reload(me, r.player_id);
@@ -137,7 +137,7 @@ function handleChat(player, text) {
     } else if (r.state === 'already_friends') say(`🙋 ${r.name} 님과는 이미 벗입니다.`);
     else if (r.state === 'already_requested') say(`🙋 ${r.name} 님에게 이미 청해 두었습니다. 상대도 같은 말을 하면 벗이 됩니다.`);
     else {
-      say(`🙋 ${r.name} 님에게 벗이 되자고 청했습니다. 상대도 \`/친구 ${player.name}\`이라고 적으면 벗이 됩니다.`);
+      say(`🙋 ${r.name} 님에게 벗이 되자고 청했습니다. 상대도 "/친구 ${player.name}"이라고 적으면 벗이 됩니다.`);
       if (H.tellPlayer) H.tellPlayer(r.player_id, askedLine(player.name));
     }
   }).catch(() => say('🙋 지금은 청하지 못했습니다. 잠시 뒤 다시 해 보십시오.'));
@@ -173,7 +173,7 @@ async function startVidCounts(playerId) {
 //   그 자리에서 하는 말(위 `handleChat`)과 다음 접속에 밀린 말(아래 `pendingLines`)이 **같은 문장**이어야
 //   한다 — 둘을 따로 쓰면 그게 사본이고, 한쪽만 고쳐지는 날이 온다.
 function askedLine(fromName) {
-  return `🙋 ${fromName} 님이 벗이 되자고 청했습니다. 받으려면 \`/친구 ${fromName}\`이라고 적으십시오.`;
+  return `🙋 ${fromName} 님이 벗이 되자고 청했습니다. 받으려면 "/친구 ${fromName}"이라고 적으십시오.`;
 }
 /**
  * 밀린 친구 요청 — 로그인 때 세울 줄들. `[{ text, kind }]`.

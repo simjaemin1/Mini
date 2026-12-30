@@ -542,7 +542,7 @@ function handleChat(player, text) {
       const fe = (T1211_STOCK_FE && V.playerVillageWithdrawStockFoodEq) ? V.playerVillageWithdrawStockFoodEq(g.vil) : st;   // ★[T1211] 켬 = 식량 등가 전체
       _send(player, `🏘️ ${g.vil.name || '마을'} 곳간에 먹을 것이 ${fe} 있습니다${fe !== st ? `(그중 식량 ${st})` : ''}. 꺼내는 것은 촌장만 할 수 있습니다.`
         + (T769 ? ' 내놓는 것은 누구나 할 수 있습니다("/기부 <품목> [양]" · 대가는 없습니다).' : '')
-        + (V.villageFamine && V.villageFamine(g.vil) ? ' **마을이 굶고 있습니다.**' : ''));
+        + (V.villageFamine && V.villageFamine(g.vil) ? ' 마을이 굶고 있습니다.' : ''));
       return true;
     }
     // ⓒ `/곳간 <품목> [양]` — 품목을 앞에 둔다(사람이 그렇게 말한다) · 촌장 판정 뒤 같은 정본

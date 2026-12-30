@@ -26,6 +26,7 @@ const WS = require(path.join(__dirname, '..', 'node_modules', 'ws'));
 
 const ROOT = path.join(__dirname, '..');
 const CPORT = 3010, ZPORT = 3020;
+const CS = require('../server/chunk').CHUNK_SIZE, EDGE = { x: 31 * CS - 200, y: 59888 };   // 한반도 존 빈 들 · 동쪽 200px 에 청크 선
 const CDB = `/tmp/sp-central-${process.pid}.db`, ZDB = `/tmp/sp-zone-${process.pid}.db`;
 const clean = () => { for (const f of [CDB, ZDB, CDB + '-wal', ZDB + '-wal', CDB + '-shm', ZDB + '-shm']) { try { fs.unlinkSync(f); } catch (e) {} } };
 clean();
@@ -61,6 +62,7 @@ function bootZone(extraEnv) {
   const _z = boot('zone', 'zone.js', Object.assign({
     PORT: String(ZPORT), ZONE_ID: 'hanbando', DB_PATH: ZDB, CENTRAL_URL: `http://localhost:${CPORT}`,
     ENABLE_VILLAGES: '0', ENABLE_BANDITS: '0', ENABLE_ROADS: '0', ENABLE_WILDLIFE: '0', E2E_GIVE: '1',
+    T989_CHUNK_SAVE: '0',   // ★[T2475] 주기(시간) 저장만 잰다 — 켬 기본인 청크 넘음 저장(T1000 · `test-t1000-chunk-restart` 몫)이 같이 돌면 손님이 태어난 자리가 청크 선 가까울 때만 ⓐ 가 빨갰다(central 이동 215px)
   }, extraEnv || {}));
   _z.__up = FB.waitUp(_z, /zone server up on/, { name: 'zone', capMs: 300000 });
   return _z;
@@ -121,6 +123,8 @@ async function walk(s, seconds, vx, vy) {
   const A = openSession(null);
   await A.ready;
   ok(await waitWelcome(A), 'ⓐ 입장');
+  // ★[T2475] 늘 청크 선 200px 앞에서 걷는다 — 걷는 동안 청크를 꼭 넘으므로, 시간 말고 자리로 저장하는 길이 켜져 있으면 ⓐ 가 판마다 빨강이다(태어난 자리 운 0)
+  for (let i = 0; i < 20 && !(A.pos && Math.hypot(A.pos.x - EDGE.x, A.pos.y - EDGE.y) < 8); i++) { A.send({ type: 'teleport_debug', x: EDGE.x, y: EDGE.y }); await sleep(400); }
   A.send({ type: '__e2e_give', items: { berry: 13 } });   // 저장 1회 유발(기준점을 만든다)
   await sleep(2600);
   const base = await savedPos(A.playerId);
@@ -129,6 +133,7 @@ async function walk(s, seconds, vx, vy) {
   const walked = { ...A.pos };
   const drift = base ? Math.hypot(walked.x - base.x, walked.y - base.y) : 0;
   ok(drift > 200, 'ⓐ 전제: 걸어서 기준점에서 멀어졌다', `${Math.round(drift)}px`);
+  ok(!!base && Math.floor(walked.x / CS) !== Math.floor(base.x / CS), 'ⓐ 전제: 걷는 동안 청크 선을 넘었다', base ? `x ${Math.round(base.x)} → ${Math.round(walked.x)}` : 'X');
   await sleep(2500);
   const afterCtl = await savedPos(A.playerId);
   const ctlMoved = (afterCtl && base) ? Math.hypot(afterCtl.x - base.x, afterCtl.y - base.y) : 0;
