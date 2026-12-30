@@ -28,11 +28,17 @@
      "secs": 65,
      "green": true,
      "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 66,
+     "green": true,
+     "fails": []
     }
    ],
    "cls": "라",
    "maxSec": 67,
-   "same5": null,
+   "same5": true,
    "core": false,
    "why": "brow",
    "logSec": 75
@@ -65,11 +71,17 @@
      "secs": 345,
      "green": true,
      "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 364,
+     "green": true,
+     "fails": []
     }
    ],
    "cls": "라",
-   "maxSec": 362,
-   "same5": null,
+   "maxSec": 364,
+   "same5": true,
    "core": false,
    "why": "brow",
    "logSec": 364
@@ -102,11 +114,17 @@
      "secs": 30,
      "green": true,
      "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 47,
+     "green": true,
+     "fails": []
     }
    ],
    "cls": "라",
-   "maxSec": 46,
-   "same5": null,
+   "maxSec": 47,
+   "same5": true,
    "core": false,
    "why": "brow",
    "logSec": 52
@@ -139,11 +157,17 @@
      "secs": 174,
      "green": true,
      "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 160,
+     "green": true,
+     "fails": []
     }
    ],
    "cls": "라",
    "maxSec": 174,
-   "same5": null,
+   "same5": true,
    "core": false,
    "why": "brow",
    "logSec": 179
@@ -158,10 +182,16 @@
      "secs": 48,
      "green": true,
      "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 57,
+     "green": true,
+     "fails": []
     }
    ],
    "cls": "라",
-   "maxSec": 48,
+   "maxSec": 57,
    "same5": null,
    "core": false,
    "why": "brow"
@@ -194,11 +224,17 @@
      "secs": 713,
      "green": true,
      "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 713,
+     "green": true,
+     "fails": []
     }
    ],
    "cls": "라",
    "maxSec": 715,
-   "same5": null,
+   "same5": true,
    "core": false,
    "why": "brow",
    "logSec": 716
@@ -231,11 +267,17 @@
      "secs": 164,
      "green": true,
      "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 163,
+     "green": true,
+     "fails": []
     }
    ],
    "cls": "라",
    "maxSec": 164,
-   "same5": null,
+   "same5": true,
    "core": false,
    "why": "brow",
    "logSec": 234
