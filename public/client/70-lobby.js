@@ -4845,7 +4845,7 @@ function onbLotTour(I, K, p, cost, lot, go) {
   }
   if (T.bent && !W) return null;
   const g = T.at ? make(T) : null; if (!g) return null;
-  if (W) { g.target = null; g.guide = g.guide.concat([' ' + W.text]); }
+  if (W) { g.target = null; g.guide = [W.text + ' '].concat(g.guide); }   // 쪽이 맨 앞(곧게 닿을 때의 글과 같은 자리)
   const say = T.left > 1 ? (T.k === 'stone' ? ' 나무는 돌을 캔 뒤 빈터로 돌아가는 길에 베면 덜 걷습니다.' : T.last === 'stone' ? ' 돌은 빈터로 돌아가는 길의 바위에서 마지막에 캐면 덜 무겁습니다.' : ' 돌은 나무를 베는 사이에 캐면 덜 걷습니다.')
     : T.at.d <= T.near + 1 ? '' : ' 더 가까운 것도 있지만 이것이 빈터로 돌아가는 길까지 치면 덜 걷습니다.';
   if (T.why == null) T.why = say;   // 걷는 동안 말이 안 바뀌게

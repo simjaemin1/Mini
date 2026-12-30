@@ -83,7 +83,7 @@ ok(!B.stuck.length && B.slow <= 3 && B.mid > 0.1, `② 칸대로 걸은 ${B.n}�
 ok(B.flips === 0, '② 하나를 얻을 때까지 가리킨 것과 까닭 한 줄이 안 바뀜', B.flips);
 const H = hold(LSRC); ok(H.same && H.next, '③ 가던 중 더 나은 것이 보여도 그대로 · 사라지면 다시 고름', J(H));
 const O = over(LSRC);
-ok(O.yes.tour && O.yes.q.cItem === 'stone' && /북쪽으로 13걸음/.test(O.yes.t) && !O.yes.q.at, '④ 물 너머 바위 — 서버가 답한 걷는 길을 말함 · 곧은 쪽 화살표 없음', O.yes.t);
+ok(O.yes.tour && O.yes.q.cItem === 'stone' && /^바위는 걸어서 모두 34걸음쯤입니다 — 북쪽으로 13걸음 옮기십시오\. 터를 잡으려면/.test(O.yes.t) && !O.yes.q.at, '④ 물 너머 바위 — 서버가 답한 걷는 길을 맨 앞에 말함 · 곧은 쪽 화살표 없음', O.yes.t);
 ok(!O.no.tour && O.no.asked.includes('pile'), '④ 답이 아직 없으면 종전 칸', O.no.t);
 const S = same(LSRC); ok(!S.make && !S.noRock && S.go && !S.goTour, '⑤ 연장을 만드는 걸음 · 바위가 안 보임 · 먼 빈터(「먼저 빈터로」)는 종전 그대로', J(S.item));
 const G1 = guest(LSRC, [['tree', 40, 0], ['tree', 36, 0], ['rock', 5, 0]]).ask(P(45, 0), {}, 6), G2 = guest(LSRC, [['tree', 40, 0], ['rock', 30, 0]]).ask(P(45, 0), { wood: 6, stone: 8 }, 6);
