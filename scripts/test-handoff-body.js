@@ -113,7 +113,7 @@ const durableKey = (b, fullLots) => b ? JSON.stringify({
   toolItems: (b.toolItems || []).map((t) => `${t.type}/${t.d}/${t.max}`).sort(),
   equipment: (b.equipment || []).map((e) => `${e.type}/${e.q}`).sort(),
   equipSlots: b.equipSlots || {}, craftSkill: b.craftSkill || {}, craftLog: b.craftLog || {},
-  oreLedger: b.oreLedger || {}, oreCarry: b.oreCarry || {}, fishStats: b.fishStats || null, fishMix: b.fishMix || null,   // ★[T2464] 요사이 낚은 몫(켬 판 P 에서만 실린다)
+  oreLedger: b.oreLedger || {}, oreCarry: b.oreCarry || {}, fishStats: b.fishStats || null, fishMix: b.fishMix || null,   // ★[T2464] 요사이 낚은 몫(T2470 부터 켬 기본)
   kgLedger: b.kgLedger || null, lots: fullLots ? (b.lots || null) : lotsKey(b.lots),   // ★[T778] 정산 칸 `e·t` 는 ⓑ 로(끔 탐침만 통째)
   member: b.member || null,   // ★[T11] 마을 소속 — 시간이 안 바꾼다 ⇒ 내구 쪽이다
 }) : '(없음)';
@@ -725,7 +725,7 @@ async function bodyVerTrip() {
     const oldHp = src.replace("setHp(p, (V && typeof V.hp === 'number') ? V.hp : PLAYER_MAX_HP, 'takeover');", "p.hp = (V && typeof V.hp === 'number') ? V.hp : PLAYER_MAX_HP;");
     ok(oldHp !== src && !bodyIntoOne(oldHp), '⑦ P ★[T930] 몸 얹기의 hp 는 문(`setHp(p, …)`)으로 — 옛 직접 대입 사본(`p.hp = …`)은 문다', `직접 대입 사본 ${oldHp !== src ? '만듦' : '못 만듦'} · 문다 ${!bodyIntoOne(oldHp)}`);
   }
-  if (!await startZones(null, { T868_PROMOTE_BODY: '1', T2464_FISH_MIX: '1' })) { console.log('  ✗ T868 켬 기동 실패'); process.exit(1); }
+  if (!await startZones(null, { T868_PROMOTE_BODY: '1' })) { console.log('  ✗ T868 켬 기동 실패'); process.exit(1); }
   const P = await promoteTrip('P');
   ok(P.crossed && P.promoted, '★[상황 · T868 켬] 관측 소켓을 승격해 넘었다(넘기 메시지 · 승격 welcome)', P.crossed ? `승격 welcome ${P.promoted}` : '넘지 못함');
   if (P.crossed && P.promoted) {

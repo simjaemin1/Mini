@@ -31,7 +31,7 @@ const CRU = 0.3, CAT = 1.5;
 function child(arm) {
   const TMP = path.join(require('./lib-tmp').dir('t2354'), `w-${arm}-${process.pid}.db`);
   Object.assign(process.env, { ZONE_ID: 'hanbando', PORT: String(require('./lib-port').port(39354)), DB_PATH: TMP, ENABLE_VILLAGES: '0', ENABLE_WILDLIFE: '0', ENABLE_BANDITS: '0', ENABLE_ROADS: '0', LATENCY_MS: '0' });
-  delete process.env.T2354_BITE_SEEN; delete process.env.T2354_BITE_SEEN_MAX_MS; delete process.env.T609_BIG_WINDOW;
+  delete process.env.T2354_BITE_SEEN; delete process.env.T2354_BITE_SEEN_MAX_MS; process.env.T609_BIG_WINDOW = '0'; process.env.T2464_FISH_MIX = '0';   // ★[T2470] 종전 창에서 잰다(되돌림 둘을 적는다) — 큰 물고기 창은 test-fishing ⑩
   if (arm !== 'def') process.env.T2354_BITE_SEEN = arm === 'off' ? '0' : '1';   // def = 안 줌(기본 = 켬)
   if (BAITS[arm]) {
     const [a, b] = BAITS[arm], Module = require('module'), _c = Module.prototype._compile;
