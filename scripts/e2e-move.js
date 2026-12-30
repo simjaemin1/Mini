@@ -184,19 +184,27 @@ async function runPhase(model, SPOT, deep) {
   // ── ②-미끼 [T474 ⓪] 떼기를 **100ms 늦춘다**(표본 → 떼기 사이) — 옛 자는 그 사이 걸은 걸음(30Hz 면 3걸음 = 6.40px)만큼
   //   커지고 새 자(원점 = 떼는 순간)는 **안 변한다**. PM 이 본 6.40 이 한 프레임이 아니라 **표본 시각**이라는 것을 판 안에서 보인다.
   //   두 모델 판이 같은 각본을 밟는다(③ 짝 비교의 출발점도 같이 옮겨 간다).
+  //   ★★[T2466] 100ms 는 **클라가 걷는 시계**로도 잰다 — 걸음은 화면 한 장마다 몰아서 나가므로(`_predAccum` · 한 장에 0.1초까지) 벽시계 100ms 안에
+  //     든 걸음은 느린 화면에서 2 ~ 5걸음으로 흔들린다(웹킷 러너 181판: 3걸음 160번 남짓 · 2걸음 열 번). 꼭 2걸음인 판은 아래 `≥ 2걸음` 이 실수 끝자리에
+  //     걸려 빨강이었다. ⇒ 벽시계 100ms **그리고** 입력 걸음(`inputSeq`)이 표본 뒤 100ms 몫(3걸음) 나간 뒤에 뗀다. 문턱(2걸음)은 그대로다.
+  //     그 사이 나간 걸음 수를 떼기 사건 안에서 세어, 옛 자가 **꼭 그 걸음만큼** 커졌는지도 견준다. 종전 = `T2466_OLD=1`.
+  const LATE = Math.round(0.1 * TICK_HZ);
   await page.keyboard.down('KeyD'); await sleep(700);
-  await page.evaluate(() => {
-    window.__t474Rel = null;
-    const f = (e) => { if (e.code !== 'KeyD') return; const p = window.__getMyAbs(); window.__t474Rel = { x: p.x, y: p.y }; window.removeEventListener('keyup', f, true); };
+  const pb2 = await page.evaluate(() => {
+    window.__t474Rel = null; const s0 = inputSeq;
+    const f = (e) => { if (e.code !== 'KeyD') return; const p = window.__getMyAbs(); window.__t474Rel = { x: p.x, y: p.y, n: inputSeq - s0 }; window.removeEventListener('keyup', f, true); };
     window.addEventListener('keyup', f, true);
+    const p = window.__getMyAbs(); return { x: p.x, y: p.y, s0 };
   });
-  const pb2 = await me();
   await sleep(100);
+  if (process.env.T2466_OLD !== '1') for (const t = Date.now(); Date.now() - t < 10000 && (await page.evaluate(() => inputSeq)) - pb2.s0 < LATE; ) await sleep(5);
   await page.keyboard.up('KeyD');
   await sleep(600);
   const pa2 = await me();
   const sa2 = await page.evaluate(() => (window.__getSrvAbs ? window.__getSrvAbs() : null));
   const rel2 = await page.evaluate(() => window.__t474Rel);
+  if (process.env.T2466_BAIT === 'origin' && rel2) { rel2.x = pb2.x; rel2.y = pb2.y; }   // 미끼 — 새 자의 원점을 떼기 전 표본으로 되돌리면 아래 자명 통과 금지 줄이 빨갛다
+  R.baitN = rel2 ? rel2.n : NaN;
   R.baitOld = Math.hypot(pa2.x - pb2.x, pa2.y - pb2.y);
   R.baitNew = (rel2 && sa2) ? Math.hypot(sa2.x - rel2.x, sa2.y - rel2.y) : NaN;
   await snap(`mv-${model}-01-walk`);
@@ -341,9 +349,10 @@ async function runPhase(model, SPOT, deep) {
   ok(L.slide < L.stepPx, `legacy 미끄러짐 ${L.slide.toFixed(2)}px < 한 걸음 ${L.stepPx.toFixed(2)}px (사실상 0 — 즉시 정지)`);
   ok(A.slide > L.slide, `★accel 미끄러짐 ${A.slide.toFixed(2)}px > legacy ${L.slide.toFixed(2)}px — 반 발짝 미끄러진다`);
   ok(L.baitOld - L.baitNew >= 2 * L.stepPx && A.baitOld - A.baitNew >= 2 * L.stepPx
+       && Math.abs(L.baitOld - L.baitNew - L.baitN * L.stepPx) < L.stepPx && Math.abs(A.baitOld - A.baitNew - A.baitN * L.stepPx) < L.stepPx   // [T2466] 커진 몫 = 그 사이 나간 걸음
        && Math.abs(L.baitNew - L.slide) < L.stepPx && Math.abs(A.baitNew - A.slide) < L.stepPx,
      '★자명 통과 금지 — 떼기를 100ms 늦추면 옛 자(떼기 전 표본)는 걸음만큼 커지고 새 자(떼는 순간)는 그대로다 — 6.40 은 한 프레임이 아니라 표본 시각이다',
-     `옛 자 legacy ${L.baitOld.toFixed(2)} · accel ${A.baitOld.toFixed(2)}px(${(L.baitOld / L.stepPx).toFixed(2)} · ${((A.baitOld - A.slide) / L.stepPx).toFixed(2)}걸음 더) · 새 자 ${L.baitNew.toFixed(2)} · ${A.baitNew.toFixed(2)}px`);
+     `옛 자 legacy ${L.baitOld.toFixed(2)} · accel ${A.baitOld.toFixed(2)}px(${(L.baitOld / L.stepPx).toFixed(2)} · ${((A.baitOld - A.slide) / L.stepPx).toFixed(2)}걸음 더 · 나간 걸음 ${L.baitN} · ${A.baitN}) · 새 자 ${L.baitNew.toFixed(2)} · ${A.baitNew.toFixed(2)}px`);
   ok(Math.max(L.restGap, A.restGap) < L.stepPx && Math.abs(L.slidePred - L.slide) < L.stepPx && Math.abs(A.slidePred - A.slide) < L.stepPx,
      '권위 쉼 자리 = 예측 쉼 자리(한 걸음 미만) — 예측으로 재도 권위로 재도 같은 미끄러짐이다',
      `쉼 자리 차 legacy ${L.restGap.toFixed(2)} · accel ${A.restGap.toFixed(2)}px · 예측 미끄러짐 ${L.slidePred.toFixed(2)} · ${A.slidePred.toFixed(2)}px`);

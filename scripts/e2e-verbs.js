@@ -324,6 +324,7 @@ async function waitHttp(url, tries = 600) {
   //     초당 3 ~ 11장(러너 웹킷)에선 누름 → 뗌 사이에 프레임 한두 장이 끼어 제품의 400ms 문턱(`RMB_TAP_MS`)을 넘겼다 — 사람의 짧은 탭은 화면의 답을 기다리지 않는다.
   //     누른 시간(제품이 재는 그 두 사건 사이)은 적어 두고, 안 눌린 판의 `[상황]` 에 찍는다. `T2367_OLDTAP=1` = 종전 꼴.
   const OLDTAP = process.env.T2367_OLDTAP === '1';
+  await R.evaluate((o) => { window.__t2466old = o; }, process.env.T2466_OLD === '1');
   await R.evaluate(() => { window.__t2367 = []; let at = 0, dn = 0, up = 0; const cv = document.getElementById('canvas');
     cv.addEventListener('mousedown', (e) => { if (e.button === 2) { at = performance.now(); dn = e.timeStamp; } }, true);
     cv.addEventListener('mouseup', (e) => { if (e.button === 2) up = e.timeStamp; }, true);
@@ -344,7 +345,10 @@ async function waitHttp(url, tries = 600) {
     if (!m) return null;
     const l = [...m.children].map((el) => (el.textContent || '').trim());
     window.__t2391menu = l;
-    if (l.includes('걷기') && l.includes('살피기') && l.every((x) => /^(걷기|살피기|심기 — )/.test(x))) {
+    //   ★★[T2466] **물 메뉴**(마시기 · 담기 · 걷기 · 살피기)도 땅이다 — 물가를 걷는 사람을 비껴 물을 짚으면 이 메뉴가 뜨는데, 종전 거름(걷기 · 살피기 · 심기뿐인 메뉴)은
+    //     모르는 줄(마시기)이 하나 끼면 "대상 메뉴"로 읽어 다시 안 두드렸다(웹킷 12-29 `["마시기","걷기","살피기"]` — ⑬ 다섯 줄 빨강). 영토 줄이 낀 땅도 같다.
+    //     ⇒ 걷기 · 살피기가 **둘 다** 있으면 땅 · 물이다(둘을 내는 것은 제품의 빈 땅 · 물 메뉴 둘뿐). 종전 = `T2466_OLD=1`.
+    if (l.includes('걷기') && l.includes('살피기') && (window.__t2466old ? l.every((x) => /^(걷기|살피기|심기 — )/.test(x)) : true)) {
       if (typeof hideContextMenu === 'function') hideContextMenu();
       return null;
     }
@@ -1006,6 +1010,8 @@ async function waitHttp(url, tries = 600) {
   {
     await R.evaluate(() => window.__sendPrimary({ type: '__e2e_give', items: { meat_cooked: 2, berry: 3 } }));
     await sleep(1400);
+    //   ★[T2466] 1.4초는 **최소**다 — 준 것이 짐에 다 닿은 뒤에 연다(종전: 목록을 연 뒤에 베리가 닿아 메뉴 한 줄 ↔ 짐 두 줄 · 웹킷 12-29)
+    for (let i = 0; i < 75 && !(await R.evaluate(() => (inventory.meat_cooked || 0) >= 2 && (inventory.berry || 0) >= 3)); i++) await sleep(200);
     const mePt = await R.evaluate(() => {
       const cv = document.getElementById('canvas');
       const rc = cv.getBoundingClientRect();
@@ -1032,7 +1038,9 @@ async function waitHttp(url, tries = 600) {
     const h0 = (await bodyOf(R) || {}).hunger;
     await R.evaluate(() => { const _m = document.getElementById('ctxMenu'); if (_m && _m.children[0]) _m.children[0].click(); });
     await sleep(1600);
-    const h1 = (await bodyOf(R) || {}).hunger;
+    //   ★[T2466] 먹은 것이 몸에 닿을 때까지 더 기다린다(상한 15초 · 판정 그대로) — 늦으면 그 사이 저절로 준 허기만 보였다(웹킷 12-26 `90 → 90`)
+    let h1 = (await bodyOf(R) || {}).hunger;
+    for (let i = 0; i < 45 && !(h1 >= h0); i++) { await sleep(300); h1 = (await bodyOf(R) || {}).hunger; }
     ok(h1 != null && h0 != null && h1 >= h0, '★★⑨ 눌렀더니 **`eat` 가 갔다**(허기가 안 줄었다)', `${Math.round(h0)} → ${Math.round(h1)}`);
     await snap('verbs-03-self');
   }
@@ -1120,6 +1128,10 @@ async function waitHttp(url, tries = 600) {
   //     ⇒ 촌장/주민을 안 가르고, **누구에게 물어도 그 마을이 아는 소식**이 그 사람 입에서 나온다.
   console.log('\n⑬ ★[T126] NPC 우클릭 — 말 걸기 · 거래');
   {
+    //   ★[T2466] 거름부터 — 제품의 메뉴 함수로 물 메뉴 · 사람 메뉴를 띄워, 물은 "못 짚었다"(다시 두드림)로 · 사람은 그대로 읽히는지(`T2466_OLD=1` 이면 이 줄이 빨강)
+    const sift = async (ls) => { await R.evaluate((q) => showContextMenu(300, 300, q.map((label) => ({ label, onClick: () => {} }))), ls); const l = await menuLabels(); await R.evaluate(() => hideContextMenu()); return l; };
+    const _sW = await sift(['마시기', '걷기', '살피기']), _sN = await sift(['말 걸기', '거래']);
+    ok(_sW === null && !!_sN && _sN.length === 2, '★⑬ 자명 통과 금지 — 사람을 비껴 짚은 **물 메뉴**는 사람 메뉴로 안 읽는다', `물 ${JSON.stringify(_sW)} · 사람 ${JSON.stringify(_sN)}`);
     // ★NPC 를 **게임에 물어서** 고른다(지어내지 않는다). 마을 안 NPC 여야 거래 게이트도 성립한다.
     // ⚠**나에게 가까운 NPC** 가 아니라 **마을 중심에 가까운 NPC** 를 고른다.
     //   초안이 나 기준으로 골랐더니 마을에서 520px 떨어진 사람이 잡혔고, 그 곁에 서니
@@ -1360,37 +1372,28 @@ async function waitHttp(url, tries = 600) {
         //   (어부 다섯이 191 ~ 202px 에 붙어 걸었다) 가운데 하나를 짚으면 메뉴는 다른 사람 것으로 열리고 그 말은 그 사람 머리 위로 간다.
         //   종전 글자는 짚은 사람(아래 `lastPt` — 하네스가 고른 가장 가까운 이)의 말풍선을 찾아 `null` 이었다(보고/T1035 §1 · 야간 10-31 같은 줄).
         //   ⇒ "그 사람" = 메뉴가 연 사람(위 `[상황] 화면 안의 그 사람에게 메뉴가 열렸다` 의 그 메뉴) · 아래 말풍선 · 첫 줄 · 알림 판정은 그대로 그 사람에게 잰다.
-        // ★[T2367] 하루 마감 창에 말을 걸면 서버는 "장부를 닫는 중 … 곧 처리됩니다"만 먼저 말하고 답은 마감 뒤에 온다(웹킷 판 하나에서 이 세 줄이 빨강).
-        //   클라는 되묻기를 6초만 기억하므로(`npcAskTake`) 마감이 그보다 길면 말풍선이 안 뜬다 — 제품 쪽은 보고/T2367 ★. 여기선 답(`__evLastBrief`)이 온 뒤 **다시 말을 건다**(판정 그대로).
-        let tgTalk = null;
-        for (let round = 0; round < 3; round++) {
-          if (round) {
-            const again = await tapUntilMenu(_nearNpc);
-            if (!again.labels) break;
-            npc = { ...npc, pid: again.pt.pid, name: again.pt.name };
-          }
-          tgTalk = await NM.mark(R);   // [T1367] 말 걸기 뒤에 온 알림만
-          await R.evaluate(() => { window.__evLastBrief = null; });
-          const _ask = await R.evaluate(() => { const m = document.getElementById('ctxMenu'); if (m) m.children[0].click();
-            return (typeof _npcAsk !== 'undefined' && _npcAsk) ? { pid: _npcAsk.pid, name: _npcAsk.name } : null; });
-          if (_ask && _ask.pid !== npc.pid) {
-            console.log(`  · [상황] ⑬ 짚은 사람(${npc.name})과 메뉴가 연 사람(${_ask.name})이 다르다 — 제품 pickAt 은 상자 안 첫 사람 · 말 · 말풍선 · 알림은 메뉴가 연 그 사람으로 잰다`);
-            npc = { ...npc, pid: _ask.pid, name: _ask.name };
-          }
-          await sleep(2500);
-          //   [T1367] 종전 2.5초 뒤 마지막 세 줄 — 그 사람 이름이 든 알림이 표지 뒤에 올 때까지 더(상한 15초 · 판정 그대로)
-          await NM.waitSince(R, tgTalk, (l) => l.some((t2) => t2.includes(npc.name)), { capMs: 15000 });
-          let _l = await NM.since(R, tgTalk);
-          //   ★[T2406] 이름도 "닫는 중"도 안 왔으면 서버가 아직 답을 안 한 것(짐이 큰 판) — 둘 가운데 하나가 올 때까지 더 기다린다(상한 60초 · 판정 그대로).
-          //     종전엔 여기서 읽어 앞 판의 말풍선은 있고 답 · 알림은 없는 빨강이 됐다(CI 에서 둘을 나란히 돌린 20판에 1판).
-          if (!_l.some((t2) => t2.includes(npc.name) || /장부를 닫는 중/.test(t2))) {
-            const _t6 = Date.now(); await NM.waitSince(R, tgTalk, (l) => l.some((t2) => t2.includes(npc.name) || /장부를 닫는 중/.test(t2)), { capMs: 60000 });
-            _l = await NM.since(R, tgTalk); console.log(`  · [상황] ⑬ 답이 늦었다 — ${Date.now() - _t6} ms 더 기다림(${JSON.stringify(_l.slice(-1))})`);
-          }
-          if (_l.some((t2) => t2.includes(npc.name)) || !_l.some((t2) => /장부를 닫는 중/.test(t2))) break;
-          console.log(`  · [상황] ⑬ 하루 마감 창에 말을 걸었다 — 답이 온 뒤 다시 건다(${round + 1})`);
-          for (let t1 = Date.now(); Date.now() - t1 < 60000 && !(await R.evaluate(() => !!window.__evLastBrief)); ) await sleep(500);
+        // ★[T2367] 하루 마감 창에 말을 걸면 서버는 "장부를 닫는 중 … 곧 처리됩니다"만 먼저 말하고 답은 마감 뒤에 온다.
+        // ★★[T2466] 종전엔 그 답(`__evLastBrief`)을 본 뒤 **다시 말을 걸었다**(T2368 앞 제품은 늦은 답을 촌장 말로 띄웠으므로). 그 다시 걸기가 새 빨강이었다 —
+        //   두 번째 메뉴가 그 사람 것인지 안 보고 첫 줄을 눌렀고, 안 물은 채 `__evLastBrief` 를 비워 "답 없음"으로 읽었다(웹킷 12-26: 말풍선은 앞 답 그대로인데 답 · 알림 null).
+        //   제품은 T2368 부터 늦은 답도 **물은 그 사람 말**로 띄운다 ⇒ 다시 안 걸고 그 답을 기다려 그대로 잰다(판정 무변 · 늦은 답까지 재니 더 엄하다).
+        //   누르기도 센다: 그 사이 메뉴가 닫혔으면(첫 줄이 "말 걸기"가 아니면) 안 누르고 다시 연다 — 세 번 안에 못 물으면 아래가 그대로 빨갛다.
+        const tgTalk = await NM.mark(R);   // [T1367] 말 걸기 뒤에 온 알림만
+        let _ask = null;
+        for (let k = 0; k < 3 && !_ask; k++) {
+          if (k) { const again = await tapUntilMenu(_nearNpc); if (again.labels && again.pt) npc = { ...npc, pid: again.pt.pid, name: again.pt.name }; }
+          _ask = await R.evaluate((talk) => { const m = document.getElementById('ctxMenu'), b = m && m.children[0];
+            if (!b || (b.textContent || '').trim() !== talk) return null;
+            window.__evLastBrief = null; b.click();
+            return (typeof _npcAsk !== 'undefined' && _npcAsk) ? { pid: _npcAsk.pid, name: _npcAsk.name } : null; }, SRV.talk);
+          if (!_ask) console.log(`  · [상황] ⑬ 말 걸기 줄을 못 눌렀다(${k + 1}) — 메뉴 ${JSON.stringify(await menuRaw())}`);
         }
+        if (_ask && _ask.pid !== npc.pid) {
+          console.log(`  · [상황] ⑬ 짚은 사람(${npc.name})과 메뉴가 연 사람(${_ask.name})이 다르다 — 제품 pickAt 은 상자 안 첫 사람 · 말 · 말풍선 · 알림은 메뉴가 연 그 사람으로 잰다`);
+          npc = { ...npc, pid: _ask.pid, name: _ask.name };
+        }
+        //   [T1367] 그 사람 이름이 든 알림이 표지 뒤에 올 때까지(판정 그대로) — ★[T2406] 짐이 큰 판 · ★[T2466] 마감 창까지 상한 하나(120초 · 안전망)
+        const _w13 = await NM.waitSince(R, tgTalk, (l) => l.some((t2) => t2.includes(npc.name)), { capMs: _ask ? 120000 : 2500 });
+        if (_w13.ms > 5000) console.log(`  · [상황] ⑬ 답이 늦었다 — ${_w13.ms} ms(${_w13.list.some((t2) => /장부를 닫는 중/.test(t2)) ? '하루 마감 창' : '짐'}) ${JSON.stringify(_w13.list.slice(-2))}`);
         const said = await R.evaluate((pid) => {
           const b = speechBubbles.get(pid);
           return { bubble: b ? b.text : null, brief: window.__evLastBrief || null };
