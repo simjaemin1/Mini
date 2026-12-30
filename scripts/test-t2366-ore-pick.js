@@ -117,6 +117,7 @@ function clientRun(src) {
   { const rows = E.slice(); while (rows.length) { const q = plan(rows, EL); r.a.push(q.k); if (rows.length === 4) r.first = q; rows.splice(rows.findIndex((z) => z.item === q.k), 1); } }   // 하나씩 채운 셈
   r.old = ((q) => [q.p.oreWait === true, q.k === undefined])(plan(E.slice(0, 3), null)); r.wood = (() => { asked.length = 0; const q = plan(E.concat([R('wood', 1)]), EL); return [q.k, asked.includes('ores')]; })();
   r.many = plan([R('ore_copper', 1, 20), R('ore_gold', 9)], EL).k; r.walk = plan([R('ore_copper', 1), R('ore_lead', 1)], { ore_copper: W(3, 9), ore_lead: W(11) }).k; r.dug = plan([R('ore_gold', 1), R('ore_silver', 9)], { ore_gold: W(54, 0, 1), ore_silver: W(54) }).k;
+  r.tie = plan([R('ore_copper', 1), R('ore_lead', 9)], { ore_copper: W(3), ore_lead: W(11) }).k;   // ★[T2461] 둘 다 15분 안 — 층이 아니라 분이 가름
   r.bag = plan(E, EL, { bag: { gold: 1 } }).k; r.hide = plan([R('hide', 9), R('ore_gold', 1, 1, ['ore_gold', 'gold'])], { ore_gold: W(105) });
   const I6 = [R('ore_silver', 3), R('ore_lead', 1)], IL = { ore_silver: W(512, 1), ore_lead: W(33, 1) }; r.i1 = plan(I6, IL); r.i2 = plan(I6.slice(0, 1), IL); r.none = plan([R('ore_tin', 1)], { ore_tin: null });
   // ③ 진짜 물음 · 답 길
@@ -133,7 +134,7 @@ function clientRun(src) {
 }
 const T = {
   h: (r) => /걸어서 닿는 나무는 쪽으로 139걸음입니다\./.test(r.w139) && !/다른 부탁을 보십시오/.test(r.w139),
-  a: (r) => r.a.join() === 'ore_copper,ore_gold,ore_silver,ore_tin' && r.i1.k === 'ore_lead',
+  a: (r) => r.a.join() === 'ore_copper,ore_gold,ore_silver,ore_tin' && r.i1.k === 'ore_lead' && r.tie === 'ore_copper',
   b: (r) => /여러 날 걸리는 부탁입니다\. /.test(r.i2.t) && !/여러 날/.test(r.i1.t + r.first.t),
   c: (r) => r.g0[0] === 1 && r.g1[0] === 0 && r.g1[1] === 1 && r.g2[0] === 1 && r.g3[0] === 1,
 };

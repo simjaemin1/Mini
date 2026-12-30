@@ -22693,7 +22693,8 @@ function _t2262Answer(q) {
     let k = 0; for (let i = 1; i < r.path.length; i++) { if (_t2262Clear(q.x, q.y, C(r.path[i][0]), C(r.path[i][1]))) k = i; else break; }
     const P = r.path[Math.max(1, k)] || end; vx = C(P[0]) - q.x; vy = C(P[1]) - q.y; legC = P;
   }
-  const dir = (vx || vy) ? Onboarding.dirWord(vx, vy) : null, atEnd = _T2304_KINDS.has(q.kind) || q.kind === 'vein' || q.kind === 'tree' || q.kind === 'tidal' || q.kind === 'stash';   // atEnd = 걸음 끝 칸(`ex` · `ey`)을 싣는 갈래
+  const dir = (vx || vy) ? Onboarding.dirWord(vx, vy) : null;
+  const atEnd = _T2304_KINDS.has(q.kind) || q.kind === 'vein' || q.kind === 'tree' || q.kind === 'tidal' || q.kind === 'stash';   // atEnd = 걸음 끝 칸(`ex` · `ey`)을 싣는 갈래
   _t2262Stat.answered++;
   if (q.kind === 'cook' && _t2261On() && r.goal && !(Math.floor(q.x / 32) === end[0] && Math.floor(q.y / 32) === end[1])) _t2315Hold.set(q.pid + '|cook', _t2320CookKeep(r));   // ★[T2315 켬] 고른 화덕을 닿을 때까지 붙듦(걸음 끝 칸이면 놓음) · ★[T2320] 그 길도
   send(p.ws, Object.assign(base, q.far ? { far: true } : {}, { ok: true, dir, steps, around, gx: Math.round(gx), gy: Math.round(gy), gap: T2262_GAP_MS }, r.goal && q.kind === 'food' ? { res: r.goal[4] } : {}, r.goal && q.kind === 'cook' ? { bk: r.goal[4] } : {}, r.goal && q.stash ? _t2411Say(r.goal[4]) : {}, atEnd ? { ex: C(end[0]), ey: C(end[1]), here: Math.floor(q.x / 32) === end[0] && Math.floor(q.y / 32) === end[1] } : {}, q.kind === 'vein' ? { pack: _t2358Pack(p) } : {}, q.dig ? { dig: { w: q.dig.w, need: q.dig.need } } : {}, (around || !atEnd) ? _t2461Leg(q.x, q.y, legC) : {}));   // ★[T2304] 굽는 불 = 그 불의 화면 이름 · 낚시 사다리 넷은 걸음 끝 칸(선 자리 — 칸이 "여기서"를 가름)   // ★[T2282] 먹을 것 = 그 자연물 종류(칸이 이름 · 얻는 것을 말함)
