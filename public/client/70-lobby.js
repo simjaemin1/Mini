@@ -2325,7 +2325,7 @@ function onbNbrOre(I, nbr, home, L) {   // → `onbTripList` 의 줄들(t 3 · o
   if (!ONB_NBR_ORE || !I.reach || !onbNoLot(I, s) || home !== s.vid || (T && !T.ore)) return [];
   for (const r of nbr) {
     const n = !r ? 0 : r.remain != null ? r.remain | 0 : r.qty | 0, rw = r ? +(r.rewN != null ? r.rewN : r.rewQty) || 0 : 0, key = r && onbTripKey(r.vid, r.item);
-    if (!(n > 0) || !r.way || r.min > ONB_TRIP_MIN || !onbIsOre(r.item) || !(rw >= 1) || (I.tripNo && I.tripNo[key]) || onbAskHave(I.bag, r).have >= n) continue;
+    if (!(n > 0) || !r.way || !(r.min <= ONB_TRIP_MIN) || !onbIsOre(r.item) || !(rw >= 1) || (I.tripNo && I.tripNo[key]) || onbAskHave(I.bag, r).have >= n) continue;
     R.push({ r, k: r.item, t: 3, n, rw, ore: (Array.isArray(r.give) && r.give.length) ? r.give : [r.item], key: `t:${key}` });
     need[r.item] = Math.max(need[r.item] || 1, n - onbAskHave(I.bag, r).have);
   }
