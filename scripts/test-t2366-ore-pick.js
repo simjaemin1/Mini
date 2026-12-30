@@ -180,12 +180,12 @@ ok((S.rock || []).length === 2 && S.rock.every((q) => q.still && q.gone === true
 
 console.log('\n미끼');
 const CB = {
-  a: ['(c.m < best.m || (c.m === best.m && c.rw > best.rw))', '(c.rw > best.rw)'],
+  a: ['(c.m < best.m || (c.m === best.m && c.rw > best.rw))', '(c.rw > best.rw)', ['const F = no && ctx && q && ', 'const F = 0 && ']],   // ★[T2474] 총 분 견줌(`onbAskFast`)이 같은 광석을 다시 바로잡으므로 그것도 끄고 본다
   b: ["${pk.long ? '여러 날 걸리는 부탁입니다. ' : ''}", ''],
   c: ['  if (!old && (!A || A.cell', '  if ((!A || A.cell'],
   h: ['return (d >= 40 && d <= 300) ? w : null;', 'return null;'],
 };
-const bait = (k) => { const n = LB.count(LSRC, CB[k][0]); let red = false; if (n === 1) { try { red = !T[k](clientRun(LSRC.split(CB[k][0]).join(CB[k][1]))); } catch (e) { red = false; } } return { n, red }; };
+const bait = (k) => { const X2 = CB[k][2], n = LB.count(LSRC, CB[k][0]) * (X2 ? LB.count(LSRC, X2[0]) : 1); let red = false; if (n === 1) { try { const s1 = LSRC.split(CB[k][0]).join(CB[k][1]); red = !T[k](clientRun(X2 ? s1.split(X2[0]).join(X2[1]) : s1)); } catch (e) { red = false; } } return { n, red }; };
 const ZSRC = rd('server/zone.js'), zb = (k) => { const n = LB.count(ZSRC, ZB[k][0]), o = n === 1 ? (k === 'g' ? O.g : O.def) : { err: 'n' }; return { n, red: !o.err && !TS[k](o), e: o.err || '' }; };
 const ba = bait('a'), bb = bait('b'), bc = bait('c'), bd = zb('d'), be = zb('e'), bf = zb('f'), bg = zb('g'), bh = bait('h');
 ok(ba.n === 1 && ba.red, '미끼 ㉠ 분을 안 보고 삯만 → ① 빨강 — 바꾼 자리 1곳', `${ba.n}`);
