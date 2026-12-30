@@ -19,6 +19,8 @@
 'use strict';
 if (require.main === module) require('./lib-port').noCentral();   // [T1288] central 없이 존을 띄운다 — 존이 기본 localhost:3010(나란히 돌면 남의 central)에 붙지 않게 닿지 않는 주소를 준다
 process.env.T1192_FISH_SPECIES='0';
+// ★[T2470] 본 판은 종전 창 · 종전 입질을 잰다(되돌림 손잡이 둘을 적는다 · 새 기본은 ⑩ 하위 판과 test-t2464). 하위 판(`T609_SUB`)은 부르는 쪽이 준 그대로.
+if (!process.env.T609_SUB) { process.env.T609_BIG_WINDOW = '0'; process.env.T2464_FISH_MIX = '0'; }
 // ★[T1065 판 꾸밈] 이 하네스가 재는 것 = 낚시 물리 · 어장 · 손맛 — 도구 문(`T1065_TOOL_GATE` · 맨손 거부 · 활 없음)은 `test-t1065-tool-gate` 가 잰다. 단언 무변 · 손으로 켜 볼 수 있다(env 를 주면 그 값).
 process.env.T1065_TOOL_GATE = process.env.T1065_TOOL_GATE || '0';
 const path = require('path');
@@ -101,7 +103,7 @@ if (process.env.T609_SUB === 'fight') {
     const land = p._fish ? p._fish.landAt : 0, inv0 = Object.values(p.inventory).reduce((a, b) => a + b, 0);
     H._fishPoll(land - 1); out.early = !!p.__last('fish_catch');
     H._fishPoll(land + 1);
-    const c = p.__last('fish_catch'); out.caught = !!c; out.item = c && c.item; out.kg = c && c.kg; out.after = p._fish;
+    const c = p.__last('fish_catch'); out.caught = !!c; out.item = c && c.item; out.big = p.__notices().find((t) => /월척/.test(t)); out.kg = c && c.kg; out.after = p._fish;
     out.inv = Object.values(p.inventory).reduce((a, b) => a + b, 0) - inv0;
     H.players.delete(p.ws);
   }
@@ -651,11 +653,14 @@ if (process.env.T609_SUB === 'fight') {
   }
 
   // ═══ ⑩ [T609] 민물 표 = T603(손잡이 끔) · 큰 종 창 안 셋(손잡이 끔) ═══
-  say('\n⑩ [T609] 민물 표 = T603 · 큰 종 창 안(둘 다 손잡이 · 기본 끔 = main 그대로)');
+  say('\n⑩ [T609] 민물 표 = T603 · 큰 종 창 안(민물 표는 끔 기본 · 큰 종 창은 T2470 부터 a 기본)');
   {
     const { execFileSync } = require('child_process');
     const Fresh = require(path.join(ROOT, 'server', 'freshfish.js'));
-    ok(Fresh.T609_FRESH_TABLE === false && F.T609_BIG_WINDOW === null, '★⑩ 손잡이 둘 기본 **끔** — `T609_FRESH_TABLE` · `T609_BIG_WINDOW`', `${Fresh.T609_FRESH_TABLE} · ${F.T609_BIG_WINDOW}`);
+    const ks = [undefined, '', 'x', '0', 'a', 'b', 'c'].map((v) => { const env = Object.assign({}, process.env); delete env.T609_BIG_WINDOW; if (v !== undefined) env.T609_BIG_WINDOW = v;
+      return execFileSync(process.execPath, ['-e', `const F=require(${JSON.stringify(path.join(ROOT, 'server', 'fishing.js'))});process.stdout.write(String(F.T609_BIG_WINDOW)+':'+F.windowFor(2.5,2.5)+':'+F.fightMsFor(2.5))`], { env, stdio: 'pipe' }).toString(); });
+    ok(Fresh.T609_FRESH_TABLE === false && F.T609_BIG_WINDOW === null && ks.slice(0, 3).every((k) => k === 'a:350:750') && ks[3] === 'null:111:0' && ks[4] === ks[0] && ks[5].startsWith('b:') && ks[6].startsWith('c:'),
+      '★★⑩ `T609_BIG_WINDOW` 기본 = **a**(잉어 2.5 kg 창 350 ms + 끌어올리기 750 ms) · `0` 만 끔(111 ms · 싸움 없음 = 종전) · 민물 표는 끔', ks.join(' '));
     // ⓐ 끔 = 지금 표 글자 그대로 — 존을 넘겨도 안 읽는다 · 계획에 싸움 칸이 없다 · 창 = 지금 식
     const offPool = Fresh.poolOf('lake', 120, 'nippon').map((s) => s.id).join(' ');
     ok(offPool === Fresh.poolOf('lake', 120).map((s) => s.id).join(' ') && offPool.includes('snakehead'), '⑩ⓐ 끄면 존을 넘겨도 풀이 같다(열도 가물치 그대로 · 옛 줄)', offPool);
@@ -692,16 +697,16 @@ if (process.env.T609_SUB === 'fight') {
       '⑩ⓓ 안 b — 창은 무게와 무관한 `WIN_AT_1KG` · 무게는 싸움에만(`WIN_AT_1KG × kg^WIN_POW`)');
     ok(kgs.every((k) => F.windowFor(k, 2.5, 'c') === F.windowMsFor(k / 2.5) && F.fightMsFor(k, 'c') === 0) && F.windowFor(3, undefined, 'c') === F.windowMsFor(3),
       '⑩ⓓ 안 c — 창 = 그 종의 보통 크기에 견준 몸집(kg ÷ 종 kg)으로 지금 식 · 싸움 없음 · 종 kg 없으면 지금 식');
-    // ⓔ 싸움 단계 — 손잡이 a 로 같은 서버를 띄워 건다 → 끌어올린다 → 손에 든다(하위 판 · 같은 하네스 파일)
+    // ⓔ 싸움 단계 — 기본(손잡이 안 줌 = a)으로 같은 서버를 띄워 건다 → 끌어올린다 → 손에 든다(하위 판 · 같은 하네스 파일)
     let sub = null;
     try {
-      const raw = execFileSync(process.execPath, [__filename], { env: Object.assign({}, process.env, { T609_BIG_WINDOW: 'a', T609_SUB: 'fight' }), stdio: 'pipe', timeout: 240000 }).toString();
+      const raw = execFileSync(process.execPath, [__filename], { env: (() => { const e = Object.assign({}, process.env, { T609_SUB: 'fight' }); delete e.T609_BIG_WINDOW; delete e.T2464_FISH_MIX; return e; })(), stdio: 'pipe', timeout: 240000 }).toString();
       sub = JSON.parse(raw.slice(raw.lastIndexOf('@@') + 2));
     } catch (e) { sub = { err: String(e.message || e).slice(0, 200) }; }
     ok(sub && sub.knob === 'a' && sub.cast && sub.state === 'fight' && sub.fightState === 'fight' && sub.fightNotice && sub.fightMs === F.fightMsFor(3, 'a'),
       '★★⑩ⓔ 켜면(a) 창 안에 채도 바로 안 들고 **싸움 단계**로 간다(3kg → 끌어올리기 ' + (sub && sub.fightMs) + 'ms)', JSON.stringify(sub && { state: sub.state, fightMs: sub.fightMs, windowMs: sub.windowMs, err: sub.err }));
-    ok(sub && sub.busy && !sub.early && sub.caught && sub.after === null && sub.inv === 1,
-      '★⑩ⓔ 싸움 중엔 새로 못 던지고 · 끝나기 전엔 안 들고 · 끝나면 **손에 든다**(인벤 +1 · 상태 비움)', JSON.stringify(sub && { busy: sub.busy, early: sub.early, item: sub.item, kg: sub.kg }));
+    ok(sub && sub.busy && !sub.early && sub.caught && sub.after === null && sub.inv === 1 && !!sub.big && !sub.big.includes('*'),
+      '★⑩ⓔ 싸움 중엔 새로 못 던지고 · 끝나기 전엔 안 들고 · 끝나면 **손에 든다**(인벤 +1 · 상태 비움)', JSON.stringify(sub && { busy: sub.busy, early: sub.early, item: sub.item, kg: sub.kg, big: sub.big }));
   }
 
   say(`\n=== ${pass + fail}건 중 PASS ${pass} · FAIL ${fail} ===\n`);
