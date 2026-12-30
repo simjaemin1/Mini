@@ -22547,6 +22547,23 @@ const _t2315Stat = { far: 0, held: 0, cookHeld: 0 };   // 먼 찾기 수 · 붙�
 // ★★[T2317 2026-12-21 · PM 카드 · 켬만(`T2261_BERRY_SEASON` 철 밖 — 끔 · 철 안이면 종전 바이트)] 먼 찾기 갈래에 풀(갈대 물가 `reed`) — T2316 ⓑ 판 임업1: 잔가지는 얻었는데
 //   풀 자리 답이 155걸음 안 "없음"이라 사다리가 끊는 규칙(T2304)으로 빠져 부탁 말 9분. 잔가지 먼 찾기(T2315 ①)와 같은 꼴 · 같은 상한(`T2315_FAR_STEPS`) · 같은 붙듦 폭 ·
 //   같은 술어(`_t2304ReedGoal` — 그 칸에서 E 가 갈대를 벰 · 둘레 `_t2262Known` 안) · 새 수 0. 병을 든 몸(갈대 술어가 늘 없음)은 먼 찾기를 안 돈다(헛 650걸음 찾기 0).
+// ★★[T2461 2026-12-30 · PM 카드] 길 답에 첫 마디 끝 자리 — 돌아가는 길 · 이웃 마을 길은 쪽 낱말만 실려, 화면의 붙들기(`onbTurnKeep` · T2459)가 참 쪽을 모른 채 열두 칸을 붙들어 67° 까지 벌어졌다.
+//   `leg` = 낱말이 겨눈 칸([가로, 세로] — 물은 칸에서 몇 칸). `ex` · `ey` 를 안 쓴 까닭: 그 이름은 "걸음 끝 칸"이라 화면이 거기 서면 「여기」로 읽는다(`onbReachAt`). 곧게 가는 답에 `ex` 가 이미 있으면 안 싣는다(같은 자리).
+//   이웃 길은 겨눔도 고친다(`_t2461Aim`) — 끔 `T2461_LEG_END=0` = 종전 답 그대로.
+const T2461_LEG_END = process.env.T2461_LEG_END !== '0';
+function _t2461Leg(x, y, c) { return T2461_LEG_END && c ? { leg: [c[0] - Math.floor(x / 32), c[1] - Math.floor(y / 32)] } : {}; }
+//   붙든 교역로에서 겨눌 칸 — 열두 칸 안에서 곧게 보이는 길 칸 가운데 (거기까지 + 거기서 남은 길)이 가장 짧은 것. → { k, d: 남은 걸음 } | null(앞이 안 보임)
+//   종전은 "가장 가까운 길 칸"에서 앞을 봤다: 길이 마을 어귀에서 되돌아 나오는 곳에서는 두 가닥이 번갈아 가장 가까워 한 걸음마다 앞뒤로 뒤집혔다(겨울 이웃 길 여섯이 끝까지 그 두 칸을 오갔다). 지나온 쪽(bi 앞)은 안 겨눈다.
+function _t2461Aim(p, h, bi) {
+  const cx = Math.floor(p.x / 32), cy = Math.floor(p.y / 32), P = h.path, last = P.length - 1, L = [];
+  for (let k = bi; k <= last; k++) {
+    const u = P[k][0] - cx, v = P[k][1] - cy; if (Math.max(Math.abs(u), Math.abs(v)) > T2315_HOLD_SLACK || (!u && !v && k < last)) continue;
+    L.push([Math.hypot(u, v) + h.cum[last] - h.cum[k], k]);
+  }
+  L.sort((a, b) => a[0] - b[0] || b[1] - a[1]);
+  for (const [d, k] of L) if (_t2262Clear(p.x, p.y, P[k][0] * 32 + 16, P[k][1] * 32 + 16)) return { k, d };
+  return null;
+}
 const _T2315_FAR_KINDS = new Set(['twig', 'reed']);
 function _t2315GoalOf(kind, p) { return kind === 'reed' ? _t2304ReedGoal(p) : _t2304TwigGoal(p); }
 function _t2315FarKind(kind, p) { return _T2315_FAR_KINDS.has(kind) && !(kind === 'reed' && _t2317NoReed(p)); }
@@ -22584,7 +22601,7 @@ function _t2320CookFromHold(p, key) {
   let j = bi; for (let k = bi + 1; k <= last; k++) { if (_t2262Clear(p.x, p.y, C(P[k][0]), C(P[k][1]))) j = k; else break; }
   if (j === bi && bi < last) j = bi + 1;
   const vx = C(P[j][0]) - p.x, vy = C(P[j][1]) - p.y, here = cx === h.ex && cy === h.ey;
-  return { ok: true, dir: (vx || vy) ? Onboarding.dirWord(vx, vy) : null, steps, around: j < last, gx: Math.round(h.bx), gy: Math.round(h.by), bk: h.bk, ex: C(h.ex), ey: C(h.ey), here };
+  return { ok: true, dir: (vx || vy) ? Onboarding.dirWord(vx, vy) : null, steps, around: j < last, gx: Math.round(h.bx), gy: Math.round(h.by), bk: h.bk, ex: C(h.ex), ey: C(h.ey), here, ...(j < last ? _t2461Leg(p.x, p.y, P[j]) : {}) };
 }
 function _t2315FarKeep(q) {
   const r = q.S.res; if (!r || !r.path) return;
@@ -22606,7 +22623,7 @@ function _t2315FromHold(q) {
   let j = bi; for (let k = bi + 1; k <= last; k++) { if (_t2262Clear(q.x, q.y, C(P[k][0]), C(P[k][1]))) j = k; else break; }
   if (j === bi && bi < last) j = bi + 1;
   const vx = C(P[j][0]) - q.x, vy = C(P[j][1]) - q.y;
-  return { ok: true, far: true, dir: (vx || vy) ? Onboarding.dirWord(vx, vy) : null, steps, around: j < last, gx: C(h.ex), gy: C(h.ey), ex: C(h.ex), ey: C(h.ey), here: cx === h.ex && cy === h.ey };
+  return { ok: true, far: true, dir: (vx || vy) ? Onboarding.dirWord(vx, vy) : null, steps, around: j < last, gx: C(h.ex), gy: C(h.ey), ex: C(h.ex), ey: C(h.ey), here: cx === h.ex && cy === h.ey, ...(j < last ? _t2461Leg(q.x, q.y, P[j]) : {}) };
 }
 //   큐 머리 물음의 155걸음 찾기가 비었을 때 — true 면 같은 물음을 이어 돎(먼 찾기) 또는 붙든 길 답을 실음
 function _t2315FarNext(q) {
@@ -22624,6 +22641,11 @@ function _t2394FromHold(p, key, item) {
   const cx = Math.floor(p.x / 32), cy = Math.floor(p.y / 32), P = h.path, C = (t) => t * 32 + 16, last = P.length - 1;
   let bi = -1, bd = Infinity;
   for (let i = 0; i <= last; i++) { const d = Math.max(Math.abs(P[i][0] - cx), Math.abs(P[i][1] - cy)); if (d < bd || (d === bd && i > bi)) { bd = d; bi = i; } }
+  if (T2461_LEG_END) {
+    const a = _t2461Aim(p, h, bi); if (!a) { h.from = (P[bi][2] || 0) + (bd === 0 && bi < last ? 3 : 0); return null; }
+    const vx = C(P[a.k][0]) - p.x, vy = C(P[a.k][1]) - p.y;
+    return { ok: true, dir: (vx || vy) ? Onboarding.dirWord(vx, vy) : null, steps: Math.max(1, Math.round(a.d)), around: a.k < last, ..._t2461Leg(p.x, p.y, P[a.k]) };
+  }
   if (bd > 2 && !(bd <= T2315_HOLD_SLACK && _t2262Clear(p.x, p.y, C(P[bi][0]), C(P[bi][1])))) { h.from = h.path[bi][2] || 0; return null; }
   let j = -1; for (let k = bi, e = Math.min(last, bi + T2315_HOLD_SLACK); k <= e; k++) { if (_t2262Clear(p.x, p.y, C(P[k][0]), C(P[k][1]))) j = k; else if (k > bi) break; }   // 열두 칸 앞까지만 겨눈다 — 여덟 쪽 낱말로 먼 끝을 겨누면 길에서 자꾸 벌어진다
   if (j <= bi && bi < last) { h.from = (P[bi][2] || 0) + (bd === 0 ? 3 : 0); return null; }   // 선 칸에서 바로 앞 칸이 막힘 — 길 위면 그 너머로 · 길 곁이면 선 자리에서 다시 찾기
@@ -22676,16 +22698,17 @@ function _t2262Answer(q) {
   const r = S.res, C = (t) => t * 32 + 16, steps = Math.max(1, Math.round(r.d));
   const gx = r.goal ? r.goal[2] : C(r.w[0]), gy = r.goal ? r.goal[3] : C(r.w[1]);
   const end = r.path[r.path.length - 1];
-  let around = false, vx = C(end[0]) - q.x, vy = C(end[1]) - q.y;
+  let around = false, vx = C(end[0]) - q.x, vy = C(end[1]) - q.y, legC = end;   // legC = 낱말이 겨눈 칸(★[T2461])
   if (!_t2262Clear(q.x, q.y, C(end[0]), C(end[1]))) {
     around = true;
     let k = 0; for (let i = 1; i < r.path.length; i++) { if (_t2262Clear(q.x, q.y, C(r.path[i][0]), C(r.path[i][1]))) k = i; else break; }
-    const P = r.path[Math.max(1, k)] || end; vx = C(P[0]) - q.x; vy = C(P[1]) - q.y;
+    const P = r.path[Math.max(1, k)] || end; vx = C(P[0]) - q.x; vy = C(P[1]) - q.y; legC = P;
   }
   const dir = (vx || vy) ? Onboarding.dirWord(vx, vy) : null;
+  const atEnd = _T2304_KINDS.has(q.kind) || q.kind === 'vein' || q.kind === 'tree' || q.kind === 'tidal' || q.kind === 'stash';   // atEnd = 걸음 끝 칸(`ex` · `ey`)을 싣는 갈래
   _t2262Stat.answered++;
   if (q.kind === 'cook' && _t2261On() && r.goal && !(Math.floor(q.x / 32) === end[0] && Math.floor(q.y / 32) === end[1])) _t2315Hold.set(q.pid + '|cook', _t2320CookKeep(r));   // ★[T2315 켬] 고른 화덕을 닿을 때까지 붙듦(걸음 끝 칸이면 놓음) · ★[T2320] 그 길도
-  send(p.ws, Object.assign(base, q.far ? { far: true } : {}, { ok: true, dir, steps, around, gx: Math.round(gx), gy: Math.round(gy), gap: T2262_GAP_MS }, r.goal && q.kind === 'food' ? { res: r.goal[4] } : {}, r.goal && q.kind === 'cook' ? { bk: r.goal[4] } : {}, r.goal && q.stash ? _t2411Say(r.goal[4]) : {}, (_T2304_KINDS.has(q.kind) || q.kind === 'vein' || q.kind === 'tree' || q.kind === 'tidal' || q.kind === 'stash') ? { ex: C(end[0]), ey: C(end[1]), here: Math.floor(q.x / 32) === end[0] && Math.floor(q.y / 32) === end[1] } : {}, q.kind === 'vein' ? { pack: _t2358Pack(p) } : {}, q.dig ? { dig: { w: q.dig.w, need: q.dig.need } } : {}));   // ★[T2304] 굽는 불 = 그 불의 화면 이름 · 낚시 사다리 넷은 걸음 끝 칸(선 자리 — 칸이 "여기서"를 가름)   // ★[T2282] 먹을 것 = 그 자연물 종류(칸이 이름 · 얻는 것을 말함)
+  send(p.ws, Object.assign(base, q.far ? { far: true } : {}, { ok: true, dir, steps, around, gx: Math.round(gx), gy: Math.round(gy), gap: T2262_GAP_MS }, r.goal && q.kind === 'food' ? { res: r.goal[4] } : {}, r.goal && q.kind === 'cook' ? { bk: r.goal[4] } : {}, r.goal && q.stash ? _t2411Say(r.goal[4]) : {}, atEnd ? { ex: C(end[0]), ey: C(end[1]), here: Math.floor(q.x / 32) === end[0] && Math.floor(q.y / 32) === end[1] } : {}, q.kind === 'vein' ? { pack: _t2358Pack(p) } : {}, q.dig ? { dig: { w: q.dig.w, need: q.dig.need } } : {}, (around || !atEnd) ? _t2461Leg(q.x, q.y, legC) : {}));   // ★[T2304] 굽는 불 = 그 불의 화면 이름 · 낚시 사다리 넷은 걸음 끝 칸(선 자리 — 칸이 "여기서"를 가름)   // ★[T2282] 먹을 것 = 그 자연물 종류(칸이 이름 · 얻는 것을 말함)
 }
 // ★★[T2411 2026-12-26 · PM 카드] stash = 제가 둔 먹을 것 — 제 집터(개인 사유지) 바닥 · 제 상자의 **성한** 것 가운데 걸어서 닿는 가장 가까운 것. 손님 물음에서만 · 읽기만.
 //   뿌리(보고/T2390 6절): 칸이 무거운 곡식을 집터에 두라 해 놓고, 배고파지면 가방만 보고 새 먹을 것을 찾으라 했다. 바닥 짐은 클라도 다 알지만 묵은 정도(`gi.lots`)와 꺼진 청크의 상자 속은 서버만 안다.
