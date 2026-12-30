@@ -1625,6 +1625,14 @@ function onbOreMins(I, rows, vid, st) {   // ★[T2412] st.wait = 이 물음의 
   }
   return out;
 }
+// ★★[T2461 2026-12-30 · PM 카드] 광석 부탁이 얼마나 걸리나 — 고르기는 이미 이 분으로 했는데(T2366 · T2412) 말은 60분을 넘을 때 "여러 날"뿐이라 4분짜리 구리와 53분짜리 은이 같은 글로 들렸다. 부탁 머리에 한 마디 붙인다.
+//     m = `onbOreMins` 의 기대 분(걷기 + 캐기 · 이미 캔 몫을 뺌) — 곡괭이 만드는 시간은 안 들어 있어, 없으면 그렇게 말한다. 닿는 광맥이 없거나 답 전이면 빈 글.
+//     10분 안은 1분 · 한 시간 안은 5분 · 그 위는 시간으로 — 한 걸음마다 수가 바뀌어 읽히지 않게.
+function onbOreTime(I, m, r) {
+  if (!Number.isFinite(m)) return '';
+  const q = Math.max(1, m < 10 ? Math.round(m) : Math.round(m / 5) * 5), n = onbOreNeed(I, r);
+  return `${onbToolHas(I, ['pickaxe'], false) ? '' : '곡괭이가 있으면 '}${n > 1 ? `${n}개` : '한 개'} 얻는 데 보통 ${q < 60 ? `${q}분` : `${Math.round(q / 60)}시간`}쯤 걸립니다. `;
+}
 const onbOreNeed = (I, r) => Math.max(1, (r.remain | 0) - onbAskHave(I.bag, r).have);   // ★[T2407] 가려낸 꼴(금 · 은)로 가진 것도 센다
 // ★★[T2378 2026-12-25 · PM 카드] 가죽 · 고기 부탁 — 서버가 짐승에서 얻는 꼴(무두질 가죽 · 모피 · 사슴·들짐승고기)도 받는다. 줄의 `part` { 품목: 그 하나의 몫 } 으로 서버 납품(`events.js _pickGive`)과 같은 셈을 한다.
 //     → { have: 부탁에 세는 수, got: { 품목: 가방 낱개 } } · `part` 가 없는 줄은 받는 품목 낱개의 합.
@@ -1676,7 +1684,7 @@ function onbQuestPick(I, rows, skip, vid) {   // ★[T2365 ㉮] skip = 걸어서
     const m = c.t === 3 ? M[c.k] : undefined;
     c.late = late(m);
     c.wait = c.t === 3 && m === undefined && !!st.wait; c.first = c.wait && !!st.first;   // ★[T2412] 답 전 — 몇 분짜리인지 모르는 광석을 삯만 보고 권하지 않는다
-    c.o = m === null ? 3.5 : c.t; c.m = m == null ? Infinity : m; if (m > ONB_ORE_LONG) { c.long = true; c.o = 3.3; }
+    c.o = m === null ? 3.5 : c.t; c.m = m == null ? Infinity : m; if (m > ONB_ORE_LONG) { c.long = true; c.o = 3.3; } else if (m > ONB_HOME_ORE_MIN) c.o = 3.21;   // ★[T2461] 15분(집 선 사람에게 권하는 그 수) 넘게 걸리는 광석은 물고기 부탁 뒤 — 곡괭이 만드는 때는 이 분에 안 들어 있다
     if (c.t > 3) c.o = onbIsFishAsk(c.k, c.r.give) ? 3.2 : c.k === ONB_SALT ? (salt && salt.ok ? 3.25 : 3.7) : c.t;   // ★[T2374 ㉢] 걸음을 말할 수 있게 된 부탁 — 물고기는 여러 날 걸리는 광석 앞 · 소금은 광석 뒤 · 길 없는 것 앞
     if (!best || c.o < best.o || (c.o === best.o && (c.m < best.m || (c.m === best.m && c.rw > best.rw)))) best = c;
   }
@@ -1923,7 +1931,7 @@ function onbQuestPlan(I, K, ctx) {
   const vil = (vid != null && I.anchor) ? I.anchor(vid) : null, vname = (vil && vil.name) || '';
   const cell = I.wordsCell > 0 ? I.wordsCell : 32;
   const far = !!(vil && I.me && Math.hypot(vil.x - I.me.x, vil.y - I.me.y) / cell > ONB_QUEST_FAR);
-  const head = `${pk.long ? '여러 날 걸리는 부탁입니다. ' : ''}${vname ? `${vname} 마을 ` : ''}부탁입니다. ${L} ${n}개를 구해 오면 됩니다. ${pk.t === 3 ? onbOrePart(I, r) : ''}${onbRotTxt(I, r.give || [k])}`;   // ★[T2366] 캐는 데 60분 넘게 걸리는 광석 · ★[T2407] 그 말을 맨 앞에
+  const head = `${pk.long ? '여러 날 걸리는 부탁입니다. ' : ''}${vname ? `${vname} 마을 ` : ''}부탁입니다. ${L} ${n}개를 구해 오면 됩니다. ${pk.t === 3 ? onbOreTime(I, pk.m, r) + onbOrePart(I, r) : ''}${onbRotTxt(I, r.give || [k])}`;   // ★[T2366] 캐는 데 60분 넘게 걸리는 광석 · ★[T2407] 그 말을 맨 앞에
   const back = far ? '' : ' 다 모으면 마을 한복판에서 냅니다.';
   const item = `${L} ${n}개 구해 오기`;
   const lookTxt = (noun, cut, land) => onbLookTxt(I, noun, cut, land);
@@ -1945,7 +1953,9 @@ function onbQuestPlan(I, K, ctx) {
     const vp = onbOreStep(I, K, k, head, { stage: 'quest', item, qVid: vid, qItem: k, qNeed: onbOreNeed(I, r) }, r.give);
     if (vp) { if (pk.late) vp.late = true; vp.ore = true; return (vp.noTree || vp.packNote) ? onbQuestNext(I, K, ctx, k, vp) : vp; }
   }
-  if (pk.t > 3) { const wp = onbWayStep(I, K, k, n, head, { stage: 'quest', item, target: null, qVid: vid, qItem: k }, r.give, back); if (wp) return wp; }   // ★[T2374 ㉢] 물고기 · 소금
+  if (pk.t > 3) { const wp = onbWayStep(I, K, k, n, head, { stage: 'quest', item, target: null, qVid: vid, qItem: k }, r.give, back);   // ★[T2374 ㉢] 물고기 · 소금
+    if (wp && wp.noWay && !(ctx.skip && ctx.skip[k])) { const q = onbQuestPlan(I, K, Object.assign({}, ctx, { skip: Object.assign({}, ctx.skip, { [k]: 1 }) })); if (q && !q.noWay && !q.noTree) return q; }   // ★[T2461] 걸음을 못 대는 물고기 부탁이 할 수 있는 광석을 가리지 않는다
+    if (wp) return wp; }
   const atk = (T.verbs || {}).attack;
   const why = pk.t === 3 ? `${L}${jo(L, '은', '는')} 광맥에서 곡괭이로 캡니다${(pc && !onbToolHas(I, ['pickaxe'], false)) ? ` — 곡괭이는 ${pc}` : ''}.`
     : r.part ? onbPartWhy(I, r, L, atk)
@@ -2535,7 +2545,7 @@ function onbHomeWay(I, K, vid, more, rows) {
   let heavy = false;
   for (const c of ore.concat(more.filter((q) => q.t > 3 && onbIsFishAsk(q.k, q.r.give)), more.filter((q) => q.t > 3 && q.k === ONB_SALT))) {
     if (heavy && c.t === 3) continue;
-    const n = c.r.remain | 0, L = ko(c.k), head = `마을 부탁을 채울 수 있습니다. ${L} ${n}개를 구해 오면 됩니다. ${c.t === 3 ? onbOrePart(I, c.r) : ''}`, back = ' 다 모으면 마을 한복판에서 냅니다.';
+    const n = c.r.remain | 0, L = ko(c.k), head = `마을 부탁을 채울 수 있습니다. ${L} ${n}개를 구해 오면 됩니다. ${c.t === 3 ? onbOreTime(I, M[c.k], c.r) + onbOrePart(I, c.r) : ''}`, back = ' 다 모으면 마을 한복판에서 냅니다.';
     const base = { stage: 'quest', item: `마을 부탁 — ${L} ${n}개`, qVid: vid, qItem: c.k, questStep: true, homeAsk: true, ...(c.t === 3 ? { qNeed: onbOreNeed(I, c.r) } : {}) };
     const p = c.t === 3 ? onbOreStep(I, K, c.k, head, base, c.r.give) : onbWayStep(I, K, c.k, n, head, Object.assign({ target: null }, base), c.r.give, back);
     if (p && !p.noWay && !p.noTree) return p;
@@ -4786,7 +4796,7 @@ function onbHutPile(p, I) {
 const onbReach = {}, onbReachAsk = {};
 // ★★[T2459 2026-12-30 · PM 카드] 말한 쪽 붙들기 — 여덟 쪽 경계 언저리로 난 길을 걸으면 칸마다 새로 센 쪽이 경계를 넘나들어 "해 지는 쪽 ↔ 해 지는 북쪽"이 3초마다 뒤집혔다(겨울 이웃 길 1,258걸음 내내 · 보고/T2456 5절).
 //     쪽을 말하는 자리 둘을 다 여기로 지나게 한다: 서버 칸 물음 답(`onbReachTake`) · 화면이 직접 세는 쪽(`I.words`). 말한 쪽은 참 쪽이 그 낱말 한가운데에서 쪽 하나의 너비(여덟 쪽의 한 쪽 = 옆 쪽의 한가운데)만큼 벗어날 때까지 그대로.
-//     길 첫 마디의 쪽(돌아가는 길 · 이웃 마을 길)은 서버가 낱말만 준다 — 답이 옆 쪽으로 바뀐 자리에서 서버가 길을 겨누는 거리(`ONB_TURN_AHEAD`)만큼 걷는 동안만 붙들고, 두 쪽 넘게 바뀌었으면(길이 꺾임) 바로 새 쪽.
+//     길 첫 마디의 쪽(돌아가는 길 · 이웃 마을 길)은 서버가 겨눈 칸(`leg` · T2461)을 같이 준다. 그것이 없는 답(끔)은 낱말뿐이라 답이 옆 쪽으로 바뀐 자리에서 서버가 길을 겨누는 거리(`ONB_TURN_AHEAD`)만큼 걷는 동안만 붙들고, 두 쪽 넘게 바뀌었으면(길이 꺾임) 바로 새 쪽.
 //     말한 쪽 바로 앞이 막혔거나 · 그새 멀리 옮겨졌으면 붙들지 않는다.
 const ONB_TURN_AHEAD = 12;   // 칸 — 서버 `T2315_HOLD_SLACK`(길을 열두 칸 앞까지만 겨눔 · 하네스가 맞댐)
 const ONB_TURN_FREE = 4;     // 칸 — 붙든 쪽 앞이 이만큼은 트여 있어야(서버가 앞말을 붙드는 가장 짧은 토막 `_t2424Way` 와 같은 수)
@@ -4825,7 +4835,9 @@ function onbTurnAns(m, ox, oy) {
     e.leg = end ? { x: m.ex, y: m.ey } : null;
     return m;
   }
-  const w = onbTurnKeep(e, m.dir, m.x + ox, m.y + oy, (!m.around && end) ? { x: m.ex - m.x, y: m.ey - m.y } : null, +m.steps || 0);
+  //   ★[T2461] 낱말이 겨눈 칸(`leg` — 물은 칸에서 몇 칸)이 실려 오면 그쪽이 참 쪽 — 돌아가는 길 · 이웃 마을 길도 45° 안에서 붙든다
+  const G = Array.isArray(m.leg) ? { x: (Math.floor(m.x / 32) + m.leg[0]) * 32 + 16 - m.x, y: (Math.floor(m.y / 32) + m.leg[1]) * 32 + 16 - m.y } : null;
+  const w = onbTurnKeep(e, m.dir, m.x + ox, m.y + oy, G || ((!m.around && end) ? { x: m.ex - m.x, y: m.ey - m.y } : null), +m.steps || 0);
   return w === m.dir ? m : Object.assign({}, m, { dir: w });
 }
 // 화면이 직접 세는 쪽 — 같은 자리(움직이지 않는 목표)를 두고 묻는 동안 붙든다. 한 칸 안쪽 차는 낱말의 폭을 재는 물음이라 그대로 답한다. now = 이미 말한 낱말을 그 자리에 적기만
