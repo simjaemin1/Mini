@@ -13736,13 +13736,13 @@ function _t2152Wait(tgt, stock01, kg, spc, seed, far) {   // `far`(T2464 만 줌
   _t2152Stat.n++; _t2152Stat.ms += ms;
   return { ms, mean, unitsDay, u1, vil: vil.name, full: E.JOBS.fisher.base * (+ev.land.water || 0) * toolQ };
 }
-// ★★[T2464 2026-12-30 · PM 카드 · 재민 물음 전] **하루치까지는 지금 빠르기, 많이 낚을수록 뜸하게** — 손잡이 `T2464_FISH_MIX`('1' 만 켬 · 끔 기본 = 아래 함수 셋이 다 무동작 · 저장 칸 0 · 쪽지 무변).
+// ★★[T2464 2026-12-30 · 재민 판정 142 · T2470 켬] **하루치까지는 지금 빠르기, 많이 낚을수록 뜸하게** — 손잡이 `T2464_FISH_MIX`(**켬 기본** · 큰 물고기 창 `T609_BIG_WINDOW` 와 한 벌 · `=0` 끔 = 아래 함수 셋이 다 무동작 · 저장 칸 0 · 쪽지 무변).
 //   왜(T2458): 지금 빠르기는 한 시간 낚시가 농부의 네 배, 어부와 똑같은 빠르기(`T2152_FISH_SAME_RULE`)만 켜면 새 손님이 굶는다.
 //   찬 몫 s = 요사이 낚은 econ 단위 ÷ 그 물 마을 어부의 하루 몫(재고가 가득할 때) · 하루(`Fishing.DAY_MS`)에 한 몫씩 도로 빈다(벽시계 — 어장 칸 되살림과 같은 시계라 나가 있어도 빈다).
 //   기다림 = 지금 + (어부 − 지금) × min(1, s). 문턱 없음 · 새 수 0. 한 마리의 어부 기다림이 지금보다 짧은 잔챙이는 지금 그대로(많이 낚았다고 더 잘 물지는 않는다).
 //   어느 물에서나 선다 — 노동권(150칸) 밖이면 가장 가까운 마을의 어부 몫(`waterVillageAt` 의 `far`). 물가에 어부가 설 마을이 하나도 없으면 종전.
 //   칸 `player.fishMix = { s, at }` 는 몸에 실려 저장 · 다시 붙기 · 존 넘기를 같이 넘는다(낚은 적이 있을 때만 생긴다).
-const T2464_FISH_MIX = process.env.T2464_FISH_MIX === '1';
+const T2464_FISH_MIX = process.env.T2464_FISH_MIX !== '0';
 function _t2464Fill(player, now) {
   const m = player.fishMix; if (!m || !(m.s > 0)) return 0;
   return Math.max(0, m.s - Math.max(0, now - m.at) / Fishing.DAY_MS);
@@ -13853,6 +13853,7 @@ function tryFishCast(player, tells) {
     state: 'wait', x: tgt.x, y: tgt.y, cx, cy, sp: tgt.sp,
     biteAt: pl.biteAt, kg: pl.kg, windowMs: pl.windowMs, castAt: now, stock01,
   };
+  if (_mixS > 0) player._fish.mixS = _mixS;   // ★[T2470] 던질 때의 찬 몫 — 오래 안 물면 까닭을 말한다(`_t2470SlowSay`)
   if (_mix) player._fish.mixDay = _mix.full;   // ★[T2464] 이 물의 어부 하루 몫 — 낚으면 이것으로 나눠 찬다
   if (T2354_BITE_SEEN && tells) player._fish.tells = true;   // ★[T2354] 이 화면은 문 찌를 그리면 알린다
   if (_spc) { player._fish.day = _day; player._fish.species = _spc.id; }   // ★[T593] 던질 때 정한 그 종 · 그날(철)
@@ -13875,6 +13876,7 @@ function tryFishStrike(player) {
   const st = _fishStats(player);
   if (now < f.biteAt) {   // 성급한 챔질 — 입질 전이다
     player._fish = null;
+    if (f.sayAt) { send(player.ws, { type: 'fish_state', state: 'idle' }); send(player.ws, { type: 'notice', text: '🎣 낚싯줄을 거두었습니다.' }); return; }   // ★[T2470] 뜸하니 거두어도 된다고 말한 뒤의 누름 = 거두기(놓침으로 안 센다)
     st.missed++;
     send(player.ws, { type: 'fish_state', state: 'idle' });
     send(player.ws, { type: 'notice', text: '🎣 너무 일찍 챘습니다. 아직 물지 않았습니다.' });
@@ -25579,6 +25581,14 @@ let _fishNow = 0;
 function _fishEndAt(f, seenAt) { const old = f.biteAt + f.windowMs + Fishing.CFG.WIN_LAT_MS; return seenAt == null ? old : Math.max(old, seenAt + f.windowMs); }
 // 틱이 줄을 거두는 때 — 알리는 화면의 알림이 아직 안 왔으면 올 수 있는 끝까지 기다린다.
 function _fishReelAt(f) { return _fishEndAt(f, f.seenAt == null && f.tells ? f.biteAt + T2354_BITE_SEEN_MAX_MS : f.seenAt); }
+// ★[T2470 2026-12-30 · 판정 142] **오래 안 무는 찌는 까닭을 말한다** — 많이 낚은 몫으로 뜸해진 줄(`mixS`)만 · 던진 지 1분에 한 번, 그 뒤 3분마다.
+//   던진 때와 찬 몫만 본다: 무엇이 물지 · 얼마나 남았는지(`biteAt` · `kg` · `species`)를 읽으면 말하는 때나 글로 그것이 샌다.
+const T2470_SAY_MS = 60000, T2470_AGAIN_MS = 180000;
+function _t2470SlowSay(p, f, now) {
+  if (!(f.mixS > 0) || now < (f.sayAt || f.castAt + T2470_SAY_MS)) return;
+  f.sayAt = now + T2470_AGAIN_MS;
+  send(p.ws, { type: 'notice', text: '🎣 요사이 낚은 만큼 입질이 뜸합니다. 더 기다려도 되고, Shift+F로 줄을 거두고 쉬거나 다른 일을 해도 됩니다.' });
+}
 function _fishPoll(now) {
   if (T1498_AW1) { const L = AW.list(); for (let i = 0; i < L.length; i++) _fishPollOne(L[i], now); return; }   // ★[T1498 ①] 켬 — 사람 줄만(찌 `_fish` 는 사람 손짓 문 `fish_cast` 만 세운다 · 마을 몸은 첫 줄에서 나갔다)
   if (T689_GC) { _fishNow = now; players.forEach(_fishPollOne); return; }   // ★[T689] 같은 차례(살아 있는 순회) · [키, 값] 배열 0
@@ -25591,6 +25601,7 @@ function _fishPollOne(p, now) {   // 종전 `_fishPoll` 고리 몸통 글자 그
     const f = p._fish;
     if (f && f.state === 'fight') { if (now >= f.landAt) _fishLand(p, f, now); return; }   // ★[T609 ②] 싸움 끝 = 손에 든다(켬만 생긴다)
     if (!f || f.state !== 'wait') return;
+    if (!f.bit && now < f.biteAt) _t2470SlowSay(p, f, now);   // ★[T2470]
     if (!f.bit && now >= f.biteAt) {
       f.bit = true; _fishStats2.bites++;
       // ★손맛 — 찌가 흔들린다. 클라가 이 상태로 찌 애니메이션을 바꾼다(HUD 아니라 세계 안).

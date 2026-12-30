@@ -94,7 +94,7 @@ const MAN = {
   T585_STREAM_GUARD: { k: '매개변수', how: "=== 'lot' ? 'lot' : 'guard'", on: "'lot'(기본 'guard')" },
   T598_DIST_DUMP: { k: '끔', how: '값(경로)이 있으면 덤프', on: '경로를 주면 켬' },
   T601_RULER_STREAMS: { k: '켬', how: "=== '0' 이면 갈래 없음(return)", on: 'env=0 이면 끔' },
-  T609_BIG_WINDOW: { k: '끔', how: "'a' · 'b' · 'c' 중 하나 · 그 밖 = null", on: "'a' · 'b' · 'c'" },
+  T609_BIG_WINDOW: { k: '켬', how: "'0' = 끔(null) · 'b' · 'c' = 그 안 · 그 밖 = 'a'", on: "env=0 이면 끔 · 'b' · 'c' 고름" },
   T659_WOOD_FLOW: { k: '끔', how: "x != null && x !== '' && x !== '0'", on: "'0' 아닌 값이면 켬" },
   T678_GATES: { k: '켬', how: "!== '0' && !== 'verify'(견줌 = 'verify')", on: "env=0 이면 끔 · 'verify' = 견줌" },
   T688_ROAD_DAY: { k: '켬', how: "!== '0' && !== 'verify'(견줌 = 'verify')", on: "env=0 이면 끔 · 'verify' = 견줌" },

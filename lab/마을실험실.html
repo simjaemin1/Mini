@@ -1963,7 +1963,7 @@ function windowMsFor(kg) {
 //   ★[T593 ②] 다섯째 인자 `kg0` = **그 종의 kg**(표 정본 — 민물 `freshfish` · 바다 `seafish`) — 주면 로그정규의 중앙값이 그 종이다
 //     (전체 중앙값 `SIZE_MU` 자리에 ln(kg0) — 산포 σ·자리 크기 배수·상한은 그대로 · 새 수 0). 미꾸라지(15g)가 2kg 으로 낚이지 않는다.
 //     NPC 어부(T340 "창 = 그 종의 kg")와 같은 결이다. 안 주면(끔 · 하네스) 이 함수는 한 글자도 안 바뀐다.
-// ══ ★★[T609 ②] 큰 종 창 — 손잡이 `T609_BIG_WINDOW`(기본 **끔** = 위 지금 식) · 값 `a` | `b` | `c`(고르는 안은 재민) ══════════
+// ══ ★★[T609 ②] 큰 종 창 — 손잡이 `T609_BIG_WINDOW`(**기본 `a`** — 재민 판정 142 · T2470 · `T2464_FISH_MIX` 와 한 벌) · `b` | `c` · `0` = 끔(위 종전 식) ══════════
 //   지금 식(위)은 큰 고기일수록 채기 창이 하한(90ms)으로 간다 — T602 표: 연어 81% · 참돔·농어 60.6% · 잉어 50.8% 가 하한에 붙어
 //   반응 300ms 부터 거의 놓치기만 한다. 실제 낚시는 큰 고기일수록 **채기 창은 비슷하고 끌어올리는 싸움이 길다**(카드 T609).
 //   세 안 — 전부 **지금 상수의 재배치**(`WIN_AT_1KG` 350 · `WIN_POW` 1.25 · 종 kg 표 · 새 수 0):
@@ -1987,7 +1987,7 @@ function _t1214FG() {
   if (T1214_VERIFY) { const b = require('./fish-goods'); _t1214Stat.vq++; if (b !== m) { if (++_t1214Stat.bad <= 5) console.error('[T1214] verify 어긋남 fishing → fish-goods'); return b; } }
   return m;
 }
-const T609_BIG_WINDOW = (() => { const v = process.env.T609_BIG_WINDOW; return (v === 'a' || v === 'b' || v === 'c') ? v : null; })();
+const T609_BIG_WINDOW = (() => { const v = process.env.T609_BIG_WINDOW; return v === '0' ? null : (v === 'b' || v === 'c') ? v : 'a'; })();
 function windowFor(kg, kg0, mode) {
   const m = mode === undefined ? T609_BIG_WINDOW : mode;
   if (m === 'a') return windowMsFor(Math.min(kg, 1));
