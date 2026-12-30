@@ -112,16 +112,16 @@ const floorCase = (Z) => { const a = sh(Z, fix({ bag: { wood: 1, stone: 1 }, flo
 { const r = floorCase(C); ok(r.ok, '③ 집터에 나무 여덟 — 돌만 구하러 · 돌이 차면 「나무 8개 줍기」 단추 하나', r.ok ? r.b.btnLabel : r.t + J(r.b)); }
 const goes = (Z) => { const g = (o) => !!sh(Z, Object.assign({ lot: true, fix: 3, rest: 2, held: 'p' }, o)).payPack; return [g({ me: P(-90, 0), at: { rock: P(-100, 0) }, bag: { wood: 13, stone: 1 } }), g({ me: P(-90, 0), at: {}, bag: { wood: 13, stone: 1 } }), g({ me: P(-3, 0), at: { rock: P(-100, 0) }, bag: { wood: 20, stone: 1 } }), g({ me: P(-90, 0), at: {}, bag: { wood: 13, stone: 6 } })]; };
 ok(J(goes(C)) === J([false, false, true, true]), '④ 바위 열 걸음 앞에서는 나무 넷을 덜러 안 돌아감(바위가 안 보여도) · 집터 세 걸음 앞이면 덞 · 다 모였으면 집터로', J(goes(C)));
-const split = (Z) => { const t = Z.txt(sh(Z, fix({ rest: 45, bag: { wood: 1 } }))), u = Z.txt(sh(Z, fix({ rest: 2, bag: { wood: 1 } }))), i = Z.I(Object.assign({}, out, { rest: 5, bag: { wood: 12 } })), line = (n) => Z.call('onbCarryLine', i, { stage: 'quest', item: '', guide: [], qItem: 'wood', use: { wood: n } }); return [/먼저 1칸 몫만/.test(t) && /나무 3개와 돌 2개/.test(t), !/몫만/.test(u) && /나무 9개와 돌 6개/.test(u), /모은 만큼 먼저 내고/.test(line(40)), !/모은 만큼/.test(line(15))]; };
-ok(split(C).every(Boolean), '⑤ 다 지면 못 걷는 양 — 한 칸 몫씩 · 걸을 만하면 세 칸 몫 · 나무 40개 부탁은 나눠 내라 · 15개는 그런 말 없음', J(split(C)));
+const shares = (Z) => { const t = Z.txt(sh(Z, fix({ rest: 45, bag: { wood: 1 } }))), u = Z.txt(sh(Z, fix({ rest: 2, bag: { wood: 1 } }))), i = Z.I(Object.assign({}, out, { rest: 5, bag: { wood: 12 } })), line = (n) => Z.call('onbCarryLine', i, { stage: 'quest', item: '', guide: [], qItem: 'wood', use: { wood: n } }); return [/먼저 1칸 몫만/.test(t) && /나무 3개와 돌 2개/.test(t), !/몫만/.test(u) && /나무 9개와 돌 6개/.test(u), /모은 만큼 먼저 내고/.test(line(40)), !/모은 만큼/.test(line(15))]; };
+ok(shares(C).every(Boolean), '⑤ 다 지면 못 걷는 양 — 한 칸 몫씩 · 걸을 만하면 세 칸 몫 · 나무 40개 부탁은 나눠 내라 · 15개는 그런 말 없음', J(shares(C)));
 ok(J(vm.runInContext('ONB_LOAD_CURVE', C.X)) === J(MC), '⑤ 화면의 걸음 곡선 = 서버');
 
 console.log('\n미끼');
-const bait = (m, from, to, red) => { const s = LB.swap(LSRC, from, to), r = red(s.src); ok(s.n === 1 && r, `미끼 ${m} 빨강 — 바꾼 자리 ${s.n}곳`); };
-bait('㉠ 넓히는 칸이 쓸 몫을 안 실음 → ①', 'return Object.assign(f, { use, hutFix: true,', 'return Object.assign(f, { hutFix: true,', (s) => table(s).some((r) => r.lost.length && /넓힐/.test(r.name)));
-bait('㉡ 바닥에 둔 것을 안 셈 → ③', 'all[k] = has(k) + (FL[k] | 0);', 'all[k] = has(k);', (s) => !floorCase(client(s)).ok);
-bait('㉢ 늘 덜러 되돌림 → ④', 'if (home && !on && !onbPackGo(I, p, H)) return p;', '', (s) => goes(client(s))[0] === true);
-bait('㉣ 돌덩이를 부탁 몫으로 안 봄 → ①', " || onbAskAlso(I, p, top.k)) return null;", ') return null;', (s) => table(s).some((r) => r.lost.length && /광석 부탁/.test(r.name)));
-bait('㉤ 나눠 잡기를 안 말함 → ⑤', 'Math.max(1, Math.min(n, Math.max(Math.min(', 'Math.max(n, Math.min(n, Math.max(Math.min(', (s) => !split(client(s))[0]);
+const bait = (from, to, red) => { const s = LB.swap(LSRC, from, to); return s.n === 1 && red(s.src); };
+ok(bait('return Object.assign(f, { use, hutFix: true,', 'return Object.assign(f, { hutFix: true,', (s) => table(s).some((r) => r.lost.length && /넓힐/.test(r.name))), '미끼 ㉠ 넓히는 칸이 쓸 몫을 안 실음 → ① 빨강 — 바꾼 자리 1곳');
+ok(bait('all[k] = has(k) + (FL[k] | 0);', 'all[k] = has(k);', (s) => !floorCase(client(s)).ok), '미끼 ㉡ 바닥에 둔 것을 안 셈 → ③ 빨강 — 바꾼 자리 1곳');
+ok(bait('if (home && !on && !onbPackGo(I, p, H)) return p;', '', (s) => goes(client(s))[0] === true), '미끼 ㉢ 늘 덜러 되돌림 → ④ 빨강 — 바꾼 자리 1곳');
+ok(bait(" || onbAskAlso(I, p, top.k)) return null;", ') return null;', (s) => table(s).some((r) => r.lost.length && /광석 부탁/.test(r.name))), '미끼 ㉣ 돌덩이를 부탁 몫으로 안 봄 → ① 빨강 — 바꾼 자리 1곳');
+ok(bait('Math.max(1, Math.min(n, Math.max(Math.min(', 'Math.max(n, Math.min(n, Math.max(Math.min(', (s) => !shares(client(s))[0]), '미끼 ㉤ 나눠 잡기를 안 말함 → ⑤ 빨강 — 바꾼 자리 1곳');
 console.log(`\n${fail ? '✗' : '✓'} ${pass} 통과 · ${fail} 실패`);
 process.exit(fail ? 1 : 0);
