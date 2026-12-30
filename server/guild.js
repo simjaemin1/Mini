@@ -61,7 +61,7 @@ function handleChat(player, text) {
 
   if (t.startsWith('/초대')) {
     const name = t.slice('/초대'.length).trim();
-    if (!name) { say('누구를 부르는가 — `/초대 <이름>`'); return true; }
+    if (!name) { say('누구를 부르는가 — "/초대 <이름>"'); return true; }
     H.central.tribeInvite(me, name).then((r) => {
       if (!r || !r.ok) {
         say(r && r.reason === 'no_such_name' ? `'${name}'은(는) 없는 이름입니다.`
@@ -72,7 +72,7 @@ function handleChat(player, text) {
           : '지금은 부르지 못했습니다. 잠시 뒤 다시 해 보십시오.');
         return;
       }
-      say(`${r.name} 님을 ${r.tribe}(으)로 불렀습니다. 상대가 \`/수락\`이라고 적으면 마을에 듭니다.`);
+      say(`${r.name} 님을 ${r.tribe}(으)로 불렀습니다. 상대가 "/수락"이라고 적으면 마을에 듭니다.`);
       if (H.tellPlayer) H.tellPlayer(r.player_id, calledLine(r.tribe), 'guild');
     }).catch(() => say('지금은 부르지 못했습니다. 잠시 뒤 다시 해 보십시오.'));
     return true;
@@ -89,7 +89,7 @@ function handleChat(player, text) {
       H.central.tribeInviteAccept(me, tribeId).then((r) => {
         if (!r || !r.ok) {
           say(r && r.reason === 'no_invite' ? '당신을 부른 마을이 없습니다.'
-            : r && r.reason === 'already_in_tribe' ? '이미 마을 사람입니다. 먼저 `/탈퇴` 하십시오.'
+            : r && r.reason === 'already_in_tribe' ? '이미 마을 사람입니다. 먼저 "/탈퇴" 하십시오.'
             : '지금은 들지 못했습니다. 잠시 뒤 다시 해 보십시오.');
           return;
         }
@@ -109,10 +109,10 @@ function handleChat(player, text) {
   }
 
   //   ★[T787] 명령 이름 `/길드` → `/마을`(길드 = 마을) · 옛 이름은 한 줄 안내만.
-  if (t.startsWith('/길드')) { say('길드는 이제 마을입니다. `/마을 초대제`나 `/마을 공개`를 적어 보십시오.'); return true; }
+  if (t.startsWith('/길드')) { say('길드는 이제 마을입니다. "/마을 초대제"나 "/마을 공개"를 적어 보십시오.'); return true; }
   if (t.startsWith('/마을')) {
     const arg = t.slice('/마을'.length).trim();
-    if (arg !== '초대제' && arg !== '공개') { say('마을의 문 — `/마을 초대제` 또는 `/마을 공개`'); return true; }
+    if (arg !== '초대제' && arg !== '공개') { say('마을의 문 — "/마을 초대제" 또는 "/마을 공개"'); return true; }
     H.central.tribeMode(me, arg === '초대제' ? 'invite' : 'open').then((r) => {
       if (!r || !r.ok) {
         say(r && r.reason === 'not_leader' ? '촌장만 드는 문을 정할 수 있습니다.'
@@ -120,7 +120,7 @@ function handleChat(player, text) {
           : '지금은 바꾸지 못했습니다. 잠시 뒤 다시 해 보십시오.');
         return;
       }
-      say(r.mode === 'invite' ? `${r.name}은(는) 이제 **부름을 받아야** 들 수 있습니다.` : `${r.name}은(는) 이제 아무나 들 수 있습니다.`);
+      say(r.mode === 'invite' ? `${r.name}은(는) 이제 부름을 받아야 들 수 있습니다.` : `${r.name}은(는) 이제 아무나 들 수 있습니다.`);
     }).catch(() => say('지금은 바꾸지 못했습니다. 잠시 뒤 다시 해 보십시오.'));
     return true;
   }
@@ -145,7 +145,7 @@ function handleChat(player, text) {
 // ★★[T139 2026-09-06] **부름 알림함** — 그 자리에서 하는 말과 다음 접속에 밀린 말이 **같은 문장**이다.
 //   둘을 따로 쓰면 그게 사본이고, 한쪽만 고쳐지는 날이 온다(친구 쪽 `askedLine` 과 같은 규약).
 function calledLine(tribeName) {
-  return `${tribeName}에서 당신을 부릅니다. \`/수락\`이라고 적으면 마을에 듭니다.`;
+  return `${tribeName}에서 당신을 부릅니다. "/수락"이라고 적으면 마을에 듭니다.`;
 }
 /**
  * 밀린 길드 부름 — 로그인 때 세울 줄들. `[{ text, kind }]` · **최근 것이 먼저**(central 이 `at DESC`).

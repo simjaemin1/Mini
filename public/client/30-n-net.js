@@ -1754,7 +1754,8 @@
         const _c = conns.get(primaryZoneId);
         const _ox = (_c && _c.meta && _c.meta.worldOffsetX) || 0, _oy = (_c && _c.meta && _c.meta.worldOffsetY) || 0;
         fishState = { state: msg.state, x: msg.x + _ox, y: msg.y + _oy, lx: msg.x, ly: msg.y,
-                      since: performance.now(), windowMs: msg.windowMs || 0, biteAt: msg.biteAt || 0 };
+                      since: performance.now(), windowMs: msg.windowMs || 0, biteAt: msg.biteAt || 0,
+                      landMs: msg.state === 'fight' ? Math.max(1, (msg.landAt || 0) - (msg.srvNow || 0)) : 0 };   // ★[T2475] 끌어올릴 남은 시간(서버가 이미 보내던 두 때의 차) — 찌가 끌려오는 빠르기
       }
       window.__fishState = fishState ? { ...fishState } : null;
       needsRedraw = true;

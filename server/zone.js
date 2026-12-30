@@ -225,7 +225,7 @@ const VillageView = require('./village-view');
 // ★★[T787 2026-10-18 · 켬 기본] 사람 몸의 옛 길드 칸 — 켬이면 **실어 나르기만** 한다(`_tribe0` = 계정 행 `tribe_id`).
 //   저장 · 핸드오프에 그대로 싣는다(central `players.tribe_id` 를 존이 지우지 않는다 — 표 걷기는 재민 배포 판단).
 //   런타임 `tribeId` · `tribeName` 은 사람에게 null 이다 — 마을 일 · 이름표 · 채팅 · VP · 금고 어느 자리도 길드를 안 읽는다.
-const _T787_GUILD_GONE = '길드는 이제 마을입니다. `/마을`이라고 적어 보십시오.';
+const _T787_GUILD_GONE = '길드는 이제 마을입니다. "/마을"이라고 적어 보십시오.';
 function _t787Tribe0(p) { return p ? (VillageKin.ON ? (p._tribe0 ?? null) : (p.tribeId ?? null)) : null; }
 //   이름표 머리 `[이름]` — 켬 = 사람은 **그 사람의 마을**(몸 `member` · 이 존) · NPC 는 종전 그대로(그 NPC 의 마을). 뜻이 하나다.
 function _t787Label(p) { if (!p) return null; if (VillageKin.ON && !p.isNpc) { const v = VillageKin.memberVil(p); return v ? (v.name || null) : null; } return p.tribeName || null; }
@@ -8635,9 +8635,9 @@ function followChat(player, text) {
   if (t.startsWith('/숨기')) {
     const arg = t.slice('/숨기'.length).trim();
     if (arg === '끝') { player._hidden = false; say('이제 벗들에게 내 자리가 보입니다.'); return true; }
-    if (arg) { say('자리를 숨기려면 `/숨기`, 되돌리려면 `/숨기 끝`이라고 적으십시오.'); return true; }
+    if (arg) { say('자리를 숨기려면 "/숨기", 되돌리려면 "/숨기 끝"이라고 적으십시오.'); return true; }
     player._hidden = true;
-    say('자리를 숨겼습니다. 벗들에게는 "다른 곳"으로만 보입니다. `/숨기 끝`이라고 적으면 되돌립니다.');
+    say('자리를 숨겼습니다. 벗들에게는 "다른 곳"으로만 보입니다. "/숨기 끝"이라고 적으면 되돌립니다.');
     return true;
   }
 
@@ -8649,7 +8649,7 @@ function followChat(player, text) {
       _followStop(player, '따라가기를 그만두었습니다.');
       return true;
     }
-    if (!arg) { say('누구를 따라가나 — `/따라가기 <이름>` · 그만두려면 `/따라가기 끝`'); return true; }
+    if (!arg) { say('누구를 따라가나 — "/따라가기 <이름>" · 그만두려면 "/따라가기 끝"'); return true; }
     const f = Friends.friendByName(player.playerId, arg);
     if (!f) { say(`${arg} 님은 벗이 아닙니다.`); return true; }
     const there = _onlineHere(f.id);
@@ -8663,7 +8663,7 @@ function followChat(player, text) {
   // ── `/어디 <이름>`
   {
     const arg = t.slice('/어디'.length).trim();
-    if (!arg) { say('누구를 찾으시겠습니까? `/어디 <이름>`처럼 적으십시오.'); return true; }
+    if (!arg) { say('누구를 찾으시겠습니까? "/어디 <이름>"처럼 적으십시오.'); return true; }
     const f = Friends.friendByName(player.playerId, arg);
     if (!f) { say(`${arg} 님은 벗이 아닙니다.`); return true; }
     const there = _onlineHere(f.id);
@@ -10860,8 +10860,8 @@ function handlePlayerInput(player, raw) {
     else if (door === 'market/cancel') reply(central.marketCancel(player.playerId, msg.order_id));
     //   ★전쟁은 **내 길드**로만 건다 — 공격자 길드를 클라가 고르지 못한다(그게 ③ 의 구멍이었다).
     //   ★[T785] 켬 — 전쟁은 **마을 사이**(열쇠 = 마을 id · `village-kin` 칸) · 촌장이 채팅으로 건다. 길드 id 문은 안 연다(두 id 공간을 안 섞는다).
-    else if (door === 'war/declare') reply(VillageKin.ON ? Promise.resolve({ ok: false, error: '전쟁은 마을 사이 — 촌장이 `/전쟁 <마을 이름>`' }) : central.warDeclare(player.playerId, player.tribeId, msg.defender_guild_id | 0));
-    else if (door === 'war/end') reply(VillageKin.ON ? Promise.resolve({ ok: false, error: '전쟁은 마을 사이 — 촌장이 `/종전 <마을 이름>`' }) : central.warEnd(msg.war_id));
+    else if (door === 'war/declare') reply(VillageKin.ON ? Promise.resolve({ ok: false, error: '전쟁은 마을 사이 — 촌장이 "/전쟁 <마을 이름>"' }) : central.warDeclare(player.playerId, player.tribeId, msg.defender_guild_id | 0));
+    else if (door === 'war/end') reply(VillageKin.ON ? Promise.resolve({ ok: false, error: '전쟁은 마을 사이 — 촌장이 "/종전 <마을 이름>"' }) : central.warEnd(msg.war_id));
     //   ★[T787] 켬 — 길드 문 넷(tribe/leave · info · create · join)은 닫는다: 길드 = 마을(마을 일은 채팅 문 `/마을` · central 무접촉).
     else if (VillageKin.ON && (door === 'tribe/leave' || door === 'tribe/info' || door === 'tribe/create' || door === 'tribe/join')) reply(Promise.resolve({ ok: false, error: _T787_GUILD_GONE }));
     else if (door === 'tribe/leave') reply(central.tribeLeave(player.playerId));
@@ -18375,7 +18375,7 @@ function _tryBuildAt(player, type, floor = 0, side = null, dir = null, opts = nu
       for (const b of nearBuilds) {
         if (Math.abs(b.x - gx) < BUILDING_SIZE && Math.abs(b.y - gy) < BUILDING_SIZE && (b.floor || 0) === floor && b.type === 'floor') { onOwnFloor = true; break; }
       }
-      if (!onOwnFloor) { send(player.ws, { type: 'notice', text: `${floor}F 는 ${floor - 1}F **방**(벽으로 닫히고 바닥이 다 깔린 곳) 위에만 지을 수 있습니다` }); return false; }
+      if (!onOwnFloor) { send(player.ws, { type: 'notice', text: `${floor}F 는 ${floor - 1}F 방(벽으로 닫히고 바닥이 다 깔린 곳) 위에만 지을 수 있습니다` }); return false; }
     }
   }
 
@@ -19436,7 +19436,7 @@ const VILLAGE_SPEC = {
     try { Membership.seatFounder(player, r.dbId); } catch (e) {}
     try { db.updateBuildingData(done.dbId, JSON.stringify(done.data)); } catch (e) {}
     broadcast({ type: 'building_added', building: done });
-    send(player.ws, { type: 'notice', text: `🏘️ **[${r.name}]** 마을이 섰습니다. 아직 사람은 없습니다. 곳간에 먹을 것을 채우면 사람이 깃듭니다. 회관을 누르면 재고를 볼 수 있습니다.` });
+    send(player.ws, { type: 'notice', text: `🏘️ [${r.name}] 마을이 섰습니다. 아직 사람은 없습니다. 곳간에 먹을 것을 채우면 사람이 깃듭니다. 회관을 누르면 재고를 볼 수 있습니다.` });
   },
 };
 // ═══ ★★[T62 2026-09-03 재민 확정] 공용 쉼터 — **파지 않은 움집** ═══════════════
@@ -19474,7 +19474,7 @@ const SHELTER_SPEC = {
   onDone: (player, done, ctx) => {
     // ★어느 마을의 쉼터인가 — **영토 집합이 정본**이다(반경으로 다시 재지 않는다).
     const vil = SimVillages.villageOfCell ? SimVillages.villageOfCell(ctx.x0, ctx.y0) : null;
-    if (!vil) { send(player.ws, { type: 'notice', text: '🛖 쉼터는 섰지만 **어느 마을 것도 아닙니다.** 마을 땅 안에 지어야 그 마을의 쉼터가 됩니다.' }); return; }
+    if (!vil) { send(player.ws, { type: 'notice', text: '🛖 쉼터는 섰지만 어느 마을 것도 아닙니다. 마을 땅 안에 지어야 그 마을의 쉼터가 됩니다.' }); return; }
     // 6×4 집채의 부지 중심 — 터(2×2)의 좌상 셀이 집채 안에 들어오게 맞춘다(움집과 같은 오프셋 규약).
     const cx = (ctx.x0 | 0) + 3, cy = (ctx.y0 | 0) + 2;
     const r = SimVillages.addShelter ? SimVillages.addShelter(vil.dbId, cx, cy) : { ok: false, err: '이 서버에는 마을이 돌지 않습니다.' };
@@ -19485,7 +19485,7 @@ const SHELTER_SPEC = {
     buildings.delete(done.id);
     try { if (chunkManager && chunkManager.removeBuilding) chunkManager.removeBuilding(done); } catch (e) {}
     broadcast({ type: 'building_removed', id: done.id });
-    send(player.ws, { type: 'notice', text: `🛖 **${vil.name} 공용 쉼터**가 섰습니다. 이방인이 첫날 밤을 나는 자리입니다. 이제 '이방인 받기'를 켤 수 있습니다.` });
+    send(player.ws, { type: 'notice', text: `🛖 ${vil.name} 공용 쉼터가 섰습니다. 이방인이 첫날 밤을 나는 자리입니다. 이제 '이방인 받기'를 켤 수 있습니다.` });
     console.log(`[${ZONE_ID}] 🛖 ${player.name} 쉼터 완공 @(${cx},${cy}) → ${vil.name}`);
   },
 };
