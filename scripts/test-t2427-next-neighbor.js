@@ -86,7 +86,7 @@ const bait = (a, b, f) => { const s = LB.swap(LSRC, a, b); return [s.n === 1 && 
 let r;
 r = bait('if (nx) return onbTripPlan(', 'if (0) return onbTripPlan(', T.a); ok(r[0], '미끼 ㉠ 다음 이웃을 안 말함 → ① 빨강 — 바꾼 자리 1곳', r[1]);
 r = bait('from = T.from != null ? T.from : home;', 'from = home;', T.a); ok(r[0], '미끼 ㉡ 길을 제 마을부터 물음 → ① 빨강 — 바꾼 자리 1곳', r[1]);
-r = bait('  if (pick(s.vid)) return null;\n', '', T.b); ok(r[0], '미끼 ㉢ 제 마을 부탁 소문을 안 봄 → ② 빨강 — 바꾼 자리 1곳', r[1]);
+r = bait('  if (nbr.some((r) => r && r.vid === s.vid && ', '  if (0 && nbr.some((r) => r && r.vid === s.vid && ', T.b); ok(r[0], '미끼 ㉢ 제 마을 부탁 소문을 안 봄 → ② 빨강 — 바꾼 자리 1곳', r[1]);
 r = bait('for (const k of onbTrip.no) onbTripNo[k] = 1;', '', T.c); ok(r[0], '미끼 ㉣ 두고 온 부탁을 안 적음 → ③ 빨강 — 바꾼 자리 1곳', r[1]);
 r = bait('if (q && q.oreWait) q = Object.assign({}, q, { ore: true });', '', T.d); ok(r[0], '미끼 ㉤ 답 전 걸음을 뺌 → ④ 빨강 — 바꾼 자리 1곳', r[1]);
 r = bait('if (st) st.wait =', 'if (st) st.no =', T.d); ok(r[0], '미끼 ㉥ 답 전을 모름(금을 말함) → ④ 빨강 — 바꾼 자리 1곳', r[1]);
