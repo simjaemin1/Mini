@@ -4589,27 +4589,35 @@ function onbHeavyPile(I, p) {
 //      집터에 섰으면 그 자리에 · 집터가 있으면 집터로(목마름 · 배고픔 걸음은 안 끊는다) · 집터가 없으면 둘레에서 다시 얻는 것(돌 · 나무 …)만 그 자리에. 그 밖(먹을 것 · 가죽)은 버리라 하지 않고 짐 줄(`onbCarryLine`)이 말한다.
 //   ★★[T2465] 재료를 구하러 나선 길(쓸 몫 `use` 가 아직 모자람)에서 남는 것만 덜러 집터까지 갔다 다시 나오나 — 걷는 초가 짧을 때만(걸음 배수 `onbLoadMul`). 아니면 마저 모아 한 번에 돌아간다.
 //     구할 자리를 아직 모르면 집터까지만큼 멀다고 본다.
-function onbPackGo(I, p, H) {
+function onbPackGo(I, p, H, walk) {   // ★[T2473] walk = 집터까지 걷는 걸음(서버 답 · 없으면 곧은 거리)
   const use = p.body ? null : p.use, bag = I.bag || {}, W = I.weights || {}, C = I.carry, me = I.me, L = I.packLot;
   if (!use || !me) return true;
   const add = Object.keys(use).reduce((a, k) => a + Math.max(0, use[k] - Math.floor(bag[k] || 0)) * (+W[k] || 0), 0); if (!(add > 0)) return true;
-  const D = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), v = (kg) => onbLoadMul(kg / C.cap), home = D(me, L), t = p.target, go = t ? D(me, t) : home, back = t ? D(t, L) : home, kg = C.kg, less = kg - H.kg;
+  const D = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), v = (kg) => onbLoadMul(kg / C.cap), home = Math.max(D(me, L), (walk || 0) * (I.wordsCell || 0)), t = p.target, go = t ? D(me, t) : home, back = t ? Math.max(D(t, L), home - go) : home, kg = C.kg, less = kg - H.kg;
   return home / v(kg) + back / v(less) + back / v(less + add) < go / v(kg) + back / v(kg + add);
 }
 //   ★★[T2465 덧 2026-12-30 · PM] 집터까지 걷는 길이 없으면(막힘 · 찾는 둘레 밖) 곧은 쪽으로 보내지 않고 가린 칸을 그대로 둔다 — 여름 광산4 손님이 이웃 마을에서 돌아오다 강 건너 집터를 곧은 쪽으로만 듣고 22분을 섰다.
 //     그때 가린 칸 「마을로 돌아가기」는 걷는 길 522걸음을 알고 있었다. 그 길 물음과 집터 물음은 같은 자리(`spot`)를 쓰므로, 돌아오는 길이 그 물음을 쓰는 동안은 집터를 따로 묻지 않는다(집터는 그 마을에 있다).
 //     "없음"은 그 자리에서 몇 걸음 안에서는 다시 묻지 않는다 — 가린 칸이 같은 물음을 쓰면 두 글이 번갈아 뜬다.
 let onbPackNo = null;   // 집터 길이 없다고 들은 자리 { key: 집터 칸, x, y }
-function onbPackShut(I, p) {
+//   ★★[T2473 2026-12-31 · PM 카드] 걷는 길을 아는 칸 = 물음표(`reach`)를 단 칸만이 아니라 「마을로 돌아가기」도(그 길은 글을 붙일 때 따로 묻는다). 먼 집터 답은 30초 넘게 걸리므로 그동안 곧은 쪽 글이 도는 길을 가렸다.
+//     답이 와도 도는 길이 길면 다시 견준다 — 곧게 84걸음 · 걸어서 522걸음인 집터로 재료 걸음을 끊고 보내지 않게.
+function onbStepWay(I, p) {   // 그 칸이 지금 걷는 길을 말할 수 있나
+  if (p.reach) return true;
+  const g = p.backVid != null ? p.backVid : p.gate, a = (g != null && !p.tripStep && p.target && I.anchor) ? I.anchor(g) : null;
+  if (!a || !(Math.hypot(a.x - p.target.x, a.y - p.target.y) < 1)) return false;
+  const A = I.reach(ONB_REACH_HOME, String(g)); return !!(A && A.item === String(g) && A.ok && !A.out);
+}
+function onbPackShut(I, p, H) {
   const L = I.packLot, me = I.me, off = I.off || { x: 0, y: 0 }, cell = I.wordsCell; if (!L || !me || !I.reach || !(cell > 0)) return false;
   if (p.tripStep && p.trip && p.trip.back && p.reach !== ONB_REACH_TRIP) return true;
   const key = `${Math.floor((L.x - off.x) / cell)}_${Math.floor((L.y - off.y) / cell)}`, N = onbPackNo;
-  if (N && N.key === key && Math.hypot(N.x - me.x, N.y - me.y) < ONB_HUT_REED_R * cell) return !N.out || !!p.reach;
+  if (N && N.key === key && Math.hypot(N.x - me.x, N.y - me.y) < ONB_HUT_REED_R * cell) return !N.out || onbStepWay(I, p);
   onbPackNo = null;
-  const A = I.reach(ONB_REACH_SPOT, key); if (!A || A.item !== key) return !!p.reach;   // 답 전 — 걷는 길을 아는 칸이면 그대로(두 글이 번갈아 스치지 않게)
-  if (A.ok || A.line) return false;
+  const A = I.reach(ONB_REACH_SPOT, key); if (!A || A.item !== key) return onbStepWay(I, p);   // 답 전 — 걷는 길을 아는 칸이면 그대로(두 글이 번갈아 스치지 않게)
+  if (A.ok || A.line) return !!(H && A.around && +A.steps > 0 && !onbPackGo(I, p, H, +A.steps));
   onbPackNo = { key, x: me.x, y: me.y, out: !!A.out };
-  return !A.out || !!p.reach;   // 둘레 밖이면 막혔는지 모른다 — 걷는 길을 아는 칸만 남긴다
+  return !A.out || onbStepWay(I, p);   // 둘레 밖이면 막혔는지 모른다 — 걷는 길을 아는 칸만 남긴다
 }
 //   ★★[T2467 ㉱ 2026-12-30 · PM 카드] 배고파서 하는 먹을 것 걸음(불 피우기 · 굽기 · 받기 · 낚기)은 끝낸 뒤에 던다 — 급한 몸(`p.body`)이 아닌 배고픔 첫 단계의 「먹을 것 마련」은 이 표지가 없어서,
 //     봄 광산4 손님이 16걸음 앞에서 불을 놓으려다 모닥불 나무 때문에 212걸음 뒤 집터로 되돌아갔다(보고/T2462). 배가 안 고파도 이미 불 앞에서 하는 걸음(불 · 굽기 · 받기)은 같다. 집터에 섰으면 그 자리에서 던다(종전).
@@ -4622,7 +4630,7 @@ function onbPayPack(I, p) {
   const T = I.toolCfg || {}, home = !!(I.lotFloor && I.packLot), on = home && I.packLot.on, L = I.itemKo ? I.itemKo(H.k) : String(H.k), what = `${L} ${H.n}개`;
   if (home && !on && (p.body || onbFoodStep(I, p) || (p.stage === 'build' && !p.target && !p.spotWay))) return p;   // 선 자리에서 짓는 걸음은 걷지 않는다 — 짐 줄만 말한다
   if (!home && !(ONB_PACK_KEEP[H.k] || (T.bare || {})[H.k] || (T.via || {})[H.k])) return p;
-  if (home && !on && (!onbPackGo(I, p, H) || onbPackShut(I, p))) return p;   // ★[T2465]
+  if (home && !on && (!onbPackGo(I, p, H) || onbPackShut(I, p, H))) return p;   // ★[T2465]
   const why = `짐이 무거워 걸음이 느립니다(짐 ${Math.round(I.carry.kg)} kg · 가벼울 때 ${Math.round(I.carry.cap)} kg). 쓸 만큼만 지고 나머지 ${what}는 `;
   const keep = '집터에 둔 짐은 사라지지 않지만 다른 사람이 주울 수 있습니다. 내 상자가 있으면 상자에 넣어도 됩니다.';
   const base = { stage: 'self', item: '무거운 짐 내려놓기', place: p.place, target: null, payPack: true }, drop = { btn: 'drop', btnLabel: `${what} 내려놓기`, dropLot: { item: H.k, n: H.n } };
@@ -5273,7 +5281,14 @@ function onbReachTake(msg) {
     if (c && c.meta) onbWaterNote(msg.gx + (c.meta.worldOffsetX || 0), msg.gy + (c.meta.worldOffsetY || 0), false);
   }
   if (msg.kind === ONB_REACH_SPOT) onbRiverHear(msg);   // ★[T2457]
+  if (msg.kind === ONB_REACH_HOME && msg.ok) onbOreAgain(msg.item);   // ★[T2473]
   const Q = onbReachAsk[msg.kind]; if (Q) Q.wait = false;
+}
+// ★★[T2473] 광석 부탁의 걸릴 분이 곧은 거리 어림(`est`)이었는데 그 마을까지 걷는 길 답이 왔다 — 게시판 박자(1분)를 안 기다리고 광석을 한 번 더 묻는다(열 걸음마다 되묻지 않게 물은 지 10초는 지난 뒤)
+function onbOreAgain(vid) {
+  const A = onbReach[ONB_REACH_ORES], Q = onbReachAsk[ONB_REACH_ORES], L = (A && A.list) || {};
+  if (!Q || Q.wait || String(A && A.vid) !== String(vid) || Date.now() - Q.t < ONB_BOARD_ASK_MS * 2 || !Object.keys(L).some((k) => L[k] && L[k].est)) return;   // [T1310 클라 시계] 다시 물을 간격만
+  A.cell = null; Q.t = 0;
 }
 function onbReachGet(c, kind, item, vid, n) {   // n = 모자란 수(★[T2412] 광맥은 수 · 광석은 품목마다)
   //   vid = 부탁을 건 마을(★[T2410] 광맥 · 광석 물음만) — 답이 되돌려 준다

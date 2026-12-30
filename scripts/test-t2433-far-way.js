@@ -17,7 +17,7 @@ const path = require('path'), fs = require('fs'), vm = require('vm'), { spawn } 
 const ROOT = path.join(__dirname, '..'), ZFILE = path.join(ROOT, 'server', 'zone.js'), rd = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8'), J = JSON.stringify, F = Math.floor, C = (t) => t * 32 + 16;
 const DW = require(path.join(ROOT, 'public', 'dir-word.js')).dirWord, LSRC = rd('public/client/70-lobby.js'), JO = /function vvJosa\([\s\S]*?\n}\n/.exec(rd('public/client/52-v-village-view.js'))[0];
 const ANG = {}; for (let k = 0; k < 64; k++) { const a = k * Math.PI / 32, w = DW(Math.cos(a), Math.sin(a)), o = ANG[w] = ANG[w] || { x: 0, y: 0 }; o.x += Math.cos(a); o.y += Math.sin(a); }
-const BAIT_Z = { a: ["if (!_t2433On(q.kind)) return false;", 'if (true) return false;'], b: ['if (d > B.MAXS - 1.5) L.push(', 'if (d > B.MAXS - 1.5 && !L.length) L.push('] }, BAIT_L = ['if (lw && lw.shut) return onbLotShut(I);', ''];
+const BAIT_Z = { a: ["if (!_t2433On(q.kind, q.lot)) return false;", 'if (true) return false;'], b: ['if (d > B.MAXS - 1.5) L.push(', 'if (d > B.MAXS - 1.5 && !L.length) L.push('] }, BAIT_L = ['if (lw && lw.shut) return onbLotShut(I);', ''];
 const SHORE = [392, 2024], DOOR = [198, 2125], FAR = [['광산2', [1425, 794]], ['임업5', [854, 899]]];   // 보고/T2433 표의 "너머지만 이어짐" 자리
 
 if (process.env.T2433_CHILD) {
