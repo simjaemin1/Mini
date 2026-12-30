@@ -502,6 +502,7 @@ function onbWaySay(I, kind, item, noun, t) {
   const A = I.reach(kind, item), W = (A && A.item === item) ? onbLegWay(I, A) : null; if (!W) return null;
   const jo = (w, a, b) => (typeof vvJosa === 'function' ? vvJosa(w, a, b) : a);
   if (W.none) { const w0 = onbWordsWhere(I, noun, t); return w0 ? Object.assign({}, w0, { none: true, text: `지금 선 곳에서 ${noun}까지 걸어서 닿는 길을 찾지 못했습니다. ${w0.text}` }) : null; }
+  if (typeof DirWord !== 'undefined') onbTurnWord(I.me, t.x - I.me.x, t.y - I.me.y, W.dir);   // ★[T2459] 이 답이 곧은 쪽 글로 넘어가도 말한 쪽에서 잇는다
   return { text: `${noun}${jo(noun, '은', '는')} 걸어서 모두 ${W.steps}걸음쯤입니다 — ${W.dir}으로 ${W.n}걸음 옮기십시오.`, dir: W.dir, steps: W.steps };
 }
 // ★★[T2195 2026-12-13 · PM 결정] 「사유지 터 잡기」 — 터 값(서버 정본 `cost`)에서 모자란 것 하나를 얻는 걸음(빈손에서 가까운 것 먼저 · 같으면 값 차례 = 나무 먼저).
@@ -3342,7 +3343,7 @@ function onbNextInputs() {
   };
   // ★[T1204] 켬(welcome `uiCfg.nowWords`)이고 방위말 정본(`public/dir-word.js`)이 실렸을 때만 — 칸이 화살 대신 글로 방위 · 걸음을 말한다
   const NW = (typeof uiCfg !== 'undefined' && uiCfg && uiCfg.nowWords) || null;
-  if (NW && typeof DirWord !== 'undefined' && DirWord && typeof DirWord.dirWord === 'function') { I.words = DirWord.dirWord; I.wordsCell = +NW.cell || 0; I.wordsNear = +NW.near || 0; }
+  if (NW && typeof DirWord !== 'undefined' && DirWord && typeof DirWord.dirWord === 'function') { I.words = (dx, dy) => onbTurnWord(I.me, dx, dy); I.wordsCell = +NW.cell || 0; I.wordsNear = +NW.near || 0; }
   I.hutSaid = onbHutSaid(I.myHut);   // ★[T2365 ㉰]
   onbLotSeenNote(c, I);   // ★[T2432]
   onbHutReedNote(I);   // ★[T2435]
@@ -4636,6 +4637,58 @@ function onbHutPile(p, I) {
   return { stage: 'build', homeStep: true, item: '집터에 둔 재료 줍기', use: p.use, noun: `집터에 둔 ${L} 더미`, target: g, guide: ['움집에 쓸 재료를 집터에 내려놓았습니다. 새로 구하러 나가는 것보다 가깝습니다.'] };
 }
 const onbReach = {}, onbReachAsk = {};
+// ★★[T2459 2026-12-30 · PM 카드] 말한 쪽 붙들기 — 여덟 쪽 경계 언저리로 난 길을 걸으면 칸마다 새로 센 쪽이 경계를 넘나들어 "해 지는 쪽 ↔ 해 지는 북쪽"이 3초마다 뒤집혔다(겨울 이웃 길 1,258걸음 내내 · 보고/T2456 5절).
+//     쪽을 말하는 자리 둘을 다 여기로 지나게 한다: 서버 칸 물음 답(`onbReachTake`) · 화면이 직접 세는 쪽(`I.words`). 말한 쪽은 참 쪽이 그 낱말 한가운데에서 쪽 하나의 너비(여덟 쪽의 한 쪽 = 옆 쪽의 한가운데)만큼 벗어날 때까지 그대로.
+//     길 첫 마디의 쪽(돌아가는 길 · 이웃 마을 길)은 서버가 낱말만 준다 — 답이 옆 쪽으로 바뀐 자리에서 서버가 길을 겨누는 거리(`ONB_TURN_AHEAD`)만큼 걷는 동안만 붙들고, 두 쪽 넘게 바뀌었으면(길이 꺾임) 바로 새 쪽.
+//     말한 쪽 바로 앞이 막혔거나 · 그새 멀리 옮겨졌으면 붙들지 않는다.
+const ONB_TURN_AHEAD = 12;   // 칸 — 서버 `T2315_HOLD_SLACK`(길을 열두 칸 앞까지만 겨눔 · 하네스가 맞댐)
+const ONB_TURN_FREE = 4;     // 칸 — 붙든 쪽 앞이 이만큼은 트여 있어야(서버가 앞말을 붙드는 가장 짧은 토막 `_t2424Way` 와 같은 수)
+const onbTurn = { ans: {}, pts: [], W: null };
+function onbTurnW() {   // 낱말 여덟(한가운데 각 = 차례 × 한 쪽 너비) — 표를 베끼지 않고 정본에 물어 만든다
+  if (!onbTurn.W) onbTurn.W = [0, 1, 2, 3, 4, 5, 6, 7].map((k) => DirWord.dirWordScreen(Math.cos(k * Math.PI / 4), Math.sin(k * Math.PI / 4)));
+  return onbTurn.W;
+}
+function onbTurnFree(k, x, y) {   // (절대) 그 낱말 한가운데로 곧게 몇 칸이 트였나
+  if (typeof isTerrainBlockedAtAbs !== 'function') return true;
+  const a = k * Math.PI / 4, u = Math.sin(a) + Math.cos(a) / 2, v = Math.sin(a) - Math.cos(a) / 2, h = Math.hypot(u, v);   // 화면 쪽 → 세계 쪽(`DirWord.worldToScreen` 의 거꾸로)
+  for (let d = 16; d <= ONB_TURN_FREE * 32; d += 16) if (isTerrainBlockedAtAbs(x + u / h * d, y + v / h * d)) return false;
+  return true;
+}
+// e = 붙든 것({ w } · 고쳐 적음) · now = 방금 센 낱말 · (x, y) = 선 자리(절대) · v = 참 쪽(세계 차 · 모르면 null) · far = 모를 때 붙드는 걸음 → 말할 낱말
+function onbTurnKeep(e, now, x, y, v, far) {
+  const W = onbTurnW(), i = W.indexOf(e.w), j = W.indexOf(now), step = Math.PI / 4, jump = !(Math.hypot(x - e.x, y - e.y) <= ONB_TURN_AHEAD * 32);
+  e.x = x; e.y = y;
+  let hold = false;
+  if (i >= 0 && j >= 0 && i !== j && !jump && onbTurnFree(i, x, y)) {
+    if (v) { const s = DirWord.worldToScreen(v.x, v.y), d = Math.abs(Math.atan2(s.y, s.x) - i * step) % (2 * Math.PI); hold = Math.min(d, 2 * Math.PI - d) <= step; }
+    else if ((i - j + 8) % 8 === 1 || (j - i + 8) % 8 === 1) { if (!e.f) e.f = { x, y }; hold = Math.hypot(x - e.f.x, y - e.f.y) < Math.min(ONB_TURN_AHEAD, far) * 32; }
+  }
+  if (!hold) { e.w = now; e.f = null; }
+  return e.w;
+}
+// 서버 답 한 통의 쪽 — 토막 답(`n` · 빈터 · 마을 · 집터까지 걷는 길)은 앞서 말한 토막이 남았으면 그 토막을 마저 말한다
+function onbTurnAns(m, ox, oy) {
+  if (typeof DirWord === 'undefined' || !m || !m.ok || !m.dir || !Number.isFinite(m.x) || !Number.isFinite(m.y)) return m;
+  const e0 = onbTurn.ans[m.kind], e = (e0 && e0.item === m.item) ? e0 : (onbTurn.ans[m.kind] = { item: m.item, w: null, x: 0, y: 0, f: null, leg: null }), end = Number.isFinite(m.ex) && Number.isFinite(m.ey);
+  if (m.n >= 1) {
+    const L = e.leg, v = L ? { x: L.x - m.x, y: L.y - m.y } : null, n = v ? Math.round(Math.hypot(v.x, v.y) / 32) : 0;
+    if (n < 1) e.w = null;   // 그 토막을 다 걸었다 — 새 토막
+    const w = onbTurnKeep(e, m.dir, m.x + ox, m.y + oy, v, 0);
+    if (w !== m.dir) return Object.assign({}, m, { dir: w, n, steps: Math.max(n, +m.steps || 0), ex: L.x, ey: L.y });
+    e.leg = end ? { x: m.ex, y: m.ey } : null;
+    return m;
+  }
+  const w = onbTurnKeep(e, m.dir, m.x + ox, m.y + oy, (!m.around && end) ? { x: m.ex - m.x, y: m.ey - m.y } : null, +m.steps || 0);
+  return w === m.dir ? m : Object.assign({}, m, { dir: w });
+}
+// 화면이 직접 세는 쪽 — 같은 자리(움직이지 않는 목표)를 두고 묻는 동안 붙든다. 한 칸 안쪽 차는 낱말의 폭을 재는 물음이라 그대로 답한다. now = 이미 말한 낱말을 그 자리에 적기만
+function onbTurnWord(me, dx, dy, now) {
+  const w = now || DirWord.dirWord(dx, dy); if (!me || !(Math.hypot(dx, dy) > 32)) return w;
+  const x = me.x + dx, y = me.y + dy, P = onbTurn.pts; let i = P.findIndex((q) => Math.abs(q.tx - x) < 1 && Math.abs(q.ty - y) < 1), e = i >= 0 ? P.splice(i, 1)[0] : null;
+  if (!e || now) e = { tx: x, ty: y, w, x: me.x, y: me.y, f: null };
+  P.unshift(e); if (P.length > 16) P.pop();   // 한 칸이 한 번에 묻는 자리는 몇 안 된다 — 안 묻는 것부터 잊는다
+  return onbTurnKeep(e, w, me.x, me.y, { x: dx, y: dy }, 0);
+}
 // ★[T2366] 나무 답이 있다가 "없음"이 되면 앞 답의 끝 칸을 달아 둔다(`was`) — 돌도끼 재료를 모으러 스무 걸음 나온 것만으로 "나무가 없습니다. 다른 부탁을 보십시오"에 3분 넘게 두 번 섰다(가을 어촌1 · 부탁이 다 곡괭이가 드는 광석).
 //     그 자리 가까이(40걸음)에서도 없다면 베인 것이니 잊고 · 300걸음 넘게 떠나도 잊는다.
 function onbTreeWas(P, msg) {
@@ -4675,6 +4728,7 @@ function onbTreeWasTxt(I, A, noun) {
 }
 function onbReachTake(msg) {
   if (!msg || !ONB_REACH_KINDS[msg.kind]) return;
+  { const c = (typeof conns !== 'undefined' && typeof primaryZoneId !== 'undefined') ? conns.get(primaryZoneId) : null, M = (c && c.meta) || {}; msg = onbTurnAns(msg, M.worldOffsetX || 0, M.worldOffsetY || 0); }   // ★[T2459] 말한 쪽 붙들기
   const P = onbReach[msg.kind], keep = msg.kind === ONB_REACH_ORES && msg.out && P && P.list;   // ★[T2366] 물음을 안 받는 들판에 나가도 고른 광석이 바뀌지 않게 앞 답을 둔다
   const was = onbTreeWas(P, msg) || onbVeinWas(P, msg) || onbCookWas(P, msg);
   if (!keep) onbReach[msg.kind] = Object.assign({}, msg, was ? { was } : {}, { cell: Math.floor((+msg.x || 0) / 32) + ',' + Math.floor((+msg.y || 0) / 32) });

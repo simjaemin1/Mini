@@ -1,0 +1,10 @@
+// node ore-odds.js <ore-hook json> — 확률 셈: 덩이마다 p 로 그 광석 · 무게 = 제품 `mineChunkRoll` · 모인 몫이 3.5kg 에 닿으면 하나(제품 내림 그대로 · 솜씨는 덩이마다 오름)
+'use strict';
+const D = JSON.parse(require('fs').readFileSync(process.argv[2])), S = require('../../server/specialty.js'), KO = { obsidian: '흑요석', gold: '금', silver: '은', copper: '구리', tin: '주석' };
+let s = 12345; const R = () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const need = (p, N = 40000) => { const L = []; for (let i = 0; i < N; i++) { let kg = 0, n = 0; while (kg < S.CHUNK_KG && n < 5000) { if (R() < p) kg += Math.max(.05, S.mineChunkRoll(S.mineChunkKg(S.mineLevelF(n)), R)); n++; } L.push(n); } L.sort((a, b) => a - b); const q = (z) => L[Math.floor(N * z)]; return { mid: q(.5), p90: q(.9), mean: +(L.reduce((a, b) => a + b, 0) / N).toFixed(1), le: (k) => L.filter((x) => x <= k).length / N }; };
+const pc = (x) => (x * 100).toFixed(1) + '%';
+if (D.cell) { const p = Math.min(.95, D.cell.p) * ((D.cell.mix || {}).obsidian || 0), n = need(p); console.log(`손님이 판 칸 (${D.cell.x}, ${D.cell.y}) 섞임 ${JSON.stringify(D.cell.mix)} · 한 덩이가 흑요석일 확률 ${pc(p)} · 12덩이에 0 ${pc((1 - p) ** 12)} · 33덩이에 0 ${pc((1 - p) ** 33)} · 하나 채우기 가운데 ${n.mid} · 열에 아홉 ${n.p90} · 평균 ${n.mean} · 12덩이 안에 채울 확률 ${pc(n.le(12))}`); console.log('둘레 12칸에서 가장 진한 칸', JSON.stringify(D.near), '흑요석 칸', D.nearN); }
+console.log('광석 | 걸어서 닿는 마을 | 덩이마다 확률 가운데(가장 낮음 ~ 가장 높음) | 하나 채우는 덩이 가운데 · 열에 아홉 | 가장 옅은 마을의 가운데 · 열에 아홉');
+for (const m of Object.keys(KO)) { const L = D.V.map((v) => [v.v, v.list && v.list['ore_' + m]]).filter((x) => x[1]).map(([v, a]) => [1 / a.one, v]).sort((a, b) => a[0] - b[0]); if (!L.length) { console.log(KO[m], '| 0'); continue; }
+  const mid = L[Math.floor(L.length / 2)][0], a = need(mid), b = need(L[0][0]); console.log(KO[m], '|', L.length, '/', D.V.length, '|', pc(mid), `(${pc(L[0][0])} ${L[0][1]} ~ ${pc(L[L.length - 1][0])} ${L[L.length - 1][1]}) |`, a.mid, '·', a.p90, '|', b.mid, '·', b.p90); }

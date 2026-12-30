@@ -124,6 +124,17 @@
    "why": "brow",
    "logSec": 179
   },
+  "e2e-t1204-now-words.js": {
+   "cls0": "라",
+   "why0": "playwright · browser-driver",
+   "brow": true,
+   "runs": [],
+   "cls": "라",
+   "maxSec": null,
+   "same5": null,
+   "core": false,
+   "why": "brow"
+  },
   "e2e-thirst.js": {
    "cls0": "라",
    "why0": "playwright · browser-driver",
@@ -31331,6 +31342,95 @@
    "core": true,
    "why": "core"
   },
+  "test-t2453-preserve-lot.js": {
+   "cls0": "다",
+   "why0": "존 · central · listen · fixture-boot",
+   "cls": "다",
+   "maxSec": 3.3,
+   "same5": true,
+   "core": false,
+   "why": "srv",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 3.2,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 3.2,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 3.2,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 3,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 3.3,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "다",
+   "child": [
+    "spawnSync node",
+    "spawn node"
+   ],
+   "inproc": true,
+   "srv": true
+  },
+  "test-t2454-build-guide.js": {
+   "cls0": "가",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 0.3,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.3,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.3,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.3,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.3,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "가",
+   "cls": "가",
+   "maxSec": 0.3,
+   "same5": true,
+   "core": true,
+   "why": "core"
+  },
   "test-t2456-trip-load.js": {
    "cls0": "가",
    "runs": [
@@ -31368,6 +31468,47 @@
    "dyn": "가",
    "cls": "가",
    "maxSec": 0.1,
+   "same5": true,
+   "core": true,
+   "why": "core"
+  },
+  "test-t2459-turn-hold.js": {
+   "cls0": "다",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 1.8,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 1.8,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 1.8,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 1.8,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 1.7,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "가",
+   "cls": "가",
+   "maxSec": 1.8,
    "same5": true,
    "core": true,
    "why": "core"
@@ -34095,96 +34236,7 @@
     "spawnSync node"
    ],
    "srv": true
-  },
-  "test-t2453-preserve-lot.js": {
-   "cls0": "다",
-   "why0": "존 · central · listen · fixture-boot",
-   "cls": "다",
-   "maxSec": 3.3,
-   "same5": true,
-   "core": false,
-   "why": "srv",
-   "runs": [
-    {
-     "rc": 0,
-     "secs": 3.2,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 3.2,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 3.2,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 3,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 3.3,
-     "green": true,
-     "fails": []
-    }
-   ],
-   "dyn": "다",
-   "child": [
-    "spawnSync node",
-    "spawn node"
-   ],
-   "inproc": true,
-   "srv": true
-  },
-  "test-t2454-build-guide.js": {
-   "cls0": "가",
-   "runs": [
-    {
-     "rc": 0,
-     "secs": 0.3,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 0.3,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 0.3,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 0.3,
-     "green": true,
-     "fails": []
-    },
-    {
-     "rc": 0,
-     "secs": 0.3,
-     "green": true,
-     "fails": []
-    }
-   ],
-   "dyn": "가",
-   "cls": "가",
-   "maxSec": 0.3,
-   "same5": true,
-   "core": true,
-   "why": "core"
   }
  },
- "at": "2026-12-29"
+ "at": "2026-12-30"
 }
