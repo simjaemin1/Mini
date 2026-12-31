@@ -1868,8 +1868,35 @@ function _t2073Pack(W) {
   const car = [];
   for (const c of (W.caravans || [])) { if (!c || !(c._t1625S || c._t1625K || c._t1625B)) continue;
     car.push([c.id, c._t1625S ? put(c._t1625S) : null, mk(c._t1625K), mk(c._t1625B)]); }
+  if (_t2486Tok) return { v: 1, arm: L.arm, day0: L.day0, R: L.R, stat: L.stat, pool: [...P.values()].map(_t2486Snap), today, snap0, know, car };   // ★[T2486] 메타 글을 짓는 중(바로 글자가 된다 — 깊은 사본 0 · 안 바뀐 스냅은 쥔 글자)
   return JSON.parse(JSON.stringify({ v: 1, arm: L.arm, day0: L.day0, R: L.R, stat: L.stat, pool: [...P.values()], today, snap0, know, car }));
 }
+// ★★[T2486 ① · 손잡이 `T2486_META_TXT`(켬 기본 · `=0` = 종전) · 저장 글자 바이트 같음] **메타 행 글에서 안 바뀌는 큰 조각은 한 번 만든 글자를 이어 붙인다.**
+//   왜: 켠 겨울 메타 행 11 MB 를 마감마다(그리고 캐러밴이 장을 떠날 때마다) 통째로 다시 구워 한 번에 약 300 ms 멎었다. 그 9 MB 가 두 가지다 —
+//     ⓐ 아는 것 장부의 하루 스냅(`_t1625Snap` 이 만들고 · 그날 값표 `prices` 를 한 번 채운 뒤 아무도 안 고친다) ⓑ 캐러밴 · 호위 몸의 길 점 줄(길이 바뀌면 새 배열이다 — `setBodyPts` · `_t661Path`).
+//   열쇠 = 그 객체(배열) · 스냅은 값표가 나중에 붙으므로 칸 넷이 그대로인지, 길은 점 수가 그대로인지 함께 본다. 글자는 WeakMap 이라 객체가 버려지면 같이 버려진다.
+//   한글 이름이 섞이면 글자 하나가 두 바이트가 되어 이름만 떼고 쥔다(힙 절반).  꼴 = T2237 과 같은 자리 표지(`_t728Meta` 안에서만 선다).
+const T2486_META_TXT = process.env.T2486_META_TXT !== '0';
+let _t2486Tok = null;
+const _t2486Txt = new WeakMap(), _t2486Stat = { hit: 0, miss: 0, held: 0, rowSkip: 0 };
+function _t2486Put(t) { _t2486Tok.push(t); return '\u0000T2486:' + (_t2486Tok.length - 1) + '\u0000'; }
+function _t2486Snap(x) {
+  if (!x || typeof x.name !== 'string' || Object.keys(x)[0] !== 'name') return x;
+  let c = _t2486Txt.get(x);
+  if (!c || c.storage !== x.storage || c.prod !== x.prod || c.prices !== x.prices || c.pop !== x.pop) {
+    const { name, ...rest } = x, t = JSON.stringify(rest); if (t.length < 3) return x;
+    c = { storage: x.storage, prod: x.prod, prices: x.prices, pop: x.pop, t: ',' + t.slice(1) }; _t2486Txt.set(x, c); _t2486Stat.miss++; _t2486Stat.held += t.length;
+  } else _t2486Stat.hit++;
+  return _t2486Put('{"name":' + JSON.stringify(x.name) + c.t);
+}
+function _t2486Pts(pts) {   // 길 점 줄 → [[x, y] …](끔 · 메타 밖 = 종전 배열)
+  if (!_t2486Tok) return pts.map((q) => [q.x, q.y]);
+  let c = _t2486Txt.get(pts);
+  if (!c || c.n !== pts.length) { const t = JSON.stringify(pts.map((q) => [q.x, q.y])); c = { n: pts.length, t }; _t2486Txt.set(pts, c); _t2486Stat.miss++; _t2486Stat.held += t.length; }
+  else _t2486Stat.hit++;
+  return _t2486Put(c.t);
+}
+function _t2486Fill(s) { const T = _t2486Tok; return T && T.length ? s.replace(/"\\u0000T2486:(\d+)\\u0000"/g, (m, i) => T[+i]) : s; }
 function _t2073Unpack(W, X) {
   const v2 = state.econV2 || require('../sim/economy-sim-v2');
   if (!v2.T1625_KNOWN_WORLD || !X || !Array.isArray(X.pool)) return { skip: 1 };   // 끔 판이 켬 저장본을 띄움 = 장부를 버린다(끔은 장부를 안 읽는다)
@@ -4138,13 +4165,42 @@ function _t1063Bnd(vil) {
 // 하루 방송 칸 — 영토 칸 수가 지난번 보낸 뒤 바뀐 마을만(그 마을 외곽선) · welcome 페이로드(`clientPayload`)도 같이 고친다(늦게 들어온 사람도 지금 영토)
 const _t1063Sent = new Map();   // 마을 dbId → 마지막으로 보낸 영토 칸 수(마을 칸 · econ 무접촉 — 판 자 마을 칸 지문 무변)
 const _t1063Msg = (C, m) => (C && C.bnd ? Object.assign(m, { bnd: C.bnd }) : m);   // 켬이고 바뀐 마을이 있을 때만 칸 하나 더
+// ★★[T2486 ⑤⑥ · 답 같음 · 손잡이 `T2486_CLOSE_WARM`(켬 기본 · `=0` = 종전)] 하루 마감의 땅 · 방송 덩이를 **미리 셈 조각**으로 덜어 낸다.
+//   ⑤ 땅 넓히기 — 개간이 읽을 오늘 청크 판(덩이의 3분의 2)을 넓히기 앞에 판 하나씩 지어 둔다. 고르기 · 넓히기는 그 뒤에 종전 글자 그대로 한 번 돈다(미리 고른 칸은 청크를 대는 데만 쓰고 버린다).
+//   ⑥ 외곽선 — 바뀐 마을 하나씩 앞 조각에서 내고 방송 조각은 그것을 쓴다(그사이 칸 수가 바뀌거나 칸이 빠지면 다시 낸다).
+const T2486_CLOSE_WARM = process.env.T2486_CLOSE_WARM !== '0';
+const _t2486Bnd = new WeakMap();
+let _t2486Dry = false;   // 미리 고르기 가운데(세는 칸 무동작)
+const _t2486Warm = { terr: 0, ring: 0, bnd: 0 };
+function _t2486BndWarm(vil) {
+  if (!T1063_TERR_BUILD || !vil) return;
+  const sz = vil._terrSet ? vil._terrSet.size : 0; if (!sz || sz === _t1063Sent.get(vil.dbId)) return;
+  _t2486Bnd.set(vil, { sz, b: _t1063Bnd(vil) }); _t2486Warm.bnd++;
+}
+function _t2486Terr(vil) {
+  const grow = () => { try { _terrGrow(vil); } catch (e) {} };
+  if (!T2486_CLOSE_WARM || T1207_TERR_REAL || T1441_TERR_CLAIM || !state.deps || !state.deps.t2486Ring) return grow;   // 고르기가 값을 적는 갈래는 종전 그대로
+  let cells = null, i = 0;
+  return () => {
+    try {
+      if (!cells) {
+        const target = (state.ta && vil && vil._terrSet && vil._terrSet.size) ? _terrGrowTarget(vil) : null;
+        if (target == null || vil._terrSet.size >= target) return grow();
+        _t2486Dry = true; try { cells = _terrPick(vil, target) || []; } finally { _t2486Dry = false; } _t2486Warm.terr++;
+        return cells.length ? 'retry' : grow();
+      }
+      while (i < cells.length) { const k = cells[i], c = k.indexOf(','); if (state.deps.t2486Ring(+k.slice(0, c), +k.slice(c + 1))) { _t2486Warm.ring++; return 'retry'; } i++; }
+    } catch (e) {}
+    return grow();
+  };
+}
 function _t1063DayBnd(vils) {
   if (!T1063_TERR_BUILD) return null;
   const out = {}; let n = 0;
   for (const vil of vils) {
     const sz = vil._terrSet ? vil._terrSet.size : 0;
     if (!sz || sz === _t1063Sent.get(vil.dbId)) continue;
-    const b = _t1063Bnd(vil); if (!b) continue;
+    const _wb = _t2486Bnd.get(vil), b = (_wb && _wb.sz === sz) ? _wb.b : _t1063Bnd(vil); _t2486Bnd.delete(vil); if (!b) continue;   // ★[T2486 ⑥] 방금 앞 조각이 낸 외곽선(그 뒤 영토가 바뀌었으면 다시)
     _t1063Sent.set(vil.dbId, sz); out[vil.dbId] = b; n++;
     for (const cv of (state.clientPayload || [])) if (cv.id === vil.dbId) { cv.b = b; delete cv.approx; }
   }
@@ -7469,14 +7525,14 @@ function _t1034Pack(checkpoint) {
     b[String(id)] = { ph: body.phase, dd: body.delayedDays | 0, seen: body._evSeenDelay | 0, rf: body.repairFailN | 0, lg: Number.isFinite(body.lingerUntil) ? body.lingerUntil : null,
       da: body.departAt, aa: body.arriveAt, ppd: body.pxPerDay, nom: body.nomPxMs, pg: body.prog, at: Date.now(),
       ...(T1253_CLOCK_FIX ? { ax: body._t1182 ? 'e' : 'w' } : {}),   // ★[T1289] 켬만 — 시각 칸(lg · da · aa · T.t0)의 축 표지('e' econ 날 시계 · 'w' 벽시계 · 끔 = 칸 없음 · 종전 바이트)
-      ...(body._t1182 ? { act: { pts:body.pts.map(q=>[q.x,q.y]), pg:body.prog, ...(T1698_WALK_CARRY ? { bk: _t1698Bk(body), ...(body._t1698P ? { bp: [body._t1698P.D, body._t1698P.r] } : {}) } : {}),   // ★[T1698] 켬만 — 밀린 알갱이(끔 = 칸 없음 · 종전 바이트)
-        ...(body._xzInPts?{xzIn:body._xzInPts.map(q=>[q.x,q.y])}:{}),
+      ...(body._t1182 ? { act: { pts:_t2486Pts(body.pts), pg:body.prog, ...(T1698_WALK_CARRY ? { bk: _t1698Bk(body), ...(body._t1698P ? { bp: [body._t1698P.D, body._t1698P.r] } : {}) } : {}),   // ★[T1698] 켬만 — 밀린 알갱이(끔 = 칸 없음 · 종전 바이트)
+        ...(body._xzInPts?{xzIn:_t2486Pts(body._xzInPts)}:{}),
         p:(()=>{const p=state.deps.players.get(body.pid);return p?[p.x,p.y,p.hp]:null;})(),
-        escorts:(body.escorts||[]).map(e=>{const p=state.deps.players.get(e.pid),w=e._actPath;return {p:p?[p.x,p.y,p.hp]:null,pts:w?w.pts.map(q=>[q.x,q.y]):null,pg:w?w.prog:0,prefix:e._actPrefix||0};}) } } : {}),
+        escorts:(body.escorts||[]).map(e=>{const p=state.deps.players.get(e.pid),w=e._actPath;return {p:p?[p.x,p.y,p.hp]:null,pts:w?_t2486Pts(w.pts):null,pg:w?w.prog:0,prefix:e._actPrefix||0};}) } } : {}),
       T: T ? { L: T.L, len: T.path.len, D0: T.D0, leg: T.leg, ppd: T.ppd, st: !!T.stall, day: T.day, t0: (T772_ON && T.t0 != null) ? T.t0 : null,   // 귀환 보간 시작(T772 켬 판만 · 끔 = 칸이 늘 null)
         //   길 점도 싣는다 — 다시 뜬 판이 길을 다시 파면 다른 길이 나온다(답압 · 길 무게가 그새 바뀌었다 — 가는 길 57,484 → 57,409px · 몸 최대 370px 튐 · 보고/T1034 §1),
         //   고립 귀환(걸어온 역경로)과 도착 경계 귀환 길(`_t661ReturnPts`)은 T775 가 파는 길(도착 마을 → 집)과 아예 다르다. 몸은 걷던 그 길에 다시 선다.
-        ...(T.path.pts ? { P: T.path.pts.map((q) => [q.x, q.y]) } : {}) } : null };
+        ...(T.path.pts ? { P: _t2486Pts(T.path.pts) } : {}) } : null };
   }
   if (state._t1034Saved && !(state._t775 && state._t775.done)) for (const [k, v] of state._t1034Saved) if (!(k in b)) { b[k] = v; _t1034StatOut.held++; }   // T775 줄이 끝나면 몸을 못 받은 칸은 버린다(끝난 캐러밴 칸이 줄곧 따라 실리지 않게)
   if (!Object.keys(b).length) return null;
@@ -9609,7 +9665,7 @@ function _t569Resolve(owners) {
   let n = 0;
   for (const o of owners) {
     const k = o.cx + ',' + o.cy;
-    for (const v of state.villages) if (v.dbId !== o.village_id && v._terrSet && v._terrSet.delete(k)) { n++; v._t569RN = -1; t1399Bump(v); }
+    for (const v of state.villages) if (v.dbId !== o.village_id && v._terrSet && v._terrSet.delete(k)) { n++; _t2486Bnd.delete(v); v._t569RN = -1; t1399Bump(v); }
   }
   return n;
 }
@@ -10885,7 +10941,7 @@ function t1238Info(vid) {
 //   ── 묵힘 · econ 땅 크기 — 하루 한 번(`_terrGrow` 앞 · 뒤) ──
 function _t1238Remove(vil, k) {
   const own = vil._terrSet;
-  if (!own.delete(k)) return false;
+  if (!own.delete(k)) return false; _t2486Bnd.delete(vil);
   const ci = k.indexOf(','), x = +k.slice(0, ci), y = +k.slice(ci + 1);
   vil._t569RN = -1;
   const pot = !!(vil._potSet && vil._potSet.delete(k));                    // 미개간 논 존닝 칸 — 영토 밖이면 후보가 아니다(행도 지운다 · 다음 부팅이 되살리지 않게)
@@ -11038,10 +11094,11 @@ const _t1494Seen = new Set();   // ★[T1494] 그날 막힌 칸이 선 사람(`_
 function _t1447Gate() {
   const dp = state.deps; if (!dp || !dp.t1447ClaimIdx) return null;
   const CI = dp.t1447ClaimIdx(); if (!CI || !CI.at.size) return null;
-  _t1447S.gate++;
+  if (!_t2486Dry) _t1447S.gate++;
   return Grudge.ciAt;
 }
 function _t1447Blocked(vil, cand, gB, want) {
+  if (_t2486Dry) return 0;   // ★[T2486 ⑤] 미리 고르기 — 막힌 칸은 종전 고르기가 한 번만 센다
   const all = [];
   for (const [k, s] of cand) all.push([k, s, null]);
   for (const [k, [s, o]] of gB) all.push([k, s, o]);
@@ -16105,12 +16162,13 @@ function _t731Jobs(now, T) {
     add('econ', () => { mute(() => { W.P.tail(); _econDayWar(); }); _econDayAfter(); }, 'econ:tail');
     if (state.xzone) add('xzone', () => _xzDayOut());
     const V = W.all.filter((v) => state.villages.includes(v));
-    for (const vil of V) add('terr', () => { try { _terrGrow(vil); } catch (e) {} });
+    for (const vil of V) add('terr', _t2486Terr(vil));
     for (const vil of V) add('ore', () => {
       try { const r = _oreMineDaily(vil); if (r) { _oreFeedback(vil, r.oFrac); if (r.consumed > 0) { C.ore.v++; C.ore.c += r.consumed; if (vil._t724CutLast > 0) _t724P().double++; } } } catch (e) { }
     });
     add('ore', () => { if (C.ore.v) console.log(`[${state.zoneId}] ⛏ NPC 채굴: ${C.ore.v}개 마을 · 재고 -${C.ore.c.toFixed(0)}`); });
     if (T1503_CLOSE_SLICE) { add('wx', () => { C.bnd = null; }); for (const vil of V) add('wx', () => { const b = _t1063DayBnd([vil]); if (b) Object.assign(C.bnd || (C.bnd = {}), b); }, 'wx:bnd'); }   // ★[T1503 ⓑ] 외곽선을 마을 하나씩(같은 차례 · 같은 칸 · 없으면 null)
+    if (T2486_CLOSE_WARM && !T1503_CLOSE_SLICE) for (const vil of V) add('wx', () => { _t2486BndWarm(vil); }, 'wx:bnd');   // ★[T2486 ⑥]
     add('wx', () => {
       for (const vil of V) C.terr[vil.dbId] = Math.round(Math.sqrt(((vil.econ.land && vil.econ.land.size ? vil.econ.land.size * 25 : 2800)) / Math.PI) * SZ);
       if (!T1503_CLOSE_SLICE) C.bnd = _t1063DayBnd(V);   // ★[T1063] 켬 = 영토가 바뀐 마을의 지금 외곽선(끔 = null · 방송 글자 무변)
@@ -16355,7 +16413,7 @@ function _openDayJobs(now, T) {
 
   // ③ 영토 확장 — 실측 177ms(p95 395ms). **마을 경계**로 쪼갠다.
   //   ★[11차 재민 지시] econ이 매일 산 땅만큼 실제 셀을 넓히고, 새 셀의 나무를 벤다.
-  for (const vil of C.vils) add('terr', () => { try { _terrGrow(vil); } catch (e) {} });
+  for (const vil of C.vils) add('terr', _t2486Terr(vil));
 
   // ④ NPC 채굴 — 중앙 9ms 인데 **최대 4,260ms**(광맥 셀 캐시가 식은 날). 마을 경계로 쪼갠다.
   for (const vil of C.vils) add('ore', () => {
@@ -16365,6 +16423,7 @@ function _openDayJobs(now, T) {
 
   // ⑤ 클라 페이로드(영토 반경 · 날씨) — 실측 0ms.
   if (T1503_CLOSE_SLICE) { add('wx', () => { C.bnd = null; }); for (const vil of C.vils) add('wx', () => { const b = _t1063DayBnd([vil]); if (b) Object.assign(C.bnd || (C.bnd = {}), b); }, 'wx:bnd'); }   // ★[T1503 ⓑ] 외곽선을 마을 하나씩
+  if (T2486_CLOSE_WARM && !T1503_CLOSE_SLICE) for (const vil of C.vils) add('wx', () => { _t2486BndWarm(vil); }, 'wx:bnd');   // ★[T2486 ⑥]
   add('wx', () => {
     // §19/§2 영토 크립(4파): econ land.size는 매일 자람(1셀 단위 구매) — 등가 반경(px)을 클라에 동기.
     for (const vil of C.vils) C.terr[vil.dbId] = Math.round(Math.sqrt(((vil.econ.land && vil.econ.land.size ? vil.econ.land.size * 25 : 2800)) / Math.PI) * SZ);
@@ -22116,6 +22175,7 @@ function t1005Mark(vil, why) {
   _t1005Dirty.add(vil);
 }
 // ★[T1005] 틱 꼬리(zone.js 게임 루프 끝) — 표한 마을마다 한 줄. 마감 중이면 표를 남겨 둔다(끝난 첫 틱에 쓴다).
+const T2486_ROW_ONCE = process.env.T2486_ROW_ONCE !== '0';
 function t1005Flush() {
   if (!T1005_VIL_SAVE || !_t1005Dirty.size || state.tickJobs) return 0;
   if (_warSnapNeedsAtomic()) {
@@ -22124,7 +22184,10 @@ function t1005Flush() {
     if (!_vilRowSave(first, _t1005Stat, _t1005Dirty)) return 0;
     _t1005Dirty.clear(); _t1005Stat.flush++; return n;
   }
-  const L = [..._t1005Dirty]; _t1005Dirty.clear();
+  let L = [..._t1005Dirty]; _t1005Dirty.clear();
+  //   ★[T2486 ② · `T2486_ROW_ONCE`(켬 기본 · `=0` = 종전)] 마감이 막 끝난 틱 — 표한 마을 수십이 한 틱에 적히고(약 170 ms) 바로 뒤 저장 큐가 같은 행을 틱마다 하나씩 또 적었다.
+  //     아직 큐에 있는 마을은 큐 앞머리로 옮겨 큐가 적는다(그 순간의 행이라 표한 것이 다 든다 · 못 적으면 큐로 돌아온다). 큐에서 이미 나간 마을은 종전대로 지금.
+  if (T2486_ROW_ONCE && state.saveQueue && state.saveQueue.length) { const Q = new Set(state.saveQueue), n0 = L.length; const D = L.filter((v) => Q.has(v)); if (D.length) { const M = new Set(D); state.saveQueue = [...D, ...state.saveQueue.filter((v) => !M.has(v))]; L = L.filter((v) => !Q.has(v)); } _t2486Stat.rowSkip += n0 - L.length; }
   let n = 0; for (const vil of L) if (_vilRowSave(vil, _t1005Stat, _t1005Dirty)) n++;
   _t1005Stat.flush++;
   return n;
@@ -27013,7 +27076,8 @@ function _scanExtra() {
     ...(_evWar.length ? { wars: _warsToday() } : {}),   // ★[T2204] 제 마을 싸움(알리기만 · 싸움 없는 날 = 칸 없음 — 종전 칸 그대로 · test-t1535 ⑫)
     ...(T1447_GRUDGE ? { traces: _tracesToday() } : {}) };   // ★[T1535] 그 마을 깬 몸이 그날 본 흔적(끔 = 칸 없음)
 }
-function _scanEventsDaily() { const g = _scanEventsSteps(); while (!g.next().done); }   // ★[T698] 몸통은 아래 발생기 하나(끔 = 끝까지 한 번에 · 종전 그대로)
+const T2486_PX_HOLD = process.env.T2486_PX_HOLD !== '0';   // ★[T2486 ④ · 답 같음 · 켬 기본 · `=0` = 종전] 양보 없는 이 한 덩이 안에서만 방금 매긴 값표를 다시 쓴다(`events.js pricesFresh`)
+function _scanEventsDaily() { const Ev = T2486_PX_HOLD ? require('./events') : null; if (Ev) Ev.t2486Hold(true); try { const g = _scanEventsSteps(); while (!g.next().done); } finally { if (Ev) Ev.t2486Hold(false); } }   // ★[T698] 몸통은 아래 발생기 하나(끔 = 끝까지 한 번에 · 종전 그대로)
 function* _scanEventsSteps() {
   if (!state.ledger) return;
   if (state._e2eShortHold && state._e2eShortHold.size) _e2eShortHoldApply();   // ★[T755] 테스트 전용 부족 픽스처의 "설 때까지"(`__e2eForceShortage` 가 걸었을 때만 · 운영 = 빈 칸)
@@ -27999,7 +28063,11 @@ function _t742MetaIn(x) {
   _t742Pend = Object.assign({}, x);
   for (const [n, r] of _t742Reg) if (n in _t742Pend) { try { r.set(_t740Dec(_t742Pend[n])); _t742Stat.restored.push(n); console.log(`[${state.zoneId}] 🏘️ [T742] 모듈 메모리 되돌림 — ${n}`); } catch (e) {} delete _t742Pend[n]; }
 }
-function _t728Meta(checkpoint) {
+function _t728Meta(checkpoint) {   // ★[T2486 ①] 큰 조각의 쥔 글자는 이 안에서만 선다
+  const prev = _t2486Tok; _t2486Tok = T2486_META_TXT ? [] : null;
+  try { return _t2486Fill(_t728MetaRaw(checkpoint)); } finally { _t2486Tok = prev; }
+}
+function _t728MetaRaw(checkpoint) {
   const _t728StatOut = checkpoint ? structuredClone(_t728Stat) : _t728Stat;
   const W = state.world, E = state.econ;
   const car = [];

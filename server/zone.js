@@ -8188,6 +8188,12 @@ SimVillages.init({ spawnNpc, players, npcs, broadcast, isTerrainBlockedLocal, is
   dayBandits: process.env.T986_BANDIT_DAY !== '0' ? () => Bandits.dayTick() : null,   // ★[T986] 켬 — 도적 하루를 econ 날 자리(하루 마감 — 날을 올린 econ 머리 바로 뒤)에서(`bandits.js dayTick` 머리 주석 · 끔 = 안 넘긴다 · 존 틱이 종전대로 부른다) · ★[T990 10-28] 켬 기본 · 되돌림 `=0`
   dayBanditsAfter: Bandits.T1851_BANDIT_AFTER ? (m) => Bandits.t1851After(m) : null,   // ★[T1851] 켬 — 도적 걸음 몫을 하루 조각의 `econ:caravan` 뒤로(`bandits.js T1851` 머리 · 끔 = 안 넘긴다 = 종전)
   ioBusy, ioQuietMs,   // ★[T42-b] 배경 작업이 '한가한가'를 판단할 때 **날아가는 쓰기**도 본다
+  t2486Ring: (cellX, cellY) => {   // ★[T2486 ⑤] 그 칸이 읽을 오늘 청크 판을 하나만 미리 짓는다(지었으면 참 · 다 있으면 거짓) — 판은 읽는 이가 지을 그 판(T2285 미리 짓기와 같은 처지)
+    let day; try { day = gameDayNow(); } catch (e) { return false; } if (!Number.isFinite(day)) return false;
+    const q = cellChunksOf(cellX, cellY, chunkManager.chunkSize);
+    for (let i = 0; i < q.length; i += 2) { const h = _ringCache.get(chunkManager.keyOf(q[i], q[i + 1])); if (h && h.day === day) continue; _ringTable(q[i], q[i + 1], false, day); return true; }
+    return false;
+  },
   clearTreesInCells,   // ★영토 개간 — 마을 안엔 숲이 없다
   // ★[T19 2026-09-02] 마을이 **하나 늘었다**는 통지. 온보딩이 그 마을의 도착 지점을 그때 굽는다
   //   (부팅 굽기가 이미 끝난 뒤라 스스로는 안 굽는다 — `onboarding.arrivalOf` 의 `_arrDone` 조기반환).

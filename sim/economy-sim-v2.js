@@ -711,7 +711,11 @@ function _t1625Pop(d) { return d.s1 && d.f > 0 ? (1 - d.f) * d.s0.pop + d.f * d.
 function _t1625Price(d, res) { const p0 = d.s0.prices ? d.s0.prices[res] : undefined; if (!d.s1 || !(d.f > 0)) return p0;
   const p1 = d.s1.prices ? d.s1.prices[res] : undefined; return (p0 == null && p1 == null) ? undefined : (1 - d.f) * (p0 || 0) + d.f * (p1 || 0); }
 //   A 가 아는 값표 한 장(받는 마을 B — 첫째 · 둘째 화물 · 되사 올 짐이 읽는다)
-function _t1625PriceTable(d) { const o = {}; const ks = new Set([...Object.keys(d.s0.prices || {}), ...Object.keys((d.s1 && d.s1.prices) || {})]); for (const k of ks) o[k] = _t1625Price(d, k); return o; }
+// ★★[T2486 ③ · 답 같음] 손잡이 `T2486_ECON_ONCE`(켬 기본 · `=0` = 종전) — 섞을 둘째 소식(`s1`)이 없으면(지금 늘 그렇다) 아는 값표 = 그 소식의 값표 그대로다: 품목 수백 칸을
+//   마을 짝마다 베끼지 않고 그 표를 그대로 읽는다(읽는 이는 안 고친다). 세계 합도 같은 차례로 바로 더한다(중간 모음 없음).
+const T2486_ECON_ONCE = !(typeof process !== 'undefined' && process.env && process.env.T2486_ECON_ONCE === '0');
+const _T2486_NONE = Object.freeze({});
+function _t1625PriceTable(d) { if (T2486_ECON_ONCE && !d.s1) return d.s0.prices || _T2486_NONE; const o = {}; const ks = new Set([...Object.keys(d.s0.prices || {}), ...Object.keys((d.s1 && d.s1.prices) || {})]); for (const k of ks) o[k] = _t1625Price(d, k); return o; }
 //   A 가 아는 세계 합(곳간 + 생산 버퍼 × 30 = `_worldStockOf` 의 그 셈 · `withProd` 거짓 = 곳간만 = v1 시세 셈) — 하루 한 번 A 마다
 function _t1625Sum(world, a, withProd) {
   const L = world._t1625, t = world.day || 0;
@@ -722,6 +726,11 @@ function _t1625Sum(world, a, withProd) {
   for (const b of world.villages || []) {
     const d = _t1625Desc(world, a, b); if (!d) continue;
     S.known++; S.pop += _t1625Pop(d);
+    if (T2486_ECON_ONCE && !d.s1) {   // ★[T2486 ③] 아래 두 줄과 같은 칸 · 같은 차례 · 같은 더하기
+      const st = d.s0.storage, K = S.stock; for (const k in st) { const x = st[k] || 0; if (x > 0) K[k] = (K[k] || 0) + x; }
+      if (withProd) { const pr = d.s0.prod; for (const k in pr) { const x = pr[k] || 0; if (x > 0) K[k] = (K[k] || 0) + x * 30; } }
+      continue;
+    }
     const ks = new Set(Object.keys(d.s0.storage)); if (d.s1 && d.f > 0) for (const k in d.s1.storage) ks.add(k);
     for (const k of ks) { const x = _t1625V(d, 'storage', k); if (x > 0) S.stock[k] = (S.stock[k] || 0) + x; }
     if (withProd) { const kp = new Set(Object.keys(d.s0.prod)); if (d.s1 && d.f > 0) for (const k in d.s1.prod) kp.add(k);
