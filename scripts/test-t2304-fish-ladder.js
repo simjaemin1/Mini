@@ -37,7 +37,7 @@ const BAITS = {
   b4: [['      if (nr && nr.b === b) out.set(k, [tx, ty, b.x, b.y, bk]);', '      out.set(k, [tx, ty, b.x, b.y, bk]);']],
 };
 const CBAITS = {
-  c1: ['  if (RF && !RF.ok) { const fl = onbFishLadder(I, K, at); if (fl) { if (r) fl.foodCut = onbFoodKey(r); return wn(fl); } }', ''],
+  c1: ['  const fl = (RF && !RF.ok) ? onbFishLadder(I, K, at) : null,', '  const fl = null,'],
   c2: ['noun = bw ? (bw.reed ? ONB_REED_NOUN : onbResKo(I, bw.res)) : it;', 'noun = bw ? ko(bw.res) : it;'],
   c3: ['if (A && A.ok && (A.here || A.dir) && A.steps >= 1', 'if (A && A.ok && A.dir && A.steps >= 1'],
 };

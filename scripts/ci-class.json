@@ -32350,6 +32350,53 @@
    "core": true,
    "why": "core"
   },
+  "test-t2482-day-floor.js": {
+   "cls0": "다",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 3.8,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 3.5,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 3.7,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 3.4,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 3.6,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "다",
+   "child": [
+    "spawn node",
+    "spawnSync node"
+   ],
+   "inproc": true,
+   "cls": "다",
+   "maxSec": 3.8,
+   "same5": true,
+   "core": false,
+   "why": "srv",
+   "srv": true
+  },
   "test-t721-apply.js": {
    "cls0": "나",
    "why0": "child_process",
