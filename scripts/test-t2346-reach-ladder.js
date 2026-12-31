@@ -129,7 +129,7 @@ ok(small.indexOf('grilled_minnow') >= 0 && Math.round(FX.grilled_crucian.hunger)
 
 console.log('\n미끼');
 const B = {
-  a: ['  if (RF && !RF.ok) { const fl = onbFishLadder(', '  if (RF && !RF.ok && !r) { const fl = onbFishLadder('],
+  a: ['const fl = (RF && !RF.ok) ? onbFishLadder(', 'const fl = (RF && !RF.ok && !r) ? onbFishLadder('],
   b: ['I.nearRes(types, I.foodCut ? { view: true, skip: I.foodCut } : ONB_VIEW)', 'I.nearRes(types, ONB_VIEW)'],
   c: ['  const sm = onbSmallCooked(I);\n', '  const sm = null;\n'],
   d: ["  const g = Object.keys(CR).sort().find((id) => { const r = CR[id]; return r && r.forItem && onbCookWorth(I, id) && !onbCookBad(I, r) && has(r.forItem) >= 1 && Object.entries(r.cost || {}).every(([k, v]) => has(k) >= v); });\n  if (g) {", "  const g = Object.keys(CR).sort().find((id) => { const r = CR[id]; return r && r.forItem && !onbCookBad(I, r) && has(r.forItem) >= 1 && Object.entries(r.cost || {}).every(([k, v]) => has(k) >= v); });\n  if (g) {"],

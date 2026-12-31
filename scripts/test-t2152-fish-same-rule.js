@@ -18,7 +18,7 @@ const ROOT = path.join(__dirname, '..');
 const ZSRC = fs.readFileSync(path.resolve(ROOT, 'server/' + 'zone' + '.js')   /* 읽기만(존 안 띄움) */, 'utf8');
 const MUT_SWAP = {
   defon: ["process.env.T2152_FISH_SAME_RULE === '1'", "process.env.T2152_FISH_SAME_RULE !== '0'"],
-  nostock: ['toolQ * Math.max(0.05, Math.min(1, stock01))', 'toolQ * 1'],
+  nostock: ['unitsDay = full * Math.max(0.05, Math.min(1, stock01))', 'unitsDay = full * 1'],   // ★[T2482] 하루 몫을 `full` 한 수로 묶음
 };
 
 function srcOf(mut) {   // 메모리 안 글자 바꿈(정본 파일 무접촉)

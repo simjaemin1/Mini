@@ -1441,9 +1441,9 @@ function onbFishLadder(I, K, at) {
     if (!onbCookMore(I, cj)) return out({ item: `${nm} 굽는 중`, selfFood: 'cooking', ...onbBakeBack(I), guide: [`${H}불에 ${nm}${jo(nm, '을', '를')} 걸어 두었습니다. ${onbBakeBack(I) ? '그 불 곁으로 돌아가 ' : ''}다 되면 받기를 누르십시오.`] });
   }
   const rv = onbRiverPick(I), CR = rv ? {} : I.cookRecipes || {};   // ★[T2457] 호수보다 강이 빠르면 그 강가(가방의 물고기는 거기서 함께 굽는다)
+  const HC = I.fishThin && !I.fishAsk ? H + ONB_THIN_SAY : H;   // ★[T2482] 뜸해졌으니 더 모으지 않고(`onbFishPile`) 있는 것부터 굽는다
   let pile = null;   // ★[T2399] 더 모아 굽기(값이 있으면 아래 낚기 걸음으로)
   const g = Object.keys(CR).sort().find((id) => { const r = CR[id]; return r && r.forItem && onbCookWorth(I, id) && !onbCookBad(I, r) && has(r.forItem) >= 1 && Object.entries(r.cost || {}).every(([k, v]) => has(k) >= v); });
-  const HC = I.fishThin && !I.fishAsk ? H + ONB_THIN_SAY : H;   // ★[T2482] 뜸해졌으니 더 모으지 않고(`onbFishPile`) 있는 것부터 굽는다
   if (g) {
     const r = CR[g], fish = ko(r.forItem), dish = r.label || ko(g);
     if (I.cookHere) return out({ item: `${dish} 굽기`, selfFood: 'cook', fishGo: true,
