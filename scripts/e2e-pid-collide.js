@@ -18,7 +18,6 @@
 // ══════════════════════════════════════════════════════════════════════════════
 const fs = require('fs');
 const path = require('path');
-const { chromium } = require('playwright');
 
 const ROOT = path.resolve(__dirname, '..');
 const PORT = +(process.env.PORT || 0) || (require('./lib-port').port(3920));
@@ -43,7 +42,9 @@ function ok(cond, label, detail) {
     fs.createReadStream(f).pipe(res);
   });
   await new Promise((r) => srv.listen(PORT, r));
-  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--autoplay-policy=no-user-gesture-required', '--mute-audio'] });
+  // [T2479] ⑥ 이 진짜 소리 층을 잰다 — 웹킷 판이 기본으로 빼는 Web Audio 를 이 하네스에서만 켠다(20초 판이라 T2367 의 '몇 분 뒤 멎음' 앞에 끝난다)
+  if (!process.env.E2E_WEBKIT_SOUND) process.env.E2E_WEBKIT_SOUND = '1';
+  const browser = await require('./e2e-browser').launch({ headless: true });   // ★[T2479] 웹킷 잡에서도 돈다(`E2E_BROWSER`)
   const page = await browser.newPage();
   const errs = [];
   page.on('pageerror', (e) => errs.push(String(e).slice(0, 160)));
@@ -137,7 +138,9 @@ function ok(cond, label, detail) {
 
     console.log('\n    ── 재현 표 ──');
     for (const [n, v, e] of rows) console.log(`      ${n.padEnd(34)} ${v}${e ? ' · 오류 ' + e : ''}`);
-    const bad = errs.filter((e) => !/json|JSON|fetch|Failed to load/.test(e));
+    //   [T2479] 빈 404 의 `response.json()` — 크로미움은 "Unexpected end of JSON input", 웹킷은 JSON 이라는 말 없이 아래 글로 던진다(같은 오류 하나)
+    const WK_JSON = 'Unhandled Promise Rejection: SyntaxError: The string did not match the expected pattern.';
+    const bad = errs.filter((e) => !/json|JSON|fetch|Failed to load/.test(e) && !e.endsWith(WK_JSON));
     ok(bad.length === 0, '페이지 오류 0(정적 페이지의 표 받기 실패는 뺀다)', bad.slice(0, 2).join(' | ') || '없다');
   } catch (e) {
     ok(false, '하네스가 끝까지 못 갔다', String(e && e.message).slice(0, 160));

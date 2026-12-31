@@ -179,7 +179,7 @@ process.on('exit', shutdown);
   }
   pre(hut, '움집터가 섰다(서버 building_added · 내 것)');
   const n6 = await waitNext((n) => n.stage !== 'build');
-  ok(!!n6 && (['enter', 'wait', 'rest', 'quest'].includes(n6.stage) || n6.fireStep === true), '★칸이 마을 줄기로(촌장 · 의뢰 차례 — 앞서 인사를 받았으면 그 한 통대로 · [T2138] 빈 판 갈래 = 불 걸음 `fireStep` 도 그 줄기)', JSON.stringify(n6 && [n6.stage, n6.item, !!n6.fireStep]));
+  ok(!!n6 && (['enter', 'wait', 'rest', 'quest'].includes(n6.stage) || n6.fireStep === true || / 마을 부탁입니다\. /.test(n6.guide)), '★칸이 마을 줄기로(촌장 · 의뢰 차례 — 앞서 인사를 받았으면 그 한 통대로 · [T2138] 빈 판 갈래 = 불 걸음 `fireStep` 도 그 줄기 · [T2188] 부탁을 얻는 걸음도)', JSON.stringify(n6 && [n6.stage, n6.item, !!n6.fireStep, n6.guide]));   // ★[T2479] T2441(첫 마감부터 부탁이 섬)부터 이 판에 진짜 부탁이 걸려 있어 T2188 의 "그 부탁을 얻는 걸음"(연장 만들기)이 선다
 
   // ── ⑥ 의뢰 — 받아들임만 ────────────────────────────────────────────────────────
   console.log('\n⑥ 의뢰 — 갚음 0 · 받아들임 +1');

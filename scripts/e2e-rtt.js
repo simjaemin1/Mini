@@ -97,6 +97,10 @@ async function arm(label, sliceMs) {
   const _zp = FB.waitUp(_zone, /zone server up on/, { name: 'zone', capMs: 300000 });
   if (!await (await _zp).ok) { killAll(); return null; }
   await sleep(2000);
+  // ★[T2479 2026-12-31] 첫 하루 마감이 끝난 뒤부터 잰다 — 갓 뜬 존의 첫 마감은 마을 거리표를 통째로 다시 센다(환호 적재가 `distDirty` 를 세움 · 셈 약 21초).
+  //   조각내기 팔은 그 셈을 조각 몫씩 밀어 첫 마감이 60초 남짓이라, 종전 50초 창에는 마감이 0번 들었다(①이 0 표본 · 판 셋). 두 팔이 같은 기다림을 탄다.
+  let warm = 0; for (let i = 0; i < 240 && warm < 1; i++) { await sleep(1000); const p = await (await hfetch(`http://localhost:${ZPORT}/perf`)).json(); warm = (p.econTick && p.econTick.days) | 0; }
+  if (warm < 1) { console.log('  ★첫 하루 마감이 240초 안에 안 끝났다'); killAll(); return null; }
   await hfetch(`http://localhost:${ZPORT}/perf?reset=1`);
 
   const samples = [];

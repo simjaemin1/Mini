@@ -1,0 +1,229 @@
+하네스	이 판	초	다시	마지막 CI 초록(UTC)	종전 자리
+e2e-aim.js	초록	80			-
+e2e-assign-job.js	초록	56			-
+e2e-audio-probe.js	초록	133			-
+e2e-bgm-phrase.js	초록	23			-
+e2e-bigmap-cells.js	초록	33			-
+e2e-bigmap-live.js	초록	31			-
+e2e-blizzard.js	초록	86			-
+e2e-breath.js	초록	75			-
+e2e-char3d.js	초록	364			-
+e2e-charsprite.js	초록	118			-
+e2e-chronicle.js	초록	143			-
+e2e-cold.js	초록	486			-
+e2e-conn.js	초록	173			-
+e2e-craft.js	초록	57			-
+e2e-cutaway.js	초록	178			-
+e2e-downed.js	초록	468			-
+e2e-emptystart.js	초록	57			-
+e2e-events.js	초록	118			-
+e2e-first30.js	못 끝남(10분)	611			-
+e2e-fishing.js	초록	60			-
+e2e-fogray.js	초록	88			-
+e2e-forage-village.js	초록	565			-
+e2e-friends.js	초록	99			-
+e2e-frost.js	초록	122			-
+e2e-guest-reconnect.js	초록	259			-
+e2e-guild.js	초록	107			-
+e2e-handoff-proto.js	초록	217			-
+e2e-hp.js	초록	81			-
+e2e-inv.js	초록	66			-
+e2e-leaf-season.js	초록	214			-
+e2e-membership.js	초록	98			-
+e2e-metallurgy.js	초록	20			-
+e2e-mountain.js	초록	214			-
+e2e-move.js	안 돎			2026-12-30T23:13	brow
+e2e-mtcorridor.js	초록	100			-
+e2e-mtcut.js	초록	126			-
+e2e-mtfoot.js	초록	81			-
+e2e-mtfuzz.js	초록	397			-
+e2e-mtocc.js	초록	122			-
+e2e-nametag-others.js	초록	64			-
+e2e-nature.js	안 돎			2026-12-30T23:13	brow
+e2e-next-step.js	안 돎			2026-12-30T23:13	brow
+e2e-npc-walk.js	초록	382			-
+e2e-npcsprite.js	초록	168			-
+e2e-onboarding.js	안 돎			2026-12-30T23:13	brow
+e2e-oseok-all.js	유보	122	혼자 초록 51/0		-
+e2e-pick-top.js	초록	239			-
+e2e-pid-collide.js	초록	4			-
+e2e-preserve.js	초록	126			-
+e2e-respawn-choice.js	초록	482			-
+e2e-rooms.js	초록	130			-
+e2e-rtt.js	빨강	344	혼자도 빨강 → 고침 뒤 초록 둘		-
+e2e-rumor.js	초록	155			-
+e2e-salt.js	초록	77			-
+e2e-site-exit.js	초록	50			-
+e2e-snow-foot.js	초록	165			-
+e2e-snow-layers.js	못 끝남(10분)	600			-
+e2e-snow.js	초록	147			-
+e2e-spoil2.js	초록	79			-
+e2e-streams.js	초록	26			-
+e2e-t1160-promote-key.js	초록	80			-
+e2e-t1163-welcome-sig.js	초록	14			-
+e2e-t1204-now-words.js	안 돎			2026-12-30T23:13	brow
+e2e-t1341-own-house.js	빨강	78	혼자도 빨강 → 고침 뒤 초록 셋		-
+e2e-t1389-deeds-on.js	초록	256			-
+e2e-t1582-lag-report.js	초록	108			-
+e2e-t1657-greet-resock.js	초록	122			-
+e2e-t2312-fire-window.js	초록	82			-
+e2e-t2319-key-p.js	초록	60			-
+e2e-t2324-facility-keep.js	초록	60			-
+e2e-t2328-load-order.js	초록	77			-
+e2e-t2338-water-same.js	초록	131			-
+e2e-t2339-esc-top.js	초록	246			-
+e2e-t2460-aim.js	초록	64			-
+e2e-terrain.js	초록	213			-
+e2e-thirst.js	안 돎			2026-12-30T23:13	brow
+e2e-tidal.js	초록	126			-
+e2e-tilestate.js	초록	126			-
+e2e-trade.js	초록	133			-
+e2e-ui.js	초록	107			-
+e2e-verbs.js	안 돎			2026-12-30T23:13	brow
+e2e-village-view.js	초록	92			-
+e2e-village.js	초록	102			-
+e2e-waterperf.js	초록	159			-
+e2e-weather.js	빨강	73	혼자 초록		-
+e2e-weight.js	초록	62			-
+e2e-well.js	초록	38			-
+e2e-winter.js	초록	416			-
+e2e-xzone-caravan.js	못 끝남(10분)	600			-
+e2e-zone-cross.js	못 끝남(10분)	601			-
+e2e-zoom.js	초록	73			-
+test-bigmap-cells.js	초록	45			-
+test-bundle-blackbox.js	못 끝남(10분)	600			-
+test-car-fast.js	안 돎			2026-12-30T21:11	long
+test-cargo-age.js	초록	119			long
+test-coast-shape.js	초록	190			-
+test-deeds-blackbox.js	못 끝남(10분)	600			-
+test-distmatrix.js	안 돎			2026-12-30T21:46	long
+test-downed.js	안 돎			2026-12-30T21:46	long
+test-econ-fast.js	안 돎			2026-12-30T21:11	long
+test-events.js	안 돎			2026-12-30T21:11	long
+test-far-trees.js	초록	172			-
+test-farm-metrics.js	초록	134			long
+test-handoff-body.js	안 돎			2026-12-30T21:46	long
+test-harness-lint.js	초록	402			long
+test-lab-alloc.js	초록	119			-
+test-lab-diverge-ctl.js	못 끝남(10분)	601			-
+test-lab-market.js	초록	336			-
+test-lab-mining.js	초록	220			-
+test-lab-psite.js	못 끝남(10분)	601			-
+test-lab-stone.js	초록	302			-
+test-lab-trees.js	초록	13			-
+test-local-midnight-window.js	안 돎			2026-12-30T21:11	long
+test-map-editor.js	초록	46			-
+test-moment-lot.js	안 돎			2026-12-30T18:25	long
+test-move-soa.js	안 돎			2026-12-30T21:46	long
+test-nippon-boot.js	안 돎			2026-12-30T21:11	long
+test-onb-blackbox.js	안 돎			2026-12-30T21:11	long
+test-onboarding.js	초록	105			-
+test-recut.js	안 돎			2026-12-30T21:35	long
+test-resume-one.js	안 돎			2026-12-30T21:11	long
+test-resume-slice.js	안 돎			2026-12-30T21:11	long
+test-return-resume.js	안 돎			2026-12-30T21:11	long
+test-route-persist.js	못 끝남(10분)	600	25분 시한 초록 74/0		-
+test-route-sig.js	안 돎			2026-12-30T21:11	long
+test-save-periodic.js	안 돎			2026-12-30T21:35	long
+test-save-race.js	초록	147			long
+test-sbc-blind.js	초록	595			long
+test-seed-hp.js	안 돎			2026-12-30T21:11	long
+test-site-memo.js	못 끝남(10분)	600			-
+test-slot-keep.js	안 돎			2026-12-30T21:11	long
+test-static-cache.js	초록	17			-
+test-t1000-chunk-restart.js	안 돎			2026-12-30T21:11	long
+test-t1013-band-day.js	초록	508			long
+test-t1034-caravan-keep.js	안 돎			2026-12-30T21:11	long
+test-t1043-gate-house.js	못 끝남(10분)	600			-
+test-t1092-handoff-back.js	안 돎			2026-12-30T21:46	long
+test-t1130-hosted.js	초록	76			-
+test-t1144-life-event.js	안 돎			2026-12-30T21:11	long
+test-t1243-farm-on.js	안 돎			2026-12-30T21:11	long
+test-t1306-migrate-food.js	안 돎			2026-12-30T21:11	long
+test-t1308-resume.js	못 끝남(10분)	600			-
+test-t1322-verify-night.js	못 끝남(10분)	601			-
+test-t1334-bundle.js	안 돎			2026-12-30T21:46	long
+test-t1342-gate-home.js	안 돎			2026-12-30T21:11	long
+test-t1345-body-day.js	안 돎			2026-12-30T18:25	long
+test-t1348-loop.js	초록	153			-
+test-t1351-mine-clock.js	못 끝남(10분)	601	25분 시한 초록 4/0 · 799초		long
+test-t1365-work.js	못 끝남(10분)	601			-
+test-t1372-resume.js	못 끝남(10분)	600	25분 시한 초록 7/0		long
+test-t1374-farm-winter.js	못 끝남(10분)	601	25분 시한 초록 5/0 · 790초		long
+test-t1382-resume-body.js	못 끝남(10분)	600			-
+test-t1392-first-lot.js	안 돎			2026-12-30T21:35	long
+test-t1399-tok.js	못 끝남(10분)	600			-
+test-t1401-walk-map.js	초록	453			long
+test-t1403-small-hut.js	안 돎			2026-12-30T21:11	long
+test-t1403-walk-arrow.js	안 돎			2026-12-30T23:13	long
+test-t1415-wakeq.js	안 돎			2026-12-30T21:46	long
+test-t1416-hunt-body2.js	초록	128			long
+test-t1432-npc-death.js	안 돎			2026-12-30T21:11	long
+test-t1433-terr-rows.js	초록	424			long
+test-t1446-view-index.js	초록	94			-
+test-t1453-load.js	초록	371			-
+test-t1457-no-k-death.js	초록	83			long
+test-t1461-beast-unseen.js	안 돎			2026-12-30T21:11	long
+test-t1471-land-fit.js	안 돎			2026-12-30T21:11	long
+test-t1493-road-box.js	안 돎			2026-12-30T21:46	long
+test-t1497-lab-map.js	초록	125			long
+test-t1529-road-drop.js	안 돎			2026-12-30T21:11	long
+test-t1553-welcome-box.js	초록	294			-
+test-t1564-hunter-sparse.js	초록	164			long
+test-t1582-lack-order.js	안 돎			2026-12-30T21:46	long
+test-t1642-wood-share.js	안 돎			2026-12-30T21:11	long
+test-t1710-fuel-forest.js	초록	383			long
+test-t1734-cut-cap.js	초록	386			long
+test-t1746-sapling-value.js	초록	372			long
+test-t1773-market-leave.js	안 돎			2026-12-30T21:11	long
+test-t1775-save-now.js	안 돎			2026-12-30T21:11	long
+test-t1827-snap-boundary.js	안 돎			2026-12-30T21:11	long
+test-t1903-snap-cheap.js	안 돎			2026-12-30T21:11	long
+test-t1908-snap-ss-install.js	안 돎			2026-12-30T21:46	long
+test-t1942-snap-lean.js	안 돎			2026-12-30T21:11	long
+test-t1970-resume-full.js	못 끝남(10분)	600			-
+test-t1996-door-journal-write.js	안 돎			2026-12-30T21:46	long
+test-t2001-door-journal-boot.js	안 돎			2026-12-30T21:46	long
+test-t2019-dist-cache.js	초록	586			long
+test-t2040-seed-cache.js	초록	305			long
+test-t2042-door-debt.js	안 돎			2026-12-30T21:46	long
+test-t2044-welcome-once.js	안 돎			2026-12-30T21:46	long
+test-t2063-kill-boot.js	안 돎			2026-12-30T21:46	long
+test-t2073-known-save.js	안 돎			2026-12-30T18:25	long
+test-t2077-resume-100.js	안 돎			2026-12-30T18:25	long
+test-t2089-launch-now.js	안 돎			2026-12-30T21:11	long
+test-t2092-fire-feed-save.js	안 돎			2026-12-30T21:35	long
+test-t2097-resume-at-stop.js	안 돎			2026-12-30T21:46	long
+test-t2127-boot-day-ruler.js	안 돎			2026-12-30T21:11	long
+test-t2132-road-day-resume.js	안 돎			2026-12-30T18:25	long
+test-t2134-wake-meal.js	안 돎			2026-12-30T21:11	long
+test-t2156-jump-walk.js	안 돎			2026-12-30T21:11	long
+test-t2161-wake-water.js	안 돎			2026-12-30T21:11	long
+test-t2182-water-legs.js	안 돎			2026-12-30T21:46	long
+test-t2192-freeze-clocks.js	안 돎			2026-12-30T21:11	long
+test-t2262-reach-hint.js	안 돎			2026-12-30T21:46	long
+test-t2276-meat-kcal-price.js	안 돎			2026-12-30T21:11	long
+test-t2282-food-reach.js	안 돎			2026-12-30T23:13	long
+test-t2304-fish-ladder.js	안 돎			2026-12-30T23:13	long
+test-t2311-food-kcal-price.js	안 돎			2026-12-30T21:11	long
+test-t2315-winter-ladder.js	안 돎			2026-12-30T23:13	long
+test-t2316-winter-twig.js	안 돎			2026-12-30T23:13	long
+test-t2317-winter-reed.js	안 돎			2026-12-30T23:13	long
+test-t2320-cook-hold.js	안 돎			2026-12-30T21:11	long
+test-t2322-ladder-take.js	안 돎			2026-12-30T23:13	long
+test-t2325-far-lane.js	안 돎			2026-12-30T21:11	long
+test-t2342-offseason-sites.js	안 돎			2026-12-30T21:11	long
+test-t2351-ret-defer.js	안 돎			2026-12-30T18:25	long
+test-t2373-resume-ss.js	안 돎			2026-12-30T21:11	long
+test-t2422-lot-edge.js	안 돎				-
+test-t2424-lot-way.js	안 돎			2026-12-30T23:13	long
+test-t2433-far-way.js	안 돎			2026-12-30T23:13	long
+test-t969-shelter-day.js	안 돎			2026-12-30T21:11	long
+test-t986-bandit-day.js	안 돎			2026-12-30T21:11	long
+test-terr-persist.js	못 끝남(10분)	600			-
+test-tick-slicer.js	안 돎			2026-12-30T21:11	long
+test-vil-fast.js	안 돎			2026-12-30T18:25	long
+test-village-boot-mem.js	초록	557			long
+test-village-label.js	초록	157			long
+test-village-only.js	안 돎			2026-12-30T21:35	long
+test-war-world.js	안 돎			2026-12-30T21:46	long
