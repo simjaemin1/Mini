@@ -238,11 +238,21 @@ function _t2311Foods() {   // 넣기 표에서 열량 있는 먹을 것(곡식 �
   for (const [it, c] of Object.entries(M)) if (c !== 'food' && it !== 'food' && (Number(K.kcalOf(it)) || 0) > 0) out.push(it);
   return out;
 }
+// ★★[T2480 2026-12-31 · PM 카드 · 손잡이 `T2480_GI_TURN` 켬 기본 · `=0` = 종전(부를 때마다 다시 셈)] **규칙 품목 표를 한 호출 줄기(이벤트 고리 한 번) 안에서는 한 번만 센다.**
+//   왜(보고/T2480): 손님이 마을 창을 열면 존이 100 ~ 377 ms 멎었다. 창 짓기 셈의 3분의 2가 이 표의 지문(넣기 표 품목마다 `kcalOf`)이다 — 시세표가 품목마다 부탁 줄을 다시 읽고(`takeCap` → `reservedRewards`),
+//     부탁 줄마다 이 표를 부른다. 답은 늘 같은 표였다.
+//   왜 안전한가: 표의 재료(넣기 표 · 열량 표 · 조리 표)는 존 모듈이 실리는 동안만 찬다. 그 동안(이벤트 고리가 돌기 전)은 `_t2480Live` 가 거짓이라 종전대로 부를 때마다 센다. 그 뒤에도 고리가 한 번 돌 때마다 다시 센다.
+const T2480_GI_TURN = typeof setImmediate === 'function' && typeof process !== 'undefined' && !!process.env && process.env.T2480_GI_TURN !== '0';
+let _t2480Live = false, _t2480Same = false;   // 고리가 돌기 시작했나 · 이 줄기에서 이미 셌나
+if (T2480_GI_TURN) { const t = setImmediate(() => { _t2480Live = true; }); if (t.unref) t.unref(); }
+function _t2480Mark() { if (!T2480_GI_TURN || !_t2480Live || _t2480Same) return; _t2480Same = true; const t = setImmediate(() => { _t2480Same = false; }); if (t.unref) t.unref(); }
 function t2276GameItems() {   // 사냥 고기 품목(날것 · 익힌 것 · 훈제) — 표의 주인은 `game-meat.js`(사본 0) · ★[T2311] 켬 = + 열량 있는 먹을 것 전부
+  if (_t2480Same && _t76Set) return _t76Set;   // ★[T2480]
   if (T2311_ON && _t2311Map) {   // 넣기 표 · 열량 표가 늦게 차므로 지문(품목 수 + 열량 붙은 수)이 바뀌면 다시 센다(같은 지문 = 같은 표 · 매 견적에 다시 안 셈)
     let M = null; try { M = _t2311Map(); } catch (e) {}
     const F = _t2311Foods();
     const st = (M ? Object.keys(M).length : 0) + ':' + F.length;
+    _t2480Mark();   // ★[T2480]
     if (_t76Set && st === _t2311Stamp) return _t76Set;
     const s = _t2276Meat(); for (const k of F) s.add(k);
     _t2311Stamp = st; return (_t76Set = s);
