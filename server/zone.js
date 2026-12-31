@@ -22107,7 +22107,7 @@ const T2262_GAP_MS = 1000;   // = tickDowned 박자("1초에 한 번")
 const _T2262_KINDS = new Set(['water', 'rock', 'food', 'twig', 'reed', 'fish', 'cook', 'vein', 'tree', 'ores', 'tidal', 'trip', 'stash', 'lot', 'home', 'pile', 'spot']);   // ★[T2282] 먹을 것 더함 · ★[T2304] 낚시 사다리 넷(잔가지 · 갈대 · 낚을 물 · 굽는 불)
 const _t2262Q = [];           // [{ p(몸), pid(playerId), kind, S, x, y, ms, slices }]
 const _t2262Last = new Map(); // 'pid|kind' → 물은 때
-const _t2262Stat = { asks: 0, gated: 0, out: 0, answered: 0, none: 0, ms: [], sliceMax: 0, slicesMax: 0, resent: 0, slice: 0 };
+const _t2262Stat = { asks: 0, gated: 0, out: 0, answered: 0, none: 0, ms: [], sliceMax: 0, slicesMax: 0, resent: 0, slice: 0, idle: 0, idleMs: 0, idleLate: 0 };
 function _t2262Known(x, y) {
   for (const v of (SimVillages.clientVillages() || [])) {
     if (!v || !Number.isFinite(v.cx) || !Number.isFinite(v.cy)) continue;
@@ -23151,6 +23151,29 @@ function _t2325Front() {
   _t2325FarTurn = !_t2325FarTurn;
   const i = _t2325FarTurn ? f : n;
   if (i > 0) _t2262Q.unshift(_t2262Q.splice(i, 1)[0]);
+}
+// ★★[T2477 2026-12-31 · PM 카드] 칸 물음을 틱과 틱 사이의 노는 시간에도 푼다.
+//   왜(보고/T2477): 켠 겨울에 손님 열둘이 흩어져 놀면 줄이 한 번도 안 비고 첫 답이 가운뎃값 15초 · 90 % 95초였다. 틱 몫은 2 ms(본문이 10 ms 를 넘으면 0.5 ms)라
+//   길 셈이 초마다 46 ~ 49 ms 뿐인데, 틱 본문은 6 ~ 10 ms 라 다음 틱까지는 놀았다.
+//   꼴: 틱이 끝나면 2 ms 조각을 `setImmediate` 로 하나씩 — 조각 사이마다 손님 입력 · 저장이 끼어든다. 틱 시작 뒤 3/4 간격에서 멈추고, 앞 틱이 밀렸으면 그 틈은 안 돈다.
+//   상한 = 초마다 `T2477_IDLE` ms(틈마다 상한 ÷ 틱 수). 존 여럿이 한 기계에서 돌므로 노는 시간을 다 쓰지 않는다. 줄 차례 · 답은 그대로. `T2477_IDLE=0` = 종전.
+//   300 인 까닭: 그 판 두 바퀴에서 첫 답 90 % 가 끔 90 · 84초 → 150 이면 17 · 20초(기준 20초에 걸림) → 300 이면 8 · 7초. 실제로 쓴 것은 초마다 110 ms 남짓이다.
+const T2477_IDLE = Math.max(0, +(process.env.T2477_IDLE || 300) || 0), T2477_GAP = T2477_IDLE / TICK_HZ, T2477_END = 0.75, T2477_LATE = 1.5;
+let _t2477H0 = null, _t2477Run = false, _t2477Left = 0;
+function _t2477Ms(h0) { const h = process.hrtime(h0); return h[0] * 1e3 + h[1] / 1e6; }
+function _t2477Idle(h0) {
+  const p0 = _t2477H0, late = !!p0 && _t2477Ms(p0) - _t2477Ms(h0) > TICK_MS * T2477_LATE; _t2477H0 = h0;
+  if (!T2477_IDLE || !_t2262Q.length) return;
+  if (late) { _t2262Stat.idleLate++; _t2477Left = 0; return; }
+  _t2477Left = T2477_GAP; if (_t2477Run) return;
+  _t2477Run = true; setImmediate(_t2477Step);
+}
+function _t2477Step() {
+  const left = Math.min(_t2477Left, TICK_MS * T2477_END - _t2477Ms(_t2477H0));
+  if (!(left > 0) || !_t2262Q.length || shuttingDown) { _t2477Run = false; return; }
+  _t2262Stat.idle++;
+  const h0 = process.hrtime(); _t2262Tick(Math.min(2, left)); const ms = _t2477Ms(h0); _t2477Left -= ms; _t2262Stat.idleMs += ms;
+  setImmediate(_t2477Step);
 }
 function _t2262Tick(budgetMs) {
   while (_t2262Q.length && budgetMs > 0) {
@@ -25603,6 +25626,7 @@ setInterval(() => {
     if (_t678G) _t678WarmTick(_h[0] * 1e3 + _h[1] / 1e6); }   // ★[T679 ③] 짓는 틱 · 안 짓는 틱(문 그래프 켬·견줌만)
   if (_t1455Pend.size) _t1455PendTick();   // ★[T1455] 끊김을 기다리는 다리(위에 몸) — 1초마다 본다(없으면 무동작)
   TB.end();   // ★[T687] 틱 밖(하네스·HTTP·타이머)은 문 제 예산 그대로
+  _t2477Idle(_tickHr0);   // ★[T2477] 틱이 끝나고 남는 시간에 칸 물음을 이어 푼다
 }, TICK_MS);
 
 // ★[낚시 v2] 입질·만료 폴링 — 찌가 흔들리는 순간과, 창을 그냥 지나친 순간을 서버가 알린다.
