@@ -4877,10 +4877,17 @@ function onbPayPack(I, p) {
 //   지고 가는 것: 이 걸음에 쓸 몫(`onbSpare`) · 먹을 것 · 물그릇 · 연장(가방 수에 안 든다) · 이웃에 낼 몫 · 부탁 물건 · 잔가지 · 풀 · 자갈 셋씩. 먹고 마신 뒤 바로 할 일에 쓸 것도(나무를 두고 물로 가면 물가에서 나무를 또 벤다) — 집터에서 움집을 올리는 단계 몫만 두고 간다.
 //   집터 바닥 짐은 안 사라지고(서버 `T2224` · 그 켬이 없으면 안 선다), 움집 단계는 둔 것을 가진 것으로 센다(`onbHomePlan` · `onbHutAhead`) → 다시 캐거나 만들지 않고 돌아와 줍는다.
 const ONB_HAUL_BTN = 6;   // 초 — 놓기 단추 + 줍기 단추(손님 60분 판: 하나 3초)
+//   갈대 칸은 물음표 없이 글로만 걸음을 말한다 — 받아 둔 답에서 읽는다. 물가에서 받은 "5걸음"은 집터에 돌아온 뒤 새 답이 올 때까지 남으므로(겨울 임업1 두 판), 걸어온 만큼 어긋나면 그 갈대까지 곧은 거리로 본다.
+function onbReedAt(I) {   // → { x, y, steps } | null
+  const A = I.reedWas ? I.reedWas() : null, me = I.me, off = I.off || { x: 0, y: 0 }, cell = I.wordsCell > 0 ? I.wordsCell : 32; if (!A || !A.ok || A.out || !me) return null;
+  const x = (A.here ? A.x : A.ex) + off.x, y = (A.here ? A.y : A.ey) + off.y; if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
+  const gone = Number.isFinite(A.x) ? Math.hypot(A.x + off.x - me.x, A.y + off.y - me.y) / cell : 0;
+  return { x, y, steps: Math.max(Math.hypot(x - me.x, y - me.y) / cell, (A.here ? 0 : +A.steps || 0) - gone) };
+}
 function onbHaulOff(I, p) {
   const C = I.carry, L = I.packLot, s = I.state || {}, use = onbStepUse(I, p) || {};
   if (!I.lotFloor || !L || !L.on || !C || !(C.cap > 0) || !(C.kg > C.cap) || s.own || p.hutFix) return null;
-  const F = onbNearAt(I, p), f = F ? F.steps : 0; if (!(f > 0)) return null;
+  const F = (p.noun === ONB_REED_NOUN && !p.target && onbReedAt(I)) || onbNearAt(I, p), f = F ? F.steps : 0; if (!(f > 0)) return null;
   const fed = p.body || p.selfFood || p.stage === 'eat', q = fed ? onbNextPlan0(Object.assign({}, I, { bodyNeed: null, reach: null })) : null, qu = (q && q.noun !== '움집터' && !q.lotTake) ? onbStepUse(I, q) || {} : {};   // 서버에 새 칸 물음을 내지 않는다
   const FX = I.foodFx || {}, raw = {}, home = {}, FL = I.firstLot || {}; for (const r of Object.values(I.cookRecipes || {})) if (r && r.forItem) raw[r.forItem] = 1;
   if (!I.myHut) for (const o of [].concat(((FL.stages || {}).small || []).map((x) => x.need), Object.values(FL.recipes || {}).map((x) => x.from))) for (const k of Object.keys(o || {})) home[k] = 1;   // 여기서 쓸 재료 — 이것부터 두고 간다

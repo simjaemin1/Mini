@@ -37,11 +37,15 @@ function client(src) {
 const T = (p) => (p.guide || []).map((g) => (g && g.k ? `[${g.k}]` : g)).join(''), reed = (n) => ({ stage: 'build', homeStep: true, item: '풀 모으기', guide: ['풀을 모으십시오.'], use: { fiber: 3 }, target: E(n), noun: '갈대 물가' }), water = (n) => ({ stage: 'drink', body: 'thirst', item: '물 찾기', guide: ['목이 마릅니다.'], target: E(n) });
 //   칸이 내려놓으라는 대로 끝까지 — [이름 수 …] · 남은 가방
 function drops(C, o) { const bag = Object.assign({}, o.bag), L = [], G = []; for (let i = 0; i < 12; i++) { const p = C.haul(Object.assign({}, o, { bag })); if (!p.haul) return { L, bag, p, G }; G.push(T(p)); L.push(`${p.dropLot.item} ${p.dropLot.n}`); bag[p.dropLot.item] -= p.dropLot.n; if (!(bag[p.dropLot.item] > 0)) delete bag[p.dropLot.item]; } return { L, bag, G, loop: true }; }
+const reedA = () => Object.assign(reed(0), { target: null }), RA = (at, n) => ({ kind: 'reed', ok: true, dir: '북쪽', n: 5, steps: n, x: at.x, y: at.y, ex: at.x, ey: at.y - n * S });   // 서버 답 — 물은 자리 x y · 끝 칸 ex ey
 const HEAVY = { rafter: 6, wood: 5, stone: 5, pebble: 23, twig: 4 };   // 지난 겨울 임업1 손님의 가방
 
 const SAY = [   // [이름, 물음, 두고 간 것]
   ['① 갈대 230걸음 · 나뉜 더미 다섯', { p: reed(230), bag: HEAVY }, 'wood 5 · stone 5'],
   ['① 물 200걸음', { p: water(200), q: reed(230), bag: HEAVY }, 'wood 5 · stone 5'],
+  ['① 갈대 칸의 진짜 꼴 — 목표 없이 서버 답 230걸음', { p: reedA(), bag: HEAVY, I: { reedWas: () => RA(SITE, 230) } }, 'wood 5 · stone 5'],
+  ['① 물가에서 받은 낡은 답 "5걸음"을 든 채 집터에', { p: reedA(), bag: HEAVY, I: { reedWas: () => RA(E(0, -225), 5) } }, 'wood 5 · stone 5'],
+  ['② 서버 답 갈대 4걸음', { p: reedA(), bag: HEAVY, I: { reedWas: () => RA(SITE, 4) } }, ''],
   ['② 갈대 6걸음', { p: reed(6), bag: HEAVY }, ''],
   ['② 24 kg', { p: reed(230), bag: { rafter: 6, wood: 3, stone: 1 } }, ''],
   ['② 집터에서 30걸음 밖', { p: reed(230), bag: HEAVY, at: E(-30) }, ''],
