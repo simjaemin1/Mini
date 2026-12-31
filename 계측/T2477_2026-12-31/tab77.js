@@ -1,0 +1,18 @@
+// [T2477] node tab77.js <판 폴더…> — 물음 → 답 초. 첫 = 그 손님이 그 갈래(+ 같은 대상)를 처음 물은 답 · 모두 = 답을 기다린 물음마다(되묻기는 앞 물음의 때부터)
+'use strict';
+const fs = require('fs'), path = require('path'), V = process.env.V === '1', pc = (L, f) => { if (!L.length) return '-'; const s = L.slice().sort((a, b) => a - b); return s[Math.min(s.length - 1, Math.floor(s.length * f))].toFixed(1); }, tri = (L) => `${pc(L, .5)} · ${pc(L, .9)} · ${pc(L, 1)}`;
+for (const d of process.argv.slice(2)) {
+  const R = fs.readFileSync(path.join(d, 'z.jsonl'), 'utf8').trim().split('\n').map(JSON.parse), W = new Map(), F = {}, A = {}, U = {}, seen = new Set(), q = [], tick = [], mk = {}, gap = [], cpu = []; let ls = null, cp = null, peak = 0, busy = 0, rss = 0, end = R[R.length - 1].t, last = {};
+  for (const r of R) { if (r.p) last[r.p] = r.t;
+    if (r.k === 'a') { const T = ['ores', 'vein'].includes(r.kind) ? '' : r.item || '', k = r.p + '|' + r.kind, w = W.get(k); if (w && w.T === T) w.l = r.t; if (!w || w.T !== T) { if (w) (U[r.kind] = U[r.kind] || []).push((r.t - w.t) / 1000); W.set(k, { t: r.t, l: r.t, T }); } }
+    else if (r.k === 'h') { const k = r.p + '|' + r.kind, w = W.get(k); if (!w) continue; const s = (r.t - w.t) / 1000, id = k + '|' + w.T; (A[r.kind] = A[r.kind] || []).push(s); if (!seen.has(id)) { seen.add(id); (F[r.kind] = F[r.kind] || []).push(s); } W.delete(k); }
+    else if (r.k === 'q') { if (r.on) { q.push(r.n); tick.push(...r.tick); peak = Math.max(peak, r.n); if (r.n) busy++; rss = Math.max(rss, r.rss); if (r.cpu) cpu.push(r.cpu); ls = r; if (r.gap) gap.push(...r.gap); if (r.cp) cp = r.cp; } } else if (r.k === 'm') (mk[r.kind] = mk[r.kind] || []).push(r.n); }
+  let quit = 0; for (const [k, w] of W) { const kind = k.split('|')[1]; if (end - w.l > 10000) { quit++; continue; }   // 화면은 답이 없으면 5초마다 되묻는다 — 되묻기가 10초 넘게 끊겼으면 그 답이 더는 필요 없어진 것
+    (U[kind] = U[kind] || []).push((end - w.t) / 1000); if (!seen.has(k + '|' + w.T)) (F[kind] = F[kind] || []).push((end - w.t) / 1000); }   // 끝까지 못 받은 것 = 기다린 만큼(아래 끝)
+  const all = Object.values(F).flat(), al2 = Object.values(A).flat();
+  console.log(`\n## ${path.basename(d)}  ${fs.readFileSync(path.join(d, 'what.txt'), 'utf8').trim()}`);
+  console.log(`첫 답(가운데 · 90% · 최대 초) ${tri(all)} (${all.length} · 그만 물음 ${quit}) | 모두 ${tri(al2)} (${al2.length}) | 줄 평균 ${(q.reduce((a, b) => a + b, 0) / q.length).toFixed(1)} 최대 ${peak} 찬 초 ${Math.round(busy / q.length * 100)}% | 틱 ms ${tri(tick)} 99% ${pc(tick, .99)} | 메모리 ${rss} | 지도 ${Object.entries(mk).map(([k, L]) => `${k} ${L.length}벌(다시 ${L.filter((n) => n > 1).length})`).join(' ')}`);
+  if (gap.length) console.log(`  틱 사이 ms ${tri(gap)} 99% ${pc(gap, .99)} · 40 넘음 ${(gap.filter((x) => x > 40).length / gap.length * 100).toFixed(1)}%`); if (cp) { const S = Object.values(cp).reduce((a, b) => a + b, 0); console.log(`  셈 ms 모두 ${S} (초마다 ${(S / q.length).toFixed(0)}): ` + Object.entries(cp).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${Math.round(v / S * 100)}%`).join(' · ')); }
+  { const f = path.join(d, 'in.json'), I = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')).filter((x) => x[0] > 30).map((x) => x[1]) : []; if (cpu.length) console.log(`  존 CPU 초마다 ${pc(cpu, .5)} ms(90% ${pc(cpu, .9)}) | 틱 사이 셈 초마다 ${Math.round(ls.idle / cpu.length)} ms · 밀려 건너뜀 ${ls.late}` + (I.length ? ` | 이동 입력 → 답 ms ${tri(I)} 99% ${pc(I, .99)} (${I.length})` : '')); }
+  if (V) for (const k of [...new Set([...Object.keys(A), ...Object.keys(U)])].sort()) console.log(`  ${k.padEnd(6)} 첫 ${tri(F[k] || [])} (${(F[k] || []).length}) | 모두 ${tri(A[k] || [])} (${(A[k] || []).length}) | 못 받음 ${(U[k] || []).map((x) => x.toFixed(0)).join(',')}`);
+}
