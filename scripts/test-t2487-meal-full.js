@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @regress
-// @bait 3
+// @bait 4
 // === scripts/test-t2487-meal-full.js — 시작한 끼니는 채우고 떠난다 · 낼 몫의 나무로 불을 안 피운다 (T2487) ===
 // ★왜 [지시 T2487] 배고픔 표시는 허기 51 에 켜지고 59 에 꺼진다. 꺼지자마자 떠나게 해 2분 반 만에 또 섰다(끼니 사이 123번 가운데 85번이 4분 안). 이웃에 낼 나무 15개를 다 모은 뒤 그 가운데 3개로 모닥불을 피우게 했다.
 // 제품 칸(`onbNextPlan`)과 기억(`onbFishPileNote`)을 vm 에 그대로 올려 부른다. 몸 깎임 · 굽는 때 · 표시가 켜지고 꺼지는 자리는 서버 정본에서.
@@ -35,7 +35,7 @@ function clientRun(src) {
     return { state: { vid: 1 }, greet: { vid: 1, lines: ['', '지금은 급한 일이 없네.'], quest: o.quest }, nearVid: null, me, off: { x: 0, y: 0 }, anchor: (id) => (id === 2 ? Object.assign(at(-300), { name: '이웃' }) : null), itemKo: (k) => ko[k] || k, words: DW.dirWord, wordsCell: CELL, wordsNear: 10, foodFx: FX, bag: o.bag, trip: o.trip,
       toolCfg: { bare: {}, verbs: { chop: { ko: '나무 베기', act: '벨', ok: ['crude_axe'], make: 'crude_axe', gives: 'wood' } }, via: { wood: { verb: 'chop', res: 'tree' } } }, bodyNeed: { thirst: 0, hunger: o.st, cold: o.cold }, boardFood: () => null,
       nearRes: (k) => (k && k.indexOf('tree') >= 0 && o.tree != null ? Object.assign(at(o.tree), { res: 'tree' }) : null), recipes: { crude_rod: { cost: { twig: 1, fiber: 2 }, label: '막대 낚싯대' }, crude_axe: { cost: { twig: 1, fiber: 2 }, label: '급조 돌도끼' } }, bldRecipes: { item_campfire: { wood: 3, _buildType: 'campfire' } }, cookRecipes: CR,
-      tools: [{ id: 'r1', type: 'crude_rod', d: 25 }, { id: 'a1', type: 'crude_axe', d: 25 }], held: o.held, fishWater: () => (o.water == null ? null : wd < 1 ? { adj: true } : Object.assign({ adj: false }, at(o.water))), winterOff: true, fed: true, day: true, hunger: o.H, homeOwn: false, mealUp: o.up,
+      tools: [{ id: 'r1', type: 'crude_rod', d: 25 }, { id: 'a1', type: 'crude_axe', d: 25 }], held: o.held, fishWater: () => (o.water == null ? null : wd < 1 ? { adj: true } : Object.assign({ adj: false }, at(o.water))), winterOff: true, fed: true, day: true, hunger: o.H, thirst: 90, homeOwn: false, mealUp: o.up,
       fishPile: { st: o.st, go: false, drain: Body.decayRate(o.H, 2880), sps: 2, cookSec: COOK, fishSec: FISH, slow: o.slow, at: { x: me.x, y: me.y } }, myFire: F && { x: F.x, y: F.y, lit: true, hrs: 3 }, cookHere: by, cookJob: o.job && Object.assign({ sec: o.job.left * COOK, label: '구운 붕어', near: by, at: F }, o.job),
       reach: (k) => (k === 'food' || k === 'cook' ? { ok: false } : null) }; };
   const say = (p) => (p ? { sf: p.selfFood || '', item: p.item, eat: p.food || '', more: !!p.mealMore, use: (p.use && p.use.wood) || 0, t: (p.guide || []).map((q) => (q && q.k ? `[${q.k}]` : q)).join('') } : { sf: '', item: '', eat: '', use: 0, t: '' });
@@ -48,7 +48,7 @@ function clientRun(src) {
   // ②
   r.bake = one({ bag: { crucian: 4 } }); r.bakeFar = one({ bag: { crucian: 4 }, fire: 40, water: null }); r.queue = one({ bag: { crucian: 4 }, job: { left: 1, n: 1, h: G1, done: false } }); r.take = one({ H: 81, bag: {}, job: { left: 0, n: 1, h: G1, done: true } }); r.back = one({ H: 63, d: 40, job: { left: 0, n: 5, h: 5 * G1, done: true } });
   // ③
-  r.fish = one({}); r.slow = [[12, 12, 12], [20, 25], [48, 48, 48], []].map((l) => { Cx.__R = { last: l.map((q) => [q, G1]), w: 0 }; return run(`typeof onbFishSlow === 'function' && onbFishSlow(__R, ${COOK}, ${Body.decayRate(65, 2880)})`); }).concat((() => { Cx.__R = { last: [[12, G1]], w: 90 }; return run(`typeof onbFishSlow === 'function' && onbFishSlow(__R, ${COOK}, ${Body.decayRate(65, 2880)})`); })());
+  r.fish = one({}); r.slow = [[12, 12, 12], [20, 25], [48, 48, 48], []].map((l) => { Cx.__R = { last: l.map((q) => [q, G1]), w: 0 }; return run(`typeof onbFishSlow === 'function' && onbFishSlow(__R, ${COOK}, ${Body.decayRate(65, 2880)})`); }).concat((() => { Cx.__R = { last: [[12, G1]], w: 90 }; return run(`typeof onbFishSlow === 'function' && onbFishSlow(__R, ${COOK}, ${Body.decayRate(65, 2880)})`); })(), [60, 100].map((w) => { Cx.__R = { last: [[20, 5 * G1], [30, G1], [30, 5 * G1]], w }; return run(`typeof onbFishSlow === 'function' && onbFishSlow(__R, ${COOK}, ${Body.decayRate(65, 2880)})`); }));
   r.slowBake = one({ slow: true, job: { left: 2, n: 2, h: 2 * G1, done: false } }); r.fishNo = { '불이 멂': one({ fire: 40 }), '물이 멂': one({ d: 40, fire: 40 }), '뜸함': one({ slow: true }), '물고기 부탁': one({ quest: { item: 'crucian', remain: 6 }, bag: { crucian: 3 } }) };
   // ④ 한 끼 — 불 곁 물가에서 시작해, 떠난 뒤 다시 배고픔이 설 때까지
   { let H = ON - 0.5, st = 1, t = 0, bag = {}, job = null, left = null, back = null, H1 = 0, k = 0; run('(typeof onbMealUp !== "undefined") && (onbMealUp = false)');
@@ -61,10 +61,11 @@ function clientRun(src) {
     r.live = { 끼니분: +((left == null ? NaN : left) / 60).toFixed(1), 떠난허기: +H1.toFixed(1), 다시분: back == null ? null : +((back - left) / 60).toFixed(1) }; }
   // ⑤ 날 물고기를 든 채 물가에서 배고픔 — 아는 불 없음
   const T15 = { vid: 2, name: '이웃', item: 'wood', n: 15, got: true, no: [] }, raw = { crucian: 30 }, f = (wood, x) => one(Object.assign({ st: 1, H: 48, fire: null, held: 'a1', up: false, trip: T15, bag: Object.assign({ wood }, raw) }, x));
-  r.keep = f(15); r.put = { '열여덟 개': f(18), '모으는 중': f(9, { trip: Object.assign({}, T15, { got: false }) }), '나무 모름': f(15, { tree: null }), '허기 낮음': f(15, { H: 40 }), '급하게 추움': f(15, { cold: 2 }), '이웃 길 아님': f(15, { trip: null }) };
+  r.keep = f(15); r.keep40 = f(15, { H: 40 }); r.near = [-240, -220].map((d) => f(15, { d, water: d + 40, tree: d + 6 })); r.put = { '열여덟 개': f(18), '모으는 중': f(9, { trip: Object.assign({}, T15, { got: false }) }), '나무 모름': f(15, { tree: null }), '허기 낮음': f(15, { H: 37 }), '급하게 추움': f(15, { cold: 2 }), '이웃 길 아님': f(15, { trip: null }) };
   return r;
 }
 const T = {
+  n: (r) => r.near.every((q) => /이웃/.test(q.item) && /배는 그다음에/.test(q.t)),
   a: (r) => r.eat.eat === GR && r.eat.more && /^배를 더 채우고 떠나십시오\. /.test(r.eat.t) && Object.values(r.eatNo).every((q) => !q.eat && !q.more),
   b: (r) => r.queue.sf === 'cook' && r.queue.more,
   d: (r) => r.live.떠난허기 >= 79 && r.live.다시분 >= 4,
@@ -78,17 +79,19 @@ ok(JSON.stringify(R.mem) === '[false,true,true,false]', '① 기억 — 표시�
 ok(R.bake.sf === 'cook' && R.bake.more && !R.bakeFar.more && R.take.sf === 'collect' && R.take.more && R.back.sf === 'collect' && R.back.more, '② 불 곁이면 마저 굽기 · 불이 멀면 가던 길 · 다 구워진 것은 받고 떠남', [R.bake, R.bakeFar, R.take, R.back].map((q) => q.item).join(' · '));
 ok(T.b(R), '② 굽는 중에도 가방의 물고기를 이어 검', R.queue.item);
 ok(R.fish.sf === 'fish' && R.fish.more && Object.values(R.fishNo).every((q) => !q.more), '③ 가방이 비면 물가와 불이 다 곁일 때만 더 낚기', `${R.fish.t} | ${its(R.fishNo)}`);
-ok(JSON.stringify(R.slow) === '[false,false,true,false,true]' && R.slowBake.sf !== 'fish', '③ 요사이 한 마리에 48초씩 걸리거나 90초째 안 물면 느림 — 굽는 동안에도 더 안 낚음', `${JSON.stringify(R.slow)} · ${R.slowBake.item}`);
+ok(JSON.stringify(R.slow) === '[false,false,true,false,true,false,true]' && R.slowBake.sf !== 'fish', '③ 요사이 한 마리에 48초씩 걸리거나 한 마리에 든 초의 세 배째 안 물면(큰 물고기 뒤에도) 느림 — 굽는 동안에도 더 안 낚음', `${JSON.stringify(R.slow)} · ${R.slowBake.item}`);
 ok(T.d(R), '④ 한 끼 — 80 까지 채우고 떠나 4분 안에 다시 안 섬', JSON.stringify(R.live));
-ok(T.e(R), '⑤ 낼 나무 15개는 두고 3개를 더 모음', R.keep.t);
+ok(T.e(R) && R.keep40.use === R.keep.use && /나무 모으기/.test(R.keep40.item), '⑤ 낼 나무 15개는 두고 3개를 더 모음 · 허기 40 에도', R.keep.t);
+ok(T.n(R), '⑤ 이웃 마을이 60 · 80걸음 앞이면 나무를 더 모으지 않고 내러 감 — 나무와 마을 사이를 안 되돎', R.near.map((q) => q.item).join(' · '));
 ok(Object.values(R.put).every((q) => /\[J\]/.test(q.t) || (q === R.put['급하게 추움'] && /모닥불 피우기/.test(q.item))), '⑤ 남는 나무가 있거나 급하면 종전대로 피움', its(R.put));
 
 console.log('\n미끼');
-const B = { a: ['const mm = onbMealMore(I, K);', 'const mm = null;'], e: ['hold = F ? {} : onbFireHold(I);', 'hold = {};'], b: ['if (!e || (+e.hpDelta || 0) < 0) continue; FX[k] = e;', "if (!e || (+e.hpDelta || 0) < 0 || k === 'food') continue; FX[k] = e;"] };
+const B = { n: ['F = (T && q.holdMore) ? null : onbNearAt(I, q)', 'F = onbNearAt(I, q)'], a: ['const mm = onbMealMore(I, K);', 'const mm = null;'], e: ['hold = F ? {} : onbFireHold(I);', 'hold = {};'], b: ['if (!e || (+e.hpDelta || 0) < 0) continue; FX[k] = e;', "if (!e || (+e.hpDelta || 0) < 0 || k === 'food') continue; FX[k] = e;"] };
 const bait = (k) => { const n = LB.count(LSRC, B[k][0]); let r = null; if (n === 1) { try { r = clientRun(LSRC.replace(B[k][0], () => B[k][1])); } catch (e) { r = null; } } return { n, r }; };   // 사본이 죽은 빨강은 안 셈
-const ba = bait('a'), be = bait('e'), bb = bait('b');
+const ba = bait('a'), be = bait('e'), bb = bait('b'), bn = bait('n');
 ok(ba.n === 1 && ba.r && !T.a(ba.r) && !T.d(ba.r), '미끼 ㉠ 끼니를 잇는 줄을 뺌 → ① ④ 빨강 — 바꾼 자리 1곳', ba.r ? JSON.stringify(ba.r.live) : `${ba.n}`);
 ok(be.n === 1 && be.r && !T.e(be.r), '미끼 ㉡ 낼 몫을 안 뺌 → ⑤ 빨강 — 바꾼 자리 1곳', `${be.n}`);
 ok(bb.n === 1 && bb.r && !T.b(bb.r), '미끼 ㉢ 채울 허기를 모름 → ② 줄에 더 걸기 빨강 — 바꾼 자리 1곳', `${bb.n}`);
+ok(bn.n === 1 && bn.r && !T.n(bn.r), '미끼 ㉣ 앞의 나무까지 걸음으로 견줌 → ⑤ 내러 감 빨강 — 바꾼 자리 1곳', bn.r ? bn.r.near.map((q) => q.item).join(' · ') : `${bn.n}`);
 console.log(`\n${fail ? '✗' : '✓'} ${pass} 통과 · ${fail} 실패`);
 process.exit(fail ? 1 : 0);

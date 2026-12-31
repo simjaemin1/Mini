@@ -1197,10 +1197,11 @@ function onbFirePlan(I, K) {
     const pre = `모닥불에 ${costTxt}가 듭니다. ${nowTxt(m)}`;
     if (tp) {
       tp.guide = [pre].concat(tp.guide);   // ★[T2173] 재료 칸의 "어디서" 한 줄은 이제 `onbToolPlan` 이 단다(같은 글자 · 같은 목표)
+      if (hold[m]) tp.holdMore = true;
       return tp;
     }
     const v = V[w.verb], noun = ko(w.res), at0 = I.nearRes ? I.nearRes([w.res]) : null, at = (at0 && !at0.cut && !at0.land) ? at0 : null;
-    return { stage: 'fire', item: `${ko(m)} 모으기`, noun, target: at ? { x: at.x, y: at.y } : null, ...(hold[m] ? { use } : {}), ...(none ? { noTree: true } : {}),
+    return { stage: 'fire', item: `${ko(m)} 모으기`, noun, target: at ? { x: at.x, y: at.y } : null, ...(hold[m] ? { use, holdMore: true } : {}), ...(none ? { noTree: true } : {}),
       guide: [pre, `${noun} 곁에서 `, K('E'), ` 키로 ${v.act} 수 있습니다.${at ? '' : ' ' + lookTxt(noun, !!(at0 && at0.cut), at0 && at0.land, w.res)}`] };
   }
   const s = where([m]);   // 도구 문이 없는 재료(문 끔 등) — 맨손 출처로
@@ -2810,7 +2811,8 @@ function onbVvReq() {
     return rows.length ? { vid: (typeof vvVid !== 'undefined') ? vvVid : null, rows } : null;
   } catch (e) { return null; }
 }
-const ONB_HOLD_LOW = 44;   // 허기가 여기 밑이면 낼 나무로도 불을 피운다 — 온 마을 셈(보고/T2487 3절): 끝까지 지키면 급한 단계로 내려간 손님이 늘었고 44 에서 안 늘었다
+const ONB_FISH_WAIT = 3;   // 배
+const ONB_HOLD_LOW = 38;   // 허기가 여기 밑이면 낼 나무로도 불을 피운다 — 온 마을 셈(보고/T2487 3절): 끝까지 지키면 급한 단계로 내려간 손님이 늘었고 38 · 40 · 44 에서는 안 늘었다. 60분 판의 겨울 광산4 는 허기 40 에 이웃에 낼 나무를 썼다
 const ONB_MEAL_NEAR = 12;   // ★[T2487] 시작한 끼니를 잇는 둘레(걸음) — 걸어 둔 것을 받으러 되돌아가도 되는 거리
 const ONB_COOK_NEAR = 64;   // ★[T2209] 요리 창 "불 곁" — 서버 시설 반경(`facility.js` 모닥불 range 96)의 안쪽 · 칸 글만 가른다(서버 문은 그대로)
 // ══ ★★[T2399 2026-12-26 · PM 카드] 물고기를 모아서 굽기 — 한 마리마다 불에 다녀오면 먹을수록 진다(보고/T2392 §3-1: 구운 붕어 +3 · 몸은 1분에 2 ~ 3 깎임 · 불까지 70걸음이면 허기 27 → 12) ══════
@@ -3166,11 +3168,12 @@ function onbStashBack(I) {
 let onbMealGo = false;   // ★[T2429] 앞 틱 칸이 시작한 끼니였나(사이에 물 · 추위가 끼는 것은 그대로 · 다른 걸음이 서면 내림)
 let onbMealUp = false;   // ★[T2487] 시작한 끼니를 채우는 중인가
 // ★[T2487] 요사이 낚는 빠르기로는 배가 안 차나 — 요사이 세 마리(지금 기다린 초까지)에서 1초에 버는 허기가 깎이는 허기의 두 배가 안 되면. 굽는 초보다 빨리 낚으면 굽는 초로 센다.
+//     마지막으로 낚은 지가 요사이 한 마리에 든 초의 `ONB_FISH_WAIT` 배를 넘어도 느린 것(큰 물고기 하나를 낚은 뒤 3분을 서서 기다렸다 · 가을 임업1).
 //     뿌리(보고/T2487 4절): 첫 60분 판의 겨울 광산4 가 한 마리에 48초씩 걸리는 물가에서 허기 70 언저리에 24분을 붙들렸다.
 function onbFishSlow(R, cookSec, drain) {
   const L = R.last; if (!L.length || !(drain > 0)) return false;
   const s = L.reduce((a, q) => a + Math.max(q[0], cookSec || 0), 0), h = L.reduce((a, q) => a + q[1], 0);
-  return h < 2 * drain * (s + (R.w > s / L.length ? R.w : 0));
+  return R.w > ONB_FISH_WAIT * s / L.length || h < 2 * drain * (s + (R.w > s / L.length ? R.w : 0));
 }
 let onbFishGo = false, onbCookMs = NaN, onbBakeGo = null;   // ★[T2418] onbBakeGo = 굽는 동안 나선 일(다른 칸이 서면 내림)
 let onbShoreGo = null;   // ★[T2436] 제 불을 놓기로 한 물가(구울 물고기가 없어지면 비움)
@@ -5125,7 +5128,8 @@ function onbNearFirst(I, q) {   // 배고픔 · 목마름이 끊은 일이 더 �
   const full = !!cost && Object.keys(cost).every((k) => Math.floor(bag[k] || 0) >= (cost[k] | 0)), load = need === 'thirst' && !!I.packLot && !I.packLot.on && !!C && C.mv < ONB_CARRY_SLOW;
   const T = I.trip && !I.trip.back && onbTripHas(I, I.trip) ? I.trip : null;
   if (!full && !load && !T && !onbHeardOld(I, s.vid) && !onbHasAsk(I, s)) { onbNearGo = ''; return null; }   // 싼 거르기
-  const J = Object.assign({}, I, { bodyNeed: null, mealGo: false }), p = onbNextPlan0(J), F = onbNearAt(I, q), f = F ? F.steps : ONB_NEAR_FAR, cell = I.wordsCell > 0 ? I.wordsCell : 32;
+  const J = Object.assign({}, I, { bodyNeed: null, mealGo: false }), p = onbNextPlan0(J), F = (T && q.holdMore) ? null : onbNearAt(I, q), f = F ? F.steps : ONB_NEAR_FAR, cell = I.wordsCell > 0 ? I.wordsCell : 32;
+  //   ★[T2487] 낼 나무를 지키느라 불에 쓸 나무를 더 모으는 걸음(`holdMore`)이면 먹을 데를 모르는 것과 같게 본다 — 앞의 나무까지 걸음으로 견주면 나무와 이웃 마을 사이를 몇 초마다 되돌았다(온 마을 셈)
   if (!p || p.body) return null;
   const from = (t, d) => ((F && F.x != null && t) ? Math.max(Math.hypot(F.x - t.x, F.y - t.y) / cell, Math.abs(d - f)) : d + f), v = onbNearSps(I, 0);
   let kind = '', go = 0, sec = 0, was = 0;   // 그 일까지 걸음 · 그 일부터 하고 먹을 것/물에 닿는 초 · 견줄 초 둘
