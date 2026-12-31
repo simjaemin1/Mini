@@ -1,0 +1,665 @@
+# 앞뒤 접속 판(a 종전 · b 지금 · 117초에 정리를 억지로 부름 → 685 ~ 808 ms 멈춤 하나씩은 그것)
+
+## k1a — 접속 16 · 날 바뀜 Infinity ~ Infinity초
+
+### ㉮ 사이: 29초 · 50 넘은 멈춤 33(분마다 67.9) · 가장 긴 것 160 125 104 88 81
+
+### ㉮ 접속 3초: 34초 · 50 넘은 멈춤 81(분마다 143.6) · 가장 긴 것 235 192 176 175 166
+
+### ㉯ 늦은 손님: 7초 · 50 넘은 멈춤 7(분마다 58.5) · 가장 긴 것 108 105 77 74 72
+
+### 평소: 55초 · 50 넘은 멈춤 20(분마다 21.9) · 가장 긴 것 808 211 167 162 159
+
+하루 조각(2 ms 넘은 것): 
+시작 화면 답 ms: 15번 가운데 119.2 · 최대 188 · 모두 1784
+접속 때 청크 켜기 ms: 16번 가운데 61.7 · 최대 163.1 · 모두 903
+접속 받음 → welcome ms: 1239 92 206 75 61 150 109 99 88 111 95 134 143 55 85 79
+누름 → 세계 안 ms: 629 1012 655 640 812 828 2193 1160 1798 1826 2918 2441 3182 3301 4677
+
+## k2b — 접속 16 · 날 바뀜 Infinity ~ Infinity초
+
+### ㉮ 사이: 27초 · 50 넘은 멈춤 27(분마다 59.1) · 가장 긴 것 173 106 105 92 92
+
+### ㉮ 접속 3초: 36초 · 50 넘은 멈춤 82(분마다 138.1) · 가장 긴 것 272 203 182 164 153
+
+### ㉯ 늦은 손님: 9초 · 50 넘은 멈춤 3(분마다 19.6) · 가장 긴 것 107 55 55
+
+### 평소: 53초 · 50 넘은 멈춤 10(분마다 11.4) · 가장 긴 것 751 102 92 75 61
+
+하루 조각(2 ms 넘은 것): 
+시작 화면 답 ms: 15번 가운데 8.7 · 최대 64.7 · 모두 215
+접속 때 청크 켜기 ms: 16번 가운데 35.7 · 최대 207.3 · 모두 747
+접속 받음 → welcome ms: 733 144 279 71 46 127 81 78 100 107 65 100 64 36 46 85
+누름 → 세계 안 ms: 524 1101 526 519 700 647 1309 786 1195 1745 2601 1641 1203 1773 2635
+
+## k3b — 접속 16 · 날 바뀜 Infinity ~ Infinity초
+
+### ㉮ 사이: 28초 · 50 넘은 멈춤 26(분마다 55.8) · 가장 긴 것 135 132 112 108 88
+
+### ㉮ 접속 3초: 35초 · 50 넘은 멈춤 67(분마다 114.6) · 가장 긴 것 268 212 200 154 141
+
+### ㉯ 늦은 손님: 9초 · 50 넘은 멈춤 5(분마다 32.5) · 가장 긴 것 685 123 83 55 53
+
+### 평소: 53초 · 50 넘은 멈춤 12(분마다 13.7) · 가장 긴 것 176 149 144 80 79
+
+하루 조각(2 ms 넘은 것): 
+시작 화면 답 ms: 15번 가운데 9.9 · 최대 58.2 · 모두 221
+접속 때 청크 켜기 ms: 16번 가운데 43.5 · 최대 194.7 · 모두 757
+접속 받음 → welcome ms: 700 176 264 114 39 110 71 93 90 81 70 75 59 52 35 103
+누름 → 세계 안 ms: 1240 1018 541 623 695 551 694 1598 1277 1585 1398 1779 1740 1543 1869
+
+## k4a — 접속 16 · 날 바뀜 Infinity ~ Infinity초
+
+### ㉮ 사이: 27초 · 50 넘은 멈춤 44(분마다 97.3) · 가장 긴 것 108 89 88 88 83
+
+### ㉮ 접속 3초: 36초 · 50 넘은 멈춤 89(분마다 148.9) · 가장 긴 것 235 210 184 168 161
+
+### ㉯ 늦은 손님: 9초 · 50 넘은 멈춤 5(분마다 32.6) · 가장 긴 것 82 60 59 59 52
+
+### 평소: 53초 · 50 넘은 멈춤 17(분마다 19.3) · 가장 긴 것 702 143 132 113 100
+
+하루 조각(2 ms 넘은 것): 
+시작 화면 답 ms: 15번 가운데 89 · 최대 160.3 · 모두 1551
+접속 때 청크 켜기 ms: 16번 가운데 55.8 · 최대 148.6 · 모두 826
+접속 받음 → welcome ms: 1088 250 179 70 37 104 124 71 84 193 90 225 100 48 37 58
+누름 → 세계 안 ms: 1288 704 583 514 807 698 716 1484 1325 914 1286 2040 1447 2063 1614
+
+## k5a — 접속 16 · 날 바뀜 Infinity ~ Infinity초
+
+### ㉮ 사이: 27초 · 50 넘은 멈춤 19(분마다 43.0) · 가장 긴 것 210 120 112 105 96
+
+### ㉮ 접속 3초: 36초 · 50 넘은 멈춤 81(분마다 133.3) · 가장 긴 것 416 193 181 159 154
+
+### ㉯ 늦은 손님: 9초 · 50 넘은 멈춤 5(분마다 32.8) · 가장 긴 것 717 75 69 65 63
+
+### 평소: 53초 · 50 넘은 멈춤 9(분마다 10.2) · 가장 긴 것 149 119 104 89 69
+
+하루 조각(2 ms 넘은 것): 
+시작 화면 답 ms: 15번 가운데 96 · 최대 356.4 · 모두 1770
+접속 때 청크 켜기 ms: 16번 가운데 39.7 · 최대 138.2 · 모두 729
+접속 받음 → welcome ms: 892 86 183 77 37 110 89 74 202 76 93 83 76 51 46 65
+누름 → 세계 안 ms: 517 611 534 566 686 536 750 1518 1490 1086 1193 1497 1470 1556 1871
+
+## k6b — 접속 16 · 날 바뀜 Infinity ~ Infinity초
+
+### ㉮ 사이: 27초 · 50 넘은 멈춤 27(분마다 60.8) · 가장 긴 것 101 100 96 92 88
+
+### ㉮ 접속 3초: 36초 · 50 넘은 멈춤 79(분마다 130.4) · 가장 긴 것 224 191 187 148 131
+
+### ㉯ 늦은 손님: 9초 · 50 넘은 멈춤 5(분마다 32.7) · 가장 긴 것 712 87 80 69 67
+
+### 평소: 53초 · 50 넘은 멈춤 10(분마다 11.4) · 가장 긴 것 69 63 58 57 56
+
+하루 조각(2 ms 넘은 것): 
+시작 화면 답 ms: 15번 가운데 8.2 · 최대 47.3 · 모두 174
+접속 때 청크 켜기 ms: 16번 가운데 29.5 · 최대 131.9 · 모두 617
+접속 받음 → welcome ms: 931 181 192 61 32 91 71 64 121 65 71 56 88 50 42 72
+누름 → 세계 안 ms: 533 547 559 521 815 678 884 918 1280 1087 1258 1549 1412 1834 2084
+
+# 앞 판 p1 (첫 날 바뀜 · 셈 관찰기)
+
+## p1 — 접속 16 · 날 바뀜 167 ~ 329초
+
+### ㉮ 사이: 27초 · 50 넘은 멈춤 51(분마다 115.3) · 가장 긴 것 381 238 201 188 129
+  청크 켜기 · 건물 짓기: 832 ms(19%) · 최대 113 · 없으면 16
+  캐러밴 몸: 805 ms(18%) · 최대 55 · 없으면 21
+  가비지 정리: 541 ms(12%) · 최대 98 · 없으면 6
+  교역로 · 문 표(뒤 셈): 540 ms(12%) · 최대 38 · 없으면 14
+  마을 몸 추위 쓸기: 439 ms(10%) · 최대 29 · 없으면 9
+  손님 접속 · 첫 짐: 300 ms(7%) · 최대 300 · 없으면 0
+  그 밖: 248 ms(6%) · 최대 23 · 없으면 7
+  그 밖 칸 물음 길 셈: 244 ms(5%) · 최대 13 · 없으면 7
+  몸 게이지: 137 ms(3%) · 최대 22 · 없으면 4
+  마을 몸 결정 · 이동: 103 ms(2%) · 최대 17 · 없으면 5
+  공간 색인: 85 ms(2%) · 최대 15 · 없으면 3
+   -- 55.3초 381 ms
+      153 () zone.js:8805 > httpStartInfo onboarding.js:1130 > startInfo onboarding.js:658 > _newsLine onboarding.js:557 > recent events.js:1520 > visibleEvents events.js:1355
+      90 () zone.js:8805 > httpStartInfo onboarding.js:1130 > startInfo onboarding.js:658 > _newsLine onboarding.js:557 > recent events.js:1520 > visibleEvents events.js:1355 > asHeard events.js:1330
+      52 () zone.js:8805 > httpStartInfo onboarding.js:1130 > startInfo onboarding.js:658 > _newsLine onboarding.js:557 > recent events.js:1520 > visibleEvents events.js:1355 > () events.js:1384
+      25 (garbage collector) :0
+      10 () zone.js:24382 > onGameTick villages.js:15828 > tickCaravanBodies villages.js:8347
+      9 () zone.js:24382 > visiblePlayers zone.js:25616 > () zone.js:25622
+      6 () zone.js:24382 > onGameTick villages.js:15828 > tickCaravanBodies villages.js:8347 > _t1182Move villages.js:8307 > _t1182Walk villages.js:8283 > stampEntityPx roads.js:158
+   -- 24.7초 238 ms
+      46 (garbage collector) :0
+      26 () zone.js:24382 > updateActiveChunks zone.js:1151 > activateChunk zone.js:1350 > generateChunkResources chunk.js:712 > knobScope region-profiles.js:160 > inner chunk.js:715 > knobScope trees.js:42
+      24 () zone.js:24382 > updateActiveChunks zone.js:1151 > activateChunk zone.js:1350 > materializeBuildingsInChunk zone.js:1315 > farmTilesInRect villages.js:3989 > getVillageFarmInCellRect zone-local-db.js:1135
+      12 () zone.js:24382 > _t1861Sweep zone.js:12993 > _t1861Cold zone.js:12982 > _t1518NpcCold zone.js:12998 > _t2128OutStep zone.js:13036 > _t2128Env zone.js:13023 > isNearCampfire zone.js:13221
+      10 () zone.js:24382 > updateActiveChunks zone.js:1151 > deactivateChunk zone.js:1390 > _t2023Keep zone.js:23481
+      10 () zone.js:24382 > updateActiveChunks zone.js:1151 > activateChunk zone.js:1350
+      10 () zone.js:24382 > updateActiveChunks zone.js:1151 > _t2260Drain zone.js:1131 > activateChunk zone.js:1350 > materializeBuildingsInChunk zone.js:1315 > farmTilesInRect villages.js:3989 > getVillageFarmInCellRect zone-local-db.js:1135
+   -- 4.1초 201 ms
+      98 (garbage collector) :0
+      26 () zone.js:24382 > _t678Tick zone.js:5928 > tick chunk-gates.js:154 > work chunk-gates.js:49 > pass zone.js:5897 > isTerrainBlockedLocal zone.js:3359 > _terrBlocked0 zone.js:3352
+      20 
+      19 () zone.js:24382 > _sweepOne zone.js:25290 > _gaugeStep zone.js:25134 > isNearCampfire zone.js:13221 > queryCircle quadtree.js:81 > queryRect quadtree.js:238 > queryRect quadtree.js:238
+      15 () zone.js:24382 > onGameTick villages.js:15828 > tickCaravanBodies villages.js:8347 > _t1182Move villages.js:8307
+      8 () zone.js:24382 > updateActiveChunks zone.js:1151 > _t2044Cast zone.js:1083 > one zone.js:1085
+      7 () zone.js:24382 > onGameTick villages.js:15828 > tickCaravanBodies villages.js:8347 > _t1182Move villages.js:8307 > _escortMarch villages.js:8457 > _t1182Escort villages.js:8331
+   -- 4.3초 188 ms
+      69 (garbage collector) :0
+      19 () zone.js:24382 > onGameTick villages.js:15828
+      15 () zone.js:24382 > _t678Tick zone.js:5928 > tick chunk-gates.js:154 > work chunk-gates.js:49 > pass zone.js:5897 > isTerrainBlockedLocal zone.js:3359 > _terrBlocked0 zone.js:3352
+      12 () zone.js:24382 > _t2262Tick zone.js:23252 > _t2426Step zone.js:27077 > _t2426Step zone.js:23031 > _t2426Make zone.js:23019
+      10 () zone.js:24382 > _t1861Sweep zone.js:12993 > _t1861Cold zone.js:12982 > _t1518NpcCold zone.js:12998 > _t1518IndoorFn zone.js:12900 > _t1867Indoor zone.js:12915 > roomAt rooms.js:126
+      10 () zone.js:24382 > updateActiveChunks zone.js:1151 > _t2044Cast zone.js:1083 > one zone.js:1085
+      9 step zone.js:5944 > tick chunk-gates.js:154 > work chunk-gates.js:49 > step zone.js:5898
+   -- 30.4초 129 ms
+      18 () zone.js:24382 > updateActiveChunks zone.js:1151 > _t2260Drain zone.js:1131 > activateChunk zone.js:1350 > generateChunkResources chunk.js:712 > knobScope region-profiles.js:160 > inner chunk.js:715
+      15 () zone.js:24382 > updateActiveChunks zone.js:1151 > _t2260Drain zone.js:1131 > activateChunk zone.js:1350 > broadcast zone.js:26132 > doSend zone.js:26134 > rawSend zone.js:26051
+      14 () zone.js:24382 > updateActiveChunks zone.js:1151 > _t2260Drain zone.js:1131 > activateChunk zone.js:1350 > materializeBuildingsInChunk zone.js:1315 > farmTilesInRect villages.js:3989 > getVillageFarmInCellRect zone-local-db.js:1135
+      14 (garbage collector) :0
+      12 () zone.js:24382 > _t1861Sweep zone.js:12993 > _t1861Cold zone.js:12982 > _t1518NpcCold zone.js:12998 > _t1518IndoorFn zone.js:12900 > _t1867Indoor zone.js:12915 > _t1867Floor zone.js:12908
+      9 () zone.js:24382 > _t1861Sweep zone.js:12993 > _t1861Cold zone.js:12982 > _t1518NpcCold zone.js:12998 > _t2128OutStep zone.js:13036 > _t2128Env zone.js:13023 > isNearCampfire zone.js:13221
+      6 () zone.js:24382 > updateActiveChunks zone.js:1151 > _t2260Drain zone.js:1131 > activateChunk zone.js:1350 > overflowInto chunk.js:1209 > generateChunkResources chunk.js:712 > knobScope region-profiles.js:160
+
+### ㉮ 접속 3초: 36초 · 50 넘은 멈춤 113(분마다 189.0) · 가장 긴 것 283 253 223 190 190
+  손님 접속 · 첫 짐: 2670 ms(25%) · 최대 239 · 없으면 18
+  교역로 · 문 표(뒤 셈): 2218 ms(21%) · 최대 68 · 없으면 50
+  캐러밴 몸: 1279 ms(12%) · 최대 47 · 없으면 32
+  마을 몸 결정 · 이동: 940 ms(9%) · 최대 213 · 없으면 12
+  마을 몸 추위 쓸기: 698 ms(7%) · 최대 41 · 없으면 24
+  가비지 정리: 644 ms(6%) · 최대 87 · 없으면 13
+  청크 켜기 · 건물 짓기: 569 ms(5%) · 최대 30 · 없으면 18
+  그 밖: 499 ms(5%) · 최대 27 · 없으면 16
+  그 밖 칸 물음 길 셈: 291 ms(3%) · 최대 17 · 없으면 8
+  받은 글 풀기 · 그 밖 손님 부름: 230 ms(2%) · 최대 69 · 없으면 6
+  공간 색인: 206 ms(2%) · 최대 20 · 없으면 10
+   -- 6.0초 283 ms
+      77 _acceptConnection zone.js:9516 > updateActiveChunks zone.js:1151 > activateChunk zone.js:1350 > materializeBuildingsInChunk zone.js:1315 > farmTilesInRect villages.js:3989 > getVillageFarmInCellRect zone-local-db.js:1135
+      55 _acceptConnection zone.js:9516 > updateActiveChunks zone.js:1151 > activateChunk zone.js:1350 > generateChunkResources chunk.js:712 > knobScope region-profiles.js:160 > inner chunk.js:715 > knobScope trees.js:42
+      17 _acceptConnection zone.js:9516 > updateActiveChunks zone.js:1151 > activateChunk zone.js:1350 > broadcast zone.js:26132 > doSend zone.js:26134 > rawSend zone.js:26051 > send websocket.js:455
+      15 _acceptConnection zone.js:9516 > updateActiveChunks zone.js:1151 > activateChunk zone.js:1350 > materializeBuildingsInChunk zone.js:1315 > getBuildingsInRect zone-local-db.js:204
+      13 _acceptConnection zone.js:9516 > updateActiveChunks zone.js:1151 > _t2260Drain zone.js:1131 > activateChunk zone.js:1350 > generateChunkResources chunk.js:712 > knobScope region-profiles.js:160 > inner chunk.js:715
+      11 (garbage collector) :0
+      11 _acceptConnection zone.js:9516 > sendWelcome zone.js:27067 > sendWelcome zone.js:26120
+   -- 2.5초 253 ms
+      201 () zone.js:24382 > _decOne zone.js:24508 > npcStep zone.js:7141 > decideNpcBehavior zone.js:5582 > npcLifeTick villages.js:26034 > _t1422Side villages.js:18116 > _has villages.js:18142
+      16 (garbage collector) :0
+      5 () zone.js:24382 > _wwPre zone.js:23977 > W.step walk-wasm.js:48
+      3 () zone.js:24382 > onGameTick villages.js:15828 > tickCaravanBodies villages.js:8347 > _t1182Move villages.js:8307 > _escortMarch villages.js:8457 > _t1182Escort villages.js:8331
+      3 () zone.js:24382 > _decOne zone.js:24508 > npcStep zone.js:7141 > decideNpcBehavior zone.js:5582 > npcLifeTick villages.js:26034
+      2 () zone.js:24382 > _t678Tick zone.js:5928 > tick chunk-gates.js:154 > work chunk-gates.js:49 > pass zone.js:5897 > isTerrainBlockedLocal zone.js:3359 > _terrBlocked0 zone.js:3352
+      2 () zone.js:24382 > _decOne zone.js:24508 > npcStep zone.js:7141 > decideNpcBehavior zone.js:5582 > npcLifeTick villages.js:26034 > _t1422Side villages.js:18116 > _lifeJobSites villages.js:20942
+   -- 48.7초 223 ms
+      122 _acceptConnection zone.js:9516 > updateActiveChunks zone.js:1151 > activateChunk zone.js:1350 > materializeBuildingsInChunk zone.js:1315 > farmTilesInRect villages.js:3989 > getVillageFarmInCellRect zone-local-db.js:1135
+      21 _acceptConnection zone.js:9516 > updateActiveChunks zone.js:1151 > _t2260Drain zone.js:1131 > activateChunk zone.js:1350 > materializeBuildingsInChunk zone.js:1315 > farmTilesInRect villages.js:3989 > getVillageFarmInCellRect zone-local-db.js:1135
+      12 _acceptConnection zone.js:9516 > sendWelcome zone.js:27067 > sendWelcome zone.js:26120
+      9 _acceptConnection zone.js:9516 > updateActiveChunks zone.js:1151 > activateChunk zone.js:1350 > materializeBuildingsInChunk zone.js:1315 > getBuildingsInRect zone-local-db.js:204
+      8 _acceptConnection zone.js:9516 > updateActiveChunks zone.js:1151 > activateChunk zone.js:1350 > generateChunkResources chunk.js:712 > knobScope region-profiles.js:160 > inner chunk.js:715 > knobScope trees.js:42
+      8 () zone.js:24382 > deferLate villages.js:164 > _routeWarmStep villages.js:6254 > _t1026Door villages.js:5475 > () villages.js:6276 > getRouteResumable villages.js:6965 > _routeResume villages.js:6012
+      3 _acceptConnection zone.js:9516 > sendWelcome zone.js:27067 > sendWelcome zone.js:26120 > go zone.js:26122 > rawSend zone.js:26051 > send websocket.js:455 > send sender.js:351
+   -- 49.9초 190 ms
+      87 (garbage collector) :0
+      47 () zone.js:24382 > _t1440Tick zone.js:8010 > t1466LandStep villages.js:12324
+      11 () zone.js:24382 > _t2444Tick zone.js:27078 > _t2444Tick zone.js:22948 > _t2444Check zone.js:22923 > _t2262Run zone.js:27076 > _t2262Run zone.js:21985 > S.goal zone.js:22935
+      9 () zone.js:24382 > _t1440Tick zone.js:8010
+      9 socketOnData websocket.js:1373 > _write receiver.js:95 > startLoop receiver.js:171 > getData receiver.js:479 > decompress receiver.js:544 > decompress permessage-deflate.js:305 > add limiter.js:33
+      5 () zone.js:24382 > updateActiveChunks zone.js:1151 > _t2044Cast zone.js:1083 > go zone.js:1097 > rawSend zone.js:26051 > send websocket.js:455 > send sender.js:351
+      5 () zone.js:24382 > _t1861Sweep zone.js:12993 > _t1861Cold zone.js:12982 > _t1518NpcCold zone.js:12998 > _t2128OutStep zone.js:13036 > coldStep body.js:980
+   -- 3.6초 190 ms
+      151 () zone.js:24382 > _decOne zone.js:24508 > npcStep zone.js:7141 > decideNpcBehavior zone.js:5582 > npcLifeTick villages.js:26034 > _t1422Side villages.js:18116 > _has villages.js:18142
+      12 (garbage collector) :0
+      6 () zone.js:24382 > onGameTick villages.js:15828 > tickCaravanBodies villages.js:8347 > _t1182Move villages.js:8307 > _escortMarch villages.js:8457
+      2 () zone.js:24382 > onGameTick villages.js:15828 > tickCaravanBodies villages.js:8347
+      2 step zone.js:5944 > tick chunk-gates.js:154 > isBlockedByWall zone.js:24080
+      2 () zone.js:24382
+      2 () permessage-deflate.js:365 > () permessage-deflate.js:307 > () receiver.js:547 > startLoop receiver.js:171 > getData receiver.js:479 > decompress receiver.js:544 > decompress permessage-deflate.js:305
+
+### ㉯ 늦은 손님: 9초 · 50 넘은 멈춤 14(분마다 91.3) · 가장 긴 것 144 89 83 72 67
+  손님 접속 · 첫 짐: 163 ms(17%) · 최대 73 · 없으면 3
+  가비지 정리: 134 ms(14%) · 최대 26 · 없으면 6
+  캐러밴 몸: 125 ms(13%) · 최대 26 · 없으면 5
+  그 밖: 93 ms(10%) · 최대 33 · 없으면 3
+  청크 켜기 · 건물 짓기: 80 ms(8%) · 최대 29 · 없으면 3
+  마을 몸 추위 쓸기: 69 ms(7%) · 최대 30 · 없으면 2
+  그 밖 칸 물음 길 셈: 60 ms(6%) · 최대 13 · 없으면 3
+  공간 색인: 48 ms(5%) · 최대 13 · 없으면 2
+  몸 게이지: 47 ms(5%) · 최대 13 · 없으면 3
+  보내기 · 보일 것 고르기: 28 ms(3%) · 최대 10 · 없으면 2
+  받은 글 풀기 · 그 밖 손님 부름: 27 ms(3%) · 최대 10 · 없으면 1
+   -- 100.4초 144 ms
+      26 (garbage collector) :0
+      11 () zone.js:24382 > _t1861Sweep zone.js:12993 > _t1861Cold zone.js:12982 > _t1518NpcCold zone.js:12998 > _t1518IndoorFn zone.js:12900 > _t1867Indoor zone.js:12915
+      11 () zone.js:24382 > _t1861Sweep zone.js:12993 > _t1861Cold zone.js:12982 > _t1518NpcCold zone.js:12998 > _t2128OutStep zone.js:13036 > _t2128Env zone.js:13023 > isNearCampfire zone.js:13221
+      10 () zone.js:24382 > onGameTick villages.js:15828 > tickCaravanBodies villages.js:8347 > _escortMarch villages.js:8457 > _t1182Escort villages.js:8331
+      9 () zone.js:24382 > rebuildSpatialIndex zone.js:27066 > rebuildSpatialIndex zone.js:2175
+      9 () zone.js:24382 > updateActiveChunks zone.js:1151 > _t2260Drain zone.js:1131 > activateChunk zone.js:1350 > broadcast zone.js:26132 > doSend zone.js:26134 > rawSend zone.js:26051
+      7 () zone.js:24382 > updateActiveChunks zone.js:1151 > _t2260Drain zone.js:1131 > activateChunk zone.js:1350 > generateChunkResources chunk.js:712 > knobScope region-profiles.js:160 > inner chunk.js:715
+   -- 115.3초 89 ms
+      22 _acceptConnection zone.js:9516 > sendWelcome zone.js:27067 > sendWelcome zone.js:26120
+      14 _acceptConnection zone.js:9516 > updateActiveChunks zone.js:1151 > activateChunk zone.js:1350 > materializeBuildingsInChunk zone.js:1315 > farmTilesInRect villages.js:3989 > getVillageFarmInCellRect zone-local-db.js:1135
+      5 _acceptConnection zone.js:9516 > updateActiveChunks zone.js:1151 > _t2260Drain zone.js:1131 > activateChunk zone.js:1350 > materializeBuildingsInChunk zone.js:1315 > farmTilesInRect villages.js:3989 > getVillageFarmInCellRect zone-local-db.js:1135
+      4 _acceptConnection zone.js:9516 > sendWelcome zone.js:27067 > sendWelcome zone.js:26120 > go zone.js:26122 > rawSend zone.js:26051 > send websocket.js:455 > send sender.js:351
+      3 _acceptConnection zone.js:9516 > _t1305Day zone.js:16581 > _t1343Arm zone.js:16522 > _t1386Build zone.js:16471 > _t1386Home zone.js:16337
+      3 
+      2 _acceptConnection zone.js:9516 > updateActiveChunks zone.js:1151 > _t2260Drain zone.js:1131 > activateChunk zone.js:1350 > broadcast zone.js:26132 > doSend zone.js:26134 > rawSend zone.js:26051
+   -- 115.7초 83 ms
+      26 () permessage-deflate.js:365 > () permessage-deflate.js:307 > () receiver.js:547 > dataMessage receiver.js:595 > receiverOnMessage websocket.js:1238 > () zone.js:11933 > handlePlayerInput zone.js:10334
+      9 () zone.js:24382 > _sweepOne zone.js:25290 > _gaugeStep zone.js:25134 > isNearCampfire zone.js:13221 > _bldNear zone.js:14372
+      7 () zone.js:24382 > _t1861Sweep zone.js:12993 > _t1861Cold zone.js:12982 > _t1518NpcCold zone.js:12998 > _t2128OutStep zone.js:13036 > _t2128Env zone.js:13023 > windExposureOf zone.js:12848
+      6 () zone.js:24382 > onGameTick villages.js:15828 > tickCaravanBodies villages.js:8347 > _escortMarch villages.js:8457 > _t1182Escort villages.js:8331 > _t1182Walk villages.js:8283 > _t1323Touch villages.js:887
+      6 () zone.js:24382 > onGameTick villages.js:15828
+      5 () permessage-deflate.js:365 > () permessage-deflate.js:307 > () receiver.js:547 > startLoop receiver.js:171 > getData receiver.js:479 > decompress receiver.js:544 > decompress permessage-deflate.js:305
+      5 
+   -- 115.6초 72 ms
+      23 (garbage collector) :0
+      11 _periodicSave zone.js:25778
+      9 () zone.js:24382 > updateActiveChunks zone.js:1151 > _t2044Cast zone.js:1083 > go zone.js:1097 > rawSend zone.js:26051 > send websocket.js:455 > send sender.js:351
+      9 () zone.js:24382 > rebuildSpatialIndex zone.js:27066 > rebuildSpatialIndex zone.js:2175 > _rebuildResources zone.js:2198 > insert quadtree.js:44 > _insertChild quadtree.js:57 > insert quadtree.js:44
+      6 () zone.js:24382 > onGameTick villages.js:15828 > tickCaravanBodies villages.js:8347 > _escortMarch villages.js:8457 > _t1182Escort villages.js:8331
+      4 () zone.js:24382 > _wwPre zone.js:23977
+      4 () zone.js:24382 > onGameTick villages.js:15828 > tickCaravanBodies villages.js:8347
+   -- 99.3초 67 ms
+      18 _acceptConnection zone.js:9516 > sendWelcome zone.js:27067 > sendWelcome zone.js:26120
+      7 _t2477Step zone.js:23245 > _t2262Tick zone.js:23252 > _t2262Run zone.js:27076 > _t2262Run zone.js:21985 > step zone.js:21993 > isBlockedByWall zone.js:24080 > edgeBlockedStep zone.js:24068
+      4 _acceptConnection zone.js:9516 > updateActiveChunks zone.js:1151 > _t2260Drain zone.js:1131 > activateChunk zone.js:1350 > materializeBuildingsInChunk zone.js:1315 > farmTilesInRect villages.js:3989 > getVillageFarmInCellRect zone-local-db.js:1135
+      3 _acceptConnection zone.js:9516 > sendWelcome zone.js:27067 > sendWelcome zone.js:26120 > go zone.js:26122 > rawSend zone.js:26051 > send websocket.js:455 > send sender.js:351
+      2 _t2477Step zone.js:23245 > _t2262Tick zone.js:23252 > _t2262Run zone.js:27076 > _t2262Run zone.js:21985 > step zone.js:21993 > isBlockedByWall zone.js:24080 > findCellFence zone.js:23589
+      2 (garbage collector) :0
+      1 _acceptConnection zone.js:9516 > arriveFor onboarding.js:747 > _save onboarding.js:230
+
+### ㉰ 날 바뀜: 163초 · 50 넘은 멈춤 32(분마다 11.8) · 가장 긴 것 2621 368 310 241 187
+  하루 마감 조각: 3825 ms(64%) · 최대 2420 · 없으면 13
+  그 밖: 561 ms(9%) · 최대 284 · 없으면 8
+  가비지 정리: 500 ms(8%) · 최대 180 · 없으면 1
+  마을 몸 추위 쓸기: 251 ms(4%) · 최대 37 · 없으면 6
+  청크 켜기 · 건물 짓기: 216 ms(4%) · 최대 39 · 없으면 2
+  하루 셈 · 그 밖 마을 틱: 123 ms(2%) · 최대 122 · 없으면 1
+  공간 색인: 110 ms(2%) · 최대 25 · 없으면 2
+  몸 게이지: 105 ms(2%) · 최대 13 · 없으면 3
+  마을 몸 결정 · 이동: 84 ms(1%) · 최대 23 · 없으면 2
+  받은 글 풀기 · 그 밖 손님 부름: 55 ms(1%) · 최대 11 · 없으면 2
+  그 밖 칸 물음 길 셈: 52 ms(1%) · 최대 11 · 없으면 2
+   -- 166.9초 2621 ms
+      2420 () zone.js:24382 > deferLate villages.js:164 > _drainTickJobs villages.js:16673 > j.f villages.js:16172 > g villages.js:16062 > () villages.js:16070 > () zone.js:8186
+      180 (garbage collector) :0
+      8 
+      2 () zone.js:24382 > _sweepOne zone.js:25290 > _gaugeStep zone.js:25134 > isNearCampfire zone.js:13221 > _bldNear zone.js:14372 > _facilities zone.js:14336
+      2 () zone.js:8805 > _tickMsStats zone.js:24374
+      2 () zone.js:24382
+      1 () zone.js:24382 > _t2444Tick zone.js:27078 > _t2444Tick zone.js:22948 > _t2444Check zone.js:22923 > any zone.js:22926 > _t2424Sites zone.js:22895 > _t1392Cells zone.js:15327
+   -- 322.7초 368 ms
+      280 () zone.js:24382 > onGameTick villages.js:15828 > _dayEdge villages.js:15911 > _drainTickJobs villages.js:16673 > j.f villages.js:16172 > g villages.js:16062 > () villages.js:16103
+      65 (garbage collector) :0
+      7 () zone.js:24382 > _t2262Tick zone.js:23252 > _t2262Run zone.js:27076 > _t2262Run zone.js:21985
+      7 () zone.js:24382
+      4 () zone.js:24382 > _sweepOne zone.js:25290 > _gaugeStep zone.js:25134 > villageShelterOf zone.js:12829 > shelterAt villages.js:27388
+      2 () zone.js:24382 > updateActiveChunks zone.js:1151
+      1 () zone.js:24382 > _t2285Prebuild zone.js:849 > gameDayNow zone.js:12611
+   -- 329.1초 310 ms
+      232 () zone.js:24382 > t1005Flush villages.js:22122 > _vilRowSave villages.js:22088 > updateVillageState zone-local-db.js:930
+      37 () zone.js:24382 > t1005Flush villages.js:22122 > _vilRowSave villages.js:22088 > serializeEcon villages.js:2119 > _serializeEconRaw villages.js:2128
+      7 () zone.js:24382 > deferLate villages.js:164 > _drainTickJobs villages.js:16673 > _drainVillageWaitQ villages.js:16650 > () zone.js:10372 > handlePlayerInput zone.js:10334 > tryVillageBoard zone.js:19975
+      5 () zone.js:24382 > t1005Flush villages.js:22122 > _vilRowSave villages.js:22088 > serializeEcon villages.js:2119 > _serializeEconRaw villages.js:2128 > _t740Pack villages.js:1626 > _t740Enc villages.js:1610
+      5 (garbage collector) :0
+      4 () zone.js:24382 > t1005Flush villages.js:22122 > _vilRowSave villages.js:22088 > serializeEcon villages.js:2119 > _serializeEconRaw villages.js:2128 > flat villages.js:2143
+      4 () zone.js:24382 > deferLate villages.js:164 > _drainTickJobs villages.js:16673 > _drainVillageWaitQ villages.js:16650 > () zone.js:10372 > handlePlayerInput zone.js:10334 > tryVillageBrief zone.js:19772
+   -- 322.4초 241 ms
+      207 () zone.js:24382 > deferLate villages.js:164 > _drainTickJobs villages.js:16673 > j.f villages.js:16172 > g villages.js:16062 > () villages.js:16102 > mute villages.js:16064
+      23 (garbage collector) :0
+      4 () zone.js:24382 > send zone.js:27072 > send zone.js:26055 > rawSend zone.js:26051 > send websocket.js:455 > send sender.js:351 > dispatch sender.js:503
+      2 () zone.js:24382 > _sweepOne zone.js:25290 > _gaugeStep zone.js:25134 > tick body.js:909 > coldStep body.js:980 > coldTarget body.js:773 > outdoorCold weather.js:322
+      1 () zone.js:24382 > _t2262Tick zone.js:23252 > _t2262Run zone.js:27076 > _t2262Run zone.js:21985
+      1 () zone.js:24382 > deferLate villages.js:164 > _drainTickJobs villages.js:16673
+      1 () zone.js:24382 > _sweepOne zone.js:25290 > _gaugeStep zone.js:25134 > effects carry.js:358 > totalKg carry.js:241
+   -- 323.1초 187 ms
+      159 () zone.js:24382 > deferLate villages.js:164 > _drainTickJobs villages.js:16673 > j.f villages.js:16172 > g villages.js:16062 > () villages.js:16108 > _terrGrow villages.js:11669
+      10 (garbage collector) :0
+      9 () zone.js:24382 > _decOne zone.js:24508 > _t1322Skip zone.js:7106
+      5 () zone.js:24382 > _sweepOne zone.js:25290 > _gaugeStep zone.js:25134 > tick body.js:909 > coldStep body.js:980
+      2 () zone.js:24382 > _decOne zone.js:24508 > npcStep zone.js:7141 > decideNpcBehavior zone.js:5582 > zoneGameDay zone.js:12534 > _rawGameDay zone.js:12530 > Date.now lib-epoch-pin.js:17
+      1 () zone.js:24382 > send zone.js:27072 > send zone.js:26055 > rawSend zone.js:26051 > send websocket.js:455 > send sender.js:351 > dispatch sender.js:503
+      0 () zone.js:24382 > updateActiveChunks zone.js:1151
+
+### 평소: 111초 · 50 넘은 멈춤 16(분마다 8.7) · 가장 긴 것 474 363 235 157 102
+  캐러밴 몸: 504 ms(25%) · 최대 229 · 없으면 6
+  하루 셈 · 그 밖 마을 틱: 451 ms(23%) · 최대 419 · 없으면 0
+  손님 접속 · 첫 짐: 257 ms(13%) · 최대 99 · 없으면 2
+  가비지 정리: 217 ms(11%) · 최대 87 · 없으면 3
+  교역로 · 문 표(뒤 셈): 132 ms(7%) · 최대 24 · 없으면 6
+  그 밖: 94 ms(5%) · 최대 25 · 없으면 5
+  그 밖 칸 물음 길 셈: 72 ms(4%) · 최대 14 · 없으면 6
+  받은 글 풀기 · 그 밖 손님 부름: 62 ms(3%) · 최대 31 · 없으면 3
+  마을 몸 추위 쓸기: 54 ms(3%) · 최대 24 · 없으면 1
+  마을 창 짓기(열기 · 고침): 48 ms(2%) · 최대 26 · 없으면 2
+  보내기 · 보일 것 고르기: 46 ms(2%) · 최대 19 · 없으면 2
+   -- 331.7초 474 ms
+      138 () zone.js:24382 > onGameTick villages.js:15828 > _t728SaveMeta villages.js:28106 > _t728Meta villages.js:28005 > () villages.js:28028 > _t1340EconPack villages.js:1826 > _t2073Pack villages.js:1863
+      128 () zone.js:24382 > onGameTick villages.js:15828 > _t728SaveMeta villages.js:28106 > _t728Meta villages.js:28005
+      115 () zone.js:24382 > onGameTick villages.js:15828 > _t728SaveMeta villages.js:28106 > upsertWorldMeta zone-local-db.js:844
+      42 (garbage collector) :0
+      7 () zone.js:24382 > onGameTick villages.js:15828 > _t728SaveMeta villages.js:28106 > _t728Meta villages.js:28005 > () villages.js:28028 > _t1340EconPack villages.js:1826
+      5 () zone.js:24382 > onGameTick villages.js:15828 > _t728SaveMeta villages.js:28106 > _t728Meta villages.js:28005 > () villages.js:28026 > _t1034Pack villages.js:7463
+      5 () zone.js:24382 > onGameTick villages.js:15828 > _t728SaveMeta villages.js:28106 > _t728Meta villages.js:28005 > cargoDump granary-lots.js:638
+   -- 329.5초 363 ms
+      126 () zone.js:24382 > onGameTick villages.js:15828 > tickCaravanBodies villages.js:8347 > startReturnLeg villages.js:7892 > setBodyPts villages.js:7187 > _t1320ChainOf villages.js:8267 > _t1320Chain villages.js:8282
+      87 (garbage collector) :0
+      67 () zone.js:24382 > onGameTick villages.js:15828 > tickCaravanBodies villages.js:8347 > _t1182Move villages.js:8307 > _escortMarch villages.js:8457 > _t1182Escort villages.js:8331 > _t1182EscortPath villages.js:8314
+      21 () zone.js:24382 > onGameTick villages.js:15828 > tickCaravanBodies villages.js:8347 > _t1182Move villages.js:8307 > _escortMarch villages.js:8457 > _t1182Escort villages.js:8331
+      13 () zone.js:24382 > onGameTick villages.js:15828 > serializeEcon villages.js:2119 > _serializeEconRaw villages.js:2128
+      9 () permessage-deflate.js:365 > () permessage-deflate.js:307 > () receiver.js:547 > startLoop receiver.js:171 > getData receiver.js:479 > decompress receiver.js:544 > decompress permessage-deflate.js:305
+      7 () zone.js:24382 > _sweepOne zone.js:25290 > _gaugeStep zone.js:25134 > effects carry.js:358 > totalKg carry.js:241
+   -- 329.8초 235 ms
+      83 () zone.js:24382 > onGameTick villages.js:15828 > tickCaravanBodies villages.js:8347 > startReturnLeg villages.js:7892 > setBodyPts villages.js:7187 > _t1320ChainOf villages.js:8267 > _t1320Chain villages.js:8282
+      21 (garbage collector) :0
+      13 () zone.js:8527 > _t1332Dwell zone.js:16617 > _t1332Use zone.js:16596 > _t1343Advance zone.js:16481 > _t1386Build zone.js:16471 > _t1386Home zone.js:16337
+      12 
+      11 () zone.js:24382 > onGameTick villages.js:15828 > serializeEcon villages.js:2119 > _serializeEconRaw villages.js:2128
+      11 () zone.js:24382 > onGameTick villages.js:15828 > tickCaravanBodies villages.js:8347 > _t1182Move villages.js:8307 > _t1182Walk villages.js:8283
+      10 saveDirtyMobs zone.js:7343
+   -- 80.3초 157 ms
+      39 () zone.js:8805 > httpStartInfo onboarding.js:1130 > startInfo onboarding.js:658 > _newsLine onboarding.js:557 > recent events.js:1520 > visibleEvents events.js:1355
+      24 () zone.js:8805 > httpStartInfo onboarding.js:1130 > startInfo onboarding.js:658 > _newsLine onboarding.js:557 > recent events.js:1520 > visibleEvents events.js:1355 > () events.js:1384
+      22 () zone.js:8805 > httpStartInfo onboarding.js:1130 > startInfo onboarding.js:658 > _newsLine onboarding.js:557 > recent events.js:1520 > visibleEvents events.js:1355 > asHeard events.js:1330
+      11 () permessage-deflate.js:365 > () permessage-deflate.js:307 > () receiver.js:547 > dataMessage receiver.js:595 > receiverOnMessage websocket.js:1238 > () zone.js:11933 > handlePlayerInput zone.js:10334
+      9 () zone.js:24382 > send zone.js:27072 > send zone.js:26055 > rawSend zone.js:26051 > send websocket.js:455 > send sender.js:351 > dispatch sender.js:503
+      7 () zone.js:8805 > httpStartInfo onboarding.js:1130 > startInfo onboarding.js:658 > _econCounts onboarding.js:627 > lifeDebug villages.js:18438
+      6 () zone.js:24382 > _t678Tick zone.js:5928
+   -- 108.7초 102 ms
+      30 () zone.js:8805 > httpStartInfo onboarding.js:1130 > startInfo onboarding.js:658 > _newsLine onboarding.js:557 > recent events.js:1520 > visibleEvents events.js:1355
+      24 () zone.js:8805 > httpStartInfo onboarding.js:1130 > startInfo onboarding.js:658 > _newsLine onboarding.js:557 > recent events.js:1520 > visibleEvents events.js:1355 > () events.js:1384
+      22 () zone.js:8805 > httpStartInfo onboarding.js:1130 > startInfo onboarding.js:658 > _newsLine onboarding.js:557 > recent events.js:1520 > visibleEvents events.js:1355 > asHeard events.js:1330
+      11 () zone.js:24382 > deferLate villages.js:164 > _routeWarmStep villages.js:6254 > _t1026Door villages.js:5475 > () villages.js:6276 > getRouteResumable villages.js:6965 > _routeResume villages.js:6012
+      2 () zone.js:8805 > httpStartInfo onboarding.js:1130 > startInfo onboarding.js:658 > board events.js:1537 > () events.js:1541 > t2276RewView events.js:1792 > _t2276Rew events.js:1793
+      2 (garbage collector) :0
+      2 () zone.js:24382 > onGameTick villages.js:15828 > tickCaravanBodies villages.js:8347 > _escortMarch villages.js:8457
+
+하루 조각(2 ms 넘은 것): roads 1번 최대 2601 모두 2601 · econ:caravan 1번 최대 346 모두 346 · econ:trade 1번 최대 224 모두 224 · terr 4번 최대 172 모두 498 · events 1번 최대 110 모두 110 · econ:head 1번 최대 98 모두 98 · life:쉼표 119번 최대 69 모두 776 · econ:vil 51번 최대 58 모두 475 · wx 1번 최대 58 모두 58 · caravan_sync 162번 최대 28 모두 2125 · econ:tail 1번 최대 21 모두 21 · pop 1번 최대 5 모두 5 · caravan_body 1번 최대 2 모두 2
+접속 받음 → welcome ms: 1291 227 283 161 74 157 128 126 142 120 203 108 104 62 45 74
+누름 → 세계 안 ms: 1596 1045 784 570 660 548 839 1032 913 1427 1332 1299 1524 1330 1842
+
+# 앞 판 d2 (둘째 날 바뀜 · ★짐 섞임)
+
+## d2 — 접속 59 · 날 바뀜 176 ~ 340초
+
+### ㉮ 사이: 38초 · 50 넘은 멈춤 10(분마다 15.6) · 가장 긴 것 278 198 174 154 117
+  손님 접속 · 첫 짐: 967 ms(73%) · 최대 249 · 없으면 7
+  청크 켜기 · 건물 짓기: 163 ms(12%) · 최대 65 · 없으면 3
+  그 밖: 109 ms(8%) · 최대 26 · 없으면 0
+  가비지 정리: 20 ms(2%) · 최대 4 · 없으면 0
+  공간 색인: 15 ms(1%) · 최대 5 · 없으면 0
+  마을 몸 추위 쓸기: 12 ms(1%) · 최대 4 · 없으면 0
+  몸 게이지: 7 ms(1%) · 최대 3 · 없으면 0
+  마을 몸 결정 · 이동: 7 ms(1%) · 최대 3 · 없으면 0
+  그 밖 칸 물음 길 셈: 6 ms(0%) · 최대 3 · 없으면 0
+  보내기 · 보일 것 고르기: 4 ms(0%) · 최대 3 · 없으면 0
+  캐러밴 몸: 3 ms(0%) · 최대 1 · 없으면 0
+   -- 1.8초 278 ms
+      75 () zone.js:8805 > httpStartInfo onboarding.js:1130 > startInfo onboarding.js:658 > _newsLine onboarding.js:557 > recent events.js:1526 > visibleEvents events.js:1355 > () events.js:1385
+      73 () zone.js:8805 > httpStartInfo onboarding.js:1130 > startInfo onboarding.js:658 > _newsLine onboarding.js:557 > recent events.js:1526 > visibleEvents events.js:1355
+      59 () zone.js:8805 > httpStartInfo onboarding.js:1130 > startInfo onboarding.js:658 > _newsLine onboarding.js:557 > recent events.js:1526 > visibleEvents events.js:1355 > asHeard events.js:1330
+      25 
+      24 () zone.js:8805 > httpStartInfo onboarding.js:1130 > startInfo onboarding.js:658 > _newsLine onboarding.js:557 > recent events.js:1526 > visibleEvents events.js:1355 > rowOf rumor.js:145
+      6 () zone.js:8805 > httpStartInfo onboarding.js:1130 > startInfo onboarding.js:658 > _newsLine onboarding.js:557 > recent events.js:1526
+      3 (garbage collector) :0
+   -- 45.3초 198 ms
+      71 () zone.js:8805 > httpStartInfo onboarding.js:1130 > startInfo onboarding.js:658 > _newsLine onboarding.js:557 > recent events.js:1526 > visibleEvents events.js:1355
+      50 () zone.js:8805 > httpStartInfo onboarding.js:1130 > startInfo onboarding.js:658 > _newsLine onboarding.js:557 > recent events.js:1526 > visibleEvents events.js:1355 > () events.js:1385
+      39 () zone.js:8805 > httpStartInfo onboarding.js:1130 > startInfo onboarding.js:658 > _newsLine onboarding.js:557 > recent events.js:1526 > visibleEvents events.js:1355 > asHeard events.js:1330
+      21 
+      4 () zone.js:24382
+      3 (garbage collector) :0
+      2 () zone.js:24382 > _t2444Tick zone.js:27078 > _t2444Tick zone.js:22948 > _t2444Check zone.js:22923 > _t2262Run zone.js:27076 > _t2262Run zone.js:21985
+   -- 23.8초 174 ms
+      51 () zone.js:8805 > httpStartInfo onboarding.js:1130 > startInfo onboarding.js:658 > _newsLine onboarding.js:557 > recent events.js:1526 > visibleEvents events.js:1355
+      46 () zone.js:8805 > httpStartInfo onboarding.js:1130 > startInfo onboarding.js:658 > _newsLine onboarding.js:557 > recent events.js:1526 > visibleEvents events.js:1355 > () events.js:1385
+      45 () zone.js:8805 > httpStartInfo onboarding.js:1130 > startInfo onboarding.js:658 > _newsLine onboarding.js:557 > recent events.js:1526 > visibleEvents events.js:1355 > asHeard events.js:1330
+      13 
+      3 () zone.js:8805 > httpStartInfo onboarding.js:1130 > startInfo onboarding.js:658
+      3 (garbage collector) :0
+      2 () zone.js:8805 > httpStartInfo onboarding.js:1130
+   -- 49.9초 154 ms
+      55 () zone.js:8805 > httpStartInfo onboarding.js:1130 > startInfo onboarding.js:658 > _newsLine onboarding.js:557 > recent events.js:1526 > visibleEvents events.js:1355
+      45 () zone.js:8805 > httpStartInfo onboarding.js:1130 > startInfo onboarding.js:658 > _newsLine onboarding.js:557 > recent events.js:1526 > visibleEvents events.js:1355 > () events.js:1385
+      35 () zone.js:8805 > httpStartInfo onboarding.js:1130 > startInfo onboarding.js:658 > _newsLine onboarding.js:557 > recent events.js:1526 > visibleEvents events.js:1355 > asHeard events.js:1330
+      8 () zone.js:8805 > httpStartInfo onboarding.js:1130 > startInfo onboarding.js:658 > board events.js:1544 > () events.js:1548 > t2276RewView events.js:1799 > _t2276Rew events.js:1800
+      2 (garbage collector) :0
+      1 () zone.js:24382 > rebuildSpatialIndex zone.js:27066 > bver chunk.js:29
+      1 () zone.js:8805 > httpStartInfo onboarding.js:1130
+   -- 59.4초 117 ms
+      43 () zone.js:8805 > httpStartInfo onboarding.js:1130 > startInfo onboarding.js:658 > _newsLine onboarding.js:557 > recent events.js:1526 > visibleEvents events.js:1355
+      26 () zone.js:8805 > httpStartInfo onboarding.js:1130 > startInfo onboarding.js:658 > _newsLine onboarding.js:557 > recent events.js:1526 > visibleEvents events.js:1355 > () events.js:1385
+      21 () zone.js:8805 > httpStartInfo onboarding.js:1130 > startInfo onboarding.js:658 > _newsLine onboarding.js:557 > recent events.js:1526 > visibleEvents events.js:1355 > asHeard events.js:1330
+      12 
+      2 () zone.js:24382 > _t2444Tick zone.js:27078 > _t2444Tick zone.js:22948 > _t2444Check zone.js:22923 > _t2262Run zone.js:27076 > _t2262Run zone.js:21985 > S.goal zone.js:22935
+      2 (garbage collector) :0
+      2 () zone.js:8805 > httpStartInfo onboarding.js:1130 > startInfo onboarding.js:658 > _newsLine onboarding.js:557 > recent events.js:1526
+
+### ㉮ 접속 3초: 24초 · 50 넘은 멈춤 12(분마다 29.9) · 가장 긴 것 251 183 156 138 132
+  손님 접속 · 첫 짐: 1213 ms(81%) · 최대 228 · 없으면 10
+  그 밖: 107 ms(7%) · 최대 29 · 없으면 2
+  가비지 정리: 37 ms(2%) · 최대 20 · 없으면 1
+  마을 몸 추위 쓸기: 33 ms(2%) · 최대 22 · 없으면 2
+  캐러밴 몸: 30 ms(2%) · 최대 15 · 없으면 3
+  그 밖 칸 물음 길 셈: 25 ms(2%) · 최대 12 · 없으면 1
+  마을 몸 결정 · 이동: 20 ms(1%) · 최대 8 · 없으면 1
+  공간 색인: 14 ms(1%) · 최대 11 · 없으면 1
+  보내기 · 보일 것 고르기: 5 ms(0%) · 최대 1 · 없으면 0
+  몸 게이지: 4 ms(0%) · 최대 3 · 없으면 0
+  교역로 · 문 표(뒤 셈): 4 ms(0%) · 최대 2 · 없으면 0
+   -- 10.6초 251 ms
+      62 _acceptConnection zone.js:9516 > updateActiveChunks zone.js:1151 > activateChunk zone.js:1350 > materializeBuildingsInChunk zone.js:1315 > farmTilesInRect villages.js:3989 > getVillageFarmInCellRect zone-local-db.js:1142
+      58 _acceptConnection zone.js:9516 > updateActiveChunks zone.js:1151 > activateChunk zone.js:1350 > generateChunkResources chunk.js:712 > knobScope region-profiles.js:160 > inner chunk.js:715 > knobScope trees.js:42
+      21 _acceptConnection zone.js:9516 > updateActiveChunks zone.js:1151 > activateChunk zone.js:1350 > materializeBuildingsInChunk zone.js:1315 > getBuildingsInRect zone-local-db.js:204
+      18 _acceptConnection zone.js:9516 > sendWelcome zone.js:27067 > sendWelcome zone.js:26120
+      12 _acceptConnection zone.js:9516 > updateActiveChunks zone.js:1151 > activateChunk zone.js:1350 > overflowInto chunk.js:1209 > generateChunkResources chunk.js:712 > knobScope region-profiles.js:160 > inner chunk.js:715
+      7 _acceptConnection zone.js:9516 > sendWelcome zone.js:27067 > sendWelcome zone.js:26120 > go zone.js:26122 > rawSend zone.js:26051 > send websocket.js:455 > send sender.js:351
+      6 _acceptConnection zone.js:9516 > updateActiveChunks zone.js:1151 > activateChunk zone.js:1350 > materializeBuildingsInChunk zone.js:1315
+   -- 54.8초 183 ms
+      61 _acceptConnection zone.js:9516 > updateActiveChunks zone.js:1151 > activateChunk zone.js:1350 > materializeBuildingsInChunk zone.js:1315 > farmTilesInRect villages.js:3989 > getVillageFarmInCellRect zone-local-db.js:1142
+      27 _acceptConnection zone.js:9516 > sendWelcome zone.js:27067 > sendWelcome zone.js:26120
+      24 _acceptConnection zone.js:9516 > updateActiveChunks zone.js:1151 > activateChunk zone.js:1350 > materializeBuildingsInChunk zone.js:1315 > getBuildingsInRect zone-local-db.js:204
+      20 
+      6 _acceptConnection zone.js:9516 > updateActiveChunks zone.js:1151 > _t2260Drain zone.js:1131 > activateChunk zone.js:1350 > materializeBuildingsInChunk zone.js:1315 > farmTilesInRect villages.js:3989 > getVillageFarmInCellRect zone-local-db.js:1142
+      5 _acceptConnection zone.js:9516 > sendWelcome zone.js:27067 > sendWelcome zone.js:26120 > go zone.js:26122 > rawSend zone.js:26051 > send websocket.js:455 > send sender.js:351
+      4 (garbage collector) :0
+   -- 12.2초 156 ms
+      60 () zone.js:8805 > httpStartInfo onboarding.js:1130 > startInfo onboarding.js:658 > _newsLine onboarding.js:557 > recent events.js:1526 > visibleEvents events.js:1355
+      42 () zone.js:8805 > httpStartInfo onboarding.js:1130 > startInfo onboarding.js:658 > _newsLine onboarding.js:557 > recent events.js:1526 > visibleEvents events.js:1355 > () events.js:1385
+      38 () zone.js:8805 > httpStartInfo onboarding.js:1130 > startInfo onboarding.js:658 > _newsLine onboarding.js:557 > recent events.js:1526 > visibleEvents events.js:1355 > asHeard events.js:1330
+      3 () zone.js:8805 > httpStartInfo onboarding.js:1130 > startInfo onboarding.js:658 > _newsLine onboarding.js:557 > recent events.js:1526
+      3 (garbage collector) :0
+      2 () zone.js:8805 > httpStartInfo onboarding.js:1130 > startInfo onboarding.js:658 > board events.js:1544 > () events.js:1548 > t2276RewView events.js:1799 > _t2276Rew events.js:1800
+      1 () zone.js:24382 > send zone.js:27072 > send zone.js:26055 > rawSend zone.js:26051 > send websocket.js:455 > send sender.js:351 > dispatch sender.js:503
+   -- 5.3초 138 ms
+      48 _acceptConnection zone.js:9516 > updateActiveChunks zone.js:1151 > activateChunk zone.js:1350 > materializeBuildingsInChunk zone.js:1315 > farmTilesInRect villages.js:3989 > getVillageFarmInCellRect zone-local-db.js:1142
+      14 
+      11 _acceptConnection zone.js:9516 > sendWelcome zone.js:27067 > sendWelcome zone.js:26120
+      5 _acceptConnection zone.js:9516
+      5 _acceptConnection zone.js:9516 > updateActiveChunks zone.js:1151 > activateChunk zone.js:1350 > overflowInto chunk.js:1209 > generateChunkResources chunk.js:712 > knobScope region-profiles.js:160 > inner chunk.js:715
+      5 _acceptConnection zone.js:9516 > updateActiveChunks zone.js:1151 > activateChunk zone.js:1350 > materializeBuildingsInChunk zone.js:1315 > getBuildingsInRect zone-local-db.js:204
+      5 _acceptConnection zone.js:9516 > updateActiveChunks zone.js:1151 > activateChunk zone.js:1350 > materializeBuildingsInChunk zone.js:1315
+   -- 41.4초 132 ms
+      53 _acceptConnection zone.js:9516 > updateActiveChunks zone.js:1151 > activateChunk zone.js:1350 > materializeBuildingsInChunk zone.js:1315 > farmTilesInRect villages.js:3989 > getVillageFarmInCellRect zone-local-db.js:1142
+      25 _acceptConnection zone.js:9516 > sendWelcome zone.js:27067 > sendWelcome zone.js:26120
+      7 _acceptConnection zone.js:9516 > updateActiveChunks zone.js:1151 > activateChunk zone.js:1350 > materializeBuildingsInChunk zone.js:1315 > getBuildingsInRect zone-local-db.js:204
+      6 _acceptConnection zone.js:9516 > updateActiveChunks zone.js:1151 > _t2260Drain zone.js:1131 > activateChunk zone.js:1350 > materializeBuildingsInChunk zone.js:1315 > farmTilesInRect villages.js:3989 > getVillageFarmInCellRect zone-local-db.js:1142
+      3 _acceptConnection zone.js:9516 > sendWelcome zone.js:27067 > sendWelcome zone.js:26120 > go zone.js:26122 > rawSend zone.js:26051 > send websocket.js:455 > send sender.js:351
+      3 _acceptConnection zone.js:9516 > () zone.js:10285 > pendingLines friends.js:185 > friendPending central-client.js:116 > () central-client.js:106 > request central-client.js:11 > () central-client.js:12
+      2 (garbage collector) :0
+
+### ㉯ 늦은 손님: 50초 · 50 넘은 멈춤 27(분마다 32.7) · 가장 긴 것 212 204 185 173 131
+  손님 접속 · 첫 짐: 1738 ms(62%) · 최대 199 · 없으면 21
+  그 밖: 321 ms(12%) · 최대 35 · 없으면 2
+  가비지 정리: 319 ms(11%) · 최대 146 · 없으면 3
+  캐러밴 몸: 96 ms(3%) · 최대 37 · 없으면 2
+  마을 몸 추위 쓸기: 87 ms(3%) · 최대 22 · 없으면 2
+  마을 몸 결정 · 이동: 65 ms(2%) · 최대 10 · 없으면 0
+  그 밖 칸 물음 길 셈: 54 ms(2%) · 최대 24 · 없으면 0
+  교역로 · 문 표(뒤 셈): 30 ms(1%) · 최대 15 · 없으면 0
+  공간 색인: 28 ms(1%) · 최대 11 · 없으면 1
+  보내기 · 보일 것 고르기: 20 ms(1%) · 최대 6 · 없으면 0
+  몸 게이지: 17 ms(1%) · 최대 4 · 없으면 0
+   -- 90.0초 212 ms
+      111 _acceptConnection zone.js:9516 > updateActiveChunks zone.js:1151 > activateChunk zone.js:1350 > materializeBuildingsInChunk zone.js:1315 > farmTilesInRect villages.js:3989 > getVillageFarmInCellRect zone-local-db.js:1142
+      30 _acceptConnection zone.js:9516 > sendWelcome zone.js:27067 > sendWelcome zone.js:26120
+      16 _acceptConnection zone.js:9516 > updateActiveChunks zone.js:1151 > _t2260Drain zone.js:1131 > activateChunk zone.js:1350 > materializeBuildingsInChunk zone.js:1315 > farmTilesInRect villages.js:3989 > getVillageFarmInCellRect zone-local-db.js:1142
+      13 _acceptConnection zone.js:9516 > updateActiveChunks zone.js:1151 > activateChunk zone.js:1350 > materializeBuildingsInChunk zone.js:1315 > getBuildingsInRect zone-local-db.js:204
+      5 () zone.js:24382
+      4 _acceptConnection zone.js:9516 > updateActiveChunks zone.js:1151 > activateChunk zone.js:1350 > materializeBuildingsInChunk zone.js:1315
+      4 _acceptConnection zone.js:9516 > arriveFor onboarding.js:747 > _save onboarding.js:230
+   -- 105.8초 204 ms
+      123 (garbage collector) :0
+      19 () permessage-deflate.js:365 > () permessage-deflate.js:307 > () receiver.js:547 > dataMessage receiver.js:595 > receiverOnMessage websocket.js:1238 > () zone.js:11933 > handlePlayerInput zone.js:10334
+      13 () zone.js:24382 > _t1453ViewTick zone.js:1915 > _t1453ViewOne zone.js:1884
+      12 () zone.js:24382 > _t1861Sweep zone.js:12993 > _t1861Cold zone.js:12982 > _t1518NpcCold zone.js:12998 > _t1518IndoorFn zone.js:12900 > _t1867Indoor zone.js:12915 > _t1867Floor zone.js:12908
+      9 () zone.js:24382 > onGameTick villages.js:15828 > tickCaravanBodies villages.js:8347
+      7 () zone.js:24382 > _t1861Sweep zone.js:12993 > _t1861Cold zone.js:12982 > _t1518NpcCold zone.js:12998 > getEquippedEquipment zone.js:12481
+      5 () zone.js:24382 > rebuildSpatialIndex zone.js:27066 > rebuildSpatialIndex zone.js:2175
+   -- 105.6초 185 ms
+      146 (garbage collector) :0
+      35 
+      3 () zone.js:24382 > onGameTick villages.js:15828 > tickCaravanBodies villages.js:8347
+      1 () permessage-deflate.js:365 > () permessage-deflate.js:307 > () receiver.js:547 > startLoop receiver.js:171 > getData receiver.js:479 > decompress receiver.js:544 > decompress permessage-deflate.js:305
+   -- 102.0초 173 ms
+      63 () zone.js:8805 > httpStartInfo onboarding.js:1130 > startInfo onboarding.js:658 > _newsLine onboarding.js:557 > recent events.js:1526 > visibleEvents events.js:1355
+      40 () zone.js:8805 > httpStartInfo onboarding.js:1130 > startInfo onboarding.js:658 > _newsLine onboarding.js:557 > recent events.js:1526 > visibleEvents events.js:1355 > () events.js:1385
+      38 () zone.js:8805 > httpStartInfo onboarding.js:1130 > startInfo onboarding.js:658 > _newsLine onboarding.js:557 > recent events.js:1526 > visibleEvents events.js:1355 > asHeard events.js:1330
+      19 
+      2 () zone.js:8805 > httpStartInfo onboarding.js:1130 > startInfo onboarding.js:658
+      2 (garbage collector) :0
+      1 () zone.js:24382 > _wwPre zone.js:23977
+   -- 130.1초 131 ms
+      33 _acceptConnection zone.js:9516 > updateActiveChunks zone.js:1151 > activateChunk zone.js:1350 > generateChunkResources chunk.js:712 > knobScope region-profiles.js:160 > inner chunk.js:715 > knobScope trees.js:42
+      19 _acceptConnection zone.js:9516 > sendWelcome zone.js:27067 > sendWelcome zone.js:26120
+      17 _acceptConnection zone.js:9516 > updateActiveChunks zone.js:1151 > activateChunk zone.js:1350 > materializeBuildingsInChunk zone.js:1315 > farmTilesInRect villages.js:3989 > getVillageFarmInCellRect zone-local-db.js:1142
+      13 
+      7 _acceptConnection zone.js:9516 > updateActiveChunks zone.js:1151 > activateChunk zone.js:1350 > overflowInto chunk.js:1209 > generateChunkResources chunk.js:712 > knobScope region-profiles.js:160 > inner chunk.js:715
+      5 _acceptConnection zone.js:9516 > updateActiveChunks zone.js:1151 > _t2260Drain zone.js:1131 > activateChunk zone.js:1350 > generateChunkResources chunk.js:712 > knobScope region-profiles.js:160 > inner chunk.js:715
+      5 _acceptConnection zone.js:9516 > sendWelcome zone.js:27067 > sendWelcome zone.js:26120 > go zone.js:26122 > rawSend zone.js:26051 > send websocket.js:455 > send sender.js:351
+
+### ㉰ 날 바뀜: 165초 · 50 넘은 멈춤 77(분마다 28.0) · 가장 긴 것 326 292 276 211 203
+  손님 접속 · 첫 짐: 2253 ms(28%) · 최대 145 · 없으면 21
+  가비지 정리: 1505 ms(18%) · 최대 139 · 없으면 15
+  하루 마감 조각: 1397 ms(17%) · 최대 239 · 없으면 17
+  그 밖: 1132 ms(14%) · 최대 297 · 없으면 12
+  청크 켜기 · 건물 짓기: 567 ms(7%) · 최대 54 · 없으면 10
+  마을 몸 추위 쓸기: 495 ms(6%) · 최대 40 · 없으면 14
+  마을 몸 결정 · 이동: 177 ms(2%) · 최대 25 · 없으면 8
+  그 밖 칸 물음 길 셈: 119 ms(1%) · 최대 51 · 없으면 4
+  하루 셈 · 그 밖 마을 틱: 114 ms(1%) · 최대 50 · 없으면 3
+  공간 색인: 108 ms(1%) · 최대 19 · 없으면 2
+  몸 게이지: 107 ms(1%) · 최대 12 · 없으면 2
+   -- 340.4초 326 ms
+      217 () zone.js:24382 > t1005Flush villages.js:22122 > _vilRowSave villages.js:22088 > updateVillageState zone-local-db.js:937
+      71 () zone.js:24382 > t1005Flush villages.js:22122 > _vilRowSave villages.js:22088 > serializeEcon villages.js:2119 > _serializeEconRaw villages.js:2128
+      11 () zone.js:24382 > deferLate villages.js:164 > _drainTickJobs villages.js:16673 > _drainVillageWaitQ villages.js:16650 > () zone.js:10372 > handlePlayerInput zone.js:10334 > tryVillageBoard zone.js:19975
+      8 (garbage collector) :0
+      4 () zone.js:24382 > t1005Flush villages.js:22122 > _vilRowSave villages.js:22088 > serializeEcon villages.js:2119 > _serializeEconRaw villages.js:2128 > _t740Pack villages.js:1626 > _t740Enc villages.js:1610
+      2 () zone.js:24382 > sepNpcs zone.js:6257
+      2 
+   -- 317.6초 292 ms
+      133 (garbage collector) :0
+      73 _acceptConnection zone.js:9516 > sendWelcome zone.js:27067 > sendWelcome zone.js:26120
+      12 
+      12 _acceptConnection zone.js:9516 > sendWelcome zone.js:27067 > sendWelcome zone.js:26120 > go zone.js:26122 > rawSend zone.js:26051 > send websocket.js:455 > send sender.js:351
+      12 _acceptConnection zone.js:9516 > _t1305Day zone.js:16581 > _t1343Send zone.js:16563 > _t1386Build zone.js:16471 > _t1386Home zone.js:16337
+      12 _acceptConnection zone.js:9516
+      9 socketOnData websocket.js:1373 > _write receiver.js:95 > startLoop receiver.js:171 > getData receiver.js:479 > decompress receiver.js:544 > decompress permessage-deflate.js:305 > add limiter.js:33
+   -- 331.3초 276 ms
+      239 () zone.js:24382 > deferLate villages.js:164 > _drainTickJobs villages.js:16673 > j.f villages.js:16172 > g villages.js:16062 > () villages.js:16102 > mute villages.js:16064
+      28 (garbage collector) :0
+      2 () zone.js:24382 > _decOne zone.js:24508 > _t1322Grant zone.js:6930 > _t1337Grant zone.js:6879 > t1337Sleep villages.js:19106
+      2 () zone.js:24382 > _wwPre zone.js:23977 > _wwPreOne zone.js:23961
+      2 () zone.js:24382
+      1 () zone.js:24382 > isChunkActiveKey zone.js:1610
+      1 () zone.js:24382 > _t1861Sweep zone.js:12993
+   -- 238.6초 211 ms
+      135 (garbage collector) :0
+      11 () zone.js:24382 > updateActiveChunks zone.js:1151 > deactivateChunk zone.js:1390 > removeResource chunk.js:72
+      11 () zone.js:24382 > _t1861Sweep zone.js:12993 > _t1861Cold zone.js:12982 > _t2213Ph zone.js:12977
+      8 () zone.js:24382 > _t1861Sweep zone.js:12993 > _t1861Cold zone.js:12982 > _t1518NpcCold zone.js:12998 > _t1518IndoorFn zone.js:12900 > _t1867Indoor zone.js:12915
+      6 () zone.js:24382 > _t1861Sweep zone.js:12993 > _t1861Cold zone.js:12982 > _t1518NpcCold zone.js:12998 > _t2128OutStep zone.js:13036 > _t2128Env zone.js:13023 > isNearCampfire zone.js:13221
+      6 () zone.js:24382 > _periodicSave zone.js:25778 > savePlayer zone.js:2490 > _saveSend zone.js:2549 > _t916Send zone.js:2602 > updatePlayer central-client.js:140 > request central-client.js:11
+      6 () zone.js:24382 > updateActiveChunks zone.js:1151 > _t2260Drain zone.js:1131 > activateChunk zone.js:1350 > generateChunkResources chunk.js:712 > knobScope region-profiles.js:160 > inner chunk.js:715
+   -- 340.2초 203 ms
+      191 () zone.js:24382 > deferLate villages.js:164 > _drainTickJobs villages.js:16673 > j.f villages.js:16172 > g villages.js:16062 > () villages.js:16142 > _scanEventsDaily villages.js:27019
+      6 (garbage collector) :0
+      1 () zone.js:24382 > send zone.js:27072 > send zone.js:26055 > rawSend zone.js:26051 > send websocket.js:455 > send sender.js:351 > dispatch sender.js:503
+      1 () zone.js:24382
+      1 () zone.js:24382 > _sweepOne zone.js:25290 > _gaugeStep zone.js:25134 > coverOf zone.js:12864 > coverAt wind.js:218 > cellTerms wind.js:157
+      1 () zone.js:24382 > perfMark zone.js:12568
+      1 () zone.js:24382 > _t1861Sweep zone.js:12993 > _t1861Cold zone.js:12982 > _t1518NpcCold zone.js:12998
+
+### 평소: 68초 · 50 넘은 멈춤 18(분마다 15.9) · 가장 긴 것 403 224 216 208 163
+  손님 접속 · 첫 짐: 715 ms(31%) · 최대 190 · 없으면 6
+  가비지 정리: 477 ms(21%) · 최대 136 · 없으면 5
+  하루 셈 · 그 밖 마을 틱: 356 ms(16%) · 최대 353 · 없으면 1
+  그 밖: 179 ms(8%) · 최대 26 · 없으면 5
+  캐러밴 몸: 129 ms(6%) · 최대 27 · 없으면 4
+  마을 몸 결정 · 이동: 89 ms(4%) · 최대 26 · 없으면 2
+  마을 몸 추위 쓸기: 81 ms(4%) · 최대 18 · 없으면 1
+  청크 켜기 · 건물 짓기: 73 ms(3%) · 최대 73 · 없으면 1
+  그 밖 칸 물음 길 셈: 58 ms(3%) · 최대 25 · 없으면 0
+  몸 게이지: 45 ms(2%) · 최대 12 · 없으면 2
+  보내기 · 보일 것 고르기: 28 ms(1%) · 최대 9 · 없으면 2
+   -- 342.5초 403 ms
+      119 () zone.js:24382 > onGameTick villages.js:15828 > _t728SaveMeta villages.js:28106 > upsertWorldMeta zone-local-db.js:851
+      109 () zone.js:24382 > onGameTick villages.js:15828 > _t728SaveMeta villages.js:28106 > _t728Meta villages.js:28005
+      81 () zone.js:24382 > onGameTick villages.js:15828 > _t728SaveMeta villages.js:28106 > _t728Meta villages.js:28005 > () villages.js:28028 > _t1340EconPack villages.js:1826 > _t2073Pack villages.js:1863
+      42 (garbage collector) :0
+      9 () zone.js:24382 > onGameTick villages.js:15828 > _t728SaveMeta villages.js:28106 > _t728Meta villages.js:28005 > _t742MetaOut villages.js:27993 > _t740Enc villages.js:1610 > _t740Enc villages.js:1610
+      7 () zone.js:24382 > onGameTick villages.js:15828 > updateVillageState zone-local-db.js:937
+      6 socketOnData websocket.js:1373 > _write receiver.js:95 > startLoop receiver.js:171 > getData receiver.js:479 > decompress receiver.js:544 > decompress permessage-deflate.js:305 > add limiter.js:33
+   -- 110.8초 224 ms
+      75 () zone.js:8805 > httpStartInfo onboarding.js:1130 > startInfo onboarding.js:658 > _newsLine onboarding.js:557 > recent events.js:1526 > visibleEvents events.js:1355
+      54 () zone.js:8805 > httpStartInfo onboarding.js:1130 > startInfo onboarding.js:658 > _newsLine onboarding.js:557 > recent events.js:1526 > visibleEvents events.js:1355 > () events.js:1385
+      40 () zone.js:8805 > httpStartInfo onboarding.js:1130 > startInfo onboarding.js:658 > _newsLine onboarding.js:557 > recent events.js:1526 > visibleEvents events.js:1355 > asHeard events.js:1330
+      10 () zone.js:8805 > httpStartInfo onboarding.js:1130 > startInfo onboarding.js:658 > _newsLine onboarding.js:557 > recent events.js:1526
+      10 () zone.js:24382 > _t1861Sweep zone.js:12993
+      10 () zone.js:24382 > _t2262Tick zone.js:23252 > _t2426Step zone.js:27077 > _t2426Step zone.js:23031
+      7 () zone.js:24382 > onGameTick villages.js:15828 > tickCaravanBodies villages.js:8347 > _t1698Pace villages.js:7445
+   -- 71.2초 216 ms
+      56 _acceptConnection zone.js:9516 > updateActiveChunks zone.js:1151 > activateChunk zone.js:1350 > materializeBuildingsInChunk zone.js:1315 > farmTilesInRect villages.js:3989 > getVillageFarmInCellRect zone-local-db.js:1142
+      50 _acceptConnection zone.js:9516 > sendWelcome zone.js:27067 > sendWelcome zone.js:26120
+      16 _acceptConnection zone.js:9516 > updateActiveChunks zone.js:1151 > activateChunk zone.js:1350 > materializeBuildingsInChunk zone.js:1315 > getBuildingsInRect zone-local-db.js:204
+      15 
+      8 _acceptConnection zone.js:9516 > updateActiveChunks zone.js:1151 > activateChunk zone.js:1350
+      7 _acceptConnection zone.js:9516 > updateActiveChunks zone.js:1151 > activateChunk zone.js:1350 > overflowInto chunk.js:1209 > generateChunkResources chunk.js:712 > knobScope region-profiles.js:160 > inner chunk.js:715
+      7 _acceptConnection zone.js:9516 > updateActiveChunks zone.js:1151 > activateChunk zone.js:1350 > generateChunkResources chunk.js:712 > knobScope region-profiles.js:160 > inner chunk.js:715 > knobScope trees.js:42
+   -- 69.8초 208 ms
+      136 (garbage collector) :0
+      14 () zone.js:24382 > onGameTick villages.js:15828 > tickCaravanBodies villages.js:8347 > _escortMarch villages.js:8457
+      8 () zone.js:24382 > sepNpcs zone.js:6257 > _isPositionActiveBM zone.js:1634 > _actRebuild zone.js:1622
+      7 () zone.js:24382 > _sweepOne zone.js:25290 > _gaugeStep zone.js:25134 > effects carry.js:358 > totalKg carry.js:241
+      7 () zone.js:24382 > onGameTick villages.js:15828 > tickCaravanBodies villages.js:8347 > _escortMarch villages.js:8457 > _t1182Escort villages.js:8331 > _t1182Walk villages.js:8283
+      6 () zone.js:24382 > _t1861Sweep zone.js:12993 > _t1861Cold zone.js:12982 > _t1518NpcCold zone.js:12998 > _t2128OutStep zone.js:13036 > _t2128Env zone.js:13023 > _bodyDayPh zone.js:12892
+      6 () zone.js:24382 > onGameTick villages.js:15828 > tickCaravanBodies villages.js:8347 > _t1182Walk villages.js:8283
+   -- 75.2초 163 ms
+      65 () zone.js:8805 > httpStartInfo onboarding.js:1130 > startInfo onboarding.js:658 > _newsLine onboarding.js:557 > recent events.js:1526 > visibleEvents events.js:1355
+      43 () zone.js:8805 > httpStartInfo onboarding.js:1130 > startInfo onboarding.js:658 > _newsLine onboarding.js:557 > recent events.js:1526 > visibleEvents events.js:1355 > asHeard events.js:1330
+      37 () zone.js:8805 > httpStartInfo onboarding.js:1130 > startInfo onboarding.js:658 > _newsLine onboarding.js:557 > recent events.js:1526 > visibleEvents events.js:1355 > () events.js:1385
+      3 (garbage collector) :0
+      2 
+      2 () zone.js:8805 > httpStartInfo onboarding.js:1130 > startInfo onboarding.js:658 > board events.js:1544 > T2276_REQ events.js:1792
+      1 () zone.js:24382 > _wwPre zone.js:23977
+
+하루 조각(2 ms 넘은 것): econ:trade 1번 최대 267 모두 267 · events 1번 최대 196 모두 196 · terr 4번 최대 110 모두 354 · econ:head 1번 최대 102 모두 102 · life:쉼표 96번 최대 97 모두 933 · econ:caravan 1번 최대 73 모두 73 · wx 1번 최대 71 모두 71 · caravan_sync 200번 최대 47 모두 2340 · econ:vil 51번 최대 25 모두 436 · roads 1번 최대 9 모두 9 · pop 1번 최대 4 모두 4 · econ:tail 1번 최대 3 모두 3 · caravan_body 1번 최대 2 모두 2
+시작 화면 답 ms: -
+접속 때 청크 켜기 ms: -
+접속 받음 → welcome ms: 679 118 231 89 43 119 133 157 118 48 48 195 128 109 63 220 47 47 58 61 45 104 38 120 113 68 58 113 126 107 59 49 93 94 37 47 34 40 120 40 117 107 33 61 145 34 99 100 148 109 82 118 46 435 489 50 180 256 63
+누름 → 세계 안 ms: 565 752 1872 2716 3003 6954 7696 6141 9341 5934
+
+# 평소 3분 n1
+
+## n1c-w12far
+긴 틈: 처음 30초 83 · 그 뒤 55(분마다 22.7)
+| 갈래 | 처음 30초 ms(몫) · 없으면 | 그 뒤 ms(몫) · 한 틈 최대 · 없으면 |
+|---|---|---|
+| 캐러밴 몸 | 886(11%) · 16 | 637(16%) · 30 · 22 |
+| 가비지 정리 | 634(8%) · 8 | 541(14%) · 48 · 16 |
+| 청크 켜기 · 건물 짓기 | 636(8%) · 16 | 450(11%) · 69 · 11 |
+| 손님 접속 · 첫 짐 | 2080(26%) · 15 | 404(10%) · 244 · 0 |
+| 마을 몸 추위 쓸기 | 456(6%) · 11 | 297(7%) · 16 · 9 |
+| 그 밖 칸 물음 길 셈 | 132(2%) · 4 | 286(7%) · 29 · 13 |
+| 그 밖 | 373(5%) · 8 | 268(7%) · 24 · 11 |
+| 교역로 · 문 표(뒤 셈) | 1607(20%) · 25 | 251(6%) · 38 · 11 |
+| 공간 색인 | 185(2%) · 3 | 202(5%) · 30 · 7 |
+| 마을 창 짓기(열기 · 고침) | 0(0%) · 0 | 167(4%) · 38 · 5 |
+| 몸 게이지 | 114(1%) · 3 | 160(4%) · 15 · 7 |
+| 마을 몸 결정 · 이동 | 736(9%) · 9 | 105(3%) · 21 · 5 |
+| 받은 글 풀기 · 그 밖 손님 부름 | 147(2%) · 2 | 92(2%) · 22 · 5 |
+| 보내기 · 보일 것 고르기 | 48(1%) · 0 | 78(2%) · 10 · 6 |
+| 하루 셈 · 그 밖 마을 틱 | 29(0%) · 1 | 21(1%) · 7 · 0 |
+| 저장 | 6(0%) · 0 | 10(0%) · 7 · 0 |

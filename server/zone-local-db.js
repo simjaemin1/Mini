@@ -545,6 +545,13 @@ const stmtGetVillageStructRows = db.prepare("SELECT type, cx, cy FROM village_bu
 const stmtGetVillageFarmInCellRect = db.prepare(
   "SELECT * FROM village_buildings WHERE type IN ('farmland','dryfield','yard','plaza','garden') AND cx >= ? AND cx < ? AND cy >= ? AND cy < ?"   // ★실체화 동기: 부지(yard)·광장(plaza)·텃밭(garden) 지면 타일 추가(랩 정본 — 비영속 시각 타일, farmland 패턴)
 );
+// ★★[T2485 2026-12-31 · 손잡이 `T2485_FARM_COL` 켬 기본 · 되돌림 `=0`] **칸 줄(cx) 하나씩 묻는다.** 위 질의는 색인 (cx, cy) 에서 cx 폭만 좁히고 cy 는 존 세로 전부를
+//   훑는다(표 100만 행 — 청크 하나에 행 수천 ~ 만을 읽고 버림). cx 를 하나로 못 박으면 cy 까지 색인이 좁힌다. 종전도 색인 차례(cx → cy → 행 번호)로 나왔으므로
+//   줄마다 이어 붙인 답은 행도 차례도 같다(`test-t2485-join`).
+const T2485_FARM_COL = process.env.T2485_FARM_COL !== '0';
+const stmtT2485FarmCol = db.prepare(
+  "SELECT * FROM village_buildings WHERE type IN ('farmland','dryfield','yard','plaza','garden') AND cx = ? AND cy >= ? AND cy < ?"
+);
 
 // === §11 도적(server/bandits.js) — 소굴·도적단 상태(존당 1행 JSON — 규모 미니: 소굴≤3·단 소수) ===
 // villages 패턴(추가 전용·CREATE TABLE IF NOT EXISTS — 구DB 마이그레이션 안전). ENABLE_BANDITS=0이어도
@@ -1132,7 +1139,11 @@ function t1331Load(zone) {
   return { bodies, hab, meta: m ? m.data : null };
 }
 function getVillageFarthest(villageId, ccx, ccy) { return stmtVbFar.all(villageId, ccx, ccx, ccy, ccy, ccx, ccx, ccy, ccy, villageId); }   // [T1176] 순번 인자 — 질의 속 `?` 순서대로
-function getVillageFarmInCellRect(cx0, cx1, cy0, cy1) { return stmtGetVillageFarmInCellRect.all(cx0, cx1, cy0, cy1); }
+function getVillageFarmInCellRect(cx0, cx1, cy0, cy1) {
+  if (!T2485_FARM_COL) return stmtGetVillageFarmInCellRect.all(cx0, cx1, cy0, cy1);
+  const out = []; for (let cx = Math.ceil(cx0); cx < cx1; cx++) { const a = stmtT2485FarmCol.all(cx, cy0, cy1); for (let i = 0; i < a.length; i++) out.push(a[i]); }
+  return out;
+}
 
 console.log(`[${ZONE_ID}/db] 로컬 zone DB 준비됨: ${DB_PATH}`);
 
