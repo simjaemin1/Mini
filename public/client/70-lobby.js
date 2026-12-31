@@ -2032,7 +2032,7 @@ function onbMealOn(I, K) {
 // ★★[T2487 2026-12-31 · PM 카드] 시작한 끼니는 채우고 떠난다 — 배고픔 표시가 꺼져도(허기 59) 가방에 먹을 것이 있거나 곁의 불에 구울 것이 있으면 `ONB_MEAL_FULL` 까지 이어 먹는다.
 //     뿌리(보고/T2484 4절 ㉮): 표시는 51 에 켜지고 59 에 꺼지는데 칸은 꺼지자마자 떠나게 해서, 날 물고기를 든 채 2분 반 만에 또 서서 불부터 새로 피웠다(끼니 사이 123번 가운데 85번이 4분 안).
 //   시작한 끼니(`I.mealUp`) = 배고픔 표시가 켜진 동안 먹기 · 굽기 · 낚기 칸이 선 적이 있고 아직 안 떠남. 안 시작했으면 배가 덜 차도 이 칸은 안 선다. 불이 곁에 없으면 null(가던 길).
-//   가방이 비었어도 물가와 불이 다 곁(`ONB_MEAL_NEAR`)이면 더 낚는다 · 위 문턱 80 = 온 마을 51곳 네 철 60분 셈에서 일한 분이 가장 많고 어느 철도 안 나빠진 값(70 · 80 · 90 · 더 낚기 있고 없고 · 보고/T2487 3절).
+//   가방이 비었어도 물가와 불이 다 곁(`ONB_MEAL_NEAR`)이고 요사이 낚는 것이 느리지 않으면(`onbFishSlow`) 더 낚는다 · 위 문턱 80 = 온 마을 51곳 네 철 60분 셈에서 일한 분이 가장 많고 어느 철도 안 나빠진 값(70 · 80 · 90 · 더 낚기 있고 없고 · 보고/T2487 3절).
 //   넘치게 먹이지 않는다(한 끼에 허기가 100 을 넘는 곡식 따위는 뺌) · 부탁에 낼 몫은 안 먹는다(`onbFireHold`).
 const ONB_MEAL_FULL = 80, ONB_MEAL_EAT = { cook: 1, cooking: 1, collect: 1, fish: 1 };
 function onbMealMore(I, K) {
@@ -2045,7 +2045,7 @@ function onbMealMore(I, K) {
   if (askFish && bag[ask] > 0) bag[ask] = 0;
   const J = Object.assign({}, I, { bag, foodFx: FX, bodyNeed: { thirst: 0, cold: 0, hunger: 1 }, warm: true, mealTo: ONB_MEAL_FULL });
   let p = onbFireFood(J, K);
-  if ((!p || p.selfFood === 'cooking') && !askFish && !I.fishThin && onbFoodWant(J) - ((cj || {}).h || 0) - onbRawFish(J).h > 0) {   // 더 낚기 — 물가와 불이 다 곁일 때만
+  if ((!p || p.selfFood === 'cooking') && !askFish && !I.fishThin && !(I.fishPile && I.fishPile.slow) && onbFoodWant(J) - ((cj || {}).h || 0) - onbRawFish(J).h > 0) {   // 더 낚기 — 물가와 불이 다 곁일 때만
     const W = I.fishWater ? I.fishWater() : null, by = I.cookHere || (I.myFire && I.myFire.lit !== false && near(I.myFire));
     const q = by && W && (W.adj || (W.x != null && near(W) && !(I.lineCut && I.lineCut(W)))) ? onbBodyPlan(Object.assign({}, J, { bodyNeed: { thirst: 0, cold: 0, hunger: ONB_BODY_STEP }, cookJob: null, nearRes: null, boardFood: null, stash: null, reach: () => ({ ok: false }) }), K) : null;
     if (q && q.fishLadder && !q.reach && (!q.target || near(q.target))) p = q;
@@ -3023,7 +3023,7 @@ function onbBakeStep(I, K, H, at, bagH) {
   if (tail) return { item: '물고기 낚기', selfFood: 'fish', bake: 'fish', guide: [`${H}${nm}${jo(nm, '이', '가')} 다 구워졌습니다. 던져 둔 줄만 채고 받으러 가십시오. 찌가 흔들리면 `, K('Shift F'), ' 키로 챕니다.'] };
   // ① 더 낚기
   const day = +((I.foodFx || {}).food || {}).hunger || 0, raw = onbRawFish(I);
-  if (day > 0 ? day - (+bagH || 0) - (cj.h || 0) - raw.h > 0 : raw.n < ONB_FIRE_Q) {
+  if (!(I.mealTo && FQ.slow) && (day > 0 ? day - (+bagH || 0) - (cj.h || 0) - raw.h > 0 : raw.n < ONB_FIRE_Q)) {   // ★[T2487] 끼니를 더 채우는 중인데 요사이 낚는 것이 느리면 더 안 낚는다
     const W = I.fishWater ? I.fishWater() : null, wet = !!W && (W.adj || (W.x != null && near('fish', W) && !(I.lineCut && I.lineCut(W))));
     const q = (I.bakeGo === 'rod' || wet || (!W && ans(ONB_REACH_FISH, 'fish'))) ? onbFishLadder(Object.assign({}, I, { cookJob: null, cookRecipes: {}, fishAsk: `${head}다 익을 동안 더 낚으십시오. ` }), K, at) : null;
     const key = q && (q.selfFood === 'water' || q.selfFood === 'fish') ? 'fish' : 'rod';   // 낚싯대를 마련한 뒤 물가로 나설 때 남은 초를 다시 견준다
@@ -3158,17 +3158,25 @@ function onbStashBack(I) {
 // 기억 — 이 판에서 본 낚는 빠르기(낚기 칸이 선 때 ÷ 는 물고기) · 불 쪽으로 나섰나(걸음 답이 흔들려도 물가로 되돌리지 않게 · 다 굽거나 배고픔이 풀리면 내림)
 let onbMealGo = false;   // ★[T2429] 앞 틱 칸이 시작한 끼니였나(사이에 물 · 추위가 끼는 것은 그대로 · 다른 걸음이 서면 내림)
 let onbMealUp = false;   // ★[T2487] 시작한 끼니를 채우는 중인가
+// ★[T2487] 요사이 낚는 빠르기로는 배가 안 차나 — 요사이 세 마리(지금 기다린 초까지)에서 1초에 버는 허기가 깎이는 허기의 두 배가 안 되면. 굽는 초보다 빨리 낚으면 굽는 초로 센다.
+//     뿌리(보고/T2487 4절): 첫 60분 판의 겨울 광산4 가 한 마리에 48초씩 걸리는 물가에서 허기 70 언저리에 24분을 붙들렸다.
+function onbFishSlow(R, cookSec, drain) {
+  const L = R.last; if (!L.length || !(drain > 0)) return false;
+  const s = L.reduce((a, q) => a + Math.max(q[0], cookSec || 0), 0), h = L.reduce((a, q) => a + q[1], 0);
+  return h < 2 * drain * (s + (R.w > s / L.length ? R.w : 0));
+}
 let onbFishGo = false, onbCookMs = NaN, onbBakeGo = null;   // ★[T2418] onbBakeGo = 굽는 동안 나선 일(다른 칸이 서면 내림)
 let onbShoreGo = null;   // ★[T2436] 제 불을 놓기로 한 물가(구울 물고기가 없어지면 비움)
-const onbFishRate = { ms: 0, n: 0, t: 0, had: 0 };
+const onbFishRate = { ms: 0, n: 0, t: 0, had: 0, w: 0, h: 0, last: [] };   // ★[T2487] last = 요사이 세 마리 [걸린 초, 구운 뒤 허기] · w = 마지막으로 낚은 뒤 줄을 드리운 초
 function onbFishPileNote(p, I) {
   onbBakeGo = (p && p.bake) || null;
   onbRiverNote(p);   // ★[T2457]
   onbMealGo = !!p && ((I.bodyNeed || {}).hunger | 0) >= 1 && (!!p.guestFood || !!p.fishLadder || (onbMealGo && !!p.body));
   onbMealUp = !!p && (((I.bodyNeed || {}).hunger | 0) >= 1 ? onbMealUp && !!p.body || !!p.food || !!ONB_MEAL_EAT[p.selfFood] : onbMealUp && (!!p.mealMore || !!p.body));   // ★[T2487] 물 · 추위가 끼는 것은 그대로
-  const n = onbRawFish(I).n, now = Date.now(), R = onbFishRate;   // [T1310 클라 시계] 낚은 사이를 재는 데만
-  if (R.t && n > R.had) R.n += n - R.had;
-  if (p && p.selfFood === 'fish') { if (R.t) R.ms += now - R.t; R.t = now; } else R.t = 0;
+  const F = onbRawFish(I), n = F.n, now = Date.now(), R = onbFishRate;   // [T1310 클라 시계] 낚은 사이를 재는 데만
+  if (R.t && n > R.had) { R.n += n - R.had; R.last = R.last.concat([[R.w, Math.max(0, F.h - R.h)]]).slice(-3); R.w = 0; }
+  R.h = F.h;
+  if (p && p.selfFood === 'fish') { if (R.t) { R.ms += now - R.t; R.w += (now - R.t) / 1000; } R.t = now; } else R.t = 0;
   R.had = n;
   if (!n) onbShoreGo = null; else if (p && p.shore) onbShoreGo = p.shore;
   if (!n || !((I.fishPile || {}).st >= 1)) onbFishGo = false; else if (p && p.fishGo) onbFishGo = true;
@@ -3179,7 +3187,7 @@ function onbFishPileIn(c) {
   const fx = (typeof foodEffects !== 'undefined' && foodEffects && foodEffects.food) || null, dayMs = (typeof worldClock !== 'undefined' && worldClock) ? +worldClock.dayLengthMs : NaN;
   const mv = (typeof _moveParams !== 'undefined' && _moveParams) ? +_moveParams.baseSpeed : NaN, mul = (typeof myCarry !== 'undefined' && myCarry && +myCarry.combined > 0) ? +myCarry.combined : 1;
   const me = (typeof myAbsPredicted !== 'undefined' && myAbsPredicted) || null, M = (c && c.meta) || {};
-  return { at: me ? { x: me.x - (M.worldOffsetX || 0), y: me.y - (M.worldOffsetY || 0) } : null, st: onbBodyNeed().hunger | 0, go: onbFishGo, drain: fx ? +fx.hunger / (dayMs / 1000) : NaN, sps: mv * mul / 32, cookSec: onbCookMs / 1000, fishSec: onbFishRate.n ? onbFishRate.ms / 1000 / onbFishRate.n : 0 };
+  return { at: me ? { x: me.x - (M.worldOffsetX || 0), y: me.y - (M.worldOffsetY || 0) } : null, st: onbBodyNeed().hunger | 0, go: onbFishGo, drain: fx ? +fx.hunger / (dayMs / 1000) : NaN, sps: mv * mul / 32, cookSec: onbCookMs / 1000, fishSec: onbFishRate.n ? onbFishRate.ms / 1000 / onbFishRate.n : 0, slow: onbFishSlow(onbFishRate, onbCookMs / 1000, fx ? +fx.hunger / (dayMs / 1000) : NaN) };
 }
 // ★[T2209] 입력 — 제 집(움집 · 움집터) · 본 칸의 낚을 물 · 요리 표 · 걸어 둔 굽기 · 마을 창 모자란 재료(전부 이미 받은 것 · 읽기만)
 function onbSelfFoodInputs(c) {
