@@ -13727,14 +13727,16 @@ function _t2152Wait(tgt, stock01, kg, spc, seed, far) {   // `far`(T2464 만 줌
   const ev = vil && vil.econ; if (!ev || !ev.land) return null;
   const E = require('../sim/economy-sim'), K = require('./kcal');
   const toolQ = (ev._toolQ != null) ? ev._toolQ : 1.4;
-  const unitsDay = E.JOBS.fisher.base * (+ev.land.water || 0) * toolQ * Math.max(0.05, Math.min(1, stock01));
+  let full = E.JOBS.fisher.base * (+ev.land.water || 0) * toolQ;
+  if (far && T2482_DAY_FLOOR && full > 0) full = Math.max(full, E.DAILY_FOOD_CONSUMPTION);   // ★[T2482] 하루 몫의 바닥 = 한 사람 하루 먹을 열량(섞는 길만 · `T2152` 의 어부 식은 그대로)
+  const unitsDay = full * Math.max(0.05, Math.min(1, stock01));
   const u1 = +K.econUnitsOf(spc ? spc.id : 'fish', 1, kg) || +K.econUnitsOf('fish', 1, kg) || 0;
   if (!(unitsDay > 0) || !(u1 > 0)) return null;
   const rng = _SEED.seedRand(_SEED.step(seed ^ 0x21520000));
   const mean = u1 / unitsDay * Fishing.DAY_MS;
   const ms = Math.max(Fishing.CFG.WAIT_MIN_MS, Math.round(mean * (-Math.log(Math.max(1e-9, rng())) * Fishing.CFG.WAIT_JIT + (1 - Fishing.CFG.WAIT_JIT))));
   _t2152Stat.n++; _t2152Stat.ms += ms;
-  return { ms, mean, unitsDay, u1, vil: vil.name, full: E.JOBS.fisher.base * (+ev.land.water || 0) * toolQ };
+  return { ms, mean, unitsDay, u1, vil: vil.name, full };
 }
 // ★★[T2464 2026-12-30 · 재민 판정 142 · T2470 켬] **하루치까지는 지금 빠르기, 많이 낚을수록 뜸하게** — 손잡이 `T2464_FISH_MIX`(**켬 기본** · 큰 물고기 창 `T609_BIG_WINDOW` 와 한 벌 · `=0` 끔 = 아래 함수 셋이 다 무동작 · 저장 칸 0 · 쪽지 무변).
 //   왜(T2458): 지금 빠르기는 한 시간 낚시가 농부의 네 배, 어부와 똑같은 빠르기(`T2152_FISH_SAME_RULE`)만 켜면 새 손님이 굶는다.
@@ -13743,6 +13745,10 @@ function _t2152Wait(tgt, stock01, kg, spc, seed, far) {   // `far`(T2464 만 줌
 //   어느 물에서나 선다 — 노동권(150칸) 밖이면 가장 가까운 마을의 어부 몫(`waterVillageAt` 의 `far`). 물가에 어부가 설 마을이 하나도 없으면 종전.
 //   칸 `player.fishMix = { s, at }` 는 몸에 실려 저장 · 다시 붙기 · 존 넘기를 같이 넘는다(낚은 적이 있을 때만 생긴다).
 const T2464_FISH_MIX = process.env.T2464_FISH_MIX !== '0';
+// ★★[T2482 2026-12-31 · PM] **하루 몫은 적어도 한 사람 하루 먹을 열량**(econ 1 = 2,450 kcal) — 손잡이 `T2482_DAY_FLOOR`(**켬 기본** · `=0` 끔 = 종전 나눗수).
+//   왜(보고/T2476 4절 ㉰): 어부가 거의 못 서는 물(`land.water` 0.08 — 마른 마을 여덟)의 하루 몫은 붕어 두 마리라, 한 끼도 못 채운 손님에게 9분 동안 아무것도 안 물었다.
+//   판정 142 의 뜻은 낚시로 농부보다 많이 못 벌게 하는 것이지 제 끼니를 막는 것이 아니다. 찬 몫의 나눗수와 다 찼을 때의 빠르기가 같은 수(`full`)라 둘이 함께 선다.
+const T2482_DAY_FLOOR = process.env.T2482_DAY_FLOOR !== '0';
 function _t2464Fill(player, now) {
   const m = player.fishMix; if (!m || !(m.s > 0)) return 0;
   return Math.max(0, m.s - Math.max(0, now - m.at) / Fishing.DAY_MS);
