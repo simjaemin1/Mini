@@ -3460,7 +3460,7 @@ function onbDeliverFirst(I, bp, s) {
   return p;
 }
 function onbNextPlan(I) {
-  const q = onbNextPlan0(I), lk = (q && !q.body && !q.deliver && q.btn !== 'join') ? onbLotBack(I) : null;   // ★[T2421] 다 먹고 마셨으면 내려놓은 터 재료부터
+  const q0 = onbNextPlan0(I), q = onbNearFirst(I, q0) || q0, lk = (q && !q.body && !q.deliver && q.btn !== 'join') ? onbLotBack(I) : null;   // ★[T2421] 다 먹고 마셨으면 내려놓은 터 재료부터
   if (lk) lk.place = q.place;
   return lk || q;
 }
@@ -3710,6 +3710,7 @@ function onbNextInputs() {
     // ★[T2163] 몸이 급한 걸음 — 몸 상태 단계(서버가 매긴 무들 · 깎는 축) · 본 칸의 마실 물 · 음식 표(서버 `foodEffects`) · 받은 게시판의 갚을 것(전부 이미 받은 것 · 읽기만)
     bodyNeed: onbBodyNeed(),
     fed: (typeof myHunger !== 'undefined') && onbFedNote(+myHunger),   // ★[T2374 ㉡] 이 자리에서 첫 끼를 먹었나
+    thirst: (typeof myThirst !== 'undefined') ? +myThirst : NaN,   // ★[T2481]
     hunger: (typeof myHunger !== 'undefined') ? +myHunger : NaN,   // ★[T2374 ㉡] 허기 수(계기 — 납품 먼저의 문)
     day: (typeof worldClock !== 'undefined' && !!worldClock && typeof darknessLevel === 'function') ? !(darknessLevel() > 0) : false,   // ★[T2358 ㉣] 해가 떠 있나(화면 어둠과 같은 자 · 어스름부터 밤으로 봄)
     winterOff: onbWinterOff(),   // ★[T2316 ②] 켬(welcome `uiCfg.berryMo`)이고 오늘 달(서버 달력 `myCalendar`)이 산딸기 철 밖 — 끔 = false
@@ -4557,7 +4558,7 @@ function onbLotBack(I) {   // 내려놓은 더미로 돌아가 줍는 칸 | null
   const bag = I.bag || {}, lack = (k) => (cost[k] | 0) - Math.floor(bag[k] || 0), ks = Object.keys(cost).filter((k) => P.n[k] > 0 && lack(k) > 0);
   if (!ks.length) return null;
   const c = conns.get(primaryZoneId), off = I.off || { x: 0, y: 0 }, piles = [], d = (q) => Math.hypot(q.x - me.x, q.y - me.y);
-  if (c && c.groundItems) for (const [gid, g] of c.groundItems) { const q = { gid, item: g.item, x: g.x + off.x, y: g.y + off.y, n: Math.floor(g.count || 0) }; if (ks.indexOf(q.item) >= 0 && q.n > 0 && Math.hypot(q.x - P.x, q.y - P.y) < ONB_LOT_PILE_R) piles.push(q); }
+  if (c && c.groundItems) for (const [gid, g] of c.groundItems) { const q = { gid, item: g.item, at: g.droppedAt, x: g.x + off.x, y: g.y + off.y, n: Math.floor(g.count || 0) }; if (ks.indexOf(q.item) >= 0 && q.n > 0 && Math.hypot(q.x - P.x, q.y - P.y) < ONB_LOT_PILE_R) piles.push(q); }
   const T = piles.sort((a, b) => d(a) - d(b))[0] || null;
   if (T) P.miss = 0;
   else if (d(P) < ONB_LOT_PILE_SEE) {   // 다 왔는데 없음(누가 가져감) — 잠깐 보고 잊는다
@@ -4572,6 +4573,10 @@ function onbLotBack(I) {   // 내려놓은 더미로 돌아가 줍는 칸 | null
   }
   //   ★[T2426] 더미와 손님 사이에 물 · 바위가 끼면 걷는 길로(가을 어촌1 아홉 번 가운데 넷). 155걸음 안에서 길을 못 찾으면 종전 글
   const at = T || P, W = onbWaySay(I, ONB_REACH_PILE, `${Math.floor((at.x - off.x) / 32)}_${Math.floor((at.y - off.y) / 32)}`, '내려놓은 재료', at), way = W && !W.none ? W : null, w = way || onbWordsWhere(I, '내려놓은 재료', at);
+  //   ★[T2481] 거기까지 걷는 초가 짐이 사라질 때까지 남은 초보다 길면(여유 30초) 보내지 않고 새로 모으게 한다. 한번 나선 길은 여유 없이 견준다(길 답이 몇 걸음 달라져 되돌아서지 않게).
+  const sec = (way ? way.steps : d(at) / 32) / onbNearSps(I, 0), left = onbPileLeft(T, P, now);
+  if (sec + (P.go ? 0 : ONB_LOT_PILE_SPARE) > left) { onbLotPile = null; return null; }
+  P.go = true;
   return Object.assign(base, { target: way ? null : { x: at.x, y: at.y }, noun: '내려놓은 재료', guide: [`${w ? w.text + ' ' : ''}아까 내려놓은 ${ks.map((k) => `${ko(k)} ${Math.min(P.n[k], lack(k))}개`).join(' · ')}를 도로 주우십시오. 다시 모으는 것보다 빠릅니다.`] });
 }
 // ★★[T2431 2026-12-28 · PM 카드] 내려놓은 도구 재료 — 캐는 문(25 kg)은 곡괭이 재료(29 kg)를 진 채로 안 열려 캐기 앞에 돌 · 나무를 내려놓게 하는데, 곡괭이가 닳으면 칸이 그것을 몰라 처음부터 다시 모으게 했다(지난 판 22번 가운데 15번).
@@ -4827,6 +4832,7 @@ function onbPayPack(I, p) {
   const keep = '집터에 둔 짐은 사라지지 않지만 다른 사람이 주울 수 있습니다. 내 상자가 있으면 상자에 넣어도 됩니다.';
   const base = { stage: 'self', item: '무거운 짐 내려놓기', place: p.place, target: null, payPack: true }, drop = { btn: 'drop', btnLabel: `${what} 내려놓기`, dropLot: { item: H.k, n: H.n } };
   if (on) return Object.assign(base, drop, { guide: [`${why}여기 내 집터에 내려놓으십시오. ${keep}`] });
+  if (!home && p.body && (onbLotHold(I) || {})[H.k] && onbDropIdle(I, p, H)) return p;   // ★[T2481] 바로 곁에서 먹고 마실 것이면 내려놓고 줍는 초가 더 든다
   if (!home && p.body && (onbLotHold(I) || {})[H.k]) {   // ★[T2421] 터 재료 — 자리를 기억해 두고 먹은 뒤 다시 보낸다
     drop.dropLot.back = true;
     return Object.assign(base, drop, { guide: [`${why}여기 내려놓으십시오. 먹고 마신 뒤 이 자리로 돌아와 도로 주우면 됩니다. 땅에 둔 짐은 10분이면 사라집니다.`] });
@@ -4947,6 +4953,80 @@ const ONB_REACH_HOME = 'home';   // ★[T2426] 그 마을(`item` = 마을 번호
 const ONB_REACH_PILE = 'pile';   // ★[T2426] 내려놓은 재료(`item` = 존 칸 "x_y")까지 걷는 길
 const ONB_REACH_SPOT = 'spot';   // ★[T2428] 집터 · 움집터 · 쉼터 문 앞(`item` = 존 칸 "x_y") · 교역로 답이 없는 이웃 마을(`item` = "v마을")까지 걷는 길
 const ONB_REACH_KINDS = { spot: 1, pile: 1, home: 1, lot: 1, stash: 1, trip: 1, water: 1, rock: 1, food: 1, twig: 1, reed: 1, fish: 1, cook: 1, vein: 1, tree: 1, ores: 1, tidal: 1 };
+// ★★[T2481 2026-12-31 · PM 카드] 다 와서 돌아서지 않기 — 배고픔 · 목마름 걸음이 코앞의 일을 끊지 않게 걷는 초를 견준다. 급한 몸이면 종전대로 먹고 마시기가 먼저다.
+//     왜(보고/T2476): 터 재료를 다 갖추고 빈터 1 ~ 34걸음 앞에서도 허기 51 밑이면 그 자리에 내려놓고 먹으러 가게 했고(여덟 번 35분), 70 kg 을 진 채 집터 17걸음 앞에서 128걸음 밖 물로 돌아섰고, 촌장에게 다 와서 물로 되돌았다.
+//   ① 터 재료를 다 갖췄고 빈터에 터를 잡을 일만 남음: 빈터(짐 지고) → 터 잡기 → 먹을 것(가볍게) < 내려놓기 → 먹을 것 → 돌아와 줍기 → 빈터(짐 지고)  ② 목마르고 짐이 무거우며 집터에 부릴 참: 집터 → 물 왕복(가볍게) < 짐 진 채 물 왕복
+//   ③ 촌장에게 듣거나 내러 가는 길: 마을이 먹을 것 · 물보다 가까움. 셋 다 걷는 길 답이 있으면 그 걸음, 없으면 곧은 거리.
+//   급한 몸 = 배고픔 2단계 · 목마름은 체력이 깎이는 단계(목마름 칸은 2단계에서야 물을 말하므로 2단계를 급하다 하면 이 견줌이 설 자리가 없다). 먼저 다녀온 뒤 먹을 것 · 물에 닿을 때까지 그 단계로 내려가지 않을 때만.
+const ONB_NEAR_CLAIM = 3, ONB_NEAR_DROP = 12, ONB_NEAR_UNLOAD = 6;   // 초 — 터 잡기 단추 · 내려놓고 도로 줍기 단추 넷(나무 · 돌 둘씩) · 집터에 내려놓기 단추 둘(손님 60분 판: 단추 하나 3초)
+const ONB_NEAR_FLOOR = { hunger: 26.25, thirst: 12.2 };   // 급한 단계로 들어서는 값 = 서버 `body.js` 100 × (1 − 문턱 − 되돌이 폭) · 같은지 `test-t2481-near-first` 가 본다
+const ONB_NEAR_SPARE = 3, ONB_NEAR_RATE = { hunger: 0.056, thirst: 0.1 };   // 그 값 위로 남길 몫 · 1초에 깎이는 몫(손님 60분 판에서 본 가장 빠른 빠르기 — 더 빨리 깎이면 본 값)
+const ONB_NEAR_FAR = 155;   // 먹을 것 · 물 자리를 아직 모르면 서버 물음이 찾는 둘레만큼 멀다고 본다(걸음)
+const ONB_LOT_PILE_SPARE = 30;   // 초(PM)
+let onbNearSaw = {}, onbNearGo = '';   // 깎이는 빠르기를 재는 첫 값 { 축: { v, t, r } } · 지금 먼저 하는 일(한번 고르면 조금 넉넉히 견줘 번갈지 않게)
+function onbNearRate(k, v, now) {   // 1초에 깎이는 몫 — 스무 초 넘게 지켜본 값과 정한 값 가운데 큰 쪽(한여름 · 추위)
+  let S = onbNearSaw[k];
+  if (!(v >= 0)) return ONB_NEAR_RATE[k];
+  if (!S || v > S.v || !(now - S.t < 120000)) S = onbNearSaw[k] = { v, t: now, r: (S && S.r) || 0 };
+  else if (now - S.t > 20000) S.r = (S.v - v) / ((now - S.t) / 1000);
+  return Math.max(ONB_NEAR_RATE[k], S.r);
+}
+function onbNearSps(I, less) {   // 1초 걸음 — 지금 짐에서 less kg 을 던 꼴
+  const C = I.carry, P = I.fishPile || {}, now = C && C.cap > 0 ? onbLoadMul(C.kg / C.cap) : 1;
+  return (P.sps > 0 ? P.sps / now : ONB_WALK_SPS) * (C && C.cap > 0 ? onbLoadMul(Math.max(0, C.kg - less) / C.cap) : 1);
+}
+function onbNearAt(I, p) {   // 그 칸이 보내는 자리 { x, y, steps } | null(모름) · 선 자리에서 되는 일이면 0걸음
+  const me = I.me, off = I.off || { x: 0, y: 0 }, cell = I.wordsCell > 0 ? I.wordsCell : 32, D = (t) => Math.hypot(t.x - me.x, t.y - me.y) / cell;
+  if (p.btn || p.sip && !p.target) return { x: me.x, y: me.y, steps: 0 };
+  const A = (p.reach && I.reach) ? I.reach(p.reach, null, null, null, true) : null;
+  if (A && A.ok && !A.out) {
+    const x = A.gx != null ? A.gx : A.ex, y = A.gy != null ? A.gy : A.ey, at = x != null ? { x: x + off.x, y: y + off.y } : null, st = A.here ? 0 : +A.steps > 0 ? +A.steps : at ? D(at) : NaN;
+    if (st >= 0) return Object.assign({ steps: st }, at);
+  }
+  if (p.target) return { x: p.target.x, y: p.target.y, steps: D(p.target) };
+  if (p.where && p.where.steps > 0) return { steps: p.where.steps };
+  return p.fishLadder || p.selfFood || p.food ? { x: me.x, y: me.y, steps: 0 } : null;   // 낚기 · 굽기 · 먹기처럼 선 자리에서 하는 칸
+}
+function onbNearFirst(I, q) {   // 배고픔 · 목마름이 끊은 일이 더 가까우면 그 일(칸) | null(종전)
+  const B = I && I.bodyNeed, s = I && I.state, me = I && I.me; if (!q || !B || !s || !me) return null;
+  const now = Date.now(), rH = onbNearRate('hunger', I.hunger, now), rT = onbNearRate('thirst', I.thirst, now);   // [T1310 클라 시계] 지켜본 동안만
+  const need = q.body || ((q.selfFood || q.guestFood) && (B.hunger | 0) >= 1 ? 'hunger' : ''), C = I.carry, bag = I.bag || {}, cost = onbLotHold(I);
+  if ((need !== 'hunger' && need !== 'thirst') || (B.hunger | 0) >= ONB_BODY_STEP || (B.thirst | 0) >= ONB_BODY_DRAIN || (B.cold | 0) >= ONB_BODY_STEP || onbSickRest(I) || q.btn === 'eat') return null;
+  const full = !!cost && Object.keys(cost).every((k) => Math.floor(bag[k] || 0) >= (cost[k] | 0)), load = need === 'thirst' && !!I.packLot && !I.packLot.on && !!C && C.mv < ONB_CARRY_SLOW;
+  if (!full && !load && !onbHeardOld(I, s.vid) && !onbHasAsk(I, s)) { onbNearGo = ''; return null; }   // 싼 거르기
+  const J = Object.assign({}, I, { bodyNeed: null, mealGo: false }), p = onbNextPlan0(J), F = onbNearAt(I, q), f = F ? F.steps : ONB_NEAR_FAR, cell = I.wordsCell > 0 ? I.wordsCell : 32;
+  if (!p || p.body) return null;
+  const from = (t, d) => ((F && F.x != null && t) ? Math.max(Math.hypot(F.x - t.x, F.y - t.y) / cell, Math.abs(d - f)) : d + f), v = onbNearSps(I, 0);
+  let kind = '', go = 0, sec = 0, was = 0;   // 그 일까지 걸음 · 그 일부터 하고 먹을 것/물에 닿는 초 · 견줄 초 둘
+  if (full && p.claimStep && !p.cItem && (p.btn === 'claim' || p.target || p.lotWay)) {
+    const L = s.lot ? { x: s.lot.x + (I.off || { x: 0 }).x, y: s.lot.y + (I.off || { y: 0 }).y } : null, W = p.lotWay ? onbLotWay(I) : null; if (W && W.none) return null;
+    go = p.btn === 'claim' ? 0 : W ? W.steps : p.target ? Math.max(0, Math.hypot(p.target.x - me.x, p.target.y - me.y) - ((L && s.lot.r) || 0)) / cell : 0;
+    const kg = Object.keys(cost).reduce((a, k) => a + (cost[k] | 0) * (+(I.weights || {})[k] || 0), 0), u = onbNearSps(I, kg);
+    kind = 'lot'; sec = go / v + ONB_NEAR_CLAIM + from(L, go) / u; was = [sec, ONB_NEAR_DROP + 2 * f / u + go / v];
+  } else if (load && (onbPayPack(J, p) || {}).payPack) {
+    const S = onbSpotSay(I, '내 집터', I.packLot), H = onbHeavyPile(I, q), u = onbNearSps(I, H ? H.kg : 0);
+    go = S ? S.steps : Math.hypot(I.packLot.x - me.x, I.packLot.y - me.y) / cell; const b = from(I.packLot, go);
+    if (H && go < f) { kind = 'home'; sec = go / v + ONB_NEAR_UNLOAD + b / u; was = [sec + b / u, f / v + b / v]; }
+  } else if (p.askAgain || p.deliver) {
+    const a = I.anchor ? I.anchor(p.gate) : null, W = a && I.nearVid !== p.gate ? onbHomeSay(I, p.gate, '마을', a) : null; if (!a || (W && W.none)) return null;
+    go = I.nearVid === p.gate ? 0 : W ? W.steps : Math.hypot(a.x - me.x, a.y - me.y) / cell;
+    kind = 'vill'; sec = (go + from(a, go)) / v; was = [go, f];
+  }
+  const held = !!kind && onbNearGo === kind, sp = held ? 0 : ONB_NEAR_SPARE;
+  const ok = !!kind && was[0] < was[1] * (held ? 1.2 : 1) && I.hunger - sec * rH > ONB_NEAR_FLOOR.hunger + sp && I.thirst - sec * rT > ONB_NEAR_FLOOR.thirst + sp;
+  onbNearGo = ok ? kind : ''; if (!ok) return null;
+  p.nearFirst = kind;
+  if (Array.isArray(p.guide)) p.guide = p.guide.concat([need === 'thirst' ? ' 물은 그다음에 마셔도 늦지 않습니다.' : ' 배는 그다음에 채워도 늦지 않습니다.']);
+  return p;
+}
+function onbDropIdle(I, p, H) {   // 내려놓아 아끼는 초가 단추 초보다 짧나 — 먹을 것 · 물이 바로 곁
+  const F = onbNearAt(I, p); if (!F) return false;
+  return 2 * F.steps * (1 / onbNearSps(I, 0) - 1 / onbNearSps(I, H.kg)) < ONB_NEAR_DROP;
+}
+function onbPileLeft(T, P, now) {   // 바닥 짐이 사라질 때까지 남은 초 — 보이는 더미는 서버가 실은 놓은 때(`droppedAt`)로, 안 보이면 내려놓은 때의 기억으로
+  const at = T && +T.at > 0 && typeof worldClock !== 'undefined' && worldClock ? now + (+worldClock.serverNowOffset || 0) - T.at : NaN;
+  return (ONB_LOT_PILE_MS - (at >= 0 && at <= ONB_LOT_PILE_MS ? at : now - P.t)) / 1000;
+}
 // ★★[T2428 2026-12-28 · PM 카드] 제 집터 · 움집터 · 쉼터 쪽을 말하는 칸도 같은 꼴 — 그 칸(`t` 절대 px)까지 걷는 길 | null(곧게 가도 됨 · 답 없음 · 310걸음 안에 길을 못 찾음 = 종전 글).
 const ONB_SPOT_NOUN = { '강가': 1, '내 집터': 1, '내 터': 1, '움집터': 1, '쉼터': 1 };
 function onbSpotSay(I, noun, t) {
