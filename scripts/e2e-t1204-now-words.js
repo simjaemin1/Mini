@@ -108,7 +108,12 @@ const exp = (me, t) => { const dx = t.x - me.x, dy = t.y - me.y; return { dir: D
     const cfg = await page.evaluate(() => ({ nw: (typeof uiCfg !== 'undefined' && uiCfg) ? uiCfg.nowWords : null, dw: typeof DirWord !== 'undefined' && typeof DirWord.dirWord === 'function' }));
     ok(cfg.nw && cfg.nw.cell === CELL && cfg.nw.near === 10 && cfg.dw, '① welcome `nowWords`(셀 32 · 문턱 10) · 방위말 정본이 페이지에 실렸다', JSON.stringify(cfg));
     const OFF = await page.evaluate(() => { const c = conns.get(primaryZoneId); return { x: (c && c.meta && c.meta.worldOffsetX) || 0, y: (c && c.meta && c.meta.worldOffsetY) || 0 }; });
-    // ② 도착 — 마을 쪽
+    // ② 도착 — 마을 쪽 · [T2482] 이 하네스는 곧은 쪽 글을 잰다. 걷는 길 답(T2426 `home`)이 읽는 사이에 오면 글이 바뀌어 가끔 빨강이었다(main 에서도 5판 중 3판) → 화면 견주기가 끝날 때까지 그 답을 가려 둔다(서버 · 제품은 그대로)
+    const held = await page.evaluate(() => {
+      window.__t1204Home = onbReach[ONB_REACH_HOME]; Object.defineProperty(onbReach, ONB_REACH_HOME, { configurable: true, enumerable: true, get: () => undefined, set: (v) => { window.__t1204Home = v; } });
+      return onbReach[ONB_REACH_HOME] === undefined;
+    });
+    pre(held, '걷는 길 답을 가렸다(곧은 쪽 글을 잰다)');
     let n1 = null;
     for (let i = 0; i < 40 && !(n1 && n1.stage && n1.where); i++) { n1 = await page.evaluate(() => (window.__t1064Next ? window.__t1064Next() : null)); if (!(n1 && n1.stage && n1.where)) await sleep(400); }
     const st = await page.evaluate(() => ({ me: { x: myAbsPredicted.x, y: myAbsPredicted.y }, srv: window.__getSrvAbs(), state: (window.__onbGet ? window.__onbGet().state : null) }));
@@ -120,6 +125,7 @@ const exp = (me, t) => { const dx = t.x - me.x, dy = t.y - me.y; return { dir: D
     if (okArr) tally.ok++;
     ok(okArr, '★② 도착 — 칸 글 = 따로 센 방위 · 걸음(서버 마을 칸 · 서버 권위 좌표)', `${n1 && n1.where && n1.where.text} ↔ ${e1.dir} ${e1.steps}(서버 좌표 ${e1s.steps})`);
     // ④ 화살 그림 0 · 화면 글 = 훅 글
+    for (let i = 0; i < 20 && n1 && n1.where && !(await page.evaluate((t) => ((document.getElementById('onbNextGuide') || {}).textContent || '').indexOf(t) >= 0, n1.where.text)); i++) await sleep(200);   // 가리기 앞에 그린 글이 새로 그려질 때까지
     const dom = await page.evaluate(() => {
       const el = document.getElementById('onbNext'), ar = document.getElementById('onbNextArrow');
       return { arHtml: ar ? ar.innerHTML : null, arHidden: ar ? ar.classList.contains('hidden') : null, icons: el ? el.querySelectorAll('[data-i="arrowR"]').length : -1,
@@ -129,6 +135,7 @@ const exp = (me, t) => { const dx = t.x - me.x, dy = t.y - me.y; return { dir: D
     if (noArrow) tally.arrowsGone++;
     ok(noArrow && n1 && n1.angle === null, '★④ 화살 그림 0 — 화살 칸 비고 숨김 · 화살 아이콘 0 · "화살표" 글자 0 · 각 없음', JSON.stringify({ html: dom.arHtml, hidden: dom.arHidden, icons: dom.icons }));
     ok(!!(n1 && n1.where) && dom.guide.indexOf(n1.where.text) >= 0, '화면 글 = 훅 글(칸에 그대로 보인다)', dom.guide.slice(0, 80));
+    await page.evaluate(() => { const v = window.__t1204Home; delete onbReach[ONB_REACH_HOME]; if (v) onbReach[ONB_REACH_HOME] = v; });   // 가린 답을 돌려준다
     try { await page.screenshot({ path: path.join(SHOTS, `t1204-${V.vid}-arrive.png`) }); } catch (e) {}
     // ③ 쉼터 — 서버가 실은 자리 = 존 DB 쉼터 행(문 앞) · 빈 판 인사의 칸 글 = 따로 센 방위 · 걸음
     const row = SH.get(V.vid);

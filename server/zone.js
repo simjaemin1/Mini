@@ -13727,14 +13727,16 @@ function _t2152Wait(tgt, stock01, kg, spc, seed, far) {   // `far`(T2464 만 줌
   const ev = vil && vil.econ; if (!ev || !ev.land) return null;
   const E = require('../sim/economy-sim'), K = require('./kcal');
   const toolQ = (ev._toolQ != null) ? ev._toolQ : 1.4;
-  const unitsDay = E.JOBS.fisher.base * (+ev.land.water || 0) * toolQ * Math.max(0.05, Math.min(1, stock01));
+  let full = E.JOBS.fisher.base * (+ev.land.water || 0) * toolQ;
+  if (far && T2482_DAY_FLOOR && full > 0) full = Math.max(full, E.DAILY_FOOD_CONSUMPTION);   // ★[T2482] 하루 몫의 바닥 = 한 사람 하루 먹을 열량(섞는 길만 · `T2152` 의 어부 식은 그대로)
+  const unitsDay = full * Math.max(0.05, Math.min(1, stock01));
   const u1 = +K.econUnitsOf(spc ? spc.id : 'fish', 1, kg) || +K.econUnitsOf('fish', 1, kg) || 0;
   if (!(unitsDay > 0) || !(u1 > 0)) return null;
   const rng = _SEED.seedRand(_SEED.step(seed ^ 0x21520000));
   const mean = u1 / unitsDay * Fishing.DAY_MS;
   const ms = Math.max(Fishing.CFG.WAIT_MIN_MS, Math.round(mean * (-Math.log(Math.max(1e-9, rng())) * Fishing.CFG.WAIT_JIT + (1 - Fishing.CFG.WAIT_JIT))));
   _t2152Stat.n++; _t2152Stat.ms += ms;
-  return { ms, mean, unitsDay, u1, vil: vil.name, full: E.JOBS.fisher.base * (+ev.land.water || 0) * toolQ };
+  return { ms, mean, unitsDay, u1, vil: vil.name, full };
 }
 // ★★[T2464 2026-12-30 · 재민 판정 142 · T2470 켬] **하루치까지는 지금 빠르기, 많이 낚을수록 뜸하게** — 손잡이 `T2464_FISH_MIX`(**켬 기본** · 큰 물고기 창 `T609_BIG_WINDOW` 와 한 벌 · `=0` 끔 = 아래 함수 셋이 다 무동작 · 저장 칸 0 · 쪽지 무변).
 //   왜(T2458): 지금 빠르기는 한 시간 낚시가 농부의 네 배, 어부와 똑같은 빠르기(`T2152_FISH_SAME_RULE`)만 켜면 새 손님이 굶는다.
@@ -13743,6 +13745,10 @@ function _t2152Wait(tgt, stock01, kg, spc, seed, far) {   // `far`(T2464 만 줌
 //   어느 물에서나 선다 — 노동권(150칸) 밖이면 가장 가까운 마을의 어부 몫(`waterVillageAt` 의 `far`). 물가에 어부가 설 마을이 하나도 없으면 종전.
 //   칸 `player.fishMix = { s, at }` 는 몸에 실려 저장 · 다시 붙기 · 존 넘기를 같이 넘는다(낚은 적이 있을 때만 생긴다).
 const T2464_FISH_MIX = process.env.T2464_FISH_MIX !== '0';
+// ★★[T2482 2026-12-31 · PM] **하루 몫은 적어도 한 사람 하루 먹을 열량**(econ 1 = 2,450 kcal) — 손잡이 `T2482_DAY_FLOOR`(**켬 기본** · `=0` 끔 = 종전 나눗수).
+//   왜(보고/T2476 4절 ㉰): 어부가 거의 못 서는 물(`land.water` 0.08 — 마른 마을 여덟)의 하루 몫은 붕어 두 마리라, 한 끼도 못 채운 손님에게 9분 동안 아무것도 안 물었다.
+//   판정 142 의 뜻은 낚시로 농부보다 많이 못 벌게 하는 것이지 제 끼니를 막는 것이 아니다. 찬 몫의 나눗수와 다 찼을 때의 빠르기가 같은 수(`full`)라 둘이 함께 선다.
+const T2482_DAY_FLOOR = process.env.T2482_DAY_FLOOR !== '0';
 function _t2464Fill(player, now) {
   const m = player.fishMix; if (!m || !(m.s > 0)) return 0;
   return Math.max(0, m.s - Math.max(0, now - m.at) / Fishing.DAY_MS);
@@ -22579,6 +22585,27 @@ function _t2262Clear(ax, ay, bx, by) {   // 곧게 걸어 지나가나(땅 + 벽
   for (let i = 1; i <= n; i++) { const nx = ax + (bx - ax) * i / n, ny = ay + (by - ay) * i / n; if (isTerrainBlockedLocal(nx, ny) || isBlockedByWall(nx, ny, px, py, 0)) return false; px = nx; py = ny; }
   return true;
 }
+// ★★[T2480 2026-12-31 · PM 카드 · 손잡이 `T2480_CLEAR_MEMO` 켬 기본 · `=0` = 종전] **같은 자리에서 길 칸마다 곧게 보이나를 거듭 물을 때, 지난 칸 · 넘은 금의 답을 그 부름 안에서 외운다.**
+//   왜(보고/T2480): 붙든 먼 길로 낸 답(`_t2315FromHold`)은 손님 자리에서 길 칸 하나하나까지 선을 처음부터 다시 걸었다 — 트인 들의 긴 길에서 한 번에 최대 120 ms 존이 멎었다(봄 손님 12명 판의 긴 멈춤 38번 가운데 31번).
+//   왜 답이 같은가: 지형 술어 · 벽 술어는 칸(과 넘은 두 칸)만 본다. 한 부름 안에서는 세계가 안 바뀐다 ⇒ 같은 칸 · 같은 금의 답은 같다. 표본 자리 · 차례 · 멈추는 자리도 `_t2262Clear` 그대로다. 외운 것은 부름이 끝나면 버린다.
+const T2480_CLEAR_MEMO = process.env.T2480_CLEAR_MEMO !== '0';
+function _t2480ClearFrom(ax, ay) {   // → (bx, by) => 곧게 걸어 지나가나
+  if (!T2480_CLEAR_MEMO) return (bx, by) => _t2262Clear(ax, ay, bx, by);
+  const TM = new Map(), WM = new Map(), acx = Math.floor(ax / 32), acy = Math.floor(ay / 32);
+  return (bx, by) => {
+    const L = Math.hypot(bx - ax, by - ay), n = Math.ceil(L / 8);
+    let px = ax, py = ay, pcx = acx, pcy = acy, seen = false;   // seen = 선 칸의 지형을 이미 물었나
+    for (let i = 1; i <= n; i++) {
+      const nx = ax + (bx - ax) * i / n, ny = ay + (by - ay) * i / n, cx = Math.floor(nx / 32), cy = Math.floor(ny / 32), same = cx === pcx && cy === pcy;
+      if (!same || !seen) {
+        const k = cx * 131072 + cy; let t = TM.get(k); if (t === undefined) TM.set(k, t = isTerrainBlockedLocal(nx, ny)); if (t) return false; seen = true;
+        if (!same) { const w = (pcx * 131072 + pcy) * 16 + (cx - pcx + 1) * 4 + (cy - pcy + 1); let b = WM.get(w); if (b === undefined) WM.set(w, b = isBlockedByWall(nx, ny, px, py, 0)); if (b) return false; }
+      }
+      px = nx; py = ny; pcx = cx; pcy = cy;
+    }
+    return true;
+  };
+}
 // ══ ★★[T2315 2026-12-21 · PM 카드 · 켬만(`T2261_BERRY_SEASON` — 끔이면 아래 다 무동작 · 종전 바이트)] 켠 겨울 새 손님의 낚시 사다리 ══════════════════
 //   뿌리(T2312 판 · 보고/T2315): 어촌1 의 「둘레에 보이는 먹을 것이 없습니다. 조금 걸어 보십시오」 19.5분은 먹을 것 답이 늦어서가 아니었다 — 먹을 것 "없음"은 12.4분에 와 사다리가 섰고,
 //     낚싯대 재료 잔가지의 칸 물음(twig)이 155걸음 안에서 "없음"이라(철 밖 덤불은 E 를 거절 · 숲 바닥이 멀다) 사다리가 끊는 규칙(T2304)으로 스스로 빠졌다. 손님이 헤매다 잔가지가
@@ -22664,12 +22691,13 @@ function _t2315FromHold(q) {
   const h = _t2315Hold.get(hk); if (!h) return null;
   if (!_t2315GoalOf(q.kind || 'twig', q.p)(h.ex, h.ey)) { _t2315Hold.delete(hk); return null; }   // 그 칸이 더는 그것(잔가지 · 갈대)을 안 줌
   const cx = Math.floor(q.x / 32), cy = Math.floor(q.y / 32), P = h.path, C = (t) => t * 32 + 16;
+  const clear = _t2480ClearFrom(q.x, q.y);   // ★[T2480]
   let bi = -1, bd = Infinity;
   for (let i = 0; i < P.length; i++) { const d = Math.max(Math.abs(P[i][0] - cx), Math.abs(P[i][1] - cy)); if (d < bd || (d === bd && i > bi)) { bd = d; bi = i; } }
   //   길에서 2칸 넘게 벗어났어도 그 길 칸이 곧게 보이면(12칸 안 · 땅 + 벽) 붙듦 — 손님은 쪽 낱말(여덟 쪽)로 걸어 길 곁으로 비껴 간다(T2315 둘째 판 광산4: 붙듦을 놓친 들판에서 "둘레 밖" 답 → 4.5분 헤맴)
-  if (bd > 2 && !(bd <= T2315_HOLD_SLACK && _t2262Clear(q.x, q.y, C(P[bi][0]), C(P[bi][1])))) { _t2315Hold.delete(hk); return null; }
+  if (bd > 2 && !(bd <= T2315_HOLD_SLACK && clear(C(P[bi][0]), C(P[bi][1])))) { _t2315Hold.delete(hk); return null; }
   const last = P.length - 1, steps = Math.max(1, Math.round(h.cum[last] - h.cum[bi] + bd));
-  let j = bi; for (let k = bi + 1; k <= last; k++) { if (_t2262Clear(q.x, q.y, C(P[k][0]), C(P[k][1]))) j = k; else break; }
+  let j = bi; for (let k = bi + 1; k <= last; k++) { if (clear(C(P[k][0]), C(P[k][1]))) j = k; else break; }
   if (j === bi && bi < last) j = bi + 1;
   const vx = C(P[j][0]) - q.x, vy = C(P[j][1]) - q.y;
   return { ok: true, far: true, dir: (vx || vy) ? Onboarding.dirWord(vx, vy) : null, steps, around: j < last, gx: C(h.ex), gy: C(h.ey), ex: C(h.ex), ey: C(h.ey), here: cx === h.ex && cy === h.ey, ...(j < last ? _t2461Leg(q.x, q.y, P[j]) : {}) };

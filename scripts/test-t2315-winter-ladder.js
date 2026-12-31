@@ -29,7 +29,7 @@ const BAITS = {
   b1: [['    if (!q.S.res && _t2315FarNext(q)) continue;', '']],
   b2: [['  const held = _t2315FromHold(q);\n', '  const held = null;\n']],
   b3: [[" : _t2315CookHold(p, key, _t2304CookGoal(p)); S.goal", ' : _t2304CookGoal(p); S.goal']],
-  b4: [['  if (bd > 2 && !(bd <= T2315_HOLD_SLACK && _t2262Clear(q.x, q.y, C(P[bi][0]), C(P[bi][1])))) {', '  if (bd > 2) {']],
+  b4: [['  if (bd > 2 && !(bd <= T2315_HOLD_SLACK && clear(C(P[bi][0]), C(P[bi][1])))) {', '  if (bd > 2) {']],
 };
 
 async function child(arm) {
