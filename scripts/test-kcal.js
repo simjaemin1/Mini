@@ -238,6 +238,8 @@ const DAY = H._SEASON_DAY_MS;
       if (P._fish) {
         P._fish.biteAt = Date.now() - 50; P._fish.bit = true;   // 서버 상태를 당긴다(test-fishing 과 같은 문법)
         H.tryFishStrike(P);
+        // ★[T2483] 큰 물고기는 걸린 뒤 끌어올리는 동안(`fight` · T609 · 켬 기본 T2470) 손에 안 들어온다 — 그 끝을 당기고 존의 낚시 고리를 한 번 부른다(종전엔 큰 놈이 걸린 판만 "빈손" 빨강)
+        if (P._fish && P._fish.state === 'fight') { P._fish.landAt = Date.now() - 1; H.players.set(P.ws, P); try { H._fishPoll(Date.now()); } finally { H.players.delete(P.ws); } }
         const got = Object.keys(P.inventory).find((k) => (P.inventory[k] || 0) > 0);
         ok(!!got, '★★★ⓕ **낚았다 — 손에 어종이 들어왔다**(`fish` 가 아니라 진짜 이름)', got || '빈손');
         ok(!!got && F.isFish(got), '★그리고 그것이 말리기 입력 집합에 든다', got);
