@@ -1,5 +1,16 @@
 {
  "rows": {
+  "e2e-craft.js": {
+   "cls0": "라",
+   "why0": "playwright · browser-driver",
+   "brow": true,
+   "runs": [],
+   "cls": "라",
+   "maxSec": null,
+   "same5": null,
+   "core": false,
+   "why": "brow"
+  },
   "e2e-move.js": {
    "cls0": "라",
    "why0": "playwright · browser-driver",
@@ -196,6 +207,28 @@
    "why": "brow",
    "logSec": 179
   },
+  "e2e-pid-collide.js": {
+   "cls0": "라",
+   "why0": "playwright · browser-driver",
+   "brow": true,
+   "runs": [],
+   "cls": "라",
+   "maxSec": null,
+   "same5": null,
+   "core": false,
+   "why": "brow"
+  },
+  "e2e-t1163-welcome-sig.js": {
+   "cls0": "라",
+   "why0": "playwright · browser-driver",
+   "brow": true,
+   "runs": [],
+   "cls": "라",
+   "maxSec": null,
+   "same5": null,
+   "core": false,
+   "why": "brow"
+  },
   "e2e-t1204-now-words.js": {
    "cls0": "라",
    "why0": "playwright · browser-driver",
@@ -222,6 +255,17 @@
    ],
    "cls": "라",
    "maxSec": 57,
+   "same5": null,
+   "core": false,
+   "why": "brow"
+  },
+  "e2e-t2460-aim.js": {
+   "cls0": "라",
+   "why0": "playwright · browser-driver",
+   "brow": true,
+   "runs": [],
+   "cls": "라",
+   "maxSec": null,
    "same5": null,
    "core": false,
    "why": "brow"
@@ -30430,26 +30474,38 @@
    "cls0": "가",
    "why0": "",
    "cls": "가",
-   "maxSec": 1.3,
-   "same5": null,
-   "core": false,
-   "why": "3판만 잼",
+   "maxSec": 6.9,
+   "same5": true,
+   "core": true,
+   "why": "core",
    "runs": [
     {
      "rc": 0,
-     "secs": 1.2,
+     "secs": 5.2,
      "green": true,
      "fails": []
     },
     {
      "rc": 0,
-     "secs": 1.2,
+     "secs": 6.9,
      "green": true,
      "fails": []
     },
     {
      "rc": 0,
-     "secs": 1.3,
+     "secs": 6.5,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 6.9,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 6.6,
      "green": true,
      "fails": []
     }
@@ -34987,5 +35043,5 @@
    "srv": true
   }
  },
- "at": "2026-12-30"
+ "at": "2026-12-31"
 }
