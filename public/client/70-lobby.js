@@ -3225,7 +3225,7 @@ function onbFishThin() {
 function onbThinNote(text) {
   const t = String(text || ''); if (!/낚싯줄을 던졌습니다/.test(t)) return;
   const m = /어부 하루치의 (\d+)할/.exec(t), s = /어부 하루치를 다 낚아/.test(t) ? 1 : m ? +m[1] / 10 : 0;
-  onbThin = { s, t: Date.now(), on: s >= ONB_THIN[0] || (onbFishThin() && s > ONB_THIN[1]) };   // [T1310 클라 시계]
+  onbThin = { s, t: Date.now(), on: s >= ONB_THIN[0] || (onbFishThin() && s > ONB_THIN[1]) };   // [T1310 클라 시계] 들은 때(클라 간격)
 }
 const onbFishBad = new Map();   // 절대 칸 키(선 자리) → 거절 받은 수
 function onbFishNote(text) {
