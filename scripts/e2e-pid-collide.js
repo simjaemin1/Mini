@@ -18,7 +18,6 @@
 // ══════════════════════════════════════════════════════════════════════════════
 const fs = require('fs');
 const path = require('path');
-const { chromium } = require('playwright');
 
 const ROOT = path.resolve(__dirname, '..');
 const PORT = +(process.env.PORT || 0) || (require('./lib-port').port(3920));
@@ -43,7 +42,7 @@ function ok(cond, label, detail) {
     fs.createReadStream(f).pipe(res);
   });
   await new Promise((r) => srv.listen(PORT, r));
-  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--autoplay-policy=no-user-gesture-required', '--mute-audio'] });
+  const browser = await require('./e2e-browser').launch({ headless: true });   // ★[T2479] 웹킷 잡에서도 돈다(`E2E_BROWSER`) · 소리는 안 잰다
   const page = await browser.newPage();
   const errs = [];
   page.on('pageerror', (e) => errs.push(String(e).slice(0, 160)));
