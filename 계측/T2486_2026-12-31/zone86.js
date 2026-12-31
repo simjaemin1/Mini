@@ -7,7 +7,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === ZF) {
   let S = null, t0 = 0, done = false;
   const { PerformanceObserver, performance } = require('perf_hooks'), off = us() - performance.now() * 1000;
   new PerformanceObserver((l) => { for (const e of l.getEntries()) G.push([Math.round(off + e.startTime * 1000), +e.duration.toFixed(2), e.detail && e.detail.kind]); }).observe({ entryTypes: ['gc'] });
-  global.__t80b = (h) => { if (t0 && !done) T.push([h[0] * 1e6 + Math.floor(h[1] / 1e3), 0]); };
+  global.__t80b = (h) => { if (t0 && !done) { const c = process.cpuUsage(); T.push([h[0] * 1e6 + Math.floor(h[1] / 1e3), 0, c.user + c.system]); } };   // [T2486] 셋째 = 그때까지 쓴 CPU us(멈춤이 존이 일한 것인지 상자가 안 돌려준 것인지)
   global.__t80s = (a) => { if (t0 && !done) X.push(a); };
   global.__t85m = (k, n) => { Mk.push([us(), k, n]); if (process.env.T85_LOG) console.log('@@85', k, n); };   // 표지: conn 받음 · welcome 보냄 · day 창 열림 · 닫힘
   global.__t85j = (n, a) => { if (t0 && !done) { const b = us(); if (b - a > 2000) J.push([a, b - a, n]); } };   // 하루 조각(2 ms 넘은 것)
