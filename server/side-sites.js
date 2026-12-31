@@ -2,17 +2,9 @@
 // === server/side-sites.js — ★[T2490 2026-12-31 · PM 카드] 곁일 현장 훑기의 빠른 셈(값 무변 · 손잡이 `T2490_SITE` · `=0` 종전) ===
 //   왜(보고/T2490): 켠 겨울 손님 열둘의 0.2 ~ 1초 멈춤 가운데 가장 큰 뿌리가 "마을 하나가 다시 뜬 뒤 처음 묻는 곁일 현장"이었다.
 //     그 한 번이 고리 칸 셈(이웃 영토를 칸마다 글자 열쇠로 물음) + 칸 5 ~ 6만의 청크 찾기 + 그 둘레 청크 판 수십 장을 한 틱에 다 졌다.
+//     큰 몫은 `villages._t2490WoodHas`(필요 없는 날은 숲을 안 훑는다)가 덜고, 여기는 남은 훑기의 두 셈이다.
 //   여기는 순수 함수뿐이다 — 마을 칸 · 판 · 장부를 안 고친다.
 const cellOf = (k) => { const i = k.indexOf(','); return [+k.slice(0, i), +k.slice(i + 1)]; };
-
-/** 영토의 상자 — 집합 크기가 그대로면 앞 답(영토는 늘기만 한다 · 마을 칸에는 안 적는다). */
-const _box = new WeakMap();
-function boxOf(own) {
-  const h = _box.get(own); if (h && h.n === own.size) return h;
-  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-  for (const k of own) { const c = cellOf(k); if (c[0] < x0) x0 = c[0]; if (c[0] > x1) x1 = c[0]; if (c[1] < y0) y0 = c[1]; if (c[1] > y1) y1 = c[1]; }
-  const b = { n: own.size, x0, y0, x1, y1 }; _box.set(own, b); return b;
-}
 
 /** 고리 칸 [x, y, …] — `villages._t398CellsR` 의 ⓐ 부풀리기 · 행 우선 차례 · 남의 영토 빼기와 같은 답. `nb` = 겹치는 이웃 영토 집합들. */
 function ringCells(own, b, nb, R) {
@@ -46,17 +38,4 @@ function axisTable(lo, hi, cs, cellChunksOf) {
   return T;
 }
 
-/** 이 마을 훑기가 물을 수 있는 청크 [qx, qy, …](영토 + 고리 칸에 닿는 것 다 · 음수 칸은 훑기가 건너뛴다). */
-function chunksOf(own, xy, cs, cellChunksOf) {
-  let x1 = 0, y1 = 0; const C = [];
-  for (const k of own) { const c = cellOf(k); if (c[0] < 0 || c[1] < 0) continue; C.push(c[0], c[1]); }
-  for (let i = 0; i < xy.length; i += 2) if (xy[i] >= 0 && xy[i + 1] >= 0) C.push(xy[i], xy[i + 1]);
-  let x0 = Infinity, y0 = Infinity;
-  for (let i = 0; i < C.length; i += 2) { if (C[i] < x0) x0 = C[i]; if (C[i] > x1) x1 = C[i]; if (C[i + 1] < y0) y0 = C[i + 1]; if (C[i + 1] > y1) y1 = C[i + 1]; }
-  if (!C.length) return [];
-  const X = axisTable(x0, x1, cs, cellChunksOf), Y = axisTable(y0, y1, cs, cellChunksOf), seen = new Set(), out = [];
-  for (let i = 0; i < C.length; i += 2) for (const qy of Y[C[i + 1] - y0]) for (const qx of X[C[i] - x0]) { const k = qx * 65536 + qy; if (!seen.has(k)) { seen.add(k); out.push(qx, qy); } }
-  return out;
-}
-
-module.exports = { ON: process.env.T2490_SITE !== '0', boxOf, ringCells, axisTable, chunksOf };
+module.exports = { ON: process.env.T2490_SITE !== '0', ringCells, axisTable };

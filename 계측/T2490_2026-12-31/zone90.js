@@ -25,7 +25,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === ZF) {
       const end = s.indexOf('_t2477Idle(_tickHr0);'); if (end < 0) throw new Error('T90 틱 끝');
       const Q = L.map((l, i) => [l[0], `__l90(${i});`]).filter((q) => q[0] < end); if (!L.every((l) => s.startsWith(l[2], l[0]))) throw new Error('T90 이름표가 낡음 — marks90 다시');
       Q.push([end, '__l90e();']); let o = '', p = 0; for (const [a, t] of Q) { o += s.slice(p, a) + t; p = a; } s = o + s.slice(p);
-      s += `\n;__l90c(() => { let h = 0; for (const p of players.values()) if (p && !p.isNpc && p.ws) h++; return { h, act: activeChunkKeys.size, q: _t2262Q.length, day: zoneGameDay(), pl: players.size }; }, () => ({ sheets: _ringCache.size, miss: _ringStat.miss, warm: typeof _t2490W === 'undefined' ? null : { ..._t2490W, q: null, xy: null }, scan: SimVillages.t2154Stat().scan }));`;
+      s += `\n;__l90c(() => { let h = 0; for (const p of players.values()) if (p && !p.isNpc && p.ws) h++; return { h, act: activeChunkKeys.size, q: _t2262Q.length, day: zoneGameDay(), pl: players.size }; }, () => ({ sheets: _ringCache.size, miss: _ringStat.miss, skip: SimVillages.t2490Stat ? SimVillages.t2490Stat() : null, scan: SimVillages.t2154Stat().scan }));`;
       s += `\n;{ const iv = setInterval(() => { for (const p of players.values()) if (p && !p.isNpc && p.ws) { clearInterval(iv); setTimeout(__l90w, ${(+(process.env.T80_SEC || 175)) * 1000 + 500}); return; } }, 200); }`; }
     return c0.call(this, s, f); };
 }

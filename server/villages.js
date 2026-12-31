@@ -18066,23 +18066,6 @@ function t2285Warm(ms) {
   _t2285W.n += k; _t2285W.ms += Date.now() - t0; _t2285W.ticks++;
   return k;
 }
-// ★★[T2490 2026-12-31 · 값 무변 · 손잡이 `T2490_SITE`(`=0` 종전)] 다시 뜬 뒤 아직 안 훑은 마을의 청크 판을 존이 틱마다 하나씩 미리 짓는다(`zone._t2490Warm`).
-//   마을 하나가 물을 청크 목록만 낸다 — 마을 칸(고리 · 상자 칸은 저장에 실린다)을 안 적는다(T2285 ⓒ 가 그래서 끔이었다).
-const SideSites = require('./side-sites');
-const t2490Asked = () => _t2154St.scan > 0;   // 곁일 훑기가 한 번이라도 선 세계인가(몸 없는 판은 늘 거짓 = 미리 짓기 0)
-function t2490Chunks(S, cs, cellChunksOf) {   // 한 부름에 한 걸음 — 마을 상자 하나 · 고리 하나 · 목록 하나([] = 아직 · null = 다 했음). `S` = { b, v, xy } 는 존이 쥔다
-  const V = state.villages; if (!V) return null;
-  if (S.b < V.length) { const v = V[S.b++]; if (v && v._terrSet && v._terrSet.size) SideSites.boxOf(v._terrSet); return []; }
-  if (S.v >= V.length) return null;
-  const v = V[S.v], own = v && v._terrSet; if (!own || !own.size) { S.v++; return []; }
-  if (!S.xy) {
-    const R = T2216_RING_FAR || T325_R, b = SideSites.boxOf(own), nb = [];
-    for (const o of V) { if (o === v || !o._terrSet || !o._terrSet.size) continue; const c = SideSites.boxOf(o._terrSet); if (c.x1 < b.x0 - R || c.x0 > b.x1 + R || c.y1 < b.y0 - R || c.y0 > b.y1 + R) continue; nb.push(o._terrSet); }
-    S.xy = SideSites.ringCells(own, b, nb, R); return [];
-  }
-  const xy = S.xy; S.xy = null; S.v++;
-  return SideSites.chunksOf(own, xy, cs, cellChunksOf);
-}
 function _t2154Sites(vil, j, day) {
   let C = _t2154M.get(vil); if (!C) { C = {}; _t2154M.set(vil, C); }
   const c = C[j]; if (c && c.day === day) return c.list;
@@ -18137,6 +18120,19 @@ function _t2154WoodBudget(vil, day) {
   return B;
 }
 function _t2154WoodOpen(vil, day) { const B = _t2154WoodBudget(vil, day); return B.got < B.def; }
+// ★★[T2490 2026-12-31 · PM 카드 · 답 그대로 · 손잡이 `T2490_SITE`(켬 기본 · `=0` 종전)] 나무 곁일이 서나 — **모자람 문을 숲 훑기 앞에** 묻는다.
+//   왜(보고/T2490): 종전은 숲(영토 + 고리 80칸 · 칸 5 ~ 7만 · 청크 판 수십 장)을 다 훑은 뒤에 "그날 나무가 모자란가"를 물었다. 거의 모든 마을이 안 모자라서 그 훑기는 버려졌고,
+//     다시 뜬 뒤 첫 훑기 하나가 서버를 0.1 ~ 0.3초 세웠다.
+//   답이 같은 까닭: 하루 모자람(`def`)은 그날 첫 물음에 한 번 재고 벤 몫(`got`)은 늘기만 한다 → 첫 물음에 닫혀 있으면 그날 내내 닫힌다(목록이 무엇이든 거짓).
+//     열려 있으면 종전 차례 그대로 그 자리에서 훑는다. 고리 칸 셈(`_t398Cells`)은 마을 칸에 남고 열쇠가 크기뿐이라 **세는 때를 종전과 같이** 둔다(하루 첫 물음).
+const SideSites = require('./side-sites');
+let _t2490Skip = 0;
+function _t2490WoodHas(vil, day) {
+  const M = _t2154M.get(vil), c = M && M.lumberjack;
+  if (!SideSites.ON || (c && c.day === day) || _t2154WoodOpen(vil, day)) return _t2154Sites(vil, 'lumberjack', day).length > 0 && _t2154WoodOpen(vil, day);
+  const C = _t2154M.get(vil); if (C.t2490 !== day) { C.t2490 = day; _t2490Skip++; if (state.deps && state.deps.t325TreesAtCell) _t398Cells(vil); }
+  return false;
+}
 function _t2154Step(vil, npc, now, day, job) {
   const L = _t2154Sites(vil, job, day); if (!L.length) return false;
   const h = _pidHash(npc.pid);
@@ -18212,7 +18208,7 @@ function _t1422Side(vil, npc, now, why) {
   let bj = null, bv = 0;
   const N = (e.npcs && e.npcs.length) || 1;
   const _sd = state.dayMs ? (T731_ON ? _ledgerDay(vil, now) : gameDayOf(now)) : 0, _ss = (_t1422Kind('food') || _t1422Kind('wood')) ? _lifeJobSites(vil, _sd) : null;   // 현장 — 그 일의 몸 갈래가 설 자리(없으면 몸이 못 간다 → 후보 아님)
-  const _has = (j) => !!(_ss && _ss[j] && _ss[j].length) || (T1451_SITES && j === 'lumberjack' && E.woodActOn(e)) || (T2154_SIDE_SITES && _t2154Sites(vil, j, _sd).length > 0 && (j !== 'lumberjack' || _t2154WoodOpen(vil, _sd)));   // ★[T2183 ①] 나무는 그날 모자람이 남았을 때만   // ★[T2154] 켬 = 영토 안 실제 개체(색인)도 현장 — 끔 = 이 항이 안 선다   // ★[T1451] 켬 = 나무 몸 행위 층의 현장 색인(`t325TreesAtCell` — 그 몸 갈래가 색인으로 나무를 고른다)도 현장 · 채집 몸 갈래는 색인을 안 읽어(존 사분나무만) 현장 아님
+  const _has = (j) => !!(_ss && _ss[j] && _ss[j].length) || (T1451_SITES && j === 'lumberjack' && E.woodActOn(e)) || (T2154_SIDE_SITES && (j === 'lumberjack' ? _t2490WoodHas(vil, _sd) : _t2154Sites(vil, j, _sd).length > 0));   // ★[T2183 ①] 나무는 그날 모자람이 남았을 때만   // ★[T2154] 켬 = 영토 안 실제 개체(색인)도 현장 — 끔 = 이 항이 안 선다   // ★[T1451] 켬 = 나무 몸 행위 층의 현장 색인(`t325TreesAtCell` — 그 몸 갈래가 색인으로 나무를 고른다)도 현장 · 채집 몸 갈래는 색인을 안 읽어(존 사분나무만) 현장 아님
   if (_t1422Kind('food') && _has('forager') && E.totalFoodEquivalent(e) < N * E.t1374NeedDays(e, (e._world && e._world.day) | 0)) { const x = E.t1422SideVal(e, 'forager'); if (x > bv) { bv = x; bj = 'forager'; } }   // ⓒ 필요할 때만
   if (_t1422Kind('wood') && _has('lumberjack') && E.woodSpare(e) <= 0) { const x = E.t1422SideVal(e, 'lumberjack'); if (x > bv) { bv = x; bj = 'lumberjack'; } }   // ⓓ
   if (bj) { if (_T1444) npc._t1444At = now; npc._t1422J = { j: bj, day: d }; npc._t1422D = d; npc._t1422At = now; _t1422St[bj === 'forager' ? 'food' : 'wood']++; npc._fOutD = d; return true; }
@@ -18235,7 +18231,7 @@ function _t1422Would(v, p, t) {   // (이름을 결정 문과 달리 쓴다 — 
   }
   const nN = (ec.npcs && ec.npcs.length) || 1;
   const sd = state.dayMs ? (T731_ON ? _ledgerDay(v, t) : gameDayOf(t)) : 0, ss = (_t1422Kind('food') || _t1422Kind('wood')) ? _lifeJobSites(v, sd) : null;
-  const has = (jb) => !!(ss && ss[jb] && ss[jb].length) || (jb === 'lumberjack' && T1451_SITES && Ex.woodActOn(ec)) || (T2154_SIDE_SITES && _t2154Sites(v, jb, sd).length > 0 && (jb !== 'lumberjack' || _t2154WoodOpen(v, sd)));
+  const has = (jb) => !!(ss && ss[jb] && ss[jb].length) || (jb === 'lumberjack' && T1451_SITES && Ex.woodActOn(ec)) || (T2154_SIDE_SITES && (jb === 'lumberjack' ? _t2490WoodHas(v, sd) : _t2154Sites(v, jb, sd).length > 0));
   if (_t1422Kind('food') && has('forager') && Ex.totalFoodEquivalent(ec) < nN * Ex.t1374NeedDays(ec, (ec._world && ec._world.day) | 0) && Ex.t1422SideVal(ec, 'forager') > 0) return true;
   if (_t1422Kind('wood') && has('lumberjack') && Ex.woodSpare(ec) <= 0 && Ex.t1422SideVal(ec, 'lumberjack') > 0) return true;
   return false;
@@ -28409,7 +28405,7 @@ module.exports = { parseNpcCap, NPC_CAP_PER_VILLAGE, t2204Stat, __t2204: { who: 
   T1492_ROAD_SLICE, t1492Stat: () => { const r = RoadRule ? RoadRule._st : {}; return Object.assign({ on: T1492_ROAD_SLICE }, _t1492S, { cmHit: r.cmHit | 0, cmMiss: r.cmMiss | 0, fmHit: r.fmHit | 0, fmMiss: r.fmMiss | 0, rebegin: r.rebegin | 0, rebeginKept: r.rebeginKept | 0, rebeginAll: r.rebeginAll | 0, yo: r.yo | 0 }); },   // ★[T1492] 판정 끊어 돌기
   t1440Touch, t1440Judge, t1440Step, t1440Apply, t1899ApplyStep, t1899Stat: () => Object.assign({ q: _t1899.q.length, pend: _t1899.pend.size, unx: _t1899.unx.length }, _t1899.st), t1440Flush: () => { _t2139Finish(); return _t1440Flush(); }, t2139FlushTick: () => _t2139Tick(), t2139Stat: () => Object.assign({ pending: _t2139R.job ? _t2139R.job.keys.length - _t2139R.job.i : 0 }, _t2139R.st), t2139Finish: () => _t2139Finish(), t1440Stat, t1440WhoOf, t1440Grudge, t1440Budget: () => TICK_SLICE_MS, t1440Day: () => ((state.world && state.world.day) | 0), t1440VilJob, t1440FirstAt,   // ★[T1440] 존 문(짓기 · 사유지 · 미리보기 · 구조물 표 알림) · 하네스
   t1952Stat,
-  t2490Asked, t2490Chunks,   // ★[T2490] 존 틱이 안 훑은 마을 판을 미리 짓는다
+  t2490Stat: () => _t2490Skip, _t2490Probe: { woodHas: (vil, day) => _t2490WoodHas(vil, day) },   // ★[T2490] 안 훑고 닫은 마을-날
   t2285Warm, __t2285W: () => Object.assign({}, _t2285W),   // ★[T2285 ⓒ] 존 틱이 공용 몫으로 부른다
   __t2285: () => ({ mode: T2285_SITES_FAST === 2 ? 'verify' : (T2285_SITES_FAST ? 'on' : 'off'), fast: _t2285St.fast, old: _t2285St.old, cmp: _t2285St.cmp, diff: _t2285St.diff, ex: _t2285St.ex.slice(), fc: _t2285St.fc, fbad: _t2285St.fbad, fex: _t2285St.fex.slice(), pre: state.deps && state.deps.t2285Pre ? state.deps.t2285Pre() : null }),   // ★[T2285] 읽기용(견줌 셈)
   __t2275: () => ({ mode: T2275_LINK_FAST || 'on', verify: _t2275V.on ? { n: _t2275V.n, diff: _t2275V.diff, ex: _t2275V.ex.slice() } : null }),   // ★[T2275] 읽기용(견줌 셈)
