@@ -22585,6 +22585,27 @@ function _t2262Clear(ax, ay, bx, by) {   // 곧게 걸어 지나가나(땅 + 벽
   for (let i = 1; i <= n; i++) { const nx = ax + (bx - ax) * i / n, ny = ay + (by - ay) * i / n; if (isTerrainBlockedLocal(nx, ny) || isBlockedByWall(nx, ny, px, py, 0)) return false; px = nx; py = ny; }
   return true;
 }
+// ★★[T2480 2026-12-31 · PM 카드 · 손잡이 `T2480_CLEAR_MEMO` 켬 기본 · `=0` = 종전] **같은 자리에서 길 칸마다 곧게 보이나를 거듭 물을 때, 지난 칸 · 넘은 금의 답을 그 부름 안에서 외운다.**
+//   왜(보고/T2480): 붙든 먼 길로 낸 답(`_t2315FromHold`)은 손님 자리에서 길 칸 하나하나까지 선을 처음부터 다시 걸었다 — 트인 들의 긴 길에서 한 번에 최대 120 ms 존이 멎었다(봄 손님 12명 판의 긴 멈춤 38번 가운데 31번).
+//   왜 답이 같은가: 지형 술어 · 벽 술어는 칸(과 넘은 두 칸)만 본다. 한 부름 안에서는 세계가 안 바뀐다 ⇒ 같은 칸 · 같은 금의 답은 같다. 표본 자리 · 차례 · 멈추는 자리도 `_t2262Clear` 그대로다. 외운 것은 부름이 끝나면 버린다.
+const T2480_CLEAR_MEMO = process.env.T2480_CLEAR_MEMO !== '0';
+function _t2480ClearFrom(ax, ay) {   // → (bx, by) => 곧게 걸어 지나가나
+  if (!T2480_CLEAR_MEMO) return (bx, by) => _t2262Clear(ax, ay, bx, by);
+  const TM = new Map(), WM = new Map(), acx = Math.floor(ax / 32), acy = Math.floor(ay / 32);
+  return (bx, by) => {
+    const L = Math.hypot(bx - ax, by - ay), n = Math.ceil(L / 8);
+    let px = ax, py = ay, pcx = acx, pcy = acy, seen = false;   // seen = 선 칸의 지형을 이미 물었나
+    for (let i = 1; i <= n; i++) {
+      const nx = ax + (bx - ax) * i / n, ny = ay + (by - ay) * i / n, cx = Math.floor(nx / 32), cy = Math.floor(ny / 32), same = cx === pcx && cy === pcy;
+      if (!same || !seen) {
+        const k = cx * 131072 + cy; let t = TM.get(k); if (t === undefined) TM.set(k, t = isTerrainBlockedLocal(nx, ny)); if (t) return false; seen = true;
+        if (!same) { const w = (pcx * 131072 + pcy) * 16 + (cx - pcx + 1) * 4 + (cy - pcy + 1); let b = WM.get(w); if (b === undefined) WM.set(w, b = isBlockedByWall(nx, ny, px, py, 0)); if (b) return false; }
+      }
+      px = nx; py = ny; pcx = cx; pcy = cy;
+    }
+    return true;
+  };
+}
 // ══ ★★[T2315 2026-12-21 · PM 카드 · 켬만(`T2261_BERRY_SEASON` — 끔이면 아래 다 무동작 · 종전 바이트)] 켠 겨울 새 손님의 낚시 사다리 ══════════════════
 //   뿌리(T2312 판 · 보고/T2315): 어촌1 의 「둘레에 보이는 먹을 것이 없습니다. 조금 걸어 보십시오」 19.5분은 먹을 것 답이 늦어서가 아니었다 — 먹을 것 "없음"은 12.4분에 와 사다리가 섰고,
 //     낚싯대 재료 잔가지의 칸 물음(twig)이 155걸음 안에서 "없음"이라(철 밖 덤불은 E 를 거절 · 숲 바닥이 멀다) 사다리가 끊는 규칙(T2304)으로 스스로 빠졌다. 손님이 헤매다 잔가지가
@@ -22670,12 +22691,13 @@ function _t2315FromHold(q) {
   const h = _t2315Hold.get(hk); if (!h) return null;
   if (!_t2315GoalOf(q.kind || 'twig', q.p)(h.ex, h.ey)) { _t2315Hold.delete(hk); return null; }   // 그 칸이 더는 그것(잔가지 · 갈대)을 안 줌
   const cx = Math.floor(q.x / 32), cy = Math.floor(q.y / 32), P = h.path, C = (t) => t * 32 + 16;
+  const clear = _t2480ClearFrom(q.x, q.y);   // ★[T2480]
   let bi = -1, bd = Infinity;
   for (let i = 0; i < P.length; i++) { const d = Math.max(Math.abs(P[i][0] - cx), Math.abs(P[i][1] - cy)); if (d < bd || (d === bd && i > bi)) { bd = d; bi = i; } }
   //   길에서 2칸 넘게 벗어났어도 그 길 칸이 곧게 보이면(12칸 안 · 땅 + 벽) 붙듦 — 손님은 쪽 낱말(여덟 쪽)로 걸어 길 곁으로 비껴 간다(T2315 둘째 판 광산4: 붙듦을 놓친 들판에서 "둘레 밖" 답 → 4.5분 헤맴)
-  if (bd > 2 && !(bd <= T2315_HOLD_SLACK && _t2262Clear(q.x, q.y, C(P[bi][0]), C(P[bi][1])))) { _t2315Hold.delete(hk); return null; }
+  if (bd > 2 && !(bd <= T2315_HOLD_SLACK && clear(C(P[bi][0]), C(P[bi][1])))) { _t2315Hold.delete(hk); return null; }
   const last = P.length - 1, steps = Math.max(1, Math.round(h.cum[last] - h.cum[bi] + bd));
-  let j = bi; for (let k = bi + 1; k <= last; k++) { if (_t2262Clear(q.x, q.y, C(P[k][0]), C(P[k][1]))) j = k; else break; }
+  let j = bi; for (let k = bi + 1; k <= last; k++) { if (clear(C(P[k][0]), C(P[k][1]))) j = k; else break; }
   if (j === bi && bi < last) j = bi + 1;
   const vx = C(P[j][0]) - q.x, vy = C(P[j][1]) - q.y;
   return { ok: true, far: true, dir: (vx || vy) ? Onboarding.dirWord(vx, vy) : null, steps, around: j < last, gx: C(h.ex), gy: C(h.ey), ex: C(h.ex), ey: C(h.ey), here: cx === h.ex && cy === h.ey, ...(j < last ? _t2461Leg(q.x, q.y, P[j]) : {}) };
