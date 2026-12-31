@@ -180,4 +180,85 @@ class QuadtreeInc extends Quadtree {
   }
 }
 
-module.exports = { Quadtree, QuadtreeInc };
+// ★★[T2483 2026-12-31] **무리(청크)째 넣고 빼는 판** — 답은 "켜진 무리를 차례대로 처음부터 넣은 `Quadtree`"와 같다(무엇이 · 어떤 차례로).
+//   왜 같나: 원판 나무의 꼴은 넣은 차례와 무관하다 — 칸은 그 네모 안 항목 수가 `capacity` 를 넘을 때만 나뉜다(깊이 상한 앞에서). 칸 안의 차례는 넣은 차례다.
+//     ⇒ ① 빼서 수가 `capacity` 이하로 내려온 칸은 도로 접는다(`_fold`) — 나뉨이 새로 지은 나무와 같다.
+//       ② 칸 안 차례 = (무리의 순번 `c.r`, 무리 안 순번 `s`). 두 무리가 섞였거나 접힌 칸(`mix`)만, 순번이 바뀐 뒤(`R.ov`) 처음 읽힐 때 다시 세운다.
+//   항목 = { x, y, ref, c: 무리, s: 무리 안 순번, _n: 든 칸 }. 무리의 순번 `r` 을 바꾸면 부르는 쪽이 뿌리의 `ov` 를 올린다.
+const _liveCmp = (a, b) => a.c.r - b.c.r || a.s - b.s;
+class QuadtreeLive extends Quadtree {
+  constructor(x, y, w, h, capacity = 8, depth = 0, maxDepth = 8, up = null) {
+    super(x, y, w, h, capacity, depth, maxDepth);
+    this.up = up; this.R = up ? up.R : this;
+    this.n = 0; this.mix = false; this.ov = 1; this.oo = 0;   // `ov` = 순번 판(뿌리 것만 읽는다) · `oo` = 이 칸을 세운 판
+  }
+  subdivide() {
+    const hw = this.w / 2, hh = this.h / 2, d = this.depth + 1, C = this.capacity, M = this.maxDepth;
+    this.nw = new QuadtreeLive(this.x,      this.y,      hw, hh, C, d, M, this);
+    this.ne = new QuadtreeLive(this.x + hw, this.y,      hw, hh, C, d, M, this);
+    this.sw = new QuadtreeLive(this.x,      this.y + hh, hw, hh, C, d, M, this);
+    this.se = new QuadtreeLive(this.x + hw, this.y + hh, hw, hh, C, d, M, this);
+    this.divided = true;
+    const old = this.entities; this.entities = []; this.mix = false;
+    for (const e of old) { const k = this._kid(e.x, e.y); if (k) k.insert(e); else this._put(e); }
+  }
+  _kid(px, py) { return this.nw.contains(px, py) ? this.nw : this.ne.contains(px, py) ? this.ne : this.sw.contains(px, py) ? this.sw : this.se.contains(px, py) ? this.se : null; }
+  _put(e) {
+    const E = this.entities, l = E.length ? E[E.length - 1] : null;
+    if (l && (l.c !== e.c || l.s > e.s)) this.mix = true;
+    this.oo = 0; E.push(e); e._n = this;
+  }
+  insert(e) {
+    if (!this.contains(e.x, e.y)) { e._n = null; return false; }
+    let q = this;
+    for (;;) {
+      q.n++;
+      if (!q.divided) { if (q.n <= q.capacity || q.depth >= q.maxDepth) { q._put(e); return true; } q.subdivide(); }
+      const k = q._kid(e.x, e.y); if (!k) { q._put(e); return true; }
+      q = k;
+    }
+  }
+  drop(L, c) {   // 무리 c 의 항목 L 을 다 뺀다 — 칸마다 한 번 훑어 그 무리 것을 한꺼번에(차례 그대로)
+    for (let i = 0; i < L.length; i++) {
+      const q = L[i]._n; if (!q) continue;   // 뿌리 밖이라 안 들었거나 · 앞 항목이 같은 칸에서 같이 뺐다
+      const E = q.entities; let k = 0;
+      for (let j = 0; j < E.length; j++) { const e = E[j]; if (e.c === c) e._n = null; else E[k++] = e; }
+      const d = E.length - k; E.length = k; if (k < 2) q.mix = false;
+      let top = null; for (let u = q; u; u = u.up) { u.n -= d; if (u.divided && u.n <= u.capacity) top = u; }
+      if (top) top._fold();
+    }
+  }
+  _fold() {
+    const out = []; const go = (q) => { for (const e of q.entities) out.push(e); if (q.divided) { go(q.nw); go(q.ne); go(q.sw); go(q.se); } }; go(this);
+    this.divided = false; this.nw = this.ne = this.sw = this.se = null;
+    this.entities = out; for (const e of out) e._n = this;
+    this.mix = out.length > 1; this.oo = 0;
+  }
+  _ord() { const E = this.entities; E.sort(_liveCmp); this.oo = this.R.ov; if (E[0].c === E[E.length - 1].c) this.mix = false; }
+  queryRect(rx, ry, rw, rh, out = []) {   // 원판과 같은 순회(머리에서 차례만 세운다)
+    if (!this.intersects(rx, ry, rw, rh)) return out;
+    if (this.mix && this.oo !== this.R.ov) this._ord();
+    for (const e of this.entities) if (e.x >= rx && e.x < rx + rw && e.y >= ry && e.y < ry + rh) out.push(e.ref);
+    if (this.divided) { this.nw.queryRect(rx, ry, rw, rh, out); this.ne.queryRect(rx, ry, rw, rh, out); this.sw.queryRect(rx, ry, rw, rh, out); this.se.queryRect(rx, ry, rw, rh, out); }
+    return out;
+  }
+  _qrInto(rx, ry, rw, rh, out, k) {
+    if (!this.intersects(rx, ry, rw, rh)) return k;
+    if (this.mix && this.oo !== this.R.ov) this._ord();
+    const E = this.entities;
+    for (let i = 0; i < E.length; i++) { const e = E[i]; if (e.x >= rx && e.x < rx + rw && e.y >= ry && e.y < ry + rh) out[k++] = e.ref; }
+    if (this.divided) { k = this.nw._qrInto(rx, ry, rw, rh, out, k); k = this.ne._qrInto(rx, ry, rw, rh, out, k); k = this.sw._qrInto(rx, ry, rw, rh, out, k); k = this.se._qrInto(rx, ry, rw, rh, out, k); }
+    return k;
+  }
+}
+// 두 나무가 칸 꼴 · 칸 안 차례까지 같은가(verify · 하네스) — 같으면 '' · 다르면 까닭
+function sameTree(A, B) {
+  if (A.mix && A.oo !== A.R.ov) A._ord();
+  if (A.divided !== B.divided) return `나뉨 ${A.depth} ${A.x},${A.y} ${A.divided}/${B.divided}`;
+  if (A.entities.length !== B.entities.length) return `수 ${A.depth} ${A.x},${A.y} ${A.entities.length}/${B.entities.length}`;
+  for (let i = 0; i < A.entities.length; i++) { const a = A.entities[i], b = B.entities[i]; if (a.ref !== b.ref || !Object.is(a.x, b.x) || !Object.is(a.y, b.y)) return `차례 ${A.depth} ${A.x},${A.y} @${i}`; }
+  if (A.divided) for (const k of ['nw', 'ne', 'sw', 'se']) { const w = sameTree(A[k], B[k]); if (w) return w; }
+  return '';
+}
+
+module.exports = { Quadtree, QuadtreeInc, QuadtreeLive, sameTree };
