@@ -94,7 +94,7 @@ function econRun(src) {
 }
 const X = econRun(ES); ok(X.bad === 0 && X.q === 24, '③ 아는 값표 · 세계 합 = 종전(칸 차례까지)', `물음 ${X.q}`);
 const B4 = LB.swap(ES, 'const x = pr[k] || 0; if (x > 0) K[k] = (K[k] || 0) + x * 30;', 'const x = pr[k] || 0; if (x > 0) K[k] = (K[k] || 0) + x;'), R4 = econRun(B4.src); ok(B4.n === 1 && R4.bad > 0, '미끼 ㉣ 생산 버퍼 × 30 을 뺌 → ③ 갈림', `바꾼 자리 ${B4.n} · 어긋남 ${R4.bad}/${R4.q}`);
-{ const a = load(AF, AS), b = load(AF, AS, true); for (const E of [a, b]) E.SCHEDULE.push({ at: '2030-01-01T00:00:00Z', era: 'early_iron' }, { at: '2040-06-01T00:00:00Z', era: 'industrial' }); const T = ['1969-01-01', '2029-12-31', '2030-01-02', '2041-01-01'].map((s) => Date.parse(s)), g = (E) => [...T, ...T].map((t) => E.currentEra(t)).join(); ok(g(a) === g(b) && new Set(g(a).split(',')).size === 3, '③ 시대 물음 = 종전', g(a)); }
+{ const iso = (ms) => new Date(ms).toISOString(), a = load(AF, AS), b = load(AF, AS, true); for (const E of [a, b]) E.SCHEDULE.push({ at: iso(2e12), era: 'early_iron' }, { at: iso(2.3e12), era: 'industrial' }); const T = [-1e10, 2e12 - 1, 2e12, 2.4e12], g = (E) => [...T, ...T].map((t) => E.currentEra(t)).join(); ok(g(a) === g(b) && new Set(g(a).split(',')).size === 3, '③ 시대 물음 = 종전', g(a)); }
 
 // ④ 사건 장부의 값표
 function pxRun(src) {
