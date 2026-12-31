@@ -109,13 +109,15 @@ const exp = (me, t) => { const dx = t.x - me.x, dy = t.y - me.y; return { dir: D
     ok(cfg.nw && cfg.nw.cell === CELL && cfg.nw.near === 10 && cfg.dw, '① welcome `nowWords`(셀 32 · 문턱 10) · 방위말 정본이 페이지에 실렸다', JSON.stringify(cfg));
     const OFF = await page.evaluate(() => { const c = conns.get(primaryZoneId); return { x: (c && c.meta && c.meta.worldOffsetX) || 0, y: (c && c.meta && c.meta.worldOffsetY) || 0 }; });
     // ② 도착 — 마을 쪽 · [T2482] 이 하네스는 곧은 쪽 글을 잰다. 걷는 길 답(T2426 `home`)이 읽는 사이에 오면 글이 바뀌어 가끔 빨강이었다(main 에서도 5판 중 3판) → 화면 견주기가 끝날 때까지 그 답을 가려 둔다(서버 · 제품은 그대로)
+    if (process.env.T1204_LATE) await sleep(+process.env.T1204_LATE);   // 걷는 길 답이 먼저 그려진 꼴을 일부러 만든다(ms)
     const held = await page.evaluate(() => {
       window.__t1204Home = onbReach[ONB_REACH_HOME]; Object.defineProperty(onbReach, ONB_REACH_HOME, { configurable: true, enumerable: true, get: () => undefined, set: (v) => { window.__t1204Home = v; } });
       return onbReach[ONB_REACH_HOME] === undefined;
     });
     pre(held, '걷는 길 답을 가렸다(곧은 쪽 글을 잰다)');
     let n1 = null;
-    for (let i = 0; i < 40 && !(n1 && n1.stage && n1.where); i++) { n1 = await page.evaluate(() => (window.__t1064Next ? window.__t1064Next() : null)); if (!(n1 && n1.stage && n1.where)) await sleep(400); }
+    const okN = () => !!(n1 && n1.stage && n1.where && !/걸어서 모두/.test(n1.where.text));   // 훅은 마지막에 그린 글이다 — 가리기 앞에 그린 걷는 길 글이면 새로 그릴 때까지
+    for (let i = 0; i < 40 && !okN(); i++) { n1 = await page.evaluate(() => (window.__t1064Next ? window.__t1064Next() : null)); if (!okN()) await sleep(400); }
     const st = await page.evaluate(() => ({ me: { x: myAbsPredicted.x, y: myAbsPredicted.y }, srv: window.__getSrvAbs(), state: (window.__onbGet ? window.__onbGet().state : null) }));
     const home = { x: OFF.x + V.cx * CELL + 16, y: OFF.y + V.cy * CELL + 16 };   // 서버 /startinfo 마을 칸 → 절대(칸 가운데)
     const e1 = exp(st.me, home), e1s = exp(st.srv, home);
