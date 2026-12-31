@@ -42,7 +42,9 @@ function ok(cond, label, detail) {
     fs.createReadStream(f).pipe(res);
   });
   await new Promise((r) => srv.listen(PORT, r));
-  const browser = await require('./e2e-browser').launch({ headless: true });   // ★[T2479] 웹킷 잡에서도 돈다(`E2E_BROWSER`) · 소리는 안 잰다
+  // [T2479] ⑥ 이 진짜 소리 층을 잰다 — 웹킷 판이 기본으로 빼는 Web Audio 를 이 하네스에서만 켠다(20초 판이라 T2367 의 '몇 분 뒤 멎음' 앞에 끝난다)
+  if (!process.env.E2E_WEBKIT_SOUND) process.env.E2E_WEBKIT_SOUND = '1';
+  const browser = await require('./e2e-browser').launch({ headless: true });   // ★[T2479] 웹킷 잡에서도 돈다(`E2E_BROWSER`)
   const page = await browser.newPage();
   const errs = [];
   page.on('pageerror', (e) => errs.push(String(e).slice(0, 160)));
