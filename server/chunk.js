@@ -14,7 +14,7 @@
 // 1024 px = 32 cells. zone 110K × 50K → 5,243 청크 (이전 256px면 84K, 무리).
 const CHUNK_SIZE = 1024;
 
-// ★★[T1584 2026-12-03 · S4] 건물 쓰기 판 — 깬 몸 줄 값 4(`T1498_AWAKE=4` · 끔 기본)면 청크의 건물 지도가 쓰기(`set` · `delete` · `clear`)마다 판 하나를 올린다.
+// ★★[T1584 2026-12-03 · S4] 건물 쓰기 판 — 깬 몸 줄 값 4(`T1498_AWAKE=4` · ★[T2483] 켬 기본)면 청크의 건물 지도가 쓰기(`set` · `delete` · `clear`)마다 판 하나를 올린다.
 //   공간 색인(zone `_rebuildSpatialInc`)의 건물 나무는 틱마다 활성 청크 건물 **전부**를 훑어 "그대로인가"를 본다(봇 20 판 1.5 ms/틱 — 보고 T1584 §1).
 //   건물은 움직이지 않는다(아래 "이동 안 함" — 자리는 넣을 때 정해지고 옮기려면 빼고 다시 넣는다) ⇒ 활성 집합이 같고 이 판이 같으면 훑은 답 = 지난 답.
 //   쓰는 곳이 어디든(이 파일 `insertBuilding` · `removeBuilding` · villages.js 직접 지움) 지도의 쓰기 문 하나가 센다 — 부르는 자리를 세지 않는다.
@@ -22,9 +22,11 @@ const CHUNK_SIZE = 1024;
 const _BV_ON = /^[4-9]v?$/.test(require('./awake-raw'));
 let _bver = 1;
 class BMap extends Map {
-  set(k, v) { _bver++; return super.set(k, v); }
-  delete(k) { _bver++; return super.delete(k); }
-  clear() { _bver++; return super.clear(); }
+  // ★[T2483] `bv` = 이 청크 지도만의 쓰기 판 — 색인이 바뀐 청크만 갈아 끼운다(zone `_t2483Bld`)
+  constructor() { super(); this.bv = 1; }
+  set(k, v) { _bver++; this.bv++; return super.set(k, v); }
+  delete(k) { _bver++; this.bv++; return super.delete(k); }
+  clear() { _bver++; this.bv++; return super.clear(); }
 }
 function bver() { return _bver; }
 

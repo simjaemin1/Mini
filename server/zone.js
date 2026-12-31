@@ -116,7 +116,7 @@ const Soil = require('./soil');   // [배치 20 B] 동적 토양치·지질(희�
 const Rooms = require('./rooms'); // ★[배치 18 ①] 방 판정 정본(벽·문으로 닫힌 '바닥 깔린' 셀 집합). 서버가 판정해 클라에 실어 준다 — 클라 재계산 금지(사본 방지)
 const SIM_LON_ON = process.env.VILLAGE_LON !== '0'; // §19 경도 로컬 태양시(마을 NPC 야간 귀가) 게이트 — 기본 켜짐
 const central = require('./central-client'); // central HTTP 클라이언트
-const { Quadtree, QuadtreeInc } = require('./quadtree'); // spatial index — O(N²) 검색 회피 · ★[T421] 증분 판(겉 동작 동일)
+const { Quadtree, QuadtreeInc, QuadtreeLive, sameTree } = require('./quadtree'); // spatial index — O(N²) 검색 회피 · ★[T421] 증분 판(겉 동작 동일)
 const { ChunkManager, CHUNK_SIZE, generateChunkResources, resourcesAtCell, cellChunksOf, overflowInto, seedGenChunkOf, regrowStageOf, REGROW, generateVillagesForZone, generateCoastlineWaterTiles, RESOURCE_HP_TABLE, GROVE_KINDS, forestSpacing: chunkForestSpacing, FOREST_MIN_COV: chunkForestMinCov } = require('./chunk');   // ★[T325] `resourcesAtCell` — 관측자 무관 색인(T301) 그대로. 나무꾼이 청크 없이 나무를 묻는다 // ★[T124] 재생 정산은 T122 정본을 그대로 받는다(사본 0) // 청크 단위 entity 분류 + procedural + 해안선 + ★[T108] 자연물 hp 정본
 const { findPath: pfFindPath } = require('./pathfind'); // Phase 14.49-b: NPC A* pathfinding
 const PathCore = require('../sim/path-core.js'); // ★[생활 층 100% ①] 랩·서버 공용 경로 정본 — smoothPath(스트링 풀링)를 주민 이동에 직결
@@ -2016,11 +2016,53 @@ function _zVerify(S) {   // 종전 길(players 전부 · 술어)로 다시 셈 �
 const _bS = { ok: false, v: 0 };
 function _bVerify(S) {
   AW.st.bv++; let j = 0;
+  if (T2483_LIVE) { _t2483Seq(); return; }
   for (const k of activeChunkKeys) { const c = chunkManager.chunks.get(k); if (!c) continue;
     for (const b of c.buildings.values()) { const e = S.bld[j];
       if (!e || e.ref !== b || !Object.is(e.x, b.x) || !Object.is(e.y, b.y)) { AW.st.zvbad++; AW._vbad('bld', (b && b.id) + ' @' + j); return; }
       j++; } }
   if (j !== S.bld.length) { AW.st.zvbad++; AW._vbad('bldN', j + '/' + S.bld.length); }
+}
+// ★★[T2483 2026-12-31 · 손잡이 `T2483_BLD_LIVE` — 켬 기본 · `=0` = 종전(바뀐 판마다 통째로 다시 지음) · 깬 몸 줄 값 4 위에서만] 건물 색인을 **바뀐 청크만** 갈아 끼운다.
+//   뿌리: 청크 하나가 켜지거나 꺼질 때마다(겨울 손님 12명 3분에 2백 번) 켜진 건물 3 ~ 4만 채의 나무 둘을 처음부터 지어 한 틱이 11 ~ 95 ms 섰다(보고 T2480 5절).
+//   켜진 청크마다 적바림 하나(항목 줄 둘 = 건물 나무 · 벽 나무 · 그때의 지도와 쓰기 판 `bv`) — 새로 든 · 빠진 · 쓰기가 있던 청크만 빼고 넣는다. 읽는 차례는 `quadtree.js QuadtreeLive` 가 종전과 같게 한다.
+//   값 `4v` 는 갈아 끼운 판마다 종전 길로 나무 둘을 새로 지어 칸 꼴 · 차례까지 견준다(어긋남 = zvbad 'live').
+const _t2483 = { recs: new Map(), t: 0, n: 0, upd: 0, add: 0, del: 0 };
+function _t2483Bld(S, W, H) {
+  const X = _t2483;
+  if (!(qtBuildings instanceof QuadtreeLive)) { qtBuildings = new QuadtreeLive(0, 0, W, H); qtColl = new QuadtreeLive(0, 0, W, H); X.recs = new Map(); X.n = 0; S.bld = []; }
+  const R = X.recs, t = ++X.t, fresh = []; let r = 0;
+  const out = (e) => { qtBuildings.drop(e.b, e); if (e.c.length) qtColl.drop(e.c, e); X.n -= e.b.length; X.del += e.b.length; };
+  for (const k of activeChunkKeys) {
+    const c = chunkManager.chunks.get(k); if (!c) continue;
+    const M = c.buildings; let e = R.get(k);
+    if (e && (e.m !== M || e.v !== M.bv)) { out(e); R.delete(k); e = null; }
+    if (!e) { if (!M.size) continue; e = { m: M, v: M.bv, b: [], c: [], r: 0, t }; R.set(k, e); fresh.push(e); }
+    e.r = r++; e.t = t;
+  }
+  for (const [k, e] of R) if (e.t !== t) { out(e); R.delete(k); }   // 꺼진 청크 — 넣기보다 먼저
+  for (const e of fresh) {
+    let s = 0;
+    for (const b of e.m.values()) { const x = { x: b.x, y: b.y, ref: b, c: e, s, _n: null }; qtBuildings.insert(x); e.b.push(x); if (COLL_TYPES.has(b.type)) { const y = { x: b.x, y: b.y, ref: b, c: e, s, _n: null }; qtColl.insert(y); e.c.push(y); } s++; }
+    X.n += s; X.add += s;
+  }
+  qtBuildings.ov++; qtColl.ov++; X.upd++; S.rebuilt.bld++;
+  if (T1584_BV) {
+    AW.st.bv++; const B = new Quadtree(0, 0, W, H), C = new Quadtree(0, 0, W, H);
+    for (const k of activeChunkKeys) { const c = chunkManager.chunks.get(k); if (c) for (const b of c.buildings.values()) { B.insert({ x: b.x, y: b.y, ref: b }); if (COLL_TYPES.has(b.type)) C.insert({ x: b.x, y: b.y, ref: b }); } }
+    const w = sameTree(qtBuildings, B) || sameTree(qtColl, C); if (w) { AW.st.zvbad++; AW._vbad('live', w); }
+  }
+}
+function _t2483Seq() {   // `4v` — 훑기를 건넌 판: 적바림의 줄이 지금 청크 지도와 같은가(항목 · 자리 · 벽 종류 · 차례)
+  const bad = (w) => { AW.st.zvbad++; AW._vbad('bld', w); }; let r = 0, n = 0;
+  for (const k of activeChunkKeys) {
+    const c = chunkManager.chunks.get(k); if (!c || !c.buildings.size) { if (_t2483.recs.has(k)) return bad(k + ' 남음'); continue; }
+    const e = _t2483.recs.get(k); if (!e || e.m !== c.buildings || e.r !== r++) return bad(k + ' 청크');
+    let j = 0, q = 0;
+    for (const b of c.buildings.values()) { const x = e.b[j++]; if (!x || x.ref !== b || !Object.is(x.x, b.x) || !Object.is(x.y, b.y)) return bad((b && b.id) + ' @' + (j - 1)); if (COLL_TYPES.has(b.type)) { const y = e.c[q++]; if (!y || y.ref !== b) return bad(b.id + ' 벽'); } }
+    if (j !== e.b.length || q !== e.c.length) return bad(k + ' 수'); n += j;
+  }
+  if (n !== _t2483.n) bad('수 ' + n + '/' + _t2483.n);
 }
 function _zSepV(pid) {   // 밀기에서 건넌 몸 — 종전 글자도 건넜을까
   const p = players.get(pid);
@@ -2109,12 +2151,13 @@ function _rebuildSpatialInc(nowIT, W, H) {
   // ★★[T1584 깬 몸 줄 값 4] 활성 집합이 순서까지 같고(`keysSame`) · 청크 건물 지도의 쓰기 판(`chunk.js bver` — set · delete · clear 마다 오름)이 지난 판과 같으면
   //   아래 훑기는 몸마다 "같은 항목 · 같은 자리"만 보고 지킨다(건물은 안 움직인다 — 자리를 바꾸려면 빼고 다시 넣는다 = 판이 오른다) ⇒ 훑지 않고 지킨다(같은 답 · 같은 셈 `kept`).
   //   값 `4v` 는 그래도 종전 길로 훑어 견준다(어긋남 = zvbad 'bld').
-  if (T1584_B && keysSame && _bS.ok && _bS.v === _CK.bver() && qtBuildings instanceof QuadtreeInc) {
+  if (T1584_B && keysSame && _bS.ok && _bS.v === _CK.bver() && qtBuildings instanceof (T2483_LIVE ? QuadtreeLive : QuadtreeInc)) {
     S.kept.bld++; AW.st.bskip++;
     if (T1584_BV) _bVerify(S);
     return;
   }
-  if (T1584_B) { _bS.ok = true; _bS.v = _CK.bver(); AW.st.bfull++; }   // 이 판이 훑어 선 건물 판(훑는 동안 쓰기 0)
+  if (T1584_B) { _bS.ok = true; _bS.v = _CK.bver(); AW.st.bfull++;   // 이 판이 훑어 선 건물 판(훑는 동안 쓰기 0)
+    if (T2483_LIVE) { _t2483Bld(S, W, H); return; } }   // ★[T2483] 켬 — 바뀐 청크만 갈아 끼운다(끔 = 아래 종전 글자)
   ok = qtBuildings instanceof QuadtreeInc; j = 0;
   outer: for (const k of activeChunkKeys) { const c = chunkManager.chunks.get(k); if (!c) continue;
     for (const b of c.buildings.values()) { if (ok && !_spKeep(qtBuildings, S.bld, j, b, b.x, b.y)) { ok = false; break outer; } j++; } }
@@ -25722,6 +25765,7 @@ const T1554_Z = T1498_AW1 && AW.LEVEL >= 3, T1554_ZV = T1554_Z && AW.VERIFY;
 // ★★[T1584] 값 4 = ③ + 건물 훑기 건넘(청크 건물 지도 쓰기 판 · `chunk.js` 머리) — 판정 · 까닭은 `_rebuildSpatialInc` 건물 문 머리
 const _CK = require('./chunk');
 const T1584_B = T1498_AW1 && AW.LEVEL >= 4 && _CK.BV_ON, T1584_BV = T1584_B && AW.VERIFY;
+const T2483_LIVE = T1584_B && process.env.T2483_BLD_LIVE !== '0';   // ★★[T2483] 바뀐 청크만 갈아 끼움(`_t2483Bld` 머리) · 되돌림 `=0`
 // ★★[T1599] 값 5 = ④ + 밀기 고요 건넘(`_sepNpcs5` — 판정 · 까닭은 `sepNpcs` 위 머리) · `5v` = 건넌 몸 견줌
 const T1599_Q = T1498_AW1 && AW.LEVEL >= 5, T1599_QV = T1599_Q && AW.VERIFY;
 if (T1554_Z) { AW.bindSleep(SS.slot, SS.own); BC.onWrite(AW.wake); }   // ② = 밀기의 사람 고정체 등록(활성 밖 거름은 회부 — 보고 T1498 12-01)

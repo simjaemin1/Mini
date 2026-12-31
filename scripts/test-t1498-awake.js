@@ -201,11 +201,11 @@ const moved = (OFF.trace || []).filter((x, i) => i && x[7] !== OFF.trace[i - 1][
 ok(ON2.on2 === true && ON.on2 === false, '[전제] 값 2 에서만 밀기 갈래가 선다', `${ON.on2}/${ON2.on2}`);
 ok(samePush(OFF, ON2) && moved > 100, '⑤ 켬(2) = 끔(마을 몸 자리 비트 · 600 틱)', `자리가 바뀐 틱 ${moved}`);
 ok(sameSave(OLD, ON2) && sameSend(OFF, ON2) && sameFish(OFF, ON2) && listOk(ON2), '⑤ 값 2 도 ① ~ ④ 같음');
-// ★[T1603] 켬 기본 3 — 환경에 이름이 없으면 바퀴 3(줄 · 자리 쓰기 문 · 잠든 몸 거름이 함께 선다) · '0' 과 빈 글자는 끔(종전 바이트) · 읽는 자리는 `awake-raw.js` 하나
+// ★[T1603 · T2483] 켬 기본 4 — 환경에 이름이 없으면 바퀴 4(줄 · 자리 쓰기 문 · 잠든 몸 거름 · 건물 훑기 건넘이 함께 선다) · '0' 과 빈 글자는 끔(종전 바이트) · 읽는 자리는 `awake-raw.js` 하나
 { const lv = (v) => { const e = Object.assign({}, process.env); delete e.T1498_AWAKE; if (v !== null) e.T1498_AWAKE = v;
     try { return require('child_process').execFileSync(process.execPath, ['-e', `const A=require(${JSON.stringify(path.join(ROOT, 'server', 'awake-list.js'))}),B=require(${JSON.stringify(path.join(ROOT, 'server', 'body-cols.js'))});console.log(A.LEVEL+'/'+(B.DOOR?1:0))`], { env: e, encoding: 'utf8' }).trim(); } catch (x) { return 'err'; } };
-  const d = lv(null), z = lv('0'), em = lv(''), f = lv('4');
-  ok(d === '3/1' && z === '0/0' && em === '0/0' && f === '4/1', '⑥ [T1603] 켬 기본 — 이름 없음 = 3(자리 쓰기 문 섬) · \'0\' · 빈 글자 = 끔 · 값 4 는 그대로', `없음 ${d} · '0' ${z} · '' ${em} · '4' ${f}`);
+  const d = lv(null), z = lv('0'), em = lv(''), f = lv('3');
+  ok(d === '4/1' && z === '0/0' && em === '0/0' && f === '3/1', '⑥ [T1603 · T2483] 켬 기본 — 이름 없음 = 4(자리 쓰기 문 섬) · \'0\' · 빈 글자 = 끔 · 값 3 은 그대로', `없음 ${d} · '0' ${z} · '' ${em} · '3' ${f}`);
   const RW = fs.existsSync(path.join(ROOT, 'server', 'awake-raw.js')) ? 1 : 0; let n = 0;
   for (const f2 of ['awake-list.js', 'stand-skip.js', 'body-cols.js', 'chunk.js']) { const t = fs.readFileSync(path.join(ROOT, 'server', f2), 'utf8'); if (/process\.env\.T1498_AWAKE/.test(t)) n++; }
   ok(RW && n === 0, '⑥ [T1603] 손잡이를 읽는 자리는 `awake-raw.js` 하나 — 넷(awake-list · stand-skip · body-cols · chunk)이 env 를 직접 안 읽는다', `직접 읽는 곳 ${n}`); }

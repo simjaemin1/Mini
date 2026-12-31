@@ -9,6 +9,7 @@
 //      zone 건물 건넘 조건(`T1584_B` · `keysSame` · `bver()`).
 //   ② 동적(건물 색인) — 대본 600 틱(씨앗 고정): 건물 넣기 · 빼기 · 같은 열쇠 덮어쓰기(새 객체 · 같은 객체) · 문 밖 직접 지움 · 청크 비우기 · 옮기기(빼고 다시 넣기) ·
 //      활성 청크 집합 바꾸기(창 옮김 · 같은 글자 새 객체 · 차례만 바꿈 · 크기 바뀜) · 청크 새로 생김 · 아무 일 없는 틱(대부분).
+//      ★[T2483] 켬 기본이 4 가 되어 '끔' 팔은 값 3 을 적어 준다 · 청크째 갈아 끼우기(`T2483_LIVE`)는 끄고 종전 다시 짓기 길을 본다(켠 길 = `test-t2483-live`)
 //      팔: 끔 ↔ 값 4 ↔ 값 4v: 틱마다 `S.bld`(항목 ref · x · y 차례) · `qtBuildings` 질의(rect · circle 차례) · `qtColl` 질의 · `S.kept/rebuilt.bld` 가 끔과 비트 같다.
 //      값 4 는 실제로 건넜다(`bskip` · `bfull`) · 4v 는 `zvbad` 0 · `bv` 가 돈다 · 끔은 `bskip` 0.
 //   ★미끼 둘 [T1356 규약 — 바꾼 자리 1곳 · 그 판정 줄이 빨강 · 사본이 문법 오류로 죽은 빨강은 거른다]:
@@ -39,7 +40,7 @@ if (process.argv[2] === '--child') {
   const T1498_AW1 = SS.AW_ON && AW.LEVEL >= 1;
   const T1584_B = T1498_AW1 && AW.LEVEL >= 4 && CK.BV_ON;   // zone 의 같은 식
   const ctx = { players, mobs: new Map(), SS, AW, BC, Quadtree, QuadtreeInc, process, console, Math, Object, Float64Array, Number, Infinity,
-    T1554_Z: false, T1554_ZV: false, T1584_B, T1584_BV: T1584_B && AW.VERIFY, _CK: CK, T1498_AW2: false, T676_STAMP: true, T1322_PF: false,
+    T1554_Z: false, T1554_ZV: false, T1584_B, T1584_BV: T1584_B && AW.VERIFY, T2483_LIVE: false, _CK: CK, T1498_AW2: false, T676_STAMP: true, T1322_PF: false,
     COLL_TYPES: new Set(['wall', 'door']), chunkManager: cm };
   vm.createContext(ctx);
   const head = cut(Z, 'const _spInc = ', 'function _t774Act(');
@@ -109,7 +110,7 @@ if (!hasBMap) { console.log(`\n${pass} 통과 · ${fail} 실패`); process.exit(
 console.log('\n① 정적 — 건물 쓰기 판 · 생성자 · 재할당 · 건넘 조건');
 const codeOnly = require('./code-only.js');   // 정본 하나(T171)
 const bm = /class BMap extends Map \{([\s\S]*?)\n\}/.exec(CS_), bmBody = bm ? bm[1] : '';
-for (const [fn, re] of [['set', /\bset\(k, v\) \{ _bver\+\+; return super\.set\(k, v\); \}/], ['delete', /\bdelete\(k\) \{ _bver\+\+; return super\.delete\(k\); \}/], ['clear', /\bclear\(\) \{ _bver\+\+; return super\.clear\(\); \}/]]) {
+for (const [fn, re] of [['set', /\bset\(k, v\) \{ _bver\+\+; this\.bv\+\+; return super\.set\(k, v\); \}/], ['delete', /\bdelete\(k\) \{ _bver\+\+; this\.bv\+\+; return super\.delete\(k\); \}/], ['clear', /\bclear\(\) \{ _bver\+\+; this\.bv\+\+; return super\.clear\(\); \}/]]) {
   ok(re.test(bmBody), `① BMap.${fn} 가 판(_bver)을 올리고 종전 ${fn} 을 부른다`);
 }
 ok(/const _BV_ON = \/\^\[4-9\]v\?\$\/\.test\(/.test(CS_), '① 판 손잡이 `_BV_ON` = `T1498_AWAKE` 4 이상(`/^[4-9]v?$/`)');
@@ -120,7 +121,7 @@ const walk = (d) => { for (const e of fs.readdirSync(d, { withFileTypes: true })
 walk(SV);
 const ctorAt = CS_.slice(0, CS_.indexOf('this.buildings = _BV_ON')).split('\n').length;
 ok(reassign.length === 1 && reassign[0] === 'server/chunk.js:' + ctorAt, '① 레포 server/ 어디에도 `.buildings = ` 재할당이 생성자 밖에 없다(밖에서 맨 Map 으로 바꾸면 쓰기 판이 샌다)', reassign.join(' · '));
-ok(/if \(T1584_B && keysSame && _bS\.ok && _bS\.v === _CK\.bver\(\) && qtBuildings instanceof QuadtreeInc\) \{/.test(ZS), '① zone 건물 건넘 조건에 `T1584_B` · `keysSame` · `_bS.ok` · `bver()` 판 견줌 · 나무 꼴이 다 있다');
+ok(/if \(T1584_B && keysSame && _bS\.ok && _bS\.v === _CK\.bver\(\) && qtBuildings instanceof \(T2483_LIVE \? QuadtreeLive : QuadtreeInc\)\) \{/.test(ZS), '① zone 건물 건넘 조건에 `T1584_B` · `keysSame` · `_bS.ok` · `bver()` 판 견줌 · 나무 꼴이 다 있다');
 ok(/const T1584_B = T1498_AW1 && AW\.LEVEL >= 4 && _CK\.BV_ON, T1584_BV = T1584_B && AW\.VERIFY;/.test(ZS), '① 손잡이 `T1584_B` 는 값 4 이상 · 판이 서 있을 때만(`_CK.BV_ON`) · `4v` 가 verify');
 
 // ── 자식 돌리기 ─────────────────────────────────────────────────────────────────
@@ -141,7 +142,7 @@ const firstDiff = (A, B, c) => { if (!A || !B || A.err || B.err) return '(판 �
 
 // ── ② 동적 ─────────────────────────────────────────────────────────────────────
 console.log('\n② 동적 — 끔 ↔ 값 4 ↔ 값 4v: 600 틱 · 틱마다 같다');
-const OFF = arm({}), ON4 = arm({ T1498_AWAKE: '4' }), ON4V = arm({ T1498_AWAKE: '4v' });
+const OFF = arm({ T1498_AWAKE: '3' }), ON4 = arm({ T1498_AWAKE: '4' }), ON4V = arm({ T1498_AWAKE: '4v' });
 ok(![OFF, ON4, ON4V].some((x) => x.err), '[전제] 세 판이 돌았다', [OFF, ON4, ON4V].map((x) => x.err || 'ok').join(' · '));
 ok(OFF.t1584 === false && OFF.bvOn === false && OFF.isBMap === 'Map' && ON4.t1584 === true && ON4.isBMap === 'BMap' && ON4V.t1584 === true && ON4V.isBMap === 'BMap', '[전제] 손잡이 — 끔은 맨 Map · 값 4 · 4v 는 BMap 과 건넘이 선다', `${OFF.isBMap}/${ON4.isBMap}/${ON4V.isBMap}`);
 const ev = ON4.ev || {};
@@ -154,7 +155,7 @@ ok(s0.bskip === 0 && s0.bfull === 0 && s0.bv === 0, '② 끔은 아무것도 안
 
 // ── 미끼 ───────────────────────────────────────────────────────────────────────
 console.log('\n★ 미끼 — 바꾼 자리 1곳 · 그 판정 줄이 빨강');
-{ const b = bait(CS_, 'delete(k) { _bver++; return super.delete(k); }', 'delete(k) { return super.delete(k); }');
+{ const b = bait(CS_, 'delete(k) { _bver++; this.bv++; return super.delete(k); }', 'delete(k) { return super.delete(k); }');
   const cf = b.src && put('chunk-bait.js', b.src), B4 = cf && arm({ T1498_AWAKE: '4' }, ZF, cf), B4V = cf && arm({ T1498_AWAKE: '4v' }, ZF, cf);
   ok(b.n === 1 && !B4.err && !B4V.err && !sameC(OFF, B4, 'bld'), '미끼 ⓐ chunk.js 사본의 `BMap.delete` 에서 `_bver++` 를 뗌 — 바꾼 자리 1곳 · 값 4 의 ⓐ 색인 줄 빨강(끔과 다름)', (B4 && B4.err) || firstDiff(OFF, B4 || {}, 'bld'));
   ok(b.n === 1 && !B4V.err && B4V.st && B4V.st.zvbad > 0, '미끼 ⓐ 같은 자리 — 4v 가 어긋남을 센다(zvbad > 0)', (B4V && B4V.err) || (B4V && B4V.st && 'zvbad ' + B4V.st.zvbad)); }
@@ -162,7 +163,7 @@ console.log('\n★ 미끼 — 바꾼 자리 1곳 · 그 판정 줄이 빨강');
   const region = i >= 0 && j > i ? ZS.slice(i, j + jm.length) : '';
   const neu = region.replace('T1584_B && ', '').replace(jm, 'if (true) {');
   const b = bait(ZS, region, neu);   // 바로 이어진 한 덩이(건넘 조건 + 판 기록 줄의 손잡이 문) — 한 군데
-  const zf = b.src && put('zone-bait.js', b.src), R = zf && arm({}, zf);
+  const zf = b.src && put('zone-bait.js', b.src), R = zf && arm({ T1498_AWAKE: '3' }, zf);
   ok(b.n === 1 && R && !R.err && !sameC(OFF, R, 'bld'), '미끼 ⓑ zone 글자 사본에서 건물 건넘의 손잡이 문을 뗌(한 덩이) — 바꾼 자리 1곳 · 끔 팔의 ⓐ 색인 줄이 끔(제품)과 갈려 빨강', (R && R.err) || firstDiff(OFF, R || {}, 'bld'));
   ok(b.n === 1 && R && !R.err && R.st && R.st.bskip > 0, '미끼 ⓑ 같은 자리 — 끔 팔이 건넌다(bskip > 0 · 끔은 0이어야 한다)', (R && R.err) || (R && R.st && 'bskip ' + R.st.bskip)); }
 
