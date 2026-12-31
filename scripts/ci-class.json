@@ -16,6 +16,12 @@
      "secs": 49,
      "green": true,
      "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 49,
+     "green": true,
+     "fails": []
     }
    ],
    "cls": "라",
@@ -76,6 +82,12 @@
      "secs": 67,
      "green": true,
      "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 67,
+     "green": true,
+     "fails": []
     }
    ],
    "cls": "라",
@@ -123,6 +135,12 @@
     {
      "rc": 0,
      "secs": 345,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 347,
      "green": true,
      "fails": []
     },
@@ -198,10 +216,16 @@
      "secs": 55,
      "green": true,
      "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 57,
+     "green": true,
+     "fails": []
     }
    ],
    "cls": "라",
-   "maxSec": 55,
+   "maxSec": 57,
    "same5": true,
    "core": false,
    "why": "brow",
@@ -259,6 +283,12 @@
      "secs": 160,
      "green": true,
      "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 164,
+     "green": true,
+     "fails": []
     }
    ],
    "cls": "라",
@@ -273,6 +303,12 @@
    "why0": "playwright · browser-driver",
    "brow": true,
    "runs": [
+    {
+     "rc": 0,
+     "secs": 3,
+     "green": true,
+     "fails": []
+    },
     {
      "rc": 0,
      "secs": 3,
@@ -300,6 +336,12 @@
     {
      "rc": 0,
      "secs": 13,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 12,
      "green": true,
      "fails": []
     },
@@ -350,10 +392,16 @@
      "secs": 51,
      "green": true,
      "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 63,
+     "green": true,
+     "fails": []
     }
    ],
    "cls": "라",
-   "maxSec": 59,
+   "maxSec": 63,
    "same5": true,
    "core": false,
    "why": "brow"
@@ -374,10 +422,16 @@
      "secs": 25,
      "green": true,
      "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 28,
+     "green": true,
+     "fails": []
     }
    ],
    "cls": "라",
-   "maxSec": 25,
+   "maxSec": 28,
    "same5": null,
    "core": false,
    "why": "brow"
@@ -432,6 +486,12 @@
     {
      "rc": 0,
      "secs": 712,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 716,
      "green": true,
      "fails": []
     }
@@ -493,6 +553,12 @@
     {
      "rc": 0,
      "secs": 166,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 168,
      "green": true,
      "fails": []
     }
