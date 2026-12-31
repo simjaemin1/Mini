@@ -367,6 +367,10 @@ function setEra(era) {
   if (!ERAS.includes(era)) throw new Error(`알 수 없는 시대: ${era} (가능: ${ERAS.join(', ')})`);
   _override = era; _capCache.clear(); return era;
 }
+// ★[T2486 ③ · 답 같음] 시간표의 글자 날짜를 물을 때마다 다시 읽던 것(교역 하루 한 번에 수만 번) — 같은 글자는 한 번만 읽는다. 손잡이 `T2486_ECON_ONCE`(켬 기본 · `=0` = 종전)
+const T2486_ECON_ONCE = !(typeof process !== 'undefined' && process.env && process.env.T2486_ECON_ONCE === '0');
+const _t2486At = new Map();
+function _t2486AtMs(at) { if (!T2486_ECON_ONCE) return Date.parse(at); let t = _t2486At.get(at); if (t === undefined) _t2486At.set(at, t = Date.parse(at)); return t; }
 function currentEra(nowMs /*, zone — 존별 시차를 주고 싶어지면 여기 */) {
   if (_override) return _override;
   const env = typeof process !== 'undefined' && process.env && process.env.WORLD_ERA;
@@ -374,7 +378,7 @@ function currentEra(nowMs /*, zone — 존별 시차를 주고 싶어지면 여�
   let t = nowMs;
   if (t == null) { try { t = Date.now(); } catch (e) { t = 0; } }   // 랩·번들에서 Date 가 막혀 있으면 호출측이 준다
   let best = ERAS[0];
-  for (const s of SCHEDULE) { if (Date.parse(s.at) <= t && eraIndex(s.era) >= eraIndex(best)) best = s.era; }
+  for (const s of SCHEDULE) { if (_t2486AtMs(s.at) <= t && eraIndex(s.era) >= eraIndex(best)) best = s.era; }
   return best;
 }
 function eraIndex(era) { const i = ERAS.indexOf(era); return i < 0 ? 0 : i; }
@@ -4726,7 +4730,20 @@ function pricesOf(econV2, v, day) {
 //   (ⓐ 이 배치의 존재 이유가 화면에서 사라지고 ⓑ 표시된 비율과 실제 수령량이 갈린다).
 //   ⚠여전히 **정본 함수 하나**를 부를 뿐이다 — 가격을 여기서 계산하지 않는다.
 //   ⚠NPC 교역(`tickTradeV2`)은 종전대로 하루 캐시를 읽는다 — 이 접근자는 그 경로를 안 건드린다.
-function pricesFresh(econV2, v) { return econV2.computeShadowPrices(v); }
+//   ★[T2486 ④ · 답 같음] 하루 장부 훑기 하나(양보 없는 한 덩이 — 호스트가 `t2486Hold(true)` … `t2486Hold(false)` 로 감싼다) 안에서는 같은 마을 · 같은 곳간이면 방금 매긴 표를 다시 쓴다.
+//     훑는 동안 값이 읽는 것(사람 · 흐름 평균 · 이웃 소식)은 안 바뀌고 곳간만 의뢰 삯으로 움직일 수 있어, 곳간 칸 전부를 맞대어 하나라도 다르면 새로 매긴다.
+let _t2486Px = null; const _t2486PxStat = { hit: 0, miss: 0 };
+function t2486Hold(on) { _t2486Px = on ? new Map() : null; }
+function _t2486Same(a, st) { let n = 0; for (const k in st) { if (st[k] !== a[k]) return false; n++; } return n === a.__n; }
+function pricesFresh(econV2, v) {
+  if (!_t2486Px) return econV2.computeShadowPrices(v);
+  const h = _t2486Px.get(v), st = v.storage || {};
+  if (h && _t2486Same(h.st, st)) { _t2486PxStat.hit++; return h.p; }
+  const p = econV2.computeShadowPrices(v); _t2486PxStat.miss++;
+  const c = Object.create(null); let n = 0; for (const k in st) { c[k] = st[k]; n++; }
+  Object.defineProperty(c, '__n', { value: n });   // 열거 안 됨
+  _t2486Px.set(v, { p, st: c }); return p;
+}
 // ★[T1161 · K13] 같은 시세의 **몇 칸만**(거래소 견적 · 실행은 낼 것 · 받을 것 두 칸만 읽는다) — 정본 `shadowPricesOf`(전 표의 그 칸과 같은 값).
 //   정본에 그 함수가 없으면(옛 엔진 · 모의 econ) 전 표 — 값은 같다. 여기서도 가격을 계산하지 않는다.
 //   손잡이 `T1161_TWO_PRICES=0` = 종전(전 표 · 같은 값 대조용).
@@ -6237,7 +6254,7 @@ module.exports = { createLedger, CFG, TYPES, DEED_TYPES, DEED_FOREIGN, warWa, wa
   LINE_TYPES: Object.keys(LINES), NEWS_LINE_TYPES: Object.keys(NEWS_LINES), koRes, josa, seasonOf, KO_SEASON,
   blurMag,   // ★[T127] 뭉갬 정본 — 하네스·계측기가 **이 함수**를 부른다(사본 금지)
   yearDaysOf, seasonStartOf, calendarOf, yearOf, yearSpanOf, springYearOf,
-  buildDeliverable, requestItems, t2386Grilled, t2401Bird, t2386Slack: _slackOf, deliverToVillage, pricesOf, pricesFresh, pricesFreshOf, T1161_TWO_PRICES, payableQty,
+  buildDeliverable, requestItems, t2386Grilled, t2401Bird, t2386Slack: _slackOf, deliverToVillage, pricesOf, pricesFresh, t2486Hold, _t2486PxStat, pricesFreshOf, T1161_TWO_PRICES, payableQty,
   T2469_ON, t2469Max, T2389_ON, t2389Left, T2382_ON, t2382Items, t2382Min, t2382Whole, t2382Short,
   t2441Use,   // ★[T2441] 바로잡은 하루 쓰임(읽기만 · 하네스 · 마을 창이 같은 함수를 부른다)
   T1341_OWN_HOUSE };   // ★[T1341] 의뢰 갚음 0 손잡이(끔 기본) — 온보딩 · 게시판 · 존이 같은 값을 읽는다(사본 0)
@@ -24642,7 +24659,11 @@ function _t1625Pop(d) { return d.s1 && d.f > 0 ? (1 - d.f) * d.s0.pop + d.f * d.
 function _t1625Price(d, res) { const p0 = d.s0.prices ? d.s0.prices[res] : undefined; if (!d.s1 || !(d.f > 0)) return p0;
   const p1 = d.s1.prices ? d.s1.prices[res] : undefined; return (p0 == null && p1 == null) ? undefined : (1 - d.f) * (p0 || 0) + d.f * (p1 || 0); }
 //   A 가 아는 값표 한 장(받는 마을 B — 첫째 · 둘째 화물 · 되사 올 짐이 읽는다)
-function _t1625PriceTable(d) { const o = {}; const ks = new Set([...Object.keys(d.s0.prices || {}), ...Object.keys((d.s1 && d.s1.prices) || {})]); for (const k of ks) o[k] = _t1625Price(d, k); return o; }
+// ★★[T2486 ③ · 답 같음] 손잡이 `T2486_ECON_ONCE`(켬 기본 · `=0` = 종전) — 섞을 둘째 소식(`s1`)이 없으면(지금 늘 그렇다) 아는 값표 = 그 소식의 값표 그대로다: 품목 수백 칸을
+//   마을 짝마다 베끼지 않고 그 표를 그대로 읽는다(읽는 이는 안 고친다). 세계 합도 같은 차례로 바로 더한다(중간 모음 없음).
+const T2486_ECON_ONCE = !(typeof process !== 'undefined' && process.env && process.env.T2486_ECON_ONCE === '0');
+const _T2486_NONE = Object.freeze({});
+function _t1625PriceTable(d) { if (T2486_ECON_ONCE && !d.s1) return d.s0.prices || _T2486_NONE; const o = {}; const ks = new Set([...Object.keys(d.s0.prices || {}), ...Object.keys((d.s1 && d.s1.prices) || {})]); for (const k of ks) o[k] = _t1625Price(d, k); return o; }
 //   A 가 아는 세계 합(곳간 + 생산 버퍼 × 30 = `_worldStockOf` 의 그 셈 · `withProd` 거짓 = 곳간만 = v1 시세 셈) — 하루 한 번 A 마다
 function _t1625Sum(world, a, withProd) {
   const L = world._t1625, t = world.day || 0;
@@ -24653,6 +24674,11 @@ function _t1625Sum(world, a, withProd) {
   for (const b of world.villages || []) {
     const d = _t1625Desc(world, a, b); if (!d) continue;
     S.known++; S.pop += _t1625Pop(d);
+    if (T2486_ECON_ONCE && !d.s1) {   // ★[T2486 ③] 아래 두 줄과 같은 칸 · 같은 차례 · 같은 더하기
+      const st = d.s0.storage, K = S.stock; for (const k in st) { const x = st[k] || 0; if (x > 0) K[k] = (K[k] || 0) + x; }
+      if (withProd) { const pr = d.s0.prod; for (const k in pr) { const x = pr[k] || 0; if (x > 0) K[k] = (K[k] || 0) + x * 30; } }
+      continue;
+    }
     const ks = new Set(Object.keys(d.s0.storage)); if (d.s1 && d.f > 0) for (const k in d.s1.storage) ks.add(k);
     for (const k of ks) { const x = _t1625V(d, 'storage', k); if (x > 0) S.stock[k] = (S.stock[k] || 0) + x; }
     if (withProd) { const kp = new Set(Object.keys(d.s0.prod)); if (d.s1 && d.f > 0) for (const k in d.s1.prod) kp.add(k);
