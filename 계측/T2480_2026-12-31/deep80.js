@@ -1,0 +1,7 @@
+// [T2480] node deep80.js <판> <정규식> [깊이] — 판 전체에서 그 이름이 든 표본을 나무로(그 이름부터 아래로) · 끝에 스스로 쓴 셈
+'use strict';
+const P = JSON.parse(require('fs').readFileSync(process.argv[2] + '/prof.json')), R = new RegExp(process.argv[3]), D = +(process.argv[4] || 9), N = new Map(P.nodes.map((n) => [n.id, n])), T = {}, S = {}; let tot = 0, all = 0;
+for (const n of P.nodes) for (const c of n.children || []) N.get(c).up = n; const nm = (n) => `${n.callFrame.functionName || '()'} ${n.callFrame.url.split('/').pop()}:${n.callFrame.lineNumber + 1}`;
+P.samples.forEach((id, i) => { const dt = P.timeDeltas[i] / 1e3, L = []; for (let n = N.get(id); n; n = n.up) L.push(nm(n)); L.reverse(); all += dt; const k = L.findIndex((x) => R.test(x)); if (k < 0) return; tot += dt; let s = ''; for (const x of L.slice(k, k + D)) { s += '\n' + x; T[s] = (T[s] || 0) + dt; } const l = L[L.length - 1]; S[l] = (S[l] || 0) + dt; });
+console.log(`모두 ${tot.toFixed(0)} ms / ${all.toFixed(0)}`); const show = (p, d) => Object.entries(T).filter(([k]) => k.startsWith(p + '\n') && k.split('\n').length === d + 2 && k.slice(0, p.length) === p).sort((a, b) => b[1] - a[1]).forEach(([k, v]) => { if (v > tot * 0.03) { console.log('  '.repeat(d) + v.toFixed(0) + ' ' + k.split('\n').pop()); show(k, d + 1); } }); show('', 0);
+console.log('-- 스스로'); Object.entries(S).sort((a, b) => b[1] - a[1]).slice(0, 14).forEach(([k, v]) => console.log(v.toFixed(0), k));
