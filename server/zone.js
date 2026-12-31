@@ -861,6 +861,65 @@ function _t2285Prebuild() {
   }
   const d = Date.now() - t0; P.ms += d; if (d > P.maxMs) P.maxMs = d; P.ticks++;
 }
+// ★★[T2490 2026-12-31 · PM 카드 · 값 무변 · 손잡이 `T2490_SITE`(켬 기본 · `=0` 종전)] 위 훑기의 두 덩이를 틱에서 덜어낸다.
+//   왜(보고/T2490): 판 미리 짓기(위 ⓑ)는 "어제 훑은 마을"만 안다. 서버를 켠 뒤 그 마을을 처음 묻는 틱은 청크 판 수십 장을 혼자 지어 0.2 ~ 1초를 섰다.
+//   ⓐ `_t2490Probe` — `_t2285SiteProbe` 와 같은 답 · 같은 판 짓기 차례. 칸마다 하던 청크 찾기(`cellChunksOf` 배열 · 게임 날 · 표 찾기)를 가로 · 세로 표로 한 번만.
+//   ⓑ `_t2490Warm` — 첫 훑기가 선 뒤부터 틱마다 판 하나씩, 아직 안 훑은 마을의 판을 미리 짓는다(판은 위 ⓑ 와 같은 처지 — 그 뒤 장부가 바뀌면 같은 문이 고친다).
+//      지은 판은 `_t2285Pre.keys` 에 들어 이튿날부터는 위 ⓑ 가 잇는다. 몸 없는 판(정본)은 훑기가 안 서므로 하나도 안 짓는다.
+const SideSites = require('./side-sites');
+function _t2490Probe(kind, x0, y0, x1, y1) {
+  const types = kind === 'tree' ? _T325_TYPES : _t347Types(), go = kind === 'tree' ? types : _t2342GoTypes(types);
+  const W = x1 - x0 + 1, live = new Uint8Array(W * (y1 - y0 + 1));   // 칸마다 0 없음 · 1 산 개체(못 땀) · 2 산 개체(딸 것)
+  if (qtResources) {
+    const rx0 = x0 * 32 - 24, ry0 = y0 * 32 - 24, rx1 = (x1 + 1) * 32 + 24, ry1 = (y1 + 1) * 32 + 24;
+    const walk = (n) => {
+      if (n.x > rx1 || n.x + n.w < rx0 || n.y > ry1 || n.y + n.h < ry0) return;
+      const E = n.entities;
+      for (let i = 0; i < E.length; i++) {
+        const e = E[i], r = e.ref; if (!r || !types[r.type]) continue;
+        const cx = Math.floor(r.x / 32), cy = Math.floor(r.y / 32), px = cx * 32 + 16, py = cy * 32 + 16;
+        if (cx < x0 || cx > x1 || cy < y0 || cy > y1) continue;
+        if (!(e.x >= px - 24 && e.x < px + 24 && e.y >= py - 24 && e.y < py + 24)) continue;
+        const dx = r.x - px, dy = r.y - py; if (dx * dx + dy * dy > 576) continue;
+        const i2 = (cy - y0) * W + cx - x0; if (go[r.type]) live[i2] = 2; else if (!live[i2]) live[i2] = 1;
+      }
+      if (n.divided) { walk(n.nw); walk(n.ne); walk(n.sw); walk(n.se); }
+    };
+    walk(qtResources);
+  }
+  const cs = chunkManager.chunkSize, P = _t2285Pre, X = SideSites.axisTable(x0, x1, cs, cellChunksOf), Y = SideSites.axisTable(y0, y1, cs, cellChunksOf), memo = new Map(); let day, dayOk = false;
+  return function has(cellX, cellY) {
+    cellX |= 0; cellY |= 0;
+    const l = live[(cellY - y0) * W + cellX - x0]; if (l) return l === 2;
+    const c = _cellNum(cellX, cellY); let hit = false;
+    try {
+      if (!dayOk) { day = gameDayNow(); dayOk = true; }   // 훑기는 한 틱 안 동기 — 날은 한 번만 읽는다
+      const qX = X[cellX - x0], qY = Y[cellY - y0];
+      for (let j = 0; j < qY.length; j++) for (let i = 0; i < qX.length; i++) {
+        const k = qX[i] * 65536 + qY[j]; let t = memo.get(k);
+        if (t === undefined) { const m0 = _ringStat.miss; t = _ringTable(qX[i], qY[j], false, day); memo.set(k, t); if (_ringStat.miss !== m0) { P.add++; if (T2285_RING_PRE) P.keys.add(k); } }
+        if (hit) continue;
+        const a = t.get(c); if (a) for (let n = 0; n < a.length; n++) if (go[a[n].type]) { hit = true; break; }
+      }
+    } catch (e) { hit = false; _idxWarnOnce('자원 셀 질의', e, '이 판은 서 있는 개체만 본다'); }
+    return hit;
+  };
+}
+//      공용 몫(TB)이 아니라 틱 끝의 노는 시간에 선다 — 켠 뒤 2분은 길 미리 셈이 공용 몫을 다 써서, 몫을 물으면 그동안 한 장도 못 지었다.
+const T2490_TICK = 0.5;   // 틱 본문이 틱 간격의 절반을 안 넘었을 때만
+const _t2490W = { b: 0, v: 0, xy: null, q: null, i: 0, done: !SideSites.ON, built: 0, had: 0 };
+function _t2490Warm(h0) {   // 틱 끝마다 — 목록 셈 한 걸음(마을 상자 · 고리 · 목록)이나 판 하나
+  const S = _t2490W; if (S.done || !T2285_RING_PRE || !SimVillages.t2490Asked || !SimVillages.t2490Asked()) return;
+  if (_t2477Ms(h0) > TICK_MS * T2490_TICK) return;   // 이 틱이 이미 길었다 — 다음 틱
+  let day; try { day = gameDayNow(); } catch (e) { return; }
+  if (!Number.isFinite(day)) return;
+  if (!S.q || S.i >= S.q.length) { S.q = SimVillages.t2490Chunks(S, chunkManager.chunkSize, cellChunksOf); S.i = 0; if (!S.q) { S.done = true; S.q = null; } return; }
+  while (S.i < S.q.length) {
+    const qx = S.q[S.i++], qy = S.q[S.i++], h = _ringCache.get(chunkManager.keyOf(qx, qy)); _t2285Pre.keys.add(qx * 65536 + qy);
+    if (h && h.day === day) { S.had++; continue; }
+    _ringTable(qx, qy, false, day); S.built++; return;
+  }
+}
 // ★★[T341] **그 그루가 다시 자랐다** — 벤 기록을 지운다(메모리 + DB). 문 하나 · 사본 0.
 //   ⚠활성 청크에 이미 없어진 개체를 **되살려 넣지는 않는다**: 다음 활성화 때 색인이 다시 낳는다
 //     (개체를 손으로 만들면 그게 색인과 청크 두 벌이 된다 — T301 이 금한 그것).
@@ -8237,7 +8296,7 @@ SimVillages.init({ spawnNpc, players, npcs, broadcast, isTerrainBlockedLocal, is
   worldPhase, dayPhaseRatio: WORLD.dayPhaseRatio, mobs, qtResources: () => qtResources,
   // ★[T325] 나무꾼 행위 — 문 둘만 넘긴다(색인은 존이 쥐고, 생활층은 묻고 벤다 · 사본 0)
   t325TreesAtCell: (cx, cy, raw) => _t325TreesAtCell(cx, cy, raw),
-  t2285SiteProbe: (kind, x0, y0, x1, y1) => _t2285SiteProbe(kind, x0, y0, x1, y1), t2285Pre: () => { const P = _t2285Pre; return { on: T2285_RING_PRE, keys: P.keys.size, add: P.add, built: P.built, warm: P.warm, ms: P.ms, maxMs: P.maxMs, ticks: P.ticks, skip: P.skip, days: P.days }; },   // ★[T2285] 곁일 현장 훑기 — 칸마다 `t325TreesAtCell`/`t347GrovesAtCell(…).length > 0` 과 같은 답
+  t2285SiteProbe: (kind, x0, y0, x1, y1) => (SideSites.ON && !T2285_VERIFY ? _t2490Probe(kind, x0, y0, x1, y1) : _t2285SiteProbe(kind, x0, y0, x1, y1)), t2285Pre: () => { const P = _t2285Pre; return { on: T2285_RING_PRE, keys: P.keys.size, add: P.add, built: P.built, warm: P.warm, ms: P.ms, maxMs: P.maxMs, ticks: P.ticks, skip: P.skip, days: P.days }; },   // ★[T2285] 곁일 현장 훑기 — 칸마다 `t325TreesAtCell`/`t347GrovesAtCell(…).length > 0` 과 같은 답
   // ★[T341] 재생 문 하나 + 걸음 속도 정본(하루 왕복 수를 생활층이 **유도**한다 · 64 를 옮겨 적지 않는다)
   t341Unharvest: (k) => _t341Unharvest(k),
   moveSpeed: MOVE_SPEED,
@@ -25706,6 +25765,7 @@ setInterval(() => {
     if (_t678G) _t678WarmTick(_h[0] * 1e3 + _h[1] / 1e6); }   // ★[T679 ③] 짓는 틱 · 안 짓는 틱(문 그래프 켬·견줌만)
   if (_t1455Pend.size) _t1455PendTick();   // ★[T1455] 끊김을 기다리는 다리(위에 몸) — 1초마다 본다(없으면 무동작)
   TB.end();   // ★[T687] 틱 밖(하네스·HTTP·타이머)은 문 제 예산 그대로
+  _t2490Warm(_tickHr0);   // ★[T2490] 아직 안 훑은 마을의 청크 판을 하나씩(다 지으면 깃발 비교 한 번)
   _t2477Idle(_tickHr0);   // ★[T2477] 틱이 끝나고 남는 시간에 칸 물음을 이어 푼다
 }, TICK_MS);
 

@@ -18066,6 +18066,23 @@ function t2285Warm(ms) {
   _t2285W.n += k; _t2285W.ms += Date.now() - t0; _t2285W.ticks++;
   return k;
 }
+// ★★[T2490 2026-12-31 · 값 무변 · 손잡이 `T2490_SITE`(`=0` 종전)] 다시 뜬 뒤 아직 안 훑은 마을의 청크 판을 존이 틱마다 하나씩 미리 짓는다(`zone._t2490Warm`).
+//   마을 하나가 물을 청크 목록만 낸다 — 마을 칸(고리 · 상자 칸은 저장에 실린다)을 안 적는다(T2285 ⓒ 가 그래서 끔이었다).
+const SideSites = require('./side-sites');
+const t2490Asked = () => _t2154St.scan > 0;   // 곁일 훑기가 한 번이라도 선 세계인가(몸 없는 판은 늘 거짓 = 미리 짓기 0)
+function t2490Chunks(S, cs, cellChunksOf) {   // 한 부름에 한 걸음 — 마을 상자 하나 · 고리 하나 · 목록 하나([] = 아직 · null = 다 했음). `S` = { b, v, xy } 는 존이 쥔다
+  const V = state.villages; if (!V) return null;
+  if (S.b < V.length) { const v = V[S.b++]; if (v && v._terrSet && v._terrSet.size) SideSites.boxOf(v._terrSet); return []; }
+  if (S.v >= V.length) return null;
+  const v = V[S.v], own = v && v._terrSet; if (!own || !own.size) { S.v++; return []; }
+  if (!S.xy) {
+    const R = T2216_RING_FAR || T325_R, b = SideSites.boxOf(own), nb = [];
+    for (const o of V) { if (o === v || !o._terrSet || !o._terrSet.size) continue; const c = SideSites.boxOf(o._terrSet); if (c.x1 < b.x0 - R || c.x0 > b.x1 + R || c.y1 < b.y0 - R || c.y0 > b.y1 + R) continue; nb.push(o._terrSet); }
+    S.xy = SideSites.ringCells(own, b, nb, R); return [];
+  }
+  const xy = S.xy; S.xy = null; S.v++;
+  return SideSites.chunksOf(own, xy, cs, cellChunksOf);
+}
 function _t2154Sites(vil, j, day) {
   let C = _t2154M.get(vil); if (!C) { C = {}; _t2154M.set(vil, C); }
   const c = C[j]; if (c && c.day === day) return c.list;
@@ -20063,6 +20080,7 @@ function _t398CellsR(vil, villages, R) {
     key += ',' + (v.dbId != null ? v.dbId : v.name) + ':' + v._terrSet.size;
   }
   if (vil._t398C && vil._t398C.key === key) return vil._t398C;
+  if (SideSites.ON) return (vil._t398C = { key, ring: 1, xy: SideSites.ringCells(own, b, nb, R) });   // ★[T2490] 같은 칸 · 같은 차례(이웃 영토를 칸마다 글자로 묻지 않는다) · `T2490_SITE=0` = 아래 종전
   //   ⓐ 부풀리기 — 영토를 ±R 네모로(체비쇼프 ≤ R). 가로 한 번 · 세로 한 번 누적합(상자 칸 수에 비례 · 영토 모양과 무관).
   const W = bx1 - bx0 + 1, H = by1 - by0 + 1;
   const g = new Uint8Array(W * H), h = new Uint8Array(W * H), d = new Uint8Array(W * H);
@@ -28391,6 +28409,7 @@ module.exports = { parseNpcCap, NPC_CAP_PER_VILLAGE, t2204Stat, __t2204: { who: 
   T1492_ROAD_SLICE, t1492Stat: () => { const r = RoadRule ? RoadRule._st : {}; return Object.assign({ on: T1492_ROAD_SLICE }, _t1492S, { cmHit: r.cmHit | 0, cmMiss: r.cmMiss | 0, fmHit: r.fmHit | 0, fmMiss: r.fmMiss | 0, rebegin: r.rebegin | 0, rebeginKept: r.rebeginKept | 0, rebeginAll: r.rebeginAll | 0, yo: r.yo | 0 }); },   // ★[T1492] 판정 끊어 돌기
   t1440Touch, t1440Judge, t1440Step, t1440Apply, t1899ApplyStep, t1899Stat: () => Object.assign({ q: _t1899.q.length, pend: _t1899.pend.size, unx: _t1899.unx.length }, _t1899.st), t1440Flush: () => { _t2139Finish(); return _t1440Flush(); }, t2139FlushTick: () => _t2139Tick(), t2139Stat: () => Object.assign({ pending: _t2139R.job ? _t2139R.job.keys.length - _t2139R.job.i : 0 }, _t2139R.st), t2139Finish: () => _t2139Finish(), t1440Stat, t1440WhoOf, t1440Grudge, t1440Budget: () => TICK_SLICE_MS, t1440Day: () => ((state.world && state.world.day) | 0), t1440VilJob, t1440FirstAt,   // ★[T1440] 존 문(짓기 · 사유지 · 미리보기 · 구조물 표 알림) · 하네스
   t1952Stat,
+  t2490Asked, t2490Chunks,   // ★[T2490] 존 틱이 안 훑은 마을 판을 미리 짓는다
   t2285Warm, __t2285W: () => Object.assign({}, _t2285W),   // ★[T2285 ⓒ] 존 틱이 공용 몫으로 부른다
   __t2285: () => ({ mode: T2285_SITES_FAST === 2 ? 'verify' : (T2285_SITES_FAST ? 'on' : 'off'), fast: _t2285St.fast, old: _t2285St.old, cmp: _t2285St.cmp, diff: _t2285St.diff, ex: _t2285St.ex.slice(), fc: _t2285St.fc, fbad: _t2285St.fbad, fex: _t2285St.fex.slice(), pre: state.deps && state.deps.t2285Pre ? state.deps.t2285Pre() : null }),   // ★[T2285] 읽기용(견줌 셈)
   __t2275: () => ({ mode: T2275_LINK_FAST || 'on', verify: _t2275V.on ? { n: _t2275V.n, diff: _t2275V.diff, ex: _t2275V.ex.slice() } : null }),   // ★[T2275] 읽기용(견줌 셈)
