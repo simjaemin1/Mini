@@ -28065,7 +28065,7 @@ function _t742MetaIn(x) {
 }
 function _t728Meta(checkpoint) {   // ★[T2486 ①] 큰 조각의 쥔 글자는 이 안에서만 선다
   const prev = _t2486Tok; _t2486Tok = T2486_META_TXT ? [] : null;
-  try { return _t728MetaRaw(checkpoint); } finally { _t2486Tok = prev; }
+  try { return _t2486Fill(_t728MetaRaw(checkpoint)); } finally { _t2486Tok = prev; }
 }
 function _t728MetaRaw(checkpoint) {
   const _t728StatOut = checkpoint ? structuredClone(_t728Stat) : _t728Stat;
@@ -28093,7 +28093,7 @@ function _t728MetaRaw(checkpoint) {
     ...(T1340_EXACT ? (() => { const P = _t1340EconPack(checkpoint); return P ? { t1340: P } : {}; })() : {}),   // ★[T1340 ④] econ 세계 그날 메모리(끔 = 칸 없음)
     ...(T1517_WAR_SNAP ? (() => { const P = _warSnapPack(checkpoint); _t1903LastSnap = !!P; return P ? { t1517WarSnap: _t2237SnapTok(P) } : {}; })() : {}),   // ★[T1903] 칸을 실었나(켬 = 원자 저장이 20 MB 를 다시 읽지 않는다)
     ...(T1324_XZ_MIGRATE ? (() => { const P = _t1324Pack(); return P ? { t1324: P } : {}; })() : {}) });   // ★[T1324] 주민 이주 길 위 줄(켬 · 줄이 있을 때만 칸)   // ★[T1321 ⓐ] 답 기다리는 넘김 · 받은 열쇠 · 받은 기록 줄(끔 = 칸 없음)
-  return _t2237MetaFill(_t2486Fill(_mj));   // ★[T2237] 전쟁 스냅 그래프 글자는 digest 때 만든 그 글자(바이트 같음)
+  return _t2237MetaFill(_mj);   // ★[T2237] 전쟁 스냅 그래프 글자는 digest 때 만든 그 글자(바이트 같음)
 }
 // ★★[T2237 ②] 전쟁 스냅 그래프 글자를 한 번만 — `war-snapshot.pack` 이 digest(sha256)를 셀 때 만든 그래프 JSON 글자를 메타 JSON 의 같은 자리에 그대로 끼운다.
 //   종전: digest 가 `JSON.stringify(graph)` 를 한 번 · 메타 JSON 이 같은 그래프를 또 한 번(T2228 · 약 90 ms 겹침). 칸 차례 · 글자 · digest 무변(같은 함수 · 같은 값).
