@@ -4,9 +4,22 @@
    "cls0": "라",
    "why0": "playwright · browser-driver",
    "brow": true,
-   "runs": [],
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 49,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 49,
+     "green": true,
+     "fails": []
+    }
+   ],
    "cls": "라",
-   "maxSec": null,
+   "maxSec": 49,
    "same5": null,
    "core": false,
    "why": "brow"
@@ -43,6 +56,18 @@
     {
      "rc": 0,
      "secs": 66,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 67,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 62,
      "green": true,
      "fails": []
     },
@@ -100,6 +125,18 @@
      "secs": 345,
      "green": true,
      "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 347,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 347,
+     "green": true,
+     "fails": []
     }
    ],
    "cls": "라",
@@ -149,10 +186,22 @@
      "secs": 53,
      "green": true,
      "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 36,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 55,
+     "green": true,
+     "fails": []
     }
    ],
    "cls": "라",
-   "maxSec": 53,
+   "maxSec": 55,
    "same5": true,
    "core": false,
    "why": "brow",
@@ -198,6 +247,18 @@
      "secs": 162,
      "green": true,
      "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 159,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 160,
+     "green": true,
+     "fails": []
     }
    ],
    "cls": "라",
@@ -211,9 +272,22 @@
    "cls0": "라",
    "why0": "playwright · browser-driver",
    "brow": true,
-   "runs": [],
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 3,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 3,
+     "green": true,
+     "fails": []
+    }
+   ],
    "cls": "라",
-   "maxSec": null,
+   "maxSec": 3,
    "same5": null,
    "core": false,
    "why": "brow"
@@ -222,9 +296,22 @@
    "cls0": "라",
    "why0": "playwright · browser-driver",
    "brow": true,
-   "runs": [],
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 13,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 12,
+     "green": true,
+     "fails": []
+    }
+   ],
    "cls": "라",
-   "maxSec": null,
+   "maxSec": 13,
    "same5": null,
    "core": false,
    "why": "brow"
@@ -251,11 +338,23 @@
      "secs": 48,
      "green": true,
      "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 59,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 51,
+     "green": true,
+     "fails": []
     }
    ],
    "cls": "라",
-   "maxSec": 57,
-   "same5": null,
+   "maxSec": 59,
+   "same5": true,
    "core": false,
    "why": "brow"
   },
@@ -263,9 +362,22 @@
    "cls0": "라",
    "why0": "playwright · browser-driver",
    "brow": true,
-   "runs": [],
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 25,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 25,
+     "green": true,
+     "fails": []
+    }
+   ],
    "cls": "라",
-   "maxSec": null,
+   "maxSec": 25,
    "same5": null,
    "core": false,
    "why": "brow"
@@ -310,10 +422,22 @@
      "secs": 708,
      "green": true,
      "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 721,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 712,
+     "green": true,
+     "fails": []
     }
    ],
    "cls": "라",
-   "maxSec": 715,
+   "maxSec": 721,
    "same5": true,
    "core": false,
    "why": "brow",
@@ -359,10 +483,22 @@
      "secs": 170,
      "green": true,
      "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 398,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 166,
+     "green": true,
+     "fails": []
     }
    ],
    "cls": "라",
-   "maxSec": 170,
+   "maxSec": 398,
    "same5": true,
    "core": false,
    "why": "brow",
