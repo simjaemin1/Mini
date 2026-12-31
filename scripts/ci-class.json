@@ -32309,12 +32309,77 @@
    ],
    "dyn": "가"
   },
+  "test-t2481-near-first.js": {
+   "cls0": "가",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 0.3,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.3,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.3,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.3,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.4,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "가",
+   "cls": "가",
+   "maxSec": 0.4,
+   "same5": true,
+   "core": true,
+   "why": "core"
+  },
   "test-t2482-day-floor.js": {
    "cls0": "다",
    "runs": [
     {
      "rc": 0,
-     "secs": 7.8,
+     "secs": 3.8,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 3.5,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 3.7,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 3.4,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 3.6,
      "green": true,
      "fails": []
     }
@@ -32326,10 +32391,11 @@
    ],
    "inproc": true,
    "cls": "다",
-   "maxSec": 7.8,
-   "same5": null,
+   "maxSec": 3.8,
+   "same5": true,
    "core": false,
-   "why": "서버 1판만 잼"
+   "why": "srv",
+   "srv": true
   },
   "test-t721-apply.js": {
    "cls0": "나",
