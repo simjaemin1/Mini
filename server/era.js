@@ -103,6 +103,10 @@ function setEra(era) {
   if (!ERAS.includes(era)) throw new Error(`알 수 없는 시대: ${era} (가능: ${ERAS.join(', ')})`);
   _override = era; _capCache.clear(); return era;
 }
+// ★[T2486 ③ · 답 같음] 시간표의 글자 날짜를 물을 때마다 다시 읽던 것(교역 하루 한 번에 수만 번) — 같은 글자는 한 번만 읽는다. 손잡이 `T2486_ECON_ONCE`(켬 기본 · `=0` = 종전)
+const T2486_ECON_ONCE = !(typeof process !== 'undefined' && process.env && process.env.T2486_ECON_ONCE === '0');
+const _t2486At = new Map();
+function _t2486AtMs(at) { if (!T2486_ECON_ONCE) return Date.parse(at); let t = _t2486At.get(at); if (t === undefined) _t2486At.set(at, t = Date.parse(at)); return t; }
 function currentEra(nowMs /*, zone — 존별 시차를 주고 싶어지면 여기 */) {
   if (_override) return _override;
   const env = typeof process !== 'undefined' && process.env && process.env.WORLD_ERA;
@@ -110,7 +114,7 @@ function currentEra(nowMs /*, zone — 존별 시차를 주고 싶어지면 여�
   let t = nowMs;
   if (t == null) { try { t = Date.now(); } catch (e) { t = 0; } }   // 랩·번들에서 Date 가 막혀 있으면 호출측이 준다
   let best = ERAS[0];
-  for (const s of SCHEDULE) { if (Date.parse(s.at) <= t && eraIndex(s.era) >= eraIndex(best)) best = s.era; }
+  for (const s of SCHEDULE) { if (_t2486AtMs(s.at) <= t && eraIndex(s.era) >= eraIndex(best)) best = s.era; }
   return best;
 }
 function eraIndex(era) { const i = ERAS.indexOf(era); return i < 0 ? 0 : i; }

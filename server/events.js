@@ -482,7 +482,20 @@ function pricesOf(econV2, v, day) {
 //   (ⓐ 이 배치의 존재 이유가 화면에서 사라지고 ⓑ 표시된 비율과 실제 수령량이 갈린다).
 //   ⚠여전히 **정본 함수 하나**를 부를 뿐이다 — 가격을 여기서 계산하지 않는다.
 //   ⚠NPC 교역(`tickTradeV2`)은 종전대로 하루 캐시를 읽는다 — 이 접근자는 그 경로를 안 건드린다.
-function pricesFresh(econV2, v) { return econV2.computeShadowPrices(v); }
+//   ★[T2486 ④ · 답 같음] 하루 장부 훑기 하나(양보 없는 한 덩이 — 호스트가 `t2486Hold(true)` … `t2486Hold(false)` 로 감싼다) 안에서는 같은 마을 · 같은 곳간이면 방금 매긴 표를 다시 쓴다.
+//     훑는 동안 값이 읽는 것(사람 · 흐름 평균 · 이웃 소식)은 안 바뀌고 곳간만 의뢰 삯으로 움직일 수 있어, 곳간 칸 전부를 맞대어 하나라도 다르면 새로 매긴다.
+let _t2486Px = null; const _t2486PxStat = { hit: 0, miss: 0 };
+function t2486Hold(on) { _t2486Px = on ? new Map() : null; }
+function _t2486Same(a, st) { let n = 0; for (const k in st) { if (st[k] !== a[k]) return false; n++; } return n === a.__n; }
+function pricesFresh(econV2, v) {
+  if (!_t2486Px) return econV2.computeShadowPrices(v);
+  const h = _t2486Px.get(v), st = v.storage || {};
+  if (h && _t2486Same(h.st, st)) { _t2486PxStat.hit++; return h.p; }
+  const p = econV2.computeShadowPrices(v); _t2486PxStat.miss++;
+  const c = Object.create(null); let n = 0; for (const k in st) { c[k] = st[k]; n++; }
+  Object.defineProperty(c, '__n', { value: n });   // 열거 안 됨
+  _t2486Px.set(v, { p, st: c }); return p;
+}
 // ★[T1161 · K13] 같은 시세의 **몇 칸만**(거래소 견적 · 실행은 낼 것 · 받을 것 두 칸만 읽는다) — 정본 `shadowPricesOf`(전 표의 그 칸과 같은 값).
 //   정본에 그 함수가 없으면(옛 엔진 · 모의 econ) 전 표 — 값은 같다. 여기서도 가격을 계산하지 않는다.
 //   손잡이 `T1161_TWO_PRICES=0` = 종전(전 표 · 같은 값 대조용).
@@ -1993,7 +2006,7 @@ module.exports = { createLedger, CFG, TYPES, DEED_TYPES, DEED_FOREIGN, warWa, wa
   LINE_TYPES: Object.keys(LINES), NEWS_LINE_TYPES: Object.keys(NEWS_LINES), koRes, josa, seasonOf, KO_SEASON,
   blurMag,   // ★[T127] 뭉갬 정본 — 하네스·계측기가 **이 함수**를 부른다(사본 금지)
   yearDaysOf, seasonStartOf, calendarOf, yearOf, yearSpanOf, springYearOf,
-  buildDeliverable, requestItems, t2386Grilled, t2401Bird, t2386Slack: _slackOf, deliverToVillage, pricesOf, pricesFresh, pricesFreshOf, T1161_TWO_PRICES, payableQty,
+  buildDeliverable, requestItems, t2386Grilled, t2401Bird, t2386Slack: _slackOf, deliverToVillage, pricesOf, pricesFresh, t2486Hold, _t2486PxStat, pricesFreshOf, T1161_TWO_PRICES, payableQty,
   T2469_ON, t2469Max, T2389_ON, t2389Left, T2382_ON, t2382Items, t2382Min, t2382Whole, t2382Short,
   t2441Use,   // ★[T2441] 바로잡은 하루 쓰임(읽기만 · 하네스 · 마을 창이 같은 함수를 부른다)
   T1341_OWN_HOUSE };   // ★[T1341] 의뢰 갚음 0 손잡이(끔 기본) — 온보딩 · 게시판 · 존이 같은 값을 읽는다(사본 0)
