@@ -2869,9 +2869,9 @@ function onbFishPile(I, steps, bagH) {
   const left = (one > 0 ? Math.max(0, want) : 0) + trip - got;
   if (!(left > 0)) return null;
   //   ★[T2491 2026-12-31 · PM 카드] 한 마리 더 기다렸다가 불에 가서 구우면 배고픔 2단계로 내려갈 때는 지금 있는 것부터 굽는다 — 한 마리에 48초 드는 물가에서 다 모으는 동안 허기가 25 밑으로 빠졌다(보고/T2491).
-  //     한 마리에 든 초 = 요사이 세 마리의 평균. 다녀오는 값도 못 버는 한두 마리면 종전대로 더 모은다. 이미 2단계면 채울 몫이 작아 위 셈이 곧 보낸다.
+  //     한 마리에 든 초 = 요사이 세 마리의 평균. 다녀오는 값도 못 버는 한두 마리면 종전대로 더 모은다. 한 마리 굽는 초보다 빨리 낚이는 물가면 곧 다 모이므로 안 나눈다(불을 두 번 오가는 몫이 더 크다 · `test-t2457-river-pick` ⑥). 이미 2단계면 채울 몫이 작아 위 셈이 곧 보낸다.
   const sec = Q.lastSec > 0 ? Q.lastSec : Q.fishSec > 0 ? Q.fishSec : ONB_FISH_SEC;
-  if ((Q.st | 0) < ONB_BODY_STEP && got > trip && I.hunger - (sec + go + Q.cookSec) * Math.max(Q.drain, Q.fall || 0) < ONB_NEAR_FLOOR.hunger) return null;
+  if ((Q.st | 0) < ONB_BODY_STEP && sec > Q.cookSec && got > trip && I.hunger - (sec + go + Q.cookSec) * Math.max(Q.drain, Q.fall || 0) < ONB_NEAR_FLOOR.hunger) return null;
   return { n: F.n, more: one > 0 ? Math.ceil(left / one) : 0, steps: Math.round(steps) };
 }
 // 걸어서 닿는 불까지 걸음 — 서버 답은 물은 자리에서 센 것이라, 새 답이 오기 전이면 그 자리에서 지금 자리까지를 더한다(가을 광산4: 85걸음 떨어진 물가에서 앞 자리의 "1걸음"으로 셈해 두 마리만 들고 나섬)
