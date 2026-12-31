@@ -1136,7 +1136,6 @@ function onbMinedFlush() {
 // ★★[T2487 2026-12-31 · PM 카드] 쓸 데가 정해진 몫 { 품목: 수 } — 이웃 부탁 · 제 부탁에 낼 것 · 터 값 · 지금 짓는 단계에 쓸 것. 불 칸은 이것을 뺀 나무만 센다.
 //     뿌리(보고/T2484 4절 ㉰): 이웃에 낼 나무 15개를 다 모은 지 2분 만에 그 가운데 3개로 모닥불을 피우게 해, 닿고도 모자라 다시 모았다.
 //   다 모은 몫만 지킨다 — 아직 모으는 중이면 불에 쓰고 마저 모으는 편이 같은 수고다. 추위가 급하거나 허기가 `ONB_HOLD_LOW` 밑이면 종전대로 쓴다({}). 서버에 새로 묻지 않는다.
-const ONB_HOLD_LOW = 44;   // 허기가 여기 밑이면 낼 나무로도 불을 피운다 — 온 마을 셈(보고/T2487 3절): 끝까지 지키면 급한 단계로 내려간 손님이 늘었고 44 에서 안 늘었다
 function onbFireHold(I) {
   const B = (I && I.bodyNeed) || {}, bag = (I && I.bag) || {}, out = {};
   if (!I || !I.state || I.noHold || (B.cold | 0) >= ONB_BODY_STEP || (B.hunger | 0) >= ONB_BODY_DRAIN || I.hunger < ONB_HOLD_LOW) return out;
@@ -2803,6 +2802,7 @@ function onbVvReq() {
     return rows.length ? { vid: (typeof vvVid !== 'undefined') ? vvVid : null, rows } : null;
   } catch (e) { return null; }
 }
+const ONB_HOLD_LOW = 44;   // 허기가 여기 밑이면 낼 나무로도 불을 피운다 — 온 마을 셈(보고/T2487 3절): 끝까지 지키면 급한 단계로 내려간 손님이 늘었고 44 에서 안 늘었다
 const ONB_MEAL_NEAR = 12;   // ★[T2487] 시작한 끼니를 잇는 둘레(걸음) — 걸어 둔 것을 받으러 되돌아가도 되는 거리
 const ONB_COOK_NEAR = 64;   // ★[T2209] 요리 창 "불 곁" — 서버 시설 반경(`facility.js` 모닥불 range 96)의 안쪽 · 칸 글만 가른다(서버 문은 그대로)
 // ══ ★★[T2399 2026-12-26 · PM 카드] 물고기를 모아서 굽기 — 한 마리마다 불에 다녀오면 먹을수록 진다(보고/T2392 §3-1: 구운 붕어 +3 · 몸은 1분에 2 ~ 3 깎임 · 불까지 70걸음이면 허기 27 → 12) ══════
