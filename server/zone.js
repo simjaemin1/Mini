@@ -2027,6 +2027,9 @@ function _bVerify(S) {
 //   뿌리: 청크 하나가 켜지거나 꺼질 때마다(겨울 손님 12명 3분에 2백 번) 켜진 건물 3 ~ 4만 채의 나무 둘을 처음부터 지어 한 틱이 11 ~ 95 ms 섰다(보고 T2480 5절).
 //   켜진 청크마다 적바림 하나(항목 줄 둘 = 건물 나무 · 벽 나무 · 그때의 지도와 쓰기 판 `bv`) — 새로 든 · 빠진 · 쓰기가 있던 청크만 빼고 넣는다. 읽는 차례는 `quadtree.js QuadtreeLive` 가 종전과 같게 한다.
 //   값 `4v` 는 갈아 끼운 판마다 종전 길로 나무 둘을 새로 지어 칸 꼴 · 차례까지 견준다(어긋남 = zvbad 'live').
+//   청크마다의 쓰기 판 `bv` 는 그 지도가 처음 실릴 때 지도에 단 문이 센다(`_t2483Door` — `body-cols bindMap` 과 같은 꼴). `chunk.js` 에 안 넣은 까닭: 그 파일 바이트가 랩 땅 표의 지문(`t1468-land-bake MAP_FILES`)이다.
+const _t2483W = { set(k, v) { this.bv++; return Object.getPrototypeOf(this).set.call(this, k, v); }, delete(k) { this.bv++; return Object.getPrototypeOf(this).delete.call(this, k); }, clear() { this.bv++; return Object.getPrototypeOf(this).clear.call(this); } };
+function _t2483Door(M) { if (M.bv === undefined) { M.bv = 1; M.set = _t2483W.set; M.delete = _t2483W.delete; M.clear = _t2483W.clear; } return M.bv; }
 const _t2483 = { recs: new Map(), t: 0, n: 0, upd: 0, add: 0, del: 0 };
 function _t2483Bld(S, W, H) {
   const X = _t2483;
@@ -2037,7 +2040,7 @@ function _t2483Bld(S, W, H) {
     const c = chunkManager.chunks.get(k); if (!c) continue;
     const M = c.buildings; let e = R.get(k);
     if (e && (e.m !== M || e.v !== M.bv)) { out(e); R.delete(k); e = null; }
-    if (!e) { if (!M.size) continue; e = { m: M, v: M.bv, b: [], c: [], r: 0, t }; R.set(k, e); fresh.push(e); }
+    if (!e) { if (!M.size) continue; e = { m: M, v: _t2483Door(M), b: [], c: [], r: 0, t }; R.set(k, e); fresh.push(e); }
     e.r = r++; e.t = t;
   }
   for (const [k, e] of R) if (e.t !== t) { out(e); R.delete(k); }   // 꺼진 청크 — 넣기보다 먼저

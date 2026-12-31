@@ -15,7 +15,7 @@ const ROOT = path.join(__dirname, '..'), SV = path.join(ROOT, 'server'), rd = (f
 const BAIT = {
   a: ['quadtree.js', 'if (top) top._fold();', ''],
   b: ['zone.js', 'qtBuildings.ov++; qtColl.ov++;', ''],
-  c: ['chunk.js', 'delete(k) { _bver++; this.bv++;', 'delete(k) { _bver++;'],
+  c: ['zone.js', 'delete(k) { this.bv++;', 'delete(k) {'],
   d: ['zone.js', 'for (const [k, e] of R) if (e.t !== t) { out(e); R.delete(k); }', ''],
 };
 const src = (f, bait) => { let s = rd(f); const b = BAIT[bait]; if (b && b[0] === f) { if (s.split(b[1]).length !== 2) throw new Error('미끼 자리 ' + (s.split(b[1]).length - 1)); s = s.replace(b[1], () => b[2]); } return s; };
@@ -78,6 +78,10 @@ Promise.all(['-', 'a', 'b', 'c', 'd'].map(run)).then(([N, a, b, c, d]) => {
   ok(!N.err && N.diff === null, '② 켬 = 끔 — 500 틱 · 나무 둘의 칸 꼴 · 차례 · 질의 넷', N.diff || '');
   ok(N.zvbad === 0 && N.bv === 500 && N.bskip > 100, '③ `4v` 어긋남 0 · 틱마다 견줌', `견줌 ${N.bv} · 건넘 ${N.bskip} · 어긋남 ${N.zvbad}`);
   ok(N.n === N.len && N.add < N.upd * N.len * 0.5, '③ 실제로 일부만 갈아 끼웠다', `넣은 항목 ${N.add} ↔ 통째면 약 ${N.upd * N.len}`);
-  for (const [k, R, m] of [['ⓐ', a, '접기를 뗌'], ['ⓑ', b, '순번 판을 안 올림'], ['ⓒ', c, '`delete` 가 청크 쓰기 판을 안 올림'], ['ⓓ', d, '꺼진 청크를 안 뺌']]) ok(!R.err && !!R.diff && R.zvbad > 0, `미끼 ${k} ${m} — 끔과 갈리고 \`4v\` 가 센다`, R.err || `${R.diff} · 어긋남 ${R.zvbad}`);
+  const bt = (R) => !R.err && !!R.diff && R.zvbad > 0, bd = (R) => R.err || `${R.diff} · 어긋남 ${R.zvbad}`;   // 자리 수는 `src` 가 1곳이 아니면 던진다
+  ok(bt(a), '미끼 ⓐ 접기를 뗌 — 바꾼 자리 1곳 · 끔과 갈리고 `4v` 가 센다', bd(a));
+  ok(bt(b), '미끼 ⓑ 순번 판을 안 올림 — 바꾼 자리 1곳 · 끔과 갈리고 `4v` 가 센다', bd(b));
+  ok(bt(c), '미끼 ⓒ `delete` 가 청크 쓰기 판을 안 올림 — 바꾼 자리 1곳 · 끔과 갈리고 `4v` 가 센다', bd(c));
+  ok(bt(d), '미끼 ⓓ 꺼진 청크를 안 뺌 — 바꾼 자리 1곳 · 끔과 갈리고 `4v` 가 센다', bd(d));
   console.log(`\n${pass} 통과 · ${fail} 실패`); process.exit(fail ? 1 : 0);
 });

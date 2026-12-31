@@ -110,7 +110,7 @@ if (!hasBMap) { console.log(`\n${pass} 통과 · ${fail} 실패`); process.exit(
 console.log('\n① 정적 — 건물 쓰기 판 · 생성자 · 재할당 · 건넘 조건');
 const codeOnly = require('./code-only.js');   // 정본 하나(T171)
 const bm = /class BMap extends Map \{([\s\S]*?)\n\}/.exec(CS_), bmBody = bm ? bm[1] : '';
-for (const [fn, re] of [['set', /\bset\(k, v\) \{ _bver\+\+; this\.bv\+\+; return super\.set\(k, v\); \}/], ['delete', /\bdelete\(k\) \{ _bver\+\+; this\.bv\+\+; return super\.delete\(k\); \}/], ['clear', /\bclear\(\) \{ _bver\+\+; this\.bv\+\+; return super\.clear\(\); \}/]]) {
+for (const [fn, re] of [['set', /\bset\(k, v\) \{ _bver\+\+; return super\.set\(k, v\); \}/], ['delete', /\bdelete\(k\) \{ _bver\+\+; return super\.delete\(k\); \}/], ['clear', /\bclear\(\) \{ _bver\+\+; return super\.clear\(\); \}/]]) {
   ok(re.test(bmBody), `① BMap.${fn} 가 판(_bver)을 올리고 종전 ${fn} 을 부른다`);
 }
 ok(/const _BV_ON = \/\^\[4-9\]v\?\$\/\.test\(/.test(CS_), '① 판 손잡이 `_BV_ON` = `T1498_AWAKE` 4 이상(`/^[4-9]v?$/`)');
@@ -155,7 +155,7 @@ ok(s0.bskip === 0 && s0.bfull === 0 && s0.bv === 0, '② 끔은 아무것도 안
 
 // ── 미끼 ───────────────────────────────────────────────────────────────────────
 console.log('\n★ 미끼 — 바꾼 자리 1곳 · 그 판정 줄이 빨강');
-{ const b = bait(CS_, 'delete(k) { _bver++; this.bv++; return super.delete(k); }', 'delete(k) { return super.delete(k); }');
+{ const b = bait(CS_, 'delete(k) { _bver++; return super.delete(k); }', 'delete(k) { return super.delete(k); }');
   const cf = b.src && put('chunk-bait.js', b.src), B4 = cf && arm({ T1498_AWAKE: '4' }, ZF, cf), B4V = cf && arm({ T1498_AWAKE: '4v' }, ZF, cf);
   ok(b.n === 1 && !B4.err && !B4V.err && !sameC(OFF, B4, 'bld'), '미끼 ⓐ chunk.js 사본의 `BMap.delete` 에서 `_bver++` 를 뗌 — 바꾼 자리 1곳 · 값 4 의 ⓐ 색인 줄 빨강(끔과 다름)', (B4 && B4.err) || firstDiff(OFF, B4 || {}, 'bld'));
   ok(b.n === 1 && !B4V.err && B4V.st && B4V.st.zvbad > 0, '미끼 ⓐ 같은 자리 — 4v 가 어긋남을 센다(zvbad > 0)', (B4V && B4V.err) || (B4V && B4V.st && 'zvbad ' + B4V.st.zvbad)); }
