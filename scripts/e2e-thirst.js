@@ -190,7 +190,12 @@ async function waitHttp(url, tries = 600) {
   //     그걸 **전제로 못 박고** 나서 cm = 1 을 쓴다(가정이 아니라 검사다).
   ok(cold0 !== undefined && cold0 <= 0.01,
     '★③ (상황) 추위가 0 이다 — 허기 환산의 곱이 1 이다(자명 통과 금지)', `추위 ${cold0}`);
-  await sleep(120000);         // 2분 — 표대로면 100/2160×120 ≈ 5.6HP(세계가 제 속도로 돌 때)
+  // ★[T2489] 이 2분 안에서 존을 여섯 번 0.5초씩 일부러 멈췄다 푼다(SIGSTOP → SIGCONT). 종전은 0.2초 넘는 멈춤이 저절로 나기를 기다렸다 —
+  //   존 멈춤을 줄이자(T2480 · T2483 · T2485) 최악 간격 0.20초인 판이 나와 상황 줄이 빨강이 됐다(PR 411 웹킷 판).
+  //   멈춘 몫은 여섯 번 × 0.3초 = 1.8초 넘게 잘린다 = 창의 1.5 % — 이월이 깨지면 아래 ±1 % 줄이 빨개진다(`T153_DEBT=0` 으로 확인). 종전 꼴 = `THIRST_STALL=0`.
+  const STALLS = process.env.THIRST_STALL === '0' ? 0 : 6, STALL_MS = 500, T_WIN = Date.now();
+  for (let i = 0; i < STALLS; i++) { await sleep(15000); _zone.kill('SIGSTOP'); try { await sleep(STALL_MS); } finally { _zone.kill('SIGCONT'); } }
+  await sleep(Math.max(0, 120000 - (Date.now() - T_WIN)));   // 2분 — 표대로면 100/2160×120 ≈ 5.6HP(세계가 제 속도로 돌 때)
   const hpB = await hpNow();
   const hunB = await hunNow();
   const wB = Date.now();
@@ -234,9 +239,10 @@ async function waitHttp(url, tries = 600) {
       tk ? `dtMax ${tk.dtMax} · 이월 ${tk.on}` : '');
     ok(tk && tk.lagPct !== null && Math.abs(tk.lagPct) <= 1.0,
       '★★③-틱 서버가 센 뒤진 몫도 ±1% 안이다(부팅부터 누적)', tk ? `${tk.lagPct}%` : '');
-    ok(tk && tk.clip > 0,
-      '★③-틱 (상황) 실제로 **절단이 일어난 판**이다 — 안 그러면 위가 자명 통과다',
-      tk ? `절단 ${tk.clip}회 · 잘린 몫 ${(+tk.clipped).toFixed(2)}초 · 최악 간격 ${(+tk.maxGap).toFixed(2)}초` : '');
+    const cN = (tk && tkA) ? tk.clip - tkA.clip : 0, cS = (tk && tkA) ? tk.clipped - tkA.clipped : 0;   // ★[T2489] 부팅부터가 아니라 **이 창 안**에서 잘린 것만
+    ok(cN >= 6 && cS >= 0.012 * wallWin,
+      '★③-틱 (상황) 재는 창 안에서 실제로 **절단이 일어났다**(일부러 멈춘 여섯 번 · 잘린 몫이 창의 1.2 % 위) — 안 그러면 위가 자명 통과다',
+      tk ? `창 안 절단 ${cN}회 · 잘린 몫 ${cS.toFixed(2)}초 · 부팅부터 ${tk.clip}회 · 최악 간격 ${(+tk.maxGap).toFixed(2)}초` : '');
     ok(tk && tk.dropN === 0,
       '★③-틱 그리고 상한을 넘겨 **버린 몫이 없다**(있으면 로그로 남는다 · `tick_debt_drop`)',
       tk ? `버림 ${tk.dropN}회 · ${(+tk.dropped).toFixed(2)}초` : '');
@@ -255,6 +261,9 @@ async function waitHttp(url, tries = 600) {
     '★★③ 외삽하면 **게임 2160분(= 1.5 게임일)**에 HP 100 이 빈다(기다리지 않고 대조)',
     `외삽 ${toZeroG.toFixed(0)} 게임분 vs 표 2160 · 세계가 제 속도로 돌면 실시간 ${(toZeroG / 60).toFixed(1)}분`);
   await snap('thirst-01-drain');
+
+  // [T2489] 되풀이용 짧은 꼴 `THIRST_ONLY=3` — 여기까지(① ~ ③)만 돌고 끝낸다. CI · 야간은 늘 다 돈다.
+  if (process.env.THIRST_ONLY === '3') { console.log(`\n=== (짧은 꼴 ① ~ ③) ${pass + fail}건 중 PASS ${pass} · FAIL ${fail} ===`); await browser.close(); shutdown(); process.exit(fail ? 1 : 0); }
 
   // ── ④ 물을 마시면 **즉시** 멎는다 · 그리고 다시 아문다 ────────────────────
   const hpBefore = await hpNow();
