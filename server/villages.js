@@ -1868,8 +1868,35 @@ function _t2073Pack(W) {
   const car = [];
   for (const c of (W.caravans || [])) { if (!c || !(c._t1625S || c._t1625K || c._t1625B)) continue;
     car.push([c.id, c._t1625S ? put(c._t1625S) : null, mk(c._t1625K), mk(c._t1625B)]); }
+  if (_t2486Tok) return { v: 1, arm: L.arm, day0: L.day0, R: L.R, stat: L.stat, pool: [...P.values()].map(_t2486Snap), today, snap0, know, car };   // ★[T2486] 메타 글을 짓는 중(바로 글자가 된다 — 깊은 사본 0 · 안 바뀐 스냅은 쥔 글자)
   return JSON.parse(JSON.stringify({ v: 1, arm: L.arm, day0: L.day0, R: L.R, stat: L.stat, pool: [...P.values()], today, snap0, know, car }));
 }
+// ★★[T2486 ① · 손잡이 `T2486_META_TXT`(켬 기본 · `=0` = 종전) · 저장 글자 바이트 같음] **메타 행 글에서 안 바뀌는 큰 조각은 한 번 만든 글자를 이어 붙인다.**
+//   왜: 켠 겨울 메타 행 11 MB 를 마감마다(그리고 캐러밴이 장을 떠날 때마다) 통째로 다시 구워 한 번에 약 300 ms 멎었다. 그 9 MB 가 두 가지다 —
+//     ⓐ 아는 것 장부의 하루 스냅(`_t1625Snap` 이 만들고 · 그날 값표 `prices` 를 한 번 채운 뒤 아무도 안 고친다) ⓑ 캐러밴 · 호위 몸의 길 점 줄(길이 바뀌면 새 배열이다 — `setBodyPts` · `_t661Path`).
+//   열쇠 = 그 객체(배열) · 스냅은 값표가 나중에 붙으므로 칸 넷이 그대로인지, 길은 점 수가 그대로인지 함께 본다. 글자는 WeakMap 이라 객체가 버려지면 같이 버려진다.
+//   한글 이름이 섞이면 글자 하나가 두 바이트가 되어 이름만 떼고 쥔다(힙 절반).  꼴 = T2237 과 같은 자리 표지(`_t728Meta` 안에서만 선다).
+const T2486_META_TXT = process.env.T2486_META_TXT !== '0';
+let _t2486Tok = null;
+const _t2486Txt = new WeakMap(), _t2486Stat = { hit: 0, miss: 0, held: 0, rowSkip: 0 };
+function _t2486Put(t) { _t2486Tok.push(t); return '\u0000T2486:' + (_t2486Tok.length - 1) + '\u0000'; }
+function _t2486Snap(x) {
+  if (!x || typeof x.name !== 'string' || Object.keys(x)[0] !== 'name') return x;
+  let c = _t2486Txt.get(x);
+  if (!c || c.storage !== x.storage || c.prod !== x.prod || c.prices !== x.prices || c.pop !== x.pop) {
+    const { name, ...rest } = x, t = JSON.stringify(rest); if (t.length < 3) return x;
+    c = { storage: x.storage, prod: x.prod, prices: x.prices, pop: x.pop, t: ',' + t.slice(1) }; _t2486Txt.set(x, c); _t2486Stat.miss++; _t2486Stat.held += t.length;
+  } else _t2486Stat.hit++;
+  return _t2486Put('{"name":' + JSON.stringify(x.name) + c.t);
+}
+function _t2486Pts(pts) {   // 길 점 줄 → [[x, y] …](끔 · 메타 밖 = 종전 배열)
+  if (!_t2486Tok) return pts.map((q) => [q.x, q.y]);
+  let c = _t2486Txt.get(pts);
+  if (!c || c.n !== pts.length) { const t = JSON.stringify(pts.map((q) => [q.x, q.y])); c = { n: pts.length, t }; _t2486Txt.set(pts, c); _t2486Stat.miss++; _t2486Stat.held += t.length; }
+  else _t2486Stat.hit++;
+  return _t2486Put(c.t);
+}
+function _t2486Fill(s) { const T = _t2486Tok; return T && T.length ? s.replace(/"\\u0000T2486:(\d+)\\u0000"/g, (m, i) => T[+i]) : s; }
 function _t2073Unpack(W, X) {
   const v2 = state.econV2 || require('../sim/economy-sim-v2');
   if (!v2.T1625_KNOWN_WORLD || !X || !Array.isArray(X.pool)) return { skip: 1 };   // 끔 판이 켬 저장본을 띄움 = 장부를 버린다(끔은 장부를 안 읽는다)
@@ -7469,14 +7496,14 @@ function _t1034Pack(checkpoint) {
     b[String(id)] = { ph: body.phase, dd: body.delayedDays | 0, seen: body._evSeenDelay | 0, rf: body.repairFailN | 0, lg: Number.isFinite(body.lingerUntil) ? body.lingerUntil : null,
       da: body.departAt, aa: body.arriveAt, ppd: body.pxPerDay, nom: body.nomPxMs, pg: body.prog, at: Date.now(),
       ...(T1253_CLOCK_FIX ? { ax: body._t1182 ? 'e' : 'w' } : {}),   // ★[T1289] 켬만 — 시각 칸(lg · da · aa · T.t0)의 축 표지('e' econ 날 시계 · 'w' 벽시계 · 끔 = 칸 없음 · 종전 바이트)
-      ...(body._t1182 ? { act: { pts:body.pts.map(q=>[q.x,q.y]), pg:body.prog, ...(T1698_WALK_CARRY ? { bk: _t1698Bk(body), ...(body._t1698P ? { bp: [body._t1698P.D, body._t1698P.r] } : {}) } : {}),   // ★[T1698] 켬만 — 밀린 알갱이(끔 = 칸 없음 · 종전 바이트)
-        ...(body._xzInPts?{xzIn:body._xzInPts.map(q=>[q.x,q.y])}:{}),
+      ...(body._t1182 ? { act: { pts:_t2486Pts(body.pts), pg:body.prog, ...(T1698_WALK_CARRY ? { bk: _t1698Bk(body), ...(body._t1698P ? { bp: [body._t1698P.D, body._t1698P.r] } : {}) } : {}),   // ★[T1698] 켬만 — 밀린 알갱이(끔 = 칸 없음 · 종전 바이트)
+        ...(body._xzInPts?{xzIn:_t2486Pts(body._xzInPts)}:{}),
         p:(()=>{const p=state.deps.players.get(body.pid);return p?[p.x,p.y,p.hp]:null;})(),
-        escorts:(body.escorts||[]).map(e=>{const p=state.deps.players.get(e.pid),w=e._actPath;return {p:p?[p.x,p.y,p.hp]:null,pts:w?w.pts.map(q=>[q.x,q.y]):null,pg:w?w.prog:0,prefix:e._actPrefix||0};}) } } : {}),
+        escorts:(body.escorts||[]).map(e=>{const p=state.deps.players.get(e.pid),w=e._actPath;return {p:p?[p.x,p.y,p.hp]:null,pts:w?_t2486Pts(w.pts):null,pg:w?w.prog:0,prefix:e._actPrefix||0};}) } } : {}),
       T: T ? { L: T.L, len: T.path.len, D0: T.D0, leg: T.leg, ppd: T.ppd, st: !!T.stall, day: T.day, t0: (T772_ON && T.t0 != null) ? T.t0 : null,   // 귀환 보간 시작(T772 켬 판만 · 끔 = 칸이 늘 null)
         //   길 점도 싣는다 — 다시 뜬 판이 길을 다시 파면 다른 길이 나온다(답압 · 길 무게가 그새 바뀌었다 — 가는 길 57,484 → 57,409px · 몸 최대 370px 튐 · 보고/T1034 §1),
         //   고립 귀환(걸어온 역경로)과 도착 경계 귀환 길(`_t661ReturnPts`)은 T775 가 파는 길(도착 마을 → 집)과 아예 다르다. 몸은 걷던 그 길에 다시 선다.
-        ...(T.path.pts ? { P: T.path.pts.map((q) => [q.x, q.y]) } : {}) } : null };
+        ...(T.path.pts ? { P: _t2486Pts(T.path.pts) } : {}) } : null };
   }
   if (state._t1034Saved && !(state._t775 && state._t775.done)) for (const [k, v] of state._t1034Saved) if (!(k in b)) { b[k] = v; _t1034StatOut.held++; }   // T775 줄이 끝나면 몸을 못 받은 칸은 버린다(끝난 캐러밴 칸이 줄곧 따라 실리지 않게)
   if (!Object.keys(b).length) return null;
@@ -22116,6 +22143,7 @@ function t1005Mark(vil, why) {
   _t1005Dirty.add(vil);
 }
 // ★[T1005] 틱 꼬리(zone.js 게임 루프 끝) — 표한 마을마다 한 줄. 마감 중이면 표를 남겨 둔다(끝난 첫 틱에 쓴다).
+const T2486_ROW_ONCE = process.env.T2486_ROW_ONCE !== '0';
 function t1005Flush() {
   if (!T1005_VIL_SAVE || !_t1005Dirty.size || state.tickJobs) return 0;
   if (_warSnapNeedsAtomic()) {
@@ -22124,7 +22152,10 @@ function t1005Flush() {
     if (!_vilRowSave(first, _t1005Stat, _t1005Dirty)) return 0;
     _t1005Dirty.clear(); _t1005Stat.flush++; return n;
   }
-  const L = [..._t1005Dirty]; _t1005Dirty.clear();
+  let L = [..._t1005Dirty]; _t1005Dirty.clear();
+  //   ★[T2486 ② · `T2486_ROW_ONCE`(켬 기본 · `=0` = 종전)] 마감이 막 끝난 틱 — 표한 마을 수십이 한 틱에 적히고(약 170 ms) 바로 뒤 저장 큐가 같은 행을 틱마다 하나씩 또 적었다.
+  //     아직 큐에 있는 마을은 큐가 적는다(그 순간의 행이라 표한 것이 다 든다 · 못 적으면 큐로 돌아온다). 큐에서 이미 나간 마을은 종전대로 지금.
+  if (T2486_ROW_ONCE && state.saveQueue && state.saveQueue.length) { const Q = new Set(state.saveQueue), n0 = L.length; L = L.filter((v) => !Q.has(v)); _t2486Stat.rowSkip += n0 - L.length; }
   let n = 0; for (const vil of L) if (_vilRowSave(vil, _t1005Stat, _t1005Dirty)) n++;
   _t1005Stat.flush++;
   return n;
@@ -27999,7 +28030,11 @@ function _t742MetaIn(x) {
   _t742Pend = Object.assign({}, x);
   for (const [n, r] of _t742Reg) if (n in _t742Pend) { try { r.set(_t740Dec(_t742Pend[n])); _t742Stat.restored.push(n); console.log(`[${state.zoneId}] 🏘️ [T742] 모듈 메모리 되돌림 — ${n}`); } catch (e) {} delete _t742Pend[n]; }
 }
-function _t728Meta(checkpoint) {
+function _t728Meta(checkpoint) {   // ★[T2486 ①] 큰 조각의 쥔 글자는 이 안에서만 선다
+  const prev = _t2486Tok; _t2486Tok = T2486_META_TXT ? [] : null;
+  try { return _t728MetaRaw(checkpoint); } finally { _t2486Tok = prev; }
+}
+function _t728MetaRaw(checkpoint) {
   const _t728StatOut = checkpoint ? structuredClone(_t728Stat) : _t728Stat;
   const W = state.world, E = state.econ;
   const car = [];
@@ -28025,7 +28060,7 @@ function _t728Meta(checkpoint) {
     ...(T1340_EXACT ? (() => { const P = _t1340EconPack(checkpoint); return P ? { t1340: P } : {}; })() : {}),   // ★[T1340 ④] econ 세계 그날 메모리(끔 = 칸 없음)
     ...(T1517_WAR_SNAP ? (() => { const P = _warSnapPack(checkpoint); _t1903LastSnap = !!P; return P ? { t1517WarSnap: _t2237SnapTok(P) } : {}; })() : {}),   // ★[T1903] 칸을 실었나(켬 = 원자 저장이 20 MB 를 다시 읽지 않는다)
     ...(T1324_XZ_MIGRATE ? (() => { const P = _t1324Pack(); return P ? { t1324: P } : {}; })() : {}) });   // ★[T1324] 주민 이주 길 위 줄(켬 · 줄이 있을 때만 칸)   // ★[T1321 ⓐ] 답 기다리는 넘김 · 받은 열쇠 · 받은 기록 줄(끔 = 칸 없음)
-  return _t2237MetaFill(_mj);   // ★[T2237] 전쟁 스냅 그래프 글자는 digest 때 만든 그 글자(바이트 같음)
+  return _t2237MetaFill(_t2486Fill(_mj));   // ★[T2237] 전쟁 스냅 그래프 글자는 digest 때 만든 그 글자(바이트 같음)
 }
 // ★★[T2237 ②] 전쟁 스냅 그래프 글자를 한 번만 — `war-snapshot.pack` 이 digest(sha256)를 셀 때 만든 그래프 JSON 글자를 메타 JSON 의 같은 자리에 그대로 끼운다.
 //   종전: digest 가 `JSON.stringify(graph)` 를 한 번 · 메타 JSON 이 같은 그래프를 또 한 번(T2228 · 약 90 ms 겹침). 칸 차례 · 글자 · digest 무변(같은 함수 · 같은 값).
