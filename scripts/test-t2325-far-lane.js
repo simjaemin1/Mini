@@ -23,6 +23,8 @@ const ZFILE = path.join(ROOT, 'server', 'zone.js');
 // ★[T2406] 먹을 것 세 손님은 답을 받은 틱에 바로 또 묻는다 — 줄에 늘 넷이 있어 몫이 줄 차례만 따른다(켬 ½ · 미끼 ¼). 종전(30틱 쉼)은 빠른 기계에서 먹을 것 물음이
 //   적은 틱에 끝나 줄이 비는 틱이 늘었고, 그 틱의 조각을 갈대가 다 받아 미끼 몫이 0.45 를 넘었다(CI 9판에 3판 · 0.453 ~ 0.463).
 //   다시 만들기: `T2325_GAP=30 T2325_TICK_MS=4`(쉼 되살림 · 두 배 빠른 기계 흉내)
+// ★[T2489] 일 시계 — 줄을 도는 동안(`_t2262Tick` 안)만 `process.hrtime` 이 "부른 번마다 0.7 µs"로 간다(찾기는 칸마다 한 번 부른다 · T2450 꼴). 종전은 진짜 2 ms 몫이라
+//   줄에 있던 틱 수가 기계 빠르기를 따랐다(이 상자 229틱 ↔ 네 배 빠르면 60틱 밑 = [전제] 빨강). 종전 꼴: `T2325_REAL=1`.
 const GAP = +(process.env.T2325_GAP || 0), TICK_MS = +(process.env.T2325_TICK_MS || 2);
 const BAITS = { b1: [['    _t2325Front();\n', '']] };
 
@@ -47,8 +49,12 @@ async function child(arm) {
   const G = ['t2325-r', 't2325-f1', 't2325-f2', 't2325-f3'].map(mk);
   const clr = (o, k) => { H._t2262Last.delete(o.g.playerId + '|' + k); H._t2315Hold.delete(o.g.playerId + '|' + k); };
   const put = (o, x, y) => { o.g.x = x; o.g.y = y; H._t2182Wake(x, y); };
+  const HR = process.hrtime, CALL_NS = 700, REAL = process.env.T2325_REAL === '1'; let ns = 0;
+  const clk = (p) => { ns += CALL_NS; const t = [Math.floor(ns / 1e9), ns % 1e9]; if (!p) return t; let a = t[0] - p[0], b = t[1] - p[1]; if (b < 0) { a--; b += 1e9; } return [a, b]; };
+  clk.bigint = HR.bigint;
+  const turn = (ms) => { if (REAL) return H._t2262Tick(ms); process.hrtime = clk; try { H._t2262Tick(ms); } finally { process.hrtime = HR; } };
   const pick = (a) => a && { ok: a.ok, far: !!a.far, steps: a.steps, ex: a.ex, ey: a.ey, dir: a.dir, gx: a.gx, gy: a.gy };
-  const alone = (o, kind) => { clr(o, kind); const n0 = o.got.length; H._t2262Ask(o.g, { kind }); let t = 0; for (; t < 400000 && H._t2262Q.length; t++) H._t2262Tick(2); return { a: pick(o.got.slice(n0).filter((m) => m.type === 'reach_hint' && m.kind === kind).pop()), ticks: t }; };
+  const alone = (o, kind) => { clr(o, kind); const n0 = o.got.length; H._t2262Ask(o.g, { kind }); let t = 0; for (; t < 400000 && H._t2262Q.length; t++) turn(2); return { a: pick(o.got.slice(n0).filter((m) => m.type === 'reach_hint' && m.kind === kind).pop()), ticks: t }; };
   try {
     for (let k = 0; k < 12; k++) { const r = H._shelterBackfill(); if (!(r.left > 0)) break; await sleep(600); }
     const all = (SV.clientVillages() || []).filter((v) => { try { return !!SV.shelterOf(v.id); } catch (e) { return false; } });
@@ -63,7 +69,7 @@ async function child(arm) {
         for (const o of G) put(o, sh.x, sh.y);
         clr(G[0], 'reed'); clr(G[1], 'twig'); clr(G[2], 'food');
         H._t2262Ask(G[0].g, { kind: 'reed' }); H._t2262Ask(G[1].g, { kind: 'twig' }); H._t2262Ask(G[2].g, { kind: 'food' });
-        for (let t = 0; t < 400000 && H._t2262Q.length; t++) { for (const q of H._t2262Q) { seen++; if (q.farLane || q.far) lane++; } H._t2262Tick(2); }
+        for (let t = 0; t < 400000 && H._t2262Q.length; t++) { for (const q of H._t2262Q) { seen++; if (q.farLane || q.far) lane++; } turn(2); }
       }
       out.off = { lane, seen };
     } else {
@@ -85,7 +91,7 @@ async function child(arm) {
         let rq = H._t2262Q.find((q) => q.pid === R.id && q.kind === 'reed'), inQ = 0, slices = 0, reedT = -1, ans = null;
         for (let t = 1; t < 400000; t++) {
           const here = H._t2262Q.indexOf(rq) >= 0;
-          H._t2262Tick(TICK_MS);
+          turn(TICK_MS);
           if (here) { inQ++; slices = rq.slices; }
           F.forEach((o, i) => {
             const m = o.got.slice(nf[i]).find((x) => x.type === 'reach_hint' && x.kind === 'food');
