@@ -2050,7 +2050,8 @@ function onbMealMore(I, K) {
     const q = by && W && (W.adj || (W.x != null && near(W) && !(I.lineCut && I.lineCut(W)))) ? onbBodyPlan(Object.assign({}, J, { bodyNeed: { thirst: 0, cold: 0, hunger: ONB_BODY_STEP }, cookJob: null, nearRes: null, boardFood: null, stash: null, reach: () => ({ ok: false }) }), K) : null;
     if (q && q.fishLadder && !q.reach && (!q.target || near(q.target))) p = q;
   }
-  if (!p || (p.target && !p.bake && !near(p.target)) || (p.selfFood === 'collect' && !p.target && !(cj && cj.near)) || (p.selfFood === 'cook' && !I.cookHere && !p.target)) return null;
+  const back = p && cj && cj.at && p.target && p.target.x === cj.at.x && p.target.y === cj.at.y && (I.lineCut ? !I.lineCut(cj.at) : true) && Math.hypot(cj.at.x - I.me.x, cj.at.y - I.me.y) <= ONB_COOK_FAR * (I.wordsCell || 32);   // 굽는 동안 나섰다가 걸어 둔 것을 받으러 되돌아가는 길은 멀어도 — 안 그러면 구운 것을 불에 두고 떠난다
+  if (!p || (p.target && !p.bake && !back && !near(p.target)) || (p.selfFood === 'collect' && !p.target && !(cj && cj.near)) || (p.selfFood === 'cook' && !I.cookHere && !p.target)) return null;
   p.guide = p.guide.map((x) => (typeof x === 'string' ? x.replace('배가 고픕니다. ', '배를 더 채우고 떠나십시오. ') : x));
   return Object.assign(p, { mealMore: true });
 }

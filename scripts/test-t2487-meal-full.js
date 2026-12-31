@@ -5,7 +5,7 @@
 // ★왜 [지시 T2487] 배고픔 표시는 허기 51 에 켜지고 59 에 꺼진다. 꺼지자마자 떠나게 해 2분 반 만에 또 섰다(끼니 사이 123번 가운데 85번이 4분 안). 이웃에 낼 나무 15개를 다 모은 뒤 그 가운데 3개로 모닥불을 피우게 했다.
 // 제품 칸(`onbNextPlan`)과 기억(`onbFishPileNote`)을 vm 에 그대로 올려 부른다. 몸 깎임 · 굽는 때 · 표시가 켜지고 꺼지는 자리는 서버 정본에서.
 //   ① 표시가 꺼졌어도 시작한 끼니면 가방의 것을 위 문턱까지 먹음 · 시작 안 했으면 · 위 문턱이면 · 다른 걸음이 끼면 안 섬 · 넘치게 먹일 곡식은 안 먹음
-//   ② 불 곁 + 날 물고기 → 마저 굽기 · 굽는 중에도 줄에 더 검 · 다 구워진 것은 받고 떠남 · 불이 멀면 가던 길
+//   ② 불 곁 + 날 물고기 → 마저 굽기 · 굽는 중에도 줄에 더 검 · 다 구워진 것은 받고 떠남(굽는 동안 멀리 나섰어도 되돌아가 받음) · 불이 멀면 가던 길
 //   ③ 가방이 비었을 때 물가와 불이 다 곁이면 더 낚기 · 하나라도 멀면 가던 길 · 물고기 부탁이면 모으는 물고기를 안 굽고 더 낚으라고도 안 함
 //   ④ 칸만 따르는 손님 한 끼: 80 넘게 채우고 떠나 4분 안에 다시 안 섬
 //   ⑤ 낼 나무 15개를 다 모았으면 불은 나무 18개부터 · 아직 모으는 중 · 더 구할 나무를 모름 · 급하게 추움 · 허기가 낮음 → 종전대로 바로 피움
@@ -46,7 +46,7 @@ function clientRun(src) {
   run('(typeof onbMealUp !== "undefined") && (onbMealUp = false)'); const m = [];
   one({ st: 0, H: 55, up: false, bag: g(3) }); note(); m.push(up()); one({ st: 1, H: 50, bag: g(3) }); note(); m.push(up()); one({ st: 0, H: 60, bag: g(3), up: up() }); note(); m.push(up()); one({ st: 0, H: 60, fire: null, up: up() }); note(); m.push(up()); r.mem = m;
   // ②
-  r.bake = one({ bag: { crucian: 4 } }); r.bakeFar = one({ bag: { crucian: 4 }, fire: 40, water: null }); r.queue = one({ bag: { crucian: 4 }, job: { left: 1, n: 1, h: G1, done: false } }); r.take = one({ H: 81, bag: {}, job: { left: 0, n: 1, h: G1, done: true } });
+  r.bake = one({ bag: { crucian: 4 } }); r.bakeFar = one({ bag: { crucian: 4 }, fire: 40, water: null }); r.queue = one({ bag: { crucian: 4 }, job: { left: 1, n: 1, h: G1, done: false } }); r.take = one({ H: 81, bag: {}, job: { left: 0, n: 1, h: G1, done: true } }); r.back = one({ H: 63, d: 40, job: { left: 0, n: 5, h: 5 * G1, done: true } });
   // ③
   r.fish = one({}); r.fishNo = { '불이 멂': one({ fire: 40 }), '물이 멂': one({ d: 40, fire: 40 }), '물고기 부탁': one({ quest: { item: 'crucian', remain: 6 }, bag: { crucian: 3 } }) };
   // ④ 한 끼 — 불 곁 물가에서 시작해, 떠난 뒤 다시 배고픔이 설 때까지
@@ -74,7 +74,7 @@ const R = clientRun(LSRC), its = (o) => Object.keys(o).map((k) => `${k} → ${o[
 ok(ON > 50 && ON < 52 && OFF > 58 && OFF < 60, '배고픔 표시가 켜지고 꺼지는 자리(서버 정본)', `${ON.toFixed(1)} · ${OFF.toFixed(1)}`);
 ok(T.a(R), '① 표시가 꺼져도 시작한 끼니면 이어 먹음 · 시작 안 함 · 다 참 · 넘치는 곡식이면 안 섬', `${R.eat.t} | ${its(R.eatNo)}`);
 ok(JSON.stringify(R.mem) === '[false,true,true,false]', '① 기억 — 표시가 켜져 먹기 칸이 선 뒤부터 · 다른 걸음이 서면 내림', JSON.stringify(R.mem));
-ok(R.bake.sf === 'cook' && R.bake.more && !R.bakeFar.more && R.take.sf === 'collect' && R.take.more, '② 불 곁이면 마저 굽기 · 불이 멀면 가던 길 · 다 구워진 것은 받고 떠남', [R.bake, R.bakeFar, R.take].map((q) => q.item).join(' · '));
+ok(R.bake.sf === 'cook' && R.bake.more && !R.bakeFar.more && R.take.sf === 'collect' && R.take.more && R.back.sf === 'collect' && R.back.more, '② 불 곁이면 마저 굽기 · 불이 멀면 가던 길 · 다 구워진 것은 받고 떠남', [R.bake, R.bakeFar, R.take, R.back].map((q) => q.item).join(' · '));
 ok(T.b(R), '② 굽는 중에도 가방의 물고기를 이어 검', R.queue.item);
 ok(R.fish.sf === 'fish' && R.fish.more && Object.values(R.fishNo).every((q) => !q.more), '③ 가방이 비면 물가와 불이 다 곁일 때만 더 낚기', `${R.fish.t} | ${its(R.fishNo)}`);
 ok(T.d(R), '④ 한 끼 — 80 까지 채우고 떠나 4분 안에 다시 안 섬', JSON.stringify(R.live));
