@@ -96,7 +96,9 @@ const probe = (j) => (j && j.econTick && j.econTick.probe) || {};
   await downGraceful();
 
   // ── 2판: 다시 뜬 직후(정본 하루) — 되살림 줄이 빌 때까지 ──────────────────────────────
-  if (!await up(true, { VILLAGE_DAY_MS: '1440000' })) { console.log('  ✗ 2판 기동 실패'); process.exit(1); }
+  // ★[T2489] 2판의 틱 몫을 작게(16 → SLICE_MS ms) — 종전은 제품 몫 16 ms 가 저절로 바닥나기를 기다려, 기계 · 길 파기가 빨라질수록 ③ 이 빨강에 가까워졌다. 종전 꼴 = `RESUME_SLICE_MS=16`.
+  const SLICE_MS = process.env.RESUME_SLICE_MS || '4';
+  if (!await up(true, { VILLAGE_DAY_MS: '1440000', VILLAGE_TICK_SLICE_MS: SLICE_MS })) { console.log('  ✗ 2판 기동 실패'); process.exit(1); }
   let P0 = {};
   for (let i = 0; i < 300; i++) { P0 = await jget(`http://localhost:${ZPORT}/perf`); const t = probe(P0).t775; if (t && (t.wait > 0 || t.done || t.spawned > 0)) break; await sleep(200); }
   const p0 = probe(P0), w0 = p0.t775 ? (p0.t775.wait | 0) + (p0.t775.spawned | 0) : 0;
