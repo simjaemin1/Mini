@@ -1,0 +1,92 @@
+#!/usr/bin/env node
+// [T2487] 온 마을 60분 셈 — 몸(허기 · 물)을 단 손님이 일(정해 둔 일터 돌기)을 하다가 배고프면 칸대로만 먹는다: 칸은 제품 글자 그대로(onbNextPlan + 기억 onbFishPileNote). 일의 칸이면 일터로 걷고, 먹을 것 · 물 · 불 칸이면 그 칸이 시킨 것을 한다.
+//   node sim87.js <지도.json> <철> 이름=<70-lobby.js>[@위 문턱][-f] …   (-f = 가방이 비면 더 낚지 않고 떠남) · V=마을 LOG=1 이면 한 걸음씩
+//   손님 = 마을마다 일 두 가지 × 떠나는 쪽 둘: 「집」 = 터 · 나무 · 바위 · 마을을 도는 25분치(짐 0 → 45 kg) · 「이웃」 = 나무 15개를 지고 먼 길 25분치. 몸 깎임 = 서버 body.js × 손님 판에서 본 배(T2484) · 낚는 초와 종 = 그 판에서 본 것 · 여름은 덤불과 삯 곡식
+'use strict';
+const fs = require('fs'), path = require('path'), vm = require('vm'), ROOT = path.join(__dirname, '..', '..'), HF = path.join(ROOT, 'scripts', 'test-t2436-shore-fire.js'), T = fs.readFileSync(HF, 'utf8'), M = { exports: {} };
+new Function('require', '__dirname', 'module', T.slice(0, T.indexOf('  const say = (p) =>')).replace(/^#!.*/, '') + '\n return { Cx, base }; }\nmodule.exports = { clientRun, FX };')((p) => (p.startsWith('./') ? require(path.join(path.dirname(HF), p)) : require(p)), path.dirname(HF), M);
+const B = require(ROOT + '/server/body.js'), KG = require(ROOT + '/server/weights.js').kgOfOrDefault, CV = require(ROOT + '/server/carry.js').MOVE_CURVE, DW = require(ROOT + '/public/dir-word.js'), CAP = 25, S = 32, FX = Object.assign({}, M.exports.FX, { berry: { hunger: 5.1 } });
+const W = {}; for (const k of ['wood', 'stone', 'crucian', 'barbel', 'mandarin', 'minnow', 'berry', 'food', 'twig', 'fiber', 'pebble'].concat(Object.keys(FX))) W[k] = KG(k);
+const mul = (kg) => { const r = kg / CAP; for (let i = 0; i < CV.length; i++) if (r <= CV[i][0]) return i ? CV[i - 1][1] + (CV[i][1] - CV[i - 1][1]) * (r - CV[i - 1][0]) / (CV[i][0] - CV[i - 1][0]) : CV[0][1]; return CV[CV.length - 1][1]; };
+const [mf, season, ...src] = process.argv.slice(2), mp = JSON.parse(fs.readFileSync(mf)), PART = (process.env.PART || '0/1').split('/').map(Number), LOG = !!process.env.LOG;
+const SE = { 봄: { d: 1.27, sec: 20, fish: ['barbel', 'crucian', 'mandarin', 'minnow', 'barbel', 'crucian'] }, 여름: { d: 1.1, sec: 20, fish: ['crucian', 'barbel'], bush: true }, 가을: { d: 1.2, sec: 23, fish: ['crucian', 'minnow', 'barbel', 'crucian', 'minnow', 'mandarin'] }, 겨울: { d: 1.22, sec: 12, fish: ['crucian'] } }[season];
+const SRC = src.map((a) => { const [n, f0] = a.split('='), [f1, f] = [f0.replace('-f', ''), /-f/.test(f0)], [file, u] = f1.split('@'); let s = fs.readFileSync(file, 'utf8'); if (u) s = s.replace(/ONB_MEAL_FULL = \d+/, `ONB_MEAL_FULL = ${u}`); if (f) s = s.replace('&& !askFish && !I.fishThin', '&& false'); return [n, M.exports.clientRun(s)]; });
+for (const [, C] of SRC) { C.Cx.__T = 1e12; C.Cx.Date = class extends Date { static now() { return C.Cx.__T; } }; C.Cx.sendPrimary = () => {}; C.Cx.conns.set('hanbando', { groundItems: new Map(), meta: {} }); }
+function field(v, goals) {
+  const N = v.rows.length, D = new Int32Array(N * N).fill(1e9), Q = [], ok = (i, j) => i >= 0 && j >= 0 && i < N && j < N && v.rows[j][i] !== '#' && v.rows[j][i] !== 'w', put = (i, j, d) => { const k = j * N + i; if (d < D[k]) { D[k] = d; (Q[d] = Q[d] || []).push(k); } };
+  for (const [i, j] of goals) put(i, j, 0);
+  for (let d = 0; d < Q.length; d++) for (const k of Q[d] || []) { if (D[k] !== d) continue; const i = k % N, j = (k - i) / N; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) if ((a || b) && ok(i + a, j + b) && (!(a && b) || (ok(i + a, j) && ok(i, j + b)))) put(i + a, j + b, d + (a && b ? 14 : 10)); }
+  return D;
+}
+const st = (ax, v, was) => { const at = B.STAGE_AT[ax], s = 1 - v / 100; let n = was; while (n < 3 && s >= at[n] + 0.04) n++; while (n > 0 && s < at[n - 1] - 0.04) n--; return n; };
+function run(C, v, G, o) {
+  const N = v.rows.length, X = C.Cx, R = (q) => vm.runInContext(q, X), cellOf = (p) => [Math.floor(p.x / S) - v.cx + v.R, Math.floor(p.y / S) - v.cy + v.R], pt = (i, j) => ({ x: (i + v.cx - v.R) * S + 16, y: (j + v.cy - v.R) * S + 16 }), key = (p) => { const [i, j] = cellOf(p); return j * N + i; };
+  R("onbShoreGo = null; onbFishGo = false; onbMealGo = false; onbBakeGo = null; onbLotPile = null; onbPackNo = null; onbNearSaw = {}; onbNearGo = ''; onbFishRate.ms = onbFishRate.n = onbFishRate.t = onbFishRate.had = 0; (typeof onbMealUp !== 'undefined') && (onbMealUp = false); for (const k in onbReach) delete onbReach[k]");
+  let me = pt(...G.vil), H = 56, Th = 92, t = 0, sh = 0, sth = 0, minH = H, fires = [], job = null, li = 0, done = 0, cast = 0, nf = 0, held = 'r1', fed = false, grain = 0;
+  const bag = o.kind === '이웃' ? { wood: 15 } : {}, meals = [], T = { food: 0, wait: 0, fish: 0, fire: 0, water: 0, work: 0, re: 0 }; let cur = null, cuts = 0, was = '', stage2 = 0, fires0 = 0, short = 0, home = null; const cutTree = new Set();
+  const kgs = () => 1.5 + (o.legs[li] ? o.legs[li].kg : 0) + Object.keys(bag).reduce((a, k) => a + bag[k] * (W[k] || 0), 0);
+  const pass = (s) => { t += s; X.__T += s * 1000; H = Math.max(0, H - B.decayRate(H, 2880) * SE.d * s); Th = Math.max(0, Th - B.decayRate(Th, 1440) * 1.05 * s); minH = Math.min(minH, H); const a = sh; sh = st('hunger', H, sh); if (sh >= 2 && a < 2) stage2++; sth = st('thirst', Th, sth); if (job) for (let k = s; k > 0 && job.left > 0;) { const u = Math.min(k, job.sec1); job.sec1 -= u; k -= u; if (job.sec1 <= 0) { job.left--; job.sec1 = 20; } } };
+  const near = (a, b) => Math.hypot(a.x - b.x, a.y - b.y) / S, F1 = new Map(), F = (p) => { const k = key(p); if (!F1.has(k)) F1.set(k, G.fld(cellOf(p))); return F1.get(k); };
+  const step = (D, max) => { let [i, j] = cellOf(me), n = 0; const d0 = D[j * N + i]; if (d0 >= 1e9) return false; let c = d0; while (c > 0 && n < max) { let b = null; for (let a = -1; a <= 1; a++) for (let q = -1; q <= 1; q++) { const e = D[(j + q) * N + i + a]; if ((a || q) && e != null && e + (a && q ? 14 : 10) === c && (!b || e < b[0])) b = [e, i + a, j + q]; } if (!b) break; [c, i, j] = b; n++; } if (!n) return false; pass((d0 - c) / 10 / (2 * mul(kgs()))); me = pt(i, j); return true; };
+  const ans = (kind, item, D, lim) => { const d = D[key(me)], a = { kind, item, x: me.x, y: me.y }; if (!(d < 1e9) || d / 10 > lim) return Object.assign(a, { ok: false }); let [i, j] = cellOf(me), c = d, n = 0; while (c > 0 && n < 10) { let b = null; for (let p = -1; p <= 1; p++) for (let q = -1; q <= 1; q++) { const e = D[(j + q) * N + i + p]; if ((p || q) && e + (p && q ? 14 : 10) === c && (!b || e < b[0])) b = [e, i + p, j + q]; } if (!b) break; [c, i, j] = b; n++; } const q = pt(i, j); return Object.assign(a, d === 0 ? { ok: true, here: true, steps: 0 } : { ok: true, steps: Math.round(d / 10), dir: DW.dirWord(q.x - me.x, q.y - me.y), n }, { bk: '화덕' }); };
+  const free = (a, b) => { const d = near(a, b); for (let s = 1; s < d; s++) { const [i, j] = cellOf({ x: a.x + (b.x - a.x) * s / d, y: a.y + (b.y - a.y) * s / d }), c = (v.rows[j] || '')[i] || '#'; if (c === '#' || c === 'w') return false; } return true; };
+  const tree = () => { let b = null; for (const q of G.trees) { if (cutTree.has(q)) continue; const d = near(q, me); if (d < 40 && (!b || d < b.d) && free(me, q)) b = { d, x: q.x, y: q.y, res: 'tree', type: 'tree', q }; } return b; };
+  for (let i = 0; i < 4000 && t < 3600; i++) {
+    if (SE.bush && !grain && t > 700) { grain = 1; bag.food = 26; }
+    const L = o.legs[li], dW = G.waterF[key(me)] / 10, kg = kgs(), own = fires.slice(-1)[0], fire = own && near(own, me) < 60 ? own : null, hearth = G.vilF[key(me)] / 10, cookBid = own && near(own, me) <= 2 ? own : hearth <= 1.5 ? G.hearth : null;
+    const wat = dW < 1 ? { adj: true, x: me.x, y: me.y } : dW <= 40 && G.wAt(me) ? Object.assign({ kind: 'stream' }, G.wAt(me)) : null;
+    const I = C.base({ at: me, H, st: sh, winterOff: !SE.bush, axe: true, fed, held, bag: Object.assign({}, bag), greet: { vid: 1, lines: ['', '지금은 급한 일이 없네.'], quest: { item: 'wood', remain: 99 } }, nearVid: null });
+    Object.assign(I, { state: { vid: 1, shelter: { vid: 1, x: 0, y: 0 } }, bodyNeed: { hunger: sh, thirst: sth, cold: 0 }, thirst: Th, foodFx: FX, carry: { kg, cap: CAP, mv: mul(kg) }, weights: W, myFire: fire && { x: fire.x, y: fire.y, lit: true, hrs: 3 }, cookHere: !!cookBid, day: true, water: () => wat, waterWas: () => null, fishWater: () => wat,
+      tools: [{ id: 'r1', type: 'crude_rod', d: 25 }, { id: 'r2', type: 'crude_rod', d: 25 }, { id: 'a1', type: 'crude_axe', d: 25 }], nearRes: (k) => (k && k.indexOf('tree') >= 0 ? tree() : null), lineCut: (q) => !free(me, q), mealGo: R('onbMealGo'), mealUp: R("typeof onbMealUp !== 'undefined' && onbMealUp"), bakeGo: R('onbBakeGo'), lineOut: cast > 0,
+      cookJob: job ? { left: job.left, sec: job.left ? job.sec1 + 20 * (job.left - 1) : 0, n: job.n, h: job.h, label: '구운 것', done: job.left < job.n, near: cookBid === job.at, at: { x: job.at.x, y: job.at.y } } : null, trip: o.kind === '이웃' ? { vid: 2, name: '이웃', item: 'wood', n: 15, got: bag.wood >= 15, no: [] } : null, anchor: (id) => (id === 2 ? (L ? { x: L.x, y: L.y, name: '이웃' } : null) : id === 1 ? { x: G.hearth.x, y: G.hearth.y, name: v.name } : null) });
+    I.fishPile.sps = 2 * mul(kg); I.fishPile.fishSec = SE.sec;
+    I.reach = (k, item) => (k === 'cook' ? (own && own.F[key(me)] < G.vilF[key(me)] ? ans(k, item, own.F, 155) : ans(k, item, G.vilF, 155)) : k === 'water' || k === 'fish' ? ans(k, item, G.waterF, 155) : k === 'tree' ? ans(k, item, G.treeF, 155) : k === 'food' ? (SE.bush ? Object.assign(ans(k, item, G.bushF, 155), { res: 'berry_bush', item: 'berry' }) : { ok: false, x: me.x, y: me.y }) : null);
+    X.myAbsPredicted = { x: me.x, y: me.y }; X.__I = I; R('__p = onbNextPlan(__I); onbFishPileNote(__p, __I)'); const p = R('__p'), sf = (p && p.selfFood) || '', g = p ? (p.guide || []).map((q) => (q && q.k) || q).join('') : '';
+    const kind = !p ? 'work' : p.body === 'thirst' ? 'water' : (p.food || p.mealMore || p.fishLadder || p.guestFood || p.body === 'hunger' || (sf && sf !== 'give')) ? 'food' : 'work';
+    if (LOG) console.log((t / 60).toFixed(1), 'H', H.toFixed(1), 'T', Th.toFixed(0), 'kg', kg.toFixed(0), '물', dW.toFixed(0), kind, li, '|', p && p.item, sf, p && p.mealMore ? '★' : '', '|', JSON.stringify(bag), job ? `불 ${job.left}/${job.n}` : '', '|', g.slice(0, 110));
+    if (kind === 'food') { if (!cur) { cur = { a: t, H0: H, l: li }; meals.push(cur); if (was !== 'food') cuts++; } cur.b = t; cur.H1 = H; } else if (kind === 'work') cur = null;
+    was = kind; const t0 = t, fin = () => { T[kind] += t - t0; if (cur && kind === 'food') { cur.b = t; cur.H1 = H; } };
+    if (kind === 'work' && o.kind === '이웃' && li < o.goal && !(bag.wood >= 15)) {   // 낼 나무가 모자람 — 다시 모으고 간다(일한 분에 안 셈)
+      const q = tree(); short++; if (q && q.d < 2) { cutTree.add(q.q); bag.wood = Math.min(15, (bag.wood || 0) + 6); pass(6); } else if (!(q && step(F(q.q), 8)) && !step(G.treeF, 8)) { bag.wood = 15; pass(20); } T.re += t - t0; continue; }
+    if (kind === 'work') { if (!L) { pass(10); T.work += 10; continue; } if (F(L)[key(me)] === 0) { pass(L.act); done += L.act; li++; if (li === o.goal) { home = t; } } else if (!step(F(L), 8)) { li++; if (li === o.goal) home = t; } fin(); continue; }
+    if (kind === 'water') { if (dW < 1) { pass(5); Th = 92; sth = 0; } else if (!step(G.waterF, 8)) return { why: '물 못 감' }; fin(); continue; }
+    if (p.food) { const k = p.food; if (!(bag[k] >= 1)) return { why: '먹기 헛말' }; bag[k]--; H = Math.min(100, H + FX[k].hunger); sh = st('hunger', H, sh); fed = true; pass(3); fin(); continue; }
+    if (/손에 들기$/.test(p.item)) { held = /낚싯대/.test(p.item) ? 'r1' : 'a1'; pass(2); fin(); continue; }
+    if (sf === 'collect') { if (cookBid === job.at) { for (const k of job.out.splice(0, job.n - job.left)) bag[k] = (bag[k] || 0) + 1; job.n = job.left; job.h = 0; for (const k of job.out) job.h += FX[k].hunger; if (!job.n) job = null; pass(3); } else if (!step(job.at.F, 8)) pass(3); fin(); continue; }
+    if (sf === 'cooking') { if (job && cookBid !== job.at) step(job.at.F, 8); else { pass(2); T.wait += 2; } fin(); continue; }
+    if (sf === 'cook') {
+      if (cookBid) { const CR = I.cookRecipes, id = Object.keys(CR).sort().find((q) => bag[CR[q].forItem] >= 1 && FX[q] && Math.round(FX[q].hunger) >= 1); if (!id) return { why: '굽기 헛말' }; if (job && job.at !== cookBid) job = null; if (job && job.n >= 5) { pass(2); fin(); continue; } bag[CR[id].forItem]--; if (!job) job = { at: cookBid, n: 0, left: 0, sec1: 20, h: 0, out: [] }; job.n++; job.left++; job.h += FX[id].hunger; job.out.push(id); pass(2); fin(); continue; }
+      const own1 = p.target && own ? own.F : own && own.F[key(me)] < G.vilF[key(me)] ? own.F : G.vilF; if (!step(own1, 8)) return { why: '불 못 감' }; fin(); continue; }
+    if (sf === 'fish') { if (dW >= 1) { if (!step(G.waterF, 8)) return { why: '물가 못 감' }; } else { const u = Math.min(4, SE.sec - cast); cast += u; pass(u); T.fish += u; if (cast >= SE.sec) { cast = 0; const k = SE.fish[nf++ % SE.fish.length]; bag[k] = (bag[k] || 0) + 1; } } fin(); continue; } cast = 0;
+    if (p.put || (p.item === '모닥불 피우기' && !p.target)) { if (!(bag.wood >= 3)) return { why: '불 헛말' }; bag.wood -= 3; const q = { x: me.x, y: me.y }; q.F = field(v, [cellOf(me)]); fires.push(q); fires0++; pass(3); fin(); continue; }
+    if (/나무 모으기/.test(p.item)) { const q = tree(); if (q) { if (!(q.d < 2) && step(F(q.q), 8)) { fin(); continue; } cutTree.add(q.q); bag.wood = (bag.wood || 0) + 6; pass(6); T.fire += 6; } else if (!step(G.treeF, 8)) pass(5); fin(); continue; }
+    if (/물가/.test(p.item) || sf === 'water') { if (!(p.target ? step(F(p.target), 8) : step(G.waterF, 8))) pass(3); fin(); continue; }
+    if (p.reach === 'food' || /먹을 것 얻기/.test(p.item)) { if (G.bushF[key(me)] === 0) { bag.berry = (bag.berry || 0) + 3; pass(8); } else if (!step(G.bushF, 8)) pass(5); fin(); continue; }
+    if (!step(G.waterF, 8)) pass(5); fin();
+  }
+  const m2 = meals.filter((q) => q.b < 3595), gap = m2.slice(1).map((q, i) => q.a - m2[i].b), n = o.legs.length;
+  return { why: '끝', min: t / 60, work: (() => { let a = 0; for (let k = 0; k < li; k++) a += o.legs[k].nom; if (o.legs[li]) a += Math.max(0, o.legs[li].nom - F(o.legs[li])[key(me)] / 20); return a / 60; })(), house: home == null ? null : home / 60, gaps: gap.length, quick: gap.filter((q) => q < 240).length, meals: meals.length, food: T.food / 60, wait: T.wait / 60, cuts, stage2, minH, H1: H, fires: fires0, re: T.re / 60, short: short ? 1 : 0, left: (bag.crucian | 0) + (bag.barbel | 0) };
+}
+const rows = [];
+for (const v of mp.out) {
+  if (mp.out.indexOf(v) % PART[1] !== PART[0] || (process.env.V && v.name !== process.env.V)) continue;
+  const N = v.rows.length, ok = (i, j) => i >= 0 && j >= 0 && i < N && j < N && v.rows[j][i] !== '#' && v.rows[j][i] !== 'w', snap = (x, y, r) => { let b = null; for (let a = -r; a <= r; a++) for (let c = -r; c <= r; c++) if (ok(x + a, y + c)) { const d = Math.hypot(a, c); if (!b || d < b[0]) b = [d, x + a, y + c]; } return b && [b[1], b[2]]; };
+  const cell = (x, y) => [Math.floor(x / S) - v.cx + v.R, Math.floor(y / S) - v.cy + v.R], pt = (c) => ({ x: (c[0] + v.cx - v.R) * S + 16, y: (c[1] + v.cy - v.R) * S + 16 }), V = snap(v.home[0] - v.cx + v.R, v.home[1] - v.cy + v.R, 6), Lt = snap(...cell(v.lot.x, v.lot.y), 6); if (!V || !Lt) continue;
+  const wet = []; for (let j = 1; j < N - 1; j++) for (let i = 1; i < N - 1; i++) if (ok(i, j) && v.rows[j][i] !== 'b' && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => 'wb'.includes(v.rows[j + b][i + a]))) wet.push([i, j]);
+  if (!wet.length) for (const [i, j] of [[110, 0], [-110, 0], [0, 110], [0, -110]]) { const q = snap(V[0] + i, V[1] + j, 5); if (q) { wet.push(q); break; } }   // 지도에 물이 없는 다섯 마을 — 110걸음 밖에 물이 있다고 본다(T2481 과 같음)
+  const vilF = field(v, [V]), can = (c) => c && vilF[c[1] * N + c[0]] < 1e9, treesAll = v.res.filter((r) => r[0] === 'tree').map((r) => snap(...cell(r[1], r[2]), 2)).filter(can), rocks = v.res.filter((r) => r[0] === 'rock').map((r) => snap(...cell(r[1], r[2]), 2)).filter(can), trees = treesAll.filter((q, i) => i % 5), bush = treesAll.filter((q, i) => i % 5 === 0), key = (c) => c[1] * N + c[0];
+  if (!trees.length) continue;
+  const waterF = field(v, wet), wp = wet.map(pt), G = { vil: V, vilF, hearth: Object.assign(pt(V), { F: vilF }), waterF, trees: trees.map(pt), treeF: field(v, trees), bushF: field(v, bush.length ? bush : trees), wAt: (m) => { let b = null; for (const q of wp) { const d = Math.hypot(q.x - m.x, q.y - m.y); if (!b || d < b.d) b = { x: q.x, y: q.y, d, adj: false }; } return b; } };
+  if (!(waterF[key(V)] < 1e9)) continue;
+  const FC = new Map(), fld = (c) => { const k = key(c); if (!FC.has(k)) FC.set(k, field(v, [c])); return FC.get(k); };   // 같은 자리는 한 번만 셈
+  const near1 = (L, c, k) => { const D = fld(c); return L.slice().sort((a, b) => D[key(a)] - D[key(b)]).filter((q) => D[key(q)] < 1e9)[k] || c; }, nomOf = (LL) => { let a = V; for (const l of LL) { const D = fld(l.c); l.nom = D[key(a)] / 20 + l.act; a = l.c; } return LL; };
+  G.fld = fld;
+  for (const kind of ['집', '이웃']) for (const side of [0, 1]) {
+    let LL = [];
+    if (kind === '집') { const rk = rocks.length ? rocks : trees; LL = [[V, 60, 0], [near1(trees, Lt, side), 20, 10], [near1(trees, Lt, 3 + side), 20, 20], [near1(rk, Lt, side % rk.length), 30, 45], [Lt, 60, 5], [near1(trees, Lt, 6 + side), 40, 25], [Lt, 60, 5], [near1(rk, Lt, (1 + side) % rk.length), 30, 25], [Lt, 60, 5], [near1(trees, Lt, 9), 40, 20], [Lt, 60, 0], [V, 60, 0]]; for (const l of [1, 2, 3]) LL = LL.concat(LL.slice(1, 12)); }
+    else { const far = [0, 1, 2, 3].map((q) => { const a = (q * 90 + side * 45) * Math.PI / 180; for (let r = 130; r > 30; r -= 10) { const c = snap(V[0] + Math.round(Math.cos(a) * r), V[1] + Math.round(Math.sin(a) * r), 4); if (can(c)) return c; } return V; }); LL = far.concat(far, far, far, far, far, far, far).map((c) => [c, 5, 0]); }
+    LL = LL.map(([c, act, kg]) => ({ c, act, kg })); nomOf(LL); let s = 0; const legs = []; let goal = 0; for (const l of LL) { if (s > 3900) break; s += l.nom; if (s >= 1500 && !goal) goal = legs.length + 1; legs.push(Object.assign(pt(l.c), l)); }
+    const x = { v: v.name, season, kind, side, goal, nom: +(s / 60).toFixed(1), water: Math.round(waterF[key(V)] / 10) }; for (const [n, C] of SRC) { if (LOG) console.log('##', n, v.name, kind, side); try { x[n] = run(C, v, G, { kind, legs, goal }); } catch (e) { x[n] = { why: '오류 ' + e.message }; if (LOG) console.log(e.stack); } } rows.push(x);
+  }
+}
+fs.writeFileSync(process.env.OUT || '/dev/stdout', rows.map((r) => JSON.stringify(r)).join('\n') + '\n');
