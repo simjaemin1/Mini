@@ -3822,6 +3822,7 @@ function onbWordsApply(I, p, s, arr, homeName, off) {
 // 입력 한 벌 — 이미 있는 전역에서 **읽기만** 한다(좌표: 서버가 주는 것은 존 로컬 → 1차 존 오프셋을 더해 절대).
 function onbNextInputs() {
   const c = (typeof conns !== 'undefined' && typeof primaryZoneId !== 'undefined') ? conns.get(primaryZoneId) : null;
+  onbResSweep(c);   // ★[T2499]
   const I = {
     state: onbGuessState(c, onbState, onbGreetGot), arrive: onbArrive, greet: onbGreetGot,
     nearVid: (typeof evNearVid !== 'undefined') ? evNearVid : null,
@@ -4642,7 +4643,15 @@ function onbResSeenNote(id, type, x, y) { if (id != null) onbResSeen.set(id, { t
 function onbResStill(c, id, q, twig) {
   const r = c.resources.get(id); if (r) return r.hp > 0 && !r.wsOff && (!r.bsOff || !!(twig && r.bsTwig));
   const me = myAbsPredicted, vr = (typeof window !== 'undefined' && +window.__resViewR) || 0;
-  return Date.now() - q.t <= ONB_SEEN_MS && !(Math.abs(q.x - me.x) < vr && Math.abs(q.y - me.y) < vr);   // [T1310 클라 시계]
+  const ok = Date.now() - q.t <= ONB_SEEN_MS && !(Math.abs(q.x - me.x) < vr && Math.abs(q.y - me.y) < vr);   // [T1310 클라 시계]
+  if (!ok) onbResSeen.delete(id);   // 그리는 상자 안인데 없다 = 베였다 — 상자를 벗어나도 다시 떠올리지 않게 지운다
+  return ok;
+}
+//   가던 것 · 본 것이 베여 없어졌으면 그 곁에 있을 때 지운다 — 칸이 다른 일을 말하는 사이 멀어지면 아직 있는 줄 안다(칸 입력을 만들 때마다 · 작은 표만 훑음)
+function onbResSweep(c) {
+  if (!c || !c.resources || typeof myAbsPredicted === 'undefined' || !myAbsPredicted) return;
+  for (const [k, L] of onbResAim) if (!onbResStill(c, L.id, L, true)) onbResAim.delete(k);
+  for (const [id, q] of onbResSeen) onbResStill(c, id, q, true);
 }
 //   선 칸(가운데가 물 · 바위라 지도에 없으면 길이 있는 곁 칸)의 한가운데 | null
 function onbRoundMid(at, me, cell) {
@@ -4651,7 +4660,7 @@ function onbRoundMid(at, me, cell) {
   return b;
 }
 //   걸음 지도에서 말할 쪽 — 여덟 쪽 낱말로 곧게 걸어 본 끝에서만 고른다 → { dir, steps } | null
-function onbRoundSay(at, me, cell, land, words) {
+function onbRoundSay(at, me, cell, land, words, was) {
   const F = Math.floor, A = new Map(), L = []; let lo = Infinity;
   for (let k = 0; k < 64; k++) { const a = k * Math.PI / 32, x = Math.cos(a), y = Math.sin(a), w = words(x, y), o = A.get(w) || { x: 0, y: 0 }; o.x += x; o.y += y; A.set(w, o); }
   for (const [w, o] of A) {
@@ -4662,8 +4671,9 @@ function onbRoundSay(at, me, cell, land, words) {
       lo = Math.min(lo, k + d); L.push({ dir: w, k, sum: k + d });
     }
   }
-  if (!L.length) { const mid = me.mid ? null : onbRoundMid(at, me, cell); return mid ? onbRoundSay(at, mid, cell, land, words) : null; }   // 칸 모서리에 붙어 서서 한 걸음도 안 떼어지면 그 칸 한가운데서 본 쪽(벽은 미끄러져 지난다)
-  let b = null; for (const q of L) if (q.sum <= lo + q.k / 4 && (!b || q.k > b.k || (q.k === b.k && q.sum < b.sum))) b = q;
+  if (!L.length) { const mid = me.mid ? null : onbRoundMid(at, me, cell); return mid ? onbRoundSay(at, mid, cell, land, words, was) : null; }   // 칸 모서리에 붙어 서서 한 걸음도 안 떼어지면 그 칸 한가운데서 본 쪽(벽은 미끄러져 지난다)
+  let b = null; const more = (q, b) => !b || (q.dir === was) - (b.dir === was) || q.k - b.k || b.sum - q.sum;   // 방금 말한 쪽(was)이 아직 되면 그 쪽부터 — 걸음이 비슷한 두 길 사이를 안 오간다
+  for (const q of L) if (q.sum <= lo + q.k / 4 && more(q, b) > 0) b = q;
   return b ? { dir: b.dir, steps: Math.max(1, Math.round(b.sum)) } : null;
 }
 //   spots = 가려는 자리들(절대 px) · slot = 지도를 둘 이름. 선 자리가 지도 안이고 길이 이어져 있으면 지도를 안 옮긴다 — 옮기면 가던 것이 지도 밖으로 빠져 말이 바뀐다
@@ -4682,7 +4692,7 @@ function onbRoundTo(c, slot, spots, words) {
   if (G && (G.c !== c || Math.max(Math.abs(mx - G.x), Math.abs(my - G.y)) > ONB_ROUND_R - ONB_ROUND_EDGE)) G = null;
   if (G) { S = make(G.x, G.y); if (S.key !== G.key) G.at = onbLotField(S.seeds.filter(([x, y]) => !wall(x, y)), G.x, G.y, ONB_ROUND_R, wall); G.key = S.key; }
   if (!G || (!onbRoundMid(G.at, me, cell) && (G.x !== mx || G.y !== my))) { S = make(mx, my); onbRoundM.set(slot, G = { key: S.key, c, x: mx, y: my, at: onbLotField(S.seeds.filter(([x, y]) => !wall(x, y)), mx, my, ONB_ROUND_R, wall) }); if (onbRoundM.size > 8) onbRoundM.delete(onbRoundM.keys().next().value); }
-  return S.n ? onbRoundSay(G.at, me, cell, land, words) : null;
+  const r = S.n ? onbRoundSay(G.at, me, cell, land, words, G.dir) : null; G.dir = r && r.dir; return r;
 }
 function onbRoundOk(c, words) { return !!(typeof myAbsPredicted !== 'undefined' && myAbsPredicted && words && typeof CL_BUILDING_SIZE !== 'undefined' && CL_BUILDING_SIZE > 0 && c && c.resources && c.meta && typeof isTerrainBlockedAtAbs === 'function'); }
 function onbResRound(c, types, words) {
@@ -4698,6 +4708,13 @@ function onbResRound(c, types, words) {
   const r = spots.length ? onbRoundTo(c, types.join(), spots, words) : null;
   onbRoundA = { c, k: [types.join(), Math.floor(me.x / cell), Math.floor(me.y / cell), c.resources.size, onbResSeen.size].join('|'), t: now, r }; return r;
 }
+const onbResNo = new Set();   // 곧게는 보이나 둘레에서 걸어 닿지 못한다고 셈한 것(id)
+//   손이 닿을 거리에 설 마른 칸이 있나
+function onbResStand(q) {
+  const cell = CL_BUILDING_SIZE, F = Math.floor, x = F(q.x / cell), y = F(q.y / cell);
+  for (let j = y - 1; j <= y + 1; j++) for (let i = x - 1; i <= x + 1; i++) { const px = (i + 0.5) * cell, py = (j + 0.5) * cell; if (Math.hypot(px - q.x, py - q.y) <= ONB_STAND * cell && !isTerrainBlockedAtAbs(px, py)) return true; }
+  return false;
+}
 // ★★[T2499 2027-01-02 · PM 카드] 가던 나무 · 바위 · 덤불을 붙든다.
 //   뿌리(여름 어촌1 움집 셈 · 보고/T2499): 칸은 곧게 걸어 닿는 것 가운데 가장 가까운 것을 말한다. 덤불 23걸음으로 다가가다 물이 줄을 가리면 그것을 못 본 체하고 49걸음 밖 다른 덤불을 말하고,
 //     그리로 몇 걸음 가면 먼저 것이 다시 보인다 — 마흔 분까지 오갔다.
@@ -4707,6 +4724,7 @@ function onbResHold(c, types, o, words) {
   let r = onbNearRes(c, types, o);
   if ((o && (o.many || o.rank || o.view || (o.skip && o.skip.size))) || !onbRoundOk(c, words)) return r;
   onbScoutNote(c);
+  for (let n = 0; r && !r.cut && !r.land && n < 4 && (onbResNo.has(r.id) || !onbResStand(r)); n++) { (o = Object.assign({}, o, { skip: new Set((o && o.skip) || []) })).skip.add(onbFoodKey(r)); r = onbNearRes(c, types, o); }   // 손이 닿을 자리에 못 서는 것(물 한가운데)은 건너뛴다
   const slot = types.join() + (o && o.twig ? '|t' : ''), cell = CL_BUILDING_SIZE, me = myAbsPredicted, go = !!(r && !r.cut && !r.land), L = onbResAim.get(slot);
   onbHeldA.delete(slot);
   const keep = () => { if (go) onbResAim.set(slot, { id: r.id, x: r.x, y: r.y, type: r.type, c, t: Date.now() }); return r; };   // [T1310 클라 시계]
@@ -4717,7 +4735,7 @@ function onbResHold(c, types, o, words) {
   if (go && (r.d <= 2 * cell || far > r.d + ONB_HOLD_GAIN * cell)) return keep();   // 바로 곁 · 곧은 거리로도 더 멂
   const open = !onbLineCut(L); if (open && go && r.d < far) return keep();   // 둘 다 곧게 닿으면 가까운 쪽
   const w = onbRoundTo(c, '>' + slot, [L], words);
-  if (!w) { onbResAim.delete(slot); return keep(); }
+  if (!w) { onbResAim.delete(slot); onbResNo.add(L.id); return go && r.id === L.id ? onbResHold(c, types, o, words) : keep(); }
   if (open) return { id: L.id, x: L.x, y: L.y, type: L.type, d: far };   // 더 먼 것이 왔으면 가던 것이 이쪽에서만 물가라 뒤로 밀린 것이다 — 단추가 그것을 지목하므로(`gather{resId}`) 물가여도 캐진다
   if (go && r.d / cell + ONB_HOLD_GAIN < w.steps) return keep();
   if (c.resources.has(L.id)) L.t = Date.now();   // [T1310 클라 시계]
