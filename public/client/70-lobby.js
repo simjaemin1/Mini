@@ -5140,6 +5140,7 @@ const ONB_REACH_KINDS = { spot: 1, pile: 1, home: 1, lot: 1, stash: 1, trip: 1, 
 //   ③ 촌장에게 듣거나 내러 가는 길: 마을이 먹을 것 · 물보다 가까움. 셋 다 걷는 길 답이 있으면 그 걸음, 없으면 곧은 거리.
 //   ④ ★[T2488] 이웃 마을에 낼 것을 다 지고 가는 길: 그 마을이 먹을 것 · 물보다 가까움(보고/T2484 ㉱ — 82 ~ 235걸음 앞에서 돌아서 한 번에 8 ~ 15분). 걸음 = 칸이 말하던 길 답
 //   ⑤ ★[T2496 2027-01-01 · PM 카드] 가서 구할 이웃 길: 남은 길 < 먹을 것 · 물까지 왕복(보고/T2496 — 겨울 임업2 가 306걸음 남기고 584걸음을 되돌아 28분을 버렸다). 먹을 것 · 물이 예순 걸음 안이면 들러서 먹고 간다
+//   ⑥ ★[T2496] 이웃 길 위에서 추위가 오면 되돌아갈 쉼터 · 불과 남은 길을 견준다 — 모든 마을에 쉼터가 있으므로 더 가까운 쪽이 따뜻한 곳이다(첫 60분 판: 452걸음 남기고 482걸음을 되돌았다)
 //   급한 몸 = 배고픔 2단계 · 목마름은 체력이 깎이는 단계(목마름 칸은 2단계에서야 물을 말하므로 2단계를 급하다 하면 이 견줌이 설 자리가 없다). 먼저 다녀온 뒤 먹을 것 · 물에 닿을 때까지 그 단계로 내려가지 않을 때만.
 const ONB_NEAR_CLAIM = 3, ONB_NEAR_DROP = 12, ONB_NEAR_UNLOAD = 6;   // 초 — 터 잡기 단추 · 내려놓고 도로 줍기 단추 넷(나무 · 돌 둘씩) · 집터에 내려놓기 단추 둘(손님 60분 판: 단추 하나 3초)
 const ONB_NEAR_FLOOR = { hunger: 26.25, thirst: 12.2 };   // 급한 단계로 들어서는 값 = 서버 `body.js` 100 × (1 − 문턱 − 되돌이 폭) · 같은지 `test-t2481-near-first` 가 본다
@@ -5175,10 +5176,11 @@ function onbNearFirst(I, q) {   // 배고픔 · 목마름이 끊은 일이 더 �
   const B = I && I.bodyNeed, s = I && I.state, me = I && I.me; if (!q || !B || !s || !me) return null;
   const now = Date.now(), rH = onbNearRate('hunger', I.hunger, now), rT = onbNearRate('thirst', I.thirst, now);   // [T1310 클라 시계] 지켜본 동안만
   const need = q.body || ((q.selfFood || q.guestFood) && (B.hunger | 0) >= 1 ? 'hunger' : ''), C = I.carry, bag = I.bag || {}, cost = onbLotHold(I);
-  if ((need !== 'hunger' && need !== 'thirst') || (B.hunger | 0) >= ONB_BODY_STEP || (B.thirst | 0) >= ONB_BODY_DRAIN || (B.cold | 0) >= ONB_BODY_STEP || onbSickRest(I) || q.btn === 'eat') return null;
+  if ((need !== 'hunger' && need !== 'thirst' && need !== 'cold') || (B.hunger | 0) >= ONB_BODY_STEP || (B.thirst | 0) >= ONB_BODY_DRAIN || (need !== 'cold' && (B.cold | 0) >= ONB_BODY_STEP) || onbSickRest(I) || q.btn === 'eat') return null;
   const full = !!cost && Object.keys(cost).every((k) => Math.floor(bag[k] || 0) >= (cost[k] | 0)), load = need === 'thirst' && !!I.packLot && !I.packLot.on && !!C && C.mv < ONB_CARRY_SLOW;
   const go0 = I.trip && !I.trip.back && !onbTripHas(I, I.trip) && I.nearVid !== s.vid ? I.trip : null;   // ★[T2496] 가서 구할 손님도
   const T = I.trip && !I.trip.back && onbTripHas(I, I.trip) ? I.trip : go0;
+  if (need === 'cold' && (!T || I.nearVid === T.vid)) { onbNearGo = ''; return null; }   // ★[T2496] 추위는 이웃 길 위에서만 견준다
   if (!full && !load && !T && !onbHeardOld(I, s.vid) && !onbHasAsk(I, s)) { onbNearGo = ''; return null; }   // 싼 거르기
   const J = Object.assign({}, I, { bodyNeed: null, mealGo: false }), p = onbNextPlan0(J), F = (T && q.holdMore) ? null : onbNearAt(I, q), f = F ? F.steps : ONB_NEAR_FAR, cell = I.wordsCell > 0 ? I.wordsCell : 32;
   //   ★[T2487] 낼 나무를 지키느라 불에 쓸 나무를 더 모으는 걸음(`holdMore`)이면 먹을 데를 모르는 것과 같게 본다 — 앞의 나무까지 걸음으로 견주면 나무와 이웃 마을 사이를 몇 초마다 되돌았다(온 마을 셈)
@@ -5197,6 +5199,7 @@ function onbNearFirst(I, q) {   // 배고픔 · 목마름이 끊은 일이 더 �
   } else if (T && p.tripStep && p.trip && p.trip.vid === T.vid && !p.trip.back && !p.tripGet && (p.deliver || p.gate === T.vid || I.nearVid === T.vid)) {
     const a = I.anchor ? I.anchor(T.vid) : null, w = onbTripWay(I, T.from != null ? T.from : s.vid, T.vid, T.name), at = I.nearVid === T.vid ? { steps: 0 } : (w.reach || !w.none) ? onbNearAt(I, { reach: w.reach, target: w.reach ? null : w.target }) : null;
     if (!a || !at) return null;
+    if (need === 'cold') { if (!(f > 0) || !(at.steps < f * (onbNearGo === 'warm' ? 1.2 : 1))) { onbNearGo = ''; return null; } onbNearGo = p.nearFirst = 'warm'; if (Array.isArray(p.guide)) p.guide = p.guide.concat([' 몸이 춥지만 되돌아가는 것보다 그 마을 쉼터가 더 가깝습니다.']); return p; }   // ★[T2496] 모든 마을에 쉼터가 있다 — 더 가까운 따뜻한 곳으로
     go = at.steps; kind = 'nbr'; sec = (go + from(a, go)) / v; was = [at.steps, f];
     if (T === go0) { if (I.nearVid === T.vid || f <= ONB_WAY_EAT) return null; kind = 'way'; sec = (go + Math.min(ONB_NEAR_FAR, from(a, go))) / v; was = [go, 2 * f]; }   // ★[T2496] 구하러 가는 길 — 남은 길이 먹으러(마시러) 다녀오는 길보다 짧고 급한 몸이 되기 전에 닿으면 되돌지 않고 마저 간다(마을 둘레에는 먹을 것 · 물이 있다고 본다)
   } else if (p.askAgain || p.deliver) {
