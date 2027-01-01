@@ -33211,43 +33211,43 @@
    "core": true,
    "why": "core"
   },
-  "test-t2499-hold-aim.js": {
+  "test-t2498-door-meal.js": {
    "cls0": "가",
    "runs": [
     {
      "rc": 0,
-     "secs": 3.3,
+     "secs": 0.3,
      "green": true,
      "fails": []
     },
     {
      "rc": 0,
-     "secs": 2.8,
+     "secs": 0.3,
      "green": true,
      "fails": []
     },
     {
      "rc": 0,
-     "secs": 2.7,
+     "secs": 0.3,
      "green": true,
      "fails": []
     },
     {
      "rc": 0,
-     "secs": 2.6,
+     "secs": 0.3,
      "green": true,
      "fails": []
     },
     {
      "rc": 0,
-     "secs": 2.7,
+     "secs": 0.3,
      "green": true,
      "fails": []
     }
    ],
    "dyn": "가",
    "cls": "가",
-   "maxSec": 3.3,
+   "maxSec": 0.3,
    "same5": true,
    "core": true,
    "why": "core"
@@ -35975,6 +35975,47 @@
     "spawnSync node"
    ],
    "srv": true
+  },
+  "test-t2499-hold-aim.js": {
+   "cls0": "가",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 3.3,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 2.8,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 2.7,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 2.6,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 2.7,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "가",
+   "cls": "가",
+   "maxSec": 3.3,
+   "same5": true,
+   "core": true,
+   "why": "core"
   }
  },
  "at": "2027-01-01"
