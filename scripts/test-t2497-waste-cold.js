@@ -59,7 +59,7 @@ const SAY = [   // [이름, 물음, 두고 간 것]
 ];
 const say = (src) => { const C = client(src); return SAY.map(([, o]) => drops(C, o).L.join(' · ')); };
 const got = say(LSRC); SAY.forEach(([n, , w], i) => ok(got[i] === w, n, got[i] || '말없음'));
-{ const g = drops(client(LSRC), SAY[0][1]).G; ok(/237걸음/.test(g[0]) && /stone 5개는 움집에도 연장에도 더 들지 않으니/.test(g[0]) && /다시 얻을 수 있습니다/.test(g[0]) && g.every((t) => !/[*`]/.test(t)), '① 글 — 걸음 · 두고 갈 것 · 까닭', g[0]); }
+{ const g = drops(client(LSRC), SAY[0][1]).G; ok(/다음 걸음은 237걸음이고 거기서 집터까지는 297걸음/.test(g[0]) && /stone 5개는 움집에도 연장에도 더 들지 않으니/.test(g[0]) && /다시 얻을 수 있습니다/.test(g[0]) && g.every((t) => !/[*`]/.test(t)), '① 글 — 걸음 · 두고 갈 것 · 까닭', g[0]); }
 
 // ④ 따로 센 초 — 갈대까지 갔다 풀 셋을 지고 집터로
 { const C = client(LSRC); let n = 0, bad = 0, again = 0, least = 1e9; const sec = (b, f, r) => (f / mul(kgOf(b) + r) + (f + 60) / mul(kgOf(b) + r + 3 * W.fiber)) / 2;

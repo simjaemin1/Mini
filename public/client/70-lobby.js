@@ -5075,7 +5075,7 @@ function onbWasteOff(I, p) {
     const n = Math.min(r.n, 99, Math.floor(I.bag[r.k] || 0) - (ONB_PACK_KEEP[r.k] | 0)); if (!(n > 0) || !(sec(0) - sec(n * r.w) >= ONB_HAUL_BTN)) continue;
     const ko = I.itemKo ? I.itemKo(r.k) : String(r.k), what = `${ko} ${n}개`;
     return { stage: 'self', item: '무거운 짐 내려놓기', place: p.place, target: null, payPack: true, waste: true, btn: 'drop', btnLabel: `${what} 내려놓기`, dropLot: { item: r.k, n },
-      guide: [`짐이 무거워 걸음이 느립니다(짐 ${Math.round(C.kg)} kg · 가벼울 때 ${Math.round(C.cap)} kg). 다음 걸음은 ${Math.round(f)}걸음입니다. ${what}는 움집에도 연장에도 더 들지 않으니 여기 내려놓고 가십시오. 땅에 둔 짐은 시간이 지나면 사라지지만 둘레에서 다시 얻을 수 있습니다.`] };
+      guide: [`짐이 무거워 걸음이 느립니다(짐 ${Math.round(C.kg)} kg · 가벼울 때 ${Math.round(C.cap)} kg). 다음 걸음은 ${Math.round(f)}걸음이고 거기서 집터까지는 ${Math.round(back)}걸음입니다. ${what}는 움집에도 연장에도 더 들지 않으니 여기 내려놓고 가십시오. 땅에 둔 짐은 시간이 지나면 사라지지만 둘레에서 다시 얻을 수 있습니다.`] };
   }
   return null;
 }
