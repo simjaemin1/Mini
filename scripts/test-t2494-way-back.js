@@ -35,8 +35,8 @@ ok(T.b(R), '② 이웃끼리 — 120걸음 더 먼 마을의 나무 하나보다
 ok(T.c(R), '③ 집 선 사람 · 이웃에서 이웃으로는 종전 셈', J([R.own, R.ret]));
 ok(T.d(R), '④ 거리를 늘리면 꼭 한 번 바뀜 · 나선 길은 그대로', J([R.line.indexOf('ore_obsidian') * 50 + 100, R.go]));
 console.log('\n미끼');
-const bait = (a, b, f, m) => { const s = LB.swap(LSRC, a, b); let red = false; try { red = s.n === 1 && !f(run(s.src)); } catch (e) { red = false; } ok(red, m, `${s.n}`); };
-bait('(bare ? onbTripRet(I, c.r, from) : 0)', '0', T.a, '미끼 ㉠ 되걷는 몫을 뺌 → ① 빨강 — 바꾼 자리 1곳');
-bait('(onbNoLot(I, I.state) && from === I.state.vid ?', '(from === I.state.vid ?', T.c, '미끼 ㉡ 집 선 사람도 침 → ③ 빨강 — 바꾼 자리 1곳');
-bait('trip: true, sec: t.all', 'trip: true, sec: t.sec', T.a, '미끼 ㉢ 제 마을 것과 견줄 때 뺌 → ① 빨강 — 바꾼 자리 1곳');
+const bait = (a, b, f) => { const s = LB.swap(LSRC, a, b); let red = false; try { red = s.n === 1 && !f(run(s.src)); } catch (e) { red = false; } return [red, `${s.n}`]; };
+let b = bait('(bare ? onbTripRet(I, c.r, from) : 0)', '0', T.a); ok(b[0], '미끼 ㉠ 되걷는 몫을 뺌 → ① 빨강 — 바꾼 자리 1곳', b[1]);
+b = bait('(onbNoLot(I, I.state) && from === I.state.vid ?', '(from === I.state.vid ?', T.c); ok(b[0], '미끼 ㉡ 집 선 사람도 침 → ③ 빨강 — 바꾼 자리 1곳', b[1]);
+b = bait('trip: true, sec: t.all', 'trip: true, sec: t.sec', T.a); ok(b[0], '미끼 ㉢ 제 마을 것과 견줄 때 뺌 → ① 빨강 — 바꾼 자리 1곳', b[1]);
 console.log(`\n${fail ? '✗' : '✓'} ${pass} 통과 · ${fail} 실패`); process.exit(fail ? 1 : 0);
