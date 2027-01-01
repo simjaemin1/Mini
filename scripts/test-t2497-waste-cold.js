@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @regress
-// @bait 9
+// @bait 10
 // === scripts/test-t2497-waste-cold.js — 다 만들고 남은 돌은 선 자리에 두고 간다 · 추운데 쉼터가 멀면 가까이에 모닥불 (T2497) ===
 // ★왜 [지시 T2497 · 보고/T2493 5절 ③] 짐 덜기 칸이 제 집터 위에서만 서서, 임업1 손님이 남은 돌 다섯(20 kg)을 진 채 237걸음 밖 갈대밭을 오갔다. 추우면 거리와 상관없이 쉼터로 보내, 봄 광산4 손님이 642걸음을 되돌아갔다.
 // 제품 칸(`onbPayPack` · `onbNextPlan`)을 vm 에 그대로 올려 부른다. 단계 재료 · 무게 · 걸음 곡선은 서버 표.
@@ -103,10 +103,11 @@ const TS = { vid: 2, name: '저쪽', item: 'stone', n: 13, t: 1, from: 1 }, onWa
   c.p = { stage: 'quest', tripStep: true, trip: TS, gate: 2, item: '저쪽 마을로 가기', guide: ['저쪽 마을은'], reach: 'trip' }; return c; };
 const wayAsk = (C, o) => { const c = C.I(onWay(o)); C.X.__a = c; C.X.__p = onWay(o).p; C.X.__o = o.near || ''; const r = vm.runInContext('(() => { const f = onbNextPlan0; onbNearGo = __o; onbNextPlan0 = (I) => (I.bodyNeed && I.bodyNeed.cold ? f(I) : Object.assign({}, __p)); try { return onbNextPlan(__a); } finally { onbNextPlan0 = f; } })()', C.X); return r.nearFirst === 'warm' ? '이웃' : kind(r); };
 const ROAD = [
-  ['⑦ 나무 셋 · 이웃 150걸음 앞 · 쉼터 600걸음 뒤', { go: 150, sh: 600, bag: W3 }, '불'],
-  ['⑦ 빈손 · 나무 15걸음 · 이웃 400걸음 앞 · 쉼터 560걸음 뒤', { go: 400, sh: 560, tx: 15, ty: 0 }, '나무'],
-  ['⑦ 빈손 · 나무 모름 · 이웃 400걸음 앞 · 쉼터 560걸음 뒤', { go: 400, sh: 560 }, '이웃'],
-  ['⑦ 빈손 · 나무 15걸음 · 이웃 20걸음 앞', { go: 20, sh: 560, tx: 15, ty: 0 }, '이웃'],
+  ['⑦ 빈손 · 나무 15걸음 · 이웃 484걸음 앞 · 쉼터 469걸음 뒤(겨울 임업2) — 마저 감', { go: 484, sh: 469, tx: 15, ty: 0 }, '이웃'],
+  ['⑦ 같은 자리인데 체력이 깎이는 추위 — 불', { go: 484, sh: 469, tx: 15, ty: 0, st: 3 }, '나무'],
+  ['⑦ 체력이 깎이는 추위 · 나무 셋 · 이웃 150걸음 앞 · 쉼터 600걸음 뒤', { go: 150, sh: 600, bag: W3, st: 3 }, '불'],
+  ['⑦ 이웃 800걸음 앞 · 쉼터 300걸음 뒤 · 나무 15걸음 — 어느 쪽도 멀면 불', { go: 800, sh: 300, tx: 15, ty: 0 }, '나무'],
+  ['⑦ 체력이 깎이는 추위 · 나무 15걸음 · 이웃 20걸음 앞', { go: 20, sh: 560, tx: 15, ty: 0, st: 3 }, '이웃'],
 ], road = (src) => { const C = client(src); return ROAD.map(([, o]) => wayAsk(C, o)); }, RG = road(LSRC); ROAD.forEach(([n, , w], i) => ok(RG[i] === w, `${n} → ${w}`, RG[i]));
 function wayFlips(src) { const C = client(src), R = { n: 0, most: 0, fire: 0, near: 0, shel: 0, stuck: 0 }; for (const st of [2, 3]) for (const go of [60, 150, 300, 500]) for (const sh of [60, 150, 300, 500]) for (const tx of [5, 30, 60]) for (const ty of [-90, -40, 0, 40]) { let p = { x: SITE.x, y: SITE.y }, was = '', f = 0, cg = false, ng = '', i = 0; R.n++; const V = E(0, -go), Q = E(0, sh), t = E(tx, ty);
     for (; i < 400; i++) { const k = wayAsk(C, { at: p, go, sh, tx, ty, st, was: cg, near: ng }), to = k === '나무' ? t : k === '이웃' ? V : Q, d = Math.hypot(to.x - p.x, to.y - p.y); cg = k === '나무' || k === '불'; ng = k === '이웃' ? 'warm' : ''; if (was && was !== k) f++; was = k; if (d < (k === '이웃' ? 10 : 2) * S) break; p = { x: p.x + (to.x - p.x) / d * 2 * S, y: p.y + (to.y - p.y) / d * 2 * S }; }
@@ -124,6 +125,7 @@ z = bait(b('if (near) return near;', ''), (s) => red(chill(s), COLD), (r) => r.l
 z = bait(b('!(sec + (I.coldGo ? 0 : ONB_COLD_SPARE) < steps / onbNearSps(I, 0))', 'false'), (s) => red(chill(s), COLD), (r) => r.includes('⑤ 나무 셋 · 쉼터 20걸음')); ok(z[0], '미끼 ㉥ 걷는 초를 안 견줌 → ⑤ 가까운 쉼터 빨강 — 바꾼 자리 1곳', z[1]);
 z = bait(b('return q ? sec + q.steps / sps : null;', 'return sec;'), (s) => red(chill(s), COLD), (r) => J(r) === '["⑤ 마을 땅 안 · 빈 땅 150걸음 · 쉼터 160걸음"]'); ok(z[0], '미끼 ㉦ 마을 땅을 안 침 → ⑤ 먼 빈 땅 빨강 — 바꾼 자리 1곳', z[1]);
 z = bait(b('(I.coldGo ? 0 : ONB_COLD_SPARE)', 'ONB_COLD_SPARE'), (s) => [kind(ask(client(s), { sh: 70, tree: 10, go: true }))], (r) => r[0] === '쉼터'); ok(z[0], '미끼 ㉧ 나선 뒤에도 여유를 물음 → ⑥ 빨강 — 바꾼 자리 1곳', z[1]);
-z = bait(b('if (p.coldFire) return { x: me.x, y: me.y, steps: p.coldWay };', ''), (s) => red(road(s), ROAD), (r) => r.includes('⑦ 나무 셋 · 이웃 150걸음 앞 · 쉼터 600걸음 뒤')); ok(z[0], '미끼 ㉨ 놓는 초를 안 말함 → ⑦ 가진 나무를 두고 마을로 감 빨강 — 바꾼 자리 1곳', z[1]);
+z = bait(b('if (p.coldFire) return { x: me.x, y: me.y, steps: p.coldWay };', ''), (s) => red(road(s), ROAD), (r) => r.includes('⑦ 체력이 깎이는 추위 · 나무 셋 · 이웃 150걸음 앞 · 쉼터 600걸음 뒤')); ok(z[0], '미끼 ㉨ 불의 걸음을 안 말함 → ⑦ 가진 나무를 두고 마을로 감 빨강 — 바꾼 자리 1곳', z[1]);
+z = bait(b('>= ONB_BODY_DRAIN ? sec * onbNearSps(I, 0) : steps,', '>= 0 ? sec * onbNearSps(I, 0) : steps,'), (s) => red(road(s), ROAD), (r) => r.some((x) => /겨울 임업2/.test(x))); ok(z[0], '미끼 ㉩ 덜 추울 때도 불부터 → ⑦ 마저 갈 이웃 길 빨강 — 바꾼 자리 1곳', z[1]);
 console.log(`\n${fail ? '✗' : '✓'} ${pass} 통과 · ${fail} 실패`);
 process.exit(fail ? 1 : 0);

@@ -1636,7 +1636,7 @@ function onbColdFire(I, K, steps, at) {   // 쉼터(걸음 수)보다 모닥불�
   const sec = onbColdFireSec(I); if (sec == null || !(sec + (I.coldGo ? 0 : ONB_COLD_SPARE) < steps / onbNearSps(I, 0))) return null;
   const fp = onbFirePlan(Object.assign({}, I, { myFire: null, fireSpot: I.fireSpot ? (q) => I.fireSpot(q, true) : null }), K); if (!fp || fp.noTree) return null;
   const a = (fp.target && fp.noun) ? at(fp.noun, fp.target) : null;
-  return Object.assign(fp, { body: 'cold', coldFire: true, coldWay: sec * onbNearSps(I, 0), where: a ? a.where : null, guide: [`몸이 춥습니다. 쉼터는 ${Math.round(steps)}걸음이라 가까이에 모닥불을 피우는 편이 빠릅니다. ${a ? a.txt : ''}`].concat(fp.guide || []) });
+  return Object.assign(fp, { body: 'cold', coldFire: true, coldWay: ((I.bodyNeed || {}).cold | 0) >= ONB_BODY_DRAIN ? sec * onbNearSps(I, 0) : steps, where: a ? a.where : null, guide: [`몸이 춥습니다. 쉼터는 ${Math.round(steps)}걸음이라 가까이에 모닥불을 피우는 편이 빠릅니다. ${a ? a.txt : ''}`].concat(fp.guide || []) });
 }
 // ★[T2173] "쉬어 가기" 아래 한 줄 — 몸이 멀쩡하고(단계 0 · 1) 가방에 먹을 것이 없으면 다음에 떨어질 것(먹을 것)을 미리: 본 덤불(남의 땅 밖 · 곧게 닿는 것 · `onbNearRes`) 쪽 + 걸음
 //   가방에 먹을 것이 있거나 덤불이 안 보이면 null(종전 칸 그대로 · 바이트 같음).
@@ -5206,7 +5206,7 @@ const ONB_NEAR_CLAIM = 3, ONB_NEAR_DROP = 12, ONB_NEAR_UNLOAD = 6;   // 초 — 
 const ONB_NEAR_FLOOR = { hunger: 26.25, thirst: 12.2 };   // 급한 단계로 들어서는 값 = 서버 `body.js` 100 × (1 − 문턱 − 되돌이 폭) · 같은지 `test-t2481-near-first` 가 본다
 const ONB_NEAR_SPARE = 3, ONB_NEAR_RATE = { hunger: 0.056, thirst: 0.1 };   // 그 값 위로 남길 몫 · 1초에 깎이는 몫(손님 60분 판에서 본 가장 빠른 빠르기 — 더 빨리 깎이면 본 값)
 const ONB_NEAR_FAR = 155;   // 먹을 것 · 물 자리를 아직 모르면 서버 물음이 찾는 둘레만큼 멀다고 본다(걸음)
-//      ★[T2497] 가까이에 놓는 불이면 그 불을 놓는 초를 걸음으로 바꿔 견준다(`coldWay`) — 나무를 가졌으면 걸을 자리가 없어 먼 일로 쳤다
+//      ★[T2497] 가까이에 놓는 불이면 `coldWay` — 체력이 깎이는 추위면 그 불을 놓는 초를 걸음으로, 그 아래면 쉼터까지 걸음 그대로(마저 가면 닿을 이웃 길을 불로 끊자 한 시간 안에 못 닿았다 · 겨울 임업2)
 const ONB_WARM_WAY = 1.25;   // ★[T2496] 되돌아갈 곧은 걸음의 이 배까지는 마저 간다 — 걷는 길은 곧은 길보다 길다(판에서 482 → 506 넘게) · 체력이 깎이는 추위면 1
 const ONB_WAY_EAT = 60;   // ★[T2496] 걸음 — 구하러 가는 길에서 먹을 것 · 물이 이 안이면 들러서 먹고 간다(12 · 30 · 60 가운데 늦어진 마을이 가장 적음)
 const ONB_LOT_PILE_SPARE = 30;   // 초(PM)
@@ -5225,7 +5225,7 @@ function onbNearSps(I, less) {   // 1초 걸음 — 지금 짐에서 less kg 을
 function onbNearAt(I, p) {   // 그 칸이 보내는 자리 { x, y, steps } | null(모름) · 선 자리에서 되는 일이면 0걸음
   const me = I.me, off = I.off || { x: 0, y: 0 }, cell = I.wordsCell > 0 ? I.wordsCell : 32, D = (t) => Math.hypot(t.x - me.x, t.y - me.y) / cell;
   if (p.btn || p.sip && !p.target) return { x: me.x, y: me.y, steps: 0 };
-  if (p.coldFire) return { x: me.x, y: me.y, steps: p.coldWay };   // ★[T2497] 가까이에 놓는 불 — 그 불을 놓는 초를 걸음으로
+  if (p.coldFire) return { x: me.x, y: me.y, steps: p.coldWay };   // ★[T2497] 가까이에 놓는 불
   const A = (p.reach && I.reach) ? I.reach(p.reach, null, null, null, true) : null;
   if (A && A.ok && !A.out) {
     const x = A.gx != null ? A.gx : A.ex, y = A.gy != null ? A.gy : A.ey, at = x != null ? { x: x + off.x, y: y + off.y } : null, st = A.here ? 0 : +A.steps > 0 ? +A.steps : at ? D(at) : NaN;
