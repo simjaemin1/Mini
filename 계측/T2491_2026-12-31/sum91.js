@@ -1,0 +1,9 @@
+#!/usr/bin/env node
+// [T2491] sim91.js 가 낸 줄을 접는다: node sum91.js [-a(모두만)] <파일들…> — 일한 분 · 가장 낮은 허기(가운데 · 낮은 1할) · 급한 단계로 내려간 수 · 낼 나무를 다시 모은 손님
+'use strict';
+const fs = require('fs'), all = process.argv[2] === '-a', rows = process.argv.slice(all ? 3 : 2).flatMap((f) => fs.readFileSync(f, 'utf8').trim().split('\n').filter(Boolean).map((l) => JSON.parse(l)));
+const SK = new Set(['v', 'season', 'kind', 'side', 'nom', 'water', 'goal']), at = (a, q) => { a = a.slice().sort((x, y) => x - y); return a.length ? a[Math.floor(q * a.length)] : NaN; }, names = Object.keys(rows[0]).filter((k) => !SK.has(k)).sort((a, b) => (b === '앞') - (a === '앞'));
+const one = (R, head) => { for (const n of names) { const G = R.map((r) => r[n]).filter((x) => x.why === '끝'), S = (k) => G.reduce((a, x) => a + (x[k] || 0), 0), A = (k, d) => (S(k) / G.length).toFixed(d == null ? 1 : d), D = R.filter((r) => r[n].why === '끝' && r[names[0]].why === '끝').map((r) => r[n].work - r[names[0]].work), m = D.reduce((a, x) => a + x, 0) / D.length, se = Math.sqrt(D.reduce((a, x) => a + (x - m) ** 2, 0) / D.length / D.length);
+  console.log(`${head} | ${n.padEnd(8)} | ${G.length}/${R.length} | 일 ${A('work', 2)} (${m >= 0 ? '+' : ''}${m.toFixed(2)} ± ${se.toFixed(2)}) | 끼니 ${A('food')} 기다림 ${A('wait')} | 다시 ${S('quick')}/${S('gaps')} | 끊김 ${A('cuts')} | 급함 ${S('stage2')} | 바닥 ${at(G.map((x) => x.minH), 0.5).toFixed(1)} · 1할 ${at(G.map((x) => x.minH), 0.1).toFixed(1)} | 끝 ${A('H1')} | 집 ${G.filter((x) => x.house != null).length} 평균 ${(() => { const Z = R.filter((r) => names.every((m) => r[m].house != null)).map((r) => r[n].house); return Z.length ? (Z.reduce((a, x) => a + x, 0) / Z.length).toFixed(1) : "-"; })()}분 | 불 ${A('fires')} | 나무 다시 ${S('short')}`); } };
+if (!all) for (const s of [...new Set(rows.map((r) => r.season))]) for (const k of [...new Set(rows.map((r) => r.kind))]) one(rows.filter((r) => r.season === s && r.kind === k), `${s} ${k}`);
+one(rows, '모두');
