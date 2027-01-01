@@ -81,7 +81,15 @@ const red = (g, R) => R.filter((r, i) => g[i] !== r[2]).map((r) => r[0]), b = (x
 const m1 = b("const rm = T === go0 ? onbRodMeal(I, q) : null", 'const rm = null'), m2 = b("sec = (there ? 0 : go / v) + jb;", "sec = (there ? 0 : go / v);"), m3 = b('rm == null || !onbTripPaysFood(I, T) ? null', 'rm == null ? null'), m4 = b('A && A.ok) M[k] =', 'false) M[k] =');
 const m5 = b('|| I.nearVid === T.vid || onbTripSeen(I, T))) {', '|| I.nearVid === T.vid)) {'), m6 = b('    if (jb != null) {', '    if (jb != null && !there) {'), m7 = b('const nl = tp0 && !I.needSoft ? onbNeedLater(I) : null;', 'const nl = null;'), m8 = b('return v && (w.verb === n.verb', 'return false && (w.verb === n.verb');
 const m9 = b("there || onbNearGo === 'way' ? [0, 1]", 'there ? [0, 1]');
-const R = [[m9, way, WAY, '㉨ 가기로 한 뒤에도 걸음으로 다시 견줌', /^① 가기로/, 1], [m1, way, WAY, '㉠ 첫 입까지의 초를 안 셈(종전)', /^① 273/, 6], [m2, way, WAY, '㉡ 닿은 뒤 일을 안 셈', /^② 가기로 한 뒤라도/, 4], [m3, way, WAY, '㉢ 삯을 안 봄', /^② 못 먹는/, 2], [m4, way, WAY, '㉣ 서버가 답한 갈대 걸음을 안 봄', /^③ 서버가 답한 갈대/, 1], [m5, way, WAY, '㉤ 게시판을 본 것을 안 봄', /^③ 게시판을 보고/, 1], [m6, way, WAY, '㉥ 닿으면 늘 먹기(종전)', /^③ 마을에/, 3], [m7, tool, TOOL, '㉦ 알림이 늘 앞(종전)', /^④ 물고기/, 2], [m8, tool, TOOL, '㉧ 드는 부탁에도 뒤로', /^④ 나무 부탁 · 배고픔/, 1]];
-for (const [m, f, T, n, re, k] of R) { const r = red(f(m.src), T); ok(m.n === 1 && r.length === k && re.test(r[0]), `미끼 ${n} → ${re.source.slice(1, 2)} 빨강 — 바꾼 자리 1곳`, J(r)); }
+const g = (m, f, T) => red(f(m.src), T), hit = (m, r, k, re) => m.n === 1 && r.length === k && re.test(r[0]); let r;
+r = g(m1, way, WAY); ok(hit(m1, r, 6, /^① 273/), '미끼 ㉠ 첫 입까지의 초를 안 셈(종전) → ① 빨강 — 바꾼 자리 1곳', J(r));
+r = g(m2, way, WAY); ok(hit(m2, r, 4, /^② 가기로 한 뒤라도/), '미끼 ㉡ 닿은 뒤 일을 안 셈 → ② 빨강 — 바꾼 자리 1곳', J(r));
+r = g(m3, way, WAY); ok(hit(m3, r, 2, /^② 못 먹는/), '미끼 ㉢ 삯을 안 봄 → ② 빨강 — 바꾼 자리 1곳', J(r));
+r = g(m4, way, WAY); ok(hit(m4, r, 1, /^③ 서버가 답한 갈대/), '미끼 ㉣ 서버가 답한 갈대 걸음을 안 봄 → ③ 빨강 — 바꾼 자리 1곳', J(r));
+r = g(m5, way, WAY); ok(hit(m5, r, 1, /^③ 게시판을 보고/), '미끼 ㉤ 게시판을 본 것을 안 봄 → ③ 빨강 — 바꾼 자리 1곳', J(r));
+r = g(m6, way, WAY); ok(hit(m6, r, 3, /^③ 마을에/), '미끼 ㉥ 닿으면 늘 먹기(종전) → ③ 빨강 — 바꾼 자리 1곳', J(r));
+r = g(m7, tool, TOOL); ok(hit(m7, r, 2, /^④ 물고기/), '미끼 ㉦ 알림이 늘 앞(종전) → ④ 빨강 — 바꾼 자리 1곳', J(r));
+r = g(m8, tool, TOOL); ok(hit(m8, r, 1, /^④ 나무 부탁 · 배고픔/), '미끼 ㉧ 드는 부탁에도 뒤로 → ④ 빨강 — 바꾼 자리 1곳', J(r));
+r = g(m9, way, WAY); ok(hit(m9, r, 1, /^① 가기로/), '미끼 ㉨ 가기로 한 뒤에도 걸음으로 다시 견줌 → ① 빨강 — 바꾼 자리 1곳', J(r));
 console.log(`\n${fail ? '✗' : '✓'} ${pass} 통과 · ${fail} 실패`);
 process.exit(fail ? 1 : 0);
