@@ -10,7 +10,7 @@
 //   ③ 떠나기 전 물 — 닿기 전에 목마를 길이고 물가가 곁이면 마시고 떠남 · 가까운 길 · 찬 몸 · 먼 물 · 물을 모름 = 말없음 · 마시면 물러남
 //   ④ 굽는 동안 — 나선 자리로만 이어 감(선 자리의 잔가지 ↔ 먼 덤불) · 나선 덤불로는 끝까지
 //   ⑤ 도끼 없는 손님 — 도끼를 만드는 초까지 세어 화덕 왕복보다 짧으면 물가 제 불 · 가까운 화덕 · 재료를 모르면 종전
-//   ⑥ 길 위의 추위 — 남은 길이 되돌아갈 쉼터 · 불보다 짧으면 마저 감(첫 60분 판: 452걸음 남기고 482걸음 뒤 쉼터로 되돌았다) · 가까운 쉼터 · 급한 허기 · 이웃 길이 아님 = 종전
+//   ⑥ 길 위의 추위 — 남은 길이 되돌아갈 쉼터 · 불보다 짧으면 마저 감(첫 60분 판: 452걸음 남기고 곧은 482걸음 뒤 쉼터로 되돌았다 · 걷는 길은 곧은 길보다 길어 1.25배까지) · 가까운 쉼터 · 급한 허기 · 이웃 길이 아님 = 종전
 // 미끼: ㉠ 구하러 가는 길을 안 봄(종전) → ① · ㉡ 늦지 않다는 셈을 뺌 → ① · ㉢ 예순 걸음을 안 봄 → ② · ㉣ 물을 안 봄(종전) → ③ · ㉤ 차 있어도 마심 → ③ · ㉥ 품목만 이어 감(종전) → ④ · ㉦ 도끼 만드는 초를 안 셈 → ⑤ · ㉧ 추위를 안 견줌(종전) → ⑥ · ㉨ 불 재료를 선 자리 일로 봄(종전) → ①
 'use strict';
 const path = require('path'), fs = require('fs'), vm = require('vm'), LB = require('./lib-bait');
@@ -104,6 +104,8 @@ const shore = (src) => AX.map(([, a]) => !!client(src).shore(...a)), xg = shore(
 const cold = (f) => ({ stage: 'warm', body: 'cold', item: '쉼터 안으로 들어가기', guide: ['몸이 춥습니다.'], target: E(-f) }), CD = (o) => Object.assign({ bodyNeed: { cold: 2 }, hunger: 60, thirst: 59 }, o);
 const COLD = [
   ['⑥ 452걸음 남음 · 쉼터 482걸음 뒤', [trip(452, CD()), GO(), cold(482)], true],
+  ['⑥ 480걸음 남음 · 곧은 458걸음 뒤', [trip(480, CD()), GO(), cold(458)], true],
+  ['⑥ 480걸음 남음 · 458걸음 뒤 · 체력이 깎이는 추위', [trip(480, CD({ bodyNeed: { cold: 3 } })), GO(), cold(458)], false],
   ['⑥ 체력이 깎이는 추위여도 더 가까운 쪽', [trip(200, CD({ bodyNeed: { cold: 3 } })), GO(), cold(482)], true],
   ['⑥ 낼 것을 지고 가는 길', [trip(300, CD({ bag: { wood: 13 } })), GO({ deliver: true }), cold(482)], true],
   ['⑥ 600걸음 남음 · 쉼터 200걸음 뒤', [trip(600, CD()), GO(), cold(200)], false],
@@ -113,7 +115,7 @@ const COLD = [
   ['⑥ 이웃 길이 아님', [trip(300, CD({ trip: null })), { stage: 'quest', askAgain: true, gate: 1, item: '촌장에게 다시 가 보기', guide: [''] }, cold(482)], false],
 ];
 const warm = (src) => COLD.map(([, a]) => client(src).next(...a).nearFirst === 'warm'), cg = warm(LSRC); COLD.forEach(([n, , w], i) => ok(cg[i] === w, `${n} → ${w ? '마저 감' : '종전'}`));
-{ const C = client(LSRC), g = [], A = (go, f, was) => C.next(trip(go, CD()), GO(), cold(f), was).nearFirst === 'warm'; g.push(A(470, 482, ''), A(490, 482, 'warm'), A(490, 482, ''));
+{ const C = client(LSRC), g = [], A = (go, f, was) => C.next(trip(go, CD()), GO(), cold(f), was).nearFirst === 'warm'; g.push(A(590, 482, ''), A(650, 482, 'warm'), A(650, 482, ''));
   ok(J(g) === '[true,true,false]', '⑥ 나선 뒤에는 길 답이 조금 늘어도 안 뒤집힘', J(g)); }
 
 console.log('\n미끼');
@@ -127,7 +129,7 @@ ok(m4.n === 1 && r4.length === 2, '미끼 ㉣ 물을 안 봄(종전) → ③ 빨
 ok(m5.n === 1 && J(r5) === '["③ 목마름 80"]', '미끼 ㉤ 차 있어도 마심 → ③ 빨강 — 바꾼 자리 1곳', J(r5));
 ok(m6.n === 1 && r6[0] >= 5, '미끼 ㉥ 품목만 이어 감(종전) → ④ 덤불로 나섬 — 바꾼 자리 1곳', J(r6));
 ok(m7.n === 1 && J(r7).includes('바위 · 덤불이 안 보임'), '미끼 ㉦ 도끼 만드는 초를 안 셈 → ⑤ 빨강 — 바꾼 자리 1곳', J(r7));
-ok(m8.n === 1 && r8.length === 3, '미끼 ㉧ 추위를 안 견줌(종전) → ⑥ 셋 다 빨강 — 바꾼 자리 1곳', r8.length);
+ok(m8.n === 1 && r8.length === 4, '미끼 ㉧ 추위를 안 견줌(종전) → ⑥ 넷 다 빨강 — 바꾼 자리 1곳', r8.length);
 ok(m9.n === 1 && r9.length === 1 && /^① 221/.test(r9[0]), '미끼 ㉨ 불 재료를 선 자리 일로 봄(종전) → ① 빨강 — 바꾼 자리 1곳', J(r9));
 console.log(`\n${fail ? '✗' : '✓'} ${pass} 통과 · ${fail} 실패`);
 process.exit(fail ? 1 : 0);

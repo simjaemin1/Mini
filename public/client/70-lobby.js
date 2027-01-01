@@ -5140,12 +5140,13 @@ const ONB_REACH_KINDS = { spot: 1, pile: 1, home: 1, lot: 1, stash: 1, trip: 1, 
 //   ③ 촌장에게 듣거나 내러 가는 길: 마을이 먹을 것 · 물보다 가까움. 셋 다 걷는 길 답이 있으면 그 걸음, 없으면 곧은 거리.
 //   ④ ★[T2488] 이웃 마을에 낼 것을 다 지고 가는 길: 그 마을이 먹을 것 · 물보다 가까움(보고/T2484 ㉱ — 82 ~ 235걸음 앞에서 돌아서 한 번에 8 ~ 15분). 걸음 = 칸이 말하던 길 답
 //   ⑤ ★[T2496 2027-01-01 · PM 카드] 가서 구할 이웃 길: 남은 길 < 먹을 것 · 물까지 왕복(보고/T2496 — 겨울 임업2 가 306걸음 남기고 584걸음을 되돌아 28분을 버렸다). 먹을 것 · 물이 예순 걸음 안이면 들러서 먹고 간다
-//   ⑥ ★[T2496] 이웃 길 위에서 추위가 오면 되돌아갈 쉼터 · 불과 남은 길을 견준다 — 모든 마을에 쉼터가 있으므로 더 가까운 쪽이 따뜻한 곳이다(첫 60분 판: 452걸음 남기고 482걸음을 되돌았다)
+//   ⑥ ★[T2496] 이웃 길 위에서 추위가 오면 되돌아갈 쉼터 · 불과 남은 길을 견준다 — 모든 마을에 쉼터가 있으므로 돌아서도 같은 추위를 견디고 나중에 그 길을 또 걷는다(60분 판: 452 · 480걸음 남기고 곧은 482 · 458걸음 뒤로 네 번 되돌았다)
 //   급한 몸 = 배고픔 2단계 · 목마름은 체력이 깎이는 단계(목마름 칸은 2단계에서야 물을 말하므로 2단계를 급하다 하면 이 견줌이 설 자리가 없다). 먼저 다녀온 뒤 먹을 것 · 물에 닿을 때까지 그 단계로 내려가지 않을 때만.
 const ONB_NEAR_CLAIM = 3, ONB_NEAR_DROP = 12, ONB_NEAR_UNLOAD = 6;   // 초 — 터 잡기 단추 · 내려놓고 도로 줍기 단추 넷(나무 · 돌 둘씩) · 집터에 내려놓기 단추 둘(손님 60분 판: 단추 하나 3초)
 const ONB_NEAR_FLOOR = { hunger: 26.25, thirst: 12.2 };   // 급한 단계로 들어서는 값 = 서버 `body.js` 100 × (1 − 문턱 − 되돌이 폭) · 같은지 `test-t2481-near-first` 가 본다
 const ONB_NEAR_SPARE = 3, ONB_NEAR_RATE = { hunger: 0.056, thirst: 0.1 };   // 그 값 위로 남길 몫 · 1초에 깎이는 몫(손님 60분 판에서 본 가장 빠른 빠르기 — 더 빨리 깎이면 본 값)
 const ONB_NEAR_FAR = 155;   // 먹을 것 · 물 자리를 아직 모르면 서버 물음이 찾는 둘레만큼 멀다고 본다(걸음)
+const ONB_WARM_WAY = 1.25;   // ★[T2496] 되돌아갈 곧은 걸음의 이 배까지는 마저 간다 — 걷는 길은 곧은 길보다 길다(판에서 482 → 506 넘게) · 체력이 깎이는 추위면 1
 const ONB_WAY_EAT = 60;   // ★[T2496] 걸음 — 구하러 가는 길에서 먹을 것 · 물이 이 안이면 들러서 먹고 간다(12 · 30 · 60 가운데 늦어진 마을이 가장 적음)
 const ONB_LOT_PILE_SPARE = 30;   // 초(PM)
 let onbNearSaw = {}, onbNearGo = '';   // 깎이는 빠르기를 재는 첫 값 { 축: { v, t, r } } · 지금 먼저 하는 일(한번 고르면 조금 넉넉히 견줘 번갈지 않게)
@@ -5200,7 +5201,7 @@ function onbNearFirst(I, q) {   // 배고픔 · 목마름이 끊은 일이 더 �
   } else if (T && p.tripStep && p.trip && p.trip.vid === T.vid && !p.trip.back && !p.tripGet && (p.deliver || p.gate === T.vid || I.nearVid === T.vid)) {
     const a = I.anchor ? I.anchor(T.vid) : null, w = onbTripWay(I, T.from != null ? T.from : s.vid, T.vid, T.name), at = I.nearVid === T.vid ? { steps: 0 } : (w.reach || !w.none) ? onbNearAt(I, { reach: w.reach, target: w.reach ? null : w.target }) : null;
     if (!a || !at) return null;
-    if (need === 'cold') { if (!(f > 0) || !(at.steps < f * (onbNearGo === 'warm' ? 1.2 : 1))) { onbNearGo = ''; return null; } onbNearGo = p.nearFirst = 'warm'; if (Array.isArray(p.guide)) p.guide = p.guide.concat([' 몸이 춥지만 되돌아가는 것보다 그 마을 쉼터가 더 가깝습니다.']); return p; }   // ★[T2496] 모든 마을에 쉼터가 있다 — 더 가까운 따뜻한 곳으로
+    if (need === 'cold') { if (!(f > 0) || !(at.steps < f * (onbNearGo === 'warm' ? 1.5 : (B.cold | 0) >= ONB_BODY_DRAIN ? 1 : ONB_WARM_WAY))) { onbNearGo = ''; return null; } onbNearGo = p.nearFirst = 'warm'; if (Array.isArray(p.guide)) p.guide = p.guide.concat([' 몸이 춥지만 그 마을에도 몸을 녹일 쉼터가 있습니다. 되돌아가지 마십시오.']); return p; }   // ★[T2496] 모든 마을에 쉼터가 있다 — 더 가까운 따뜻한 곳으로
     go = at.steps; kind = 'nbr'; sec = (go + from(a, go)) / v; was = [at.steps, f];
     if (T === go0) { if (I.nearVid === T.vid || f <= ONB_WAY_EAT) return null; kind = 'way'; sec = (go + Math.min(ONB_NEAR_FAR, from(a, go))) / v; was = [go, 2 * f]; }   // ★[T2496] 구하러 가는 길 — 남은 길이 먹으러(마시러) 다녀오는 길보다 짧고 급한 몸이 되기 전에 닿으면 되돌지 않고 마저 간다(마을 둘레에는 먹을 것 · 물이 있다고 본다)
   } else if (p.askAgain || p.deliver) {
