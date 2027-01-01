@@ -98,7 +98,7 @@ const st = () => JSON.parse(fs.readFileSync(STATE, 'utf8'));
 console.log('\n=== disk-check — 서버 디스크 · 백업 점검(T901) ===\n① 목록');
 fresh();
 let r = run([]);
-ok(r.rc === 0 && /\.bak 2개/.test(r.out) && /2026-\d\d-\d\d .*world-hanbando\.db\.0803\.bak/.test(r.out) && /_reset 백업 1벌/.test(r.out) && /볼륨 hanbando .*\(DB /.test(r.out),
+ok(r.rc === 0 && /\.bak 2개/.test(r.out) && /\d{4}-\d\d-\d\d .*world-hanbando\.db\.0803\.bak/.test(r.out) && /_reset 백업 1벌/.test(r.out) && /볼륨 hanbando .*\(DB /.test(r.out),
   '`.bak` 둘 · `_reset` 한 벌 · 볼륨 DB 를 찍는다(목록만)', `rc=${r.rc}`);
 ok(/_daily 매일 스냅샷 1벌/.test(r.out) && /_daily .*20261024-031408-hanbando/.test(r.out) && !/볼륨 _daily/.test(r.out),
   '[T907] `_daily` 매일 스냅샷은 목록 · 크기로 따로 — 볼륨(DB 합 · 백업 한 벌)에 안 든다');

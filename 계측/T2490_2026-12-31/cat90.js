@@ -1,0 +1,18 @@
+// [T2490] node cat90.js <판 폴더…> — 긴 멈춤(MIN ms · 기본 100)마다 갈래 표: 시각 · 틈 · 존 CPU · 틱 이름표 위 셋 · 틱 밖 부름 · 가비지 정리 · 프로필이 있으면 가장 무거운 길. 이름 없는 몫 = 틈 − (이름표 1 ms 넘은 것 + 틱 밖 부름)
+//   FROM=<초>(기본 60 = 다 붙은 뒤) · LIST=0 이면 갈래 합만
+'use strict';
+const fs = require('fs'), path = require('path'), MIN = +(process.env.MIN || 100), FROM = +(process.env.FROM || 60), f0 = (x) => Math.round(x);
+for (const d of process.argv.slice(2)) {
+  const K = JSON.parse(fs.readFileSync(d + '/tick80.json')), B = JSON.parse(fs.readFileSync(d + '/lab90.json')), RM = new Map(B.R.map((r) => [Math.round(r[0] / 1e3), r])), name = (i) => B.L[i] ? B.L[i][1] + ' ' + B.L[i][2].replace(/^\{?\s*(const _t0 = Date.now\(\); )?(if \([^)]*\)\s*)?/, '').slice(0, 26) : '?';
+  let P = null, ts = null, bn = null, par = null; if (fs.existsSync(d + '/prof.json') && process.env.NOPROF !== '1') { P = JSON.parse(fs.readFileSync(d + '/prof.json')); bn = new Map(P.nodes.map((n) => [n.id, n])); par = new Map(); for (const n of P.nodes) for (const c of n.children || []) par.set(c, n.id); ts = new Float64Array(P.samples.length); let t = P.startTime; for (let i = 0; i < ts.length; i++) ts[i] = t += P.timeDeltas[i]; }
+  const lb = (t) => { let a = 0, b = ts.length; while (a < b) { const m = (a + b) >> 1; if (ts[m] < t) a = m + 1; else b = m; } return a; };
+  const heavy = (a, b) => { const inc = new Map(); let n = 0; for (let i = lb(a), e = lb(b); i < e; i++) { n++; const seen = new Set(); for (let x = P.samples[i]; x; x = par.get(x)) { const c = bn.get(x).callFrame, k = (c.functionName || '(이름없음)') + ' ' + path.basename(c.url) + ':' + (c.lineNumber + 1); if (!seen.has(k)) { seen.add(k); inc.set(k, (inc.get(k) || 0) + 1); } } } return [...inc].filter((e) => !/^\(root|node:|listOnTimeout|processTimers|zone90|zone86|zone77/.test(e[0]) && e[1] > n * 0.25).sort((p, q) => q[1] - p[1]).slice(0, 12).map((e) => e[0] + ' ' + f0(e[1] / n * 100) + '%').join(' > '); };
+  const G = [], sum = {}; let un = 0, all = 0, gcs = 0;
+  for (let i = 0; i + 1 < K.T.length; i++) { const a = K.T[i][0], b = K.T[i + 1][0], ms = (b - a) / 1e3; if (ms > MIN && (a - K.t0) / 1e6 > FROM) G.push([a, b, ms, (K.T[i + 1][2] - K.T[i][2]) / 1e3]); }
+  const min = (K.t1 - K.t0) / 6e7 - FROM / 60; console.log(`\n## ${path.basename(d)} — ${min.toFixed(1)}분 · ${MIN} 넘은 것 ${G.length} · 300 넘은 것 ${G.filter((g) => g[2] > 300).length} · 가장 긴 셋 ${G.map((g) => f0(g[2])).sort((p, q) => q - p).slice(0, 3).join(' ')}`);
+  for (const [a, b, ms, cpu] of G) { const r = RM.get(Math.round(a / 1e3)) || RM.get(Math.round(a / 1e3) + 1), lab = r ? r[2].filter((q) => q[1] > 1000) : [], out = B.O.filter((o) => o[0] >= a && o[0] < b && !(/^setInterval zone\.js/.test(o[2]) && K.T.some((t) => Math.abs(t[0] - o[0]) < 1e3))), gc = K.G.filter((g) => g[0] >= a && g[0] < b).reduce((s, g) => s + g[1], 0);
+    const named = lab.reduce((s, q) => s + q[1] / 1e3, 0) + out.reduce((s, o) => s + o[1] / 1e3, 0); un += Math.max(0, ms - named); all += ms; gcs += gc;
+    for (const q of lab) sum[name(q[0])] = (sum[name(q[0])] || 0) + q[1] / 1e3; for (const o of out) { const k = '밖 ' + o[2].replace(/[?&=][^ ]*/, '').slice(0, 40); sum[k] = (sum[k] || 0) + o[1] / 1e3; }
+    if (process.env.LIST !== '0') { console.log(`${((a - K.t0) / 1e6).toFixed(1)}초 ${f0(ms)} ms(CPU ${f0(cpu)} · 정리 ${f0(gc)}) ${r ? JSON.stringify(r[3]) : ''} | ${lab.slice(0, 3).map((q) => name(q[0]) + ' = ' + f0(q[1] / 1e3)).join(' ; ')} | ${out.map((o) => o[2] + ' = ' + f0(o[1] / 1e3)).join(' ; ')}`); if (P) console.log('      ' + heavy(a, b)); } }
+  console.log(`갈래 합(ms · 온 멈춤 ${f0(all)} · 이름 없는 몫 ${(un / all * 100).toFixed(1)} % · 정리 ${f0(gcs)}): ` + Object.entries(sum).sort((p, q) => q[1] - p[1]).slice(0, 12).map((e) => e[0] + ' = ' + f0(e[1])).join(' ; '));
+}

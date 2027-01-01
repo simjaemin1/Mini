@@ -124,11 +124,11 @@ try {
   R1 = kid({ T1422_SIDE_WORK: 'wood', NORES: '1', T2154_SIDE_SITES: '1' }, SIDE9('', NOWOOD, ['10,10']));
   R2 = kid({ T1422_SIDE_WORK: 'wood', NORES: '1', T2154_SIDE_SITES: '1' }, SIDE9('', NOWOOD + OTHER, ['10,10']));
   R3 = kid({ T1422_SIDE_WORK: 'wood', NORES: '1' }, SIDE9('', NOWOOD, ['10,10']));
-  R4 = kid({ T1422_SIDE_WORK: 'wood', NORES: '1', T2154_SIDE_SITES: '1' }, SIDE9(BAIT('server/villages.js', 'if (other) continue; }', '}'), NOWOOD + OTHER, ['10,10']));
+  R4 = kid({ T1422_SIDE_WORK: 'wood', NORES: '1', T2154_SIDE_SITES: '1' }, SIDE9(BAIT('server/side-sites.js', 'g[y * W + x] = 2;', ';'), NOWOOD + OTHER, ['10,10']));
 } catch (e) { R1 = { err: String(e.stderr || e).split('\n').slice(0, 6).join(' | ').slice(0, 500) }; }
 ok(!R1.err && R1.r === true && R1.j === 'lumberjack' && R2.r === false && R3.r === false,
   '⑩ ★[T2165] 숲 고리에만 나무 → 나무 현장 참 · 그 칸이 남의 영토면 거짓 · 끔이면 거짓', JSON.stringify({ R1: [R1.r, R1.j], R2: R2.r, R3: R3.r, err: R1.err }));
-ok(R4.baitN === 1 && !R4.err && R4.r === true, '⑩ 미끼 — 바꾼 자리 1곳(고리에서 남의 영토 거름 뺌)인 villages 사본은 ⑩ 빨강(남의 땅 나무가 현장이 된다)', JSON.stringify({ r: R4.r, baitN: R4.baitN }));
+ok(R4.baitN === 1 && !R4.err && R4.r === true, '⑩ 미끼 — 바꾼 자리 1곳(고리에서 남의 영토 거름 뺌 · T2490 뒤로 고리는 side-sites 가 셈)인 사본은 ⑩ 빨강(남의 땅 나무가 현장이 된다)', JSON.stringify({ r: R4.r, baitN: R4.baitN }));
 // ── ⑪ ★[T2183] 나무 곁일 = 그날 모자란 만큼만 · 벤 그루 무게가 곧 곳간 나무 · 몸-ms 몫 0 · `T1616_FELL_WORK` 켬이면 타 수 ──
 //   픽스처: 영토 4,4 · 그 칸에 나무 둘(r 8 · 한 그루 15.5 kg = 5.17단) · 그날 모자람 = 바람 1단(곳간 0) → 한 그루 베면 채워져 쉰다.
 const W11 = (pre, hits) => `${pre || ''}const V=require('./server/villages'),E=require('./sim/economy-sim'),FW=require('./server/fell-work');
