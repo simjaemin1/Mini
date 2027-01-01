@@ -5182,7 +5182,8 @@ function onbNearFirst(I, q) {   // 배고픔 · 목마름이 끊은 일이 더 �
   const T = I.trip && !I.trip.back && onbTripHas(I, I.trip) ? I.trip : go0;
   if (need === 'cold' && (!T || I.nearVid === T.vid)) { onbNearGo = ''; return null; }   // ★[T2496] 추위는 이웃 길 위에서만 견준다
   if (!full && !load && !T && !onbHeardOld(I, s.vid) && !onbHasAsk(I, s)) { onbNearGo = ''; return null; }   // 싼 거르기
-  const J = Object.assign({}, I, { bodyNeed: null, mealGo: false }), p = onbNextPlan0(J), F = (T && q.holdMore) ? null : onbNearAt(I, q), f = F ? F.steps : ONB_NEAR_FAR, cell = I.wordsCell > 0 ? I.wordsCell : 32;
+  const J = Object.assign({}, I, { bodyNeed: null, mealGo: false }), p = onbNextPlan0(J), F = (T && q.holdMore) ? null : onbNearAt(I, q), f = F ? (T && T === go0 && q.selfFood === 'fire' && !q.fireReady ? Math.max(F.steps, ONB_NEAR_FAR) : F.steps) : ONB_NEAR_FAR, cell = I.wordsCell > 0 ? I.wordsCell : 32;
+  //   ★[T2496] 구하러 가는 길에서 도끼 · 나무부터 모아야 하는 불도 그렇게 본다 — 첫 재료까지의 걸음으로 견주면 마을 화덕 221걸음 앞에서 도끼 돌을 찾으러 돌아섰다(첫 60분 판)
   //   ★[T2487] 낼 나무를 지키느라 불에 쓸 나무를 더 모으는 걸음(`holdMore`)이면 먹을 데를 모르는 것과 같게 본다 — 앞의 나무까지 걸음으로 견주면 나무와 이웃 마을 사이를 몇 초마다 되돌았다(온 마을 셈)
   if (!p || p.body) return null;
   const from = (t, d) => ((F && F.x != null && t) ? Math.max(Math.hypot(F.x - t.x, F.y - t.y) / cell, Math.abs(d - f)) : d + f), v = onbNearSps(I, 0);

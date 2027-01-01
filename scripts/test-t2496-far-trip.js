@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @regress
-// @bait 8
+// @bait 9
 // === scripts/test-t2496-far-trip.js — 먼 이웃 길이 끼니와 물에 묶이지 않는다 (T2496) ===
 // ★왜 [지시 T2496] 겨울 임업2 손님이 959걸음 밖 광산7 에 두 판 다 한 시간에 못 닿았다. 306걸음을 남기고 배고픔 칸이 584걸음 뒤 물가로 되돌렸고, 물가에서 목마름 42 로 나섰다가 338걸음을 되돌았다.
 //   한 마리 굽는 20초마다 선 자리의 잔가지 대신 마흔 걸음 밖 덤불로 나섰다가 빈손으로 왔고, 도끼 없는 손님은 물가와 먼 화덕을 오갔다.
@@ -11,7 +11,7 @@
 //   ④ 굽는 동안 — 나선 자리로만 이어 감(선 자리의 잔가지 ↔ 먼 덤불) · 나선 덤불로는 끝까지
 //   ⑤ 도끼 없는 손님 — 도끼를 만드는 초까지 세어 화덕 왕복보다 짧으면 물가 제 불 · 가까운 화덕 · 재료를 모르면 종전
 //   ⑥ 길 위의 추위 — 남은 길이 되돌아갈 쉼터 · 불보다 짧으면 마저 감(첫 60분 판: 452걸음 남기고 482걸음 뒤 쉼터로 되돌았다) · 가까운 쉼터 · 급한 허기 · 이웃 길이 아님 = 종전
-// 미끼: ㉠ 구하러 가는 길을 안 봄(종전) → ① · ㉡ 늦지 않다는 셈을 뺌 → ① · ㉢ 예순 걸음을 안 봄 → ② · ㉣ 물을 안 봄(종전) → ③ · ㉤ 차 있어도 마심 → ③ · ㉥ 품목만 이어 감(종전) → ④ · ㉦ 도끼 만드는 초를 안 셈 → ⑤ · ㉧ 추위를 안 견줌(종전) → ⑥
+// 미끼: ㉠ 구하러 가는 길을 안 봄(종전) → ① · ㉡ 늦지 않다는 셈을 뺌 → ① · ㉢ 예순 걸음을 안 봄 → ② · ㉣ 물을 안 봄(종전) → ③ · ㉤ 차 있어도 마심 → ③ · ㉥ 품목만 이어 감(종전) → ④ · ㉦ 도끼 만드는 초를 안 셈 → ⑤ · ㉧ 추위를 안 견줌(종전) → ⑥ · ㉨ 불 재료를 선 자리 일로 봄(종전) → ①
 'use strict';
 const path = require('path'), fs = require('fs'), vm = require('vm'), LB = require('./lib-bait');
 const ROOT = path.join(__dirname, '..'), LSRC = fs.readFileSync(path.join(ROOT, 'public/client/70-lobby.js'), 'utf8'), J = JSON.stringify, BODY = require(path.join(ROOT, 'server/body.js'));
@@ -36,12 +36,16 @@ function client(src) {
 // ① ② 구하러 가는 길 — go 남은 길 · f 먹을 것(물)까지 걸음(뒤쪽)
 const TR = { vid: 2, name: '저쪽', item: 'wood', n: 13, t: 1 }, GO = (o) => Object.assign({ stage: 'quest', tripStep: true, trip: TR, gate: 2, item: '저쪽 마을로 가기', guide: ['저쪽 마을은'], reach: 'trip' }, o);
 const eat = (f) => ({ stage: 'eat', body: 'hunger', item: '굽기', guide: ['배가 고픕니다.'], target: E(-f) }), dry = (f) => ({ stage: 'drink', body: 'thirst', item: '물 찾기', guide: ['목이 마릅니다.'], target: E(-f) });
+const mk = (o) => Object.assign({ stage: 'fire', selfFood: 'fire', item: '조잡한 돌도끼 만들기', guide: ['배가 고픕니다.'] }, o);   // 가방에 날 물고기 · 불 없음
 const trip = (go, o) => Object.assign({ trip: TR, nearVid: null, anchor: (v) => (v === 2 ? Object.assign({ name: '저쪽' }, E(go)) : Object.assign({ name: '이쪽' }, E(-600))), reach: (k) => (k === 'trip' ? { kind: 'trip', ok: true, item: '1_2', dir: '북쪽', steps: go, x: O.x, y: O.y } : null) }, o);
 const H = (h) => ({ bodyNeed: { hunger: 1 }, hunger: h }), D = (t) => ({ bodyNeed: { thirst: 2 }, hunger: 60, thirst: t });
 const WAY = [
   ['① 306걸음 남음 · 물가 584걸음 뒤 · 허기 51', [trip(306, H(51)), GO(), eat(584)], true],
   ['① 124걸음 남음 · 물 731걸음 뒤 · 목마름 29', [trip(124, D(29)), GO(), dry(731)], true],
   ['① 마저 가도 늦지 않음 — 400걸음 남음 · 600걸음 뒤 · 허기 30', [trip(400, H(30)), GO(), eat(600)], true],
+  ['① 221걸음 남음 · 날 물고기뿐이고 불 재료부터 모아야 함', [trip(221, H(51)), GO(), mk({})], true],
+  ['② 불 재료를 다 갖춤 — 그 자리에서 피움', [trip(221, H(51)), GO(), mk({ fireReady: true })], false],
+  ['② 500걸음 남음 · 불 재료부터 모아야 함', [trip(500, H(51)), GO(), mk({})], false],
   ['② 물가 40걸음', [trip(60, H(51)), GO(), eat(40)], false],
   ['② 남은 길 500 · 물가 100걸음', [trip(500, H(51)), GO(), eat(100)], false],
   ['② 닿기 전에 급한 몸 — 400걸음 남음 · 300걸음 뒤 · 허기 30', [trip(400, H(30)), GO(), eat(300)], false],
@@ -110,9 +114,9 @@ const warm = (src) => COLD.map(([, a]) => client(src).next(...a).nearFirst === '
 
 console.log('\n미끼');
 const red = (g, R) => R.filter((r, i) => g[i] !== r[2]).map((r) => r[0]), b = (x, y) => LB.swap(LSRC, x, y);
-const m1 = b('&& I.nearVid !== s.vid ? I.trip : null;', '&& false ? I.trip : null;'), m2 = b("const on = kind === 'way' && go + ONB_NEAR_FAR <= f;", 'const on = false;'), m3 = b('I.nearVid === T.vid || f <= ONB_WAY_EAT', 'I.nearVid === T.vid'), m4 = b('if (sip) return sip;', ''), m5 = b('!(I.thirst < ONB_SIP_TOP)', 'false'), m6 = b('I.bakeAt === pl))', 'true))'), m7 = b('tool += a;', ''), m8 = b("&& need !== 'cold') || (B.hunger", ') || (B.hunger');
-const r1 = red(way(m1.src), WAY), r2 = red(way(m2.src), WAY), r3 = red(way(m3.src), WAY), r4 = red(sip(m4.src), SIP), r5 = red(sip(m5.src), SIP), r6 = twig(m6.src), r7 = red(shore(m7.src), AX), r8 = red(warm(m8.src), COLD);
-ok(m1.n === 1 && r1.length === 3 && r1.every((n) => /^①/.test(n)), '미끼 ㉠ 구하러 가는 길을 안 봄(종전) → ① 셋 다 빨강 — 바꾼 자리 1곳', r1.length);
+const m1 = b('&& I.nearVid !== s.vid ? I.trip : null;', '&& false ? I.trip : null;'), m2 = b("const on = kind === 'way' && go + ONB_NEAR_FAR <= f;", 'const on = false;'), m3 = b('I.nearVid === T.vid || f <= ONB_WAY_EAT', 'I.nearVid === T.vid'), m4 = b('if (sip) return sip;', ''), m5 = b('!(I.thirst < ONB_SIP_TOP)', 'false'), m6 = b('I.bakeAt === pl))', 'true))'), m7 = b('tool += a;', ''), m9 = b("q.selfFood === 'fire' && !q.fireReady", 'false'), m8 = b("&& need !== 'cold') || (B.hunger", ') || (B.hunger');
+const r1 = red(way(m1.src), WAY), r2 = red(way(m2.src), WAY), r3 = red(way(m3.src), WAY), r4 = red(sip(m4.src), SIP), r5 = red(sip(m5.src), SIP), r6 = twig(m6.src), r7 = red(shore(m7.src), AX), r8 = red(warm(m8.src), COLD), r9 = red(way(m9.src), WAY);
+ok(m1.n === 1 && r1.length === 4 && r1.every((n) => /^①/.test(n)), '미끼 ㉠ 구하러 가는 길을 안 봄(종전) → ① 넷 다 빨강 — 바꾼 자리 1곳', r1.length);
 ok(m2.n === 1 && r2.length === 2 && r2.some((n) => /늦지 않음/.test(n)), '미끼 ㉡ 늦지 않다는 셈을 뺌 → ① 빨강 — 바꾼 자리 1곳', J(r2));
 ok(m3.n === 1 && J(r3) === '["② 물가 40걸음"]', '미끼 ㉢ 예순 걸음을 안 봄 → ② 빨강 — 바꾼 자리 1곳', J(r3));
 ok(m4.n === 1 && r4.length === 2, '미끼 ㉣ 물을 안 봄(종전) → ③ 빨강 — 바꾼 자리 1곳', J(r4));
@@ -120,5 +124,6 @@ ok(m5.n === 1 && J(r5) === '["③ 목마름 80"]', '미끼 ㉤ 차 있어도 마
 ok(m6.n === 1 && r6[0] >= 5, '미끼 ㉥ 품목만 이어 감(종전) → ④ 덤불로 나섬 — 바꾼 자리 1곳', J(r6));
 ok(m7.n === 1 && J(r7).includes('바위 · 덤불이 안 보임'), '미끼 ㉦ 도끼 만드는 초를 안 셈 → ⑤ 빨강 — 바꾼 자리 1곳', J(r7));
 ok(m8.n === 1 && r8.length === 3, '미끼 ㉧ 추위를 안 견줌(종전) → ⑥ 셋 다 빨강 — 바꾼 자리 1곳', r8.length);
+ok(m9.n === 1 && r9.length === 1 && /^① 221/.test(r9[0]), '미끼 ㉨ 불 재료를 선 자리 일로 봄(종전) → ① 빨강 — 바꾼 자리 1곳', J(r9));
 console.log(`\n${fail ? '✗' : '✓'} ${pass} 통과 · ${fail} 실패`);
 process.exit(fail ? 1 : 0);
