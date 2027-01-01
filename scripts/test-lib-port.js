@@ -171,7 +171,7 @@ ok(clashes([[30000, 5], [30004, 1]]) === 1 && clashes([[30000, 5], [30005, 1]]) 
     try { owner = parseInt(fs.readFileSync(path.join(MUTEX, 'pid'), 'utf8'), 10) || 0; } catch (e) { /* 아직 안 적었다 */ }
     try { age = Date.now() - fs.statSync(MUTEX).mtimeMs; } catch (e) { continue; }
     pauseAt('read');
-    if ((owner && !alive(owner)) || (!owner && age > 2000) || age > 15000) { pauseAt('break'); try { fs.rmSync(MUTEX, { recursive: true, force: true }); } catch (e) { /* 남이 먼저 */ } continue; }
+    if ((owner && !alive(owner)) || (!owner && age > 2000) || age > 15000) { pauseAt('break'); sleepMs(30); try { fs.rmSync(MUTEX, { recursive: true, force: true }); } catch (e) { /* 남이 먼저 */ } continue; }
     sleepMs(5 + (process.pid & 7));
   }
 }
@@ -182,6 +182,9 @@ function unlock() { try { fs.rmSync(MUTEX, { recursive: true, force: true }); } 
     const oldLib = path.join(fresh(), 'lib-port-oldlock.js');
     fs.writeFileSync(oldLib, src.slice(0, a) + OLD_LOCK + src.slice(b));
     const until = async (f, what) => { for (let i = 0; i < 2000; i++) { if (f()) return; await new Promise((r) => setTimeout(r, 10)); } throw new Error('⑦ 20초 기다려도 안 옴 — ' + what); };
+    // ★[T2501] "나 가 다시 줄 섰다" = 잠금 주인을 **한 번 더 읽었다**('read' 자리). 옛 꼴은 아무 자리나 세어, 옛 `lock()` 이 지우러 가는 길의 'break' 줄을
+    //   "줄 섰다"로 읽고 들어가기 바로 앞에서 답을 냈다(느린 러너에서 가끔 미끼 빨강 · CI 8562). 미끼는 그 사이를 30 ms 벌려 둔다 — 옛 꼴(`T2501_OLD=1`)은 늘 빨강이다.
+    const OLD7 = process.env.T2501_OLD === '1';
     // 차례(시계 안 봄): 가 쥠 → 나 가 가의 pid 를 읽고 `at` 자리에서 섬 → 가 나감(read) · 죽음(break) → 다 가 쥠 → 나 를 다시 보냄 → 나 가 들어갔나 · 다시 줄 섰나
     const race = async (lib, at) => {
       const dir = fresh(), P = path.join(dir, 'pause'), log = path.join(dir, 'inout');
@@ -192,7 +195,7 @@ function unlock() { try { fs.rmSync(MUTEX, { recursive: true, force: true }); } 
         c.gone = new Promise((r) => c.on('close', r)); return c;
       };
       const lines = (f) => { try { return fs.readFileSync(f, 'utf8').trim().split('\n'); } catch (e) { return []; } };
-      const seen = (s) => lines(log).includes(s), passes = () => lines(P + '.log').length;
+      const seen = (s) => lines(log).includes(s), reads = () => lines(P + '.log').filter((x) => OLD7 || x === 'read').length;
       const K = [];
       try {
         const A = go('A'); K.push(A); await until(() => seen('+A'), '가 쥠');
@@ -200,8 +203,8 @@ function unlock() { try { fs.rmSync(MUTEX, { recursive: true, force: true }); } 
         const B = go('B', { T2363_PAUSE: P, T2363_AT: at }); K.push(B); await until(() => lines(P + '.log').includes(at), '나 섬');
         if (at === 'read') { A.stdin.end(); await A.gone; }
         const C = go('C'); K.push(C); await until(() => seen('+C'), '다 쥠');
-        const n = passes(); fs.writeFileSync(P + '.go', '');
-        await until(() => seen('+B') || passes() > n, '나 다시 감');
+        const n = reads(); fs.writeFileSync(P + '.go', '');
+        await until(() => seen('+B') || reads() > n, '나 다시 감');
         const both = seen('+B');   // 다 가 아직 쥐고 있다
         C.stdin.end(); await C.gone; await until(() => seen('+B'), '나 쥠');
         B.stdin.end(); await B.gone;
