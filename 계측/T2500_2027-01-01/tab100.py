@@ -1,6 +1,6 @@
 import json,re,sys
 S='/mnt/project-files/'
-R=[("T2493 첫","T2493/run-autumn"),("T2493 둘","T2493/run-autumn2"),("T2493 옛 판틀","T2493/run-autumnold"),("T2493 겨울 첫","T2493/run-winter"),("T2493 겨울 둘","T2493/run-winter2"),("T2496 겨울 둘","T2496/run-winter2"),("T2496 겨울 셋","T2496/run-winter3"),("T2498 가을 첫","T2498/run-autumn1"),("T2498 가을 둘","T2498/run-autumn2"),("T2498 겨울 첫","T2498/run-winter1"),("T2498 겨울 둘","T2498/run-winter2"),("T2500 겨울 첫","T2500/run-winter1"),("T2500 겨울 둘","T2500/run-winter2"),("T2500 겨울 셋","T2500/run-winter3")]
+R=[("T2493 첫","T2493/run-autumn"),("T2493 둘","T2493/run-autumn2"),("T2493 옛 판틀","T2493/run-autumnold"),("T2493 겨울 첫","T2493/run-winter"),("T2493 겨울 둘","T2493/run-winter2"),("T2496 겨울 둘","T2496/run-winter2"),("T2496 겨울 셋","T2496/run-winter3"),("T2498 가을 첫","T2498/run-autumn1"),("T2498 가을 둘","T2498/run-autumn2"),("T2498 겨울 첫","T2498/run-winter1"),("T2498 겨울 둘","T2498/run-winter2"),("T2500 앞머리 첫","T2500/run-before1"),("T2500 앞머리 둘","T2500/run-before2"),("T2500 겨울 첫","T2500/run-winter1"),("T2500 겨울 둘","T2500/run-winter2"),("T2500 겨울 셋","T2500/run-winter3")]
 for v in ("임업1","어촌1","광산4","임업2"):
   print('\n'+v)
   for n,f in R:
