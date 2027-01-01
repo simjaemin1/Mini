@@ -1,7 +1,7 @@
 import json
 from collections import defaultdict
 for r in (1,2):
-    g=[x for x in json.load(open(f'/mnt/project-files/T2495/run-winter{r}/run.json'))['guests'] if x['vname']=='임업2'][0]
+    g=[x for x in json.load(open(f'{D}/run-winter{r}/run.json'))['guests'] if x['vname']=='임업2'][0]
     S=g['segs']; c=defaultdict(float); n=defaultdict(int)
     hu=[(t,d['hu']) for t,d in g['sick']]
     H=lambda t:min(hu,key=lambda q:abs(q[0]-t))[1]
