@@ -4644,6 +4644,12 @@ function onbResStill(c, id, q, twig) {
   const me = myAbsPredicted, vr = (typeof window !== 'undefined' && +window.__resViewR) || 0;
   return Date.now() - q.t <= ONB_SEEN_MS && !(Math.abs(q.x - me.x) < vr && Math.abs(q.y - me.y) < vr);   // [T1310 클라 시계]
 }
+//   선 칸(가운데가 물 · 바위라 지도에 없으면 길이 있는 곁 칸)의 한가운데 | null
+function onbRoundMid(at, me, cell) {
+  const F = Math.floor, mx = F(me.x / cell), my = F(me.y / cell); let b = null;
+  for (let y = my - 1; y <= my + 1; y++) for (let x = mx - 1; x <= mx + 1; x++) { const q = { x: (x + 0.5) * cell, y: (y + 0.5) * cell, mid: true }, d = x === mx && y === my ? 0 : Math.hypot(q.x - me.x, q.y - me.y); if (at(x, y) < Infinity && (!b || d < b.d)) b = Object.assign(q, { d }); }
+  return b;
+}
 //   걸음 지도에서 말할 쪽 — 여덟 쪽 낱말로 곧게 걸어 본 끝에서만 고른다 → { dir, steps } | null
 function onbRoundSay(at, me, cell, land, words) {
   const F = Math.floor, A = new Map(), L = []; let lo = Infinity;
@@ -4656,6 +4662,7 @@ function onbRoundSay(at, me, cell, land, words) {
       lo = Math.min(lo, k + d); L.push({ dir: w, k, sum: k + d });
     }
   }
+  if (!L.length) { const mid = me.mid ? null : onbRoundMid(at, me, cell); return mid ? onbRoundSay(at, mid, cell, land, words) : null; }   // 칸 모서리에 붙어 서서 한 걸음도 안 떼어지면 그 칸 한가운데서 본 쪽(벽은 미끄러져 지난다)
   let b = null; for (const q of L) if (q.sum <= lo + q.k / 4 && (!b || q.k > b.k || (q.k === b.k && q.sum < b.sum))) b = q;
   return b ? { dir: b.dir, steps: Math.max(1, Math.round(b.sum)) } : null;
 }
@@ -4674,7 +4681,7 @@ function onbRoundTo(c, slot, spots, words) {
   let G = onbRoundM.get(slot), S = null;
   if (G && (G.c !== c || Math.max(Math.abs(mx - G.x), Math.abs(my - G.y)) > ONB_ROUND_R - ONB_ROUND_EDGE)) G = null;
   if (G) { S = make(G.x, G.y); if (S.key !== G.key) G.at = onbLotField(S.seeds.filter(([x, y]) => !wall(x, y)), G.x, G.y, ONB_ROUND_R, wall); G.key = S.key; }
-  if (!G || (!(G.at(mx, my) < Infinity) && (G.x !== mx || G.y !== my))) { S = make(mx, my); onbRoundM.set(slot, G = { key: S.key, c, x: mx, y: my, at: onbLotField(S.seeds.filter(([x, y]) => !wall(x, y)), mx, my, ONB_ROUND_R, wall) }); if (onbRoundM.size > 8) onbRoundM.delete(onbRoundM.keys().next().value); }
+  if (!G || (!onbRoundMid(G.at, me, cell) && (G.x !== mx || G.y !== my))) { S = make(mx, my); onbRoundM.set(slot, G = { key: S.key, c, x: mx, y: my, at: onbLotField(S.seeds.filter(([x, y]) => !wall(x, y)), mx, my, ONB_ROUND_R, wall) }); if (onbRoundM.size > 8) onbRoundM.delete(onbRoundM.keys().next().value); }
   return S.n ? onbRoundSay(G.at, me, cell, land, words) : null;
 }
 function onbRoundOk(c, words) { return !!(typeof myAbsPredicted !== 'undefined' && myAbsPredicted && words && typeof CL_BUILDING_SIZE !== 'undefined' && CL_BUILDING_SIZE > 0 && c && c.resources && c.meta && typeof isTerrainBlockedAtAbs === 'function'); }
@@ -5088,7 +5095,7 @@ function onbPayPack(I, p) {
   if (p.step && p.step.do === 'craft') return p;   // ★[T2430] 재료가 다 있으면 만드는 것이 먼저 — 선 자리에서 만들고, 만들면 짐이 준다
   const H = onbHeavyPile(I, p); if (!H) { const waste = onbWasteOff(I, p); if (waste) return waste; return onbHaulOff(I, p) || p; }   // ★[T2488] · ★[T2497]
   const T = I.toolCfg || {}, home = !!(I.lotFloor && I.packLot), on = home && I.packLot.on, L = I.itemKo ? I.itemKo(H.k) : String(H.k), what = `${L} ${H.n}개`;
-  if (home && !on && (p.body || onbFoodStep(I, p) || (p.stage === 'build' && !p.target && !p.spotWay))) return p;   // 선 자리에서 짓는 걸음은 걷지 않는다 — 짐 줄만 말한다
+  if (home && !on && (p.body || onbFoodStep(I, p) || (p.stage === 'build' && !p.target && !p.heldAt && !p.spotWay))) return p;   // 선 자리에서 짓는 걸음은 걷지 않는다 — 짐 줄만 말한다
   if (!home && !(ONB_PACK_KEEP[H.k] || (T.bare || {})[H.k] || (T.via || {})[H.k])) return p;
   if (home && !on && (!onbPackGo(I, p, H) || onbPackShut(I, p, H))) return p;   // ★[T2465]
   const why = `짐이 무거워 걸음이 느립니다(짐 ${Math.round(I.carry.kg)} kg · 가벼울 때 ${Math.round(I.carry.cap)} kg). 쓸 만큼만 지고 나머지 ${what}는 `;
