@@ -4933,7 +4933,7 @@ const ONB_FOOD_FIRE = { fire: 1, cook: 1, collect: 1, cooking: 1 };
 function onbFoodStep(I, p) { return !!p.selfFood && (((I.bodyNeed || {}).hunger | 0) >= 1 || !!ONB_FOOD_FIRE[p.selfFood]); }
 function onbPayPack(I, p) {
   if (!p || p.btn || p.deliver || p.veinStep === 'pack') return p;
-  if (p.fireReady) return p;   // ★[T2492] 불부터 놓는다 — 놓으면 그만큼 짐이 준다
+  if (p.fireReady && !(I.lotFloor && I.packLot)) return p;   // ★[T2492] 불부터 놓는다 — 놓으면 그만큼 짐이 준다. 제 집터가 있으면 종전 차례(집터에 섰으면 거기 덞 · 불 몫은 `use` 가 지킴)
   if (p.step && p.step.do === 'craft') return p;   // ★[T2430] 재료가 다 있으면 만드는 것이 먼저 — 선 자리에서 만들고, 만들면 짐이 준다
   const H = onbHeavyPile(I, p); if (!H) return onbHaulOff(I, p) || p;   // ★[T2488]
   const T = I.toolCfg || {}, home = !!(I.lotFloor && I.packLot), on = home && I.packLot.on, L = I.itemKo ? I.itemKo(H.k) : String(H.k), what = `${L} ${H.n}개`;

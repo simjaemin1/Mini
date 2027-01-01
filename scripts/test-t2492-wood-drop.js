@@ -65,7 +65,7 @@ ok(R.lotNo.every((q) => !q) && R.asked, '④ 네 걸음 앞 · 답을 못 받았
 
 console.log('\n미끼');
 const sw = (...L) => { let s = LSRC, n = []; for (const [a, b, all1] of L) { n.push(LB.count(s, a)); s = s.split(a).join(b); } let r = null; try { r = all(s); } catch (e) { r = null; } return { n, r }; };
-const red = (m, k) => !!m.r && !T[k](m.r), one = (m) => m.n.every((n) => n === 1), FR = '  if (p.fireReady) return p;', SAY = (m) => J(m.n);
+const red = (m, k) => !!m.r && !T[k](m.r), one = (m) => m.n.every((n) => n === 1), FR = '  if (p.fireReady && !(I.lotFloor && I.packLot)) return p;', SAY = (m) => J(m.n);
 const m1 = sw([FR, ''], ['put: true, full: true, fireReady: true, use,', 'put: true, full: true,'], ['put: true, fireReady: true, use,', 'put: true,'], ['fireReady: true, use: fp.use,', '']), m2 = sw([FR, '']), m3 = sw(['{ tp.holdMore = true; if (!tp.use) tp.use = use; }', 'tp.holdMore = true;']), m4 = sw([' || onbSipFire(I, p)', '']), m5 = sw([' || onbResAt(I, p)', '']);
 ok(one(m1) && red(m1, 'a') && m1.r.live.some((q) => q.back > 3), '미끼 ㉠ 옛 꼴 → ① 내려놓고 또 벰 — 바꾼 자리 저마다 1곳', m1.r ? m1.r.live.map((q) => q.back).join(' · ') : SAY(m1));
 ok(one(m2) && red(m2, 'b'), '미끼 ㉡ 불 놓기가 짐 덜기 앞에 안 섬 → ② 빨강 — 바꾼 자리 1곳', SAY(m2));
