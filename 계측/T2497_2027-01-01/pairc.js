@@ -1,0 +1,6 @@
+// [T2497] cold97.js 줄에서 두 코드를 짝으로: node pairc.js <앞> <뒤> <jsonl…> — 손님 꼴 × 거리마다 데워질 때까지 초 · 체력 · 불 ↔ 쉼터 뒤집힘
+const [a, b, ...f] = process.argv.slice(2), R = f.flatMap((x) => require('fs').readFileSync(x, 'utf8').split('\n').filter(Boolean).map(JSON.parse)), K = {}, m = (L, k) => (L.reduce((s, x) => s + (x[k] || 0), 0) / (L.length || 1)).toFixed(0);
+for (const r of R) (K[`꼴${r.bi} ${r.d}걸음`] = K[`꼴${r.bi} ${r.d}걸음`] || []).push(r);
+for (const k of Object.keys(K).sort()) { const Q = K[k], A = Q.map((r) => r[a]), B = Q.map((r) => r[b]), d = Q.map((r, i) => B[i].sec - A[i].sec), ok = (L) => L.filter((x) => x.why === '데움').length, n = (L, q) => L.reduce((s, x) => s + (x[q] || 0), 0);
+  console.log(`${k} 데움 ${ok(A)}→${ok(B)}/${Q.length} · ${m(A, 'sec')}→${m(B, 'sec')}초 · 체력 -${m(A, 'hp')}→-${m(B, 'hp')} · 불 ${n(A, 'fire')}→${n(B, 'fire')} · 빨라짐 ${d.filter((x) => x < -3).length} 느려짐 ${d.filter((x) => x > 3).length}(가장 ${Math.max(0, ...d).toFixed(0)}초) · 체력 더 잃음 ${Q.filter((r, i) => B[i].hp > A[i].hp + 1).length} · 뒤집힘 ${n(A, 'flip')}→${n(B, 'flip')}`); }
+const e = {}; for (const r of R) for (const q of [a, b]) if (r[q].why !== '데움') e[q + ' ' + r[q].why] = (e[q + ' ' + r[q].why] || 0) + 1; console.log(JSON.stringify(e));
