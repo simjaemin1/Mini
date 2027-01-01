@@ -3785,6 +3785,7 @@ function onbWordsApply(I, p, s, arr, homeName, off) {
   const sh = s && s.shelter;
   if (p.stage === 'rest' && !p.restFood && sh && I.greet && I.greet.vid === s.vid && sh.vid === s.vid) p.target = { x: sh.x + off.x, y: sh.y + off.y };   // ★[T2173] 덤불 줄이 섰으면 목표는 덤불
   if (!p.target) { p.where = null; return p; }
+  if (typeof onbResSaid === 'function') onbResSaid(p.target);   // ★[T2499] 말한 것만 붙든다
   const vname = (vid) => { const a = (vid != null && I.anchor) ? I.anchor(vid) : null; return (a && a.name) || ''; };
   let noun = '', hv = null;
   if (p.stage === 'rest') noun = p.restFood ? p.noun : '쉼터';
@@ -4720,6 +4721,7 @@ function onbResStand(q) {
 //     그리로 몇 걸음 가면 먼저 것이 다시 보인다 — 마흔 분까지 오갔다.
 //   가린 것은 걸음 지도로 돌아가는 걸음을 센다. 새것까지 걸음이 그보다 `ONB_HOLD_GAIN` 넘게 짧을 때만 바꾼다 — 가던 것에 다가가면 그 걸음은 줄기만 하므로 되돌아오지 않는다.
 //   놓는 때: 없어짐(베임 · 철 밖 · 본 지 10분) · 둘레에 이어진 길이 없음. 여럿을 묻거나(`many`) 차례가 다른 물음(`rank` · `view`)은 그대로.
+function onbResSaid(t) { for (const L of onbResAim.values()) if (!L.said && Math.hypot(L.x - t.x, L.y - t.y) < CL_BUILDING_SIZE) L.said = true; }   // 칸이 마지막에 가리킨 것이 가던 것이면 표시
 function onbResHold(c, types, o, words) {
   let r = onbNearRes(c, types, o);
   if ((o && (o.many || o.rank || o.view || (o.skip && o.skip.size))) || !onbRoundOk(c, words)) return r;
@@ -4727,17 +4729,17 @@ function onbResHold(c, types, o, words) {
   for (let n = 0; r && !r.cut && !r.land && n < 4 && (onbResNo.has(r.id) || !onbResStand(r)); n++) { (o = Object.assign({}, o, { skip: new Set((o && o.skip) || []) })).skip.add(onbFoodKey(r)); r = onbNearRes(c, types, o); }   // 손이 닿을 자리에 못 서는 것(물 한가운데)은 건너뛴다
   const slot = types.join() + (o && o.twig ? '|t' : ''), cell = CL_BUILDING_SIZE, me = myAbsPredicted, go = !!(r && !r.cut && !r.land), L = onbResAim.get(slot);
   onbHeldA.delete(slot);
-  const keep = () => { if (go) onbResAim.set(slot, { id: r.id, x: r.x, y: r.y, type: r.type, c, t: Date.now() }); return r; };   // [T1310 클라 시계] 기억이 낡는 때만
+  const keep = () => { if (go) onbResAim.set(slot, { id: r.id, x: r.x, y: r.y, type: r.type, c, t: Date.now(), said: !!(L && L.id === r.id && L.said) }); return r; };   // [T1310 클라 시계] 기억이 낡는 때만
   if (!r) for (const [id, q] of onbResSeen) { if (types.indexOf(q.type) < 0 || !onbResStill(c, id, q, o && o.twig)) continue; const d = Math.hypot(q.x - me.x, q.y - me.y); if (!r || d < r.d) r = { id, x: q.x, y: q.y, type: q.type, d, cut: true }; }   // 화면에서 빠졌어도 아까 본 것 — 돌아가는 쪽을 말할 수 있다
   if (!L || L.c !== c || (r && Math.hypot(r.x - L.x, r.y - L.y) < 1 && go)) return keep();
   const far = Math.hypot(L.x - me.x, L.y - me.y);
   if (L.id == null || !onbResStill(c, L.id, L, o && o.twig)) { onbResAim.delete(slot); return keep(); }
   if (go && (r.d <= 2 * cell || far > r.d + ONB_HOLD_GAIN * cell)) return keep();   // 바로 곁 · 곧은 거리로도 더 멂
-  const open = !onbLineCut(L); if (open && go && r.d < far) return keep();   // 둘 다 곧게 닿으면 가까운 쪽
+  const open = !onbLineCut(L), gain = L.said ? ONB_HOLD_GAIN : 0; if (open && go && (r.d < far || !L.said)) return keep();   // 둘 다 곧게 닿으면 가까운 쪽
   const w = onbRoundTo(c, '>' + slot, [L], words);
   if (!w) { onbResAim.delete(slot); onbResNo.add(L.id); return go && r.id === L.id ? onbResHold(c, types, o, words) : keep(); }
   if (open) return { id: L.id, x: L.x, y: L.y, type: L.type, d: far };   // 더 먼 것이 왔으면 가던 것이 이쪽에서만 물가라 뒤로 밀린 것이다 — 단추가 그것을 지목하므로(`gather{resId}`) 물가여도 캐진다
-  if (go && r.d / cell + ONB_HOLD_GAIN < w.steps) return keep();
+  if (go && r.d / cell + gain < w.steps) return keep();   // 말한 적 없는 것(다른 칸이 거리만 물은 것)은 덤 없이 가까운 쪽
   if (c.resources.has(L.id)) L.t = Date.now();   // [T1310 클라 시계] 기억이 낡는 때만
   onbHeldA.set(slot, { x: L.x, y: L.y, dir: w.dir, steps: w.steps });
   return { id: L.id, x: L.x, y: L.y, type: L.type, d: w.steps * cell, held: true };

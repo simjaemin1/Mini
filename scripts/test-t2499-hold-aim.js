@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @regress
-// @bait 7
+// @bait 8
 // === scripts/test-t2499-hold-aim.js — 물 건너 바위 · 덤불 앞에서 맴돌지 않는다: 가던 것을 붙들고, 아는 것이 없으면 안 가 본 곳 하나로 (T2499) ===
 // ★왜 [지시 T2499 · 보고/T2499] 여름 어촌1 60분 판이 「조금 걸어 보십시오」 앞에서 14분을 돌았다 — 바위까지 189걸음 길을 여섯 걸음 가면 바위의 덩이가 화면에서 빠져 말이 바뀌었다.
 //   움집 셈에서는 물이 줄을 가릴 때마다 덤불 둘 사이를 47분까지 오갔다. 여기 손님은 칸이 말한 쪽으로만 네 걸음씩 걷는다(화면에 오는 자연물 = 선 덩이와 둘레 여덟 덩이).
@@ -28,6 +28,7 @@ const BAIT = {
   e: ["onbResSeenNote('at' + msg.gx", "void ('at' + msg.gx"],
   f: ['!p.target && !p.heldAt && !p.spotWay', '!p.target && !p.spotWay'],
   g: ['if (!onbResStill(c, L.id, L, true)) onbResAim.delete(k);', ''],
+  h: ['gain = L.said ? ONB_HOLD_GAIN : 0', 'gain = ONB_HOLD_GAIN'],
 };
 let pass = 0, fail = 0;
 const ok = (c, m, x) => { c ? pass++ : fail++; console.log((c ? '  ✓ ' : '  ✗ ') + m + (x !== undefined && x !== '' ? `  ${x}` : '')); };
@@ -76,6 +77,8 @@ const PACK = (src) => JSON.parse(guest(src, TWO).run(`JSON.stringify(['target', 
   const r = onbPayPack(I, Object.assign({ stage: 'build', item: '기둥 재료 모으기', use: { wood: 6 }, guide: [''], target: null }, { [k]: t })); return [!!r.payPack, r.item]; }))`));
 // ⑧ 여덟 걸음 밖 덤불을 들은 뒤 그것이 베이고, 다른 일로 마흔 칸을 간 다음 다시 풀을 물으면
 const GONE = (src) => { const K = guest(src, { from: [0, 0], res: [['berry_bush', 8, 0], ['berry_bush', 60, 30]], wall: (x, y) => x === 20 && y > -12 && y < 12 }), a = K.say('fiber').t; K.all.shift(); K.say('pebble'); if (K.run('typeof onbResSweep') === 'function') K.run('onbResSweep(__c)'); K.X.myAbsPredicted = { x: C(40), y: C(0) }; return [/8걸음/.test(a), K.say('fiber').t.slice(0, 40)]; };
+// ⑨ 말은 안 하고 거리만 물은 덤불(열 칸 밖)을 벽 너머에 두고 나온 뒤 — 곧게 25걸음인 새것 ↔ 돌아 30걸음쯤인 그것
+const ASK = (src, told) => { const K = guest(src, { from: [0, 0], res: [['berry_bush', 10, 0], ['berry_bush', 45, 0]], wall: (x, y) => x === 15 && y > -12 && y < 12 }); if (told) K.say('fiber'); else K.run("__I().nearRes(['berry_bush'])"); K.X.myAbsPredicted = { x: C(20), y: C(0) }; return K.say('fiber').t.slice(0, 40); };
 module.exports = { guest, walk, LSRC, C, brief, TWO, WET };
 if (require.main === module) {
   console.log('바위');
@@ -96,6 +99,7 @@ if (require.main === module) {
   { const r = PACK(LSRC); ok(r[0][0] && J(r[0]) === J(r[1]), '★⑦ 돌아가는 목표여도 짐 칸은 곧은 목표와 같다', J(r)); }
   { const r = GONE(LSRC), I = /function onbNextInputs\(\) \{[\s\S]{0,300}?onbResSweep\(c\);/.test(LSRC); ok(r[0] && /^산딸기 덤불은 .+으로 36걸음/.test(r[1]) && I, '★⑧ 베인 덤불은 멀어진 뒤에도 안 떠올린다', J(r)); }
   { const s = walk(LSRC, { from: [0, 0], res: [['berry_bush', 6, 0], ['berry_bush', -12, 0]], wall: none, wet: (x, y) => Math.abs(x - 6) <= 1 && Math.abs(y) <= 1 }, 'fiber'); ok(s.got === 'n1' && s.turn === 0, '⑧ 물 한가운데 덤불은 건너뛴다', brief(s)); }
+  { const r = [ASK(LSRC, false), ASK(LSRC, true)]; ok(/^산딸기 덤불은 .+으로 25걸음/.test(r[0]) && /돌아 \d+걸음/.test(r[1]), '★⑨ 다른 칸이 거리만 물은 것은 안 붙들고 말한 것만 붙든다', J(r)); }
   console.log('미끼');
   const B = (k, W, item, o) => { const r = LB.swap(LSRC, ...BAIT[k]); return [r.n, walk(r.src, W, item, o)]; };
   { const [n, r] = B('a', BOX, 'pebble'); ok(n === 1 && r.got !== 'n0', '★미끼 ㉠ 본 것을 안 기억 → 바위에 못 닿음', `바꾼 자리 ${n} · ${brief(r)}`); }
@@ -105,5 +109,6 @@ if (require.main === module) {
   { const [n, r] = B('e', FAR(), 'pebble', FARO); ok(n === 1 && r.got !== 'n0', '★미끼 ㉤ 서버 답을 안 적음 → 그 바위에 못 닿음', `바꾼 자리 ${n} · ${brief(r)}`); }
   { const r = LB.swap(LSRC, ...BAIT.f), q = PACK(r.src); ok(r.n === 1 && q[0][0] && !q[1][0], '★미끼 ㉥ 짐 칸이 돌아가는 목표를 모름 → 짐을 진 채 나선다', `바꾼 자리 ${r.n} · ${J(q)}`); }
   { const r = LB.swap(LSRC, ...BAIT.g), q = GONE(r.src); ok(r.n === 1 && q[0] && !/36걸음/.test(q[1]), '★미끼 ㉦ 베인 것을 안 지움 → 없는 덤불로 보낸다', `바꾼 자리 ${r.n} · ${J(q)}`); }
+  { const r = LB.swap(LSRC, ...BAIT.h), q = ASK(r.src, false); ok(r.n === 1 && !/25걸음/.test(q), '★미끼 ㉧ 거리만 물은 것도 붙듦 → 더 먼 데로 보낸다', `바꾼 자리 ${r.n} · ${q}`); }
   console.log(`\n통과 ${pass} · 실패 ${fail}`); process.exit(fail ? 1 : 0);
 }
