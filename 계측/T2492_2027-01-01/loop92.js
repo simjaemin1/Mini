@@ -1,0 +1,4 @@
+// [T2492] meal92.js 의 줄 → 철마다 벤 나무를 60초 안에 내려놓은 번 · 겪은 손님 · 내려놓은 번 · 그 밖으로 끝난 손님: node loop92.js <jsonl…>
+const fs = require('fs'), R = process.argv.slice(2).flatMap((f) => fs.readFileSync(f, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)));
+const K = Object.keys(R[0]).filter((k) => R[0][k] && R[0][k].why);
+for (const s of [...new Set(R.map((r) => r.season))]) for (const k of K) { const A = R.filter((r) => r.season === s).map((r) => r[k]), o = {}; for (const a of A) if (a.why !== '끝') o[a.why] = (o[a.why] | 0) + 1; console.log(`${s} ${k}: 손님 ${A.length} · 되돌이(놓고 또 벰) ${A.reduce((a, r) => a + (r.back | 0), 0)}번 ${A.filter((r) => r.back > 0).length}명(가장 많이 ${Math.max(...A.map((r) => r.back | 0))}) · 베고 놓음 ${A.reduce((a, r) => a + (r.loop | 0), 0)}번 ${A.filter((r) => r.loop > 0).length}명(가장 많이 ${Math.max(...A.map((r) => r.loop | 0))}) · 내려놓기 ${A.reduce((a, r) => a + (r.drops | 0), 0)} · ${JSON.stringify(o)}`); }
