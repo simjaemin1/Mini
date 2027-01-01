@@ -36,7 +36,7 @@ function client(src) {
 // ① ② 구하러 가는 길 — go 남은 길 · f 먹을 것(물)까지 걸음(뒤쪽)
 const TR = { vid: 2, name: '저쪽', item: 'wood', n: 13, t: 1 }, GO = (o) => Object.assign({ stage: 'quest', tripStep: true, trip: TR, gate: 2, item: '저쪽 마을로 가기', guide: ['저쪽 마을은'], reach: 'trip' }, o);
 const eat = (f) => ({ stage: 'eat', body: 'hunger', item: '굽기', guide: ['배가 고픕니다.'], target: E(-f) }), dry = (f) => ({ stage: 'drink', body: 'thirst', item: '물 찾기', guide: ['목이 마릅니다.'], target: E(-f) });
-const mk = (o) => Object.assign({ stage: 'fire', selfFood: 'fire', item: '조잡한 돌도끼 만들기', guide: ['배가 고픕니다.'] }, o);   // 가방에 날 물고기 · 불 없음
+const mk = (o) => Object.assign({ stage: 'fire', body: 'hunger', fishLadder: true, noFire: true, item: '조잡한 돌도끼 만들기', guide: ['배가 고픕니다.'] }, o);   // 가방에 날 물고기 · 불 없음
 const trip = (go, o) => Object.assign({ trip: TR, nearVid: null, anchor: (v) => (v === 2 ? Object.assign({ name: '저쪽' }, E(go)) : Object.assign({ name: '이쪽' }, E(-600))), reach: (k) => (k === 'trip' ? { kind: 'trip', ok: true, item: '1_2', dir: '북쪽', steps: go, x: O.x, y: O.y } : null) }, o);
 const H = (h) => ({ bodyNeed: { hunger: 1 }, hunger: h }), D = (t) => ({ bodyNeed: { thirst: 2 }, hunger: 60, thirst: t });
 const WAY = [
@@ -56,6 +56,10 @@ const WAY = [
 ];
 const way = (src) => WAY.map(([, a]) => client(src).next(...a).nearFirst === 'way'), wg = way(LSRC); WAY.forEach(([n, , w], i) => ok(wg[i] === w, `${n} → ${w ? '마저 감' : '종전'}`));
 { const p = client(LSRC).next(...WAY[0][1]), t = (p.guide || []).join(''); ok(/저쪽 마을/.test(t) && /배는 그다음에/.test(t), '① 글 — 가던 마을을 그대로 말하고 배는 그다음이라 함', t); }
+
+{ const C = client(LSRC);   // 그 칸을 내는 진짜 사다리 — 날 물고기뿐 · 서버가 닿는 불 없다고 답함
+  const p = C.run({ bag: { crucian: 6 }, tools: [{ id: 'r', type: 'crude_rod', d: 25 }], bodyNeed: { hunger: 1 }, hunger: 51, reach: (k) => (k === 'cook' ? { kind: 'cook', ok: false } : null) }, "onbFishLadder(__I, (k) => ({ k }), () => ({ txt: '', where: null }))"), t = (p && p.guide || []).map((g) => g.k || g).join('');
+  ok(p && p.noFire === true && !p.fireReady && /구울 불이 없습니다/.test(t), '① 진짜 칸 — 구울 불이 없어 재료부터 모으라는 칸이 그 표지를 싣는다', t.slice(0, 60)); }
 
 // ③ 떠나기 전 물
 const pool = (d) => ({ water: () => (d < 1 ? { adj: true, x: O.x, y: O.y } : { adj: false, kind: 'stream', x: E(0, d).x, y: E(0, d).y }) }), T = (t) => ({ thirst: t, bodyNeed: {} });
@@ -114,7 +118,7 @@ const warm = (src) => COLD.map(([, a]) => client(src).next(...a).nearFirst === '
 
 console.log('\n미끼');
 const red = (g, R) => R.filter((r, i) => g[i] !== r[2]).map((r) => r[0]), b = (x, y) => LB.swap(LSRC, x, y);
-const m1 = b('&& I.nearVid !== s.vid ? I.trip : null;', '&& false ? I.trip : null;'), m2 = b("const on = kind === 'way' && go + ONB_NEAR_FAR <= f;", 'const on = false;'), m3 = b('I.nearVid === T.vid || f <= ONB_WAY_EAT', 'I.nearVid === T.vid'), m4 = b('if (sip) return sip;', ''), m5 = b('!(I.thirst < ONB_SIP_TOP)', 'false'), m6 = b('I.bakeAt === pl))', 'true))'), m7 = b('tool += a;', ''), m9 = b("q.selfFood === 'fire' && !q.fireReady", 'false'), m8 = b("&& need !== 'cold') || (B.hunger", ') || (B.hunger');
+const m1 = b('&& I.nearVid !== s.vid ? I.trip : null;', '&& false ? I.trip : null;'), m2 = b("const on = kind === 'way' && go + ONB_NEAR_FAR <= f;", 'const on = false;'), m3 = b('I.nearVid === T.vid || f <= ONB_WAY_EAT', 'I.nearVid === T.vid'), m4 = b('if (sip) return sip;', ''), m5 = b('!(I.thirst < ONB_SIP_TOP)', 'false'), m6 = b('I.bakeAt === pl))', 'true))'), m7 = b('tool += a;', ''), m9 = b("q.noFire && !q.fireReady", 'false'), m8 = b("&& need !== 'cold') || (B.hunger", ') || (B.hunger');
 const r1 = red(way(m1.src), WAY), r2 = red(way(m2.src), WAY), r3 = red(way(m3.src), WAY), r4 = red(sip(m4.src), SIP), r5 = red(sip(m5.src), SIP), r6 = twig(m6.src), r7 = red(shore(m7.src), AX), r8 = red(warm(m8.src), COLD), r9 = red(way(m9.src), WAY);
 ok(m1.n === 1 && r1.length === 4 && r1.every((n) => /^①/.test(n)), '미끼 ㉠ 구하러 가는 길을 안 봄(종전) → ① 넷 다 빨강 — 바꾼 자리 1곳', r1.length);
 ok(m2.n === 1 && r2.length === 2 && r2.some((n) => /늦지 않음/.test(n)), '미끼 ㉡ 늦지 않다는 셈을 뺌 → ① 빨강 — 바꾼 자리 1곳', J(r2));

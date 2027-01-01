@@ -1494,7 +1494,7 @@ function onbFishLadder(I, K, at) {
       guide: [`${HC}가방의 ${fish}${jo(fish, '을', '를')} 구워 드십시오. ${rt} ${bk} 곁에 서면 모닥불 창으로 굽습니다.`] });
     if (RC && !RC.ok) {   // 서버가 "닿는 불 없음"이라 답했을 때만 손수 불
       const fr2 = onbFirePlan(cutF ? Object.assign({}, I, { myFire: null }) : I, K);   // ★[T2353 ㉡] 닿지 않는 건너편 내 불은 없는 셈 — 이쪽에 새로
-      if (fr2) { fr2.guide = [`${HC}가방의 ${fish}${jo(fish, '을', '를')} 구울 불이 없습니다. `].concat(fr2.guide || []); fr2.body = 'hunger'; fr2.fishLadder = true; return fr2; }
+      if (fr2) { fr2.guide = [`${HC}가방의 ${fish}${jo(fish, '을', '를')} 구울 불이 없습니다. `].concat(fr2.guide || []); fr2.body = 'hunger'; fr2.fishLadder = true; fr2.noFire = true; return fr2; }
     }
     return out({ item: `${dish} 굽기`, selfFood: 'cook', guide: [`${HC}가방의 ${fish}${jo(fish, '을', '를')} 구울 불을 찾고 있습니다.`] });   // 답 전 한 틱 · 불 걸음도 없음
     }
@@ -2131,7 +2131,7 @@ function onbSelfFoodPlan(I, K) {
       guide: [`가방의 ${fish}${jo(fish, '을', '를')} 구우려면 내 모닥불 곁으로 가십시오. 불 곁에 서면 모닥불 창이 열립니다.`] };
     const fp = (typeof onbFirePlan === 'function') ? onbFirePlan(I, K) : null;
     //   ★[T2240 · PM] 불 사다리의 어느 걸음이든(재료 · 도구 사다리 `onbToolPlan` 칸 포함) 낚싯대 걸음보다 먼저 — 종전은 'fire' 단계만 받아 도구 칸이면 낚싯대로 빠졌다(T2227 그림 판)
-    if (fp) { fp.guide = [`가방의 ${fish}${jo(fish, '을', '를')} 구울 불이 없습니다. `].concat(fp.guide || []); fp.selfFood = 'fire'; return fp; }
+    if (fp) { fp.guide = [`가방의 ${fish}${jo(fish, '을', '를')} 구울 불이 없습니다. `].concat(fp.guide || []); fp.selfFood = 'fire'; fp.noFire = true; return fp; }
     }
   }
   if (lowFood && I.fishThin) { const sf = onbSelfForage(I, K); if (sf) { sf.guide = [ONB_THIN_SAY].concat(sf.guide); return sf; } }   // ★[T2482] 물고기가 뜸해졌으면 보이는 먹을 것이 낚시보다 먼저
@@ -5182,7 +5182,7 @@ function onbNearFirst(I, q) {   // 배고픔 · 목마름이 끊은 일이 더 �
   const T = I.trip && !I.trip.back && onbTripHas(I, I.trip) ? I.trip : go0;
   if (need === 'cold' && (!T || I.nearVid === T.vid)) { onbNearGo = ''; return null; }   // ★[T2496] 추위는 이웃 길 위에서만 견준다
   if (!full && !load && !T && !onbHeardOld(I, s.vid) && !onbHasAsk(I, s)) { onbNearGo = ''; return null; }   // 싼 거르기
-  const J = Object.assign({}, I, { bodyNeed: null, mealGo: false }), p = onbNextPlan0(J), F = (T && q.holdMore) ? null : onbNearAt(I, q), f = F ? (T && T === go0 && q.selfFood === 'fire' && !q.fireReady ? Math.max(F.steps, ONB_NEAR_FAR) : F.steps) : ONB_NEAR_FAR, cell = I.wordsCell > 0 ? I.wordsCell : 32;
+  const J = Object.assign({}, I, { bodyNeed: null, mealGo: false }), p = onbNextPlan0(J), F = (T && q.holdMore) ? null : onbNearAt(I, q), f = F ? (T && T === go0 && q.noFire && !q.fireReady ? Math.max(F.steps, ONB_NEAR_FAR) : F.steps) : ONB_NEAR_FAR, cell = I.wordsCell > 0 ? I.wordsCell : 32;
   //   ★[T2496] 구하러 가는 길에서 도끼 · 나무부터 모아야 하는 불도 그렇게 본다 — 첫 재료까지의 걸음으로 견주면 마을 화덕 221걸음 앞에서 도끼 돌을 찾으러 돌아섰다(첫 60분 판)
   //   ★[T2487] 낼 나무를 지키느라 불에 쓸 나무를 더 모으는 걸음(`holdMore`)이면 먹을 데를 모르는 것과 같게 본다 — 앞의 나무까지 걸음으로 견주면 나무와 이웃 마을 사이를 몇 초마다 되돌았다(온 마을 셈)
   if (!p || p.body) return null;
