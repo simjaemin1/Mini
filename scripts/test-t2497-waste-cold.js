@@ -100,7 +100,7 @@ const F0 = flips(LSRC); ok(F0.n === 60 && F0.fire > 100 && F0.most <= 1, '⑥ �
 console.log('\n미끼');
 const red = (g, R) => R.filter((r, i) => g[i] !== r[2]).map((r) => r[0]), b = (x, y) => LB.swap(LSRC, x, y);
 const M = [
-  ['㉠ 남는 돌 칸 없음(종전) → ① · ③ 두고 갈 자리 다', b(' || onbWasteOff(I, p) || p;', ' || p;'), (s) => red(say(s), SAY), (r) => r.length === SAY.filter((x) => x[2]).length],
+  ['㉠ 남는 돌 칸 없음(종전) → ① · ③ 두고 갈 자리 다', b('if (waste) return waste;', ''), (s) => red(say(s), SAY), (r) => r.length === SAY.filter((x) => x[2]).length],
   ['㉡ 초를 안 견줌 → ② 가까운 걸음', b('!(sec(0) - sec(n * r.w) >= ONB_HAUL_BTN)', 'false'), (s) => red(say(s), SAY), (r) => r.includes('② 갈대 4걸음(가을 첫 판)')],
   ['㉢ 연장에 드는 것을 안 봄 → ③ 도끼', b("if (t && !onbToolHas(I, [t], false)) add((", "if (false) add(("), (s) => red(say(s), SAY), (r) => J(r) === '["③ 도끼가 아직 없음 — 돌은 도끼 몫"]'],
   ['㉣ 부탁을 안 봄 → ③ 판의 줄', b('|| ask(r.k)) continue;', ') continue;'), (s) => red(say(s), SAY), (r) => r.includes('③ 제 마을 판에 돌 줄')],

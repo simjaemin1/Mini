@@ -4992,7 +4992,7 @@ function onbPayPack(I, p) {
   if (!p || p.btn || p.deliver || p.veinStep === 'pack') return p;
   if (p.fireReady && !(I.lotFloor && I.packLot)) return p;   // ★[T2492] 불부터 놓는다 — 놓으면 그만큼 짐이 준다. 제 집터가 있으면 종전 차례(집터에 섰으면 거기 덞 · 불 몫은 `use` 가 지킴)
   if (p.step && p.step.do === 'craft') return p;   // ★[T2430] 재료가 다 있으면 만드는 것이 먼저 — 선 자리에서 만들고, 만들면 짐이 준다
-  const H = onbHeavyPile(I, p); if (!H) return onbHaulOff(I, p) || onbWasteOff(I, p) || p;   // ★[T2488] · ★[T2497]
+  const H = onbHeavyPile(I, p); if (!H) { const waste = onbWasteOff(I, p); if (waste) return waste; return onbHaulOff(I, p) || p; }   // ★[T2488] · ★[T2497]
   const T = I.toolCfg || {}, home = !!(I.lotFloor && I.packLot), on = home && I.packLot.on, L = I.itemKo ? I.itemKo(H.k) : String(H.k), what = `${L} ${H.n}개`;
   if (home && !on && (p.body || onbFoodStep(I, p) || (p.stage === 'build' && !p.target && !p.spotWay))) return p;   // 선 자리에서 짓는 걸음은 걷지 않는다 — 짐 줄만 말한다
   if (!home && !(ONB_PACK_KEEP[H.k] || (T.bare || {})[H.k] || (T.via || {})[H.k])) return p;
@@ -5033,7 +5033,7 @@ function onbAnsAt(I, A) {   // → { x, y, steps } | null
 function onbHaulOff(I, p) {
   const C = I.carry, L = I.packLot, s = I.state || {}, use = onbStepUse(I, p) || {};
   if (!I.lotFloor || !L || !L.on || !C || !(C.cap > 0) || !(C.kg > C.cap) || s.own || p.hutFix) return null;
-  const F = (p.noun === ONB_REED_NOUN && !p.target && onbReedAt(I)) || onbResAt(I, p) || onbNearAt(I, p), f = F ? F.steps : 0; if (!(f > 0)) return null;
+  const F = onbGoAt(I, p), f = F ? F.steps : 0; if (!(f > 0)) return null;
   const fed = p.body || p.selfFood || p.stage === 'eat', q = fed ? onbNextPlan0(Object.assign({}, I, { bodyNeed: null, reach: null })) : null, qu = (q && q.noun !== '움집터' && !q.lotTake) ? onbStepUse(I, q) || {} : {};   // 서버에 새 칸 물음을 내지 않는다
   const FX = I.foodFx || {}, raw = {}, home = {}, FL = I.firstLot || {}; for (const r of Object.values(I.cookRecipes || {})) if (r && r.forItem) raw[r.forItem] = 1;
   if (!I.myHut) for (const o of [].concat(((FL.stages || {}).small || []).map((x) => x.need), Object.values(FL.recipes || {}).map((x) => x.from))) for (const k of Object.keys(o || {})) home[k] = 1;   // 여기서 쓸 재료 — 이것부터 두고 간다
@@ -5055,6 +5055,7 @@ function onbHaulOff(I, p) {
   return { stage: 'self', item: '무거운 짐 내려놓기', place: p.place, target: null, payPack: true, haul: true, btn: 'drop', btnLabel: `${what} 내려놓기`, dropLot: { item: H.k, n: H.n },
     guide: [`짐이 무거워 걸음이 느립니다(짐 ${Math.round(C.kg)} kg · 가벼울 때 ${Math.round(C.cap)} kg). 다음 걸음은 ${Math.round(f)}걸음입니다. 거기서 안 쓰는 ${what}는 여기 내 집터에 두고 가십시오. ${rest.length ? `그다음은 ${rest.join(' · ')}입니다. ` : ''}집터에 둔 짐은 사라지지 않지만 다른 사람이 주울 수 있습니다.`] };
 }
+function onbGoAt(I, p) { return (p.noun === ONB_REED_NOUN && !p.target && onbReedAt(I)) || onbResAt(I, p) || onbNearAt(I, p); }   // 다음 걸음의 자리와 걸음 수 — 갈대 · 나무와 바위 · 목표
 // ★★[T2497 2027-01-01 · PM 카드] 연장을 다 만든 뒤 남는 돌은 선 자리에 내려놓는다 — 위의 칸은 제 집터 위에서만 서서, 임업1 손님이 곡괭이 · 도끼를 만들고 남은 돌 다섯(20 kg)을 진 채 237걸음 밖 갈대밭에 다녀왔다(보고/T2493 5절 ③ · 여름 5.0분 · 가을 3.6분).
 //   두고 갈 것 = 둘레에서 다시 얻는 것 가운데 움집의 어느 단계에도, 아직 없는 연장에도, 부탁(다녀오는 것 · 받은 판의 줄)에도 안 드는 것. 움집이 서기 전까지만. 다시 안 주우므로 집터까지 되돌아가지 않는다.
 //   걷는 초 = 가는 길 + 거기서 집터로 돌아오는 길(짐 배수까지). 그 아낌이 `ONB_HAUL_BTN` 초보다 짧으면 말하지 않는다 — 갈대가 가까우면 그대로 간다.
@@ -5062,7 +5063,7 @@ function onbWasteOff(I, p) {
   const C = I.carry, L = I.packLot, s = I.state || {}, FL = I.firstLot || {}, T = I.toolCfg || {}, me = I.me, cell = I.wordsCell > 0 ? I.wordsCell : 32;
   if (!I.lotFloor || !L || L.on || !me || !C || !(C.cap > 0) || !(C.kg > C.cap) || s.own || I.myHut || p.hutFix || (I.hutFix && !I.mySite)) return null;
   const ST = (FL.stages && (I.mySite && !I.mySite.small ? FL.stages.big : FL.stages.small)) || null, RC = FL.recipes || {}, FX = I.foodFx || {}; if (!ST) return null;
-  const F = (p.noun === ONB_REED_NOUN && !p.target && onbReedAt(I)) || onbResAt(I, p) || onbNearAt(I, p), f = F ? F.steps : 0; if (!(f > 0)) return null;
+  const F = onbGoAt(I, p), f = F ? F.steps : 0; if (!(f > 0)) return null;
   const want = {}, add = (o) => { for (const k of Object.keys(o || {})) want[k] = 1; };   // 집과 연장에 드는 것
   for (const x of ST) add(x && x.need); for (const r of Object.values(RC)) add(r && r.from);
   for (const t of [I.mySite ? null : (ST[0] || {}).tool].concat(Object.values(RC).map((r) => r && r.tool))) if (t && !onbToolHas(I, [t], false)) add(((I.recipes || {})[t] || {}).cost);
