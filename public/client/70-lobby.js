@@ -2417,7 +2417,17 @@ function onbNbrOreDoor(I, home, L) {
   return best < Infinity || I.vvOpenFor === undefined || I.vvOpenFor === home;   // 할 일이 없으면 마을 창부터 연다(마을 재료가 있을 수 있다)
 }
 //   제 마을 게시판에 실린 이웃 부탁 — 다녀온 뒤에는 제 마을 판을 다시 봐야 또 떠난다
-function onbTripNbr(I, home) { const hb = I.boards ? I.boards(home) : null; return hb && Array.isArray(hb.nbr) && !(I.tripAt >= hb.at) ? hb.nbr : []; }
+//   ★★[T2495 2027-01-01 · PM 카드] 그 이웃의 게시판을 제 마을 판보다 나중에 봤으면 그쪽이 지금 사실이다 — 다 채워 사라진 부탁은 빼고, 일부만 찬 것은 남은 몫으로.
+//     왜(보고/T2495): 겨울 광산4 는 어촌10 나무 12개를 낸 순간 빈터 문이 열려 다녀온 걸음(`trip`)이 그대로 지워졌다. 집을 짓고 나서 12 ~ 30분 전에 들은 제 마을 판을 그대로 읽어 같은 나무를 다시 지고 갔다(두 판 다 · 11 ~ 17분).
+//     제 마을 판을 다시 들으면 그 판이 정본이다 — 정말 다시 걸린 부탁은 서버가 그 판에 싣는다.
+function onbTripNbr(I, home) {
+  const hb = I.boards ? I.boards(home) : null; if (!hb || !Array.isArray(hb.nbr) || I.tripAt >= hb.at) return [];
+  return hb.nbr.map((r) => {
+    const b = r ? I.boards(r.vid) : null; if (!b || !(b.at > hb.at)) return r;
+    const q = (b.rows || []).find((x) => x && x.item === r.item), n = q ? q.remain | 0 : 0;
+    return n > 0 ? Object.assign({}, r, { remain: n }, q.rewN != null ? { rewN: q.rewN } : {}, q.rewQty != null ? { rewQty: q.rewQty } : {}) : null;
+  }).filter(Boolean);
+}
 //   손님이 못 대는 제 마을 부탁인가 — 걸음을 못 말하는 것(가죽 · 고기 · 물이 없는 물고기) · 걸어서 닿는 나무가 없음 · 소금(항아리와 소금가마가 있어야 한다). 무거워 못 캐는 광석(`packNote`)은 따로 있다
 const onbAskHard = (I, q) => !!(q && !q.ore && !q.deliver && !q.packNote && (q.noWay || q.noTree || (q.qItem === ONB_SALT && !(((I.bag || {})[ONB_VESSEL] || 0) >= 1 || ((I.bag || {})[ONB_BRINE] || 0) >= 1))));
 //   빈터 없는 손님 — 제 마을 부탁 q 보다 빨리 끝날 것 → { own: 품목 } | { trip: true } | null(q 그대로)
@@ -2463,7 +2473,10 @@ function onbTripPlan(I, K, s) {
     return T.from != null ? onbDoorTail(I, s, g, null) : g;
   }
   //   떠나기 — 제 마을 게시판에 실린 이웃 부탁 가운데 ★[T2474] 가장 빨리 끝날 것(걸어서 `ONB_TRIP_MIN` 분 안 · 길이 있음 · 얻는 길을 앎)
-  for (const c of onbTripList(Object.assign({}, I, { askSrc: onbAskMemo(I) }), onbTripNbr(I, home), home, true)) {
+  const go = onbTripList(Object.assign({}, I, { askSrc: onbAskMemo(I) }), onbTripNbr(I, home), home, true);
+  //   ★[T2495] 들은 뒤 하루가 마감됐으면 떠나기 전에 제 마을 판부터 다시 듣는다 — 걸린 것이 바뀌었을 수 있다(온 마을 셈: 일흔셋 가운데 열다섯은 더 빠른 것이 새로 걸렸고 아홉은 가려던 것이 거둬졌다). 마감을 기다리라고는 하지 않는다(기다려서 빨라진 마을 0)
+  const aa = go.length ? onbAskAgain(I, s) : null; if (aa) return Object.assign(aa, { askTrip: true });
+  for (const c of go) {
     const vid = c.r.vid;
     const r = c.r, L = ko(c.k), head = `${r.name} 마을이 ${L} ${c.n}개를 구한다고 ${r.ago > 0 ? `${r.ago}일 전에` : '오늘'} 들었습니다. 걸어서 ${r.min}분쯤 걸립니다. `;
     if (onbHeavy(I) && I.packLot && I.weights) {   // 무거우면 걸음이 느리다 — 떠나기 전에 집터에(먹을 것 셋은 남긴다)
@@ -2611,7 +2624,7 @@ function onbDoorFirst(I, K, s, q, ctx) {
   //     왜: 겨울 어촌1 의 붕어 부탁은 첫 마감(13분쯤)에 걸렸는데 손님은 앞날 들은 구리만 알고 24.7분까지 곡괭이를 만들었다 — 붕어 아홉을 들고 있었다(보고/T2454). 물고기 부탁을 알면 위에서 먼저 선다(T2414).
   if (no && !(I.trip && !I.trip.back) && !(((I.bodyNeed || {}).hunger | 0) >= 1) && !onbToolHas(I, ['pickaxe'], false)) { const aa = onbAskAgain(I, s); if (aa) return aa; }
   const lf = onbLateFirst(I, K, s, !!(q.late || q.oreFirst));
-  if (F && F.same && lf && lf.tripStep) return null;   // ★[T2474] 이웃보다 이 광석이 빨리 끝난다
+  if (F && F.same && lf && (lf.tripStep || lf.askTrip)) return null;   // ★[T2474] 이웃보다 이 광석이 빨리 끝난다
   return onbDoorTail(I, s, lf, q);   // 문 여는 길이 없으면 종전대로 그 광석(하루치 모으기는 여러 날짜리 앞에서만 · T2407)
 }
 //     그 걸음 끝에 붙는 까닭 한 줄(빈터까지 몇 번 · 미뤄 둔 광석 부탁) — 먹을 것 · 돌아오는 길에는 안 붙인다
@@ -2648,7 +2661,9 @@ function onbIdleNote(p, I) {
   else if (p && !p.oreWait && p.qItem && p.qVid === home) { const b = I.boards ? I.boards(home) : null, r = ((b && b.rows) || []).find((x) => x && (x.item === p.qItem || (Array.isArray(x.give) && x.give.indexOf(p.qItem) >= 0))); onbAskHeld = `o:${r ? r.item : p.qItem}`; }
   if (p && p.matStep) onbMatOn = true; else if (p && (p.selfFood === 'give' || p.stage === 'rest' || p.tripStep)) onbMatOn = false;
   if (!I || !(I.homeOwn || onbNoLot(I, I.state))) { onbTrip = null; onbRoadFood = false; return; }   // ★[T2407] 빈터 없는 손님도 다녀온다
-  if (p && p.trip) onbTrip = Object.assign({ t: now }, p.trip);
+  const hd = I.heard && I.heard.of[home] ? I.heard.of[home].day : null;
+  if (p && p.trip) onbTrip = Object.assign({ t: now, hd }, p.trip);
+  if (onbTrip && !onbTrip.back && onbTrip.from == null && I.nearVid === home && hd !== onbTrip.hd) { if (onbTrip.hd >= 0 && onbTrip.hd != null) onbTrip = null; else onbTrip.hd = hd; }   // ★[T2495] 아직 제 마을인데 새 날 게시판을 들었다 — 처음부터 다시 고른다(권하던 것은 `onbAskHeld` 가 붙든다)
   if (onbTrip && p && p.deliver && p.qVid === onbTrip.vid && I.boards) {   // ★[T2456] 이 이웃에서 받을 삯 — 돌아설 때 버리라고 하지 않게(`onbTripShed`)
     const b = I.boards(p.qVid), r = ((b && b.rows) || []).find((x) => x && (x.item === p.qItem || (Array.isArray(x.give) && x.give.indexOf(p.qItem) >= 0))), k = r && (r.take || r.rewItem);
     if (k) onbTrip.pay = Object.assign({}, onbTrip.pay, { [r.item]: [k, Math.floor(+(r.rewN != null ? r.rewN : r.rewQty) || 0)] });
