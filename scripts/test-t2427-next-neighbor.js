@@ -53,7 +53,7 @@ function client(src) {
   r.left = [go({ near: 2, I: NS, boards: { 2: { rows: [own('stone', 1)], nbr: [nb(3, 400)] } } }).i, go({ near: 3, boards: { 3: { rows: [], nbr: [nb(2, 400, { item: 'stone', give: ['stone'] })] } } }).i];
   // ④ ⑤
   const G = { vid: 1, lines: ['', '', ''], quest: { item: 'ore_gold', remain: 1 } }, ORE = [own('ore_gold', 1), own('ore_copper', 1)], LK = [{ name: '집', item: '나무', left: 6, ids: ['wood'] }];
-  const L = { ok: true, list: { ore_copper: { steps: 40, walk: 0.3, one: 3, first: 4.6, dug: 0 }, ore_gold: { steps: 40, walk: 0.3, one: 54, first: 82, dug: 0 } } };
+  const L = { ok: true, list: { ore_copper: { steps: 40, walk: 0.3, one: 6, first: 7.6, dug: 0 }, ore_gold: { steps: 40, walk: 0.3, one: 54, first: 82, dug: 0 } } };
   const w = (o, ores, rows) => { reset(); if (o.said) vm.runInContext('onbOreSaid = 1', X); return go(Object.assign({ greet: G, ores, boards: { 1: { rows: rows || ORE, nbr: o.nbr || [] } } }, o)); };
   const HU = { bag: { food: 0 }, I: { bodyNeed: { thirst: 0, hunger: 1, cold: 0 }, hunger: 46, held: 'r', vvOpenFor: null } }, EMP = { bag: { food: 0 }, I: { held: 'r' } };
   const CASE = { open: [{ I: { vvOpenFor: null } }], mat: [{ I: { vvLack: LK } }], trip: [{ nbr: [nb(4, 209)] }], fish: [{ I: { held: 'r' } }, ORE.concat([own('fish', 1)])], hungry: [HU], stock: [EMP], none: [{}] };
