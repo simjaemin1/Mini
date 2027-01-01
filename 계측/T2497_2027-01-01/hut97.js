@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // [T2497] hut92.js + 여름 덤불: 화면이 「둘레에 보이는 덤불이 없습니다. 조금 걸어 보십시오」라고 하면 걸어서 가장 가까운 덤불로 간다(hut92 는 여기서 판을 끝내 여름 손님 셋에 하나가 집을 못 지은 것으로 셌다) · 걸어서 못 닿는 덤불로 보내면 그 덤불을 빼고 다시 묻는다
+//   + 덤불 곁 막힌 칸에 서면 가장 가까운 걷는 칸으로 옮김(hut92 는 여기서 「막힘」 · 「덤불 없음」으로 끝났다)
 //   + LIE=1: 집터 위에서는 갈대 답이 늘 "25걸음"(물가에서 받은 낡은 답 — 보고/T2493 5절 ③ 가을 둘째 판)
 // [T2492] T2488 sim88.js + 나무 · 바위가 안 보일 때 서버가 답하는 걷는 길(155걸음 안 · 종전 셈은 이 답이 없어 "쪽 없음"으로 끝났다) + 집터에 선 채 시작하는 손님 둘(자갈 39개 · 빈손) · 곡괭이 있고 없고(FROM=lot)
 // [T2488] 온 마을 셈 — 터를 막 잡은 손님이 칸대로만 해서 움집을 다 지을 때까지: 짐에 잃은 분 · 25 kg 넘게 지고 걸은 분 · 되돌이. 칸은 그려진 그대로(onbNextPlan → onbPayPack → onbLotBtn).
@@ -42,6 +43,7 @@ function go(src, w, s0, bag0, Th, noPick) {
   const ansR = (t) => { const a = ans(t, undefined, resF(t)); return a.ok && a.steps > 155 ? { kind: t, ok: false, x: a.x, y: a.y } : a; };
   const end = (why) => Object.assign(R, { why });
   for (let i = 0; i < 1500 && R.sec < 5400; i++) {
+    if (SUM && !w.way(w.home, G.me)) { const [i, j] = w.cell(G.me); let b = null; for (let x = -5; x <= 5; x++) for (let y = -5; y <= 5; y++) if (w.home[(j + y) * w.N + i + x] < 1e9 && (!b || Math.hypot(x, y) < b[0])) b = [Math.hypot(x, y), i + x, j + y]; if (!b) return end('갇힘'); G.me = w.pt(b[1], b[2]); R.snap = (R.snap || 0) + 1; pass(1); }   // 덤불 곁 막힌 칸에 선 셈 손님을 걷는 칸으로
     const d0 = D(G.me, SITE), on = d0 <= 1.4, x = Math.floor((G.me.x - w.dx) / CH), y = Math.floor((G.me.y - w.dy) / CH), k = x + ',' + y + ',' + dead.size; if (k !== ck) { ck = k; c.resources.clear(); for (const r of w.L) if (!dead.has(r.id) && Math.abs(r.c[0] - x) <= A && Math.abs(r.c[1] - y) <= A) c.resources.set(r.id, r); G.seen = { at: { tree: near('tree'), rock: near('rock') } }; }
     const wd = w.way(w.wat, G.me), rd = w.way(w.reed, G.me), re = !SUM && rd && rd.steps <= 20 ? Object.assign({ d: rd.steps * S }, rd.P.length ? w.pt(...rd.P[rd.P.length - 1]) : G.me) : null, RA = ans('reed', null, w.reed); if (process.env.LIE && on && RA.ok && !RA.here && RA.steps > 25) { const q = w.way(w.reed, G.me), e = w.pt(...q.P[Math.min(24, q.P.length - 1)]); Object.assign(RA, { steps: 25, ex: e.x - OX, ey: e.y - OY }); }
     const o = { packLot: { x: SITE.x, y: SITE.y, on }, homeOwn: G.stage != null, lotFloor: { half: 2.5 }, bodyNeed: { hunger: 0, thirst: st, cold: 0 }, thirst: Th, hunger: 80, winterOff: !SUM, nearRes: nr, bushAll: bs, nearReed: () => re, reedWas: () => RA, hutKeep: () => C.run('onbHutKeep || (onbHutKeep = {})'),

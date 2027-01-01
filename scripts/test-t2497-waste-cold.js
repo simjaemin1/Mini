@@ -99,16 +99,14 @@ const F0 = flips(LSRC); ok(F0.n === 60 && F0.fire > 100 && F0.most <= 1, '⑥ �
 
 console.log('\n미끼');
 const red = (g, R) => R.filter((r, i) => g[i] !== r[2]).map((r) => r[0]), b = (x, y) => LB.swap(LSRC, x, y);
-const M = [
-  ['㉠ 남는 돌 칸 없음(종전) → ① · ③ 두고 갈 자리 다', b('if (waste) return waste;', ''), (s) => red(say(s), SAY), (r) => r.length === SAY.filter((x) => x[2]).length],
-  ['㉡ 초를 안 견줌 → ② 가까운 걸음', b('!(sec(0) - sec(n * r.w) >= ONB_HAUL_BTN)', 'false'), (s) => red(say(s), SAY), (r) => r.includes('② 갈대 4걸음(가을 첫 판)')],
-  ['㉢ 연장에 드는 것을 안 봄 → ③ 도끼', b("if (t && !onbToolHas(I, [t], false)) add((", "if (false) add(("), (s) => red(say(s), SAY), (r) => J(r) === '["③ 도끼가 아직 없음 — 돌은 도끼 몫"]'],
-  ['㉣ 부탁을 안 봄 → ③ 판의 줄', b('|| ask(r.k)) continue;', ') continue;'), (s) => red(say(s), SAY), (r) => r.includes('③ 제 마을 판에 돌 줄')],
-  ['㉤ 불을 안 견줌(종전) → ⑤', b('if (near) return near;', ''), (s) => red(chill(s), COLD), (r) => r.length === COLD.filter((x) => x[2] !== '쉼터').length],
-  ['㉥ 걷는 초를 안 견줌 → ⑤ 가까운 쉼터', b('!(sec + (I.coldGo ? 0 : ONB_COLD_SPARE) < steps / onbNearSps(I, 0))', 'false'), (s) => red(chill(s), COLD), (r) => r.includes('⑤ 나무 셋 · 쉼터 20걸음')],
-  ['㉦ 마을 땅을 안 침 → ⑤ 먼 빈 땅', b('return q ? sec + q.steps / sps : null;', 'return sec;'), (s) => red(chill(s), COLD), (r) => J(r) === '["⑤ 마을 땅 안 · 빈 땅 150걸음 · 쉼터 160걸음"]'],
-  ['㉧ 나선 뒤에도 여유를 물음 → ⑥', b('(I.coldGo ? 0 : ONB_COLD_SPARE)', 'ONB_COLD_SPARE'), (s) => [kind(ask(client(s), { sh: 70, tree: 10, go: true }))], (r) => r[0] === '쉼터'],
-];
-for (const [n, m, f, w] of M) { const r = f(m.src); ok(m.n === 1 && w(r), `미끼 ${n} 빨강 — 바꾼 자리 1곳`, J(r)); }
+const bait = (m, f, w) => { const r = f(m.src); return [m.n === 1 && w(r), J(r)]; }; let z;
+z = bait(b('if (waste) return waste;', ''), (s) => red(say(s), SAY), (r) => r.length === SAY.filter((x) => x[2]).length); ok(z[0], '미끼 ㉠ 남는 돌 칸 없음(종전) → ① · ③ 두고 갈 자리 다 빨강 — 바꾼 자리 1곳', z[1]);
+z = bait(b('!(sec(0) - sec(n * r.w) >= ONB_HAUL_BTN)', 'false'), (s) => red(say(s), SAY), (r) => r.includes('② 갈대 4걸음(가을 첫 판)')); ok(z[0], '미끼 ㉡ 초를 안 견줌 → ② 가까운 걸음 빨강 — 바꾼 자리 1곳', z[1]);
+z = bait(b("if (t && !onbToolHas(I, [t], false)) add((", "if (false) add(("), (s) => red(say(s), SAY), (r) => J(r) === '["③ 도끼가 아직 없음 — 돌은 도끼 몫"]'); ok(z[0], '미끼 ㉢ 연장에 드는 것을 안 봄 → ③ 도끼 빨강 — 바꾼 자리 1곳', z[1]);
+z = bait(b('|| ask(r.k)) continue;', ') continue;'), (s) => red(say(s), SAY), (r) => r.includes('③ 제 마을 판에 돌 줄')); ok(z[0], '미끼 ㉣ 부탁을 안 봄 → ③ 판의 줄 빨강 — 바꾼 자리 1곳', z[1]);
+z = bait(b('if (near) return near;', ''), (s) => red(chill(s), COLD), (r) => r.length === COLD.filter((x) => x[2] !== '쉼터').length); ok(z[0], '미끼 ㉤ 불을 안 견줌(종전) → ⑤ 빨강 — 바꾼 자리 1곳', z[1]);
+z = bait(b('!(sec + (I.coldGo ? 0 : ONB_COLD_SPARE) < steps / onbNearSps(I, 0))', 'false'), (s) => red(chill(s), COLD), (r) => r.includes('⑤ 나무 셋 · 쉼터 20걸음')); ok(z[0], '미끼 ㉥ 걷는 초를 안 견줌 → ⑤ 가까운 쉼터 빨강 — 바꾼 자리 1곳', z[1]);
+z = bait(b('return q ? sec + q.steps / sps : null;', 'return sec;'), (s) => red(chill(s), COLD), (r) => J(r) === '["⑤ 마을 땅 안 · 빈 땅 150걸음 · 쉼터 160걸음"]'); ok(z[0], '미끼 ㉦ 마을 땅을 안 침 → ⑤ 먼 빈 땅 빨강 — 바꾼 자리 1곳', z[1]);
+z = bait(b('(I.coldGo ? 0 : ONB_COLD_SPARE)', 'ONB_COLD_SPARE'), (s) => [kind(ask(client(s), { sh: 70, tree: 10, go: true }))], (r) => r[0] === '쉼터'); ok(z[0], '미끼 ㉧ 나선 뒤에도 여유를 물음 → ⑥ 빨강 — 바꾼 자리 1곳', z[1]);
 console.log(`\n${fail ? '✗' : '✓'} ${pass} 통과 · ${fail} 실패`);
 process.exit(fail ? 1 : 0);
