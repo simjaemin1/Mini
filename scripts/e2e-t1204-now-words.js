@@ -38,7 +38,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const procs = [];
 function boot(name, file, env) {
   const p = spawn(process.execPath, [path.join(ROOT, 'server', file)], { cwd: ROOT, env: Object.assign({}, process.env, env), stdio: ['ignore', 'pipe', 'pipe'] });
-  p.stdout.on('data', (b) => { const s = String(b); if (/up on/.test(s)) process.stdout.write(`  [${name}] ${s.trim().slice(0, 100)}\n`); });
+  p.stdout.on('data', (b) => { const s = String(b); p.said = (p.said || '') + s; if (/up on/.test(s)) process.stdout.write(`  [${name}] ${s.trim().slice(0, 100)}\n`); });
   p.stderr.on('data', () => {});
   procs.push(p); return p;
 }
@@ -71,8 +71,11 @@ const exp = (me, t) => { const dx = t.x - me.x, dy = t.y - me.y; return { dir: D
   await sleep(6000);
   const browser = await require('./e2e-browser').launch({ headless: !HEADED });
   let SH = shelterRows();
-  for (let i = 0; i < 40 && !SH.err && SH.size === 0; i++) { await sleep(1500); SH = shelterRows(); }   // 백필 한 판이 지날 때까지
-  pre(!SH.err && SH.size > 0, '존 DB 에 쉼터 행이 있다(따로 셀 자리)', SH.err || `${SH.size}곳`);
+  //   ★[T2501] 백필은 마을을 하나씩 세운다(T2377) — 첫 줄이 보인 때가 아니라 존이 "○곳에 세웠다"를 적고 그 수만큼 줄이 선 때까지 기다린다.
+  //     옛 꼴(한 줄이라도 있으면 읽음)은 그 0.2초 사이에 걸리면 첫 마을(길 도착) 하나만 보고 "나루터 없음"이었다(CI 8565). `T2501_OLD=1` = 그 꼴을 가장 나쁜 때에(첫 줄이 서자마자).
+  const OLD = process.env.T2501_OLD === '1', shMade = () => +((/공용 쉼터 백필 — (\d+)곳에 세웠다/.exec(zon.said || '') || [])[1] || 0);
+  for (const t0 = Date.now(); Date.now() - t0 < 60000 && !SH.err && (OLD ? SH.size === 0 : !(shMade() > 0 && SH.size >= shMade()));) { await sleep(OLD ? 3 : 300); SH = shelterRows(); }   // 상한 60초는 종전(1.5초 × 40)
+  pre(!SH.err && SH.size > 0 && (OLD || SH.size >= shMade()), '존 DB 에 쉼터 행이 있다(따로 셀 자리 — 백필이 다 세운 뒤)', SH.err || `${SH.size}곳 · 존이 세웠다는 수 ${shMade()}`);
   // 시작 화면 — 도착 꼴 둘(나루터 · 길)을 하나씩 고른다
   let info = null;
   {

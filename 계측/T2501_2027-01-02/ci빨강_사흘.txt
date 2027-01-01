@@ -1,0 +1,470 @@
+
+== regress-unit 8221.1 cancelled d-bwn3kt 454717d7 2026-12-30T04:36:38Z 단위 회귀 9/9 (반드시 초록)
+   test-t2378-hunt-pay.js
+       ✗ evalmachine.<anonymous>:74
+       ✗ RC=1 · 결과줄 12개 → **실패로 센다**
+
+== regress-unit 8227.1 cancelled d-jxin6h 946d93e2 2026-12-30T05:14:59Z 러너 자가 검사 · 게이트 셋 ·
+   _runner_selftest_crash.js
+       [까닭] RC=1 · ✗ 줄 0 — 출력 끝:
+       ✗ RC=1 · 결과줄 0개 → **실패로 센다**
+   test-harness-lint.js
+       ✗ ★★⑯d central 없이 존을 띄우는 파일은 `lib-port.noCentral()` 머리 줄을 단다(존이 기본 3010 = 남의 central 에 등록하지 않게)  1곳: test-t2463-pick-aim.js
+       ✗ RC=1 · 결과줄 148개 → **실패로 센다**
+
+== regress-unit 8232.1 cancelled d-jxin6h b005a4ab 2026-12-30T05:46:27Z 서버 하네스 4/6 (차례로 · 
+   test-t1120-next-tool.js
+       ✗ 칸 함수 몸의 수 글자 = 0 · 1 뿐(레시피 · 짐 · 표가 다 준다)  ["1","0","32"]
+       ✗ RC=1 · 결과줄 89개 → **실패로 센다**
+
+== regress-unit 8304.1 cancelled d-wbnfo3 41123c2b 2026-12-30T15:22:20Z 서버 하네스 6/6 (차례로 · 
+   test-t2410-home-vein.js
+       ✗ ⑥ 멀리 있으면 부탁 마을로 돌아가라고 함  광산5 마을 부탁입니다. 구리 광석 1개를 구해 오면 됩니다. 한 개 얻는 데 보통 20분쯤 걸립니다. 구리 광석은 광맥에서 곡괭이로 캡니다. 구리 광맥은 광산5 마을에서 걸어서 닿습니다. 먼저 그 마을로 돌아가십시오.
+       ✗ 14 통과 · 1 실패
+       ✗ 14 통과 · 1 실패
+       ✗ RC=1 · 결과줄 17개 → **실패로 센다**
+
+== regress-unit 8316.1 failure main 854274b7 2026-12-30T17:34:24Z 단위 회귀 1/9 (반드시 초록)
+   test-lint-harness-words.js
+       ✓ ★② 커밋 2(말투) — FAIL · 빨강 = /먹였다/ 하나 · 주석에 남은 옛 글자가 숨기지 않는다    ✗ test-x.js:7 ok() 조건 "/먹였다/" — 지금 없음 먹였다 (그때 있음 먹였다) · 태어난 판 e407649a
+   test-t2103-voc-memo.js
+       ✗ ④ 칸 20만 물음 표 57 ms ↔ 훑기 265 ms(다섯 배 넘게 빠름)
+       ✗ RC=1 · 결과줄 14개 → **실패로 센다**
+
+== regress-unit 8323.1 cancelled d-a90r6d b5aeff7b 2026-12-30T18:23:22Z 러너 자가 검사 · 게이트 셋 ·
+   _runner_selftest_crash.js
+       [까닭] RC=1 · ✗ 줄 0 — 출력 끝:
+       ✗ RC=1 · 결과줄 0개 → **실패로 센다**
+   test-harness-lint.js
+       ✗ ★★⑲b 새 `@regress` 하네스는 `// @bait <n>` 표지 · 미끼 판정 줄(`미끼` + `바꾼 자리`)이 꼭 n 개 — 미끼는 파일 안에  test-t2473-walk-way.js(count 2/7)
+       ✗ RC=1 · 결과줄 148개 → **실패로 센다**
+
+== regress-unit 8323.1 cancelled d-a90r6d b5aeff7b 2026-12-30T18:23:22Z 단위 회귀 4/9 (반드시 초록)
+   test-imsu.js
+       ✓ ★판정식이 ✗ 를 낼 수 있는 자리가 지도에 있다(자명 통과 아님)  — (7381,88427) 민물 >2000px · 샘 1786
+   test-t2290-skip.js
+       ✗ ③ 표지 없는 술어 칸 쓰기 0(까닭 표 밖)  server/zone.js:23023
+       ✗ 미끼 ⓑ 표지 하나를 뗀 villages 사본 → ③ 빨강  바꾼 자리 1 · 잡힌 줄 server/villages.js:2413 server/zone.js:23023
+       ✗ RC=1 · 결과줄 21개 → **실패로 센다**
+
+== regress-unit 8323.1 cancelled d-a90r6d b5aeff7b 2026-12-30T18:32:49Z 단위 회귀 6/9 (반드시 초록)
+   test-ci-list.js
+       ✗ ★★⑦ 얼린 옛 목록 밖의 표 밖 test-* 0 — 새 하네스는 `node scripts/ci-class.js --measure [--server] --only <이름>` 로 표에  test-t2473-walk-way.js
+       ✗ ★⑦ⓖ [미끼] 표 사본에서 줄 하나를 지움 — ⑦ "표 밖 새 test-* 0" 이 그 이름 하나로 빨강  바꾼 자리 1 · 표 밖 새 test-alloy.js test-t2473-walk-way.js
+       ✗ RC=1 · 결과줄 39개 → **실패로 센다**
+
+== regress-unit 8326.1 failure land1286 445b1160 2026-12-30T19:37:27Z 긴 판 9/18 (만진 것만 · 
+   test-save-periodic.js
+       ✗ ★ⓐ **주기 저장이 없으면 걷기는 저장되지 않는다**(픽스처 결백 — 이 검사가 무언가를 잰다는 증명)  central 이동 215px
+       ✗ RC=1 · 결과줄 21개 → **실패로 센다**
+
+== regress-unit 8331.1 cancelled d-a90r6d 3277bd26 2026-12-30T19:09:44Z 단위 회귀 4/9 (반드시 초록)
+   test-imsu.js
+       ✓ ★판정식이 ✗ 를 낼 수 있는 자리가 지도에 있다(자명 통과 아님)  — (7381,88427) 민물 >2000px · 샘 1786
+   test-t2290-skip.js
+       ✗ ③ 표지 없는 술어 칸 쓰기 0(까닭 표 밖)  server/zone.js:23023
+       ✗ 미끼 ⓑ 표지 하나를 뗀 villages 사본 → ③ 빨강  바꾼 자리 1 · 잡힌 줄 server/villages.js:2413 server/zone.js:23023
+       ✗ RC=1 · 결과줄 21개 → **실패로 센다**
+
+== regress-unit 8332.1 cancelled d-a90r6d 3277bd26 2026-12-30T20:00:26Z 단위 회귀 4/9 (반드시 초록)
+   test-imsu.js
+       ✓ ★판정식이 ✗ 를 낼 수 있는 자리가 지도에 있다(자명 통과 아님)  — (7381,88427) 민물 >2000px · 샘 1786
+   test-t2290-skip.js
+       ✗ ③ 표지 없는 술어 칸 쓰기 0(까닭 표 밖)  server/zone.js:23023
+       ✗ 미끼 ⓑ 표지 하나를 뗀 villages 사본 → ③ 빨강  바꾼 자리 1 · 잡힌 줄 server/villages.js:2413 server/zone.js:23023
+       ✗ RC=1 · 결과줄 21개 → **실패로 센다**
+
+== regress-unit 8358.1 cancelled d-rmemng 8f4619ce 2026-12-30T22:48:16Z 서버 하네스 4/6 (차례로 · 
+   test-t2358-guest-stalls.js
+       ✗ ④ [이음] 칸 입력에 낮 · 품목이 실림
+       ✗ 41 통과 · 1 실패
+       ✗ 41 통과 · 1 실패
+       ✗ RC=1 · 결과줄 44개 → **실패로 센다**
+   test-t2407-ore-part.js
+       ✗ 미끼 ㉣ 첫 하나 분을 안 읽음 → ⑥ 빨강 — 바꾼 자리 1곳  2
+       ✗ 17 통과 · 1 실패
+       ✗ 17 통과 · 1 실패
+       ✗ RC=1 · 결과줄 20개 → **실패로 센다**
+
+== regress-unit 8359.1 cancelled d-rmemng 8f4619ce 2026-12-30T22:55:25Z 서버 하네스 4/6 (차례로 · 
+   test-t2358-guest-stalls.js
+       ✗ ④ [이음] 칸 입력에 낮 · 품목이 실림
+       ✗ 41 통과 · 1 실패
+       ✗ 41 통과 · 1 실패
+       ✗ RC=1 · 결과줄 44개 → **실패로 센다**
+   test-t2407-ore-part.js
+       ✗ 미끼 ㉣ 첫 하나 분을 안 읽음 → ⑥ 빨강 — 바꾼 자리 1곳  2
+       ✗ 17 통과 · 1 실패
+       ✗ 17 통과 · 1 실패
+       ✗ RC=1 · 결과줄 20개 → **실패로 센다**
+
+== regress-unit 8371.1 failure d-7hgsw8 611850ee 2026-12-31T02:10:46Z 단위 회귀 7/9 (반드시 초록)
+   test-ci-list.js
+       ✗ ★⑧ 표의 brow 줄은 규칙을 지킨다(라 · CI 에서 잰 3판 넘게 · 다 초록)  e2e-craft.js: 0판 | e2e-pid-collide.js: 0판 | e2e-t1163-welcome-sig.js: 0판 | e2e-t2460-aim.js: 0판
+       ✗ ★④ⓘ [미끼] 표 사본의 brow 줄 하나를 한 판 빨강 — ⑧ 규칙이 그 줄로 빨강  바꾼 자리 0 · e2e-craft.js: 0판 | e2e-pid-collide.js: 0판 | e2e-t1163-welcome-sig.js: 0판 | e2e-t2460-aim.js: 0판
+       ✗ RC=1 · 결과줄 39개 → **실패로 센다**
+
+== regress-unit 8372.1 failure d-7hgsw8 611850ee 2026-12-31T02:25:03Z 단위 회귀 7/9 (반드시 초록)
+   test-ci-list.js
+       ✗ ★⑧ 표의 brow 줄은 규칙을 지킨다(라 · CI 에서 잰 3판 넘게 · 다 초록)  e2e-craft.js: 0판 | e2e-pid-collide.js: 0판 | e2e-t1163-welcome-sig.js: 0판 | e2e-t2460-aim.js: 0판
+       ✗ ★④ⓘ [미끼] 표 사본의 brow 줄 하나를 한 판 빨강 — ⑧ 규칙이 그 줄로 빨강  바꾼 자리 0 · e2e-craft.js: 0판 | e2e-pid-collide.js: 0판 | e2e-t1163-welcome-sig.js: 0판 | e2e-t2460-aim.js: 0판
+       ✗ RC=1 · 결과줄 39개 → **실패로 센다**
+
+== regress-unit 8379.1 cancelled d-7hgsw8 f7884481 2026-12-31T02:52:50Z 단위 회귀 7/9 (반드시 초록)
+   test-ci-list.js
+       ✗ ★⑧ 표의 brow 줄은 규칙을 지킨다(라 · CI 에서 잰 3판 넘게 · 다 초록)  e2e-craft.js: 2판 | e2e-pid-collide.js: 2판 | e2e-t1163-welcome-sig.js: 2판 | e2e-t2460-aim.js: 2판
+       ✗ ★④ⓘ [미끼] 표 사본의 brow 줄 하나를 한 판 빨강 — ⑧ 규칙이 그 줄로 빨강  바꾼 자리 1 · e2e-craft.js: 2판 | e2e-pid-collide.js: 2판 | e2e-t1163-welcome-sig.js: 2판 | e2e-t2460-aim.js: 2판
+       ✗ RC=1 · 결과줄 39개 → **실패로 센다**
+
+== regress-unit 8381.1 failure d-f0wzfd fe46d57b 2026-12-31T03:02:01Z 서버 하네스 5/6 (차례로 · 
+   test-t2477-idle.js
+       ✗ 미끼 ㉢ 쓴 몫을 안 뺌 → ⑤ 빨강 — 바꾼 자리 1곳  1 · 3.74
+       ✗ 10 통과 · 1 실패
+       ✗ 10 통과 · 1 실패
+       ✗ RC=1 · 결과줄 13개 → **실패로 센다**
+
+== regress-unit 8381.1 failure d-f0wzfd fe46d57b 2026-12-31T03:21:06Z 긴 판 1/18 (만진 것만 · 
+   test-t2315-winter-ladder.js
+       ✗ [전제] 아이가 다 돌았다  b4: bait   if (bd > 2 && !(bd <= T2315_HOLD_SLACK
+       ✗ 미끼 ㉣ 길 곁 너그러움을 뺌 → ②′ 빨강 — 바꾼 자리 1곳  0 · {"n":0,"good":0,"held":0}
+       ✗ 11 통과 · 2 실패
+       ✗ 11 통과 · 2 실패
+
+== regress-unit 8382.1 cancelled d-zh92ou f5d1e198 2026-12-31T03:03:48Z 러너 자가 검사 · 게이트 셋 ·
+   _runner_selftest_crash.js
+       [까닭] RC=1 · ✗ 줄 0 — 출력 끝:
+       ✗ RC=1 · 결과줄 0개 → **실패로 센다**
+   test-harness-lint.js
+       ✗ ★★⑰ 클라 코드 속 `Date.now()` 는 표지 단 클라 간격뿐 — 표지 없는 자리 0(서버 시각과 견주면 `srvNow()`)  70-lobby.js:3228
+       ✗ RC=1 · 결과줄 148개 → **실패로 센다**
+
+== regress-unit 8387.1 cancelled d-zh92ou 990f268c 2026-12-31T03:39:54Z 브라우저 e2e 2/3 (화면을 
+   e2e-t1204-now-words.js
+       ✗ 화면 글 = 훅 글(칸에 그대로 보인다)  농촌1 마을은 걸어서 모두 29걸음쯤입니다 — 해 뜨는 쪽으로 6걸음 옮기십시오. WASD 키로 걸어 들어가면 촌장이 맞아 줍니다.
+       ✗ RC=1 · 결과줄 23개 → **실패로 센다**
+
+== regress-unit 8406.1 failure d-xj1sm1 4382496f 2026-12-31T04:42:00Z 브라우저 e2e 2/3 (화면을 
+   e2e-t1204-now-words.js
+       ✗ 화면 글 = 훅 글(칸에 그대로 보인다)  농촌1 마을은 걸어서 모두 29걸음쯤입니다 — 해 뜨는 쪽으로 6걸음 옮기십시오. WASD 키로 걸어 들어가면 촌장이 맞아 줍니다.
+       ✗ RC=1 · 결과줄 23개 → **실패로 센다**
+
+== regress-unit 8409.1 cancelled d-f0wzfd 746a42bc 2026-12-31T05:12:14Z 브라우저 e2e 2/3 (화면을 
+   e2e-t1204-now-words.js
+       ✗ 화면 글 = 훅 글(칸에 그대로 보인다)  농촌1 마을은 걸어서 모두 29걸음쯤입니다 — 해 뜨는 쪽으로 6걸음 옮기십시오. WASD 키로 걸어 들어가면 촌장이 맞아 줍니다.
+       ✗ RC=1 · 결과줄 23개 → **실패로 센다**
+
+== regress-unit 8412.1 failure d-7hgsw8 25ccd048 2026-12-31T05:20:56Z 브라우저 e2e 2/3 (화면을 
+   e2e-t1204-now-words.js
+       ✗ 화면 글 = 훅 글(칸에 그대로 보인다)  농촌1 마을은 걸어서 모두 29걸음쯤입니다 — 해 뜨는 쪽으로 6걸음 옮기십시오. WASD 키로 걸어 들어가면 촌장이 맞아 줍니다.
+       ✗ RC=1 · 결과줄 23개 → **실패로 센다**
+
+== regress-unit 8412.2 failure d-7hgsw8 25ccd048 2026-12-31T06:11:41Z 브라우저 e2e 2/3 (화면을 
+   e2e-t1204-now-words.js
+       ✗ ★② 도착 — 칸 글 = 따로 센 방위 · 걸음(서버 마을 칸 · 서버 권위 좌표)  농촌1 마을은 걸어서 모두 29걸음쯤입니다 — 해 뜨는 쪽으로 6걸음 옮기십시오. ↔ 해 뜨는 쪽 31(서버 좌표 31)
+       ✗ RC=1 · 결과줄 23개 → **실패로 센다**
+
+== regress-unit 8417.1 cancelled d-zh92ou 884e4650 2026-12-31T06:02:59Z 브라우저 e2e 2/3 (화면을 
+   e2e-t1204-now-words.js
+       ✗ ★② 도착 — 칸 글 = 따로 센 방위 · 걸음(서버 마을 칸 · 서버 권위 좌표)  농촌1 마을은 걸어서 모두 29걸음쯤입니다 — 해 뜨는 쪽으로 6걸음 옮기십시오. ↔ 해 뜨는 쪽 31(서버 좌표 31)
+       ✗ 화면 글 = 훅 글(칸에 그대로 보인다)  농촌1 마을은 해 뜨는 쪽으로 31걸음입니다. WASD 키로 걸어 들어가면 촌장이 맞아 줍니다.
+       ✗ RC=1 · 결과줄 23개 → **실패로 센다**
+
+== regress-unit 8425.1 failure main c878e2cc 2026-12-31T07:09:55Z 서버 하네스 5/6 (차례로 · 
+   test-t2477-idle.js
+       ✗ 미끼 ㉢ 쓴 몫을 안 뺌 → ⑤ 빨강 — 바꾼 자리 1곳  1 · 3.74
+       ✗ 10 통과 · 1 실패
+       ✗ 10 통과 · 1 실패
+       ✗ RC=1 · 결과줄 13개 → **실패로 센다**
+
+== regress-unit 8425.1 failure main c878e2cc 2026-12-31T07:24:22Z 단위 회귀 9/9 (반드시 초록)
+   test-kcal.js
+       ✗ ★★★ⓕ **낚았다 — 손에 어종이 들어왔다**(`fish` 가 아니라 진짜 이름)  빈손
+       ✗ ★그리고 그것이 말리기 입력 집합에 든다
+       ✗ RC=1 · 결과줄 64개 → **실패로 센다**
+
+== regress-unit 8426.1 failure d-a3x3e0 17e4a098 2026-12-31T07:14:01Z 러너 자가 검사 · 게이트 셋 ·
+   _runner_selftest_crash.js
+       [까닭] RC=1 · ✗ 줄 0 — 출력 끝:
+       ✗ RC=1 · 결과줄 0개 → **실패로 센다**
+   test-harness-lint.js
+       ✗ ★★⑲b 새 `@regress` 하네스는 `// @bait <n>` 표지 · 미끼 판정 줄(`미끼` + `바꾼 자리`)이 꼭 n 개 — 미끼는 파일 안에  test-t2483-live.js(count 0/4)
+       ✗ RC=1 · 결과줄 148개 → **실패로 센다**
+
+== regress-unit 8426.1 failure d-a3x3e0 17e4a098 2026-12-31T07:36:20Z 단위 회귀 3/9 (반드시 초록)
+   test-t1468-lab-land.js
+       ✗ ① 구운 표 = 지금 지도(표 지문 = 굽기 `mapSig` — 지도 원천 · 개울 래스터 · 고르기 글자)  86cfd0bd3b53ee20 · 42f46d2d50dccbf0
+       ✗ RC=1 · 결과줄 11개 → **실패로 센다**
+
+== regress-unit 8426.1 failure d-a3x3e0 17e4a098 2026-12-31T07:20:23Z 단위 회귀 8/9 (반드시 초록)
+   test-kcal.js
+       ✗ ★★★ⓕ **낚았다 — 손에 어종이 들어왔다**(`fish` 가 아니라 진짜 이름)  빈손
+       ✗ ★그리고 그것이 말리기 입력 집합에 든다
+       ✗ RC=1 · 결과줄 64개 → **실패로 센다**
+
+== regress-unit 8427.1 failure d-a3x3e0 17e4a098 2026-12-31T07:48:58Z 러너 자가 검사 · 게이트 셋 ·
+   _runner_selftest_crash.js
+       [까닭] RC=1 · ✗ 줄 0 — 출력 끝:
+       ✗ RC=1 · 결과줄 0개 → **실패로 센다**
+   test-harness-lint.js
+       ✗ ★★⑲b 새 `@regress` 하네스는 `// @bait <n>` 표지 · 미끼 판정 줄(`미끼` + `바꾼 자리`)이 꼭 n 개 — 미끼는 파일 안에  test-t2483-live.js(count 0/4)
+       ✗ RC=1 · 결과줄 148개 → **실패로 센다**
+
+== regress-unit 8427.1 failure d-a3x3e0 17e4a098 2026-12-31T07:48:58Z 단위 회귀 3/9 (반드시 초록)
+   test-t1468-lab-land.js
+       ✗ ① 구운 표 = 지금 지도(표 지문 = 굽기 `mapSig` — 지도 원천 · 개울 래스터 · 고르기 글자)  86cfd0bd3b53ee20 · 42f46d2d50dccbf0
+       ✗ RC=1 · 결과줄 11개 → **실패로 센다**
+
+== regress-unit 8431.1 failure d-a3x3e0 f7e54b4a 2026-12-31T08:21:23Z 단위 회귀 3/9 (반드시 초록)
+   test-audio.js
+       ✗ ⑭b ffmpeg 이 없어 이음새를 **못 쟀다**(조용히 넘어가지 않는다 — 자가 없으면 없다고 말한다)
+       ✗ RC=1 · 결과줄 222개 → **실패로 센다**
+
+== regress-unit 8431.1 failure d-a3x3e0 f7e54b4a 2026-12-31T08:22:37Z 단위 회귀 8/9 (반드시 초록)
+   test-kcal.js
+       ✗ ★★★ⓕ **낚았다 — 손에 어종이 들어왔다**(`fish` 가 아니라 진짜 이름)  빈손
+       ✗ ★그리고 그것이 말리기 입력 집합에 든다
+       ✗ RC=1 · 결과줄 64개 → **실패로 센다**
+
+== regress-unit 8442.1 failure d-2abe6n 6f26cfe6 2026-12-31T13:28:12Z 서버 하네스 5/6 (차례로 · 
+   test-t2477-idle.js
+       ✗ 미끼 ㉢ 쓴 몫을 안 뺌 → ⑤ 빨강 — 바꾼 자리 1곳  1 · 3.67
+       ✗ 10 통과 · 1 실패
+       ✗ 10 통과 · 1 실패
+       ✗ RC=1 · 결과줄 13개 → **실패로 센다**
+
+== regress-unit 8448.1 cancelled d-7667i0 d27258da 2026-12-31T13:32:44Z 러너 자가 검사 · 게이트 셋 ·
+   _runner_selftest_crash.js
+       [까닭] RC=1 · ✗ 줄 0 — 출력 끝:
+       ✗ RC=1 · 결과줄 0개 → **실패로 센다**
+   test-harness-lint.js
+       ✗ ★★⑲a 하네스 코드에 박힌 날짜 · 연도 0 — 있으면 머리 표지 `// @date-ok <까닭>`(주입 고정 시각 · 로그 픽스처)  test-t2486-day-save.js:97
+       ✗ RC=1 · 결과줄 148개 → **실패로 센다**
+
+== regress-unit 8448.1 cancelled d-7667i0 d27258da 2026-12-31T13:33:04Z 서버 하네스 3/6 (차례로 · 
+   test-t2237-save-text.js
+       ✗ 문 한 자리(미끼 자리) · 행 끼움은 serializeEcon 안 · 스냅 자리 끼움
+       ✗ RC=1 · 결과줄 8개 → **실패로 센다**
+
+== regress-unit 8449.1 cancelled d-mqti8z d4a6a1c7 2026-12-31T13:41:50Z 서버 하네스 4/6 (차례로 · 
+   test-t1120-next-tool.js
+       ✗ 칸 함수 몸의 수 글자 = 0 · 1 뿐(레시피 · 짐 · 표가 다 준다)  ["1","0","44"]
+       ✗ RC=1 · 결과줄 89개 → **실패로 센다**
+
+== regress-unit 8449.1 cancelled d-mqti8z d4a6a1c7 2026-12-31T13:43:45Z 단위 회귀 6/9 (반드시 초록)
+   test-ci-list.js
+       ✗ ★★⑦ 얼린 옛 목록 밖의 표 밖 test-* 0 — 새 하네스는 `node scripts/ci-class.js --measure [--server] --only <이름>` 로 표에  test-t2487-meal-full.js
+       ✗ ★⑦ⓖ [미끼] 표 사본에서 줄 하나를 지움 — ⑦ "표 밖 새 test-* 0" 이 그 이름 하나로 빨강  바꾼 자리 1 · 표 밖 새 test-alloy.js test-t2487-meal-full.js
+       ✗ RC=1 · 결과줄 39개 → **실패로 센다**
+   test-lint-harness-words.js
+       ✓ ★② 커밋 2(말투) — FAIL · 빨강 = /먹였다/ 하나 · 주석에 남은 옛 글자가 숨기지 않는다    ✗ test-x.js:7 ok() 조건 "/먹였다/" — 지금 없음 먹였다 (그때 있음 먹였다) · 태어난 판 f407089a
+
+== regress-unit 8453.1 cancelled d-7667i0 c9aa6266 2026-12-31T14:01:16Z 서버 하네스 3/6 (차례로 · 
+   test-t2237-save-text.js
+       ✗ 문 한 자리(미끼 자리) · 행 끼움은 serializeEcon 안 · 스냅 자리 끼움
+       ✗ RC=1 · 결과줄 8개 → **실패로 센다**
+
+== regress-unit 8454.1 cancelled d-7667i0 c9aa6266 2026-12-31T14:04:26Z 서버 하네스 3/6 (차례로 · 
+   test-t2237-save-text.js
+       ✗ 문 한 자리(미끼 자리) · 행 끼움은 serializeEcon 안 · 스냅 자리 끼움
+       ✗ RC=1 · 결과줄 8개 → **실패로 센다**
+
+== regress-unit 8478.1 cancelled d-mqti8z 8822c54c 2026-12-31T18:17:38Z 단위 회귀 3/9 (반드시 초록)
+   test-audio.js
+       ✗ ⑭b ffmpeg 이 없어 이음새를 **못 쟀다**(조용히 넘어가지 않는다 — 자가 없으면 없다고 말한다)
+       ✗ RC=1 · 결과줄 222개 → **실패로 센다**
+
+== regress-unit 8488.1 cancelled d-gx1euk b1b78325 2026-12-31T19:43:09Z 서버 하네스 5/6 (차례로 · 
+   test-t2477-idle.js
+       ✗ 미끼 ㉢ 쓴 몫을 안 뺌 → ⑤ 빨강 — 바꾼 자리 1곳  1 · 3.75
+       ✗ 10 통과 · 1 실패
+       ✗ 10 통과 · 1 실패
+       ✗ RC=1 · 결과줄 13개 → **실패로 센다**
+
+== regress-unit 8488.1 cancelled d-gx1euk b1b78325 2026-12-31T19:43:08Z 단위 회귀 9/9 (반드시 초록)
+   test-t1422-side-work.js
+       ✗ ⑩ 미끼 — 바꾼 자리 1곳(고리에서 남의 영토 거름 뺌)인 villages 사본은 ⑩ 빨강(남의 땅 나무가 현장이 된다)  {"r":false,"baitN":1}
+       ✗ RC=1 · 결과줄 28개 → **실패로 센다**
+
+== regress-unit 8488.1 cancelled d-gx1euk b1b78325 2026-12-31T19:43:09Z 단위 회귀 7/9 (반드시 초록)
+   test-ci-list.js
+       ✗ ★★⑦ 얼린 옛 목록 밖의 표 밖 test-* 0 — 새 하네스는 `node scripts/ci-class.js --measure [--server] --only <이름>` 로 표에  test-t2490-side-sites.js
+       ✗ ★⑦ⓖ [미끼] 표 사본에서 줄 하나를 지움 — ⑦ "표 밖 새 test-* 0" 이 그 이름 하나로 빨강  바꾼 자리 1 · 표 밖 새 test-alloy.js test-t2490-side-sites.js
+       ✗ RC=1 · 결과줄 39개 → **실패로 센다**
+
+== regress-unit 8489.1 cancelled d-gx1euk bdc93087 2026-12-31T20:02:59Z 단위 회귀 9/9 (반드시 초록)
+   test-harness-bite.js
+       ✓ ★★④ 옛 판 뒤 새로 생긴 제품 파일은 사본에서 지운다 — 새 모듈을 재는 하네스가 옛 판에서 빨강(옛 판에 없던 제품 자리 `gone` 이 있어도 자가 안 멈춘다)  빨강(크래시) △ | test-nw.js | RC=1 · ✓ 0 · ✗ 0 | Error: Cannot find module '..
+   test-t1422-side-work.js
+       ✗ ⑩ 미끼 — 바꾼 자리 1곳(고리에서 남의 영토 거름 뺌)인 villages 사본은 ⑩ 빨강(남의 땅 나무가 현장이 된다)  {"r":false,"baitN":1}
+       ✗ RC=1 · 결과줄 28개 → **실패로 센다**
+
+== regress-unit 8490.1 failure d-gx1euk bdc93087 2026-12-31T19:54:10Z 단위 회귀 9/9 (반드시 초록)
+   test-harness-bite.js
+       ✓ ★★④ 옛 판 뒤 새로 생긴 제품 파일은 사본에서 지운다 — 새 모듈을 재는 하네스가 옛 판에서 빨강(옛 판에 없던 제품 자리 `gone` 이 있어도 자가 안 멈춘다)  빨강(크래시) △ | test-nw.js | RC=1 · ✓ 0 · ✗ 0 | Error: Cannot find module '..
+   test-t1422-side-work.js
+       ✗ ⑩ 미끼 — 바꾼 자리 1곳(고리에서 남의 영토 거름 뺌)인 villages 사본은 ⑩ 빨강(남의 땅 나무가 현장이 된다)  {"r":false,"baitN":1}
+       ✗ RC=1 · 결과줄 28개 → **실패로 센다**
+
+== regress-unit 8493.1 cancelled d-gx1euk c8c48122 2026-12-31T21:00:00Z 단위 회귀 4/9 (반드시 초록)
+   test-t1339-wait-day.js
+       ✓ ② 통과 1 · 빨강 2(멈춘 시계는 이름을 붙인다) · 느림은 ✗ 를 안 낸다  ✓ a  | ✗ c  · ★멈춘 시계 — 게임일 10 → 10(목표 20) · 0.4초(본문 0.0초) · 0일/초 · stalled | ✗ d
+   test-wood-act.js
+       ✗ ⓑ ★`villages.js` 에서 고리를 부르는 자리는 `_t325Scan` **하나**다(다른 자리 무접촉)
+       ✗ RC=1 · 결과줄 161개 → **실패로 센다**
+
+== regress-unit 8494.1 failure d-gx1euk c8c48122 2026-12-31T21:15:24Z 단위 회귀 4/9 (반드시 초록)
+   test-t1339-wait-day.js
+       ✓ ② 통과 1 · 빨강 2(멈춘 시계는 이름을 붙인다) · 느림은 ✗ 를 안 낸다  ✓ a  | ✗ c  · ★멈춘 시계 — 게임일 10 → 10(목표 20) · 0.4초(본문 0.0초) · 0일/초 · stalled | ✗ d
+   test-wood-act.js
+       ✗ ⓑ ★`villages.js` 에서 고리를 부르는 자리는 `_t325Scan` **하나**다(다른 자리 무접촉)
+       ✗ RC=1 · 결과줄 161개 → **실패로 센다**
+
+== regress-unit 8499.1 failure d-0xbhsn 9aa21deb 2026-12-31T22:06:40Z 단위 회귀 8/9 (반드시 초록)
+   test-imsu.js
+       ✓ ★판정식이 ✗ 를 낼 수 있는 자리가 지도에 있다(자명 통과 아님)  — (7381,88427) 민물 >2000px · 샘 1786
+   test-t2457-river-pick.js
+       ✗ ⑥ 농촌6 가을 — 강으로 나서서 더 빨리 채운다  1.4 → 1.6분 · 한 끼에 나선 번 많아야 2 · 낚지 않고 다시 나선 번 0
+       ✗ ⑥ 나빠진 판 0
+       ✗ RC=1 · 결과줄 37개 → **실패로 센다**
+
+== regress-unit 8500.1 failure d-0xbhsn 9aa21deb 2026-12-31T22:12:54Z 단위 회귀 8/9 (반드시 초록)
+   test-imsu.js
+       ✓ ★판정식이 ✗ 를 낼 수 있는 자리가 지도에 있다(자명 통과 아님)  — (7381,88427) 민물 >2000px · 샘 1786
+   test-t2457-river-pick.js
+       ✗ ⑥ 농촌6 가을 — 강으로 나서서 더 빨리 채운다  1.4 → 1.6분 · 한 끼에 나선 번 많아야 2 · 낚지 않고 다시 나선 번 0
+       ✗ ⑥ 나빠진 판 0
+       ✗ RC=1 · 결과줄 37개 → **실패로 센다**
+
+== regress-unit 8504.1 success d-gx1euk 965f3fa7 2026-12-31T23:07:04Z 단위 회귀 8/9 (반드시 초록)
+   test-audio.js
+       ✗ ⑭b ffmpeg 이 없어 이음새를 **못 쟀다**(조용히 넘어가지 않는다 — 자가 없으면 없다고 말한다)
+       ✗ RC=1 · 결과줄 222개 → **실패로 센다**
+   test-imsu.js
+       ✓ ★판정식이 ✗ 를 낼 수 있는 자리가 지도에 있다(자명 통과 아님)  — (7381,88427) 민물 >2000px · 샘 1786
+
+== regress-unit 8505.1 cancelled d-gx1euk dd876eb4 2027-01-01T00:01:47Z 단위 회귀 9/9 (반드시 초록)
+   test-disk-check.js
+       ✗ `.bak` 둘 · `_reset` 한 벌 · 볼륨 DB 를 찍는다(목록만)  rc=0
+       ✗ RC=1 · 결과줄 17개 → **실패로 센다**
+   test-harness-bite.js
+       ✓ ★★④ 옛 판 뒤 새로 생긴 제품 파일은 사본에서 지운다 — 새 모듈을 재는 하네스가 옛 판에서 빨강(옛 판에 없던 제품 자리 `gone` 이 있어도 자가 안 멈춘다)  빨강(크래시) △ | test-nw.js | RC=1 · ✓ 0 · ✗ 0 | Error: Cannot find module '..
+
+== regress-unit 8510.1 failure d-0xbhsn 5d026994 2027-01-01T00:08:36Z 단위 회귀 9/9 (반드시 초록)
+   test-disk-check.js
+       ✗ `.bak` 둘 · `_reset` 한 벌 · 볼륨 DB 를 찍는다(목록만)  rc=0
+       ✗ RC=1 · 결과줄 17개 → **실패로 센다**
+
+== regress-unit 8514.1 cancelled d-hxtje4 3553f395 2027-01-01T00:38:36Z 단위 회귀 1/9 (반드시 초록)
+   test-lint-harness-words.js
+       ✓ ★② 커밋 2(말투) — FAIL · 빨강 = /먹였다/ 하나 · 주석에 남은 옛 글자가 숨기지 않는다    ✗ test-x.js:7 ok() 조건 "/먹였다/" — 지금 없음 먹였다 (그때 있음 먹였다) · 태어난 판 53633d5a
+   test-t2467-hungry-pack.js
+       ✗ ① 먹고 나면 종전대로 덜러 감 · 집터에 섰으면 배고파도 그 자리에서 덞  ["무거운 짐 내려놓기",{"was":{"sf":"fire","item":"모닥불 피우기","body":false},"now":"모닥불 피우기","drop":false}]
+       ✗ 미끼 ㉠ 먹을 것 걸음을 안 가림 → ① 빨강 — 바꾼 자리 1곳  1
+       ✗ 17 통과 · 2 실패
+       ✗ 17 통과 · 2 실패
+
+== regress-unit 8534.1 failure d-4x7t5z 5163fba3 2027-01-01T07:39:38Z 서버 하네스 2/6 (차례로 · 
+   test-t2374-guest-requests.js
+       ✗ 미끼 ㉠ 15분 문을 뺌 → ① 빨강 — 바꾼 자리 1곳  0
+       ✗ 35 통과 · 1 실패
+       ✗ 35 통과 · 1 실패
+       ✗ RC=1 · 결과줄 38개 → **실패로 센다**
+
+== regress-unit 8535.1 failure d-4x7t5z 5163fba3 2027-01-01T07:44:32Z 서버 하네스 2/6 (차례로 · 
+   test-t2374-guest-requests.js
+       ✗ 미끼 ㉠ 15분 문을 뺌 → ① 빨강 — 바꾼 자리 1곳  0
+       ✗ 35 통과 · 1 실패
+       ✗ 35 통과 · 1 실패
+       ✗ RC=1 · 결과줄 38개 → **실패로 센다**
+
+== regress-unit 8557.1 cancelled d-x3nnc4 63269c1c 2027-01-01T11:06:52Z 러너 자가 검사 · 게이트 셋 ·
+   _runner_selftest_crash.js
+       [까닭] RC=1 · ✗ 줄 0 — 출력 끝:
+       ✗ RC=1 · 결과줄 0개 → **실패로 센다**
+   test-harness-lint.js
+       ✗ ★★⑲b 새 `@regress` 하네스는 `// @bait <n>` 표지 · 미끼 판정 줄(`미끼` + `바꾼 자리`)이 꼭 n 개 — 미끼는 파일 안에  test-t2497-waste-cold.js(count 1/8)
+       ✗ RC=1 · 결과줄 148개 → **실패로 센다**
+
+== regress-unit 8557.1 cancelled d-x3nnc4 63269c1c 2027-01-01T11:07:24Z 서버 하네스 4/6 (차례로 · 
+   test-t1120-next-tool.js
+       ✗ 칸 함수 몸의 수 글자 = 0 · 1 뿐(레시피 · 짐 · 표가 다 준다)  ["1","0","30","2"]
+       ✗ RC=1 · 결과줄 89개 → **실패로 센다**
+
+== regress-unit 8562.1 failure d-x3nnc4 41628505 2027-01-01T11:44:39Z 단위 회귀 7/9 (반드시 초록)
+   test-lib-port.js
+       ✗ ★⑦ 미끼 — 옛 `lock()` 사본은 같은 차례에서 **둘이 함께** 들어간다  +A -A +C -C +B -B
+       ✗ RC=1 · 결과줄 35개 → **실패로 센다**
+
+== regress-unit 8565.1 success d-x3nnc4 2bb86f7e 2027-01-01T12:24:47Z 브라우저 e2e 2/3 (화면을 
+   e2e-t1204-now-words.js
+       ✗ [상황] 도착 꼴 둘 — 나루터 마을 하나 · 길 마을 하나(둘 다 쉼터 있음)  나루터 없음 · 농촌1(road)
+       ✗ RC=1 · 결과줄 14개 → **실패로 센다**
+
+== regress-unit 8571.1 success d-b5qn95 c37b9cff 2027-01-01T14:35:07Z 서버 하네스 6/6 (차례로 · 
+   test-t2480-stall.js
+       ✗ ② 창의 글자가 끔과 같다
+       ✗ 11 통과 · 1 실패
+       ✗ 11 통과 · 1 실패
+       ✗ RC=1 · 결과줄 14개 → **실패로 센다**
+
+== regress-unit 8580.1 cancelled d-6lnupk 3c376c8e 2027-01-01T16:11:13Z 러너 자가 검사 · 게이트 셋 ·
+   _runner_selftest_crash.js
+       [까닭] RC=1 · ✗ 줄 0 — 출력 끝:
+       ✗ RC=1 · 결과줄 0개 → **실패로 센다**
+   test-harness-lint.js
+       ✗ ★★⑰ 클라 코드 속 `Date.now()` 는 표지 단 클라 간격뿐 — 표지 없는 자리 0(서버 시각과 견주면 `srvNow()`)  70-lobby.js:4645,4705,4716
+       ✗ RC=1 · 결과줄 148개 → **실패로 센다**
+
+== regress-unit 8583.1 cancelled d-6lnupk 5e367e6f 2027-01-01T16:28:39Z 러너 자가 검사 · 게이트 셋 ·
+   _runner_selftest_crash.js
+       [까닭] RC=1 · ✗ 줄 0 — 출력 끝:
+       ✗ RC=1 · 결과줄 0개 → **실패로 센다**
+   test-harness-lint.js
+       ✗ ★★⑰ 클라 코드 속 `Date.now()` 는 표지 단 클라 간격뿐 — 표지 없는 자리 0(서버 시각과 견주면 `srvNow()`)  70-lobby.js:4645,4712,4723
+       ✗ RC=1 · 결과줄 148개 → **실패로 센다**
+
+== regress-unit 8584.1 cancelled d-6lnupk cc62d630 2027-01-01T16:43:43Z 러너 자가 검사 · 게이트 셋 ·
+   _runner_selftest_crash.js
+       [까닭] RC=1 · ✗ 줄 0 — 출력 끝:
+       ✗ RC=1 · 결과줄 0개 → **실패로 센다**
+   test-harness-lint.js
+       ✗ ★★⑰ 클라 코드 속 `Date.now()` 는 표지 단 클라 간격뿐 — 표지 없는 자리 0(서버 시각과 견주면 `srvNow()`)  70-lobby.js:4646,4730,4741
+       ✗ RC=1 · 결과줄 148개 → **실패로 센다**
+
+== regress-unit 8596.1 failure d-c4x09c 241541d6 2027-01-01T19:06:27Z 서버 하네스 4/6 (차례로 · 
+   test-t1120-next-tool.js
+       ✗ 칸 차례 — 안 풀린 막힘이 맨 먼저(그다음 T1086 · ★[T1341] 켬이면 제 집 줄기 · T1064 종전 차례)
+       ✗ RC=1 · 결과줄 89개 → **실패로 센다**
+
+== regress-unit 8597.1 failure d-c4x09c 241541d6 2027-01-01T19:15:01Z 서버 하네스 4/6 (차례로 · 
+   test-t1120-next-tool.js
+       ✗ 칸 차례 — 안 풀린 막힘이 맨 먼저(그다음 T1086 · ★[T1341] 켬이면 제 집 줄기 · T1064 종전 차례)
+       ✗ RC=1 · 결과줄 89개 → **실패로 센다**
+
+== webkit 269.1 success d-a3efb5 cf51dd2e 2026-12-29T23:36:53Z 웹킷 e2e 3/3 (문을 안 막
+   e2e-move.js
+       ✗ ★자명 통과 금지 — 떼기를 100ms 늦추면 옛 자(떼기 전 표본)는 걸음만큼 커지고 새 자(떼는 순간)는 그대로다 — 6.40 은 한 프레임이 아니라 표본 시각이다  옛 자 legacy 4.27 · accel 14.46px(2.00 · 5.00걸음 더) · 새 자 0.00 · 3.79px
+       ✗ ★자명 통과 금지 — 떼기를 100ms 늦추면 옛 자(떼기 전 표본)는 걸음만큼 커지고 새 자(떼는 순간)는 그대로다 — 6.40 은 한 프레임이 아니라 표본 시각이다  옛 자 legacy 4.27 · accel 14.46px(2.00 · 5.00걸음 더) · 새 자 0.00 · 3.79px
+       ✗ RC=1 · 결과줄 42개 → **실패로 센다**
+   e2e-verbs.js
+       ✗ 웹킷 — 판 3 · 새 빨강 1 · 알려진 줄 0
+       - **새 빨강** e2e-move.js — ✗ ★자명 통과 금지 — 떼기를 100ms 늦추면 옛 자(떼기 전 표본)는 걸음만큼 커지고 새 자(떼는 순간)는 그대로다 — 6.40 은 한 프레임이 아니라 표본 시각이다  옛 자 legacy 4.27 · accel 14.46px(2.00 · 5.00걸음 더)
+
+== webkit 271.1 cancelled d-qdej2d 41f79554 2026-12-30T01:33:07Z 웹킷 e2e 3/3 (문을 안 막
+   e2e-move.js
+       ✗ ★자명 통과 금지 — 떼기를 100ms 늦추면 옛 자(떼기 전 표본)는 걸음만큼 커지고 새 자(떼는 순간)는 그대로다 — 6.40 은 한 프레임이 아니라 표본 시각이다  옛 자 legacy 6.40 · accel 8.06px(3.00 · 2.00걸음 더) · 새 자 0.00 · 3.79px
+       ✗ ★자명 통과 금지 — 떼기를 100ms 늦추면 옛 자(떼기 전 표본)는 걸음만큼 커지고 새 자(떼는 순간)는 그대로다 — 6.40 은 한 프레임이 아니라 표본 시각이다  옛 자 legacy 6.40 · accel 8.06px(3.00 · 2.00걸음 더) · 새 자 0.00 · 3.79px
+       ✗ RC=1 · 결과줄 42개 → **실패로 센다**
+   e2e-verbs.js
+       ✗ 웹킷 — 판 4 · 새 빨강 1 · 알려진 줄 0
+       - **새 빨강** e2e-move.js — ✗ ★자명 통과 금지 — 떼기를 100ms 늦추면 옛 자(떼기 전 표본)는 걸음만큼 커지고 새 자(떼는 순간)는 그대로다 — 6.40 은 한 프레임이 아니라 표본 시각이다  옛 자 legacy 6.40 · accel 8.06px(3.00 · 2.00걸음 더) 
+
+== webkit 291.1 cancelled d-phhd8i 07078a26 2026-12-30T09:51:39Z 웹킷 e2e 3/3 (문을 안 막
+   e2e-next-step.js
+       ✗ 게이트 안 — 의뢰면 화살이 숨는다(닿았다) · 빈 판이면 불 걸음(부탁 걸음도) 목표가 있을 때만 화살  [true,false]
+       ✗ 빈 판 — 어귀에서도 불 걸음(T2138) · 목표가 있을 때만 화살  ["약초 3개 구해 오기",true,true]
+       ✗ RC=1 · 결과줄 37개 → **실패로 센다**
+   e2e-verbs.js
+       ✗ 웹킷 — 판 4 · 새 빨강 2 · 알려진 줄 0
+       - **새 빨강** e2e-next-step.js — ✗ 게이트 안 — 의뢰면 화살이 숨는다(닿았다) · 빈 판이면 불 걸음(부탁 걸음도) 목표가 있을 때만 화살  [true,false]
+       - **새 빨강** e2e-next-step.js — ✗ 빈 판 — 어귀에서도 불 걸음(T2138) · 목표가 있을 때만 화살  ["약초 3개 구해 오기",true,true]

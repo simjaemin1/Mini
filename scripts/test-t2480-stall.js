@@ -15,7 +15,7 @@ const path = require('path'), fs = require('fs'), { spawn } = require('child_pro
 const LB = require('./lib-bait'), ROOT = path.join(__dirname, '..'), ZFILE = path.join(ROOT, 'server', 'zone.js'), TFILE = path.join(ROOT, 'server', 'trade.js');
 const BAITS = { b1: ['    _t2480Mark();', '    '], b2: ['setImmediate(() => { _t2480Same = false; })', 'setImmediate(() => {})'], b3: ['|| !_t2480Live ||', '||'], b4: ['WM.set(w, b = isBlockedByWall(nx, ny, px, py, 0))', 'WM.set(w, b = false)'], b5: ['TM.set(k, t = isTerrainBlockedLocal(nx, ny))', 't = isTerrainBlockedLocal(nx, ny)'] };
 const cut = (s, a, b) => { const i = s.indexOf(a), j = s.indexOf(b, i); return i < 0 || j < 0 ? '' : s.slice(i, j); };
-const turn = () => new Promise((r) => setTimeout(r, 5));
+const ST = setTimeout, SI = setInterval, ST0 = (ms) => new Promise((r) => ST(r, ms)), turn = () => ST0(5);
 
 async function child() {
   const PORT = require('./lib-port').port(39480), TMP = path.join(require('./lib-tmp').dir('t2480'), `w-${process.pid}.db`), out = {};
@@ -25,13 +25,18 @@ async function child() {
   Module.prototype._compile = function (s, f) { if (f === ZFILE || f === TFILE) s += '\nmodule.exports.__e80 = (q) => eval(q);'; return c0.call(this, s, f); };
   console.log = console.warn = console.error = () => {};
   const fin = () => { for (const s of ['', '-wal', '-shm']) { try { fs.unlinkSync(TMP + s); } catch (e) {} } process.stdout.write('@@' + JSON.stringify(out) + '\n'); process.exit(0); };
+  //   ★[T2501] 창 글자를 견주는 동안은 존의 타이머를 세운다 — 마을 사람이 하는 일(`_lifeAct`)이 창에 실려, 세 번 짓는 사이 한 사람이 「귀가」에서 「취침」으로 바뀌면 글자가 달랐다(해 질 녘에만 · CI 8571).
+  //   뒤척임 `stir` = 존의 고리처럼 걸린 1 ms 타이머가 한 사람의 일을 늘 바꾼다 — 안 세우면(옛 꼴 `T2501_OLD=1`) 어느 시각이든 ② 빨강. 세운 사이 온 한 번짜리 일은 미뤘다 푼다.
+  const late = []; let held = false, stir = null, stirN = 0;
+  global.setInterval = (f, ms, ...a) => SI(() => { if (!held) f(...a); }, ms); global.setTimeout = (f, ms, ...a) => ST(() => { if (held) late.push(() => f(...a)); else f(...a); }, ms);
+  setInterval(() => { if (stir) { stirN++; stir(); } }, 1); const still = (v) => { held = v && process.env.T2501_OLD !== '1'; if (!held) for (const f of late.splice(0)) f(); };
   process.on('uncaughtException', (e) => { out.err = String(e && e.stack || e).slice(0, 600); fin(); });
   try {
     const K = require(path.join(ROOT, 'server', 'kcal.js')); let kc = 0; const k0 = K.kcalOf; K.kcalOf = function () { kc++; return k0.apply(this, arguments); };
     const Z = require(ZFILE), T = require(TFILE).__e80, E = Z.__e80, V = require(path.join(ROOT, 'server', 'village-view.js'));
     //   ④ 는 고리가 돌기 전(이 줄까지 한 줄기)
     const perCall = (f) => { f(); const a = kc; f(); return kc - a; }; out.load = perCall(() => T('t2276GameItems()'));
-    await new Promise((r) => setTimeout(r, 4000)); E('SimVillages.onGameTick = () => {}');
+    await ST0(4000); E('SimVillages.onGameTick = () => {}');
     // ── ⓐ 마을 창
     const L = E('SimVillages.clientVillages()'), blkT = cut(fs.readFileSync(TFILE, 'utf8'), 'const T2480_GI_TURN =', 'function _t2276Meat('), items = (env, bait) => { let b = blkT.replace("process.env.T2480_GI_TURN !== '0'", env ? 'true' : 'false'); if (bait) b = b.split(bait[0]).join(bait[1]); return T(`(() => { ${b}; return t2276GameItems; })()`); };
     const orig = T('t2276GameItems'), use = (f) => { T('(f) => { t2276GameItems = f; module.exports.t2276GameItems = f; }')(f); };
@@ -39,7 +44,9 @@ async function child() {
     const LG = E('SimVillages.eventLedger'); for (const v of L) for (const it of ['wood', 'stone', 'food', 'hide', 'berry']) LG.loadRequest(v.id, { item: it, qty: 5, filled: 0, rewItem: 'food', rewQty: 4, day: 0 }); out.reqs = L.reduce((a, v) => a + LG.board(v.id).length, 0);
     const view = (v) => JSON.stringify(V.build({ pid: 'x', playerId: 'x', name: 'x', x: v.cx * 32 + 16, y: v.cy * 32 + 16, inventory: { wood: 5, stone: 3, crucian: 4, berry: 6 }, hp: 100 }, v.id, 'wood', {}));
     const arm = async (f) => { use(f); await turn(); const r = { n: 0, txt: [] }; for (const v of L) { const a = kc; r.txt.push(view(v)); r.n += kc - a; await turn(); } return r; };
-    const off = blkT ? items(false) : orig; await turn(); const A = await arm(orig), B = await arm(off), A2 = await arm(orig); out.view = { on: A.n, on2: A2.n, off: B.n, same: A.txt.join() === B.txt.join() && A2.txt.join() === B.txt.join(), len: A.txt[0].length, vil: L.length };
+    const off = blkT ? items(false) : orig; await turn();
+    const PL = E('players'), who = (E('SimVillages.villageByDbId')(L[0].id).npcPids || []).map((p) => PL.get(p)).find(Boolean), act0 = who && who._lifeAct; stir = who ? () => { who._lifeAct = `뒤척임 ${stirN}`; } : null;
+    await ST0(20); const s0 = stirN; still(true); await ST0(20); const s1 = stirN; const A = await arm(orig), B = await arm(off), A2 = await arm(orig); const s2 = stirN; still(false); stir = null; if (who) who._lifeAct = act0; out.stir = { before: s0, during: s2 - s1 }; out.view = { on: A.n, on2: A2.n, off: B.n, same: A.txt.join() === B.txt.join() && A2.txt.join() === B.txt.join(), len: A.txt[0].length, vil: L.length };
     if (blkT) { const f = items(true, BAITS.b1); await turn(); out.view.b1 = (await arm(f)).n; }
     //   ③ 넣기 표에 새 품목(열량이 붙은 것) — 앞 줄기에서 센 뒤 다음 고리에 늘린다
     const map0 = T('_t2311Map'), fresh = async (f) => { use(f); let X = Object.assign({}, map0()); T('(m) => t2311FoodHost(m)')(() => X); await turn(); f(); await turn(); const q = Object.keys(X).find((i) => X[i] !== 'food' && k0.call(K, i) > 0); X = Object.assign({}, X, { t2480_new: X[q] }); const kk = K.kcalOf; K.kcalOf = (i) => i === 't2480_new' ? 100 : k0.call(K, i); const r = f().has('t2480_new'); K.kcalOf = kk; T('(m) => t2311FoodHost(m)')(map0); await turn(); return r; };
@@ -74,6 +81,7 @@ const ok = (c, m, x) => { c ? pass++ : fail++; console.log((c ? '  ✓ ' : '  �
   const w = O.view || {}, c = O.clear || {}, h = O.hold || {}, fr = O.fresh || {}, src = fs.readFileSync(TFILE, 'utf8') + fs.readFileSync(ZFILE, 'utf8'), n = (k) => LB.count(src, BAITS[k][0]);
   ok(!O.err && w.vil >= 1 && w.len > 1000 && w.off > 0 && O.reqs >= 4, '[전제] 존이 떴고 부탁이 걸린 마을 창을 지었다', O.err || `마을 ${w.vil} · 부탁 ${O.reqs} · 글자 ${w.len} · 끔이 물은 열량 ${w.off}`);
   ok(w.on * 3 < w.off && w.on2 * 3 < w.off, '① 창 하나에 열량을 묻는 수가 끔의 1/3 아래', `${w.on} ↔ ${w.off}`);
+  ok(!!O.stir && O.stir.before > 0 && O.stir.during === 0, '[전제] 창을 견주는 동안 존의 타이머가 선다(뒤척이는 사람이 한 명 있다)', O.stir ? `앞 ${O.stir.before} · 사이 ${O.stir.during}` : '');
   ok(w.same === true, '② 창의 글자가 끔과 같다');
   ok(fr.on === true, '③ 다음 고리에서는 다시 센다(새 품목이 든다)');
   ok(O.load > 0, '④ 존이 실리는 동안은 부를 때마다 다시 센다', `둘째 부름이 물은 열량 ${O.load}`);
