@@ -2365,6 +2365,9 @@ function onbAskTrip(I, c, from) {
   const g = onbAskGet(I, c.k, c.n, {}), S = onbAskSrc(I, c.k); if (g == null || !S) return null;
   return { sec: walk + g + S.d / (ONB_WALK_SPS * onbAskSlow(I, c.n * +((I.weights || {})[c.k] || 0))) };
 }
+// ★★[T2494 2027-01-01 · PM 카드] 빈터 없는 손님의 이웃 부탁에는 돌아오는 걸음도 친다 — 빈터는 처음 들어간 마을에 있어 부탁을 낸 뒤 그 길을 되걸어야 집터를 잡는다(제 마을 부탁은 안 되걷는다).
+//     왜(보고/T2494): 겨울 광산4 는 나무 15개를 내러 1,258걸음을 갔다 — 가는 셈만 하면 14분이라 제 마을 흑요석(마을 2걸음 곁 · 다 더해 20분)보다 빨라 보였다. 낸 손님도 56분에 992걸음 밖에 서 있었고, 나머지 판은 닿지도 못했다.
+const onbTripRet = (I, r, from) => (onbNoLot(I, I.state) && from === I.state.vid ? (+r.steps || 0) / ONB_WALK_SPS : 0);   // 초
 //   갈 만한 이웃 부탁들 — 빨리 끝날 것부터(같으면 가까운 마을 → 삯). bare = 맨손 것도(보이는 것만 · 떠나는 걸음에서만)
 function onbTripList(I, nbr, from, bare) {
   let L = [];
@@ -2375,7 +2378,8 @@ function onbTripList(I, nbr, from, bare) {
     else if (!c.fish) L.push(Object.assign(c, { sec: Infinity, key: `t:${onbTripKey(r.vid, r.item)}` }));   // 분을 못 세도 종전처럼 권할 수는 있다(맨 뒤)
   }
   if (bare) L = L.concat(onbNbrOre(I, nbr, from, L));   // ★[T2478]
-  return L.sort((a, b) => (a.sec === b.sec ? 0 : a.sec - b.sec) || (a.r.steps - b.r.steps) || (a.t - b.t) || (b.rw - a.rw));
+  for (const c of L) c.all = c.sec + (bare ? onbTripRet(I, c.r, from) : 0);   // ★[T2494]
+  return L.sort((a, b) => (a.all === b.all ? 0 : a.all - b.all) || (a.r.steps - b.r.steps) || (a.t - b.t) || (b.rw - a.rw));
 }
 // ★★[T2478 2026-12-31 · PM 카드] 이웃 마을의 광석 부탁 — 제 마을 둘레에서 캐서 들고 간다(이웃 둘레의 광맥은 묻지 않는다).
 //     왜(보고/T2474 2절): 겨울 농촌5 · 농촌22 는 걸린 부탁을 못 채워 다음다음 마감(38분)까지 기다렸다. 이웃의 납 · 주석 하나를 제 둘레에서 캐 가면 12 ~ 13분이다.
@@ -2425,7 +2429,7 @@ function onbAskFast(I, s, q, ctx) {
   let cur = null;
   for (const r of rows) { const sec = onbAskOwn(I, r, s.vid, M, st.walk || {}), c = { key: `o:${r.item}`, own: r.item, sec: sec == null ? Infinity : sec, q: mine(r) }; if (c.q) cur = c; if (sec != null || c.q) C.push(c); }
   const T = I.trip && !I.trip.back ? I.trip : null, t = onbTripList(I, onbTripNbr(I, s.vid), s.vid, true).find((c) => (T ? c.key === `t:${onbTripKey(T.vid, T.item)}` : true));
-  if (t && t.sec < Infinity) C.push({ key: t.key, trip: true, sec: t.sec });
+  if (t && t.sec < Infinity) C.push({ key: t.key, trip: true, sec: t.all });
   if (!cur || (cur.sec === Infinity && !q.ore)) return null;   // 이 부탁의 분을 모르면 종전 차례
   const val = (c) => c.sec - (c.key === held ? ONB_ASK_KEEP : 0);
   let best = cur; for (const c of C) if (val(c) < val(best)) best = c;

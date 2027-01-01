@@ -32435,7 +32435,8 @@
    "maxSec": 0.2,
    "same5": true,
    "core": true,
-   "why": "core"
+   "why": "core",
+   "why0": ""
   },
   "test-t2475-text-mark.js": {
    "cls0": "가",
@@ -33043,6 +33044,48 @@
    "same5": true,
    "core": true,
    "why": "core"
+  },
+  "test-t2494-way-back.js": {
+   "cls0": "가",
+   "why0": "",
+   "cls": "가",
+   "maxSec": 0.1,
+   "same5": true,
+   "core": true,
+   "why": "core",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 0.1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.1,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "가"
   },
   "test-t721-apply.js": {
    "cls0": "나",
