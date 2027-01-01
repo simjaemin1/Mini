@@ -1609,7 +1609,6 @@ function onbColdPlan(I, K, at) {
 //   쉼터까지 걷는 초 ↔ 불을 놓는 초(재료를 가졌으면 단추 · 없으면 그 나무까지 걷기 + 베기 · 벨 연장도 없으면 그 재료 줍기까지 · 마을 땅이면 빈 땅까지)를 견줘, 불이 `ONB_COLD_SPARE` 초 넘게 빠를 때만 불 칸. 한번 나서면(`coldGo`) 여유 없이 견준다 — 두 말이 번갈아 뜨지 않게.
 //   낼 나무 · 터에 쓸 나무를 태우면 다시 베는 초도 친다. 추위가 체력을 깎는 단계면 안 친다 — 둘 다 얼어 있는 초에 비례해 깎이므로 먼저 데워지는 쪽이 낫고, 나무는 나중에 다시 벤다.
 //   재료 자리를 모르면 종전대로 쉼터.
-const ONB_COLD_SPARE = 30;   // 초
 let onbColdGo = false;
 function onbColdNote(p) { if (!(p && p.payPack)) onbColdGo = !!(p && p.coldFire); }
 function onbColdFireSec(I) {   // 가까이에 모닥불을 놓는 초 | null(재료 자리를 모름)
@@ -1627,7 +1626,7 @@ function onbColdFireSec(I) {   // 가까이에 모닥불을 놓는 초 | null(�
       const c = ((I.recipes || {})[V[w.verb].make] || {}).cost || {}; sec += ONB_TOOL_PICK_SEC;
       for (const q of Object.keys(c)) { const m = c[q] - Math.floor(+bag[q] || 0); if (!(m > 0)) continue; const e = far((T.bare || {})[q] || []); if (!(e >= 0)) return null; sec += e / sps + m * ONB_PICK_SEC; }
     }
-    sec += (lack ? 1 : 2) * d / sps + (w ? ONB_TOOL_DIG_SEC : (n - have) * ONB_PICK_SEC); if (lack) go = true;
+    sec += (lack ? d : d + d) / sps + (w ? ONB_TOOL_DIG_SEC : (n - have) * ONB_PICK_SEC); if (lack) go = true;
   }
   const S = (!go && I.fireSpot) ? I.fireSpot(me, true) : null; if (!S) return sec;   // 나무까지 가면 그 자리는 마을 땅 밖이다(`nearRes` 가 땅 안 나무를 뺀다)
   const q = S.x != null ? S : S.out; return q ? sec + q.steps / sps : null;
@@ -3915,6 +3914,7 @@ function onbNextInputs() {
 }
 // ★[T2163] 칸에 몸 걸음이 서는 단계 = 서버 몸 상태 단계(무들 점 1 ~ 3)의 2 — 깎임(T2118 · 서버 `extremeAt` = `STAGE_AT[축][2]` = 3단계) 한 단계 앞(새 문턱 0 · 서버가 매긴 단계를 읽기만)
 const ONB_BODY_STEP = 2;
+const ONB_COLD_SPARE = 30;   // ★[T2497] 초 — 가까이에 놓는 모닥불이 쉼터보다 이만큼 빨라야 불을 먼저 말한다(`onbColdFire`)
 const ONB_BODY_DRAIN = 3;   // ★[T2254] 서버가 체력을 깎는 무들 단계(`body.js` 깎임 = 셋째 단계 · T2118 · 새 문턱 0)
 // ★[T2173] 쉼터 문 앞(서버 `shelterOf` 설 자리) → 집채 가운데까지 칸 수 — 서버 `shelterOf` 의 `by` 와 `y` 의 차(3칸 · 6×4 움집 [cy−5..cy−2])
 const ONB_SHELTER_IN = 3;
