@@ -2494,7 +2494,8 @@ function onbTripPlan(I, K, s) {
       const no = Object.assign({}, I.tripNo), open = (bd.rows || []).filter((r) => r && (r.remain | 0) > 0);
       for (let c = onbTripPick(I, open, T.vid, T.item); c; c = onbTripPick(Object.assign({}, I, { tripNo: no }), open, T.vid, T.item)) {
         const L = ko(c.k), base = { stage: 'quest', item: `${T.name} 부탁 — ${L} ${c.n}개`, qVid: T.vid, qItem: c.k, questStep: true, target: null };
-        if (c.t === 0) { const w = onbTripWay(I, from, T.vid, T.name); return step(Object.assign(base, { deliver: true, gate: T.vid, guide: [`${T.name} 마을 부탁을 채울 수 있습니다. ${L} ${c.n}개를 다 가졌습니다. ${w.txt}마을 한복판에서 `, K('Shift N'), ' 키로 납품하십시오.'] }), T, w); }
+        //   ★[T2500] 길 답이 없으면 목표(그 마을 한복판)를 그대로 싣는다 — 바탕의 빈 목표가 덮어 「마을 한복판에서 납품」만 말했고, 겨울 임업2 가 145걸음 밖에서 4.5분을 눌렀다(60분 판)
+        if (c.t === 0) { const w = onbTripWay(I, from, T.vid, T.name); return step(Object.assign(base, { deliver: true, gate: T.vid, target: w.target, guide: [`${T.name} 마을 부탁을 채울 수 있습니다. ${L} ${c.n}개를 다 가졌습니다. ${w.txt}마을 한복판에서 `, K('Shift N'), ' 키로 납품하십시오.'] }), T, w); }
         const g = c.fish ? onbTripFish(I, K, T, c, base, ' 다 모으면 이 마을 한복판에서 냅니다.')   // ★[T2474]
           : onbGetStep(I, K, c.k, c.t, `${T.name} 마을 부탁입니다. ${L} ${c.n}개를 구해 오면 됩니다. 지금 ${Math.floor((I.bag || {})[c.k] || 0)}개가 있습니다. `, [' 다 모으면 이 마을 한복판에서 냅니다.'], base);
         if (g && !g.noTree) { g.tripStep = true; g.trip = T; return g; }
@@ -5311,14 +5312,14 @@ function onbNearFirst(I, q) {   // 배고픔 · 목마름이 끊은 일이 더 �
     go = S ? S.steps : Math.hypot(I.packLot.x - me.x, I.packLot.y - me.y) / cell; const b = from(I.packLot, go);
     if (H && go < f) { kind = 'home'; sec = go / v + ONB_NEAR_UNLOAD + b / u; was = [sec + b / u, f / v + b / v]; }
   } else if (T && p.tripStep && p.trip && p.trip.vid === T.vid && !p.trip.back && !p.tripGet && (p.deliver || p.gate === T.vid || I.nearVid === T.vid || onbTripSeen(I, T))) {
-    const there = I.nearVid === T.vid || (!p.deliver && onbTripSeen(I, T)), a = I.anchor ? I.anchor(T.vid) : null, w = onbTripWay(I, T.from != null ? T.from : s.vid, T.vid, T.name), at = I.nearVid === T.vid ? { steps: 0 } : (w.reach || !w.none) ? onbNearAt(I, { reach: w.reach, target: w.reach ? null : w.target }) : null;
+    const there = I.nearVid === T.vid || (!p.deliver && onbTripSeen(I, T)), a = I.anchor ? I.anchor(T.vid) : null, w = onbTripWay(I, T.from != null ? T.from : s.vid, T.vid, T.name), at = I.nearVid === T.vid || (there && T === go0) ? { steps: 0 } : (w.reach || !w.none) ? onbNearAt(I, { reach: w.reach, target: w.reach ? null : w.target }) : null;
     if (!a || !at) return null;
     if (need === 'cold') { if (there || !(f > 0) || !(at.steps < f * (onbNearGo === 'warm' ? 1.5 : (B.cold | 0) >= ONB_BODY_DRAIN ? 1 : ONB_WARM_WAY))) { onbNearGo = ''; return null; } onbNearGo = p.nearFirst = 'warm'; if (Array.isArray(p.guide)) p.guide = p.guide.concat([' 몸이 춥지만 그 마을에도 몸을 녹일 쉼터가 있습니다. 되돌아가지 마십시오.']); return p; }   // ★[T2496] 모든 마을에 쉼터가 있다 — 더 가까운 따뜻한 곳으로
     go = at.steps; kind = 'nbr'; sec = (go + from(a, go)) / v; was = [at.steps, f];
-    const rd = T === go0 ? onbRodMeal(I, q) : null, om = T === go0 && there && rd == null ? onbOneMeal(I, q, f) : null, rm = rd != null ? rd : om, pays = rm != null && onbTripPaysFood(I, T), jb = rm == null || (!pays && om == null) ? null : onbTripJob(I, T);
+    const rd = T === go0 ? onbRodMeal(I, q) : null, om = T === go0 && there && rd == null ? onbOneMeal(I, q, f) : null, rm = rd != null ? rd : om, pays = rm != null && onbTripPaysFood(I, T), jb = rm == null || (!pays && om == null) ? null : onbTripJob(I, T), back = I.nearVid === T.vid || !there ? 0 : Math.hypot(a.x - me.x, a.y - me.y) / cell / v;
     if (jb != null) {   // ★[T2498]
       const S = onbNearSaw.hunger && onbNearSaw.hunger.r; if (S > 0 && need === 'hunger') rH = S;
-      kind = 'way'; sec = (there ? 0 : go / v) + jb + (om || 0); sip = need === 'thirst' ? om || 0 : 0; was = !pays ? [jb, om] : there || onbNearGo === 'way' ? [0, 1] : [go / v, rm + f / v];   // ★[T2500] 못 먹는 삯이면 끼니 한 번보다 짧은 일만
+      kind = 'way'; sec = (there ? back : go / v) + jb + (om || 0); sip = need === 'thirst' ? om || 0 : 0; was = !pays ? [jb, om] : there || onbNearGo === 'way' ? [0, 1] : [go / v, rm + f / v];   // ★[T2500] 못 먹는 삯이면 끼니 한 번보다 짧은 일만
     } else if (T === go0 && there) { onbNearGo = ''; return null;   // 닿았다 — 먹는 것이 먼저(종전)
     } else if (T === go0) { if (I.nearVid === T.vid || f <= ONB_WAY_EAT) return null; kind = 'way'; sec = (go + Math.min(ONB_NEAR_FAR, from(a, go))) / v; was = [go, 2 * f]; }   // ★[T2496] 구하러 가는 길 — 남은 길이 먹으러(마시러) 다녀오는 길보다 짧고 급한 몸이 되기 전에 닿으면 되돌지 않고 마저 간다(마을 둘레에는 먹을 것 · 물이 있다고 본다)
   } else if (p.askAgain || p.deliver) {

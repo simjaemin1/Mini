@@ -78,7 +78,7 @@ ok(TOOL.every(([, a]) => { const C = client(LSRC), p = C.plan(Object.assign({}, 
 
 console.log('\n미끼');
 const red = (g, R) => R.filter((r, i) => g[i] !== r[2]).map((r) => r[0]), b = (x, y) => LB.swap(LSRC, x, y);
-const m1 = b("const rd = T === go0 ? onbRodMeal(I, q) : null", 'const rd = null'), m2 = b("sec = (there ? 0 : go / v) + jb + (om || 0);", "sec = (there ? 0 : go / v) + (om || 0);"), m3 = b('pays = rm != null && onbTripPaysFood(I, T)', 'pays = rm != null'), m4 = b('A && A.ok) M[k] =', 'false) M[k] =');
+const m1 = b("const rd = T === go0 ? onbRodMeal(I, q) : null", 'const rd = null'), m2 = b("sec = (there ? back : go / v) + jb + (om || 0);", "sec = (there ? back : go / v) + (om || 0);"), m3 = b('pays = rm != null && onbTripPaysFood(I, T)', 'pays = rm != null'), m4 = b('A && A.ok) M[k] =', 'false) M[k] =');
 const m5 = b('|| I.nearVid === T.vid || onbTripSeen(I, T))) {', '|| I.nearVid === T.vid)) {'), m6 = b('    if (jb != null) {', '    if (jb != null && !there) {'), m7 = b('const nl = tp0 && !I.needSoft ? onbNeedLater(I) : null;', 'const nl = null;'), m8 = b('return v && (w.verb === n.verb', 'return false && (w.verb === n.verb');
 const m9 = b("there || onbNearGo === 'way' ? [0, 1]", 'there ? [0, 1]');
 const g = (m, f, T) => red(f(m.src), T), hit = (m, r, k, re) => m.n === 1 && r.length === k && re.test(r[0]); let r;
