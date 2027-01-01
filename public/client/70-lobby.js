@@ -1594,7 +1594,7 @@ function onbColdPlan(I, K, at) {
     const t = cands[0], a = at('쉼터', t), W = (a.where && a.where.dir) ? onbSpotSay(I, '쉼터', { x: t.x, y: t.y + ONB_SHELTER_IN * cell }) : null;   // ★[T2428] 문 앞까지 걷는 길(집채 안은 벽 너머)
     if (I.indoor && a.where && a.where.steps <= (I.wordsNear | 0)) return { stage: 'warm', item: '쉼터 안에서 몸 녹이기', body: 'cold', target: null, where: null,
       guide: [`${head}쉼터 지붕 아래입니다. 몸이 데워질 때까지 여기 머무르십시오.`] };
-    const cf = onbColdFire(I, K, W ? W.steps : a.where ? a.where.steps : NaN, at); if (cf) return cf;   // ★[T2497]
+    const near = onbColdFire(I, K, W ? W.steps : a.where ? a.where.steps : NaN, at); if (near) return near;   // ★[T2497]
     return { stage: 'warm', item: '쉼터 안으로 들어가기', body: 'cold', noun: '쉼터', target: W ? null : t, where: W || a.where,
       guide: [`${head}${W ? `${W.text} ` : a.txt}쉼터 안으로 들어가 몸을 녹이십시오.`] };
   }
