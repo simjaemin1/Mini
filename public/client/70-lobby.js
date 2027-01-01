@@ -4643,7 +4643,7 @@ function onbResSeenNote(id, type, x, y) { if (id != null) onbResSeen.set(id, { t
 function onbResStill(c, id, q, twig) {
   const r = c.resources.get(id); if (r) return r.hp > 0 && !r.wsOff && (!r.bsOff || !!(twig && r.bsTwig));
   const me = myAbsPredicted, vr = (typeof window !== 'undefined' && +window.__resViewR) || 0;
-  const ok = Date.now() - q.t <= ONB_SEEN_MS && !(Math.abs(q.x - me.x) < vr && Math.abs(q.y - me.y) < vr);   // [T1310 클라 시계]
+  const ok = Date.now() - q.t <= ONB_SEEN_MS && !(Math.abs(q.x - me.x) < vr && Math.abs(q.y - me.y) < vr);   // [T1310 클라 시계] 기억이 낡는 때만
   if (!ok) onbResSeen.delete(id);   // 그리는 상자 안인데 없다 = 베였다 — 상자를 벗어나도 다시 떠올리지 않게 지운다
   return ok;
 }
@@ -4727,7 +4727,7 @@ function onbResHold(c, types, o, words) {
   for (let n = 0; r && !r.cut && !r.land && n < 4 && (onbResNo.has(r.id) || !onbResStand(r)); n++) { (o = Object.assign({}, o, { skip: new Set((o && o.skip) || []) })).skip.add(onbFoodKey(r)); r = onbNearRes(c, types, o); }   // 손이 닿을 자리에 못 서는 것(물 한가운데)은 건너뛴다
   const slot = types.join() + (o && o.twig ? '|t' : ''), cell = CL_BUILDING_SIZE, me = myAbsPredicted, go = !!(r && !r.cut && !r.land), L = onbResAim.get(slot);
   onbHeldA.delete(slot);
-  const keep = () => { if (go) onbResAim.set(slot, { id: r.id, x: r.x, y: r.y, type: r.type, c, t: Date.now() }); return r; };   // [T1310 클라 시계]
+  const keep = () => { if (go) onbResAim.set(slot, { id: r.id, x: r.x, y: r.y, type: r.type, c, t: Date.now() }); return r; };   // [T1310 클라 시계] 기억이 낡는 때만
   if (!r) for (const [id, q] of onbResSeen) { if (types.indexOf(q.type) < 0 || !onbResStill(c, id, q, o && o.twig)) continue; const d = Math.hypot(q.x - me.x, q.y - me.y); if (!r || d < r.d) r = { id, x: q.x, y: q.y, type: q.type, d, cut: true }; }   // 화면에서 빠졌어도 아까 본 것 — 돌아가는 쪽을 말할 수 있다
   if (!L || L.c !== c || (r && Math.hypot(r.x - L.x, r.y - L.y) < 1 && go)) return keep();
   const far = Math.hypot(L.x - me.x, L.y - me.y);
@@ -4738,7 +4738,7 @@ function onbResHold(c, types, o, words) {
   if (!w) { onbResAim.delete(slot); onbResNo.add(L.id); return go && r.id === L.id ? onbResHold(c, types, o, words) : keep(); }
   if (open) return { id: L.id, x: L.x, y: L.y, type: L.type, d: far };   // 더 먼 것이 왔으면 가던 것이 이쪽에서만 물가라 뒤로 밀린 것이다 — 단추가 그것을 지목하므로(`gather{resId}`) 물가여도 캐진다
   if (go && r.d / cell + ONB_HOLD_GAIN < w.steps) return keep();
-  if (c.resources.has(L.id)) L.t = Date.now();   // [T1310 클라 시계]
+  if (c.resources.has(L.id)) L.t = Date.now();   // [T1310 클라 시계] 기억이 낡는 때만
   onbHeldA.set(slot, { x: L.x, y: L.y, dir: w.dir, steps: w.steps });
   return { id: L.id, x: L.x, y: L.y, type: L.type, d: w.steps * cell, held: true };
 }
