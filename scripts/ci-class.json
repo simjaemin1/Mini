@@ -33129,43 +33129,84 @@
    ],
    "dyn": "가"
   },
-  "test-t2497-waste-cold.js": {
+  "test-t2496-far-trip.js": {
    "cls0": "가",
    "runs": [
     {
      "rc": 0,
-     "secs": 0.4,
+     "secs": 0.2,
      "green": true,
      "fails": []
     },
     {
      "rc": 0,
-     "secs": 0.4,
+     "secs": 0.2,
      "green": true,
      "fails": []
     },
     {
      "rc": 0,
-     "secs": 0.3,
+     "secs": 0.2,
      "green": true,
      "fails": []
     },
     {
      "rc": 0,
-     "secs": 0.3,
+     "secs": 0.2,
      "green": true,
      "fails": []
     },
     {
      "rc": 0,
-     "secs": 0.4,
+     "secs": 0.2,
      "green": true,
      "fails": []
     }
    ],
    "dyn": "가",
    "cls": "가",
-   "maxSec": 0.4,
+   "maxSec": 0.2,
+   "same5": true,
+   "core": true,
+   "why": "core"
+  },
+  "test-t2497-waste-cold.js": {
+   "cls0": "가",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 0.3,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.3,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.3,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.3,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.3,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "가",
+   "cls": "가",
+   "maxSec": 0.3,
    "same5": true,
    "core": true,
    "why": "core"
