@@ -1594,6 +1594,7 @@ function onbColdPlan(I, K, at) {
     const t = cands[0], a = at('쉼터', t), W = (a.where && a.where.dir) ? onbSpotSay(I, '쉼터', { x: t.x, y: t.y + ONB_SHELTER_IN * cell }) : null;   // ★[T2428] 문 앞까지 걷는 길(집채 안은 벽 너머)
     if (I.indoor && a.where && a.where.steps <= (I.wordsNear | 0)) return { stage: 'warm', item: '쉼터 안에서 몸 녹이기', body: 'cold', target: null, where: null,
       guide: [`${head}쉼터 지붕 아래입니다. 몸이 데워질 때까지 여기 머무르십시오.`] };
+    const cf = onbColdFire(I, K, W ? W.steps : a.where ? a.where.steps : NaN, at); if (cf) return cf;   // ★[T2497]
     return { stage: 'warm', item: '쉼터 안으로 들어가기', body: 'cold', noun: '쉼터', target: W ? null : t, where: W || a.where,
       guide: [`${head}${W ? `${W.text} ` : a.txt}쉼터 안으로 들어가 몸을 녹이십시오.`] };
   }
@@ -1603,6 +1604,40 @@ function onbColdPlan(I, K, at) {
     fp.body = 'cold'; fp.where = a ? a.where : null; fp.guide = [head + (a ? a.txt : '')].concat(fp.guide); return fp;
   }
   return { stage: 'warm', item: '따뜻한 곳 찾기', body: 'cold', target: null, where: null, guide: [`${head}불 곁이나 지붕 아래로 가십시오.`] };
+}
+// ★★[T2497 2027-01-01 · PM 카드] 쉼터가 멀면 가까이에 모닥불 — 봄 광산4 손님이 가던 길을 버리고 642걸음 밖 쉼터로 되돌아갔다(보고/T2493 5절).
+//   쉼터까지 걷는 초 ↔ 불을 놓는 초(재료를 가졌으면 단추 · 없으면 그 나무까지 걷기 + 베기 · 벨 연장도 없으면 그 재료 줍기까지 · 마을 땅이면 빈 땅까지)를 견줘, 불이 `ONB_COLD_SPARE` 초 넘게 빠를 때만 불 칸. 한번 나서면(`coldGo`) 여유 없이 견준다 — 두 말이 번갈아 뜨지 않게.
+//   낼 나무 · 터에 쓸 나무를 태우면 다시 베는 초도 친다. 추위가 체력을 깎는 단계면 안 친다 — 둘 다 얼어 있는 초에 비례해 깎이므로 먼저 데워지는 쪽이 낫고, 나무는 나중에 다시 벤다.
+//   재료 자리를 모르면 종전대로 쉼터.
+const ONB_COLD_SPARE = 30;   // 초
+let onbColdGo = false;
+function onbColdNote(p) { if (!(p && p.payPack)) onbColdGo = !!(p && p.coldFire); }
+function onbColdFireSec(I) {   // 가까이에 모닥불을 놓는 초 | null(재료 자리를 모름)
+  const BR = I.bldRecipes || {}, T = I.toolCfg || {}, V = T.verbs || {}, bag = I.bag || {}, me = I.me, cell = I.wordsCell, ck = Object.keys(BR).find((k) => BR[k] && BR[k]._buildType === 'campfire');
+  if (!ck || !me || !(cell > 0)) return null;
+  const sps = onbNearSps(I, 0), calm = ((I.bodyNeed || {}).cold | 0) < ONB_BODY_DRAIN, trip = onbTripHold(I), lot = onbLotHold(I) || {}, far = (types) => { const q = types.length && I.nearRes ? I.nearRes(types) : null; return (q && !q.cut && !q.land) ? Math.hypot(q.x - me.x, q.y - me.y) / cell : NaN; };
+  let sec = ONB_TOOL_PICK_SEC, go = false;
+  for (const k of Object.keys(BR[ck])) {
+    const n = BR[ck][k]; if (k[0] === '_' || typeof n !== 'number') continue;
+    const have = Math.floor(+bag[k] || 0), lack = have < n, hold = calm ? Math.max(trip[k] | 0, lot[k] | 0) : 0; if (!lack && have - Math.min(have, hold) >= n) continue;
+    const w = (T.via || {})[k]; let d = far(w ? [w.res] : (T.bare || {})[k] || []);
+    if (!(d >= 0) && w && w.res === ONB_REACH_TREE && I.reach) { const A = I.reach(ONB_REACH_TREE); if (A && A.ok && !A.out) d = A.here ? 0 : +A.steps || 0; }
+    if (!(d >= 0)) return null;
+    if (w && V[w.verb] && !onbToolHas(I, [V[w.verb].make].concat(V[w.verb].ok || []), false)) {   // 벨 연장부터
+      const c = ((I.recipes || {})[V[w.verb].make] || {}).cost || {}; sec += ONB_TOOL_PICK_SEC;
+      for (const q of Object.keys(c)) { const m = c[q] - Math.floor(+bag[q] || 0); if (!(m > 0)) continue; const e = far((T.bare || {})[q] || []); if (!(e >= 0)) return null; sec += e / sps + m * ONB_PICK_SEC; }
+    }
+    sec += (lack ? 1 : 2) * d / sps + (w ? ONB_TOOL_DIG_SEC : (n - have) * ONB_PICK_SEC); if (lack) go = true;
+  }
+  const S = (!go && I.fireSpot) ? I.fireSpot(me, true) : null; if (!S) return sec;   // 나무까지 가면 그 자리는 마을 땅 밖이다(`nearRes` 가 땅 안 나무를 뺀다)
+  const q = S.x != null ? S : S.out; return q ? sec + q.steps / sps : null;
+}
+function onbColdFire(I, K, steps, at) {   // 쉼터(걸음 수)보다 모닥불이 빠르면 불 칸 | null
+  if (!(steps > 0) || I.indoor) return null;
+  const sec = onbColdFireSec(I); if (sec == null || !(sec + (I.coldGo ? 0 : ONB_COLD_SPARE) < steps / onbNearSps(I, 0))) return null;
+  const fp = onbFirePlan(Object.assign({}, I, { myFire: null, fireSpot: I.fireSpot ? (q) => I.fireSpot(q, true) : null }), K); if (!fp || fp.noTree) return null;
+  const a = (fp.target && fp.noun) ? at(fp.noun, fp.target) : null;
+  return Object.assign(fp, { body: 'cold', coldFire: true, where: a ? a.where : null, guide: [`몸이 춥습니다. 쉼터는 ${Math.round(steps)}걸음이라 가까이에 모닥불을 피우는 편이 빠릅니다. ${a ? a.txt : ''}`].concat(fp.guide || []) });
 }
 // ★[T2173] "쉬어 가기" 아래 한 줄 — 몸이 멀쩡하고(단계 0 · 1) 가방에 먹을 것이 없으면 다음에 떨어질 것(먹을 것)을 미리: 본 덤불(남의 땅 밖 · 곧게 닿는 것 · `onbNearRes`) 쪽 + 걸음
 //   가방에 먹을 것이 있거나 덤불이 안 보이면 null(종전 칸 그대로 · 바이트 같음).
@@ -2958,14 +2993,15 @@ function onbShorePile(I, sh, bagH) { const P = onbFishPile(sh.away ? Object.assi
 const ONB_FIRE_SPOT = 6, ONB_FIRE_FAR = 40, ONB_FIRE_OUT = 120, ONB_FIRE_WALL = { wall: 1, door: 1, fence: 1, stair: 1, hut_site: 1 };
 const ONB_FIRE_WHY = { campfire: '이미 모닥불이 있어', farmland: '밭이라', vtile: '마을 마당이라' };
 let onbFireFarMemo = null;   // { k: 선 칸 + 건물 수, t, r }
-function onbFireSpot(c, p) {
+function onbFireSpot(c, p, land) {   // ★[T2497] land = 건물이 없어도 남의 마을 땅이면 빈 땅을 찾는다(추울 때)
   const S = (typeof CL_BUILDING_SIZE !== 'undefined' && CL_BUILDING_SIZE > 0) ? CL_BUILDING_SIZE : 0; if (!c || !c.buildings || !c.meta || !p || !S) return null;
   const F = Math.floor, ox = c.meta.worldOffsetX || 0, oy = c.meta.worldOffsetY || 0, mid = (v, o) => F((v - o) / S) * S + S / 2 + o;
   const list = (R) => { const B = [], far = (R + 2) * S; for (const b of c.buildings.values()) if (b && !(b.floor | 0) && b.type !== 'floor' && b.type !== 'hut' && Math.abs(ox + b.x - p.x) < far && Math.abs(oy + b.y - p.y) < far) B.push({ x: ox + b.x, y: oy + b.y, type: b.type, wall: !!ONB_FIRE_WALL[b.type] }); return B; };
-  const B = list(ONB_FIRE_SPOT), on = (x, y) => B.find((b) => Math.abs(b.x - x) < S && Math.abs(b.y - y) < S), px = mid(p.x, ox), py = mid(p.y, oy), hit = on(px, py); if (!hit) return null;
-  const why = ONB_FIRE_WHY[hit.type] || '벽이나 다른 건물에 붙어 있어';
+  const B = list(ONB_FIRE_SPOT), on = (x, y) => B.find((b) => Math.abs(b.x - x) < S && Math.abs(b.y - y) < S), px = mid(p.x, ox), py = mid(p.y, oy), hit = on(px, py); if (!hit && !land) return null;
+  const why = hit ? ONB_FIRE_WHY[hit.type] || '벽이나 다른 건물에 붙어 있어' : '마을 땅이라';
   const who = (typeof myPlayerId !== 'undefined' && myPlayerId) || null, vid = (typeof onbJoin !== 'undefined' && onbJoin && onbJoin.member) ? onbJoin.member.vid : null, wall = (typeof isTerrainBlockedAtAbs === 'function') ? isTerrainBlockedAtAbs : () => false;
   const held = (x, y) => { for (const q of (c.claims ? c.claims.values() : [])) if (q && q.ownerPid !== who && x - ox >= q.x && x - ox < q.x + q.w && y - oy >= q.y && y - oy < q.y + q.h) return true; return !!onbLandAt(c, x, y, vid); };
+  if (!hit && !held(px, py)) return null;
   const L = []; for (let v = -ONB_FIRE_SPOT; v <= ONB_FIRE_SPOT; v++) for (let u = -ONB_FIRE_SPOT; u <= ONB_FIRE_SPOT; u++) { const x = px + u * S, y = py + v * S, d = Math.hypot(x - p.x, y - p.y); if (d <= ONB_FIRE_SPOT * S) L.push({ x, y, d }); }
   const wayIn = (W) => (q) => { const D = Math.hypot(q.x - p.x, q.y - p.y); for (let s = S / 4; s <= D; s += S / 4) { const x = p.x + (q.x - p.x) * s / D, y = p.y + (q.y - p.y) * s / D; if (wall(x, y) || W.some((b) => { const e = Math.hypot(b.x - x, b.y - y); return e < S * 3 / 4 && e < Math.hypot(b.x - p.x, b.y - p.y); })) return false; } return true; };
   const way = wayIn(B.filter((b) => b.wall));
@@ -3256,7 +3292,7 @@ function onbSelfFoodInputs(c) {
     cookJob: onbCookSeen(c), bakeGo: onbBakeGo, mealGo: onbMealGo, mealUp: onbMealUp, roadMeal: onbRoadMealOn, shoreGo: onbShoreGo, lineOut: typeof fishState !== 'undefined' && !!fishState,
     fireLand: () => { const m = (typeof myAbsPredicted !== 'undefined' && myAbsPredicted) || null; return !!m && !!onbLandAt(c, m.x, m.y, (typeof onbJoin !== 'undefined' && onbJoin && onbJoin.member) ? onbJoin.member.vid : null); },   // ★[T2436] 선 자리가 남의 마을 땅인가
     reedWas: () => onbReach[ONB_REACH_REED] || null,   // ★[T2467 ㉲] 받아 둔 갈대 답(묻지 않음)
-    fireSpot: (p) => onbFireSpot(c, p),   // ★[T2445] 그 자리 칸이 찼으면 모닥불을 놓을 가까운 빈 칸
+    fireSpot: (p, land) => onbFireSpot(c, p, land), coldGo: onbColdGo,   // ★[T2445] 그 자리 칸이 찼으면 모닥불을 놓을 가까운 빈 칸
     fishPile: onbFishPileIn(c),   // ★[T2399] 모아 굽기 셈에 드는 값
     cookHere: (() => { try { const N = (typeof myFacility !== 'undefined' && myFacility && myFacility.near) || null; return !!(N && N.kind === 'cook' && N.mine && N.hearth !== 'in' && !(N.fire && N.fire.lit === false)); } catch (e) { return false; } })(),   // ★[T2304] 지금 선 자리에서 요리 창이 열리는 불 곁(서버 `facility` 쪽지 · 내 것 · 마을 화덕은 누구나)
     vvNeed, vvLack, matOn: onbMatOn, oreSaid: onbOreSaid, askHeld: onbAskHeld, trip: onbTrip, roadFood: onbRoadFood, tripNo: onbTripNo, tripAt: onbTripAt,   // ★[T2394]
@@ -4956,7 +4992,7 @@ function onbPayPack(I, p) {
   if (!p || p.btn || p.deliver || p.veinStep === 'pack') return p;
   if (p.fireReady && !(I.lotFloor && I.packLot)) return p;   // ★[T2492] 불부터 놓는다 — 놓으면 그만큼 짐이 준다. 제 집터가 있으면 종전 차례(집터에 섰으면 거기 덞 · 불 몫은 `use` 가 지킴)
   if (p.step && p.step.do === 'craft') return p;   // ★[T2430] 재료가 다 있으면 만드는 것이 먼저 — 선 자리에서 만들고, 만들면 짐이 준다
-  const H = onbHeavyPile(I, p); if (!H) return onbHaulOff(I, p) || p;   // ★[T2488]
+  const H = onbHeavyPile(I, p); if (!H) return onbHaulOff(I, p) || onbWasteOff(I, p) || p;   // ★[T2488] · ★[T2497]
   const T = I.toolCfg || {}, home = !!(I.lotFloor && I.packLot), on = home && I.packLot.on, L = I.itemKo ? I.itemKo(H.k) : String(H.k), what = `${L} ${H.n}개`;
   if (home && !on && (p.body || onbFoodStep(I, p) || (p.stage === 'build' && !p.target && !p.spotWay))) return p;   // 선 자리에서 짓는 걸음은 걷지 않는다 — 짐 줄만 말한다
   if (!home && !(ONB_PACK_KEEP[H.k] || (T.bare || {})[H.k] || (T.via || {})[H.k])) return p;
@@ -5018,6 +5054,29 @@ function onbHaulOff(I, p) {
   const ko = (k) => (I.itemKo ? I.itemKo(k) : String(k)), H = S[0], what = `${ko(H.k)} ${H.n}개`, rest = S.slice(1).map((r) => `${ko(r.k)} ${r.n}개`);
   return { stage: 'self', item: '무거운 짐 내려놓기', place: p.place, target: null, payPack: true, haul: true, btn: 'drop', btnLabel: `${what} 내려놓기`, dropLot: { item: H.k, n: H.n },
     guide: [`짐이 무거워 걸음이 느립니다(짐 ${Math.round(C.kg)} kg · 가벼울 때 ${Math.round(C.cap)} kg). 다음 걸음은 ${Math.round(f)}걸음입니다. 거기서 안 쓰는 ${what}는 여기 내 집터에 두고 가십시오. ${rest.length ? `그다음은 ${rest.join(' · ')}입니다. ` : ''}집터에 둔 짐은 사라지지 않지만 다른 사람이 주울 수 있습니다.`] };
+}
+// ★★[T2497 2027-01-01 · PM 카드] 연장을 다 만든 뒤 남는 돌은 선 자리에 내려놓는다 — 위의 칸은 제 집터 위에서만 서서, 임업1 손님이 곡괭이 · 도끼를 만들고 남은 돌 다섯(20 kg)을 진 채 237걸음 밖 갈대밭에 다녀왔다(보고/T2493 5절 ③ · 여름 5.0분 · 가을 3.6분).
+//   두고 갈 것 = 둘레에서 다시 얻는 것 가운데 움집의 어느 단계에도, 아직 없는 연장에도, 부탁(다녀오는 것 · 받은 판의 줄)에도 안 드는 것. 움집이 서기 전까지만. 다시 안 주우므로 집터까지 되돌아가지 않는다.
+//   걷는 초 = 가는 길 + 거기서 집터로 돌아오는 길(짐 배수까지). 그 아낌이 `ONB_HAUL_BTN` 초보다 짧으면 말하지 않는다 — 갈대가 가까우면 그대로 간다.
+function onbWasteOff(I, p) {
+  const C = I.carry, L = I.packLot, s = I.state || {}, FL = I.firstLot || {}, T = I.toolCfg || {}, me = I.me, cell = I.wordsCell > 0 ? I.wordsCell : 32;
+  if (!I.lotFloor || !L || L.on || !me || !C || !(C.cap > 0) || !(C.kg > C.cap) || s.own || I.myHut || p.hutFix || (I.hutFix && !I.mySite)) return null;
+  const ST = (FL.stages && (I.mySite && !I.mySite.small ? FL.stages.big : FL.stages.small)) || null, RC = FL.recipes || {}, FX = I.foodFx || {}; if (!ST) return null;
+  const F = (p.noun === ONB_REED_NOUN && !p.target && onbReedAt(I)) || onbResAt(I, p) || onbNearAt(I, p), f = F ? F.steps : 0; if (!(f > 0)) return null;
+  const want = {}, add = (o) => { for (const k of Object.keys(o || {})) want[k] = 1; };   // 집과 연장에 드는 것
+  for (const x of ST) add(x && x.need); for (const r of Object.values(RC)) add(r && r.from);
+  for (const t of [I.mySite ? null : (ST[0] || {}).tool].concat(Object.values(RC).map((r) => r && r.tool))) if (t && !onbToolHas(I, [t], false)) add(((I.recipes || {})[t] || {}).cost);
+  const ask = (k) => p.qItem === k || onbAskAlso(I, p, k) || [s.vid, I.trip && I.trip.vid].some((v) => { const b = v != null && I.boards ? I.boards(v) : null; return ((b && b.rows) || []).some((r) => r && (r.item === k || (Array.isArray(r.give) && r.give.indexOf(k) >= 0))); });
+  const back = Math.max(0, F.x != null ? Math.hypot(F.x - L.x, F.y - L.y) / cell : Math.hypot(me.x - L.x, me.y - L.y) / cell), use = onbStepUse(I, p) || {}, W = I.weights || {}, more = Object.keys(use).reduce((a, k) => a + Math.max(0, use[k] - Math.floor((I.bag || {})[k] || 0)) * (+W[k] || 0), 0);
+  const sec = (off) => (f / onbLoadMul((C.kg - off) / C.cap) + back / onbLoadMul((C.kg - off + more) / C.cap)) / ONB_WALK_SPS;
+  for (const r of onbSpare(I, p)) {
+    if (want[r.k] || FX[r.k] || !((T.via || {})[r.k] || (T.bare || {})[r.k]) || ask(r.k)) continue;
+    const n = Math.min(r.n, 99, Math.floor(I.bag[r.k] || 0) - (ONB_PACK_KEEP[r.k] | 0)); if (!(n > 0) || !(sec(0) - sec(n * r.w) >= ONB_HAUL_BTN)) continue;
+    const ko = I.itemKo ? I.itemKo(r.k) : String(r.k), what = `${ko} ${n}개`;
+    return { stage: 'self', item: '무거운 짐 내려놓기', place: p.place, target: null, payPack: true, waste: true, btn: 'drop', btnLabel: `${what} 내려놓기`, dropLot: { item: r.k, n },
+      guide: [`짐이 무거워 걸음이 느립니다(짐 ${Math.round(C.kg)} kg · 가벼울 때 ${Math.round(C.cap)} kg). 다음 걸음은 ${Math.round(f)}걸음입니다. ${what}는 움집에도 연장에도 더 들지 않으니 여기 내려놓고 가십시오. 땅에 둔 짐은 시간이 지나면 사라지지만 둘레에서 다시 얻을 수 있습니다.`] };
+  }
+  return null;
 }
 function onbPayLine(I, p) {   // ① 의 칸 쪽 — 내는 걸음이면 그 부탁 줄의 삯 무게 한 줄 | ''
   if (!p || !p.deliver || !I || !I.boards) return '';
@@ -5834,6 +5893,7 @@ function onbNextRender() {
   onbAim = onbAimPick(p, I);   // ★[T2460] [E] 가 집을 것
   if (inGame) onbLotBtn(I, p);   // ★[T2418] 집터에 둔 재료 줍기 단추
   if (inGame) onbSipNote(p);   // ★[T2400] 마시던 중
+  if (inGame) onbColdNote(p);   // ★[T2497]
   if (inGame) onbHutNote(p);   // ★[T2365 ㉰]
   if (inGame) onbFoodCutNote(p, I);   // ★[T2346 ①]
   if (inGame) onbSelfLadderNote(p, I);   // ★[T2227] 시작한 사다리 기억
