@@ -183,7 +183,7 @@ ok(S.npc === 0, '⑤ 마을 사람은 줄에 안 듦');
 
 console.log('\n미끼');
 const CB = {
-  a: ['&& M[c.k] <= ONB_HOME_ORE_MIN)', ')'],
+  a: ['M[c.k] <= ONB_HOME_ORE_MIN + (', 'M[c.k] <= Infinity + ('],
   b: ['  for (const c of ore.concat(more', '  for (const c of [].concat(more'],
   c: ['  if (!p || !p.deliver || !(I.hunger > ONB_DELIVER_HUNGER)) return false;', '  if (!p || !p.deliver) return false;'],
   g: ['&& !((I.fed || onbDoorAsk(I, s, p)) && onbDeliverNear(I, p))) { const wf', ') { const wf'],
