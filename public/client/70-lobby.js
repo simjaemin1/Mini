@@ -2659,6 +2659,7 @@ function onbIdleNote(p, I) {
   if (p && home != null && !p.oreWait && !p.trip && onbIsOre(p.qItem)) onbOreSaid = home;
   if (p && p.trip && !p.trip.back) onbAskHeld = `t:${onbTripKey(p.trip.vid, p.trip.item)}`;   // ★[T2474]
   else if (p && !p.oreWait && p.qItem && p.qVid === home) { const b = I.boards ? I.boards(home) : null, r = ((b && b.rows) || []).find((x) => x && (x.item === p.qItem || (Array.isArray(x.give) && x.give.indexOf(p.qItem) >= 0))); onbAskHeld = `o:${r ? r.item : p.qItem}`; }
+  else if (p && I && I.homeOwn && (p.askAgain || p.stage === 'rest')) onbAskHeld = null;   // ★[T2495] 딴 일로 넘어갔다 — 붙들던 광석(`onbHomeWay`)은 놓는다
   if (p && p.matStep) onbMatOn = true; else if (p && (p.selfFood === 'give' || p.stage === 'rest' || p.tripStep)) onbMatOn = false;
   if (!I || !(I.homeOwn || onbNoLot(I, I.state))) { onbTrip = null; onbRoadFood = false; return; }   // ★[T2407] 빈터 없는 손님도 다녀온다
   const hd = I.heard && I.heard.of[home] ? I.heard.of[home].day : null;
@@ -2811,7 +2812,8 @@ function onbHomeAsk(I, K, s) {
 const ONB_HOME_ORE_MIN = 15;   // 분(PM)
 function onbHomeWay(I, K, vid, more, rows) {
   const ko = (x) => (I.itemKo ? I.itemKo(x) : String(x)), M = onbOreMins(I, rows, vid);
-  const ore = more.filter((c) => c.t === 3 && M[c.k] != null && M[c.k] <= ONB_HOME_ORE_MIN).sort((a, b) => (M[a.k] - M[b.k]) || (b.rw - a.rw));
+  //   ★[T2495] 권하던 광석은 15분을 조금 넘어도 붙든다 — 겨울 광산4 는 집과 마을 사이에서 15분 금을 넘나들어 「흑요석」 ↔ 「촌장에게 다시 가 보기」를 여섯 번 오갔다(6분)
+  const ore = more.filter((c) => c.t === 3 && M[c.k] != null && M[c.k] <= ONB_HOME_ORE_MIN + (I.askHeld === `o:${c.r.item}` ? ONB_ASK_KEEP / 60 : 0)).sort((a, b) => (M[a.k] - M[b.k]) || (b.rw - a.rw));
   let heavy = false;
   for (const c of ore.concat(more.filter((q) => q.t > 3 && onbIsFishAsk(q.k, q.r.give)), more.filter((q) => q.t > 3 && q.k === ONB_SALT))) {
     if (heavy && c.t === 3) continue;
