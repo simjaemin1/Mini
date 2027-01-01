@@ -7,7 +7,7 @@
 // 제품 칸(`onbNextPlan` · `onbNearFirst` · `onbFishLadder` · `onbNeedLater`)을 vm 에 그대로 올려 부른다.
 //   ① 가는 길 — 낚싯대부터 만드는 끼니는 첫 입까지의 초와 견줘 남은 길이 짧고, 닿아서 구하는 일까지 해도 급한 단계가 아니면 마저 감. 가기로 했으면 급한 단계가 될 셈일 때만 돌아섬
 //   ② 재료가 다 곁 · 일까지 하면 급한 단계 · 일이 긺(갈대가 먼 둘레) · 못 먹는 삯 · 삯을 모름 · 급한 몸 · 돌아오는 길 = 종전
-//   ③ 닿은 뒤 — 게시판을 봤으면 구하는 일이 먼저(마을 문 안 · 밖) · 급한 단계가 될 몸 · 낚싯대를 가진 손님 = 먹는 것이 먼저
+//   ③ 닿은 뒤 — 게시판을 봤으면 구하는 일이 먼저(마을 문 안 · 밖) · 급한 단계가 될 몸 = 먹는 것이 먼저(낚싯대를 가진 손님도 같은 셈 — T2500)
 //   ④ 연장 알림 — 그 연장이 안 드는 부탁 · 시작한 끼니면 그 뒤 · 그 연장이 드는 부탁이면 종전대로 앞(배고파도) · 아무 일도 없으면 종전대로 앞
 // 미끼: ㉠ 첫 입까지의 초를 안 셈(종전) → ① · ㉡ 닿은 뒤 일을 안 셈 → ② · ㉢ 삯을 안 봄 → ② · ㉣ 서버가 답한 갈대 걸음을 안 봄 → ② · ㉤ 게시판을 본 것을 안 봄 → ③ · ㉥ 닿으면 늘 먹기(종전) → ③ · ㉦ 알림이 늘 앞(종전) → ④ · ㉧ 드는 부탁에도 뒤로 → ④ · ㉨ 가기로 한 뒤에도 걸음으로 다시 견줌 → ①
 'use strict';
@@ -53,7 +53,7 @@ const WAY = [
   ['③ 일을 마치기 전에 급한 단계 — 허기 31', [there(31), DIG(), rod(12)], false],
   ['③ 갈대가 150걸음 밖이라 일이 긺 · 허기 35', [there(35, { nearRes: noFiber, reach: far(150) }), DIG(), rod(12)], false],
   ['③ 서버가 답한 갈대가 60걸음 · 허기 37', [there(37, { nearRes: noFiber, reach: far(60) }), DIG(), rod(12)], true],
-  ['③ 낚싯대를 가진 손님', [there(37, { tools: [{ id: 'r', type: 'crude_rod', d: 25 }], nearVid: null }), DIG(), fish], false],
+  ['③ 낚싯대를 가진 손님도 같은 셈([T2500] 카드가 뒤집은 줄)', [there(37, { tools: [{ id: 'r', type: 'crude_rod', d: 25 }], nearVid: null }), DIG(), fish], true],
   ['③ 게시판에 그 부탁이 없음(거둬짐)', [there(37, { boards: (v) => (v === 2 ? { at: 20, rows: [], nbr: [] } : nbr('food')) }), DIG(), rod(12)], false],
 ];
 const way = (src) => WAY.map(([, a]) => ((client(src).near(...a) || {}).nearFirst === 'way')), wg = way(LSRC); WAY.forEach(([n, , w], i) => ok(wg[i] === w, `${n} → ${w ? '그 일이 먼저' : '종전'}`));
@@ -78,7 +78,7 @@ ok(TOOL.every(([, a]) => { const C = client(LSRC), p = C.plan(Object.assign({}, 
 
 console.log('\n미끼');
 const red = (g, R) => R.filter((r, i) => g[i] !== r[2]).map((r) => r[0]), b = (x, y) => LB.swap(LSRC, x, y);
-const m1 = b("const rm = T === go0 ? onbRodMeal(I, q) : null", 'const rm = null'), m2 = b("sec = (there ? 0 : go / v) + jb;", "sec = (there ? 0 : go / v);"), m3 = b('rm == null || !onbTripPaysFood(I, T) ? null', 'rm == null ? null'), m4 = b('A && A.ok) M[k] =', 'false) M[k] =');
+const m1 = b("const rd = T === go0 ? onbRodMeal(I, q) : null", 'const rd = null'), m2 = b("sec = (there ? 0 : go / v) + jb + (om || 0);", "sec = (there ? 0 : go / v) + (om || 0);"), m3 = b('pays = rm != null && onbTripPaysFood(I, T)', 'pays = rm != null'), m4 = b('A && A.ok) M[k] =', 'false) M[k] =');
 const m5 = b('|| I.nearVid === T.vid || onbTripSeen(I, T))) {', '|| I.nearVid === T.vid)) {'), m6 = b('    if (jb != null) {', '    if (jb != null && !there) {'), m7 = b('const nl = tp0 && !I.needSoft ? onbNeedLater(I) : null;', 'const nl = null;'), m8 = b('return v && (w.verb === n.verb', 'return false && (w.verb === n.verb');
 const m9 = b("there || onbNearGo === 'way' ? [0, 1]", 'there ? [0, 1]');
 const g = (m, f, T) => red(f(m.src), T), hit = (m, r, k, re) => m.n === 1 && r.length === k && re.test(r[0]); let r;
@@ -86,8 +86,8 @@ r = g(m1, way, WAY); ok(hit(m1, r, 6, /^① 273/), '미끼 ㉠ 첫 입까지의 
 r = g(m2, way, WAY); ok(hit(m2, r, 4, /^② 가기로 한 뒤라도/), '미끼 ㉡ 닿은 뒤 일을 안 셈 → ② 빨강 — 바꾼 자리 1곳', J(r));
 r = g(m3, way, WAY); ok(hit(m3, r, 2, /^② 못 먹는/), '미끼 ㉢ 삯을 안 봄 → ② 빨강 — 바꾼 자리 1곳', J(r));
 r = g(m4, way, WAY); ok(hit(m4, r, 1, /^③ 서버가 답한 갈대/), '미끼 ㉣ 서버가 답한 갈대 걸음을 안 봄 → ③ 빨강 — 바꾼 자리 1곳', J(r));
-r = g(m5, way, WAY); ok(hit(m5, r, 1, /^③ 게시판을 보고/), '미끼 ㉤ 게시판을 본 것을 안 봄 → ③ 빨강 — 바꾼 자리 1곳', J(r));
-r = g(m6, way, WAY); ok(hit(m6, r, 3, /^③ 마을에/), '미끼 ㉥ 닿으면 늘 먹기(종전) → ③ 빨강 — 바꾼 자리 1곳', J(r));
+r = g(m5, way, WAY); ok(hit(m5, r, 2, /^③ 게시판을 보고/), '미끼 ㉤ 게시판을 본 것을 안 봄 → ③ 빨강 — 바꾼 자리 1곳', J(r));
+r = g(m6, way, WAY); ok(hit(m6, r, 4, /^③ 마을에/), '미끼 ㉥ 닿으면 늘 먹기(종전) → ③ 빨강 — 바꾼 자리 1곳', J(r));
 r = g(m7, tool, TOOL); ok(hit(m7, r, 2, /^④ 물고기/), '미끼 ㉦ 알림이 늘 앞(종전) → ④ 빨강 — 바꾼 자리 1곳', J(r));
 r = g(m8, tool, TOOL); ok(hit(m8, r, 1, /^④ 나무 부탁 · 배고픔/), '미끼 ㉧ 드는 부탁에도 뒤로 → ④ 빨강 — 바꾼 자리 1곳', J(r));
 r = g(m9, way, WAY); ok(hit(m9, r, 1, /^① 가기로/), '미끼 ㉨ 가기로 한 뒤에도 걸음으로 다시 견줌 → ① 빨강 — 바꾼 자리 1곳', J(r));

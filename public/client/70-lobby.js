@@ -2358,7 +2358,10 @@ function onbAskGet(I, k, n, J) {   // 품목 k 를 n 개 갖기까지의 초(가
 function onbAskWater(I) {   // 낚을 물까지 걸음 — 보이는 물 · 없으면 서버 칸 물음(낚시 사다리와 같은 물음) | null
   const M = I.askSrc || (I.askSrc = {}); if (M['~'] !== undefined) return M['~'];
   const w = I.fishWater ? I.fishWater() : null, A = !w && I.reach ? I.reach(ONB_REACH_FISH) : null;
-  return (M['~'] = w ? (w.adj ? 0 : w.d / onbAskCell(I)) : A && A.ok ? (A.here ? 0 : +A.steps || 0) : null);
+  //   ★[T2500] 155걸음 안에 낚을 물이 없어도 받아 둔 갈대 답이 있으면 그 물가까지(갈대는 물 바로 옆 칸 · 먼 찾기라 더 멀리 본다 · 새로 묻지 않음)
+  //     왜(보고/T2500): 겨울 임업1 은 갈대 169걸음 · 물 "없음"이라 하던 물고기 부탁의 분을 몰랐고, 1분 뒤 다시 온 납 광석 답이 8분으로 짧아지자 걷던 걸음을 「마을 창 열기」가 갈아치웠다(첫 부탁 4.8 → 8.0분).
+  const Q = !w && A && !A.ok && !A.out && I.reedWas ? I.reedWas() : null, o = I.off || { x: 0, y: 0 };
+  return (M['~'] = w ? (w.adj ? 0 : w.d / onbAskCell(I)) : A && A.ok ? (A.here ? 0 : +A.steps || 0) : Q && Q.ok && I.me ? (+Q.steps || 0) + Math.hypot(Q.x + o.x - I.me.x, Q.y + o.y - I.me.y) / onbAskCell(I) : null);
 }
 function onbAskFish(I, ids, n) {   // 물고기 n 마리 — 물까지 걷는 몫 빼고 { sec } | null
   const miss = n - onbFishGot(I, ids); if (!(miss > 0)) return 0;
@@ -3756,7 +3759,7 @@ function onbNextPlan0(I) {
   if (I.mealGo && (p.questStep || p.claimStep || p.stage === 'lot' || p.stage === 'quest') && !((I.fed || onbDoorAsk(I, s, p)) && onbDeliverNear(I, p))) { const mo = onbMealOn(I, K); if (mo) { mo.place = place; return onbSickNote(I, mo); } }   // ★[T2429 ㉰] 시작한 끼니 — 바로 곁에서 낼 것이 있으면 그것부터(위 줄과 같은 가름)
   if (p.fireStep && I.myFire && I.myFire.lit !== false) { const ff = onbDayFood(I, K) || onbFireFood(I, K); if (ff) { ff.place = place; return onbSickNote(I, ff); } }   // ★[T2353 ㉢] 불 곁에서 할 수 있는 먹을 것 걸음이 "불 곁에 머무르십시오"보다 먼저 · ★[T2358 ㉣] 낮에는 먹을 것 사다리 전부
   if (p.gate != null && near === p.gate) p.target = null;   // 그 마을 게이트 안이면 화살 없음(닿았다)
-  if (I.needSoft && tp0 && !p.fireStep && !p.questStep && !p.claimStep && !p.homeStep && !p.bake) p = tp0;   // ★[T2188] 부탁 걸음이 섰으면 그 걸음이 먼저(바위 곁 맨손 줍기의 돌괭이 말에 끌려 자갈을 돌괭이에 써 버림 · T2188 판)   // ★[T2138] 불 걸음이 안 섰으면 줍기 갈래 막힘도 종전처럼 맨 먼저
+  if (I.needSoft && tp0 && !p.fireStep && !p.questStep && !p.tripStep && !p.claimStep && !p.homeStep && !p.bake) p = tp0;   // ★[T2188] 부탁 걸음이 섰으면 그 걸음이 먼저(바위 곁 맨손 줍기의 돌괭이 말에 끌려 자갈을 돌괭이에 써 버림 · T2188 판)   // ★[T2138] 불 걸음이 안 섰으면 줍기 갈래 막힘도 종전처럼 맨 먼저
   p.place = place;
   if (I.words) onbWordsApply(I, p, s, arr, homeName, off);   // ★[T1204] 켬 — 화살 대신 글로 방위 · 걸음(끔 · 입력에 없음 = 종전 계획 그대로)
   return onbSickNote(I, p);
@@ -5256,6 +5259,15 @@ function onbRodMeal(I, q) {   // 칸 q 가 낚싯대부터 만드는 끼니면 �
   const J = onbRodSrc(I), g = onbAskTool(J, 'crude_rod', {}), w = onbAskWater(J);
   return (g == null ? ONB_NEAR_FAR / ONB_WALK_SPS : g) + (w == null ? ONB_ASK_FAR : w) / ONB_WALK_SPS + ((I.fishPile || {}).fishSec || ONB_FISH_SEC) + ONB_BAKE_SEC;
 }
+// ★★[T2500 2027-01-01 · PM 카드] 낚싯대를 가진 손님도 같은 셈 — 끼니 칸 q 의 첫 입까지의 초(그 자리까지 f걸음 · 구울 것이 없으면 한 마리 낚기 · 굽기) | null(첫 입이 코앞 · 걸어 둔 굽기가 있음 — 그건 먹는다).
+//     왜(보고/T2498 4절): 겨울 임업2 손님이 이웃 마을에서 나무 12 ÷ 13 을 들고 허기 51 로 낚시에 돌아서 8분, 앞 판은 0 ÷ 13 으로 11분. 삯은 곡식 26개라 마저 구해 내자마자 먹을 수 있었다.
+//     닿은 뒤에만 견준다 — 길 위에서도 견주니 마을 186걸음 앞에서 물가와 마을 사이를 몇 초마다 오갔다(온 마을 셈 · 가을 임업3). 일이 길어져도 끼니 한 번은 할 만큼 허기를 남기고(다 낚아 둔 것은 불 하나에 걸 수만큼 굽는 초까지), 물은 마시러 걷는 초만 남긴다.
+function onbOneMeal(I, q, f) {
+  if (q && q.body === 'thirst') return f > ONB_MEAL_NEAR ? f / ONB_WALK_SPS : null;   // 마시는 것은 닿으면 끝 — 구하던 일이 조금 남았는데 물로 돌아서면 돌아온 뒤 허기 선에 걸려 낚시부터 했다(온 마을 셈)
+  if (!q || q.food || I.cookJob || !(q.fishLadder || q.selfFood || q.noFire) || !onbToolHas(I, ['crude_rod', 'fishing_rod'], false)) return null;
+  const n = onbRawFish(I).n;
+  return f / ONB_WALK_SPS + (n > 0 ? 0 : (I.fishPile || {}).fishSec || ONB_FISH_SEC) + ONB_BAKE_SEC * Math.min(ONB_FIRE_Q, Math.max(1, n));
+}
 function onbTripSeen(I, T) { const b = I.boards ? I.boards(T.vid) : null; return !!(b && b.at >= T.t); }   // 떠난 뒤 그 마을 게시판을 봤나
 function onbRodSrc(I) {   // 자리 기억(`onbAskSrc`)에 서버가 답한 갈대 · 잔가지 걸음을 더한 것 — 안 보인다고 `ONB_ASK_FAR` 로 치면 181걸음 밖 덤불을 못 본다
   const M = Object.assign({}, onbAskMemo(I)), J = Object.assign({}, I, { askSrc: M });
@@ -5288,7 +5300,7 @@ function onbNearFirst(I, q) {   // 배고픔 · 목마름이 끊은 일이 더 �
   //   ★[T2487] 낼 나무를 지키느라 불에 쓸 나무를 더 모으는 걸음(`holdMore`)이면 먹을 데를 모르는 것과 같게 본다 — 앞의 나무까지 걸음으로 견주면 나무와 이웃 마을 사이를 몇 초마다 되돌았다(온 마을 셈)
   if (!p || p.body) return null;
   const from = (t, d) => ((F && F.x != null && t) ? Math.max(Math.hypot(F.x - t.x, F.y - t.y) / cell, Math.abs(d - f)) : d + f), v = onbNearSps(I, 0);
-  let kind = '', go = 0, sec = 0, was = 0;   // 그 일까지 걸음 · 그 일부터 하고 먹을 것/물에 닿는 초 · 견줄 초 둘
+  let kind = '', go = 0, sec = 0, was = 0, sip = 0;   // 그 일까지 걸음 · 그 일부터 하고 먹을 것/물에 닿는 초 · 견줄 초 둘 · 허기가 안 기다려도 되는 초
   if (full && p.claimStep && !p.cItem && (p.btn === 'claim' || p.target || p.lotWay)) {
     const L = s.lot ? { x: s.lot.x + (I.off || { x: 0 }).x, y: s.lot.y + (I.off || { y: 0 }).y } : null, W = p.lotWay ? onbLotWay(I) : null; if (W && W.none) return null;
     go = p.btn === 'claim' ? 0 : W ? W.steps : p.target ? Math.max(0, Math.hypot(p.target.x - me.x, p.target.y - me.y) - ((L && s.lot.r) || 0)) / cell : 0;
@@ -5303,10 +5315,10 @@ function onbNearFirst(I, q) {   // 배고픔 · 목마름이 끊은 일이 더 �
     if (!a || !at) return null;
     if (need === 'cold') { if (there || !(f > 0) || !(at.steps < f * (onbNearGo === 'warm' ? 1.5 : (B.cold | 0) >= ONB_BODY_DRAIN ? 1 : ONB_WARM_WAY))) { onbNearGo = ''; return null; } onbNearGo = p.nearFirst = 'warm'; if (Array.isArray(p.guide)) p.guide = p.guide.concat([' 몸이 춥지만 그 마을에도 몸을 녹일 쉼터가 있습니다. 되돌아가지 마십시오.']); return p; }   // ★[T2496] 모든 마을에 쉼터가 있다 — 더 가까운 따뜻한 곳으로
     go = at.steps; kind = 'nbr'; sec = (go + from(a, go)) / v; was = [at.steps, f];
-    const rm = T === go0 ? onbRodMeal(I, q) : null, jb = rm == null || !onbTripPaysFood(I, T) ? null : onbTripJob(I, T);
+    const rd = T === go0 ? onbRodMeal(I, q) : null, om = T === go0 && there && rd == null ? onbOneMeal(I, q, f) : null, rm = rd != null ? rd : om, pays = rm != null && onbTripPaysFood(I, T), jb = rm == null || (!pays && om == null) ? null : onbTripJob(I, T);
     if (jb != null) {   // ★[T2498]
       const S = onbNearSaw.hunger && onbNearSaw.hunger.r; if (S > 0 && need === 'hunger') rH = S;
-      kind = 'way'; sec = (there ? 0 : go / v) + jb; was = there || onbNearGo === 'way' ? [0, 1] : [go / v, rm + f / v];
+      kind = 'way'; sec = (there ? 0 : go / v) + jb + (om || 0); sip = need === 'thirst' ? om || 0 : 0; was = !pays ? [jb, om] : there || onbNearGo === 'way' ? [0, 1] : [go / v, rm + f / v];   // ★[T2500] 못 먹는 삯이면 끼니 한 번보다 짧은 일만
     } else if (T === go0 && there) { onbNearGo = ''; return null;   // 닿았다 — 먹는 것이 먼저(종전)
     } else if (T === go0) { if (I.nearVid === T.vid || f <= ONB_WAY_EAT) return null; kind = 'way'; sec = (go + Math.min(ONB_NEAR_FAR, from(a, go))) / v; was = [go, 2 * f]; }   // ★[T2496] 구하러 가는 길 — 남은 길이 먹으러(마시러) 다녀오는 길보다 짧고 급한 몸이 되기 전에 닿으면 되돌지 않고 마저 간다(마을 둘레에는 먹을 것 · 물이 있다고 본다)
   } else if (p.askAgain || p.deliver) {
@@ -5316,7 +5328,7 @@ function onbNearFirst(I, q) {   // 배고픔 · 목마름이 끊은 일이 더 �
   }
   const held = !!kind && onbNearGo === kind, sp = held ? 0 : ONB_NEAR_SPARE;
   const on = kind === 'way' && go + ONB_NEAR_FAR <= f;   // ★[T2496] 되돌아 닿는 것보다 마저 가서 마을 둘레에서 찾는 것이 늦지 않다
-  const ok = on || !!kind && was[0] < was[1] * (held ? 1.2 : 1) && I.hunger - sec * rH > ONB_NEAR_FLOOR.hunger + sp && I.thirst - sec * rT > ONB_NEAR_FLOOR.thirst + sp;
+  const ok = on || !!kind && was[0] < was[1] * (held ? 1.2 : 1) && I.hunger - (sec - sip) * rH > ONB_NEAR_FLOOR.hunger + sp && I.thirst - sec * rT > ONB_NEAR_FLOOR.thirst + sp;
   onbNearGo = ok ? kind : ''; if (!ok) return null;
   p.nearFirst = kind;
   if (Array.isArray(p.guide)) p.guide = p.guide.concat([need === 'thirst' ? ' 물은 그다음에 마셔도 늦지 않습니다.' : ' 배는 그다음에 채워도 늦지 않습니다.']);
