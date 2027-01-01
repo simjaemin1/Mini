@@ -46,7 +46,7 @@ function client(src) {
   reset(null); go({ nbr: F2, sea: 5, by: { 2: 40 } }); r.fMix = go({ nbr: F2, sea: 5, by: { 2: 40 }, bag: { minnow: 1, carp: 1 } });
   reset({ vid: 2, name: '나', item: 'fish', n: 2, t: 5, fish: FISH, side: 'there' }); r.fAt = go({ at: 2, sea: 5, boards: { 2: { rows: [row('fish', 2)] } } }); r.fGive = go({ at: 2, sea: 5, bag: { minnow: 1, carp: 1 }, boards: { 2: { rows: [row('fish', 2)] } } });
   // ③
-  const N3 = [nb(2, 200, 'wood', 60), nb(3, 320, 'wood', 1)]; r.sum = tr({ nbr: N3 });
+  const N3 = [nb(2, 200, 'wood', 120), nb(3, 320, 'wood', 1)]; r.sum = tr({ nbr: N3 });
   r.own = [one({ rows: [row('stone', 1), row('wood', 1)], near: { rock: 200, tree: 5 } }).k, one({ rows: [row('stone', 1), row('wood', 1)], near: { rock: 5, tree: 200 } }).k];
   r.mix = [tr({ rows: [row('wood', 90)], nbr: [nb(2, 60, 'stone', 1)] }), one({ rows: [row('wood', 1)], nbr: [nb(2, 600, 'stone', 1)] }).k];
   const ORE = { ore_copper: { steps: 40, walk: 0.3, one: 30, first: 30, dug: 0 } }; r.ore = [tr({ rows: [row('ore_copper', 1)], nbr: [nb(2, 240, 'wood', 1)], ores: ORE }), one({ rows: [row('ore_copper', 1)], nbr: [nb(2, 900, 'wood', 90)], ores: { ore_copper: Object.assign({}, ORE.ore_copper, { one: 1, first: 1 }) } }).k, tr({ nbr: [nb(2, 60, 'ore_copper', 1)] })];
@@ -73,7 +73,7 @@ console.log('\n=== 첫 부탁은 빨리 끝날 것부터 (T2474) ===');
 ok(T.a(R), '① 소금 · 가죽 · 고기뿐이면 이웃 부탁 · 이웃도 없으면 종전 글 · 소금을 가졌으면 그대로 납품', J([R.hard, R.hardNone, R.salt.i]));
 ok(T.b(R), '② 이웃 물고기 — 물이 더 가까운 쪽에서 낚음 · 낚을 물을 모르면 안 권함', J([R.fHome.trip, R.fHome.i, R.fHome.t, R.fThere.trip, R.fThere.i, R.fNone]));
 ok(T.b2(R), '② 두 종을 섞어 채워도 떠나고 · 그 마을에서도 낚아 · 섞인 것으로 납품', J([R.fMix.i, R.fAt.i, R.fGive.i]));
-ok(T.c(R), '③ 총 분 — 가까운 마을 나무 60 보다 조금 먼 마을 나무 1 · 제 마을 것끼리 · 제 마을 ↔ 이웃', J([R.sum, R.own, R.mix]));
+ok(T.c(R), '③ 총 분 — 가까운 마을 나무 120 보다 조금 먼 마을 나무 1 · 제 마을 것끼리 · 제 마을 ↔ 이웃', J([R.sum, R.own, R.mix]));
 ok(T.c2(R), '③ 오래 걸리는 제 광석보다 이웃 나무 · 금방 캘 광석은 그대로 · 이웃 광석은 안 권함', J(R.ore));
 ok(T.d(R), '④ 몇 초 차이로는 안 바꾸고 1분 넘게 빠르면 바꿈 · 그려진 칸이 적음', J([R.keep, R.note, R.note2]));
 ok(T.e(R), '⑤ 집 선 사람은 물고기를 들고 나서지 않음', J(R.home));
@@ -83,7 +83,7 @@ const bait = (a, b, f) => { const s = LB.swap(LSRC, a, b); let red = false; try 
 let r;
 r = bait('if (no && ctx && onbAskHard(I, q))', 'if (0 && onbAskHard(I, q))', T.a); ok(r[0], '미끼 ㉠ 못 대는 부탁을 안 가림 → ① 빨강 — 바꾼 자리 1곳', r[1]);
 r = bait('  if (c.fish) {\n    const g = onbAskFish(', '  if (c.fish) return null; if (c.fish) {\n    const g = onbAskFish(', T.b); ok(r[0], '미끼 ㉡ 이웃 물고기를 뺌 → ② 빨강 — 바꾼 자리 1곳', r[1]);
-r = bait('L.sort((a, b) => (a.sec === b.sec ? 0 : a.sec - b.sec) || (a.r.steps', 'L.sort((a, b) => (a.r.steps', T.c); ok(r[0], '미끼 ㉢ 빨리 끝날 차례를 뺌(가까운 순) → ③ 빨강 — 바꾼 자리 1곳', r[1]);
+r = bait('L.sort((a, b) => (a.all === b.all ? 0 : a.all - b.all) || (a.r.steps', 'L.sort((a, b) => (a.r.steps', T.c); ok(r[0], '미끼 ㉢ 빨리 끝날 차례를 뺌(가까운 순) → ③ 빨강 — 바꾼 자리 1곳', r[1]);
 r = bait('(c.key === held ? ONB_ASK_KEEP : 0)', '0', T.d); ok(r[0], '미끼 ㉣ 붙들기를 뺌 → ④ 빨강 — 바꾼 자리 1곳', r[1]);
 r = bait('const a = I.homeOwn ? null : onbAskWater(I)', 'const a = onbAskWater(I)', T.e); ok(r[0], '미끼 ㉤ 집 선 사람도 들고 나섬 → ⑤ 빨강 — 바꾼 자리 1곳', r[1]);
 r = bait('const go = J[at] ? 0 :', 'const go =', T.e2); ok(r[0], '미끼 ㉥ 들른 자리를 안 적음 → ⑤ 빨강 — 바꾼 자리 1곳', r[1]);
