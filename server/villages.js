@@ -27182,8 +27182,15 @@ function villageBrief(vid, px, py, opts) {
 //     플레이어는 그 마을 앞에 서 있다. 전파되는 건 **사건**(`news`)이다.
 //   ⚠`news` 는 **추가 필드**다(클라 무접촉). 지금 클라는 `rows` 만 그린다 —
 //     화면에 띄우는 건 연대기 UI(T18)/온보딩 몫이라 회부에 적었다.
-function villageBoard(vid, px, py) {
+//   ★[T2506] `pid` = 보는 사람(존만 준다) — 손잡이 켬이면 이 사람이 들은 부탁으로 적고, 자정에 거둬졌어도 이 사람에게는 아직 받아 주는 부탁(`grace`)을 같이 싣는다. 끔 · 없음 = 종전.
+function villageBoard(vid, px, py, pid) {
   if (!state.ledger) return { err: '아직 장부가 없습니다.' };
+  if (Events.T2506_GRACE && pid != null) return state.ledger.withGrace(pid, () => {
+    const b = villageBoard(vid, px, py); if (!b.ok) return b;
+    for (const r of b.rows) state.ledger.hear(pid, vid | 0, r.item);
+    for (const r of b.nbr || []) state.ledger.hear(pid, r.vid | 0, r.item);
+    return b;
+  });
   const g = _villageNear(vid, px, py);
   if (g.err) return g;
   const rows = state.ledger.board(vid | 0).map((r) => ({
@@ -27194,6 +27201,7 @@ function villageBoard(vid, px, py) {
     item: r.item, remain: r.remain, qty: r.qty, filled: r.filled, rewItem: r.rewItem, rewQty: r.rewQty,
     ...(Events.T2389_ON() && !Events.T1341_OWN_HOUSE ? { due: r.due || 0, ...(r.filled > 0 || r.due ? { rewLeft: Events.t2389Left(r) } : {}) } : {}),   // ★[T2389] 쌓인 끝수 · 남은 몫을 다 채우면 받을 삯(일부 찬 줄만 — 끔 = 칸 없음)
     line: Events.boardLine(Events.T2389_ON() && r.filled > 0 ? { ...r, rewQty: Math.floor(Events.t2389Left(r) + 1e-4) } : r),
+    ...(r.grace ? { grace: 1 } : {}),   // ★[T2506] 거둔 부탁이지만 이 사람에게는 오늘까지(켬에서만)
     give: Events.requestItems(state.ledger.deliverable, r.item),   // 어떤 플레이어 아이템으로 낼 수 있나
     ...(state.ledger.deliverable.hunt.has(r.item) ? { part: state.ledger.deliverable.hunt.get(r.item), ...(r.acc != null ? { slack: Events.t2386Slack(r) } : {}) } : {}),   // ★[T2378] 사냥 꼴 하나가 부탁 몇 개 몫인가 { 품목: 몫 } — 칸이 같은 셈을 한다(끔 = 칸 없음)
     take: state.ledger.deliverable.toEcon.get(r.rewItem) || null,
@@ -27340,8 +27348,9 @@ function villageViewSrc(vid) {
 }
 
 // ★납품 — 서버 권위. 실물 이동은 `playerVillageDeposit`(정본), 몫 확정은 장부(원자적).
-function villageDeliver(vid, px, py, inventory, item, want, unitsOf, spoiled, sound) {   // ★[T2402] `spoiled(품목)` = 상함을 묻는 그 판정(까닭 글 또는 null)
+function villageDeliver(vid, px, py, inventory, item, want, unitsOf, spoiled, sound, pid) {   // ★[T2402] `spoiled(품목)` = 상함을 묻는 그 판정(까닭 글 또는 null) · ★[T2506] `pid` = 내는 사람(켬에서만 쓴다)
   if (!state.ledger) return { err: '아직 장부가 없습니다.' };
+  if (Events.T2506_GRACE && pid != null) return state.ledger.withGrace(pid, () => { const r = villageDeliver(vid, px, py, inventory, item, want, unitsOf, spoiled, sound); if (r.ok) state.ledger.gave(pid, r.req); return r; });
   const g = _villageNear(vid, px, py);
   if (g.err) return g;
   // ★품목 미지정 = "낼 수 있는 걸 내겠다". **서버가** 고른다 — 클라가 고르면 그건 클라 권위다.
@@ -27366,7 +27375,8 @@ function villageDeliver(vid, px, py, inventory, item, want, unitsOf, spoiled, so
   if (!r.ok) return { err: r.err };
   // 진척 영속 — 남았으면 갱신, 다 찼으면 다음 하루 경계에 철회되지만 그때까지의 진척도 남긴다.
   try {
-    if (r.req && r.req.filled < r.req.qty) state.db.upsertVillageRequest(state.zoneId, r.req);
+    if (r.req && r.req.grace) { /* ★[T2506] 거둔 부탁은 저장 줄이 없다(다시 뜨면 사라진다) */ }
+    else if (r.req && r.req.filled < r.req.qty) state.db.upsertVillageRequest(state.zoneId, r.req);
     else if (r.req) state.db.deleteVillageRequest(state.zoneId, r.req.vid, r.req.item);
   } catch (e) {}
   return Object.assign({ ok: true, vid: vid | 0, name: g.vil.name }, r);

@@ -337,7 +337,7 @@ function build(player, vid, numeraire, memo) {
   if (!V || !V.villageViewSrc || !V.villageBoard) return { err: '마을 화면을 열 수 없습니다.' };
   const src = V.villageViewSrc(vid | 0);
   if (!src) return { err: '그런 마을이 없습니다.' };
-  const board = V.villageBoard(vid | 0, player.x, player.y);   // ★게이트 = 게시판과 같은 술어(260px)
+  const board = V.villageBoard(vid | 0, player.x, player.y, player.playerId);   // ★게이트 = 게시판과 같은 술어(260px)
   if (board.err) return { far: true, err: board.err };
   const vil = src.vil;
   const hd = _head(src, vil);

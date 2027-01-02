@@ -973,6 +973,14 @@ function siteOpens(player) {
   const s = stateOf(player.playerId);
   return (s.lot_ok || s.start_vid == null) ? null : _startName(s);
 }
+// ★★[T2506 2027-01-02 · PM 카드 · ★끔 기본(재민 판정 앞) · 손잡이 `T2506_GIVE_LOT` '1' 만 켬] **제 마을 곳간에 나무나 돌을 한 번 넣어도 빈터가 열린다** — 판정 139 의 「집터 재료 한 번」과 같은 문(`onSiteGive` · 기여 0).
+//   왜: 집을 짓는 중인 마을에서만 재료를 받아(겨울 · 새 세계 첫날 0곳) 첫날 손님은 부탁이 설 때까지 기다린다(보고/T2472). 시작 마을 곳간만 · 나무 · 돌만(먹을 것 · 광석은 안 친다) · 한 개부터.
+const T2506_GIVE = process.env.T2506_GIVE_LOT === '1';
+function giveOpens(player, vid, taken) {   // → 시작 마을 이름('' = 모름) | null(안 연다)
+  if (!T2506_GIVE || !taken || !((taken.wood | 0) >= 1 || (taken.stone | 0) >= 1)) return null;
+  const n = siteOpens(player);
+  return n != null && (stateOf(player.playerId).start_vid | 0) === (vid | 0) ? n : null;
+}
 // ★[T2442] 부탁을 이미 채워 둔 저장 손님 — 다시 들어올 때 한 번 열고 한 번 말한다(그 뒤는 `lot_ok` 가 막는다)
 function _lotCatchUp(player) {
   if (!T2442 || T1341) return false;
@@ -1061,7 +1069,7 @@ function publicState(playerId) {
   const s = stateOf(playerId);
   const z = s.start_vid != null ? (_lotZones(playerId, s.start_vid)[0] || null) : null;   // ★[T2444] 옛 빈터에 터를 잡은 사람에게는 그 빈터
   return { vid: s.start_vid, firstItem: s.first_item, firstDone: !!s.first_done,
-    contrib: s.contrib | 0, need: (T1341 && H && (H.memberNeed | 0) > 0) ? (H.memberNeed | 0) : CFG.LOT_AFTER, lotOk: !!s.lot_ok, ...(T2442 && !T1341 ? { siteLot: 1 } : {}),   // ★[T2442] siteLot = 집터 재료 한 번이 빈터를 연다(칸이 읽는다 · 끔 = 칸 없음)  // ★[T1341] 켬 — 다음 문턱 = 인정(빈터 3건 문턱은 안 탄다)
+    contrib: s.contrib | 0, need: (T1341 && H && (H.memberNeed | 0) > 0) ? (H.memberNeed | 0) : CFG.LOT_AFTER, lotOk: !!s.lot_ok, ...(T2442 && !T1341 ? { siteLot: 1, ...(T2506_GIVE ? { giveLot: 1 } : {}) } : {}),   // ★[T2442] siteLot = 집터 재료 한 번이 빈터를 연다(칸이 읽는다 · 끔 = 칸 없음)  // ★[T1341] 켬 — 다음 문턱 = 인정(빈터 3건 문턱은 안 탄다)
     lot: z ? { x: z.x, y: z.y, r: z.rPx } : null,
     day: { day: s.day, deliv: s.day_deliv | 0, fish: 0 },
     ...(T1204 ? { shelter: _t1204Shelter(s.start_vid) } : {}) };   // ★[T1204] 시작 마을 쉼터의 설 자리(존 로컬 px · 없으면 null · 끔 = 옛 바이트)
@@ -1152,7 +1160,7 @@ module.exports = {
   CFG, init, ready, invalidate,
   arrivals, arrivalOf, arriveFor, startGauges,
   startInfo, httpStartInfo, characterOf, worldSectors, SECTORS, CHARS, popBand, busyBand,
-  pickFirstQuest, greetLines, sendGreet, onDeliver, onSiteGive, siteOpens, handleMsg, daySummary, __isPlayerVillage: _isPlayerVillage,
+  pickFirstQuest, greetLines, sendGreet, onDeliver, onSiteGive, siteOpens, giveOpens, handleMsg, daySummary, __isPlayerVillage: _isPlayerVillage,
   noteVillage,   // ★[T19] 마을이 하나 늘었을 때 그 곳만 굽는다
   dirWord: _DIRWORD,   // ★[T56] 방위말 정본 — 쓰러짐의 외침이 촌장과 **같은 어휘**를 쓴다
   T1086, T1086_JOIN_LINE, T1086_LOT_LINE, pushState, pushOwn,
