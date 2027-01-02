@@ -713,6 +713,7 @@ function onbNextPress(act, lot) {
     else return false;
     delete onbReach[ONB_REACH_STASH];
   }
+  else if (act === 'barn') { if (!lot || lot.vid == null || !lot.item) return false; sendPrimary({ type: 'village_donate', vid: lot.vid, want: { [lot.item]: 1 } }); }   // ★[T2506] 곳간에 하나(거래소 창의 기부와 같은 쪽지)
   else if (act === 'claim') { sendPrimary({ type: 'claim', kind: 'personal' }); onbHutTry(); }   // ★[T2438]
   else if (act === 'small_hut' || act === 'hut') {   // ★[T1392] 간이 움집 터파기(선 자리 = 집터 가운데) · 올리기(내 움집터) — 있는 두 메시지 그대로
     const c = (typeof conns !== 'undefined' && typeof primaryZoneId !== 'undefined') ? conns.get(primaryZoneId) : null;
@@ -2278,6 +2279,30 @@ function onbMatOne(I, K) {
   return null;
 }
 //   이웃 마을 부탁 ↔ 재료 한 개 — 걷는 걸음으로 견준다(줍는 몫은 한 개가 늘 작거나 같다). 재료 = 선 자리 → 재료 → 마을 한복판 · 이웃 = 그 마을까지. 재료 자리가 안 보이면 재료 먼저(집터는 제 마을에 있다).
+// ★★[T2506 2027-01-02 · PM 카드] 제 마을 곳간에 나무나 돌을 하나 넣어 빈터를 여는 걸음 — 서버가 `giveLot` 칸을 실을 때만(손잡이 `T2506_GIVE_LOT` · 끔 = 이 칸들이 안 선다).
+//   걸린 부탁은 삯이 있으니 곳간이 60초 넘게 빠를 때만 낸다(같은 자 `onbAskFast`) — 한 번 권한 곳간은 부탁이 더 빨라져야 바꾼다. 이웃에 나선 길 · 낼 것을 다 든 부탁 · 배고픔이 서면 안 낸다.
+function onbBarnSec(I, s) {   // { id, sec } | null — 가방에 있으면 마을까지 걷기 · 없으면 얻기 + 돌아오기
+  const J = Object.assign({}, I, { askSrc: onbAskMemo(I) }), h = I.anchor ? I.anchor(s.vid) : null, me = I.me; let best = null;
+  for (const id of ['wood', 'stone']) {
+    const g = onbAskGet(J, id, 1, {}); if (g == null) continue;
+    const sec = g + (g ? onbAskBack(J, onbAskSrc(J, id), s.vid) : h && me ? Math.hypot(h.x - me.x, h.y - me.y) / onbAskCell(I) : 0) / ONB_WALK_SPS;
+    if (!best || sec < best.sec) best = { id, sec };
+  }
+  return best;
+}
+function onbBarnPlan(I, K, s, q, ctx) {
+  if (!s || !s.giveLot || !onbNoLot(I, s) || (q && q.deliver) || I.trip || (((I.bodyNeed || {}).hunger) | 0) >= 1) return null;
+  const B = onbBarnSec(I, s), F = B && q && ctx ? onbAskFast(I, s, q, ctx) : null; if (!B) return null;
+  if (F && F.sec <= B.sec + (I.askHeld === 'g' ? 0 : ONB_ASK_KEEP)) return null;
+  const ko = (x) => (I.itemKo ? I.itemKo(x) : String(x)), jo = (w, a, b) => (typeof vvJosa === 'function' ? vvJosa(w, a, b) : a), L = ko(B.id), tail = ' 나무나 돌을 한 번 넣으면 촌장이 빈터를 내어 줍니다.', use = { [B.id]: 1 };
+  if (Math.floor(+((I.bag || {})[B.id]) || 0) >= 1) {
+    const at = I.nearVid === s.vid, h = at || !I.anchor ? null : I.anchor(s.vid);
+    return { stage: 'self', item: `곳간에 ${L} 넣기`, target: onbXY(h), gate: s.vid, selfFood: 'barn', use, ...(at ? { btn: 'barn', btnLabel: `${L} 1개 넣기`, barnLot: { vid: s.vid, item: B.id } } : {}),
+      guide: [`가방에 ${L}${jo(L, '이', '가')} 있습니다. ${at ? '아래 단추를 누르면 마을 곳간에 하나를 넣습니다.' : '마을 한복판으로 가서 곳간에 하나를 넣으십시오.'}${tail}`] };
+  }
+  const g = onbGetStep(I, K, B.id, 2, '마을 곳간에 넣을 것을 구합니다. ', [` 하나만 얻어 마을 한복판에서 곳간에 넣으십시오.${tail}`], { stage: 'self', item: `곳간에 넣을 ${L} 1개`, target: null, barnStep: true });
+  return g && !g.noTree ? Object.assign(g, { barnStep: true, use }) : null;
+}
 function onbMatOrTrip(I, K, s) {
   const m = onbMatPlan(I, K), t = onbTripPlan(I, K, s);
   if (!m || !t || !onbSiteLot(I, s) || !m.matStep || !m.target || !(t.tripSteps > 0) || !I.me) return m || t;
@@ -2647,7 +2672,7 @@ function onbLateFirst(I, K, s, stock) {
 //     왜(보고/T2409 4절): 문이 열린 손님 넷은 다 집을 지었고, 안 열린 여덟은 60분 끝에 0 ÷ 3 이었다. 걸린 부탁이 0 이면 「쉬어 가기」 · 광석뿐이면(기대 60분 안) 계속 캐기만 시켰다.
 //     광석 부탁 q 앞에 설 걸음 | null — 제 마을 물고기 부탁이 같이 걸렸으면 그것(하나로 열린다) → 먹을 것 → 마을 창 → 마을 재료 → 이웃 마을 부탁. 집 선 사람은 종전대로 여러 날짜리만 뒤로.
 function onbDoorFirst(I, K, s, q, ctx) {
-  const no = onbNoLot(I, s);
+  const no = onbNoLot(I, s), bn = onbBarnPlan(I, K, s, q, ctx); if (bn) return bn;   // ★[T2506] 곳간에 하나 넣는 것이 더 빠르면(끔 = null)
   //   ★★[T2427 ㉯] 광맥 답을 기다리는 동안(`oreWait`) — 빈터 없는 손님은 답이 와도 어차피 아래 차례가 앞이므로 지금 그대로 낸다(답이 와도 안 바뀐다). 그 밖은 첫 답 앞에서만 먹을 것 마련.
   //     왜(보고/T2425 3-2): 손님 여섯이 들어오자마자 「잠시만 기다리십시오」 앞에 5 ~ 80초 섰다. 아무 할 일도 없으면 종전 기다림.
   if (no && I.vvNeed && I.nearVid === s.vid && !(q && q.deliver) && !(I.trip && !I.trip.back) && !(((I.bodyNeed || {}).hunger | 0) >= 1) && onbSiteLot(I, s)) return onbDoorTail(I, s, onbGiveStep(I, K, I.vvNeed), q);   // ★[T2442] 마을에 섰고 가방에 집터가 받을 재료가 있다 — 내는 것이 가장 빠른 문
@@ -2689,7 +2714,7 @@ function onbGuestAsk(I, K, s) {
   if (!onbNoLot(I, s)) return null;
   if (I.trip && (I.trip.back || I.nearVid !== s.vid)) return onbTripPlan(I, K, s);
   const ctx = { near: I.nearVid === s.vid ? s.vid : null, greetVid: s.vid, quest: null }, q = onbQuestPlan(I, K, ctx);
-  const p = q ? (onbDoorFirst(I, K, s, q, ctx) || q) : onbDoorTail(I, s, onbLateFirst(I, K, s));   // ★[T2414] 광석뿐이거나 걸린 부탁이 없으면 빈터 문을 여는 길
+  const p = q ? (onbDoorFirst(I, K, s, q, ctx) || q) : onbBarnPlan(I, K, s) || onbDoorTail(I, s, onbLateFirst(I, K, s));   // ★[T2414] 광석뿐이거나 걸린 부탁이 없으면 빈터 문을 여는 길
   if (p && p === q) p.questStep = true;
   return p;
 }
@@ -2702,6 +2727,7 @@ function onbIdleNote(p, I) {
   if (p && home != null && !p.oreWait && !p.trip && onbIsOre(p.qItem)) onbOreSaid = home;
   if (p && p.trip && !p.trip.back) onbAskHeld = `t:${onbTripKey(p.trip.vid, p.trip.item)}`;   // ★[T2474]
   else if (p && !p.oreWait && p.qItem && p.qVid === home) { const b = I.boards ? I.boards(home) : null, r = ((b && b.rows) || []).find((x) => x && (x.item === p.qItem || (Array.isArray(x.give) && x.give.indexOf(p.qItem) >= 0))); onbAskHeld = `o:${r ? r.item : p.qItem}`; }
+  else if (p && (p.barnStep || p.selfFood === 'barn')) onbAskHeld = 'g';   // ★[T2506]
   else if (p && I && I.homeOwn && (p.askAgain || p.stage === 'rest')) onbAskHeld = null;   // ★[T2495] 딴 일로 넘어갔다 — 붙들던 광석(`onbHomeWay`)은 놓는다
   if (p && p.matStep) onbMatOn = true; else if (p && (p.selfFood === 'give' || p.stage === 'rest' || p.tripStep)) onbMatOn = false;
   if (!I || !(I.homeOwn || onbNoLot(I, I.state))) { onbTrip = null; onbRoadFood = false; return; }   // ★[T2407] 빈터 없는 손님도 다녀온다
@@ -6195,9 +6221,9 @@ function onbNextRender() {
     document.getElementById('onbNextGuide').innerHTML = p.guide.map((x) => (x && x.k != null) ? `<span class="key">${onbNextEsc(x.k)}</span>` : onbNextEsc(x)).join('');
     const bt = document.getElementById('onbNextBtn');   // ★[T1086] 단추 — 명사형 이름 · 이 단계에서 누를 수 있을 때만 보인다
     if (bt) {
-      const lab = p.btn === 'join' ? '마을 가입' : (p.btn === 'claim' ? '터 잡기' : (p.btn === 'small_hut' ? '간이 움집 터파기' : (p.btn === 'hut' ? '움집 올리기' : (p.btn === 'eat' && p.eatLot ? (p.btnLabel || '먹기') : ((p.btn === 'drop' && p.dropLot) || (p.btn === 'stash' && p.stashLot) ? p.btnLabel : '')))));   // ★[T1392] 두 단추(켬만 · 끔 = 이 갈래가 안 선다) · ★[T2264] 성한 묶음 먹기
+      const lab = p.btn === 'join' ? '마을 가입' : (p.btn === 'claim' ? '터 잡기' : (p.btn === 'small_hut' ? '간이 움집 터파기' : (p.btn === 'hut' ? '움집 올리기' : (p.btn === 'eat' && p.eatLot ? (p.btnLabel || '먹기') : ((p.btn === 'drop' && p.dropLot) || (p.btn === 'stash' && p.stashLot) || (p.btn === 'barn' && p.barnLot) ? p.btnLabel : '')))));   // ★[T1392] 두 단추(켬만 · 끔 = 이 갈래가 안 선다) · ★[T2264] 성한 묶음 먹기
       bt.textContent = lab; bt.dataset.act = lab ? p.btn : '';
-      bt.dataset.lot = (lab && p.btn === 'eat' && p.eatLot) ? JSON.stringify(p.eatLot) : (lab && p.btn === 'drop' ? JSON.stringify(p.dropLot) : (lab && p.btn === 'stash' ? JSON.stringify(p.stashLot) : ''));
+      bt.dataset.lot = (lab && p.btn === 'eat' && p.eatLot) ? JSON.stringify(p.eatLot) : (lab && p.btn === 'drop' ? JSON.stringify(p.dropLot) : (lab && p.btn === 'stash' ? JSON.stringify(p.stashLot) : (lab && p.btn === 'barn' ? JSON.stringify(p.barnLot) : '')));
       if (lab) bt.classList.remove('hidden'); else bt.classList.add('hidden');
     }
   }

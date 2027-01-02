@@ -1113,7 +1113,7 @@ function createLedger(opts) {
     if (T2506_GRACE === 1) { for (const [p, k] of _heard.get(req) || []) if (k === _askDay) who.add(p); } else for (const p of _gave.get(req) || []) who.add(p);
     if (who.size) (s.grace || (s.grace = new Map())).set(req.item, { req: Object.assign({}, req, { grace: 1 }), who, day });
   }
-  function hear(pid, vid) { const s = T2506_GRACE && pid != null ? byVid.get(vid) : null; if (s) for (const r of s.reqs.values()) { let m = _heard.get(r); if (!m) _heard.set(r, m = new Map()); m.set(String(pid), _askDay); } }
+  function hear(pid, vid, item) { const s = T2506_GRACE && pid != null ? byVid.get(vid) : null, r = s && s.reqs.get(item); if (!r) return; let m = _heard.get(r); if (!m) _heard.set(r, m = new Map()); m.set(String(pid), _askDay); }
   function gave(pid, req) { if (!T2506_GRACE || pid == null || !req) return; let m = _gave.get(req); if (!m) _gave.set(req, m = new Set()); m.add(String(pid)); }
   //   이 사람에게 아직 받아 주는 부탁을 걸린 것처럼 얹고 fn 을 부른 뒤 도로 뺀다(fn 은 그 자리에서 끝나야 한다 — 게시판 · 납품이 같은 몸통을 그대로 쓴다)
   function withGrace(pid, fn) {
@@ -1813,7 +1813,7 @@ function newsLine(ev) {
 function boardLine(req) {
   const remain = (req.remain != null ? req.remain : (req.qty - req.filled));
   if (T1341_OWN_HOUSE) return `${koRes(req.item)} ${remain}개를 구해다 주면 고맙겠습니다.`;   // ★[T1341] 켬 — 갚는 말 0(머리 손잡이 주석)
-  return `${koRes(req.item)} ${remain}개를 가져오면 ${koRes(req.rewItem)} ${req.rewQty}개로 갚습니다.`;
+  return `${koRes(req.item)} ${remain}개를 가져오면 ${koRes(req.rewItem)} ${req.rewQty}개로 갚습니다.${req.grace ? ' 마을은 이제 거뒀지만 오늘 자정까지는 받아 줍니다.' : ''}`;   // ★[T2506] `grace` 는 켬에서만 선다
 }
 
 // ── 납품 정산 ─────────────────────────────────────────────────────────────────
