@@ -83,11 +83,11 @@ function go(src, w, s0, bag0, Th, noPick, H, rod) {
     sweep(); const p = (() => { C.plan(G, o); return C.run('(() => { const p = onbPayPack(__I, onbNextPlan(__I)); onbLotBtn(__I, p); onbFishPileNote(p, __I); return p; })()'); })(); if (!p) return end('칸 없음');
     const t = (p.guide || []).map((e) => (e && e.k ? `[${e.k}]` : e)).join('');
     if (LOG) console.log(R.sec.toFixed(0), '물', Th.toFixed(0), 'kg', (G.rest + kgOf(G.bag)).toFixed(0), '터', d0.toFixed(0), '|', p.item, p.btnLabel || p.btn || '', '|', JSON.stringify(G.bag), JSON.stringify(G.floor), '|', t.slice(0, +LOG > 1 ? +LOG : 90));
+    if (p.hereFirst) R.first++;   // 단추 일까지 센다
     if (p.btn === 'drop') { const L = p.dropLot; if (!(L.n > 0) || (G.bag[L.item] || 0) < L.n) return end('내려놓기 헛말'); G.bag[L.item] -= L.n; if (on) G.floor[L.item] = (G.floor[L.item] || 0) + L.n; R.drops++; if (p.waste) R.waste = (R.waste || 0) + 1; if (took[L.item]) { R.redo++; took[L.item] = 0; } packing = false; pass(3); if (R.drops > 60) return end('맴돎'); continue; }
     if (p.btn === 'stash') { const L = p.stashLot; G.floor[L.item] -= L.n; if (!(G.floor[L.item] > 0)) delete G.floor[L.item]; G.bag[L.item] = (G.bag[L.item] || 0) + L.n; took[L.item] = 1; pass(3); continue; }
     if (p.btn === 'small_hut') { G.stage = 1; pass(3); continue; }
     if (p.btn === 'hut') { const n = X.SM[G.stage].need; for (const e of Object.keys(n)) { if ((G.bag[e] || 0) < n[e]) return end('단계 헛말'); G.bag[e] -= n[e]; took[e] = 0; } pass(4); if (++G.stage >= 4) { built = R.sec; R.eat0 = R.eat; if (own && w.home) own.old = 1; fires.push({ at: { x: SITE.x, y: SITE.y }, F: w.home }); } continue; }
-    if (p.hereFirst) R.first++;
     const sf = p.selfFood || '', food = p.food || p.mealMore || p.fishLadder || p.guestFood || p.body === 'hunger' || (sf && sf !== 'give'); if (cast && sf !== 'fish') cast = 0;
     if (food) { foodT++;
       if (foodT > 2500) return end('끼니 맴돎');

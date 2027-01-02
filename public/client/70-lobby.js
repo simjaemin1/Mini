@@ -3638,12 +3638,14 @@ function onbDeliverFirst(I, bp, s) {
 const ONB_HERE_STEPS = 10, ONB_HERE_SEC = 10, ONB_HERE_PRESS = 3;   // 걸음 · 초(PM 카드) · 단추 하나의 초(60분 판에서 본 것)
 const ONB_HERE_MS = 30000, ONB_HERE_NEW = 60000;   // 같은 일을 붙드는 상한 · 그만둔 뒤 다시 꺼낼 때까지
 const ONB_HERE_MAKE = /제작 창에서 .+ 만드십시오(?:\((\d+)번\))?/;
+const ONB_HERE_ASK = 1000;   // 없다고 나온 뒤 다시 물을 때까지(ms) — 칸은 0.1초마다 그린다. 배고픈 내내 그때마다 물으면 화면 시간의 1.2%, 1초에 한 번이면 0.1%(겨울 임업1 8분을 재 봄)
+let onbHereNo = null;   // { k: 가방 · 단계 · 선 칸 · 몸, t } 마지막으로 없다고 나온 때
 let onbHere = null;   // 지금 먼저 하는 일 { key, t: 처음 선 때, at: 마지막으로 본 때 }
 function onbHereNear(I, t, r) { const cell = I.wordsCell > 0 ? I.wordsCell : 32; return !!t && (Math.hypot(t.x - I.me.x, t.y - I.me.y) - (r || 0)) / cell <= ONB_HERE_STEPS && !(I.lineCut && I.lineCut(t)); }   // 물 · 바위가 끼면 열 걸음이 아니다
 function onbHereKind(I, p) {   // 칸 p 가 선 자리에서 끝나는 일이면 그 이름 | ''
   if (p.btn === 'join' || p.btn === 'small_hut' || p.btn === 'hut') return p.btn;
   if (p.claimStep && !p.cItem) { const c = onbLotHold(I), L = I.state.lot; if (!c || Object.keys(c).some((k) => Math.floor((I.bag || {})[k] || 0) < (c[k] | 0))) return ''; return p.btn === 'claim' ? ((p.spotSteps || 0) <= ONB_HERE_STEPS ? 'claim' : '') : !p.lotWay && L && onbHereNear(I, p.target, L.r) ? 'claim' : ''; }
-  if (p.lotTake || (p.homeStep && !p.hutAhead && ONB_HUT_SITE[p.noun])) return onbHereNear(I, p.target) ? 'hut' : '';
+  if (p.lotTake || (p.homeStep && !p.hutAhead && ONB_HUT_SITE[p.noun])) return onbHereNear(I, p.target || (p.lotTake ? null : I.mySite || I.myLot)) ? 'hut' : '';   // 길 답으로 말할 때는 `target` 이 비어 있다 — 움집터(아직 없으면 집터)까지로 잰다
   if (p.deliver) { const a = I.anchor ? I.anchor(p.gate) : null; return I.nearVid === p.gate || onbHereNear(I, a) ? 'deliver' : ''; }
   const m = p.selfFood || p.target ? null : ONB_HERE_MAKE.exec((p.guide || []).filter((x) => typeof x === 'string').join('')); if (!m || (+m[1] || 1) * ONB_HERE_PRESS > ONB_HERE_SEC) return '';
   const rod = ((I.recipes || {}).crude_rod || {}).cost || {};
@@ -3651,17 +3653,20 @@ function onbHereKind(I, p) {   // 칸 p 가 선 자리에서 끝나는 일이면
 }
 function onbHereUse(I, p) { return p.use || (((I.recipes || {})[p.step && p.step.what] || {}).cost) || {}; }   // 그 만들기에 드는 것
 function onbHereAsk(I) {   // 몸이 안 급하면 설 칸 — 물어만 보고 칸들의 기억(고른 나무 · 덤불 · 돌기 · 묶음)은 되돌린다. 안 되돌리면 물 마시러 걷는 동안 딴 덤불을 붙들어 그 뒤 길이 바뀐다(여름 셈에서 97명이 느려졌다)
-  const o = (v) => v && Object.assign({}, v), ms = [onbResAim, onbHeldA].map((m) => [m, Array.from(m, ([k, v]) => [k, o(v)])]), k = [onbTour, onbLotKeep, onbHutKeep].map(o), r = [onbTrip, onbLotPile, onbHutReed, onbRoundA, onbNearGo];
-  try { return onbNextPlan0(Object.assign({}, I, { bodyNeed: null, mealGo: false, reach: null })); }   // (reach: null — 몸 칸이 이미 묻고 있다. 서버에 새 칸 물음을 내지 않는다)
-  finally { for (const [m, l] of ms) { m.clear(); for (const [x, v] of l) m.set(x, v); } [onbTour, onbLotKeep, onbHutKeep] = k; [onbTrip, onbLotPile, onbHutReed, onbRoundA, onbNearGo] = r; }
+  const o = (v) => v && Object.assign({}, v), ms = [onbResAim, onbHeldA].map((m) => [m, Array.from(m, ([k, v]) => [k, o(v)])]), k = [onbTour, onbLotKeep, onbHutKeep].map(o), r = [onbTrip, onbLotPile, onbHutReed, onbNearGo];
+  try { return onbNextPlan0(Object.assign({}, I, { bodyNeed: null, mealGo: false, reach: I.reach ? (k, i, v, n) => I.reach(k, i, v, n, true) : null })); }   // 받아 둔 답만 본다(서버에 새 칸 물음을 내지 않는다)
+  finally { for (const [m, l] of ms) { m.clear(); for (const [x, v] of l) m.set(x, v); } [onbTour, onbLotKeep, onbHutKeep] = k; [onbTrip, onbLotPile, onbHutReed, onbNearGo] = r; }
 }
 function onbHereFirst(I, q) {   // 몸 칸 q 앞에 설 일 | null(종전)
   const B = I && I.bodyNeed; if (!q || !B || !I.me || !I.state) return null;
   const hu = B.hunger | 0, meal = (q.selfFood && q.selfFood !== 'give' && q.selfFood !== 'vvOpen') || q.guestFood || q.fishLadder || q.mealMore;
   if (!q.body && !(meal && hu >= 1)) return null;
   if (Math.max(hu, B.thirst | 0, B.cold | 0) >= ONB_BODY_DRAIN || onbSickRest(I) || q.body === 'sick' || q.food || q.btn || (q.body === 'thirst' && (I.water && (I.water() || {}).adj))) return null;
-  const p = onbHereAsk(I), k = p && !p.body ? onbHereKind(I, p) : ''; if (!k) return null;
-  const now = Date.now(), key = k + '|' + p.item + '|' + ((I.mySite || {}).stage | 0) + '|' + JSON.stringify(I.bag || {});   // [T1310 클라 시계] 거절당한 일을 붙들지 않게
+  const now = Date.now(), nk = [(I.mySite || {}).stage | 0, I.nearVid, JSON.stringify(I.bag || {})].join('|');   // [T1310 클라 시계] 거절당한 일을 붙들지 않게 · 묻는 간격
+  const ak = [nk, Math.floor(I.me.x / (I.wordsCell || 32)), Math.floor(I.me.y / (I.wordsCell || 32)), hu, B.thirst | 0, B.cold | 0].join('|');   // 칸을 옮기거나 몸이 바뀌면 바로 다시 묻는다(막 닿은 집터를 지나치지 않게)
+  if (onbHereNo && onbHereNo.k === ak && now - onbHereNo.t < ONB_HERE_ASK) return null;
+  const p = onbHereAsk(I), k = p && !p.body ? onbHereKind(I, p) : ''; onbHereNo = k ? null : { k: ak, t: now }; if (!k) return null;
+  const key = k + '|' + p.item + '|' + nk;
   if (!onbHere || onbHere.key !== key || now - onbHere.at > ONB_HERE_NEW) onbHere = { key, t: now, at: now };
   if (now - onbHere.t > ONB_HERE_MS) return null;
   onbHere.at = now; p.hereFirst = k;
