@@ -5,7 +5,7 @@
 // ★왜 [지시 T2427 · 보고/T2425 3-1 · 3-2] 부탁 하나마다 제 마을로 되돌아와 여름 임업1 의 빈터 문이 50분에야 열렸다. 또 손님 여섯이 들어오자마자 「잠시만 기다리십시오」 앞에 5 ~ 80초 섰다.
 // 클라 칸(vm · 제품 글자 그대로 · 서버 0줄):
 //   ① 채운 자리 — 지금 선 마을에서 가장 가까운 이웃으로 · 길 물음은 떠난 마을부터 · 까닭 한 줄 · 셋째 이웃까지 이어지고 남은 것이 없으면 제 마을로
-//   ② 종전대로 돌아가는 때 — 빈터 문이 열림 · 집이 섬 · 이웃 부탁 없음 · 길 없음 · 15분 밖 · 광석 · 삯 0 · 제 마을에 채울 부탁이 섰다는 소문
+//   ② 종전대로 돌아가는 때 — 빈터 문이 열림 · 이웃 부탁 없음 · 길 없음 · 15분 밖 · 광석 · 삯 0 · 제 마을에 채울 부탁이 섰다는 소문
 //   ③ 여기서 못 얻은 부탁은 두고 가고, 다음 이웃에서 도로 권하지 않는다
 //   ④ 답 전 — 빈터 없는 손님은 마을 창 · 재료 · 이웃 부탁 · 물고기 부탁 · (배고프면) 먹을 것 · (첫 답 앞이면) 하루치 먹을 것 · 다 없으면 종전 기다림 · 광석 이름은 안 말함
 //   ⑤ 답이 온 뒤 — 문 여는 길이 있으면 같은 걸음 그대로 · 하루치 모으기였으면 그 광석으로 한 번 바뀌고 다시 묻는 동안에도 안 되돌아감
@@ -46,7 +46,8 @@ function client(src) {
   c({ near: 4, state: { contrib: 2 }, boards: { 4: { rows: [], nbr: [nb(3, 226)] } } }); r.c6 = c({ near: 3, state: { contrib: 2 }, boards: { 3: { rows: [], nbr: [] } } }); r.c7 = c({ near: null, boards: {} }); r.end = (go({ near: 1, boards: { 1: { at: 1 } } }), mem().trip);
   // ②
   const back = (nbr, o) => { reset(T2()); return go(Object.assign({ near: 2, boards: { 2: { nbr } } }, o)).i; };
-  r.back = { none: back([]), way: back([nb(4, 209, { way: false })]), far: back([nb(4, 2000, { min: 16 })]), ore: back([nb(4, 209, { item: 'ore_gold', give: ['ore_gold'] })]), pay: back([nb(4, 209, { rewN: 0 })]), bare: back([nb(4, 209, { item: 'herb', give: ['herb'] })]), own: back([nb(4, 209)], { I: { homeOwn: true } }), home: back([nb(4, 209), nb(1, 500)]) };
+  r.back = { none: back([]), way: back([nb(4, 209, { way: false })]), far: back([nb(4, 2000, { min: 16 })]), ore: back([nb(4, 209, { item: 'ore_gold', give: ['ore_gold'] })]), pay: back([nb(4, 209, { rewN: 0 })]), bare: back([nb(4, 209, { item: 'herb', give: ['herb'] })]), home: back([nb(4, 209), nb(1, 500)]) };
+  r.own = back([nb(4, 209)], { I: { homeOwn: true } });   // ★[T2509] 집이 서도 곧장이 빠르면 잇는다(종전 = 돌아가기) — 견줌은 test-t2509-next-from-home
   r.open = back([nb(4, 209)], { state: { lotOk: true, lot: { x: 9000, y: 0, r: 5 } } });
   // ③ 나의 돌 부탁은 둘레에서 못 얻음 → 다로 · 다의 게시판이 나의 돌을 또 실어도 안 돌아감
   reset(Object.assign(T2(), { item: 'stone' })); const NS = { nearRes: (t) => (t[0] === 'rock' ? null : { x: me.x + 320, y: me.y, d: 320, type: t[0] }), toolCfg: Object.assign({}, TC, { via: { wood: TC.via.wood } }) };
@@ -66,7 +67,7 @@ function client(src) {
 }
 const T = {
   a: (r) => r.chain.join('|') === '라 마을로 가기|라 마을로 가기|라 부탁 보기|라 부탁 — 나무 1개|다 마을로 가기|가 마을로 돌아가기|가 마을로 돌아가기' && r.c1.ask === '2_4' && r.c2.ask === '2_4' && r.c7.ask === '3_1' && r.end === null,
-  b: (r) => Object.values(r.back).every((i) => i === '가 마을로 돌아가기') && !/라 마을/.test(r.open),
+  b: (r) => Object.values(r.back).every((i) => i === '가 마을로 돌아가기') && !/라 마을/.test(r.open) && r.own === '라 마을로 가기',
   c: (r) => r.left[0] === '다 마을로 가기' && r.left[1] === '가 마을로 돌아가기',
   d: (r) => J(r.w) === J({ open: '마을 창 열기', mat: '마을 재료 — 나무 모으기', trip: '이웃 마을 부탁 — 라', fish: '물고기 낚기', hungry: '물고기 낚기', stock: '물고기 낚기', none: '광맥 찾기' }) && r.wait && !/금 광석|구리 광석/.test(r.wt),
   e: (r) => r.part === '물고기 낚기' && r.said[0] === null && r.said[1] === 1,
@@ -75,7 +76,7 @@ const R = client(LSRC);
 console.log('\n=== 이웃에서 다음 이웃으로 · 광맥 답 기다리는 동안 (T2427) ===');
 ok(T.a(R), '① 채운 자리에서 가장 가까운 이웃으로 이어 가고 · 길은 떠난 마을부터 묻고 · 남은 것이 없으면 제 마을로', `${J(R.chain)} ${R.c1.ask} · ${R.c7.ask}`);
 ok(/나무 1개를 구한다고 들었습니다\. 처음 마을로 돌아가지 않고 바로 가면 됩니다/.test(R.c1.t) && /2번 더 하면 촌장이 빈터를 내어 줍니다/.test(R.c1.t), '① 돌아가지 않아도 된다는 말 · 빈터까지 몇 번', R.c1.t);
-ok(T.b(R), '② 문이 열림 · 집이 섬 · 이웃 부탁 없음 · 길 없음 · 15분 밖 · 광석 · 삯 0 · 맨손 것 · 제 마을 부탁 소문 → 종전', `${J(R.back)} · ${R.open}`);
+ok(T.b(R), '② 문이 열림 · 이웃 부탁 없음 · 길 없음 · 15분 밖 · 광석 · 삯 0 · 맨손 것 · 제 마을 부탁 소문 → 종전', `${J(R.back)} · ${R.open} · 집이 섬 ${R.own}`);
 ok(T.c(R), '③ 못 얻은 부탁은 두고 다음 이웃으로 · 거기서 도로 권하지 않음', J(R.left));
 ok(T.d(R), '④ 답 전 — 문 여는 길 · 먹을 것이 먼저 · 다 없으면 기다림 · 광석 이름은 안 말함', J(R.w));
 ok(['open', 'mat', 'trip', 'fish', 'hungry'].every((k) => R.w[k] === R.g[k]) && /곡괭이/.test(R.g.none) && R.g.stock === R.g.none, '⑤ 답이 와도 그 걸음 그대로 · 하루치 모으기만 그 광석으로', J(R.g));
