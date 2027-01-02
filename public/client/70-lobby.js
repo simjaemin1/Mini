@@ -3984,7 +3984,7 @@ function onbNextInputs() {
     waterWas: () => onbWaterWas((typeof myAbsPredicted !== 'undefined' && myAbsPredicted) || null, 32),   // ★[T2400] 아까 마신(들은) 물가
     foodFx: (typeof foodEffects !== 'undefined' && foodEffects) || null,
     boardFood: () => onbBoardFood(),
-    oreStay: onbState ? onbStayLeft({ of: onbHeard }, onbState.vid, Date.now()) : 0,   // ★[T2504] 광석 답을 더 기다릴 수 있는 ms [T1310 클라 시계]
+    oreStay: onbState ? onbStayLeft({ of: onbHeard }, onbState.vid, Date.now()) : 0,   // [T1310 클라 시계] 기다린 간격만 ★[T2504] 광석 답을 더 기다릴 수 있는 ms
     heard: { day: onbHeardDay(), of: onbHeard },   // ★[T2447] 마지막 하루 마감 · 마을 부탁을 들은 날
     boards: (vid) => onbBoards[vid] || null,   // ★[T2188] 받은 게시판 줄(마을마다 · 서버 판 그대로)
     // ★[T2173] 추위 걸음 — 본 칸의 타는 모닥불 · 지붕 아래(서버 `weather.indoor`)(전부 이미 받은 것 · 읽기만)
