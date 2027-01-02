@@ -473,7 +473,7 @@ function onbJoinPlan(I, s, lot, inLot, K) {
       if (sp.none) return { stage: 'claim', item: '사유지 터 잡기', target: null, claimStep: true,
         guide: ['이 빈터에는 집터 아홉 칸이 다 비어 있는 자리가 없습니다. 마을 구성원으로 인정되면 마을 땅 안에도 터를 잡을 수 있습니다.'] };
       if (sp.far) return round(sp);
-      return { stage: 'claim', item: '사유지 터 잡기', btn: 'claim', target: null, claimStep: true,
+      return { stage: 'claim', item: '사유지 터 잡기', btn: 'claim', target: null, claimStep: true, spotSteps: sp.steps,
         guide: [`여기가 빈터입니다. ${why} — ${I.words(sp.x - I.me.x, sp.y - I.me.y)}으로 ${sp.steps}걸음 옮기십시오. 거기서 터 잡기 단추를 누르거나 `, K('C'), ` 키로 선 자리에 터를 잡으십시오. 나무 ${cost.wood}개와 돌 ${cost.stone}개가 듭니다.`] };
     }
     const away = !lb || !I.words ? '' : ((lb.sx || lb.sy) ? I.words(-(lb.sx || 0), -(lb.sy || 0)) : (hv && I.me ? I.words(I.me.x - hv.x, I.me.y - hv.y) : ''));
@@ -3630,8 +3630,52 @@ function onbDeliverFirst(I, bp, s) {
   p.beforeEat = true;
   return p;
 }
+// ★★[T2503 2027-01-02 · PM 카드] 선 자리에서 끝나는 일이 먼저 — 재료를 다 갖췄고 자리가 열 걸음 안이며 단추 몇 번(열 초 안)이면 끝나는 일은 몸이 급해도 그것부터 하고 먹으러(마시러 · 데우러) 간다.
+//     왜(보고/T2500 6절): 겨울 임업1 손님이 움집터에서 이엉 셋을 들고 마지막 단추 하나를 남긴 채 허기 26 의 끼니 칸에 밀려 223걸음 밖으로 나가 9분 뒤에 돌아왔다(움집 40 → 49분).
+//     일 = 움집 올리기 · 움집 터파기(집터로 들어서기까지) · 집터에 둔 재료로 그 단계를 마저 올리기 · 터 잡기 · 마을 가입 · 부탁 내기 · 만들기. 어느 것이 이미 앞이고 어느 것이 빠졌나는 보고/T2503 2절 표.
+//     체력이 깎이는 단계(3)면 안 한다 · 첫 입(물)이 바로 여기면 그것부터. 낚싯대가 없는 손님의 잔가지 · 풀은 만들기에 안 쓴다(움집터 곁은 빼고 — 거기서는 곧 지붕이 된다).
+//     서버가 거절해 같은 일이 `ONB_HERE_MS` 동안 그대로면 몸에 자리를 내준다.
+const ONB_HERE_STEPS = 10, ONB_HERE_SEC = 10, ONB_HERE_PRESS = 3;   // 걸음 · 초(PM 카드) · 단추 하나의 초(60분 판에서 본 것)
+const ONB_HERE_MS = 30000, ONB_HERE_NEW = 60000;   // 같은 일을 붙드는 상한 · 그만둔 뒤 다시 꺼낼 때까지
+const ONB_HERE_MAKE = /제작 창에서 .+ 만드십시오(?:\((\d+)번\))?/;
+const ONB_HERE_ASK = 1000;   // 없다고 나온 뒤 다시 물을 때까지(ms) — 칸은 0.1초마다 그린다. 배고픈 내내 그때마다 물으면 화면 시간의 1.2%, 1초에 한 번이면 0.1%(겨울 임업1 8분을 재 봄)
+let onbHereNo = null;   // { k: 가방 · 단계 · 선 칸 · 몸, t } 마지막으로 없다고 나온 때
+let onbHere = null;   // 지금 먼저 하는 일 { key, t: 처음 선 때, at: 마지막으로 본 때 }
+function onbHereNear(I, t, r) { const cell = I.wordsCell > 0 ? I.wordsCell : 32; return !!t && (Math.hypot(t.x - I.me.x, t.y - I.me.y) - (r || 0)) / cell <= ONB_HERE_STEPS && !(I.lineCut && I.lineCut(t)); }   // 물 · 바위가 끼면 열 걸음이 아니다
+function onbHereKind(I, p) {   // 칸 p 가 선 자리에서 끝나는 일이면 그 이름 | ''
+  if (p.btn === 'join' || p.btn === 'small_hut' || p.btn === 'hut') return p.btn;
+  if (p.claimStep && !p.cItem) { const c = onbLotHold(I), L = I.state.lot; if (!c || Object.keys(c).some((k) => Math.floor((I.bag || {})[k] || 0) < (c[k] | 0))) return ''; return p.btn === 'claim' ? ((p.spotSteps || 0) <= ONB_HERE_STEPS ? 'claim' : '') : !p.lotWay && L && onbHereNear(I, p.target, L.r) ? 'claim' : ''; }
+  if (p.lotTake || (p.homeStep && !p.hutAhead && ONB_HUT_SITE[p.noun])) return onbHereNear(I, p.target || (p.lotTake ? null : I.mySite || I.myLot)) ? 'hut' : '';   // 길 답으로 말할 때는 `target` 이 비어 있다 — 움집터(아직 없으면 집터)까지로 잰다
+  if (p.deliver) { const a = I.anchor ? I.anchor(p.gate) : null; return I.nearVid === p.gate || onbHereNear(I, a) ? 'deliver' : ''; }
+  const m = p.selfFood || p.target ? null : ONB_HERE_MAKE.exec((p.guide || []).filter((x) => typeof x === 'string').join('')); if (!m || (+m[1] || 1) * ONB_HERE_PRESS > ONB_HERE_SEC) return '';
+  const rod = ((I.recipes || {}).crude_rod || {}).cost || {};
+  return onbToolHas(I, ['crude_rod', 'fishing_rod'], false) || (I.mySite && onbHereNear(I, I.mySite)) || !Object.keys(onbHereUse(I, p)).some((k) => rod[k] > 0) ? 'make' : '';
+}
+function onbHereUse(I, p) { return p.use || (((I.recipes || {})[p.step && p.step.what] || {}).cost) || {}; }   // 그 만들기에 드는 것
+function onbHereAsk(I) {   // 몸이 안 급하면 설 칸 — 물어만 보고 칸들의 기억(고른 나무 · 덤불 · 돌기 · 묶음)은 되돌린다. 안 되돌리면 물 마시러 걷는 동안 딴 덤불을 붙들어 그 뒤 길이 바뀐다(여름 셈에서 97명이 느려졌다)
+  const o = (v) => v && Object.assign({}, v), ms = [onbResAim, onbHeldA].map((m) => [m, Array.from(m, ([k, v]) => [k, o(v)])]), k = [onbTour, onbLotKeep, onbHutKeep].map(o), r = [onbTrip, onbLotPile, onbHutReed, onbNearGo];
+  try { return onbNextPlan0(Object.assign({}, I, { bodyNeed: null, mealGo: false, reach: I.reach ? (k, i, v, n) => I.reach(k, i, v, n, true) : null })); }   // 받아 둔 답만 본다(서버에 새 칸 물음을 내지 않는다)
+  finally { for (const [m, l] of ms) { m.clear(); for (const [x, v] of l) m.set(x, v); } [onbTour, onbLotKeep, onbHutKeep] = k; [onbTrip, onbLotPile, onbHutReed, onbNearGo] = r; }
+}
+function onbHereFirst(I, q) {   // 몸 칸 q 앞에 설 일 | null(종전)
+  const B = I && I.bodyNeed; if (!q || !B || !I.me || !I.state) return null;
+  const hu = B.hunger | 0, meal = (q.selfFood && q.selfFood !== 'give' && q.selfFood !== 'vvOpen') || q.guestFood || q.fishLadder || q.mealMore;
+  if (!q.body && !(meal && hu >= 1)) return null;
+  if (Math.max(hu, B.thirst | 0, B.cold | 0) >= ONB_BODY_DRAIN || onbSickRest(I) || q.body === 'sick' || q.food || q.btn || (q.body === 'thirst' && (I.water && (I.water() || {}).adj))) return null;
+  const now = Date.now(), nk = [(I.mySite || {}).stage | 0, I.nearVid, JSON.stringify(I.bag || {})].join('|');   // [T1310 클라 시계] 거절당한 일을 붙들지 않게 · 묻는 간격
+  const ak = [nk, Math.floor(I.me.x / (I.wordsCell || 32)), Math.floor(I.me.y / (I.wordsCell || 32)), hu, B.thirst | 0, B.cold | 0].join('|');   // 칸을 옮기거나 몸이 바뀌면 바로 다시 묻는다(막 닿은 집터를 지나치지 않게)
+  if (onbHereNo && onbHereNo.k === ak && now - onbHereNo.t < ONB_HERE_ASK) return null;
+  const p = onbHereAsk(I), k = p && !p.body ? onbHereKind(I, p) : ''; onbHereNo = k ? null : { k: ak, t: now }; if (!k) return null;
+  const key = k + '|' + p.item + '|' + nk;
+  if (!onbHere || onbHere.key !== key || now - onbHere.at > ONB_HERE_NEW) onbHere = { key, t: now, at: now };
+  if (now - onbHere.t > ONB_HERE_MS) return null;
+  onbHere.at = now; p.hereFirst = k;
+  if (Array.isArray(p.guide)) p.guide = p.guide.concat([q.body === 'thirst' ? ' 물은 그다음에 마셔도 늦지 않습니다.' : q.body === 'cold' ? ' 몸은 그다음에 녹여도 늦지 않습니다.' : ' 배는 그다음에 채워도 늦지 않습니다.']);
+  return p;
+}
 function onbNextPlan(I) {
-  const q0 = onbNextPlan0(I), q = onbNearFirst(I, q0) || q0, lk = (q && !q.body && !q.deliver && q.btn !== 'join') ? onbLotBack(I) : null;   // ★[T2421] 다 먹고 마셨으면 내려놓은 터 재료부터
+  const q0 = onbNextPlan0(I), nf = onbNearFirst(I, q0), hj = nf ? null : onbHereFirst(I, q0); if (hj) return hj;   // ★[T2503]
+  const q = nf || q0, lk = (q && !q.body && !q.deliver && q.btn !== 'join') ? onbLotBack(I) : null;   // ★[T2421] 다 먹고 마셨으면 내려놓은 터 재료부터
   if (lk) lk.place = q.place;
   const sip = onbRoadSip(I, lk || q); if (sip) return sip;   // ★[T2496]
   return onbRoadMeal(I, lk || q, (k) => ({ k })) || lk || q;   // ★[T2491]

@@ -50,7 +50,7 @@ function client(src) {
   r.oreHome = plan([ORE], { lack: LK, state: { own: { need: 5 } } }).k;
   // ㉢
   const H = (bag, o) => Object.assign({ bodyNeed: { thirst: 0, hunger: 1, cold: 0 }, hunger: 46, fed: false, winterOff: true, held: 'r', bag }, o);
-  r.give = [plan([FISH], { I: H({ minnow: 5 }) }), plan([FISH], { I: H({ minnow: 5, berry: 2 }) }), plan([FISH, ORE], { I: H({ minnow: 5 }) })]; r.low = plan([FISH], { I: H({ minnow: 5 }, { hunger: 20 }) }); r.far = [[216, 46], [1200, 46], [216, 24], [216, 46, 0]].map(([far, hunger, drain]) => plan([FISH], { far, I: H({ minnow: 5 }, { hunger, fishPile: { sps: 2, drain: drain === 0 ? NaN : 0.05, st: 1 } }) }).d); r.nbrGive = plan([FISH], { vid: 2, I: H({ minnow: 5, berry: 2 }) });
+  r.give = [plan([FISH], { I: H({ minnow: 5 }) }), plan([FISH], { I: H({ minnow: 5, berry: 2 }) }), plan([FISH, ORE], { I: H({ minnow: 5 }) })]; r.low = plan([FISH], { I: H({ minnow: 5 }, { hunger: 20 }) }); r.lowFar = plan([FISH], { far: 60, I: H({ minnow: 5 }, { hunger: 20 }) }); r.far = [[216, 46], [1200, 46], [216, 24], [216, 46, 0]].map(([far, hunger, drain]) => plan([FISH], { far, I: H({ minnow: 5 }, { hunger, fishPile: { sps: 2, drain: drain === 0 ? NaN : 0.05, st: 1 } }) }).d); r.nbrGive = plan([FISH], { vid: 2, I: H({ minnow: 5, berry: 2 }) });
   // ㉣ 문이 열린 뒤(먼 빈터 · 빈터 안)
   const lot = (at, o) => plan([], { state: { lotOk: true, lot: { x: at, y: me.y, r: 160 } }, I: H({ twig: 1 }, Object.assign({ join: { member: true }, firstJoin: { cost: { wood: 5, stone: 5 } } }, o)) });
   r.won = [lot(9000), lot(me.x), lot(9000, { winterOff: false }), lot(me.x, { bodyNeed: { thirst: 0, hunger: 0, cold: 0 } })];
@@ -76,7 +76,7 @@ ok(T.b(R), '㉡ 광석뿐(기대 30분) — 마을 재료 → 이웃 마을 부�
 ok(/구리 광석 부탁은 그 뒤에 해도 됩니다/.test(R.ore[0].t) && R.oreFirst === '마을 재료 — 나무 모으기', '㉡ 미룬 광석 부탁을 끝에 적음 · 첫 의뢰가 지난 뒤에도', R.ore[0].t);
 ok(R.oreFish.k === 'fish' && R.oreHome === 'ore_copper', '㉡ 제 마을 물고기 부탁이 같이 있으면 그것(하나로 열림) · 빈터 문과 상관없는 사람은 종전', `${R.oreFish.i} · ${R.oreHome}`);
 ok(T.c(R), '㉢ 다 모아 들었으면 배고픔 1단계 · 첫 끼 앞이라도 내기 먼저(베리를 들었어도)', seq(R.give));
-ok(!R.low.d && R.low.stage !== 'quest' && !R.nbrGive.d, '㉢ 허기 20 이면 먹기 · 이웃 마을 부탁이면 종전대로 먹기 먼저', `${R.low.i} · ${R.nbrGive.i}`);
+ok(R.low.d && R.lowFar.stage === 'eat' && !R.lowFar.d && !R.nbrGive.d, '㉢ 허기 20 — 그 마을 한복판이면 내고(T2503) · 열 걸음 밖이면 먹기 · 이웃 마을 부탁이면 종전대로 먹기 먼저', `${R.low.i} · ${R.nbrGive.i}`);
 ok(R.far.join() === 'true,false,false,false', '㉢ 200걸음 밖이라도 닿을 때 허기가 20 위면 내기 먼저(216걸음 · 허기 46) · 1200걸음 · 허기 24 · 깎이는 값을 모르면 종전', R.far.join());
 ok(T.d(R), '㉣ 겨울에 문이 열려도 배고프면 낚시가 먼저(먼 빈터 · 빈터 안) · 철 안이거나 안 고프면 종전', seq(R.won));
 console.log('\n미끼');

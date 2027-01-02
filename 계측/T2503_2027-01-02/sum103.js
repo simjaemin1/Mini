@@ -1,0 +1,8 @@
+// [T2503] hut103.js 줄 → 표: node sum103.js <앞> <뒤> <jsonl…>
+const fs = require('fs'), [A, B, ...F] = process.argv.slice(2), R = F.flatMap((f) => fs.readFileSync(f, 'utf8').split('\n').filter(Boolean).map((l) => Object.assign(JSON.parse(l), { s: f.replace(/.*\/|-\d.*/g, '') })));
+const av = (l) => (l.length ? l.reduce((a, b) => a + b, 0) / l.length : NaN), sum = (l) => l.reduce((a, b) => a + b, 0);
+for (const s of [...new Set(R.map((r) => r.s))]) { const Q = R.filter((r) => r.s === s), P = Q.filter((r) => r[A].why === '지음' && r[B].why === '지음'), d = P.map((r) => r[B].sec - r[A].sec);
+  for (const n of [A, B]) { const o = {}; for (const r of Q) if (r[n].why !== '지음') o[r[n].why] = (o[r[n].why] | 0) + 1; const g = (k) => P.map((r) => r[n][k]), low = g('lowH').sort((a, b) => a - b);
+    console.log(`${s} ${n}: 지음 ${Q.length - sum(Object.values(o))}/${Q.length} ${JSON.stringify(o)} · 집까지 ${(av(g('sec')) / 60).toFixed(2)}분 · 급한 단계 ${sum(g('st2'))} · 체력 깎임 ${sum(g('st3'))} · 허기 0 ${sum(g('zero'))} · 가장 낮은 허기 ${low[0]?.toFixed(1)} · 다섯째 백분 ${low[Math.floor(low.length / 20)]?.toFixed(1)} · 가운데 ${low[low.length >> 1]?.toFixed(1)} · 앞세운 칸 ${sum(g('first').map((x) => x || 0))}`); }
+  const up = P.filter((r) => r[B].st2 > r[A].st2), dn = P.filter((r) => r[B].st2 < r[A].st2);
+  console.log(`   빨라짐 ${d.filter((x) => x < -5).length} 느려짐 ${d.filter((x) => x > 5).length}(가장 ${Math.max(0, ...d).toFixed(0)}초 · 가장 빨라짐 ${Math.min(0, ...d).toFixed(0)}초) · 급한 단계 +${up.length} −${dn.length}${process.env.V ? ' ' + up.map((r) => `${r.v}/${r.k}/${r.bi}`).join(' ') + ' | 느림 ' + P.filter((r) => r[B].sec - r[A].sec > 5).map((r) => `${r.v}/${r.k}/${r.bi}:${(r[B].sec - r[A].sec).toFixed(0)}`).join(' ') : ''}`); }
