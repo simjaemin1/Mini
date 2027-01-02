@@ -2537,7 +2537,7 @@ function onbTripPlan(I, K, s) {
     }
     if (here) return step({ item: `${T.name} 부탁 보기`, guide: [`${T.name} 마을에 왔습니다. 게시판은 마을 한복판에서 `, K('Shift G'), ' 키로 봅니다.'] }, T, null);
     const w = onbTripWay(I, from, T.vid, T.name), G = onbTripGet(I, K, T, w, from); if (G.p) return G.p; if (G.bad) return goHome(`${T.name} 마을에 낼 ${ko(T.item)}${typeof vvJosa === 'function' ? vvJosa(ko(T.item), '을', '를') : '를'} 이 둘레에서 캐기 어렵습니다. `, Object.assign({}, T, { fail: true }));   // ★[T2456] 낼 것을 여기서 모으는 편이 빠르면 모으고 간다
-    const D = onbTripShed(I, s, G.T, T.from != null ? null : onbTripItem(T)), g = step({ item: D ? D.name : `${T.name} 마을로 가기`, gate: T.vid, ...(D ? D.drop : {}), guide: [`${D ? D.txt : ''}${w.txt}${ko(T.item)} ${T.n}개를 구한다고 들었습니다. ${T.from != null ? `${I.homeOwn ? '집으로' : '처음 마을로'} 돌아가지 않고 바로 가면 됩니다. ` : ''}${onbTripHas(I, T) ? '낼 것은 다 가졌습니다. 가서 게시판을 보고 냅니다.' : '가서 게시판을 보고 그 둘레에서 구해 냅니다.'} 그새 거둬졌을 수 있습니다.`] }, G.T, w);
+    const D = onbTripShed(I, s, G.T, T.from != null ? null : onbTripItem(T)), g = step({ item: D ? D.name : `${T.name} 마을로 가기`, gate: T.vid, ...(D ? D.drop : {}), guide: [`${D ? D.txt : ''}${w.txt}${ko(T.item)} ${T.n}개를 구한다고 들었습니다. ${T.from == null ? '' : I.homeOwn ? '집으로 돌아가지 않고 바로 가면 됩니다. ' : '처음 마을로 돌아가지 않고 바로 가면 됩니다. '}${onbTripHas(I, T) ? '낼 것은 다 가졌습니다. 가서 게시판을 보고 냅니다.' : '가서 게시판을 보고 그 둘레에서 구해 냅니다.'} 그새 거둬졌을 수 있습니다.`] }, G.T, w);
     return T.from != null ? onbDoorTail(I, s, g, null) : g;
   }
   //   떠나기 — 제 마을 게시판에 실린 이웃 부탁 가운데 ★[T2474] 가장 빨리 끝날 것(걸어서 `ONB_TRIP_MIN` 분 안 · 길이 있음 · 얻는 길을 앎)
