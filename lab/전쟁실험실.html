@@ -4831,6 +4831,10 @@ function blurMag(mag, hops) {
 //   삯을 못 갚는 마을은 여전히 거절한다(`deliverToVillage` ①b). 메모리에만 둔다 — 저장 꼴 무변이라 서버가 다시 뜨면 사라진다(종전과 같음).
 const T2506_GRACE = (() => { const x = String((typeof process !== 'undefined' && process.env && process.env.T2506_ASK_GRACE) || '0').trim(); return x === '1' ? 1 : x === '2' ? 2 : 0; })();
 const T2441_ON = () => process.env.T2441_ASK_WARM !== '0';
+// ★★[T2507 2027-01-02 · PM 카드 · 손잡이 `T2507_PRIME_KEEP` 켬 기본 · `=0` = 종전] **다시 떠도 걸려 있던 부탁의 모자람 표시를 잇는다.**
+//   까닭(T2506 1-2절): 모자람은 5일치 밑에서 켜지고 8일치를 넘어야 꺼지는데 `prime()` 은 지금 재고가 5일치 밑일 때만 켰다 → 그 사이 재고의 부탁이 다시 뜬 첫 자정에 거둬졌다.
+//   걸려 있는 부탁 = 마지막 마감에 표시가 켜져 있었다는 뜻이다(`syncRequests` ① 이 꺼진 것을 다 거둔다) → 되살릴 때 켜 두고, 끄는 것은 안 끈 세계와 똑같이 첫 마감이 정한다(8일치를 넘었으면 그때 거둔다). 새 수 0 · 저장 꼴 무변.
+const T2507_ON = () => process.env.T2507_PRIME_KEEP !== '0';
 function t2441Use(ema, v, r, day) {
   if (!T2441_ON()) return ema;
   const n = (day | 0) - (v.foundedDay | 0) - 1;
@@ -5847,7 +5851,7 @@ function createLedger(opts) {
   }
   // ★의뢰 복구 — 저장된 납품 진척(filled)을 되돌린다.
   //   이게 없으면 재기동이 곧 의뢰 초기화가 되어 **낸 사람만 손해**다(물건은 이미 곳간에 갔다).
-  //   ⚠ prime() **뒤에** 불러야 한다: 지금 부족이 아닌 품목의 의뢰는 어차피 다음 경계에 철회된다.
+  //   ⚠ prime() **뒤에** 불러야 한다: prime 이 심은 모자람 표시를 여기서 잇는다(T2507). 재고가 8일치를 넘은 의뢰는 다음 경계에 철회된다.
   function loadRequest(vid, req) {
     if (!req || !req.item) return false;
     const s = st(vid);
@@ -5857,6 +5861,9 @@ function createLedger(opts) {
     let due = +req.due || 0;
     if (T2389_ON() && req.due == null && f > 0 && t2276RewView(req, DEL) == null) { const rest = (+req.rewQty || 0) * ((q - f) / q); due = Math.max(0, Math.round(rest) - rest); }
     s.reqs.set(req.item, { vid, item: req.item, qty: q, filled: f, rewItem: req.rewItem, rewQty: +req.rewQty || 0, day: req.day | 0, ...(f - a > 1e-9 ? { acc: a } : {}), ...(T2389_ON() && due ? { due } : {}), ...(req.cap != null ? { cap: +req.cap } : {}) });
+    //   ★[T2507] 걸려 있던 부탁의 모자람 표시를 잇는다 — `prime()` 이 이미 본 품목만(곳간 · 쓰임에 없는 것은 마감이 안 훑어 표시가 영영 안 꺼진다)
+    const d = T2507_ON() ? s.det.get(req.item) : null;
+    if (d && !d.short) { d.short = true; if (T2441_ON()) d.glut = false; }
     return true;
   }
 
