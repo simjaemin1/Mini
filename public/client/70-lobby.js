@@ -3650,13 +3650,17 @@ function onbHereKind(I, p) {   // 칸 p 가 선 자리에서 끝나는 일이면
   return onbToolHas(I, ['crude_rod', 'fishing_rod'], false) || (I.mySite && onbHereNear(I, I.mySite)) || !Object.keys(onbHereUse(I, p)).some((k) => rod[k] > 0) ? 'make' : '';
 }
 function onbHereUse(I, p) { return p.use || (((I.recipes || {})[p.step && p.step.what] || {}).cost) || {}; }   // 그 만들기에 드는 것
+function onbHereAsk(I) {   // 몸이 안 급하면 설 칸 — 물어만 보고 칸들의 기억(고른 나무 · 덤불 · 돌기 · 묶음)은 되돌린다. 안 되돌리면 물 마시러 걷는 동안 딴 덤불을 붙들어 그 뒤 길이 바뀐다(여름 셈에서 97명이 느려졌다)
+  const o = (v) => v && Object.assign({}, v), ms = [onbResAim, onbHeldA].map((m) => [m, Array.from(m, ([k, v]) => [k, o(v)])]), k = [onbTour, onbLotKeep, onbHutKeep].map(o), r = [onbTrip, onbLotPile, onbHutReed, onbRoundA, onbNearGo];
+  try { return onbNextPlan0(Object.assign({}, I, { bodyNeed: null, mealGo: false, reach: null })); }   // (reach: null — 몸 칸이 이미 묻고 있다. 서버에 새 칸 물음을 내지 않는다)
+  finally { for (const [m, l] of ms) { m.clear(); for (const [x, v] of l) m.set(x, v); } [onbTour, onbLotKeep, onbHutKeep] = k; [onbTrip, onbLotPile, onbHutReed, onbRoundA, onbNearGo] = r; }
+}
 function onbHereFirst(I, q) {   // 몸 칸 q 앞에 설 일 | null(종전)
   const B = I && I.bodyNeed; if (!q || !B || !I.me || !I.state) return null;
   const hu = B.hunger | 0, meal = (q.selfFood && q.selfFood !== 'give' && q.selfFood !== 'vvOpen') || q.guestFood || q.fishLadder || q.mealMore;
   if (!q.body && !(meal && hu >= 1)) return null;
   if (Math.max(hu, B.thirst | 0, B.cold | 0) >= ONB_BODY_DRAIN || onbSickRest(I) || q.body === 'sick' || q.food || q.btn || (q.body === 'thirst' && (I.water && (I.water() || {}).adj))) return null;
-  const p = onbNextPlan0(Object.assign({}, I, { bodyNeed: null, mealGo: false, reach: null })), k = p && !p.body ? onbHereKind(I, p) : ''; if (!k) return null;
-  //   (reach: null — 몸 칸이 이미 묻고 있다. 서버에 새 칸 물음을 내지 않는다)
+  const p = onbHereAsk(I), k = p && !p.body ? onbHereKind(I, p) : ''; if (!k) return null;
   const now = Date.now(), key = k + '|' + p.item + '|' + ((I.mySite || {}).stage | 0) + '|' + JSON.stringify(I.bag || {});   // [T1310 클라 시계] 거절당한 일을 붙들지 않게
   if (!onbHere || onbHere.key !== key || now - onbHere.at > ONB_HERE_NEW) onbHere = { key, t: now, at: now };
   if (now - onbHere.t > ONB_HERE_MS) return null;

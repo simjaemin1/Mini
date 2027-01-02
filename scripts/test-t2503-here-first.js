@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @regress
-// @bait 9
+// @bait 10
 // === scripts/test-t2503-here-first.js — 선 자리에서 단추 몇 번이면 끝나는 일은 몸이 급해도 먼저 (T2503) ===
 // ★왜 [지시 T2503] 겨울 임업1 손님이 움집터에서 이엉 셋을 들고 마지막 단추 하나를 남긴 채 허기 26 의 끼니 칸에 밀려 223걸음 밖으로 나갔다가 9분 뒤에 돌아왔다.
 // 제품 칸(`onbNextPlan` · `onbHereFirst`)을 vm 에 그대로 올려 부른다. 움집 단계 · 드는 것은 서버 표.
@@ -9,8 +9,8 @@
 //   ③ 거리 — 열 걸음 안이면 그 일 · 넘거나 물 · 바위가 끼면 몸이 먼저
 //   ④ 터 잡기 — 값이 다 있으면 먼저 · 모자라거나 옮길 자리가 멀면 몸이 먼저  ⑤ 부탁 내기 — 마을 한복판에서 열 걸음 안
 //   ⑥ 만들기 — 열 초 안(단추 셋까지) · 낚싯대가 없으면 잔가지 · 풀은 안 씀(움집터 곁은 빼고)
-//   ⑦ 서버가 거절해 같은 일이 30초 그대로면 몸에 자리를 내주고 · 하나라도 나아가면 다시 셈
-// 미끼: ㉠ 안 세움(종전) → ① · ㉡ 깎이는 단계를 안 봄 → ② · ㉢ 손에 든 먹을 것을 안 봄 → ② · ㉣ 거리를 안 봄 → ③ · ㉤ 터 값을 안 셈 → ④ · ㉥ 납품 자리를 안 봄 → ⑤ · ㉦ 만드는 초를 안 봄 → ⑥ · ㉧ 낚싯대 몫을 안 지킴 → ⑥ · ㉨ 거절을 안 봄 → ⑦
+//   ⑦ 서버가 거절해 같은 일이 30초 그대로면 몸에 자리를 내주고 · 하나라도 나아가면 다시 셈  ⑧ 물어만 봐서는 칸들의 기억이 안 바뀜
+// 미끼: ㉠ 안 세움(종전) → ① · ㉡ 깎이는 단계를 안 봄 → ② · ㉢ 손에 든 먹을 것을 안 봄 → ② · ㉣ 거리를 안 봄 → ③ · ㉤ 터 값을 안 셈 → ④ · ㉥ 납품 자리를 안 봄 → ⑤ · ㉦ 만드는 초를 안 봄 → ⑥ · ㉧ 낚싯대 몫을 안 지킴 → ⑥ · ㉨ 거절을 안 봄 → ⑦ · ㉩ 기억을 안 되돌림 → ⑧
 'use strict';
 const path = require('path'), fs = require('fs'), vm = require('vm'), LB = require('./lib-bait');
 const ROOT = path.join(__dirname, '..'), LSRC = fs.readFileSync(path.join(ROOT, 'public/client/70-lobby.js'), 'utf8'), J = JSON.stringify, HS = require(path.join(ROOT, 'server/hut-stages.js')), KG = require(path.join(ROOT, 'server/weights.js')).kgOfOrDefault;
@@ -27,7 +27,7 @@ function client(src) {
   const base = (o) => Object.assign({ me: O, off: { x: 0, y: 0 }, wordsCell: S, words: () => '북쪽', wordsNear: 2, itemKo: (k) => k, weights: W, bag: {}, carry: { kg: 2, cap: 25, mv: 1 }, foodFx: { food: { hunger: 20 } }, cookRecipes: {}, toolCfg: { bare: { twig: ['berry_bush'], fiber: ['berry_bush'], pebble: ['rock'] }, via: {}, verbs: {} }, recipes: RC, bldRecipes: { item_campfire: { wood: 3, _buildType: 'campfire' } }, tools: [ROD], held: 'r',
     state: { vid: 1, lotOk: true, lot: { x: O.x, y: O.y, r: 320 } }, join: { member: { vid: 1 } }, firstJoin: { cost: FL.cost }, firstLot: FL, bodyNeed: {}, hunger: 80, thirst: 80, anchor: () => null, reach: () => null, nearRes: () => null, nearReed: () => null, winterOff: true, fed: true, fishPile: { st: 1, sps: 2, drain: 0.05, cookSec: 20, fishSec: 12 } }, o);
   //   at = 이 물음이 오는 때(초) — 한 손님이 이어서 묻는다
-  return { here: (I, p, q, at) => { X.__T = 1e12 + (at || 0) * 1000; X.__I = base(I); X.__p = p; X.__q = q; return vm.runInContext("(() => { if (typeof onbHereFirst !== 'function') return null; const f = onbNextPlan0; onbNextPlan0 = () => JSON.parse(JSON.stringify(__p)); try { return onbHereFirst(__I, __q); } finally { onbNextPlan0 = f; } })()", X); },
+  return { X, here: (I, p, q, at) => { X.__T = 1e12 + (at || 0) * 1000; X.__I = base(I); X.__p = p; X.__q = q; return vm.runInContext("(() => { if (typeof onbHereFirst !== 'function') return null; const f = onbNextPlan0; onbNextPlan0 = () => JSON.parse(JSON.stringify(__p)); try { return onbHereFirst(__I, __q); } finally { onbNextPlan0 = f; } })()", X); },
     plan: (I) => { X.__I = base(I); return vm.runInContext('onbNextPlan(__I)', X); } };
 }
 const RED = (src, T) => T.filter(([, a, w]) => !!client(src).here(...a) !== w).map((r) => r[0]), run = (T) => { const r = RED(LSRC, T); T.forEach(([n, , w]) => ok(!r.includes(n), `${n} → ${w ? '그 일이 먼저' : '몸이 먼저'}`)); };
@@ -62,6 +62,15 @@ run(MAKE);
 const hold = (src) => { const C = client(src), a = (t, b) => !!C.here(hu(2, { bag: b || {} }), HUT, eat(), t); return [a(0), a(20), a(31), a(40), a(41, { thatch: 1 }), a(200)]; }, hg = hold(LSRC);
 ok(J(hg) === J([true, true, false, false, true, true]), '⑦ 30초 그대로면 몸이 먼저 · 가방이 바뀌면(나아감) 다시 · 한참 뒤에는 다시 꺼냄', J(hg));
 
+// ⑧ 물어만 보는 것 — 몸이 안 급하면 설 칸을 물어도 칸들의 기억(고른 덤불 · 돌기 · 묶음)이 그대로다(안 되돌리면 물 마시러 걷는 동안 딴 덤불을 붙들어 그 뒤 길이 바뀐다)
+const mem = (src) => { const C = client(src).X, run = (t) => vm.runInContext(t, C);
+  run(`onbTour = { k: 'fiber' }; onbLotKeep = { came: 1 }; onbHutKeep = { c: 'a' }; onbTrip = null; onbLotPile = null; onbHutReed = null; onbRoundA = null; onbNearGo = ''; onbResAim.set('덤불', { id: 1, said: true }); onbHeldA.set('덤불', { x: 1 });`);
+  const see = () => run('JSON.stringify([onbTour, onbLotKeep, onbHutKeep, onbTrip, onbLotPile, onbHutReed, onbRoundA, onbNearGo, [...onbResAim], [...onbHeldA]])'), a = see();
+  run(`onbNextPlan0 = () => { onbTour = { k: 'wood' }; onbLotKeep.came = 2; onbHutKeep.c = 'b'; onbTrip = {}; onbLotPile = {}; onbHutReed = {}; onbRoundA = {}; onbNearGo = 'x'; onbResAim.get('덤불').said = false; onbResAim.set('나무', {}); onbHeldA.delete('덤불'); return { guide: [] }; };
+    onbHereFirst({ me: { x: 0, y: 0 }, state: { vid: 1 }, bodyNeed: { hunger: 2 }, hunger: 26 }, { body: 'hunger', guide: [] })`);
+  return [a, see()]; };
+{ const [a, z] = mem(LSRC); ok(a === z && a.length > 60, '⑧ 물어보기 앞뒤로 기억 열 가지가 그대로', a === z ? '' : a + ' → ' + z); }
+
 console.log('\n미끼');
 const b = (x, y) => LB.swap(LSRC, x, y), hit = (m, r, k, re) => m.n === 1 && r.length === k && re.test(r[0]); let m, r;
 m = b('hj = nf ? null : onbHereFirst(I, q0);', 'hj = null;'); r = real(m.src); ok(hit(m, r, 3, /^① 배고픔 2/), '미끼 ㉠ 안 세움(종전) → ① 빨강 — 바꾼 자리 1곳', J(r));
@@ -73,5 +82,6 @@ m = b("onbHereNear(I, a) ? 'deliver' : '';", "true ? 'deliver' : '';"); r = RED(
 m = b('* ONB_HERE_PRESS > ONB_HERE_SEC', '* ONB_HERE_PRESS > 999'); r = RED(m.src, MAKE); ok(hit(m, r, 1, /^⑥ 네 번/), '미끼 ㉦ 만드는 초를 안 봄 → ⑥ 빨강 — 바꾼 자리 1곳', J(r));
 m = b("some((k) => rod[k] > 0) ? 'make'", "some((k) => false) ? 'make'"); r = RED(m.src, MAKE); ok(hit(m, r, 2, /^⑥ 낚싯대 없음 · 풀/), '미끼 ㉧ 낚싯대 몫을 안 지킴 → ⑥ 빨강 — 바꾼 자리 1곳', J(r));
 m = b('if (now - onbHere.t > ONB_HERE_MS) return null;', ''); r = hold(m.src); ok(m.n === 1 && r[2] === true, '미끼 ㉨ 거절을 안 봄 → ⑦ 빨강 — 바꾼 자리 1곳', J(r));
+m = b('[onbTour, onbLotKeep, onbHutKeep] = k;', ''); { const [a, z] = mem(m.src); ok(m.n === 1 && a !== z, '미끼 ㉩ 기억을 안 되돌림 → ⑧ 빨강 — 바꾼 자리 1곳'); }
 console.log(`\n${fail ? '✗' : '✓'} ${pass} 통과 · ${fail} 실패`);
 process.exit(fail ? 1 : 0);
