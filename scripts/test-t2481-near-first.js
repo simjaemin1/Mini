@@ -37,8 +37,8 @@ const CASES = [   // [이름, 물음, 기대]
   ['① 빈터 121 · 불 5 (반대쪽)', { q: eat(E(-5)), p: claim(E(121)), need: H1, lot: E(121) }, '굽기'],
   ['① 걷는 길 답 — 곧게 30 이어도 걸어서 300이면 먹기부터', { q: eat(E(-60)), p: Object.assign(claim(null), { lotWay: true }), need: H1, lot: E(30), ans: { lot: { ok: true, dir: '북쪽', n: 9, steps: 300, x: ME.x, y: ME.y } } }, '무거운 짐 내려놓기 [wood 12개 내려놓기]'],
   ['① 재료가 모자람', { q: eat(E(-83)), p: here, need: H1, lot: E(0), bag: { wood: 12, stone: 7 } }, '무거운 짐 내려놓기 [wood 12개 내려놓기]'],
-  ['① 배고픔 2단계', { q: eat(E(-83)), p: here, need: { hunger: 2 }, lot: E(0), I: { hunger: 26 } }, '무거운 짐 내려놓기 [wood 12개 내려놓기]'],
-  ['① 추위 2단계', { q: eat(E(-83)), p: here, need: { hunger: 1, cold: 2 }, lot: E(0) }, '무거운 짐 내려놓기 [wood 12개 내려놓기]'],
+  ['① 배고픔 2단계 · 빈터 40(열 걸음 안이면 T2503 이 먼저 잡게 함)', { q: eat(E(-83)), p: claim(E(40)), need: { hunger: 2 }, lot: E(40), I: { hunger: 26 } }, '무거운 짐 내려놓기 [wood 12개 내려놓기]'],
+  ['① 추위 2단계 · 빈터 40', { q: eat(E(-83)), p: claim(E(40)), need: { hunger: 1, cold: 2 }, lot: E(40) }, '무거운 짐 내려놓기 [wood 12개 내려놓기]'],
   ['① 다녀오다 허기가 급한 단계로 갈 자리', { q: eat(E(-83)), p: claim(E(60)), need: H1, lot: E(60), I: { hunger: 32 } }, '무거운 짐 내려놓기 [wood 12개 내려놓기]'],
   ['① 목마름도 빈터가 가까우면', { q: drink(E(-100)), p: claim(E(20)), need: T2, lot: E(20), I: { thirst: 29 } }, '터'],
   ['② 집터 17 · 물 128 · 68 kg', { q: drink(E(-128)), p: { stage: 'x', item: '딴 일', guide: [''] }, need: T2, I: HOME(17) }, '무거운 짐 내려놓기'],
@@ -78,8 +78,8 @@ ok(flips(LSRC) === 0, '⑥ 거리가 두세 걸음 출렁여도 칸이 안 바�
 
 console.log('\n미끼');
 const bad = (a, b) => { const s = LB.swap(LSRC, a, b), g = all(s.src); return { n: s.n, src: s.src, red: CASES.filter((c, i) => g[i] !== c[2]).map((c) => c[0]) }; };
-const m1 = bad('q = onbNearFirst(I, q0) || q0', 'q = q0'), m2 = bad("> ONB_NEAR_FLOOR.hunger + sp", '> -999'), m3 = bad('&& onbDropIdle(I, p, H)', '&& false'), m4 = bad('was = [go, f];', 'was = [0, 1];');
-ok(m1.n === 1 && m1.red.length === 6, '미끼 ㉠ 견줌을 뺌(종전) → 먼저 가는 자리 여섯 빨강 — 바꾼 자리 1곳', m1.red.length);
+const m1 = bad('nf = onbNearFirst(I, q0)', 'nf = null'), m2 = bad("> ONB_NEAR_FLOOR.hunger + sp", '> -999'), m3 = bad('&& onbDropIdle(I, p, H)', '&& false'), m4 = bad('was = [go, f];', 'was = [0, 1];');
+ok(m1.n === 1 && m1.red.length === 5, '미끼 ㉠ 견줌을 뺌(종전) → 먼저 가는 자리 다섯 빨강(빈터 위는 T2503 이 잡음) — 바꾼 자리 1곳', m1.red.length);
 ok(m2.n === 1 && m2.red.length === 1 && /급한 단계로/.test(m2.red[0]), '미끼 ㉡ 몸 문을 뺌 → ① 빨강 — 바꾼 자리 1곳', J(m2.red));
 ok(m3.n === 1 && m3.red.some((r) => /바로 곁/.test(r)), '미끼 ㉢ 곁의 불 앞에서도 내려놓기 → ④ 빨강 — 바꾼 자리 1곳', J(m3.red));
 ok(m4.n === 1 && J(m4.red) === '["③ 촌장 70 · 물 48"]', '미끼 ㉣ 마을 거리를 안 견줌 → ③ 빨강 — 바꾼 자리 1곳', J(m4.red));
