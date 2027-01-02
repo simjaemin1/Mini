@@ -5603,7 +5603,7 @@ const ONB_LOT_FREE = 2;
 //   → true 여기서 모은다 · false 먼저 빈터로 · null 다시 셈
 function onbLotHeld(K, lack, here, line, r) {
   const by = K.came && line <= r * ONB_LOT_FAR;
-  if (K.lack !== lack) { K.lack = lack; K.n = 0; K.came = by; K.get = by ? Infinity : null; }
+  if (K.lack !== lack) { K.lack = lack; K.n = 0; K.by = false; K.came = by; K.get = by ? Infinity : null; }
   if (K.get != null) {
     if (here && here.d <= K.get + r) { K.get = Math.min(K.get, here.d); return true; }
     if (by || (K.came && K.n >= ONB_LOT_FREE)) return true;
@@ -5611,32 +5611,41 @@ function onbLotHeld(K, lack, here, line, r) {
   }
   return K.n >= ONB_LOT_FREE ? false : null;
 }
+// ★★[T2505 2027-01-02 · PM 카드] 빈터 둘레에서 본 적이 없는 재료는 "없다"가 아니라 "둘레 어딘가에 있다"로 센다.
+//   왜: 겨울 임업2 손님이 이웃 마을에서 부탁을 낸 뒤, 빈터 둘레 나무를 본 적이 없다는 까닭으로 거기서 나무 열둘(36 kg)을 모아 778 ~ 994걸음을 반 빠르기로 걸었다(짐에 15분 · 보고/T2502 5절 ④). 빈터 곁에도 나무가 있었다.
+//   걸음 = 온 마을 51 × 네 철에서 처음 들어설 때 못 본 마을의 가장 가까운 것까지 걷는 걸음의 가운데(나무 가을 65 · 겨울 72 · 바위 58 · 가장 먼 것 120 — 보고/T2505 2절). 본 것이 이보다 멀어도 둘레에 더 가까운 것이 있을 몫으로 친다.
+const ONB_LOT_UNSEEN = 70;
+const ONB_LOT_BY = 4;   // 빈터 둘레에서 캐러 가는 중이라는 말을 잊는 거리(`ONB_TOUR_SEE` 의 몇 배 — 서버 걷는 길 답 155걸음보다 넉넉히 멀다)
 //   cf = 종전 모으기 칸 → 먼저 갈 때 { 품목: 모자란 수 } | null(종전대로 여기서). 이미 진 몫은 그대로 쓰고 모자란 몫만 센다. 도구를 만드는 걸음은 가벼우니 종전대로 그 자리에서.
 function onbLotFirst(I, cf, cost, lot, inLot) {
   const S = I.lotSeen ? I.lotSeen() : null, C = I.carry, W = I.weights, cell = I.wordsCell > 0 ? I.wordsCell : 0, via = (I.toolCfg || {}).via || {}, me = I.me;
   const H = (I.lotKeep && lot) ? I.lotKeep() : null;
-  if (H && H.key !== lot.x + ',' + lot.y) Object.assign(H, { key: lot.x + ',' + lot.y, lack: '', came: false, get: null, n: 0 });
+  if (H && H.key !== lot.x + ',' + lot.y) Object.assign(H, { key: lot.x + ',' + lot.y, lack: '', came: false, get: null, n: 0, by: false });
   if (H && inLot) { H.came = true; H.get = Infinity; }
   if (!S || !lot || inLot || !me || !W || !C || !(C.cap > 0) || !cell || (cf.step && cf.step.do !== 'equip') || S.key !== lot.x + ',' + lot.y) return null;
-  const steps = (a, b) => Math.hypot(a.x - b.x, a.y - b.y) / cell, L = [], out = {};
+  const steps = (a, b) => Math.hypot(a.x - b.x, a.y - b.y) / cell, L = [], out = {}, line = steps(me, lot); let all = false;
   for (const k of Object.keys(cost)) {
     const n = (cost[k] | 0) - Math.floor((I.bag || {})[k] || 0), res = (via[k] || {}).res; if (!(n > 0)) continue;
-    const h = (res && I.nearRes) ? I.nearRes([res]) : null, q = { k, kg: n * (+W[k] || 0), far: S.at[res] || null, here: (h && !h.cut && !h.land) ? h : null };
+    const h = (res && I.nearRes) ? I.nearRes([res]) : null, s = (res && S.at[res]) || null, q = { k, kg: n * (+W[k] || 0), far: s && s.d <= ONB_LOT_UNSEEN * cell ? s : { d: ONB_LOT_UNSEEN * cell, any: true }, here: (h && !h.cut && !h.land) ? h : null };
     out[k] = n;
-    if (!q.far) { if (q.here || k === cf.cItem) return null; continue; }   // 빈터 둘레에서 본 적이 없음 — 종전대로
+    if (!res) return null;
+    if (!s && line * cell <= ONB_TOUR_SEE) all = true;   // 빈터 둘레가 화면에 다 와 있는데도 못 봄
     if (k === cf.cItem) L.unshift(q); else L.push(q);
   }
   if (!L.length || L[0].k !== cf.cItem) return null;
-  const line = steps(me, lot), w = line * cell > lot.r * ONB_LOT_FAR ? onbLotWay(I) : null;
-  const held = H ? onbLotHeld(H, JSON.stringify(out), L[0].here, line * cell, lot.r) : null; if (held != null) return held ? null : out;
+  const w = line * cell > lot.r * ONB_LOT_FAR ? onbLotWay(I) : null;
+  const held = H ? onbLotHeld(H, JSON.stringify(out), L[0].here, line * cell, lot.r) : null;
+  if (H && H.by) { if (line * cell <= ONB_TOUR_SEE * ONB_LOT_BY) return null; H.by = false; }   // ★[T2505] 둘레에 닿아 길을 돌아 캐러 가는 중 — 물을 돌아 멀어져도 "먼저 빈터로"를 되풀이하지 않는다
+  if (held != null) return held ? null : out;
+  if (all) { if (H) { if (L[0].here) H.get = L[0].here.d; else H.by = true; } return null; }   // 이제 모르는 것이 아니다 — 종전 칸이 보이는 것으로
   const D = (w && !w.none) ? Math.max(line, w.steps) : line;   // "길 없음"은 멀어서 못 찾은 것일 때가 많다(서버 찾기 상한 안에서만 센다) — 가던 빈터를 거두지 않고 곧은 걸음으로 견준다
   const v = (kg) => onbLoadMul(kg / C.cap);
   const time = (j) => {   // 앞의 j 가지는 여기서 · 나머지는 빈터 둘레에서(가까운 것부터) 모아 빈터에 서기까지 걷는 몫
     let t = 0, kg = C.kg, p = me, on = D - line;   // on = 돌아가는 몫(빈터 쪽으로 처음 건너갈 때 한 번)
-    const go = (to) => { t += (steps(p, to) + on) / v(kg); on = 0; p = to; };
+    const go = (to) => { const d = steps(p.any ? lot : p, to.any ? lot : to); t += ((d || Math.max(p.any ? p.d : 0, to.any ? to.d : 0) / cell) + on) / v(kg); on = 0; p = to; };
     for (const q of L.slice(0, j)) { if (!q.here) return Infinity; t += steps(p, q.here) / v(kg); kg += q.kg; p = q.here; }
     if (!j) go(lot);   // ★[T2445] 여기서 하나라도 모았으면 나머지 자연물로 바로 간다 — 종전은 빈터를 한 번 더 들르는 것으로 세어, 빈터 둘레에 선 손님에게도 "먼저 빈터로"가 짧았다
-    for (const q of L.slice(j).sort((a, b) => a.far.d - b.far.d)) { go(q.far); kg += q.kg; }
+    for (const q of L.slice(j).sort((a, b) => a.far.d - b.far.d)) { go(q.far); kg += q.kg; }   // ★[T2505] 어디 있는지 모르는 것은 빈터에서 다녀오는 것으로
     go(lot); return t;
   };
   const t0 = time(0);
@@ -5724,7 +5733,7 @@ function onbLotTour(I, K, p, cost, lot, go) {
     const c = conns.get(primaryZoneId), r = c && c.resources ? c.resources.get(T.at.id) : null, d = Math.hypot(T.at.x - me.x, T.at.y - me.y);
     if (T.bent) W = wayTo(T);
     const far = W ? W.steps * I.wordsCell : d;
-    if (onbTourGone(c, T.at, d) || (r && !(r.hp > 0)) || far > T.d + lot.r || (T.bent && !W && now - T.t > ONB_TOUR_MS * 4 && d > I.wordsCell * 2)) T = null; else { T.d = Math.min(T.d, far); T.at.d = d; if (W) T.t = now; }
+    if (onbTourGone(c, T.at, d) || (r && !(r.hp > 0)) || far > T.d + lot.r || (T.bent && !W && now - T.t > ONB_TOUR_MS * 4 && d > I.wordsCell * 2)) { if (go && far > T.d + lot.r && Math.hypot(me.x - lot.x, me.y - lot.y) <= ONB_TOUR_SEE * ONB_LOT_BY) I.lotKeep().by = true; T = null; } else { T.d = Math.min(T.d, far); T.at.d = d; if (W) T.t = now; }
   } else if (T && now - T.t > ONB_TOUR_MS) T = null;
   if (!T) {
     if (go) {   // "먼저 빈터로"(T2432)를 듣던 손님 — 빈터 둘레가 아직 화면에 안 왔거나 크게 돌아가야 하면 그대로 둔다(고른 뒤에는 이 문을 안 본다 — 금을 넘나들며 뒤집히지 않게)
@@ -5747,12 +5756,13 @@ function onbLotTour(I, K, p, cost, lot, go) {
 function onbJoinGo(p, I, s, lot, inLot, K) {
   const cost = I.firstJoin && I.firstJoin.cost, go = (p.cItem && cost) ? onbLotFirst(I, p, cost, lot, inLot) : null;
   const tour = (p.cItem && cost) ? onbLotTour(I, K, p, cost, lot, go) : null; if (tour) return tour;   // ★[T2468]
-  if (!go) return p;
+  if (!go || (I.lotKeep && I.lotKeep().by)) return p;
   const full = (b) => { const o = Object.assign({}, b); for (const k of Object.keys(go)) o[k] = cost[k] | 0; return o; }, q = onbJoinPlan(Object.assign({}, I, { bag: full(I.bag), inv: full(I.inv) }), s, lot, inLot, K);
   if (!q || !q.claimStep) return p;
   const jo = (w, a, b) => (typeof vvJosa === 'function' ? vvJosa(w, a, b) : a), ko = (k) => (I.itemKo ? I.itemKo(k) : String(k)), L = Object.keys(go).map((k) => `${ko(k)} ${go[k]}개`), z = L.pop(), y = L.pop();
+  const S = I.lotSeen ? I.lotSeen() : null, via = (I.toolCfg || {}).via || {}, dim = S && Object.keys(go).some((k) => !S.at[(via[k] || {}).res]);   // [T2505] 본 적 없는 것은 어림이라 말도 그만큼만
   q.lotFirst = true;
-  q.guide = q.guide.concat([` 터를 잡을 때 모자란 ${y ? `${y}${jo(y, '과', '와')} ` : ''}${z}는 빈터 둘레에서 모으십시오. 여기서 모아 지고 가는 것보다 빠릅니다.`]);
+  q.guide = q.guide.concat([` 터를 잡을 때 모자란 ${y ? `${y}${jo(y, '과', '와')} ` : ''}${z}는 빈터 둘레에서 모으십시오. 여기서 모아 지고 가는 것보다 ${dim ? '대개 ' : ''}빠릅니다.`]);
   return q;
 }
 // ★★[T2438 2026-12-29 · PM 카드] 이미 잡은 터에서 움집 문이 거절됨 — 터파기를 되풀이시키지 않고 터를 옮기는 길을 말한다.
