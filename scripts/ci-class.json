@@ -33386,13 +33386,13 @@
     },
     {
      "rc": 0,
-     "secs": 2.1,
+     "secs": 2,
      "green": true,
      "fails": []
     },
     {
      "rc": 0,
-     "secs": 1.8,
+     "secs": 2.1,
      "green": true,
      "fails": []
     },
@@ -33404,14 +33404,14 @@
     },
     {
      "rc": 0,
-     "secs": 2,
+     "secs": 2.2,
      "green": true,
      "fails": []
     }
    ],
    "dyn": "가",
    "cls": "가",
-   "maxSec": 2.1,
+   "maxSec": 2.2,
    "same5": true,
    "core": true,
    "why": "core"

@@ -5613,7 +5613,7 @@ function onbLotHeld(K, lack, here, line, r) {
 }
 // ★★[T2505 2027-01-02 · PM 카드] 빈터 둘레에서 본 적이 없는 재료는 "없다"가 아니라 "둘레 어딘가에 있다"로 센다.
 //   왜: 겨울 임업2 손님이 이웃 마을에서 부탁을 낸 뒤, 빈터 둘레 나무를 본 적이 없다는 까닭으로 거기서 나무 열둘(36 kg)을 모아 778 ~ 994걸음을 반 빠르기로 걸었다(짐에 15분 · 보고/T2502 5절 ④). 빈터 곁에도 나무가 있었다.
-//   걸음 = 온 마을 51 × 네 철에서 처음 들어설 때 못 본 마을의 가장 가까운 것까지 걷는 걸음의 가운데(나무 가을 65 · 겨울 72 · 바위 58 · 가장 먼 것 120 — 보고/T2505 2절). 본 것이 이보다 멀어도 둘레에 더 가까운 것이 있을 몫으로 친다.
+//   걸음 = 온 마을 51 × 네 철에서 처음 들어설 때 못 본 마을의 가장 가까운 것까지 걷는 걸음의 가운데(나무 가을 65 · 겨울 72 · 바위 58 · 가장 먼 것 120 — 보고/T2505 2절). 본 것은 본 자리 그대로 센다(먼 것까지 70으로 낮춰 잡으면 느려진 손님이 다섯 배로 늘었다). 다만 화면 둘레의 두 배(128걸음)보다 먼 것은 길 위에서 본 것이라 둘레를 본 것으로 안 친다.
 const ONB_LOT_UNSEEN = 70;
 const ONB_LOT_BY = 4;   // 빈터 둘레에서 캐러 가는 중이라는 말을 잊는 거리(`ONB_TOUR_SEE` 의 몇 배 — 서버 걷는 길 답 155걸음보다 넉넉히 멀다)
 //   cf = 종전 모으기 칸 → 먼저 갈 때 { 품목: 모자란 수 } | null(종전대로 여기서). 이미 진 몫은 그대로 쓰고 모자란 몫만 센다. 도구를 만드는 걸음은 가벼우니 종전대로 그 자리에서.
@@ -5626,10 +5626,10 @@ function onbLotFirst(I, cf, cost, lot, inLot) {
   const steps = (a, b) => Math.hypot(a.x - b.x, a.y - b.y) / cell, L = [], out = {}, line = steps(me, lot); let all = false;
   for (const k of Object.keys(cost)) {
     const n = (cost[k] | 0) - Math.floor((I.bag || {})[k] || 0), res = (via[k] || {}).res; if (!(n > 0)) continue;
-    const h = (res && I.nearRes) ? I.nearRes([res]) : null, s = (res && S.at[res]) || null, q = { k, kg: n * (+W[k] || 0), far: s && s.d <= ONB_LOT_UNSEEN * cell ? s : { d: ONB_LOT_UNSEEN * cell, any: true }, here: (h && !h.cut && !h.land) ? h : null };
+    const h = (res && I.nearRes) ? I.nearRes([res]) : null, s0 = (res && S.at[res]) || null, s = s0 && s0.d <= ONB_TOUR_SEE * 2 ? s0 : null, q = { k, kg: n * (+W[k] || 0), far: s || { d: ONB_LOT_UNSEEN * cell, any: true }, here: (h && !h.cut && !h.land) ? h : null };
     out[k] = n;
     if (!res) return null;
-    if (!s && line * cell <= ONB_TOUR_SEE) all = true;   // 빈터 둘레가 화면에 다 와 있는데도 못 봄
+    if (!s && h && line * cell <= ONB_TOUR_SEE) all = true;   // 빈터 둘레가 화면에 와 있고 보이는 것이 있음(아무것도 안 보이면 빈터까지 마저 감)
     if (k === cf.cItem) L.unshift(q); else L.push(q);
   }
   if (!L.length || L[0].k !== cf.cItem) return null;
@@ -5645,7 +5645,7 @@ function onbLotFirst(I, cf, cost, lot, inLot) {
     const go = (to) => { const d = steps(p.any ? lot : p, to.any ? lot : to); t += ((d || Math.max(p.any ? p.d : 0, to.any ? to.d : 0) / cell) + on) / v(kg); on = 0; p = to; };
     for (const q of L.slice(0, j)) { if (!q.here) return Infinity; t += steps(p, q.here) / v(kg); kg += q.kg; p = q.here; }
     if (!j) go(lot);   // ★[T2445] 여기서 하나라도 모았으면 나머지 자연물로 바로 간다 — 종전은 빈터를 한 번 더 들르는 것으로 세어, 빈터 둘레에 선 손님에게도 "먼저 빈터로"가 짧았다
-    for (const q of L.slice(j).sort((a, b) => a.far.d - b.far.d)) { go(q.far); kg += q.kg; }   // ★[T2505] 어디 있는지 모르는 것은 빈터에서 다녀오는 것으로
+    for (const q of L.slice(j).sort((a, b) => a.far.d - b.far.d)) { go(q.far); kg += q.kg; }   // ★[T2505] 어디 있는지 모르는 것(`any`)은 쪽도 모르니 빈터까지의 걸음으로 건너가고, 거기서 빈터로 돌아오는 걸음만 더한다
     go(lot); return t;
   };
   const t0 = time(0);
@@ -5760,7 +5760,7 @@ function onbJoinGo(p, I, s, lot, inLot, K) {
   const full = (b) => { const o = Object.assign({}, b); for (const k of Object.keys(go)) o[k] = cost[k] | 0; return o; }, q = onbJoinPlan(Object.assign({}, I, { bag: full(I.bag), inv: full(I.inv) }), s, lot, inLot, K);
   if (!q || !q.claimStep) return p;
   const jo = (w, a, b) => (typeof vvJosa === 'function' ? vvJosa(w, a, b) : a), ko = (k) => (I.itemKo ? I.itemKo(k) : String(k)), L = Object.keys(go).map((k) => `${ko(k)} ${go[k]}개`), z = L.pop(), y = L.pop();
-  const S = I.lotSeen ? I.lotSeen() : null, via = (I.toolCfg || {}).via || {}, dim = S && Object.keys(go).some((k) => !S.at[(via[k] || {}).res]);   // [T2505] 본 적 없는 것은 어림이라 말도 그만큼만
+  const S = I.lotSeen ? I.lotSeen() : null, via = (I.toolCfg || {}).via || {}, dim = S && Object.keys(go).some((k) => { const o = S.at[(via[k] || {}).res]; return !(o && o.d <= ONB_TOUR_SEE * 2); });   // [T2505] 본 적 없는 것은 어림이라 말도 그만큼만
   q.lotFirst = true;
   q.guide = q.guide.concat([` 터를 잡을 때 모자란 ${y ? `${y}${jo(y, '과', '와')} ` : ''}${z}는 빈터 둘레에서 모으십시오. 여기서 모아 지고 가는 것보다 ${dim ? '대개 ' : ''}빠릅니다.`]);
   return q;

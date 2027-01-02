@@ -71,7 +71,7 @@ function sweep(src) {
 }
 function round(src) {   // ③ 둘레에 섬(나무를 못 봄 · 바위는 봄) · 나무가 곧게 안 닿아 길 답으로 도는 손님
   const C = seeded(src, NOTREE), at = (d, rest) => { const me = P(0, -d); C.fresh(); C.c.resources.clear(); C.put('tree', P(-4, -d - 60).x, P(-4, -d - 60).y); return C.plan(C.input(me, {}, rest == null ? 30 : rest)); };
-  const far = at(SEE + 100), near = at(SEE - 4), D = seeded(src, NOTREE), R = { reach: (k) => (k === 'tree' ? { ok: true, dir: '북쪽', n: 10, steps: 90 } : null), nearRes: () => null }, go = (d) => { D.fresh(); return D.plan(D.input(P(0, -d), {}, 30, R)); };
+  const far = at(SEE + 100), near = at(SEE - 4), D = seeded(src, NOTREE), R = { reach: (k) => (k === 'tree' ? { ok: true, dir: '북쪽', n: 10, steps: 90 } : null), nearRes: (t, o) => (o && o.many ? [] : { id: 'z', type: t[0], x: 0, y: 0, d: 90 * S32, cut: true }) }, go = (d) => { D.fresh(); return D.plan(D.input(P(0, -d), {}, 30, R)); };
   const bent = [SEE - 4, SEE + 6, SEE + 20, SEE + 40].map((d) => go(d).go); return { far: far.go, near: near.go, bent, gone: go(SEE * 5).go };
 }
 //   ④ 칸대로만 하는 손님 — 떠난 자리 곁과 길가에 나무 · 빈터 둘레 나무는 본 적이 없고 가면 있다
@@ -101,14 +101,14 @@ ok(['NOTREE', 'NOROCK', 'NONE'].every((k) => A[k].go && LAST.test(A[k].t) && A[k
 ok(A.ALL.go && /것보다 빠릅니다/.test(A.ALL.t), '① 다 본 손님에게는 종전 말');
 const B = sweep(LSRC); ok(UNSEEN > 0 && B.bad.length === 0 && B.goN > 40 && B.goN < B.n - 40, `② ${B.n}자리 — 못 본 것을 ${UNSEEN}걸음 밖으로 쳐 걷는 초가 짧은 쪽과 같음(먼저 빈터로 ${B.goN})`, J(B.bad.slice(0, 4)));
 const R = round(LSRC); ok(R.far && !R.near, '③ 둘레에 와서도 못 봤으면 보이는 것으로', J([R.far, R.near])); ok(R.bent.every((q) => !q) && R.gone, '③ 걷는 길로 둘레를 벗어나도 안 뒤집힘 · 아주 멀어지면 다시 빈터로', J([R.bent, R.gone]));
-const o1 = LB.swap(LSRC, 'far: s && s.d <= ONB_LOT_UNSEEN * cell ? s : { d: ONB_LOT_UNSEEN * cell, any: true }', 'far: s'), old = LB.swap(o1.src, '    if (!res) return null;\n    if (!s &&', '    if (!q.far) return null;\n    if (!s &&'), w1 = walk(LSRC), w0 = walk(old.src);
+const old = LB.swap(LSRC, '    if (!res) return null;\n    if (!s &&', '    if (!res || !s) return null;\n    if (!s &&'), w1 = walk(LSRC), w0 = walk(old.src);
 ok(w1.done && w1.turns <= 4 && w1.t < w0.t && w1.heavy < w0.heavy / 2, '④ 칸대로만 걸어 빈터에 섬 · 말이 안 뒤집힘 · 지고 걸은 초가 종전의 절반 밑', J([w1, w0]));
 const E = longer(LSRC); ok(!E.a && E.keep && !E.b && E.far, '⑤ 바위로 도는 길이 길어져도 빈터로 되돌리지 않음 · 아주 멀어지면 다시 셈', J(E));
 
 console.log('\n미끼');
-const s2 = LB.swap(LSRC, '{ d: ONB_LOT_UNSEEN * cell, any: true }', '{ d: 0, any: true }'), s3 = LB.swap(LSRC, 'if (!s && line * cell <= ONB_TOUR_SEE) all = true;', ''), s4 = LB.swap(LSRC, 'if (go && far > T.d + lot.r && Math.hypot(me.x - lot.x, me.y - lot.y) <= ONB_TOUR_SEE * ONB_LOT_BY) I.lotKeep().by = true;', '');
+const s2 = LB.swap(LSRC, '{ d: ONB_LOT_UNSEEN * cell, any: true }', '{ d: 0, any: true }'), s3 = LB.swap(LSRC, 'if (!s && h && line * cell <= ONB_TOUR_SEE) all = true;', ''), s4 = LB.swap(LSRC, 'if (go && far > T.d + lot.r && Math.hypot(me.x - lot.x, me.y - lot.y) <= ONB_TOUR_SEE * ONB_LOT_BY) I.lotKeep().by = true;', '');
 const q1 = choose(old.src), q2 = sweep(s2.src), q3 = round(s3.src), q4 = longer(s4.src);
-ok(o1.n === 1 && old.n === 1 && !q1.NOTREE.go && q1.ALL.go, '미끼 ㉠ 못 본 것 = 종전 칸 → ① 빨강 — 바꾼 자리 2곳', q1.NOTREE.item);
+ok(old.n === 1 && !q1.NOTREE.go && q1.ALL.go, '미끼 ㉠ 못 본 것 = 종전 칸 → ① 빨강 — 바꾼 자리 1곳', q1.NOTREE.item);
 ok(s2.n === 1 && q2.bad.length > 0, '미끼 ㉡ 빈터 한복판에 있다고 셈 → ② 빨강 — 바꾼 자리 1곳', q2.bad.length);
 ok(s3.n === 1 && (q3.near || q3.bent.some((q) => q)), '미끼 ㉢ 둘레에 와서도 모른다고 셈 → ③ 빨강 — 바꾼 자리 1곳', J(q3));
 ok(s4.n === 1 && (q4.a || q4.b), '미끼 ㉣ 길어진 길을 안 적음 → ⑤ 빨강 — 바꾼 자리 1곳', J(q4));
