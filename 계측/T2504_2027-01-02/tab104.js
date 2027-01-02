@@ -1,0 +1,15 @@
+#!/usr/bin/env node
+// [T2504] wait104.sh 산출 → 철마다 · 늦은 초마다: 제때 답이 온 손님과 다른 일로 끝난 마을 · 첫 집터까지의 분(고른 일의 분 + 돌아오는 걸음 + 붙든 초 — 그동안 모은 것은 안 쳐 줌) · 붙든 초 · 뒤집힘
+//   node tab104.js <out 폴더> [이름=한글,…]   ROWS=1 이면 다른 일로 끝난 마을을 적음
+'use strict';
+const fs = require('fs'), path = require('path'), D = process.argv[2], KO = Object.fromEntries((process.argv[3] || 'spring_1=봄 이튿날,spring_2=봄 사흘,summer_0=여름,autumn_0=가을,winter_0=겨울').split(',').map((x) => x.split('=')));
+const cost = (v, k) => { if (!k) return null; if (k[0] === 't') { const [a, b] = k.slice(2).split('|'), q = v.trip.find((z) => z.vid === +a && z.item === b); if (!q || !q.full) return null; const m = /^ore/.test(b) ? (q.full.arms || []).find((z) => z.how === '모아서 감') : q.full; return m && (m.ok || m.s) ? (m.s + (q.full.len || 0) / 2) / 60 : null; } const o = v.own.find((z) => z.item === k.slice(2)); return o && o.ok ? o.s / 60 : null; };
+const stay = (r) => { let n = 0; for (let i = 0; i < r.log.length; i++) if (r.log[i][1] === 'stay') n += ((r.log[i + 1] || [150])[0]) - r.log[i][0]; return n; };
+for (const [n, ko] of Object.entries(KO)) { const f = path.join(D, n + '.json'); if (!fs.existsSync(f)) continue; const V = Object.values(JSON.parse(fs.readFileSync(f)).V); console.log(`\n## ${ko} — 마을 ${V.length}`);
+  for (const m of ['ores', 'all']) { console.log(`\n${m === 'ores' ? '광석 답만 늦음' : '칸 물음이 다 늦음'}\n| 늦은 초 | 다른 일로 끝난 마을 앞 → 뒤 | 그 가운데 광석 ↔ 이웃 | 더 걸린 분 합 앞 → 뒤 | 뒤가 앞보다 30초 넘게 늦은 마을 | 붙든 마을 · 가장 긴 초 | 연장까지 만든 마을 | 두 번 넘게 뒤집힘 앞 → 뒤 | 칸 차례가 앞과 다른 마을 |\n|---|---|---|---|---|---|---|---|---|`);
+    for (const d of Object.keys(V[0].late[0][m])) { const c = [0, 0], oo = [0, 0], ex = [0, 0], fl = [0, 0]; let hold = 0, mx = 0, mk = 0, dif = 0, late = 0; const rows = [];
+      for (const v of V) { const G = [1, 0].map((i) => v.late[i][m][d]), base = v.late[0][m][0].end, b0 = cost(v, base), T = G.map((r) => { const q = cost(v, r.end); return q == null ? null : q + stay(r) / 60; });
+        G.forEach((r, i) => { if (r.end !== base) { c[i]++; if (/^o:ore|ore/.test(base || '') || /ore/.test(r.end || '')) oo[i]++; } if (T[i] != null && b0 != null) ex[i] += T[i] - b0; if (r.flip > 1) fl[i]++; });
+        const s = stay(G[1]); if (s) { hold++; mx = Math.max(mx, s); if (G[1].made.length) mk++; } if (JSON.stringify(G[0].log) !== JSON.stringify(G[1].log)) dif++; if (T[0] != null && T[1] != null && T[1] - T[0] > 0.5) { late++; rows.push(`늦음 ${v.name} ${G[0].end} ${T[0].toFixed(1)} → ${G[1].end} ${T[1].toFixed(1)}`); }
+        if (G[0].end !== base || G[1].end !== base) rows.push(`${v.name}: 제때 ${base}(${b0 == null ? '?' : b0.toFixed(1)}분) · 앞 ${G[0].end}(${T[0] == null ? '?' : T[0].toFixed(1)}) · 뒤 ${G[1].end}(${T[1] == null ? '?' : T[1].toFixed(1)})`); }
+      console.log(`| ${d === '999' ? '안 옴' : d} | ${c.join(' → ')} | ${oo.join(' → ')} | ${ex.map((x) => x.toFixed(1)).join(' → ')} | ${late} | ${hold} · ${mx} | ${mk} | ${fl.join(' → ')} | ${dif} |`); if (process.env.ROWS) for (const r of rows) console.log('   - ' + r); } } }
