@@ -33457,6 +33457,47 @@
    "core": true,
    "why": "core"
   },
+  "test-t2508-reed-known.js": {
+   "cls0": "가",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 0.3,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.2,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.2,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.2,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 0.2,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "가",
+   "cls": "가",
+   "maxSec": 0.3,
+   "same5": true,
+   "core": true,
+   "why": "core"
+  },
   "test-t721-apply.js": {
    "cls0": "나",
    "why0": "child_process",

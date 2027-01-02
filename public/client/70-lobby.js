@@ -929,9 +929,20 @@ function onbBareWhere(I, items) {
 function onbReedFar(I, K, s) {
   if (!I || !I.winterOff || !s || !s.reed || s.at) return null;
   const L = I.itemKo ? I.itemKo(s.item) : String(s.item), jo = (w, a, b) => (typeof vvJosa === 'function' ? vvJosa(w, a, b) : a);
-  const A = I.reach ? I.reach(ONB_REACH_REED) : null, head = `${L}${jo(L, '은', '는')} 물가 갈대에서 얻습니다. `;
+  const A = onbReedKeep(I.reach ? I.reach(ONB_REACH_REED) : null, I), head = `${L}${jo(L, '은', '는')} 물가 갈대에서 얻습니다. `;
   if (A && A.ok && A.here) return [`${head}여기가 갈대 물가입니다. `, K('E'), ONB_REED_ACT];
-  return [`${head}${onbReachTxt(I, ONB_REACH_REED, ONB_REED_NOUN) || onbLookTxt(I, ONB_REED_NOUN, s.cut, s.land)} 물가에 서서 `, K('E'), ONB_REED_ACT];
+  return [`${head}${onbReachTxt({ reach: () => A }, ONB_REACH_REED, ONB_REED_NOUN) || onbReedHome(I, A) || onbLookTxt(I, ONB_REED_NOUN, s.cut, s.land)} 물가에 서서 `, K('E'), ONB_REED_ACT];
+}
+// ★★[T2508 2027-01-02 · PM 카드] 마을 사이 들판에서는 서버가 칸 물음을 안 받는다(`out` — 마을 반지름 + 155걸음 밖). 그래도 아까 답을 들었거나 직접 벤 갈대 물가를 알면 그 자리의 쪽 · 걸음으로 답을 대신한다.
+//     뿌리(겨울 임업2 34 ~ 60분 · 보고/T2508): 터 나무 12개를 지고 돌괭이에 들 풀 둘이 없는데 칸이 "둘레에 보이는 갈대 물가가 없습니다. 조금 걸어 보십시오"라고만 해, 아는 갈대(200걸음 서쪽 · 빈터 곁)의 반대쪽으로 282걸음을 헤맸다. 그사이 식은 몸을 터 나무로 데우고 나무 셋을 베러 그 길을 되돌아왔다.
+//   아는 갈대가 없으면(새로 고침) 빈터 쪽으로 — 마을 둘레에 들면 서버가 다시 답한다. 빈터를 모르거나 제 터를 잡았으면 종전 글.
+//   ★외우지 않고 빈터 쪽만 말하는 꼴은 안 된다 — 마을 둘레 금에서 서버 답(갈대 쪽)과 빈터 쪽이 번갈아 떠 못 끝낸 손님이 는다(온 마을 봄 6 → 13 · 보고/T2508).
+function onbReedKeep(A, I) { const q = A && A.out && I && I.reedKnown ? I.reedKnown() : null; return q || A; }
+function onbReedHome(I, A) {
+  const L = A && A.out && I.state && !I.mySite && !I.myLot && !I.homeOwn ? I.state.lot : null, me = I.me, off = I.off || { x: 0, y: 0 }; if (!L || !Number.isFinite(L.x) || !me || !I.words || !(I.wordsCell > 0)) return '';
+  const dx = L.x + off.x - me.x, dy = L.y + off.y - me.y, W = onbLotWay(I), Q = I.reach ? I.reach(ONB_REACH_LOT) : null;
+  return `둘레에 보이는 ${ONB_REED_NOUN}가 없습니다. 빈터 쪽으로 가면서 찾으십시오. ` + (W && !W.none ? `빈터는 걸어서 모두 ${W.steps}걸음쯤입니다 — ${W.dir}으로 ${W.n}걸음 옮기십시오.`
+    : `${Q && Q.line ? '걸어서 닿는 ' : ''}빈터는 ${I.words(dx, dy)}으로 ${Math.max(1, Math.round(Math.hypot(dx, dy) / I.wordsCell))}걸음입니다.`);
 }
 // ★★[T2358 ㉡ · PM 카드] 도구 재료 잔가지도 낚싯대 재료 잔가지(`onbFishLadder`)와 같은 서버 칸 물음(`twig` — 그 칸에 서면 E 가 잔가지를 주는 가장 가까운 자리 · 땅 + 벽을 센 길)으로 말한다.
 //     뿌리(보고/T2353 §5): 겨울 어촌1 은 보이는 덤불이 물 건너뿐이라 돌괭이 잔가지 칸이 「곧게 걸어 닿지 않습니다. 조금 걸어 보십시오」로 4.0분 섰다.
@@ -3352,7 +3363,8 @@ function onbSelfFoodInputs(c) {
     cookRecipes: (typeof cookRecipes !== 'undefined' && cookRecipes) || null,
     cookJob: onbCookSeen(c), bakeGo: onbBakeGo, bakeAt: onbBakeAt, mealGo: onbMealGo, mealUp: onbMealUp, roadMeal: onbRoadMealOn, shoreGo: onbShoreGo, lineOut: typeof fishState !== 'undefined' && !!fishState,
     fireLand: () => { const m = (typeof myAbsPredicted !== 'undefined' && myAbsPredicted) || null; return !!m && !!onbLandAt(c, m.x, m.y, (typeof onbJoin !== 'undefined' && onbJoin && onbJoin.member) ? onbJoin.member.vid : null); },   // ★[T2436] 선 자리가 남의 마을 땅인가
-    reedWas: () => onbReach[ONB_REACH_REED] || null,   // ★[T2467 ㉲] 받아 둔 갈대 답(묻지 않음)
+    reedKnown: () => onbReedKnown(c),   // ★[T2508]
+    reedWas: () => { const A = onbReach[ONB_REACH_REED] || null; return (A && A.out && onbReedKnown(c)) || A; },   // ★[T2467 ㉲] 받아 둔 갈대 답(묻지 않음)
     fireSpot: (p, land) => onbFireSpot(c, p, land), coldGo: onbColdGo,   // ★[T2445] 그 자리 칸이 찼으면 모닥불을 놓을 가까운 빈 칸
     fishPile: onbFishPileIn(c),   // ★[T2399] 모아 굽기 셈에 드는 값
     cookHere: (() => { try { const N = (typeof myFacility !== 'undefined' && myFacility && myFacility.near) || null; return !!(N && N.kind === 'cook' && N.mine && N.hearth !== 'in' && !(N.fire && N.fire.lit === false)); } catch (e) { return false; } })(),   // ★[T2304] 지금 선 자리에서 요리 창이 열리는 불 곁(서버 `facility` 쪽지 · 내 것 · 마을 화덕은 누구나)
@@ -4123,6 +4135,7 @@ const ONB_REED_ACT = ' 키로 갈대를 베십시오(한 번에 풀 1개).';
 function onbReedTxt(L, jo) { return `${L}${jo(L, '은', '는')} 물가 갈대에서도 얻습니다. 물가에 서서 `; }
 const onbReedDry = new Map();   // 절대 칸 키 → 바닥 글 받은 때(클라 시계)
 function onbReedNote(text) {
+  if (/갈대 군락에서 .+ 주웠습니다/.test(String(text || ''))) { const q = (typeof myAbsPredicted !== 'undefined' && myAbsPredicted) || null, c = (typeof conns !== 'undefined' && typeof primaryZoneId !== 'undefined') ? conns.get(primaryZoneId) : null; if (q && c && c.meta) onbReedSeen(q.x - (c.meta.worldOffsetX || 0), q.y - (c.meta.worldOffsetY || 0)); return false; }   // ★[T2508] 벤 자리
   if (!/갈대 군락은\(는\) 다 훑었습니다/.test(String(text || ''))) return false;
   const me = (typeof myAbsPredicted !== 'undefined' && myAbsPredicted) || null;
   if (!me) return false;
@@ -4130,6 +4143,19 @@ function onbReedNote(text) {
   onbReedMemo = null;
   if (onbReach[ONB_REACH_REED]) onbReach[ONB_REACH_REED].cell = null;   // ★[T2467 ㉲] 서버 답도 이 자리에서 다시 묻는다 — 칸마다 한 번만 물어서, 다 벤 갈대 앞에서 "여기가 갈대 물가입니다"를 한 자리에서 48초 들었다
   return true;
+}
+// ★★[T2508] 아는 갈대 물가 — 서버가 걸어서 닿는다고 답한 자리와 직접 벤 자리(존 로컬 px · `onbWaters` 와 같이 이름 청크마다 하나). 다 벤 칸은 3분 뒤로(`onbReedDry`) · 그 자리에 와서도 답이 없으면 잊는다.
+const onbReeds = new Map();
+function onbReedSeen(x, y) { if (Number.isFinite(x) && Number.isFinite(y)) onbReeds.set((Math.floor(x / 32) >> 4) + '_' + (Math.floor(y / 32) >> 4), { x, y }); }
+function onbReedKnown(c) {   // 가장 가까운 것을 서버 답과 같은 꼴로 | null — 곧은 걸음
+  const me = (typeof myAbsPredicted !== 'undefined' && myAbsPredicted) || null, ox = (c && c.meta && c.meta.worldOffsetX) || 0, oy = (c && c.meta && c.meta.worldOffsetY) || 0, word = (typeof DirWord !== 'undefined' && DirWord && DirWord.dirWord) || null;
+  if (!me || !word) return null;
+  const x = me.x - ox, y = me.y - oy; let b = null, bd = Infinity;
+  for (const [k, w] of onbReeds) {
+    const d = Math.hypot(w.x - x, w.y - y) / 32; if (d <= 1) { onbReeds.delete(k); continue; }
+    if (d < bd && !(Date.now() - onbReedDry.get(Math.floor((w.x + ox) / 32) + ',' + Math.floor((w.y + oy) / 32)) < ONB_REED_DRY_MS)) { b = w; bd = d; }   // [T1310 클라 시계] 다 벤 칸을 3분 뒤로 미는 간격만
+  }
+  return b ? { kind: ONB_REACH_REED, ok: true, known: true, x, y, ex: b.x, ey: b.y, steps: Math.max(1, Math.round(bd)), dir: word(b.x - x, b.y - y) } : null;
 }
 let onbReedMemo = null;
 function onbReedNear(c) {
@@ -6126,6 +6152,7 @@ function onbReachTake(msg) {
     const c = (typeof conns !== 'undefined' && typeof primaryZoneId !== 'undefined') ? conns.get(primaryZoneId) : null;
     if (c && c.meta) onbResSeenNote('at' + msg.gx + ',' + msg.gy, ONB_REACH_ROCK, msg.gx + (c.meta.worldOffsetX || 0), msg.gy + (c.meta.worldOffsetY || 0));
   }
+  if (msg.kind === ONB_REACH_REED && msg.ok) onbReedSeen(msg.here ? +msg.x : +msg.ex, msg.here ? +msg.y : +msg.ey);   // ★[T2508]
   if (msg.kind === ONB_REACH_SPOT) onbRiverHear(msg);   // ★[T2457]
   if (msg.kind === ONB_REACH_HOME && msg.ok) onbOreAgain(msg.item);   // ★[T2473]
   const Q = onbReachAsk[msg.kind]; if (Q) Q.wait = false;
