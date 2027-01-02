@@ -28,7 +28,7 @@ function client(src) {
   const ANS = (one) => ({ ok: true, vid: 1, list: { ore_copper: null, ore_obsidian: { steps: 10, walk: 0.1, one, first: one, dug: 0 } } });
   const reset = () => { CLK.t += 1e6; run('onbMatOn = false; onbOreSaid = null; onbTrip = null; onbTripAt = 0; onbAskHeld = null; if (typeof onbStayAt !== "undefined") onbStayAt = null; for (const k of Object.keys(onbTripNo)) delete onbTripNo[k]; for (const k of Object.keys(onbHeard)) delete onbHeard[k]; onbHeard[1] = { day: 5, no: 0 }; onbState = { vid: 1 };'); X.window.__evGameDay = 5; };
   //   제품이 입력에 싣는 그 글 그대로(없으면 안 실린다)
-  const STAY = (/^ {4}oreStay: (.*?),   \/\/ ★\[T2504\]/m.exec(src) || [])[1] || 'undefined';
+  const STAY = (/^ {4}oreStay: (.*?),   \/\/ .*★\[T2504\]/m.exec(src) || [])[1] || 'undefined';
   const go = (o) => { CLK.t += 1000 * (o.dt == null ? 1 : o.dt);
     X.__I = Object.assign({ state: { vid: 1, contrib: 0, need: 1, siteLot: true, firstDone: false }, greet: { vid: 1, lines: ['', '', ''], quest: { item: 'ore_copper', remain: 1 } }, nearVid: o.near === undefined ? 1 : o.near, me, off: { x: 0, y: 0 }, anchor: (v) => V[v] || null, itemKo: (k) => KO[k] || k, words: () => '남쪽', wordsCell: 32, wordsNear: 1, toolCfg: TC,
       recipes: RC, bldRecipes: {}, cookRecipes: {}, foodFx: { food: { hunger: 40 } }, bodyNeed: { thirst: 0, hunger: 0, cold: 0 }, hunger: 90, fed: true, bag: {}, weights: {}, carry: { kg: 0, cap: 25, mv: 1 }, heard: { day: X.window.__evGameDay, of: run('onbHeard') },
