@@ -28,7 +28,7 @@ const Z = fs.readFileSync(path.join(ROOT, 'server', 'zone.js'), 'utf8'), V = fs.
   const a = Z.indexOf('function _t1372SSApply('), b = Z.indexOf('\nfunction ', a + 10), seg = Z.slice(a, b);
   ok(a > 0 && seg.includes(FIX) && seg.indexOf(FIX) < seg.indexOf('for (const k of Object.keys(r))'), '표 되살림이 칸에 걸기 앞에서 마을 몸의 `t2063Exact` 를 본다');
   ok(Z.split(FIX).length === 2, '미끼 자리 한 곳');
-  ok(/_t1340UnpackObj\(b, S\.\$all, C\); _t1340Stat\.bodies\+\+; _t2063Ex\.add\(b\);/.test(V) && /t2063Exact: \(p\) => _t2063Ex\.has\(p\)/.test(V), 'villages 가 `$all` 로 되살린 몸을 적고 내보낸다');
+  ok(/_t1340UnpackObj\(b, S0\.\$all, C\); _t1340Stat\.bodies\+\+; _t2063Ex\.add\(b\);/.test(V) && /t2063Exact: \(p\) => _t2063Ex\.has\(p\)/.test(V), 'villages 가 `$all` 로 되살린 몸을 적고 내보낸다');
 }
 
 const TMP = require('./lib-tmp').dir('t2063');
