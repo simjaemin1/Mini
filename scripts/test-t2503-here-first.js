@@ -41,6 +41,10 @@ const real = (src) => REAL.filter(([, I, w]) => ((client(src).plan(I) || {}).btn
 REAL.forEach(([n, I, w]) => { const p = client(LSRC).plan(I); ok(!rg.includes(n), `${n} → ${w ? '움집 올리기' : '몸이 먼저'}`, p && p.item); });
 { const p = client(LSRC).plan(AT({ hunger: 2 })), q = client(LSRC).plan(AT({ hunger: 2 }, { mySite: null, myHut: true, bag: {} })); ok(/배는 그다음에/.test(p.guide.map((x) => x.k || x).join('')) && !!q.body, '① 까닭 한 줄을 붙이고 · 집이 서면 바로 먹는 칸', q.item); }
 
+//   나머지 일도 진짜 칸 차례로(지은 칸 말고 제품이 낸 칸) — 급하지 않을 때와 같은 일이 서야 한다
+const OTHER = [['터파기', { mySite: null, bag: { pillar: 2 } }], ['마을 가입', { state: { vid: 1 }, join: { offer: 1 }, nearVid: 1, anchor: () => O, mySite: null, myLot: null, myLot9: null }], ['터 잡기', { mySite: null, myLot: null, myLot9: null, inLot: true, bag: FL.cost, inv: FL.cost }], ['이엉 만들기', { bag: { fiber: 12 } }]];
+for (const [n, o] of OTHER) { const at = (B) => (client(LSRC).plan(AT(B, o)) || {}).item, c = at({}), r = [{ hunger: 2 }, { thirst: 2 }, { cold: 2 }].map(at); ok(c && r.every((x) => x === c) && !/찾기|피우기/.test(c), `① ${n} — 배고픔 · 목마름 · 추위 2단계에도 먼저`, J([c, ...r])); }
+
 const HUT = { stage: 'build', homeStep: true, item: '이엉 얹기', btn: 'hut', noun: '움집터', guide: ['움집'] }, WALK = (d, o) => Object.assign({}, HUT, { btn: undefined, target: E(d) }, o), BODY = [
   ['② 배고픔 2단계', [hu(2), HUT, eat()], true], ['② 배고픔 3단계', [hu(3), HUT, eat()], false], ['② 배고픔 2 · 추위 3단계', [hu(2, { bodyNeed: { hunger: 2, cold: 3 } }), HUT, eat()], false],
   ['② 먹을 것이 손에 있음', [hu(2), HUT, eat({ food: 'food', btn: undefined })], false], ['② 물이 바로 곁', [{ bodyNeed: { thirst: 2 }, water: () => ({ adj: true }) }, HUT, sip], false], ['② 물이 멂', [{ bodyNeed: { thirst: 2 }, water: () => ({ x: 1, y: 1 }) }, HUT, sip], true], ['② 추위 · 불이 멂', [{ bodyNeed: { cold: 2 } }, HUT, warm], true],
