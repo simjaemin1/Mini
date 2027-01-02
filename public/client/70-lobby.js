@@ -935,10 +935,11 @@ function onbReedFar(I, K, s) {
 }
 // ★★[T2508 2027-01-02 · PM 카드] 마을 사이 들판에서는 서버가 칸 물음을 안 받는다(`out` — 마을 반지름 + 155걸음 밖). 그래도 아까 답을 들었거나 직접 벤 갈대 물가를 알면 그 자리의 쪽 · 걸음으로 답을 대신한다.
 //     뿌리(겨울 임업2 34 ~ 60분 · 보고/T2508): 터 나무 12개를 지고 돌괭이에 들 풀 둘이 없는데 칸이 "둘레에 보이는 갈대 물가가 없습니다. 조금 걸어 보십시오"라고만 해, 아는 갈대(200걸음 서쪽 · 빈터 곁)의 반대쪽으로 282걸음을 헤맸다. 그사이 식은 몸을 터 나무로 데우고 나무 셋을 베러 그 길을 되돌아왔다.
-//   아는 갈대가 없으면(새로 고침) 빈터 쪽으로 — 마을 둘레에 들면 서버가 다시 답한다. 둘 다 모르면 종전 글.
+//   아는 갈대가 없으면(새로 고침) 빈터 쪽으로 — 마을 둘레에 들면 서버가 다시 답한다. 빈터를 모르거나 제 터를 잡았으면 종전 글.
+//   ★외우지 않고 빈터 쪽만 말하는 꼴은 안 된다 — 마을 둘레 금에서 서버 답(갈대 쪽)과 빈터 쪽이 번갈아 떠 못 끝낸 손님이 는다(온 마을 봄 6 → 13 · 보고/T2508).
 function onbReedKeep(A, I) { const q = A && A.out && I && I.reedKnown ? I.reedKnown() : null; return q || A; }
 function onbReedHome(I, A) {
-  const L = A && A.out && I.state ? I.state.lot : null, me = I.me, off = I.off || { x: 0, y: 0 }; if (!L || !Number.isFinite(L.x) || !me || !I.words || !(I.wordsCell > 0)) return '';
+  const L = A && A.out && I.state && !I.mySite && !I.myLot && !I.homeOwn ? I.state.lot : null, me = I.me, off = I.off || { x: 0, y: 0 }; if (!L || !Number.isFinite(L.x) || !me || !I.words || !(I.wordsCell > 0)) return '';
   const dx = L.x + off.x - me.x, dy = L.y + off.y - me.y, W = onbLotWay(I), Q = I.reach ? I.reach(ONB_REACH_LOT) : null;
   return `둘레에 보이는 ${ONB_REED_NOUN}가 없습니다. 빈터 쪽으로 가면서 찾으십시오. ` + (W && !W.none ? `빈터는 걸어서 모두 ${W.steps}걸음쯤입니다 — ${W.dir}으로 ${W.n}걸음 옮기십시오.`
     : `${Q && Q.line ? '걸어서 닿는 ' : ''}빈터는 ${I.words(dx, dy)}으로 ${Math.max(1, Math.round(Math.hypot(dx, dy) / I.wordsCell))}걸음입니다.`);

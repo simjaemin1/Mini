@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 // @regress
-// @bait 9
+// @bait 10
 // === scripts/test-t2508-reed-known.js — 마을 사이 들판에서도 아는 갈대 물가 쪽을 말한다 (T2508) ===
 // ★왜 [지시 T2508 · 보고/T2504 안 고친 흠] 겨울 임업2 손님이 터 나무를 지고 돌괭이에 들 풀 둘이 없는데, 마을 사이라 서버가 칸 물음을 안 받자(`out`) 칸이 "조금 걸어 보십시오"라고만 했다.
 //   손님은 아는 갈대의 반대쪽으로 282걸음을 헤맸고, 그사이 식은 몸을 터 나무로 데운 뒤 나무를 베러 그 길을 되돌아왔다.
 // 제품 칸(`onbReachTake` · `onbReedNote` · `onbReedKnown` · `onbReedFar` · 입력 두 줄)을 vm 에 그대로 올려 부른다. 시계는 하네스가 준다.
-//   ① 아까 들은 답 · 직접 벤 자리 → 그 쪽 · 걸음  ② 둘이면 가까운 것 · 다 벤 칸은 3분 건너뜀  ③ 그 자리에 오면 잊고 · 모르면 빈터 쪽 · 빈터도 모르면 종전 글
+//   ① 아까 들은 답 · 직접 벤 자리 → 그 쪽 · 걸음  ② 둘이면 가까운 것 · 다 벤 칸은 3분 건너뜀  ③ 그 자리에 오면 잊고 · 모르면 빈터 쪽 · 빈터도 모르거나 제 터를 잡았으면 종전 글
 //   ④ 서버가 답하는 곳(있음 · 없음) · 산딸기 철은 종전 그대로  ⑤ 아까 답을 읽는 칸(`reedWas`)도 아는 갈대로
-// 미끼: ㉠ 종전(답 대신 안 씀) → ① · ㉡ 들은 답을 안 적음 → ① · ㉢ 벤 자리를 안 적음 → ① · ㉣ 늦게 안 것을 고름 → ② · ㉤ 다 벤 칸을 안 건너뜀 → ② · ㉥ 와서도 안 잊음 → ③ · ㉦ 빈터를 안 말함 → ③ · ㉧ "없음"에도 대신함 → ④ · ㉨ `reedWas` 를 안 고침 → ⑤
+// 미끼: ㉠ 종전(답 대신 안 씀) → ① · ㉡ 들은 답을 안 적음 → ① · ㉢ 벤 자리를 안 적음 → ① · ㉣ 늦게 안 것을 고름 → ② · ㉤ 다 벤 칸을 안 건너뜀 → ② · ㉥ 와서도 안 잊음 → ③ · ㉦ 빈터를 안 말함 → ③ · ㉩ 제 터를 잡아도 빈터 → ③ · ㉧ "없음"에도 대신함 → ④ · ㉨ `reedWas` 를 안 고침 → ⑤
 'use strict';
 const path = require('path'), fs = require('fs'), vm = require('vm'), LB = require('./lib-bait');
 const ROOT = path.join(__dirname, '..'), rd = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8'), J = JSON.stringify, DW = require(path.join(ROOT, 'public/dir-word.js'));
@@ -30,7 +30,7 @@ function client(src) {
   fresh(); at(120, 100); yes(100, 100); at(300, 100); OUT(); r.heard = say(lot);
   fresh(); at(100, 100); r.took = cut(); at(100, 150); OUT(); r.cut = say(lot);
   fresh(); at(200, 100); yes(260, 100); yes(150, 100); yes(320, 100); OUT(); r.two = say(); at(150, 102); run('onbReedDry.set("' + (2000 + 150) + ',' + (3000 + 100) + '", Date.now())'); at(200, 100); OUT(); r.dry = say(); CLK.t += 179000; r.dry2 = say(); CLK.t += 2000; r.wet = say();
-  fresh(); at(200, 100); yes(150, 100); at(150, 100); OUT(); r.came = say(lot); at(160, 60); OUT(); r.gone = say(lot); r.blind = say(); r.leg = [{ ok: true, line: true }, { ok: true, dir: '남쪽', n: 30, steps: 90, x: me.x - OX, y: me.y - OY }, { ok: false }].map((lotA) => (/찾으십시오\. (.*?) 물가에 서서/.exec(say(Object.assign({ lotA }, lot))) || [])[1]);
+  fresh(); at(200, 100); yes(150, 100); at(150, 100); OUT(); r.came = say(lot); at(160, 60); OUT(); r.gone = say(lot); r.blind = say(); r.own = [{ mySite: { x: 1, y: 1 } }, { myLot: { x: 1, y: 1 } }, { homeOwn: true }].map((o) => say(Object.assign(o, lot))); r.leg = [{ ok: true, line: true }, { ok: true, dir: '남쪽', n: 30, steps: 90, x: me.x - OX, y: me.y - OY }, { ok: false }].map((lotA) => (/찾으십시오\. (.*?) 물가에 서서/.exec(say(Object.assign({ lotA }, lot))) || [])[1]);
   fresh(); at(200, 100); yes(150, 100); r.ok = say(lot); take({ ok: false, x: 1, y: 1 }); r.no = say(lot); OUT(); r.summer = say({ winterOff: false });
   const W = inp('reedWas'); r.was = W ? W() : null; take({ ok: false, x: 1, y: 1 }); r.was2 = W ? W() : null;
   return r;
@@ -40,7 +40,7 @@ const W0 = DW.dirWord(-1, 0), E0 = DW.dirWord(1, 0), N0 = DW.dirWord(0, -1);
 const T = {
   a: (r) => GO(W0, 200).test(r.heard) && GO(N0, 50).test(r.cut) && r.took === false && !/조금 걸어|빈터/.test(r.heard + r.cut),
   b: (r) => GO(W0, 50).test(r.two) && GO(E0, 60).test(r.dry) && GO(E0, 60).test(r.dry2) && GO(W0, 50).test(r.wet),
-  c: (r) => /갈대 물가가 없습니다\. 빈터 쪽으로 가면서 찾으십시오\. 빈터는 [^.]+으로 64걸음입니다\. 물가에 서서 \[E\]/.test(r.came) && new RegExp(`빈터는 ${W0}으로 60걸음`).test(r.gone) && !/조금 걸어/.test(r.came + r.gone) && OLD.test(r.blind) && r.leg[0] === `걸어서 닿는 빈터는 ${W0}으로 60걸음입니다.` && r.leg[1] === '빈터는 걸어서 모두 90걸음쯤입니다 — 남쪽으로 30걸음 옮기십시오.' && r.leg[2] === `빈터는 ${W0}으로 60걸음입니다.`,
+  c: (r) => /갈대 물가가 없습니다\. 빈터 쪽으로 가면서 찾으십시오\. 빈터는 [^.]+으로 64걸음입니다\. 물가에 서서 \[E\]/.test(r.came) && new RegExp(`빈터는 ${W0}으로 60걸음`).test(r.gone) && !/조금 걸어/.test(r.came + r.gone) && [r.blind].concat(r.own).every((t) => OLD.test(t) && !/빈터/.test(t)) && r.leg[0] === `걸어서 닿는 빈터는 ${W0}으로 60걸음입니다.` && r.leg[1] === '빈터는 걸어서 모두 90걸음쯤입니다 — 남쪽으로 30걸음 옮기십시오.' && r.leg[2] === `빈터는 ${W0}으로 60걸음입니다.`,
   d: (r) => GO('북쪽', 9).test(r.ok) && OLD.test(r.no) && r.summer === '(칸 없음)',
   e: (r) => !!r.was && r.was.ok === true && r.was.steps === 50 && r.was.ex === P(150, 100).x && !!r.was2 && r.was2.ok === false,
 };
@@ -61,6 +61,7 @@ r = bait('if (d < bd && !(Date.now() - onbReedDry', 'if (!(Date.now() - onbReedD
 r = bait("< ONB_REED_DRY_MS)) { b = w;", '< 0)) { b = w;', T.b); ok(r[0], '미끼 ㉤ 다 벤 칸을 안 건너뜀 → ② 빨강 — 바꾼 자리 1곳', r[1]);
 r = bait('if (d <= 1) { onbReeds.delete(k); continue; }', '', T.c); ok(r[0], '미끼 ㉥ 와서도 안 잊음 → ③ 빨강 — 바꾼 자리 1곳', r[1]);
 r = bait(' || onbReedHome(I, A) || ', ' || ', T.c); ok(r[0], '미끼 ㉦ 빈터를 안 말함 → ③ 빨강 — 바꾼 자리 1곳', r[1]);
+r = bait('A.out && I.state && !I.mySite && !I.myLot && !I.homeOwn ?', 'A.out && I.state ?', T.c); ok(r[0], '미끼 ㉩ 제 터를 잡아도 빈터 → ③ 빨강 — 바꾼 자리 1곳', r[1]);
 r = bait('const q = A && A.out && I && I.reedKnown ?', 'const q = A && !A.ok && I && I.reedKnown ?', T.d); ok(r[0], '미끼 ㉧ 서버가 "없음"이라 해도 대신함 → ④ 빨강 — 바꾼 자리 1곳', r[1]);
 r = bait('return (A && A.out && onbReedKnown(c)) || A; },', 'return A; },', T.e); ok(r[0], '미끼 ㉨ 아까 답을 읽는 칸을 안 고침 → ⑤ 빨강 — 바꾼 자리 1곳', r[1]);
 console.log(`\n${fail ? '✗' : '✓'} ${pass} 통과 · ${fail} 실패`); process.exit(fail ? 1 : 0);
