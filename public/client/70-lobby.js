@@ -2693,7 +2693,31 @@ function onbDoorFirst(I, K, s, q, ctx) {
   if (no && !(I.trip && !I.trip.back) && !(((I.bodyNeed || {}).hunger | 0) >= 1) && !onbToolHas(I, ['pickaxe'], false)) { const aa = onbAskAgain(I, s); if (aa) return aa; }
   const lf = onbLateFirst(I, K, s, !!(q.late || q.oreFirst));
   if (F && F.same && lf && (lf.tripStep || lf.askTrip)) return null;   // ★[T2474] 이웃보다 이 광석이 빨리 끝난다
+  const sy = onbOreStay(I, K, s, q, lf); if (sy) return sy;   // ★[T2504]
   return onbDoorTail(I, s, lf, q);   // 문 여는 길이 없으면 종전대로 그 광석(하루치 모으기는 여러 날짜리 앞에서만 · T2407)
+}
+// ★★[T2504 2027-01-02 · PM 카드] 제 마을 광석 부탁의 길 답이 아직 안 왔으면 먼 이웃(600걸음 넘음)으로 나서지 않는다 — 그동안은 어느 쪽을 골라도 드는 연장부터 만든다.
+//     왜(보고/T2503 4절 · 보고/T2504): 총 분 견줌(`onbAskFast`)은 답이 와야 서고, 떠난 손님은 다시 견주지 않는다. 느린 상자에서 답이 34 ~ 50초 걸리자 겨울 광산4 가 제 마을 흑요석(다 더해 19분)을 두고 1,258걸음 밖 나무(25분)로 떠나 한 시간 안에 집을 못 지었다.
+//     돌아세우는 길보다 이쪽이 짧다 — 떠난 뒤 30초면 60걸음을 되걷지만 연장은 버리는 걸음이 없다. 한 마을 · 들은 날 하나에 `ONB_STAY_MS` 까지만 기다린다(답이 끝내 안 오면 종전대로 떠난다). 답이 제때 온 손님은 이 칸을 안 본다.
+const ONB_STAY_STEPS = 600, ONB_STAY_MS = 90000;   // 걸음 · 기다리는 상한(재어 본 가장 늦은 답 66초)
+let onbStayAt = null;   // { vid, hd, t } — 처음 붙든 때
+const onbStayKey = (heard, vid) => { const h = heard && heard.of ? heard.of[vid] : null; return h ? h.day : null; };
+function onbStayLeft(heard, vid, now) { const A = onbStayAt; return A && A.vid === vid && A.hd === onbStayKey(heard, vid) ? Math.max(0, ONB_STAY_MS - (now - A.t)) : ONB_STAY_MS; }
+function onbOreStay(I, K, s, q, p) {   // p = 지금 그릴 칸 → 붙드는 칸 | null(p 그대로)
+  const T = p && p.trip; if (!q.oreWait || !T || T.back || T.ore || !(I.oreStay > 0)) return null;
+  const r = onbTripNbr(I, s.vid).find((x) => x && x.vid === T.vid && x.item === T.item); if (!r || !(+r.steps > ONB_STAY_STEPS)) return null;
+  const v = I.anchor ? I.anchor(s.vid) : null, head = `${v && v.name ? `${v.name} 마을 ` : ''}부탁은 광석입니다. 광맥까지 가는 길을 알아보는 중입니다. `, mark = { oreWait: true, oreStay: true, qVid: s.vid };
+  const tp = onbNoTreeFor(I, ONB_REACH_TREE) ? null : onbToolPlan(Object.assign({}, I, { need: { tool: 'pickaxe' } }));
+  if (tp) {
+    if (tp.step && tp.step.do === 'gather' && tp.step.res) {
+      const a = I.nearRes ? I.nearRes([tp.step.res]) : null, noun = I.itemKo ? I.itemKo(tp.step.res) : String(tp.step.res);
+      if (a && !a.cut && !a.land) { tp.target = { x: a.x, y: a.y }; tp.noun = noun; } else tp.guide = tp.guide.concat([' ' + onbLookTxt(I, noun, !!(a && a.cut), a && a.land, tp.step.res)]);
+    }
+    tp.guide = [`${head}그동안 연장부터 만드십시오. `].concat(tp.guide); tp.toolFor = 'ore';
+    return Object.assign(tp, mark);
+  }
+  const f = onbGuestFood(I, K); if (f) return Object.assign(f, mark);
+  return Object.assign({ stage: 'quest', item: '광맥 찾기', target: null, guide: [`${head}잠시만 기다리십시오.`] }, mark);
 }
 //     그 걸음 끝에 붙는 까닭 한 줄(빈터까지 몇 번 · 미뤄 둔 광석 부탁) — 먹을 것 · 돌아오는 길에는 안 붙인다
 function onbDoorTail(I, s, p, q) {
@@ -2724,6 +2748,7 @@ let onbAskHeld = null;   // ★[T2474] 지금 권하고 있는 부탁(o:품목 �
 let onbOreSaid = null;   // ★[T2427] 광석 걸음을 말한 마을 — 그 뒤 다시 묻는 동안은 딴 일로 안 되돌린다
 function onbIdleNote(p, I) {
   const now = Date.now(), home = I && I.state ? I.state.vid : null;   // [T1310 클라 시계] 게시판을 본 때와 견줄 때만
+  if (p && p.oreStay && !(onbStayAt && onbStayAt.vid === home && onbStayAt.hd === onbStayKey(I.heard, home))) onbStayAt = { vid: home, hd: onbStayKey(I.heard, home), t: now };   // ★[T2504]
   if (p && home != null && !p.oreWait && !p.trip && onbIsOre(p.qItem)) onbOreSaid = home;
   if (p && p.trip && !p.trip.back) onbAskHeld = `t:${onbTripKey(p.trip.vid, p.trip.item)}`;   // ★[T2474]
   else if (p && !p.oreWait && p.qItem && p.qVid === home) { const b = I.boards ? I.boards(home) : null, r = ((b && b.rows) || []).find((x) => x && (x.item === p.qItem || (Array.isArray(x.give) && x.give.indexOf(p.qItem) >= 0))); onbAskHeld = `o:${r ? r.item : p.qItem}`; }
@@ -3985,6 +4010,7 @@ function onbNextInputs() {
     waterWas: () => onbWaterWas((typeof myAbsPredicted !== 'undefined' && myAbsPredicted) || null, 32),   // ★[T2400] 아까 마신(들은) 물가
     foodFx: (typeof foodEffects !== 'undefined' && foodEffects) || null,
     boardFood: () => onbBoardFood(),
+    oreStay: onbState ? onbStayLeft({ of: onbHeard }, onbState.vid, Date.now()) : 0,   // [T1310 클라 시계] 기다린 간격만 ★[T2504] 광석 답을 더 기다릴 수 있는 ms
     heard: { day: onbHeardDay(), of: onbHeard },   // ★[T2447] 마지막 하루 마감 · 마을 부탁을 들은 날
     boards: (vid) => onbBoards[vid] || null,   // ★[T2188] 받은 게시판 줄(마을마다 · 서버 판 그대로)
     // ★[T2173] 추위 걸음 — 본 칸의 타는 모닥불 · 지붕 아래(서버 `weather.indoor`)(전부 이미 받은 것 · 읽기만)
@@ -6135,6 +6161,8 @@ function onbReachGet(c, kind, item, vid, n) {   // n = 모자란 수(★[T2412] 
   const cell = Math.floor((myAbsPredicted.x - ox) / 32) + ',' + Math.floor((myAbsPredicted.y - oy) / 32);
   const A = onbReach[kind], Q = onbReachAsk[kind], now = Date.now();   // [T1310 클라 시계] 다시 물을 간격만
   const other = vid != null && !!A && A.vid !== vid;
+  //   ★[T2504] 그 마을 게시판을 막 물었으면 광석은 판이 온 뒤에 한꺼번에 — 종전엔 촌장이 말한 하나로 먼저 물었고, 서버는 한 손님의 같은 물음을 하나만 받아 그 답이 올 때까지 진짜 물음(게시판의 넷)이 버려졌다(느린 상자에서 답이 40 ~ 70초)
+  if (kind === ONB_REACH_ORES && vid != null && !onbBoards[vid] && onbBoardAsk && onbBoardAsk.vid === vid && now - onbBoardAsk.t < ONB_BOARD_ASK_MS) return A || null;
   const old = ((kind === ONB_REACH_ORES && A && A.list && A.item === item && !other) || (kind === ONB_REACH_TIDAL && A && !A.ok && !A.out)) && Q && now - Q.t < ONB_BOARD_STALE_MS;   // ★[T2374] 갯벌 "없음"도 같은 박자   // ★[T2366] 광석 차례는 칸마다가 아니라 게시판과 같은 박자로 다시 묻는다(끝까지 도는 찾기라 줄을 채운다)
   if (!old && (!A || A.cell !== cell || (item && A.item !== item) || other) && (!Q || (Q.wait ? now - Q.t >= ONB_BOARD_ASK_MS : now - Q.t >= ((A && +A.gap) || 0)))) {
     onbReachAsk[kind] = { t: now, wait: true };
