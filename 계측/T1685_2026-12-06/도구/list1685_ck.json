@@ -1,0 +1,35 @@
+[
+ {
+  "tag": "ck_on",
+  "seed": 1020,
+  "days": 40,
+  "heap": 4608,
+  "env": {
+   "T1404_DEN_ROUTE": "1",
+   "T1404_GANG_FORAGE": "1",
+   "T1404_GANG_SIZE": "1",
+   "T1404_RAID_LURK": "1",
+   "T1460_DEN_LAND": "1",
+   "T1331_BEAST_BODY": "1",
+   "T1297_BIRTH_FOOD": "1",
+   "T1306_BIRTH_GRADE": "1"
+  }
+ },
+ {
+  "tag": "ck_off",
+  "seed": 1020,
+  "days": 40,
+  "heap": 4608,
+  "env": {
+   "T1404_DEN_ROUTE": "1",
+   "T1404_GANG_FORAGE": "1",
+   "T1404_GANG_SIZE": "1",
+   "T1404_RAID_LURK": "1",
+   "T1460_DEN_LAND": "1",
+   "T1331_BEAST_BODY": "1",
+   "T1297_BIRTH_FOOD": "1",
+   "T1306_BIRTH_GRADE": "1",
+   "T1685X_OFF": "1"
+  }
+ }
+]
