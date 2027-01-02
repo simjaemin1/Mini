@@ -31068,25 +31068,25 @@
     },
     {
      "rc": 0,
-     "secs": 0.3,
+     "secs": 0.4,
      "green": true,
      "fails": []
     },
     {
      "rc": 0,
-     "secs": 0.3,
+     "secs": 0.4,
      "green": true,
      "fails": []
     },
     {
      "rc": 0,
-     "secs": 0.3,
+     "secs": 0.4,
      "green": true,
      "fails": []
     },
     {
      "rc": 0,
-     "secs": 0.3,
+     "secs": 0.4,
      "green": true,
      "fails": []
     }
@@ -33371,6 +33371,47 @@
    "dyn": "가",
    "cls": "가",
    "maxSec": 0.6,
+   "same5": true,
+   "core": true,
+   "why": "core"
+  },
+  "test-t2505-lot-unseen.js": {
+   "cls0": "가",
+   "runs": [
+    {
+     "rc": 0,
+     "secs": 1.9,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 2,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 2.1,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 1.9,
+     "green": true,
+     "fails": []
+    },
+    {
+     "rc": 0,
+     "secs": 2.2,
+     "green": true,
+     "fails": []
+    }
+   ],
+   "dyn": "가",
+   "cls": "가",
+   "maxSec": 2.2,
    "same5": true,
    "core": true,
    "why": "core"

@@ -6,7 +6,7 @@
 // 클라(vm · 제품 글자 · 무게와 곡선은 서버 표):
 //   ① 화면의 무게 곡선 = 서버 `carry.js`(한도의 0 ~ 5배)
 //   ② 빈터 둘레 기억 — 마을 땅 · 물가 · 벽 너머를 빼고 가장 가까운 것 · 떠난 뒤에도 남음 · 다시 가 보니 베였으면 다음 것
-//   ③ 고름 — 멀면 빈터로(글 · 목표 = 빈터) · 가까우면 종전 칸 · 기억이 없거나 바위를 못 봤거나 도구를 만드는 걸음이거나 길이 없으면 종전 칸
+//   ③ 고름 — 멀면 빈터로(글 · 목표 = 빈터) · 가까우면 종전 칸 · 빈터를 아예 안 봤거나 도구를 만드는 걸음이면 종전 칸 · 바위만 못 봤으면 둘레 어딘가에 있는 것으로 셈(T2505)
 //   ④ 셈 — 거리 · 짐 · 이미 가진 것을 바꿔 가며, 하네스가 따로 센 "걷는 초가 짧은 쪽"과 같음 · 먼 데서는 거리를 늘려도 한 번만 바뀜
 //   ⑤ 이미 진 몫은 버리라 하지 않고 모자란 몫만 말함 · 다 가졌으면 종전 글 · 내려놓은 터 재료가 있으면 줍기가 먼저(T2421)
 //   ⑥ 걷기 — 칸대로만 하는 손님이 길가에 나무가 서 있어도 말이 뒤집히지 않고 빈터 둘레에서 모아 빈터에 섬 · 지고 걸은 초가 종전보다 짧음
@@ -105,12 +105,12 @@ ok(A.go.go && A.go.at && A.go.at.x === LOT.x && /빈터는 .*500걸음/.test(A.g
 ok(A.way.go && /모두 596걸음쯤입니다 — 남쪽으로 30걸음/.test(A.way.t) && !A.way.at, '③ 돌아가는 길은 서버 답 그대로(T2424)', A.way.t);
 ok(A.none.go && /길을 찾지 못했습니다/.test(A.none.t) && /빈터 둘레에서 모으십시오/.test(A.none.t), '③ 서버가 길을 못 찾아도(멀면 자주 그렇다) 여기서 모으라고 뒤집지 않음', A.none.t);
 ok(A.eq.go, '③ 도구가 가방에 있으면 손에 드는 것은 빈터 둘레에서');
-ok(!A.h.go && A.h.cItem === 'wood' && !A.make.go && !A.noRock.go && !A.noSeen.go, '③ 가까운 제 마을 · 도구 만드는 걸음 · 바위를 못 봄 · 본 적 없음 = 종전 칸', J([A.h.item, A.make.item, A.noRock.item, A.noSeen.item]));
+ok(!A.h.go && A.h.cItem === 'wood' && !A.make.go && A.noRock.go && !A.noSeen.go, '③ 가까운 제 마을 · 도구 만드는 걸음 · 본 적 없음 = 종전 칸 · 바위만 못 봤으면 그래도 빈터로(T2505)', J([A.h.item, A.make.item, A.noRock.item, A.noSeen.item]));
 const B = sweep(LSRC); ok(B.bad.length === 0 && B.goN > 40 && B.goN < B.n - 40, `④ ${B.n}자리 — 걷는 초가 짧은 쪽과 같음(먼저 빈터로 ${B.goN})`, J(B.bad.slice(0, 4))); ok(B.flips === 0, '④ 70걸음부터는 거리를 늘려도 답이 한 번만 바뀜');
 const D = carried(LSRC);
 ok(D.part.go && /나무 7개와 돌 8개는/.test(D.part.t) && D.one.go && /모자란 돌 6개는/.test(D.one.t) && !D.full.go && /빈터는/.test(D.full.t) && [D.part, D.one].every((q) => !q.p.dropLot), '⑤ 이미 진 몫은 두고 모자란 몫만 · 다 가졌으면 종전 글', D.part.t);
 ok(D.drop.go && D.pile.item === '내려놓은 터 재료 줍기', '⑤ 내려놓은 터 재료가 있으면 줍기가 먼저');
-const old = LB.swap(LSRC, '  if (!go) return p;\n  const full', '  return p;\n  const full'), w1 = walk(LSRC), w0 = walk(old.src);
+const old = LB.swap(LSRC, '  if (!go || (I.lotKeep && I.lotKeep().by)) return p;\n  const full', '  return p;\n  const full'), w1 = walk(LSRC), w0 = walk(old.src);
 ok(w1.done && w1.turns <= 4 && w1.t < w0.t && w1.heavy < w0.heavy / 2, '⑥ 칸대로만 걸어 빈터에 섬 · 말이 안 뒤집힘 · 지고 걸은 초가 종전의 절반 밑', J([w1, w0]));
 
 console.log('\n미끼');
