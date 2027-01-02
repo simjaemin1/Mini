@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// T2502 — T2493 tab93.js 그대로 · 걸음 표만 guest101 의 「먼 걸음」을 읽게(든 초 = R.near 의 여섯째 칸)
 // T2493 — node tab93.js <철>:<이름>=<판 폴더>[,<판 폴더>…] … : 카드 표 하나(손님마다 · 이름마다 판 여럿은 "하나 / 둘") · 이름 = 앞 · 새 · 옛판틀 …
 //   첫 부탁 · 집터 · 움집 · 낮은 허기 · 쓰러짐 · 먹는 데 쓴 분(tab62 가름 「낚아 굽고 먹기」 + 「불 곁 기다림」) · 짐에 잃은 분(집터 → 움집 · 온 판) · 이웃 부탁 낸 수
 //   둘째 표 = 판틀 몫: 「n걸음 옮기십시오」 걸음(가까운 몫 · 긴 몫)에 든 초와 사람이 걸었다면 든 초(n ÷ 2 ÷ 짐 배수 · 긴 몫은 한 번에 간 것으로 셈) · 가리킨 것 없이 누른 [E] · 안 누른 [E]
@@ -15,6 +16,7 @@ function one(r) {
   A.forEach((a, i) => { for (const s of a.acts) { const m = /^(?:집터 옮김|가까운 걸음) .* (\d+)$/.exec(s); if (m) { const n = +m[1], w = Math.min(7, A[i + 1] ? A[i + 1].sec - a.sec : 5.6), h = n / 2 / (n <= 12 ? mvAt(a.sec) : 1);   // 긴 몫은 짐 배수만큼 덜 가므로(64 × 배수) n ÷ 2 초가 그 거리의 사람 걸음
       if (n <= 12) { near++; nearT += A[i + 1] ? Math.min(20, A[i + 1].sec - a.sec) : 5; nearH += h; } else { long++; longT += w; longH += h; } }
     if (s === 'E 누름(목표 없음)') { const q = S.filter((z) => z.start <= a.sec && z.start + z.dur >= a.sec).pop(); if (q && /걸음 옮기십시오/.test(q.guide)) blind++; } } });
+  if (A.some((a) => a.acts.some((s) => /^먼 걸음/.test(s))) || (r.near || []).some((x) => x.length > 5)) { near = nearT = nearH = long = longT = longH = 0; for (const x of r.near || []) if (x[4] <= 12) { near++; nearT += x[5]; nearH += x[2]; } else { long++; longT += x[5]; longH += x[2]; } nearT = Math.round(nearT); longT = Math.round(longT); }   // [T2502]
   return { ask: M(ms['부탁 채움']), lot: M(ms['집터']), hut: M(ms['움집']), lo: `${lo.toFixed(0)}(${M(at)})`, down: r.downs, eat: M(sum((s) => /^낚아 굽고|^불 곁에서/.test(of(s)))), eatH: M(S.filter((s) => /^낚아 굽고|^불 곁에서/.test(of(s)) && (ms['움집'] == null || s.start < ms['움집'])).reduce((a, s) => a + s.dur, 0)), lostH: ms['집터'] == null ? '—' : M(lostH), lost: M(lost), nb: give.filter((v) => v !== r.vname).length, own: give.filter((v) => v === r.vname).length,
     near: `${near}번 ${nearT}초(사람 ${nearH.toFixed(0)})`, long: `${long}번 ${longT}초(사람 ${longH.toFixed(0)})`, blind, noE: (r.noE || []).length };
 }
